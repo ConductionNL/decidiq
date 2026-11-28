@@ -2609,7 +2609,7 @@
 						"method": "chair-register",
 						"decisionMakerType": "body",
 						"label": "Spoedbesluit college",
-						"decision": "spoedbesluit-noodopvang-2026",
+						"decision": "a1d10000-0000-4000-a000-000000000201",
 						"assignedBody": "college-van-b-en-w-amsterdam"
 					},
 					{
@@ -2626,7 +2626,7 @@
 						"method": "vote",
 						"decisionMakerType": "body",
 						"label": "Ratification",
-						"decision": "spoedbesluit-noodopvang-2026",
+						"decision": "a1d10000-0000-4000-a000-000000000201",
 						"assignedBody": "gemeenteraad-amsterdam",
 						"agendaItem": "bekrachtiging-spoedbesluit-opvang",
 						"placementPending": false
@@ -2647,7 +2647,7 @@
 						"method": "chair-register",
 						"decisionMakerType": "body",
 						"label": "Spoedbesluit",
-						"decision": "spoed-noodverordening-havenfestival",
+						"decision": "a1d10000-0000-4000-a000-000000000211",
 						"assignedBody": "college-van-b-en-w-amsterdam"
 					},
 					{
@@ -2664,7 +2664,7 @@
 						"method": "vote",
 						"decisionMakerType": "body",
 						"label": "Ratification",
-						"decision": "spoed-noodverordening-havenfestival",
+						"decision": "a1d10000-0000-4000-a000-000000000211",
 						"assignedBody": "gemeenteraad-amsterdam",
 						"placementPending": false
 					},
@@ -2684,7 +2684,7 @@
 						"method": "chair-register",
 						"decisionMakerType": "body",
 						"label": "Spoedbesluit",
-						"decision": "spoed-opvang-sporthal-de-linde",
+						"decision": "a1d10000-0000-4000-a000-000000000212",
 						"assignedBody": "college-van-b-en-w-amsterdam"
 					},
 					{
@@ -2701,7 +2701,7 @@
 						"method": "vote",
 						"decisionMakerType": "body",
 						"label": "Ratification",
-						"decision": "spoed-opvang-sporthal-de-linde",
+						"decision": "a1d10000-0000-4000-a000-000000000212",
 						"assignedBody": "gemeenteraad-amsterdam",
 						"placementPending": true
 					},
@@ -2721,7 +2721,7 @@
 						"method": "chair-register",
 						"decisionMakerType": "body",
 						"label": "Spoedbesluit",
-						"decision": "spoed-noodlocatie-hoogwater-2026",
+						"decision": "a1d10000-0000-4000-a000-000000000213",
 						"assignedBody": "college-van-b-en-w-amsterdam"
 					},
 					{
@@ -2738,7 +2738,7 @@
 						"method": "vote",
 						"decisionMakerType": "body",
 						"label": "Ratification",
-						"decision": "spoed-noodlocatie-hoogwater-2026",
+						"decision": "a1d10000-0000-4000-a000-000000000213",
 						"assignedBody": "gemeenteraad-amsterdam",
 						"placementPending": false,
 						"outcome": "adopted",
@@ -2760,7 +2760,7 @@
 						"method": "chair-register",
 						"decisionMakerType": "body",
 						"label": "Spoedbesluit",
-						"decision": "spoed-herstel-brug-lindengracht",
+						"decision": "a1d10000-0000-4000-a000-000000000214",
 						"assignedBody": "college-van-b-en-w-amsterdam"
 					},
 					{
@@ -2777,7 +2777,7 @@
 						"method": "vote",
 						"decisionMakerType": "body",
 						"label": "Ratification",
-						"decision": "spoed-herstel-brug-lindengracht",
+						"decision": "a1d10000-0000-4000-a000-000000000214",
 						"assignedBody": "gemeenteraad-amsterdam",
 						"placementPending": false,
 						"outcome": "adopted",

@@ -4600,7 +4600,13 @@
         "Meetings without dossier": "Vergaderingen zonder dossier",
         "The archival dossier that holds this meeting's records. Empty while no dossier has been formed; a closed meeting with no dossier is an archiving gap (REQ-RMA-007).": "Het archiefdossier met de stukken van deze vergadering. Leeg zolang er geen dossier is gevormd; een gesloten vergadering zonder dossier is een gat in het archief (REQ-RMA-007).",
         "Closed item": "Besloten punt",
-        "Depth {depth}": "Diepte {depth}"
+        "Depth {depth}": "Diepte {depth}",
+        "All urgent decisions": "Alle spoedbesluiten",
+        "Urgency declared": "Spoed verklaard",
+        "{shown} of {total} urgent decisions · newest first": "{shown} van {total} spoedbesluiten · nieuwste eerst",
+        "Search this list": "Zoek in deze lijst",
+        "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}": "{urgencyDeclaredInOffice} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}",
+        "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

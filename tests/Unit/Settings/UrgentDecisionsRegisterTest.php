@@ -95,6 +95,7 @@ class UrgentDecisionsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-5-example-data
+	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-4-list-per-board-dcspoedbesluiten
 	 */
 	public function testTheExampleSetHoldsFiveUrgentDecisions(): void {
 		$objects = self::objects();
@@ -112,9 +113,13 @@ class UrgentDecisionsRegisterTest extends TestCase {
 		$waiting = 0;
 		foreach ($urgent as $decision) {
 			self::assertContains(needle: $decision['urgencyDeclaredByBody'], haystack: $bodies, message: $decision['title']);
-			self::assertArrayHasKey(key: $decision['slug'], array: $ratifying, message: $decision['title'] . ' has no ratifying stage');
+			// By id, not by slug: the stage's `decision` is a uuid reference, the
+			// import keeps a slug there as written, and the materialised
+			// awaitingRatification counts stages by `decision = @self.id`. With a
+			// slug every seeded decision read "not waiting".
+			self::assertArrayHasKey(key: $decision['id'], array: $ratifying, message: $decision['title'] . ' has no ratifying stage that names it by id');
 			self::assertSame(expected: [], actual: self::violations(decision: $decision));
-			if ($ratifying[$decision['slug']] === 'pending') {
+			if ($ratifying[$decision['id']] === 'pending') {
 				$waiting++;
 			}
 		}
