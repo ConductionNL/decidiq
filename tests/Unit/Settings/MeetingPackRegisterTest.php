@@ -15,6 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -96,10 +97,26 @@ class MeetingPackRegisterTest extends TestCase {
 			self::assertSame(self::WRITERS, ($schema['authorization'][$verb] ?? null), $verb . ' is the secretariat and administrators only');
 		}
 
-		// The register baseline also grants anonymous reads; a pack bundles a
-		// meeting's papers, so its own block keeps reading to signed-in users.
-		self::assertSame(['authenticated'], ($schema['authorization']['read'] ?? null));
-		self::assertSame(['authenticated'], ($schema['authorization']['list'] ?? null));
+		// A pack bundles a meeting's papers: staff and the participants of the
+		// meeting's body read it, no one else (REQ-005).
+		$member = [
+			'group' => 'authenticated',
+			'match' => [
+				'governanceBody' => [
+					'$memberOf' => ['schema' => 'participant', 'register' => 'decidiq', 'property' => 'governanceBody', 'match' => 'nextcloudUserId'],
+				],
+			],
+		];
+		$readers = ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $member];
+		foreach (['read', 'list'] as $verb) {
+			self::assertSame($readers, ($schema['authorization'][$verb] ?? null), $verb . ' is staff and the body participants only');
+			self::assertNotContains('authenticated', ($schema['authorization'][$verb] ?? []), $verb . ' is not granted to every signed-in user');
+			self::assertNotContains('public', ($schema['authorization'][$verb] ?? []), $verb . ' is not granted to anonymous visitors');
+		}
+
+		self::assertSame('governance-body', ($schema['properties']['governanceBody']['$ref'] ?? null));
+		self::assertTrue(($schema['properties']['governanceBody']['nullable'] ?? false), 'packs of a meeting without a body stay valid');
+		self::assertNotContains('governanceBody', ($schema['required'] ?? []), 'packs compiled before the field existed stay valid');
 
 		$listed = [];
 		foreach ((glob(self::SETTINGS . 'register.d/*.json') ?: []) as $file) {

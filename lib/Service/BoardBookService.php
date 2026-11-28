@@ -132,6 +132,7 @@ class BoardBookService implements BoardBookServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
 	public function compile(string $meetingId, string $userId, string $changeNote=''): array {
 		$check = $this->precheck(meetingId: $meetingId, changeNote: $changeNote);
@@ -161,8 +162,15 @@ class BoardBookService implements BoardBookServiceInterface {
 			return ['success' => false, 'code' => 'files_unavailable', 'message' => 'The meeting pack could not be written to Files.'];
 		}
 
+		// The pack's read rule admits the participants of the meeting's body.
+		$bodyId = $this->agenda->bodyId(meeting: $meeting);
+		if ($bodyId === '') {
+			$bodyId = null;
+		}
+
 		$pack = [
 			'meeting' => $meetingId,
+			'governanceBody' => $bodyId,
 			'version' => $version,
 			'changeNote' => mb_substr(trim($changeNote), 0, self::MAX_CHANGE_NOTE),
 			'generatedAt' => $this->now(),

@@ -92,6 +92,21 @@ class BoardBookAgenda {
 	}//end meeting()
 
 	/**
+	 * The id of the meeting's governance body; empty when it has none.
+	 *
+	 * The pack carries it so its read rule admits the body's participants.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 */
+	public function bodyId(array $meeting): string {
+		return $this->idOf(value: ($meeting['governanceBody'] ?? null));
+	}//end bodyId()
+
+	/**
 	 * The name of the meeting's governance body; empty when it has none or it cannot be read.
 	 *
 	 * @param array<string, mixed> $meeting The meeting.
