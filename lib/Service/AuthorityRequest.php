@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use DateTimeImmutable;
 /**
  * One authority question: actor, act, amount and moment.
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 final class AuthorityRequest {
 

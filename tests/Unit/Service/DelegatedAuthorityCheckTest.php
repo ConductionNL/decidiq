@@ -35,7 +35,7 @@ use RuntimeException;
  * authority-delegation schema, so a field the schema does not carry cannot
  * make a test pass.
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 class DelegatedAuthorityCheckTest extends TestCase {
 

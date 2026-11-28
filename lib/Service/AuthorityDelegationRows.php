@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Finds delegations on `authority-delegation`, following a pre-rename id to its copy.
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 final class AuthorityDelegationRows {
 
@@ -70,7 +70,7 @@ final class AuthorityDelegationRows {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function findAll(array $filters): array {
 		return $this->store->findAll(schema: self::SCHEMA, filters: $filters);
@@ -85,7 +85,7 @@ final class AuthorityDelegationRows {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function find(string $uuid): ?array {
 		$uuid = trim($uuid);

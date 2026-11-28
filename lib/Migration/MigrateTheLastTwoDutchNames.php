@@ -263,7 +263,7 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 	 *
 	 * @return int 1 when the copy was updated, else 0.
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function backfill(object $objectService, string $target, array $copy, array $source): int {
 		$missing = $this->lateValues(target: $target, copy: $copy, source: $source);
@@ -298,7 +298,7 @@ class MigrateTheLastTwoDutchNames implements IRepairStep {
 	 *
 	 * @return array<string,mixed> Property to value.
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function lateValues(string $target, array $copy, array $source): array {
 		$missing = [];

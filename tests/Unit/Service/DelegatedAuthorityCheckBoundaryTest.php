@@ -32,7 +32,7 @@ use RuntimeException;
  * answers in full, the ondermandaat chain depth, unreadable parents and
  * dates, the ceiling edge cases and the allocation id fallback.
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 class DelegatedAuthorityCheckBoundaryTest extends TestCase {
 
