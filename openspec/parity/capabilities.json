@@ -6230,8 +6230,8 @@
 				"owner": "ConductionNL/decidiq",
 				"change": "governing-documents-register",
 				"requirement": [
-					"openspec/changes/governing-documents-register/specs/governing-documents-register :: REQ-GDR-001 GoverningDocument schema",
-					"openspec/changes/governing-documents-register/specs/governing-documents-register :: REQ-GDR-002 GoverningDocumentVersie traced to its enacting decision"
+					"openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register :: REQ-GDR-001 GoverningDocument schema",
+					"openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register :: REQ-GDR-002 GoverningDocumentVersie traced to its enacting decision"
 				]
 			},
 			"reachedOn": "Governing documents index (/governing-documents), detail with version timeline, version detail (/governing-document-versies/:id)",
@@ -6273,7 +6273,7 @@
 			"providerHow": "read-from-code",
 			"feature": "governing-documents",
 			"featureConfidence": "high",
-			"note": "A version can be adopted with a future effective date and the timeline shows it, but nothing makes it take effect on that date; status is changed by hand. Specified in openspec/changes/governing-documents-register (OpenSpec pass 2026-09-27). Decided no (build-all 2026-09-29): No competitor rated yes, no demand row, outside the core area (bodies, planning). Reversible.",
+			"note": "A version can be adopted with a future effective date and the timeline shows it, but nothing makes it take effect on that date; status is changed by hand. Specified in openspec/changes/archive/2026-11-28-governing-documents-register (OpenSpec pass 2026-09-27). Decided no (build-all 2026-09-29): No competitor rated yes, no demand row, outside the core area (bodies, planning). Reversible.",
 			"notubiz": "unknown",
 			"ibabs": "unknown",
 			"go-raadsinformatie": "unknown",

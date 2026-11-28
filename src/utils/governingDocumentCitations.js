@@ -8,14 +8,14 @@
 // governing-document endpoints. Plain functions, so Vitest reads them without
 // a Vue transform; the tabs and the version timeline call these.
 //
-// @spec openspec/changes/governing-documents-register
+// @spec openspec/changes/archive/2026-11-28-governing-documents-register
 
 /**
  * A reference as a uuid string: a plain id, or an object carrying one.
  *
  * @param {string|number|object|null|undefined} value The stored reference.
  * @return {string} The id, or an empty string.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function referenceId(value) {
 	if (value && typeof value === 'object') {
@@ -33,7 +33,7 @@ export function referenceId(value) {
  *
  * @param {object|null} decision The decision.
  * @return {Array<{document: string, version: string, article: string}>} The citations.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function citationsOf(decision) {
 	const stored = decision?.citesGoverningDocuments
@@ -54,7 +54,7 @@ export function citationsOf(decision) {
  *
  * @param {{document: string, version?: string, article?: string}} citation The citation.
  * @return {object} The stored shape.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function storedCitation(citation) {
 	const stored = { document: referenceId(citation.document) }
@@ -73,7 +73,7 @@ export function storedCitation(citation) {
  * @param {{document: string, version?: string, article?: string}} citation The new citation.
  * @return {Array<object>} The citations to store.
  * @throws {Error} When the citation names no document.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function withCitation(citations, citation) {
 	const added = storedCitation(citation)
@@ -92,7 +92,7 @@ export function withCitation(citations, citation) {
  * @param {Array<object>} citations The current citations.
  * @param {number} index The index to remove.
  * @return {Array<object>} The citations to store.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function withoutCitation(citations, index) {
 	return citations.filter((_, i) => i !== index).map(storedCitation)
@@ -114,7 +114,7 @@ function citationKey(citation) {
  * @param {string} documentId The document uuid.
  * @param {string} date The date, YYYY-MM-DD; empty for today.
  * @return {string} The app path, before generateUrl.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function inForcePath(documentId, date = '') {
 	const path = `/apps/decidiq/api/governing-documents/${encodeURIComponent(documentId)}/in-force`
@@ -126,7 +126,7 @@ export function inForcePath(documentId, date = '') {
  *
  * @param {string} documentId The document uuid.
  * @return {string} The app path, before generateUrl.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function citedByPath(documentId) {
 	return `/apps/decidiq/api/governing-documents/${encodeURIComponent(documentId)}/cited-by`
@@ -137,7 +137,7 @@ export function citedByPath(documentId) {
  *
  * @param {string} value The value.
  * @return {boolean} True for a real date.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function isCalendarDate(value) {
 	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -151,7 +151,7 @@ export function isCalendarDate(value) {
  *
  * @param {object|null} document The document.
  * @return {string} Its citation title, or its id.
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 export function documentLabel(document) {
 	if (!document) return ''

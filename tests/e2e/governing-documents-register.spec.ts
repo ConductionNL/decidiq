@@ -10,7 +10,7 @@
  *
  * Everything the spec creates carries the run tag and is removed afterwards.
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md
  */
 
 import type { Actor } from './support/api-actors.ts'

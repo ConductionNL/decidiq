@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\HintException;
 /**
  * The nodes a before-write file event changes, and the exception that stops it.
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */
 final class FileWriteEvent {
 
@@ -68,7 +68,7 @@ final class FileWriteEvent {
 	 *
 	 * @return list<Node>
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public function nodesOf(Event $event): array {
 		if ($event instanceof BeforeNodeRenamedEvent) {
@@ -97,7 +97,7 @@ final class FileWriteEvent {
 	 *
 	 * @return AbortedEventException|HintException
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
 	 */
 	public function refusal(Event $event, string $refusal): AbortedEventException|HintException {
 		if ($event instanceof BeforeNodeRenamedEvent || $event instanceof BeforeNodeDeletedEvent) {

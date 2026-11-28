@@ -7,7 +7,7 @@
  and every citing decision with the user's own rights. Each decision links to
  its detail page and shows the articles it cites.
 
- @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+ @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 -->
 <template>
 	<div class="gd-cited-by" data-testid="governing-document-cited-by">
@@ -60,7 +60,7 @@ export default {
 		/**
 		 * Read the decisions citing this document.
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		async load() {
 			if (!this.objectId) return

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 class GoverningDocumentVersionGuardListener implements IEventListener {
 
@@ -59,7 +59,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function handle(Event $event): void {
 		// The new object on an update, the object on a create, null on any other event.

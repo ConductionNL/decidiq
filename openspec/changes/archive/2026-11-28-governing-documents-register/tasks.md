@@ -3,7 +3,7 @@
 ## Implementation Tasks
 
 ### Task 1: Register fragment — schemas, lifecycles, relations, notifications, decision citation property
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-001-governingdocument-schema`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-001-governingdocument-schema`
 - **files**: `lib/Settings/register.d/55-governing-documents-register.json`
 - **acceptance_criteria**:
   - GIVEN a clean instance WHEN the register is imported THEN schemas `governing-document` and `governing-document-versie` exist with `x-openregister-lifecycle` (canonical `field`/`initial`/`states`/`terminal`/`transitions` keys), relations (document↔versies, versie↔decision, document↔governance-body), the ADR-031-dialect new-effective-version notification (REQ-GDR-008), and the additive optional `decision.citesGoverningDocuments` property (REQ-GDR-005)
@@ -16,7 +16,7 @@
       `tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php` (each frozen field, a sealed version moving on, a draft still editable), `tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php` (a sealed edit stopped on update), `tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php`.
 
 ### Task 2: Seed data — vereniging statuten, gemeenteraad reglement van orde, VvE splitsingsakte
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision`
 - **files**: `lib/Settings/register.d/55-governing-documents-register.json` (x-openregister.seedData block)
 - **acceptance_criteria**:
   - GIVEN a clean install WHEN seed data is planted THEN the three governing documents from the design Seed Data tables exist (statuten-vng with `isPublic=true`, reglement-van-orde-raad-amsterdam, splitsingsakte-vve-parkstaete) plus the `vve-parkstaete` governance body
@@ -28,7 +28,7 @@
       `tests/Unit/Settings/GoverningDocumentsRegisterFragmentTest.php` reads the chains from the shipped profiles. The rendered citation link is Task 5.
 
 ### Task 3: GoverningDocumentConsolidationService — in-force resolution, activation guard, trace rule
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-004-in-force-resolution-per-date`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-004-in-force-resolution-per-date`
 - **files**: `lib/Service/GoverningDocumentConsolidationService.php`, `lib/Controller/GoverningDocumentController.php`, `appinfo/routes.php`
 - **acceptance_criteria**:
   - GIVEN sealed versions at 1990-05-01 and 2022-01-01 WHEN resolving for 2021-06-15 THEN version 1 is returned; for 1985-01-01 THEN "no version in force"; boundary dates (day of inwerkingtreding, day of vervaldatum) resolve per spec
@@ -41,7 +41,7 @@
       `tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php`, `tests/Unit/Listener/GoverningDocumentVersionGuardListenerTest.php`, `tests/Unit/Controller/GoverningDocumentControllerTest.php`.
 
 ### Task 4: List/detail pages + version timeline (manifest fragment)
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages`
 - **files**: `src/manifest.d/governing-documents-register.json`, `src/views/governingdocuments/`
 - **acceptance_criteria**:
   - GIVEN eight seeded/created documents WHEN filtering on type `statuten` + status `geldend` THEN only matches are listed with citeertitel, type, governing body, and current inwerkingtreding (no N+1 per row)
@@ -53,7 +53,7 @@
       `tests/Unit/Listener/GoverningDocumentCurrentDateListenerTest.php`, `tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php` (the date written, or left alone), `tests/vitest/governingDocumentCitations.spec.js` (the in-force path and date check), the recorded widget state in `tests/fixtures/register-widget-loaders-golden.json`. The browser check of the filters and the timeline (Playwright) is left for a live run.
 
 ### Task 5: Decision citations — edit UI and cited-by reverse lookup
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations`
 - **files**: `src/views/governingdocuments/`, decision detail manifest/view wiring
 - **acceptance_criteria**:
   - GIVEN a Decision detail page WHEN a secretary adds a citation `{document, artikel}` THEN it is stored on `citesGoverningDocuments` and rendered as a navigable link; the citation never blocks any decision workflow
@@ -65,7 +65,7 @@
       `tests/Unit/Service/GoverningDocumentConsolidationServiceTest.php` (citing decisions, citations of one document), `tests/Unit/Controller/GoverningDocumentControllerTest.php` (cited-by: 200, 404, 401), `tests/vitest/governingDocumentCitations.spec.js` (reading, adding and removing citations), `tests/vitest/simpleDecisionPage.spec.js`. The browser check (Playwright) is left for a live run.
 
 ### Task 6: Access — member default, public predicate, notification verification
-- **spec_ref**: `openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-007-member-access-by-default-optional-public-predicate`
+- **spec_ref**: `openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-007-member-access-by-default-optional-public-predicate`
 - **files**: `lib/Settings/register.d/55-governing-documents-register.json` (RBAC/published-predicate config), `src/views/governingdocuments/`
 - **acceptance_criteria**:
   - GIVEN `statuten-vng` with `isPublic=true` WHEN an anonymous visitor requests the public view THEN citeertitel, type, current inwerkingtreding, and consolidated text are accessible while `notaris`, `toelichting`, and `concept` versions are structurally absent (negative test)

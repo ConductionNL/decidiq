@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
-// @spec openspec/changes/governing-documents-register
+// @spec openspec/changes/archive/2026-11-28-governing-documents-register
 
 import { describe, expect, it } from 'vitest'
 import {

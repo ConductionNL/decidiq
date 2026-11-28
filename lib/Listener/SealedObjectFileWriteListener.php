@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */
 class SealedObjectFileWriteListener implements IEventListener {
 
@@ -105,7 +105,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
 	 */
 	public function handle(Event $event): void {
 		$files = new FileWriteEvent();
@@ -128,7 +128,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public function refusalFor(Node $node): ?string {
 		$folder = self::ownerFolderOf(node: $node);
@@ -169,7 +169,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 	 *
 	 * @return string|null The refusal, naming the sealed state.
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
 	 */
 	public static function sealedRefusal(string $slug, array $row): ?string {
 		$status = ($row['status'] ?? null);
@@ -194,7 +194,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 	 *
 	 * @return string|null The uuid, or null when there is none within reach.
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public static function ownerFolderOf(Node $node): ?string {
 		$current = $node;
