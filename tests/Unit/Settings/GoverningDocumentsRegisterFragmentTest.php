@@ -78,17 +78,17 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 		self::assertContains('governingBody', $document['required']);
 		self::assertSame('governance-body', $document['properties']['governingBody']['$ref']);
 		$lifecycle = $document['x-openregister-lifecycle'];
-		self::assertSame('in-force', $lifecycle['initial']);
-		self::assertSame(['in-preparation', 'in-force', 'lapsed'], $lifecycle['states']);
-		self::assertSame(['in-preparation'], $lifecycle['createStates'], 'a document may start in preparation (fragment 77 defaults to it)');
-		self::assertSame(['lapsed'], $lifecycle['terminal']);
+		self::assertSame(expected: 'in-force', actual: $lifecycle['initial']);
+		self::assertSame(expected: ['in-preparation', 'in-force', 'lapsed'], actual: $lifecycle['states']);
+		self::assertSame(expected: ['in-preparation'], actual: $lifecycle['createStates'], message: 'a document may start in preparation');
+		self::assertSame(expected: ['lapsed'], actual: $lifecycle['terminal']);
 		self::assertSame(
-			[
+			expected: [
 				['from' => 'in-preparation', 'to' => 'in-force'],
 				['from' => 'in-preparation', 'to' => 'lapsed'],
 				['from' => 'in-force', 'to' => 'lapsed'],
 			],
-			$lifecycle['transitions']
+			actual: $lifecycle['transitions']
 		);
 	}//end testADocumentNeedsItsCitationTitleAndGoverningBody()
 
@@ -130,8 +130,8 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 		// REQ-GDR-007: only a public document that is in force today; one
 		// without an effective date (only a draft version) stays internal.
 		self::assertSame(
-			['group' => 'public', 'match' => ['isPublic' => true, 'currentEffectiveDate' => ['$lte' => '$now']], 'crossOrganisation' => true],
-			$read[0]
+			expected: ['group' => 'public', 'match' => ['isPublic' => true, 'currentEffectiveDate' => ['$lte' => '$now']], 'crossOrganisation' => true],
+			actual: $read[0]
 		);
 		self::assertFalse(self::schemas()['GoverningDocument']['properties']['isPublic']['default']);
 		self::assertArrayNotHasKey('authorization', self::schemas()['GoverningDocumentVersie'], 'versions are never read anonymously');
@@ -145,12 +145,13 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFoldDefaultIsAStateOfTheLifecycle(): void {
-		$fold = self::json('register.d/77-fold-regulations-into-governing-documents.json')['components']['schemas']['GoverningDocument'];
+		$fold = self::json(path: 'register.d/77-fold-regulations-into-governing-documents.json')['components']['schemas']['GoverningDocument'];
 		$lifecycle = self::schemas()['GoverningDocument']['x-openregister-lifecycle'];
 
-		self::assertContains($fold['properties']['status']['default'], $lifecycle['states']);
-		self::assertContains($fold['properties']['status']['default'], array_merge([$lifecycle['initial']], $lifecycle['createStates']));
-		self::assertArrayHasKey('externalRegisterIdentifier', $fold['properties']);
+		$default = $fold['properties']['status']['default'];
+		self::assertContains(needle: $default, haystack: $lifecycle['states']);
+		self::assertContains(needle: $default, haystack: array_merge([$lifecycle['initial']], $lifecycle['createStates']));
+		self::assertArrayHasKey(key: 'externalRegisterIdentifier', array: $fold['properties']);
 	}//end testTheFoldDefaultIsAStateOfTheLifecycle()
 
 	/**
@@ -162,7 +163,7 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 	public function testTheSeededPublicStatutenAreInForce(): void {
 		$documents = self::seeds(profile: 'association.json', schema: 'governing-document');
 
-		self::assertSame('2022-01-01', $documents['statuten-vng']['currentEffectiveDate']);
+		self::assertSame(expected: '2022-01-01', actual: $documents['statuten-vng']['currentEffectiveDate']);
 	}//end testTheSeededPublicStatutenAreInForce()
 
 	/**

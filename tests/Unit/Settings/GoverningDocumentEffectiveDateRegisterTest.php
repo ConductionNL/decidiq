@@ -71,8 +71,9 @@ class GoverningDocumentEffectiveDateRegisterTest extends TestCase {
 			self::assertNotSame('', (string)($schema['properties'][$field]['description'] ?? ''), $field);
 		}
 
-		self::assertSame('0.3.0', $top);
-		self::assertSame('0.3.0', $schema['version'], 'the last fragment to name the schema carries the highest version');
+		// 0.4.0: governing-documents-register's public rule and lifecycle (28 Nov 2026) are raised through this last fragment.
+		self::assertSame(expected: '0.4.0', actual: $top);
+		self::assertSame(expected: '0.4.0', actual: $schema['version'], message: 'the last fragment to name the schema carries the highest version');
 		self::assertContains('adopted', $schema['properties']['status']['enum'], 'the release reads adopted as approved');
 	}//end testBothDatesAreDeclared()
 }//end class
