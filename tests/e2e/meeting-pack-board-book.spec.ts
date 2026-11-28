@@ -124,6 +124,20 @@ async function signIn(browser: Browser, user: string): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})
+	// A fresh user would meet the walkthrough, the first-time-setup wizard
+	// and the support dialog, whose masks intercept every click; mark them
+	// as seen, as global-setup.ts does for the administrator.
+	await context.addInitScript(() => {
+		try {
+			window.localStorage.setItem('cn-walkthrough-seen:decidiq', '9999.0.0')
+			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
+			for (let v = 0; v <= 20; v++) {
+				window.localStorage.setItem(`cn-setup-wizard-dismissed:decidiq:${v}`, '1')
+			}
+		} catch {
+			// Non-fatal: no storage.
+		}
+	})
 	const page = await context.newPage()
 	await page.goto(`${BASE}/index.php/login`)
 	await page.locator('input[name="user"]').fill(user)
@@ -232,6 +246,8 @@ async function seedPack(
 		headers: await writeHeaders(page),
 		data: {
 			meeting: meetingId,
+			// The pack's read rule admits the participants of this body (REQ-005).
+			governanceBody: bodyId,
 			changeNote: '',
 			generatedAt: '2026-11-01T10:00:00Z',
 			generatedBy: ADMIN_USER,
@@ -290,8 +306,26 @@ async function settled(page: Page, meetingId: string): Promise<Record<string, an
  */
 async function openPack(page: Page, meetingId: string) {
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meetingId}`)
-	// The pack sits far down the page and mounts when its card scrolls into view.
-	await page.getByRole('group', { name: 'meeting-pack' }).scrollIntoViewIfNeeded()
+	return await revealPack(page)
+}
+
+/**
+ * Bring the Meeting pack widget into view on an open meeting page. In the
+ * simple structure (menu-layout.simple.json) it sits in the Papers tab; in
+ * the full structure it is a card far down the page that mounts when it
+ * scrolls into view.
+ *
+ * @param page The signed-in page on a meeting.
+ */
+async function revealPack(page: Page) {
+	const papers = page.getByRole('tab', { name: 'Papers' })
+	await page.getByRole('group', { name: 'meeting-panels' }).or(page.getByRole('group', { name: 'meeting-pack' })).first().waitFor()
+	if (await papers.count() > 0) {
+		await papers.click()
+	} else {
+		await page.getByRole('group', { name: 'meeting-pack' }).scrollIntoViewIfNeeded()
+	}
+
 	const widget = page.getByTestId('meeting-pack')
 	await widget.scrollIntoViewIfNeeded()
 	await expect(widget).toBeVisible({ timeout: 20_000 })
@@ -543,10 +577,7 @@ test.describe.serial('compiling a real pack', () => {
 		compiled = true
 
 		await page.reload()
-		await page.getByRole('group', { name: 'meeting-pack' }).scrollIntoViewIfNeeded()
-		await page.getByRole('group', { name: 'meeting-pack' }).scrollIntoViewIfNeeded()
-		const after = page.getByTestId('meeting-pack')
-		await after.scrollIntoViewIfNeeded()
+		const after = await revealPack(page)
 		const rows = after.getByTestId('meeting-pack-version')
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first().locator('td').first()).toHaveText('1')
