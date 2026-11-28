@@ -142,7 +142,7 @@ class MeetingPackRegisterTest extends TestCase {
 		self::assertSame(['type' => 'created'], $entry['trigger']);
 		self::assertTrue($entry['enabled']);
 		self::assertSame(['nc-notification'], $entry['channels']);
-		// object-acl reads only the owner and the object's own groups, so the
+		// The object-acl kind reads only the owner and the object's own groups, so the
 		// body's participants are reached through the participant rows that
 		// point at the pack's body (REQ-007).
 		$participants = [
