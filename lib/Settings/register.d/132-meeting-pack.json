@@ -1,5 +1,5 @@
 {
-	"_note": "meeting-pack-board-book tasks 2 and 3: a compiled meeting pack is its own versioned record per meeting, with the fingerprint of the agenda it was compiled from so the meeting page can tell when it is outdated. An agenda item says how confidential it is; a confidential item is left out of every compiled pack. Availability is notified declaratively to everyone who may read the pack. A pack bundles a meeting's papers, so it has the same readers as a non-public agenda item: the secretariat, the administrators and the participants of the meeting's governance body (a participant row of that body names their account; coordinator decision 28 Nov 2026, option (a)). The body is copied from the meeting onto the pack when it is compiled, so OpenRegister evaluates the rule on the row itself, and the meetingPackAvailable notification (recipients: object-acl read) reaches exactly those readers.",
+	"_note": "meeting-pack-board-book tasks 2 and 3: a compiled meeting pack is its own versioned record per meeting, with the fingerprint of the agenda it was compiled from so the meeting page can tell when it is outdated. An agenda item says how confidential it is; a confidential item is left out of every compiled pack. Availability is notified declaratively to everyone who may read the pack. A pack bundles a meeting's papers, so it has the same readers as a non-public agenda item: the secretariat, the administrators and the participants of the meeting's governance body (a participant row of that body names their account; coordinator decision 28 Nov 2026, option (a)). The body is copied from the meeting onto the pack when it is compiled, so OpenRegister evaluates the rule on the row itself, The meetingPackAvailable notification goes to the pack's owner (object-acl, which reads only the owner and the object's own groups) and to the participants of the pack's body (referrers: participant rows whose governanceBody is the pack's, through their nextcloudUserId; OpenRegister keeps only uids that may read the pack).",
 	"_spec": "openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md",
 	"components": {
 		"registers": {
@@ -13,7 +13,7 @@
 			"MeetingPack": {
 				"slug": "meeting-pack",
 				"icon": "BookOpenPageVariant",
-				"version": "0.2.0",
+				"version": "0.3.0",
 				"title": "Meeting pack",
 				"description": "One compiled version of a meeting's pack: a single PDF with a cover, a table of contents and the agenda items with their papers. Each compilation is a new version; earlier versions and their files stay.",
 				"type": "object",
@@ -38,6 +38,19 @@
 							{
 								"kind": "object-acl",
 								"permission": "read"
+							},
+							{
+								"kind": "referrers",
+								"register": "decidiq",
+								"schema": "participant",
+								"property": "governanceBody",
+								"of": "governanceBody",
+								"recipients": [
+									{
+										"kind": "field",
+										"field": "nextcloudUserId"
+									}
+								]
 							}
 						],
 						"subject": {
