@@ -300,7 +300,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
 	 */
 	public function testAMandateMatrixIsImportedThroughTheCheckedImport(): void {
-		$index = self::fragmentPage('AuthorityDelegations');
+		$index = self::fragmentPage(id: 'AuthorityDelegations');
 
 		$this->assertSame(expected: 'authority-delegation', actual: $index['schema']);
 		$this->assertNotFalse(condition: ($index['showMassImport'] ?? true), message: 'the import action stays on the index');
