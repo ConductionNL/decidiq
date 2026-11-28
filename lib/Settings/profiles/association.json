@@ -635,6 +635,7 @@
 						"description": "Splitsingsakte (BW 5:111), constitutief bij notariële akte; geen verband met een besluit.",
 						"governingBody": "vve-parkstaete",
 						"isPublic": false,
+						"currentEffectiveDate": "2005-06-01",
 						"status": "in-force"
 					},
 					{
@@ -649,6 +650,7 @@
 						"description": "Statuten van de vereniging (BW 2:27), constitutief bij notariële akte en gewijzigd bij besluit tot statutenwijziging van de ledenraad.",
 						"governingBody": "ledenraad-vng",
 						"isPublic": true,
+						"currentEffectiveDate": "2022-01-01",
 						"status": "in-force"
 					},
 					{

@@ -77,8 +77,19 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 		self::assertContains('citationTitle', $document['required']);
 		self::assertContains('governingBody', $document['required']);
 		self::assertSame('governance-body', $document['properties']['governingBody']['$ref']);
-		self::assertSame(['in-force', 'lapsed'], $document['x-openregister-lifecycle']['states']);
-		self::assertSame([['from' => 'in-force', 'to' => 'lapsed']], $document['x-openregister-lifecycle']['transitions']);
+		$lifecycle = $document['x-openregister-lifecycle'];
+		self::assertSame('in-force', $lifecycle['initial']);
+		self::assertSame(['in-preparation', 'in-force', 'lapsed'], $lifecycle['states']);
+		self::assertSame(['in-preparation'], $lifecycle['createStates'], 'a document may start in preparation (fragment 77 defaults to it)');
+		self::assertSame(['lapsed'], $lifecycle['terminal']);
+		self::assertSame(
+			[
+				['from' => 'in-preparation', 'to' => 'in-force'],
+				['from' => 'in-preparation', 'to' => 'lapsed'],
+				['from' => 'in-force', 'to' => 'lapsed'],
+			],
+			$lifecycle['transitions']
+		);
 	}//end testADocumentNeedsItsCitationTitleAndGoverningBody()
 
 	public function testAVersionRefersToItsDocumentAndItsEnactingDecision(): void {
@@ -116,10 +127,43 @@ class GoverningDocumentsRegisterFragmentTest extends TestCase {
 	public function testOnlyAPublicDocumentIsReadAnonymously(): void {
 		$read = self::schemas()['GoverningDocument']['authorization']['read'];
 
-		self::assertSame(['group' => 'public', 'match' => ['isPublic' => true], 'crossOrganisation' => true], $read[0]);
+		// REQ-GDR-007: only a public document that is in force today; one
+		// without an effective date (only a draft version) stays internal.
+		self::assertSame(
+			['group' => 'public', 'match' => ['isPublic' => true, 'currentEffectiveDate' => ['$lte' => '$now']], 'crossOrganisation' => true],
+			$read[0]
+		);
 		self::assertFalse(self::schemas()['GoverningDocument']['properties']['isPublic']['default']);
 		self::assertArrayNotHasKey('authorization', self::schemas()['GoverningDocumentVersie'], 'versions are never read anonymously');
 	}//end testOnlyAPublicDocumentIsReadAnonymously()
+
+	/**
+	 * Fragment 77 may default a document's status to in-preparation and give
+	 * it an external register identifier; the merged lifecycle accepts that
+	 * state (REQ-GDR-001, amended 28 Nov 2026).
+	 *
+	 * @return void
+	 */
+	public function testTheFoldDefaultIsAStateOfTheLifecycle(): void {
+		$fold = self::json('register.d/77-fold-regulations-into-governing-documents.json')['components']['schemas']['GoverningDocument'];
+		$lifecycle = self::schemas()['GoverningDocument']['x-openregister-lifecycle'];
+
+		self::assertContains($fold['properties']['status']['default'], $lifecycle['states']);
+		self::assertContains($fold['properties']['status']['default'], array_merge([$lifecycle['initial']], $lifecycle['createStates']));
+		self::assertArrayHasKey('externalRegisterIdentifier', $fold['properties']);
+	}//end testTheFoldDefaultIsAStateOfTheLifecycle()
+
+	/**
+	 * The seeded public statuten carry the date they are in force from, so
+	 * the public read rule admits them.
+	 *
+	 * @return void
+	 */
+	public function testTheSeededPublicStatutenAreInForce(): void {
+		$documents = self::seeds(profile: 'association.json', schema: 'governing-document');
+
+		self::assertSame('2022-01-01', $documents['statuten-vng']['currentEffectiveDate']);
+	}//end testTheSeededPublicStatutenAreInForce()
 
 	/**
 	 * A version number is a positive integer.
