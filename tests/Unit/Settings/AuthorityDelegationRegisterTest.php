@@ -19,6 +19,7 @@
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-005-public-register-via-the-or-published-predicate-on-the-live-object
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
+ * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -287,4 +288,30 @@ class AuthorityDelegationRegisterTest extends TestCase {
 			}
 		}
 	}//end testTheExpiryRemindersWatchTheEndDate()
+
+	/**
+	 * A mandate matrix comes in through OpenRegister's own import on the
+	 * delegations index: the empty template, a column mapping and a check that
+	 * saves nothing are all offered, and the page still imports into
+	 * authority-delegation, so an imported row is an ordinary delegation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
+	 */
+	public function testAMandateMatrixIsImportedThroughTheCheckedImport(): void {
+		$index = self::fragmentPage('AuthorityDelegations');
+
+		$this->assertSame(expected: 'authority-delegation', actual: $index['schema']);
+		$this->assertNotFalse(condition: ($index['showMassImport'] ?? true), message: 'the import action stays on the index');
+		foreach (['importTemplate', 'importMapping', 'importCheckFirst'] as $key) {
+			$this->assertTrue(condition: ($index[$key] ?? false), message: $key);
+		}
+
+		$schema = self::schemas()['AuthorityDelegation'];
+		foreach (['delegateUser', 'delegateGroup', 'acts'] as $field) {
+			$this->assertArrayHasKey(key: $field, array: $schema['properties'], message: $field . ' can be mapped from a matrix column');
+			$this->assertNotTrue(condition: ($schema['properties'][$field]['readOnly'] ?? false), message: $field . ' is offered by the mapping');
+		}
+	}//end testAMandateMatrixIsImportedThroughTheCheckedImport()
 }//end class
