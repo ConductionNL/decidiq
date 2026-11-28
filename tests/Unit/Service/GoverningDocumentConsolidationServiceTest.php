@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -210,7 +210,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testTheConstitutiveVersionMayMoveOnAfterALaterVersionSeals(): void {
 		$this->versions = [
@@ -235,7 +235,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testAnUnnumberedSealedSiblingStillRequiresTheDecision(): void {
 		$this->versions = [['id' => 'vx', 'document' => self::DOC, 'effectiveDate' => '2022-01-01', 'status' => 'in-effect']];
@@ -250,7 +250,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testAnAmendmentNamingAMissingDecisionIsRefused(): void {
 		$this->objects->method('find')->willReturn(null);
@@ -265,7 +265,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testTheDecisionIsReadAsTheSystemAndAFailedReadRefuses(): void {
 		$this->objects->expects(self::once())->method('find')
@@ -284,7 +284,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testASealedVersionIsNotReCheckedForItsDecision(): void {
 		$this->objects->expects(self::never())->method('find');
@@ -306,7 +306,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	public function testTheNilPlaceholderIsNotLookedUp(): void {
 		$this->versions = [];

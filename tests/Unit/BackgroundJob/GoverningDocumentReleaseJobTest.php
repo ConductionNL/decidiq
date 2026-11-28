@@ -131,7 +131,7 @@ class GoverningDocumentReleaseJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public function testItSettlesTheVersionsForTheClocksDay(): void {
 		$this->time->method('getTime')->willReturn((int)(new DateTimeImmutable('2027-03-01T02:00:00Z'))->format('U'));
@@ -151,7 +151,7 @@ class GoverningDocumentReleaseJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 */
 	public function testAFailingSuccessionDoesNotHoldUpTheRelease(): void {
 		$this->succession = $this->createMock(originalClassName: GoverningDocumentSuccession::class);

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 class GoverningDocumentCurrentDateListener implements IEventListener {
 
@@ -65,7 +65,7 @@ class GoverningDocumentCurrentDateListener implements IEventListener {
 	 *     one save only when its date changes. Deferred, the register would
 	 *     list the old date right after the version took effect.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function handle(Event $event): void {
 		$entity = self::savedObject(event: $event);

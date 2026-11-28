@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Throwable;
  * unless it is `lapsed` without an expiry date, or its expiry date is on or
  * before the date. A document that is itself `lapsed` has no version in force.
  *
- * @spec openspec/changes/governing-documents-register
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 class GoverningDocumentConsolidationService implements GoverningDocumentConsolidationServiceInterface {
 
@@ -124,7 +124,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function readableDocument(string $documentId): ?array {
 		return $this->readObject(id: $documentId, options: new ObjectFindOptions(register: 'decidiq', schema: self::DOCUMENT_SCHEMA), rbac: true);
@@ -138,7 +138,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function inForceOn(string $documentId, DateTimeImmutable $date): ?array {
 		$document = $this->readableDocument(documentId: $documentId);
@@ -161,7 +161,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function assertAcceptable(array $version): void {
 		$documentId = self::reference(value: ($version['document'] ?? null));
@@ -209,7 +209,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	private function assertDecisionResolves(array $version): void {
 		$decision = self::reference(value: ($version['determinedBy'] ?? null));
@@ -244,7 +244,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function assertEditable(array $before, array $after): void {
 		self::assertSealedUnchanged(before: $before, after: $after);
@@ -263,7 +263,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function assertSealedUnchanged(array $before, array $after): void {
 		if (self::isSealed(version: $before) === false) {
@@ -288,7 +288,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function resolveInForce(array $versions, string $date): ?array {
 		$latest = self::latestSealedOn(versions: $versions, date: $date);
@@ -365,7 +365,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function assertTraced(array $others, array $version): void {
 		if (self::reference(value: ($version['determinedBy'] ?? null)) !== '') {
@@ -395,7 +395,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-002-governingdocumentversie-traced-to-its-enacting-decision
 	 */
 	private static function precedes(array $other, array $version): bool {
 		$theirs = ($other['versionNumber'] ?? null);
@@ -417,7 +417,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function assertUniqueNumber(array $others, array $version): void {
 		$number = ($version['versionNumber'] ?? null);
@@ -442,7 +442,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function citingDecisions(string $documentId): array {
 		$this->objectService->setRegister('decidiq');
@@ -481,7 +481,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function citationsOf(array $decision, string $documentId): array {
 		$cited = ($decision['citesGoverningDocuments'] ?? null);
@@ -512,7 +512,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function publicView(string $documentId, DateTimeImmutable $today): ?array {
 		$document = $this->systemRead(id: $documentId, schema: self::DOCUMENT_SCHEMA);
@@ -547,7 +547,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function publicPayload(array $document, array $version, string $bodyName, array $files): array {
 		$texts = [];
@@ -587,7 +587,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @return bool Whether the document was updated.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function recordCurrentEffectiveDate(array $version): bool {
 		$effective = self::date(value: ($version['effectiveDate'] ?? null));
@@ -628,7 +628,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function assertActivationOrder(array $others, array $version): void {
 		if (($version['status'] ?? null) !== 'in-effect') {

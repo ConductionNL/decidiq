@@ -1,7 +1,7 @@
 {
 	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
 	"_note": "Governing-documents register (statuten, reglement van orde, splitsingsakte) — appended onto the bundled src/manifest.json by main.js::mergeManifestFragments (ADR-037). Index + detail pages for the governing-document register; schema refs BY SLUG (governing-document), never the PascalCase key GoverningDocument (multi-word schema — the exact silent-breakage case). The version timeline with the 'geldend op' (in-force-on-date) control (REQ-GDR-004/006) and the citing-decisions reverse lookup (REQ-GDR-005) are wired imperatively by the page/service tasks; this declarative fragment provides the page skeleton, quick filters on type/status, the data + files (consolidated text) + related widgets, and mass export.",
-	"_spec": "openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md",
+	"_spec": "openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md",
 	"menu": [
 		{
 			"id": "GoverningDocuments",
@@ -17,7 +17,7 @@
 			"route": "/governing-documents",
 			"type": "index",
 			"title": "Governing documents",
-			"_note": "spec: openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages",
+			"_note": "spec: openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages",
 			"config": {
 				"register": "decidiq",
 				"schema": "governing-document",
@@ -139,7 +139,7 @@
 				"widget-document-cited-by": "GoverningDocumentCitedByTab"
 			},
 			"title": "Governing document",
-			"_note": "spec: openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages",
+			"_note": "spec: openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages",
 			"config": {
 				"register": "decidiq",
 				"schema": "governing-document",

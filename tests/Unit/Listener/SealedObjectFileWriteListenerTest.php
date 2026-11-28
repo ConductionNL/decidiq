@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -51,7 +51,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Listener\FileWriteEvent
  * @covers \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
  */
 class SealedObjectFileWriteListenerTest extends TestCase {
 

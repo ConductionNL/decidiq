@@ -10,7 +10,7 @@
  `citesGoverningDocuments`, saved through the OpenRegister object API.
  The pure logic lives in src/utils/governingDocumentCitations.js.
 
- @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+ @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 -->
 <template>
 	<div class="gd-citations" data-testid="governing-document-citations">
@@ -113,7 +113,7 @@ export default {
 		 * The decision's citations.
 		 *
 		 * @return {Array<object>} The citations.
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		citations() {
 			return citationsOf(this.decision)
@@ -123,7 +123,7 @@ export default {
 		 * The governing documents to choose from.
 		 *
 		 * @return {Array<{id: string, label: string}>} The options.
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		options() {
 			return this.documents.map((document) => ({
@@ -137,7 +137,7 @@ export default {
 		/**
 		 * Read the decision and the governing documents the user may see.
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		async load() {
 			if (!this.objectId) return
@@ -162,7 +162,7 @@ export default {
 		 *
 		 * @param {string} id The document uuid.
 		 * @return {string} Its citation title, or its id.
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		labelOf(id) {
 			return documentLabel(this.documents.find((document) => referenceId(document) === id) || { id })
@@ -171,7 +171,7 @@ export default {
 		/**
 		 * Add the chosen document and article as a citation.
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		async add() {
 			if (!this.chosen) return
@@ -186,7 +186,7 @@ export default {
 		 * Remove the citation at an index.
 		 *
 		 * @param {number} index The index.
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		async remove(index) {
 			await this.store(withoutCitation(this.citations, index))
@@ -197,7 +197,7 @@ export default {
 		 *
 		 * @param {Array<object>} citations The citations to store.
 		 * @return {Promise<boolean>} Whether it was saved.
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		async store(citations) {
 			this.saving = true

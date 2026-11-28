@@ -310,7 +310,7 @@ export default {
 		/**
 		 * Whether the page asked for the "in force on" date control.
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
 		 */
 		inForceControl() {
 			return this.content?.inForceControl === true
@@ -401,7 +401,7 @@ export default {
 		 * Ask decidiq which version was in force on the chosen date and mark it
 		 * in the timeline (REQ-GDR-004, the "geldend op" control of REQ-GDR-006).
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
 		 */
 		async resolveInForce() {
 			if (!isCalendarDate(this.inForceDate)) {
@@ -630,7 +630,7 @@ export default {
 		 * Navigate to a version's own detail page, which carries its
 		 * consolidated text.
 		 *
-		 * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
+		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-006-governing-documents-list-and-detail-pages
 		 * @param {string} versionId The version id.
 		 * @return {void}
 		 */

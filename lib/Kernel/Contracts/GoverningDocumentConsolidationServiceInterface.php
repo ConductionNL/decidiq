@@ -78,7 +78,7 @@ interface GoverningDocumentConsolidationServiceInterface {
 	 *
 	 * @throws GoverningDocumentVersionRefusedException When it is refused.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function assertEditable(array $before, array $after): void;
 
@@ -89,7 +89,7 @@ interface GoverningDocumentConsolidationServiceInterface {
 	 *
 	 * @return list<array<string, mixed>> Each with id, title, decisionDate, articles and versions.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function citingDecisions(string $documentId): array;
 
@@ -101,7 +101,7 @@ interface GoverningDocumentConsolidationServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function publicView(string $documentId, DateTimeImmutable $today): ?array;
 
@@ -112,7 +112,7 @@ interface GoverningDocumentConsolidationServiceInterface {
 	 *
 	 * @return bool Whether the document was updated.
 	 *
-	 * @spec openspec/changes/governing-documents-register
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function recordCurrentEffectiveDate(array $version): bool;
 }//end interface

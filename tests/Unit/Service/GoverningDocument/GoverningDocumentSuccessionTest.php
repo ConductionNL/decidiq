@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Service\GoverningDocument\GoverningDocumentSuccession
  *
- * @spec openspec/changes/governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */
 class GoverningDocumentSuccessionTest extends TestCase {
 
