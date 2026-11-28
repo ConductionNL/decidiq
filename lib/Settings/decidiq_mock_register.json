@@ -9364,6 +9364,309 @@
         "document": "00000000-0000-4000-8000-000000000000",
         "meeting": "00000000-0000-4000-8000-000000000000",
         "agendaItem": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "version": 1,
+        "generatedAt": "2026-03-01T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-1",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "changeNote": "",
+        "generatedBy": "Voorbeeld secretaris 1",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v1.pdf",
+        "pageCount": 11,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "version": 2,
+        "generatedAt": "2026-03-02T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-2",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "changeNote": "Voorbeeld wijziging in versie 2",
+        "generatedBy": "Voorbeeld secretaris 2",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v2.pdf",
+        "pageCount": 12,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "version": 3,
+        "generatedAt": "2026-03-03T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-3",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "changeNote": "Voorbeeld wijziging in versie 3",
+        "generatedBy": "Voorbeeld secretaris 3",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v3.pdf",
+        "pageCount": 13,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-1-1"
+        },
+        "reason": "Voorbeeld Reason 1",
+        "overriddenAt": "2026-03-01T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 1",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "sourceObject": "00000000-0000-4000-8000-000000000000",
+        "sourceSchema": "Voorbeeld Sourceschema 1",
+        "reports": [],
+        "documentCount": 0
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-2-2"
+        },
+        "reason": "Voorbeeld Reason 2",
+        "overriddenAt": "2026-03-02T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 2",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "sourceObject": "00000000-0000-4000-8000-000000000001",
+        "sourceSchema": "Voorbeeld Sourceschema 2",
+        "reports": [],
+        "documentCount": 1
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-3-3"
+        },
+        "reason": "Voorbeeld Reason 3",
+        "overriddenAt": "2026-03-03T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 3",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "sourceObject": "00000000-0000-4000-8000-000000000002",
+        "sourceSchema": "Voorbeeld Sourceschema 3",
+        "reports": [],
+        "documentCount": 2
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-1-1"
+        },
+        "fileId": 1,
+        "status": "pass",
+        "scannedAt": "2026-03-01T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 1",
+        "sourceObject": "00000000-0000-4000-8000-000000000000",
+        "sourceSchema": "meeting",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "findings": [],
+        "checks": [],
+        "pageCount": 1,
+        "fileSize": 1,
+        "mimeType": "Voorbeeld Mimetype 1",
+        "scannerVersion": "Voorbeeld Scannerversion 1",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-2-2"
+        },
+        "fileId": 2,
+        "status": "warnings",
+        "scannedAt": "2026-03-02T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 2",
+        "sourceObject": "00000000-0000-4000-8000-000000000001",
+        "sourceSchema": "agenda-item",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "findings": [],
+        "checks": [],
+        "pageCount": 2,
+        "fileSize": 2,
+        "mimeType": "Voorbeeld Mimetype 2",
+        "scannerVersion": "Voorbeeld Scannerversion 2",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-3-3"
+        },
+        "fileId": 3,
+        "status": "fail",
+        "scannedAt": "2026-03-03T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 3",
+        "sourceObject": "00000000-0000-4000-8000-000000000002",
+        "sourceSchema": "meeting",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "findings": [],
+        "checks": [],
+        "pageCount": 3,
+        "fileSize": 3,
+        "mimeType": "Voorbeeld Mimetype 3",
+        "scannerVersion": "Voorbeeld Scannerversion 3",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "introduction": "Voorbeeld markdown 0",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 1",
+            "body": "Voorbeeld markdown 0"
+          }
+        ],
+        "status": "active",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000000",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "introduction": "Voorbeeld markdown 1",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 2",
+            "body": "Voorbeeld markdown 1"
+          }
+        ],
+        "status": "concluded",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000001",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "introduction": "Voorbeeld markdown 2",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 3",
+            "body": "Voorbeeld markdown 2"
+          }
+        ],
+        "status": "active",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000002",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-1-1"
+        },
+        "decision": "00000000-0000-4000-8000-000000000000",
+        "reportedOn": "2026-03-01",
+        "status": "not-started",
+        "text": "Voorbeeld Text 1",
+        "percentComplete": 0,
+        "reportedBy": "Voorbeeld Reportedby 1"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-2-2"
+        },
+        "decision": "00000000-0000-4000-8000-000000000001",
+        "reportedOn": "2026-03-02",
+        "status": "on-track",
+        "text": "Voorbeeld Text 2",
+        "percentComplete": 1,
+        "reportedBy": "Voorbeeld Reportedby 2"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-3-3"
+        },
+        "decision": "00000000-0000-4000-8000-000000000002",
+        "reportedOn": "2026-03-03",
+        "status": "delayed",
+        "text": "Voorbeeld Text 3",
+        "percentComplete": 2,
+        "reportedBy": "Voorbeeld Reportedby 3"
       }
     ]
   }
