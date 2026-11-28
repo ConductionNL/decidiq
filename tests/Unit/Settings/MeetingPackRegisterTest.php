@@ -109,14 +109,16 @@ class MeetingPackRegisterTest extends TestCase {
 		];
 		$readers = ['decidiq-administrators', 'decidesk-administrators', 'decidiq-secretariat', $member];
 		foreach (['read', 'list'] as $verb) {
-			self::assertSame($readers, ($schema['authorization'][$verb] ?? null), $verb . ' is staff and the body participants only');
-			self::assertNotContains('authenticated', ($schema['authorization'][$verb] ?? []), $verb . ' is not granted to every signed-in user');
-			self::assertNotContains('public', ($schema['authorization'][$verb] ?? []), $verb . ' is not granted to anonymous visitors');
+			$rule = ($schema['authorization'][$verb] ?? []);
+			self::assertSame(expected: $readers, actual: $rule, message: $verb . ' is staff and the body participants only');
+			self::assertNotContains(needle: 'authenticated', haystack: $rule, message: $verb . ' is not for every signed-in user');
+			self::assertNotContains(needle: 'public', haystack: $rule, message: $verb . ' is not for anonymous visitors');
 		}
 
-		self::assertSame('governance-body', ($schema['properties']['governanceBody']['$ref'] ?? null));
-		self::assertTrue(($schema['properties']['governanceBody']['nullable'] ?? false), 'packs of a meeting without a body stay valid');
-		self::assertNotContains('governanceBody', ($schema['required'] ?? []), 'packs compiled before the field existed stay valid');
+		$body = ($schema['properties']['governanceBody'] ?? []);
+		self::assertSame(expected: 'governance-body', actual: ($body['$ref'] ?? null));
+		self::assertTrue(condition: ($body['nullable'] ?? false), message: 'packs of a meeting without a body stay valid');
+		self::assertNotContains(needle: 'governanceBody', haystack: ($schema['required'] ?? []), message: 'older packs stay valid');
 
 		$listed = [];
 		foreach ((glob(self::SETTINGS . 'register.d/*.json') ?: []) as $file) {

@@ -175,7 +175,7 @@ class BoardBookServiceTest extends TestCase {
 	public function testAPackOfAMeetingWithoutABodyCarriesNone(): void {
 		$service = $this->service(bodyId: '');
 		$this->renderer->method('render')->willReturn(['pdf' => '%PDF << /Type /Page >>', 'skipped' => []]);
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$this->folders->method('meetingFile')->willReturnOnConsecutiveCalls(null, $file);
 		$this->folders->method('writeMeetingFile')->willReturn('Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad 2025-01-15 v1.pdf');
 		$this->delivery->method('deliver')->willReturn([]);
