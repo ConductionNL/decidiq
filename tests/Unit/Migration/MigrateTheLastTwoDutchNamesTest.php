@@ -227,7 +227,7 @@ class MigrateTheLastTwoDutchNamesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function testAnEarlierCopyGetsTheAccountFieldsBack(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -267,7 +267,7 @@ class MigrateTheLastTwoDutchNamesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function testACopyWithItsOwnAccountFieldsIsLeftAlone(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -289,7 +289,7 @@ class MigrateTheLastTwoDutchNamesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function testAFirstCopyCarriesTheAccountFields(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

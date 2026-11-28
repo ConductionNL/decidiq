@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Judges whether an account holds an authority for an act.
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 class DelegatedAuthorityCheck {
 
@@ -94,7 +94,7 @@ class DelegatedAuthorityCheck {
 	 *
 	 * @return array{authorised: bool, reason: string, allocation: string|null}
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function check(string $actor, string $act, ?float $amount=null, ?DateTimeImmutable $moment=null): array {
 		return $this->answerRequest(
@@ -109,7 +109,7 @@ class DelegatedAuthorityCheck {
 	 *
 	 * @return array{authorised: bool, reason: string, allocation: string|null}
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function answerRequest(AuthorityRequest $request): array {
 		$refusal = $this->incompleteRequestReason(request: $request);
@@ -299,7 +299,7 @@ class DelegatedAuthorityCheck {
 	 *
 	 * @return array<string, mixed> The parent, or [] when it covers nothing.
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function permittingParent(string $parentId): array {
 		try {

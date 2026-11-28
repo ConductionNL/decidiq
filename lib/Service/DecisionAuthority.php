@@ -125,7 +125,7 @@ class DecisionAuthority implements DecisionAuthorityInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function allocation(string $uuid): array {
 		try {
