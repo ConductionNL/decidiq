@@ -9,7 +9,7 @@
         "icon": "FileDocumentOutline",
         "version": "0.2.0",
         "title": "GoverningDocument",
-        "description": "A governing document (Schema.org DigitalDocument, Akoma Ntoso doc work level): an organisation's own constitutive or internal governing document, statuten, huishoudelijk reglement, reglement van orde, directiestatuut, splitsingsakte. Owned by a GovernanceBody, with a geldend → vervallen lifecycle (drafting happens at version level via concept versions, so no document-level draft state). Versions are GoverningDocumentVersie objects (the Akoma Ntoso expression level). BOUNDARY (design): this register owns private-law / internal constitutive documents and carries NO CVDR identifier, NO DROP/STOP delivery, and NO bekendmaking field, public-law regelingen with publication machinery belong to the verordeningenregister capability. CONDITIONAL RULE (enforced save-time by GoverningDocumentConsolidationService, not by a schema constraint): a version may be sealed to in-werking only when its inwerkingtreding is after the latest already-sealed version's, so in-force resolution is deterministic.",
+        "description": "A governing document (Schema.org DigitalDocument, Akoma Ntoso doc work level): an organisation's own constitutive or internal governing document, statuten, huishoudelijk reglement, reglement van orde, directiestatuut, splitsingsakte. Owned by a GovernanceBody, with a geldend → vervallen lifecycle (drafting happens at version level via concept versions, so no document-level draft state). Versions are GoverningDocumentVersie objects (the Akoma Ntoso expression level). BOUNDARY (design): this register owns an organisation's governing documents and carries NO DROP/STOP delivery and NO bekendmaking field; an external register identifier (such as a CVDR number) may be recorded but nothing is delivered to that register (REQ-GDR-001, amended 28 Nov 2026). CONDITIONAL RULE (enforced save-time by GoverningDocumentConsolidationService, not by a schema constraint): a version may be sealed to in-werking only when its inwerkingtreding is after the latest already-sealed version's, so in-force resolution is deterministic.",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
         "x-openregister": {
@@ -22,7 +22,11 @@
         "x-openregister-lifecycle": {
           "field": "status",
           "initial": "in-force",
+          "createStates": [
+            "in-preparation"
+          ],
           "states": [
+            "in-preparation",
             "in-force",
             "lapsed"
           ],
@@ -31,18 +35,29 @@
           ],
           "transitions": [
             {
+              "from": "in-preparation",
+              "to": "in-force"
+            },
+            {
+              "from": "in-preparation",
+              "to": "lapsed"
+            },
+            {
               "from": "in-force",
               "to": "lapsed"
             }
           ],
-          "_note": "Declarative guarded transition map (ADR-031, REQ-GDR-001). Canonical dialect (keyword 'initial', never 'initialState'/'default'). geldend initial, vervallen terminal; the only transition is geldend → vervallen. Transitions outside this map are rejected by OpenRegister; Decidiq implements no parallel state machine. Drafting is a version-level concern (GoverningDocumentVersie concept state), so there is deliberately no document-level draft/concept state."
+          "_note": "Declarative guarded transition map (ADR-031, REQ-GDR-001). Canonical dialect (keyword 'initial', never 'initialState'/'default'). geldend initial, vervallen terminal; the only transition is geldend → vervallen. Transitions outside this map are rejected by OpenRegister; Decidiq implements no parallel state machine. Drafting is a version-level concern (GoverningDocumentVersie concept state). A document may also start in-preparation (fragment 77, the fold of regulations, defaults status to it), then moves to in-force or lapses; REQ-GDR-001 amended per the coordinator decision of 28 Nov 2026, option (a)."
         },
         "authorization": {
           "read": [
             {
               "group": "public",
               "match": {
-                "isPublic": true
+                "isPublic": true,
+                "currentEffectiveDate": {
+                  "$lte": "$now"
+                }
               },
               "crossOrganisation": true
             },
