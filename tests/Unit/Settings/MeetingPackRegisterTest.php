@@ -130,8 +130,8 @@ class MeetingPackRegisterTest extends TestCase {
 	}//end testThePackSchemaIsDeclared()
 
 	/**
-	 * A new pack is notified to everyone who may read it, declaratively, in
-	 * both languages.
+	 * A new pack is notified to its owner and the participants of its body,
+	 * declaratively, in both languages.
 	 *
 	 * @return void
 	 */
@@ -142,7 +142,18 @@ class MeetingPackRegisterTest extends TestCase {
 		self::assertSame(['type' => 'created'], $entry['trigger']);
 		self::assertTrue($entry['enabled']);
 		self::assertSame(['nc-notification'], $entry['channels']);
-		self::assertSame([['kind' => 'object-acl', 'permission' => 'read']], $entry['recipients']);
+		// object-acl reads only the owner and the object's own groups, so the
+		// body's participants are reached through the participant rows that
+		// point at the pack's body (REQ-007).
+		$participants = [
+			'kind' => 'referrers',
+			'register' => 'decidiq',
+			'schema' => 'participant',
+			'property' => 'governanceBody',
+			'of' => 'governanceBody',
+			'recipients' => [['kind' => 'field', 'field' => 'nextcloudUserId']],
+		];
+		self::assertSame(expected: [['kind' => 'object-acl', 'permission' => 'read'], $participants], actual: $entry['recipients']);
 		self::assertSame(['nl', 'en'], array_keys($entry['subject']));
 		foreach ($entry['subject'] as $subject) {
 			self::assertStringContainsString('{{version}}', $subject);
