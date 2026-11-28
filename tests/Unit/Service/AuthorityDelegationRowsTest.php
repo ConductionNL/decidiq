@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Decidiq\Service\AuthorityDelegationRows
  *
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
  */
 class AuthorityDelegationRowsTest extends TestCase {
 

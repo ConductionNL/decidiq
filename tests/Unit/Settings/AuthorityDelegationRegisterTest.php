@@ -19,7 +19,7 @@
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-005-public-register-via-the-or-published-predicate-on-the-live-object
  * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
- * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
+ * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -297,7 +297,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
+	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
 	 */
 	public function testAMandateMatrixIsImportedThroughTheCheckedImport(): void {
 		$index = self::fragmentPage(id: 'AuthorityDelegations');

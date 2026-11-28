@@ -5876,7 +5876,7 @@
 			"origin": "code",
 			"decidiq": "yes",
 			"built": {
-				"plan": "openspec/changes/delegated-authority-check",
+				"plan": "openspec/changes/archive/2026-11-28-delegated-authority-check",
 				"state": "built",
 				"evidence": "src/manifest.d/delegatie-mandaatregister.json pages AuthorityDelegations (/authority-delegations) and AuthorityDelegationDetail with the delegation-chain widget (:100) rendered by src/components/widgets/DelegationChainWidget.vue, registered in src/components/widgets/registerDetailWidgets.js:272 (called from src/main.js:280); schema AuthorityDelegation in lib/Settings/register.d/86-the-last-two-dutch-names.json.",
 				"owner": "ConductionNL/decidiq",
