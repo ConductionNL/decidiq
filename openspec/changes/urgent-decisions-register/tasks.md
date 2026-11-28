@@ -41,9 +41,12 @@ Build after `urgent-decision-procedure` (it adds the declaration endpoint, `Urge
 - **acceptance_criteria**:
   - GIVEN the example set WHEN `/urgent-decisions` opens THEN columns, pills, quick filters with counts, the count line, Downloaden and Bekijken match the board
   - Pills carry text, colours through CSS variables
-- [ ] Implement
-- [ ] Test (one Playwright test on the five example decisions)
+- [x] Implement
+- [x] Test (one Playwright test on the five example decisions)
 - Written, not run (20 Nov): `tests/e2e/urgent-decisions-register.spec.ts` (quick-filter counts, filter on waiting, the line under the title, the report action, download). Left: the list as the board draws it (board design work) and running it on an instance.
+- Built and run (28 Nov, sandbox Nextcloud 34 + MariaDB with OpenRegister main and decidiq only, municipality example set): `src/manifest.d/urgent-decision-procedure.json` follows DcSpoedbesluiten: the crumb Proposals, "{shown} of {total} urgent decisions · newest first", Download (CSV at once) and the actions menu, the quick filters as chips with counts, the Decision column with the office, else the declaring body, and the report date under the title (`secondary` candidates over `secondaryRefs`), Urgency declared, Awaiting ratification (Yes as a pill) and Lifecycle, the footer line. The board's "New urgent decision" is not drawn and the bar's Add is hidden: urgency is declared on a decision through the declaration, so a plain create here would never land on this list. The Playwright file runs 5 passed, 1 skipped (the report action, see below): counts 5 / 3 / 2, three Yes rows under Awaiting ratification, Burgemeester and College van B&W Amsterdam under the titles, the letter trigger, and the ratified CSV with two rows. The spec now reads "3 of 3" under a filter (the count line counts the rows the filter shows) and follows Download without a dialog.
+- Found and fixed live: the example set's ratifying stages named their decision by slug, which the import keeps as written, so the materialised `awaitingRatification` (stages counted by `decision = @self.id`) read false for all five and the list showed no waiting decision. The ten urgent-decision stages now name their decision by its fixed id; `UrgentDecisionsRegisterTest` checks that (red on the old set).
+- Seen, not this task: "Mark as reported" on a seeded urgent decision answers 422 "The urgent procedure is not configured for this body": the seeded urgent decisions carry `governingBody` as text and mostly no meeting, so no body and no `urgencyPolicy` is found (task 3's route; its e2e skips once a letter has reported the open decision).
 
 ### Task 5: Example data
 - **files**: `lib/Settings/profiles/municipality.json`

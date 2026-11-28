@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test'
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -18,7 +19,7 @@
  *
  * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
-import { expect, test } from '@playwright/test'
+import fs from 'fs'
 import { BASE_URL as BASE } from './base-url.ts'
 import {
 	adminActor,
@@ -56,7 +57,8 @@ test('UrgentDecisions: filtering on waiting shows three rows, each with the pill
 	for (const row of await rows.all()) {
 		await expect(row.getByText('Yes', { exact: true })).toBeVisible()
 	}
-	await expect(page.getByText(/3 of 5 urgent decisions/)).toBeVisible()
+	// The count line counts the rows the selected filter shows (board DcSpoedbesluiten: "5 of 5 urgent decisions · newest first").
+	await expect(page.getByText(/3 of 3 urgent decisions/)).toBeVisible()
 })
 
 // @e2e urgent-decision-procedure::the-mayor-declares-an-emergency-ordinance
@@ -154,15 +156,22 @@ test('UrgentDecisions: the ratified list downloads with two rows', async ({
 	await page.goto(LIST)
 	await page.getByRole('button', { name: /Ratified/ }).click()
 	await expect(page.locator('tbody tr')).toHaveCount(2)
+	// Download in the header runs the CSV export at once (headerButtons `export`); an
+	// older library opens the export dialog first, so that path is followed when it shows.
+	const download = page.waitForEvent('download')
 	await page
 		.getByRole('button', { name: /Download|Export/ })
 		.first()
 		.click()
 	const dialog = page.getByRole('dialog')
-	const download = page.waitForEvent('download')
-	await dialog
-		.getByRole('button', { name: /Download|Export/ })
-		.last()
-		.click()
-	expect((await download).suggestedFilename()).toMatch(/\.csv$/)
+	if (await dialog.isVisible().catch(() => false)) {
+		await dialog
+			.getByRole('button', { name: /Download|Export/ })
+			.last()
+			.click()
+	}
+	const file = await download
+	expect(file.suggestedFilename()).toMatch(/\.csv$/)
+	const csv = fs.readFileSync(await file.path(), 'utf8').trim().split(/\r?\n/)
+	expect(csv).toHaveLength(3)
 })

@@ -25,26 +25,116 @@
 				"sortKey": "@self.created",
 				"sortOrder": "desc",
 				"_note": "Urgent-decisions list (REQ-006). Default-filtered to isUrgent=true; quick filters split awaiting-ratification vs ratified via the materialised awaitingRatification calculation (no per-row N+1 — resolved as a pure OR list query). The awaitingRatification and lifecycle columns render as badges (icon + text, CSS variables — never colour alone). The view action navigates to the existing DecisionDetail page. CSV export via the shared ExportService + CnMassExportDialog.",
-				"filter": { "isUrgent": true },
-				"quickFilterMode": "dropdown",
-				"quickFilterMultiple": false,
+				"filter": {
+					"isUrgent": true
+				},
 				"quickFilters": [
-					{ "label": "All urgent", "filter": { "isUrgent": true }, "default": true },
-					{ "label": "Awaiting ratification", "filter": { "isUrgent": true, "awaitingRatification": true } },
-					{ "label": "Ratified", "filter": { "isUrgent": true, "awaitingRatification": false } }
+					{
+						"label": "All urgent decisions",
+						"filter": {
+							"isUrgent": true
+						},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Awaiting ratification",
+						"filter": {
+							"isUrgent": true,
+							"awaitingRatification": true
+						},
+						"showCount": true
+					},
+					{
+						"label": "Ratified",
+						"filter": {
+							"isUrgent": true,
+							"awaitingRatification": false
+						},
+						"showCount": true
+					}
 				],
 				"columns": [
-					{ "key": "title", "label": "Decision", "widget": "link" },
-					{ "key": "urgencyDeclaredAt", "label": "Declared" },
-					{ "key": "awaitingRatification", "label": "Awaiting ratification", "widget": "badge" },
-					{ "key": "lifecycle", "label": "Lifecycle", "widget": "badge" }
+					{
+						"key": "title",
+						"label": "Decision",
+						"widget": "link",
+						"secondary": [
+							"{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}",
+							"{urgencyDeclaredInOffice}",
+							"{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}",
+							"{body.name}"
+						],
+						"secondaryRefs": {
+							"body": {
+								"field": "urgencyDeclaredByBody",
+								"register": "decidiq",
+								"schema": "governance-body"
+							}
+						},
+						"width": "38%"
+					},
+					{
+						"key": "urgencyDeclaredAt",
+						"label": "Urgency declared",
+						"widget": "date"
+					},
+					{
+						"key": "awaitingRatification",
+						"label": "Awaiting ratification",
+						"widgetProps": {
+							"trueLabel": "Yes",
+							"falseLabel": "No",
+							"pill": true
+						}
+					},
+					{
+						"key": "lifecycle",
+						"label": "Lifecycle",
+						"widget": "badge",
+						"colorMap": {
+							"enacted": "success",
+							"decided": "primary",
+							"closed": "default",
+							"withdrawn": "default"
+						}
+					}
 				],
 				"actions": [
-					{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "DecisionDetail", "primary": true }
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "DecisionDetail",
+						"primary": true
+					}
 				],
 				"showMassExport": true,
-				"sidebar": { "enabled": true, "showMetadata": true },
-				"documentationUrl": "https://decidiq.conduction.nl"
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://decidiq.conduction.nl",
+				"_boardNote": "urgent-decisions-register task 4, board DcSpoedbesluiten: the title with the crumb Proposals and the count line ('5 of 5 urgent decisions · newest first'), Download and Actions, the quick filters as chips with their counts (All urgent decisions, Awaiting ratification, Ratified), the search field, the columns Decision (with who declared the urgency under it: the office, else the declaring body, and when it was reported to the ratifying body), Urgency declared, Awaiting ratification (Yes as a pill, No as a word) and Lifecycle, one row menu, and the footer line. The board's 'New urgent decision' button is not drawn: urgency is declared on a decision through the declaration (DeclareUrgencyDialog, guarded server-side), so a plain create here would make a decision that never lands on this list.",
+				"showTitle": true,
+				"showTitleIcon": false,
+				"breadcrumb": {
+					"label": "Proposals",
+					"route": "Motions"
+				},
+				"countText": "{shown} of {total} urgent decisions · newest first",
+				"footerNote": "click a column header to sort",
+				"searchPlaceholder": "Search this list",
+				"headerButtons": [
+					{
+						"action": "export"
+					},
+					{
+						"action": "actions-menu"
+					}
+				],
+				"showAdd": false
 			}
 		}
 	]
