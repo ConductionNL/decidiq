@@ -58,18 +58,20 @@ class BoardBookServiceTest extends TestCase {
 	/**
 	 * The meeting, two items and earlier packs as given.
 	 *
-	 * @param array<int, array<string, mixed>> $packs The earlier packs, newest first.
-	 * @param array<int, array<string, mixed>> $items The agenda items.
+	 * @param array<int, array<string, mixed>> $packs  The earlier packs, newest first.
+	 * @param array<int, array<string, mixed>> $items  The agenda items.
+	 * @param string                           $bodyId The meeting's governance body id.
 	 *
 	 * @return BoardBookService
 	 */
-	private function service(array $packs=[], ?array $items=null): BoardBookService {
+	private function service(array $packs=[], ?array $items=null, string $bodyId='raad'): BoardBookService {
 		$this->agenda = $this->createMock(BoardBookAgenda::class);
 		$this->agenda->method('meeting')->willReturnCallback(static fn (string $id): ?array => $id === 'm1' ? ['id' => 'm1', 'title' => 'Raad', 'scheduledDate' => '2025-01-15'] : null);
 		$this->agenda->method('items')->willReturn($items ?? [['id' => 'a', 'orderNumber' => 1, 'title' => 'Opening'], ['id' => 'b', 'orderNumber' => 2, 'title' => 'Begroting']]);
 		$this->agenda->method('packs')->willReturn($packs);
 		$this->agenda->method('attachments')->willReturn(['rows' => ['a' => [], 'b' => [['id' => '9', 'etag' => 'e']]], 'nodes' => ['a' => [], 'b' => []]]);
 		$this->agenda->method('bodyName')->willReturn('Gemeenteraad');
+		$this->agenda->method('bodyId')->willReturn($bodyId);
 		$this->renderer = $this->createMock(BoardBookRenderer::class);
 		$this->folders = $this->createMock(MeetingFolderService::class);
 		$this->packages = $this->createMock(MeetingPackageServiceInterface::class);
@@ -149,6 +151,7 @@ class BoardBookServiceTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'meeting' => 'm1',
+				'governanceBody' => 'raad',
 				'version' => 2,
 				'changeNote' => 'Bijlage begroting toegevoegd',
 				'generatedAt' => '2025-01-15T10:00:00Z',
@@ -162,6 +165,34 @@ class BoardBookServiceTest extends TestCase {
 			actual: $saved
 		);
 	}//end testCompilesTheNextVersionAndRecordsIt()
+
+	/**
+	 * A meeting without a governance body compiles a pack without one, so
+	 * only staff read it (REQ-005).
+	 *
+	 * @return void
+	 */
+	public function testAPackOfAMeetingWithoutABodyCarriesNone(): void {
+		$service = $this->service(bodyId: '');
+		$this->renderer->method('render')->willReturn(['pdf' => '%PDF << /Type /Page >>', 'skipped' => []]);
+		$file = $this->createMock(originalClassName: File::class);
+		$this->folders->method('meetingFile')->willReturnOnConsecutiveCalls(null, $file);
+		$this->folders->method('writeMeetingFile')->willReturn('Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad 2025-01-15 v1.pdf');
+		$this->delivery->method('deliver')->willReturn([]);
+		$saved = null;
+		$this->agenda->expects($this->once())->method('savePack')->willReturnCallback(
+			static function (array $pack) use (&$saved): array {
+				$saved = $pack;
+				return $pack;
+			}
+		);
+
+		$result = $service->compile(meetingId: 'm1', userId: 'griffier');
+
+		$this->assertTrue(condition: $result['success']);
+		$this->assertArrayHasKey(key: 'governanceBody', array: $saved);
+		$this->assertNull(actual: $saved['governanceBody']);
+	}//end testAPackOfAMeetingWithoutABodyCarriesNone()
 
 	/**
 	 * An existing file of that version is never overwritten.

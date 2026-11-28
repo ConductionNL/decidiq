@@ -180,6 +180,9 @@ class BoardBookAgendaTest extends TestCase {
 		$meeting = $agenda->meeting(meetingId: 'm1');
 		$this->assertEquals(expected: ['title' => 'Raadsvergadering', 'governanceBody' => 'raad', 'id' => 'm1'], actual: $meeting);
 		$this->assertSame(expected: 'Gemeenteraad', actual: $agenda->bodyName(meeting: $meeting));
+		$this->assertSame(expected: 'raad', actual: $agenda->bodyId(meeting: $meeting));
+		$this->assertSame(expected: 'raad', actual: $agenda->bodyId(meeting: ['governanceBody' => ['id' => 'raad']]));
+		$this->assertSame(expected: '', actual: $agenda->bodyId(meeting: ['title' => 'Zonder orgaan']));
 
 		$agenda->savePack(pack: ['meeting' => 'm1', 'version' => 3]);
 		$this->assertSame(expected: [['decidiq', 'meeting-pack', ['meeting' => 'm1', 'version' => 3]]], actual: $saved);
