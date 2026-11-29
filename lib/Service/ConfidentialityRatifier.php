@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * run as the system: the register lets only administrators update a
  * restriction, and the ratifying body's agenda is not the caller's to write.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  */
 class ConfidentialityRatifier {
 
@@ -75,7 +75,7 @@ class ConfidentialityRatifier {
 	 * @param ITimeFactory           $time          The clock.
 	 * @param LoggerInterface        $logger        Logs a placement that failed.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -98,7 +98,7 @@ class ConfidentialityRatifier {
 	 * @return array{status: string, restriction: array<string, mixed>} `not-needed`,
 	 *     `placed`, `no-meeting` or `not-placed`, and the restriction as it now is.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
 	public function place(array $restriction, array $params): array {
 		try {
@@ -145,7 +145,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @throws ConfidentialityImposeRefusedException On a refusal (400, 403, 404, 409 or 422).
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	public function ratify(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
@@ -197,7 +197,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	private function needsRatification(array $restriction): bool {
 		$ground = $this->load(id: (string)($restriction['ground'] ?? ''), schema: 'confidentiality-ground', asCaller: false);
@@ -213,7 +213,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	private function mayRatify(string $userId, array $restriction): bool {
 		if ($this->imposer->mayImpose(userId: $userId, bodyId: (string)($restriction['imposedByBody'] ?? '')) === true) {
@@ -234,7 +234,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
 	private function nextMeeting(string $bodyId): ?array {
 		if ($bodyId === '') {
@@ -268,7 +268,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @return string The item's id.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
 	private function createItem(array $meeting, array $restriction): string {
 		$meetingId = (string)($meeting['id'] ?? '');
@@ -302,7 +302,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
 	private function subjectOf(array $restriction): string {
 		$target = ConfidentialityImposer::TARGETS[(string)($restriction['scope'] ?? '')] ?? null;
@@ -326,7 +326,7 @@ class ConfidentialityRatifier {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 404.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	private function readable(string $id): array {
 		try {

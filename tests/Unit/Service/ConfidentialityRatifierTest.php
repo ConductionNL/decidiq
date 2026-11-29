@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Tests for ConfidentialityRatifier.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  */
 class ConfidentialityRatifierTest extends TestCase {
 
@@ -190,7 +190,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
 	 */
 	public function testTheRestrictionLandsOnTheRatifyingBodysNextAgenda(): void {
 		$result = $this->ratifier()->place(restriction: $this->objects['confidentiality-restriction']['r-1'], params: ['ratifyingBody' => 'body-raad']);
@@ -217,7 +217,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testTheDeadlineCanBeSetAndTheBodyDefaults(): void {
 		$result = $this->ratifier()->place(
@@ -235,7 +235,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testNoOpenMeetingIsReported(): void {
 		$restriction = $this->objects['confidentiality-restriction']['r-1'];
@@ -255,7 +255,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testNothingIsPlacedWhenNotNeededAndFailuresAreReported(): void {
 		$restriction = array_merge($this->objects['confidentiality-restriction']['r-1'], ['ground' => 'ground-woo']);
@@ -273,7 +273,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	public function testTheRatificationIsRecorded(): void {
 		$restriction = $this->ratifier()->ratify(userId: 'griffier', restrictionId: 'r-1', params: ['ratificationDecision' => ' dec-ratify ']);
@@ -291,7 +291,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	public function testTheRatifyingBodyMayRecordIt(): void {
 		$this->authorityOver = ['body-raad'];
@@ -305,7 +305,7 @@ class ConfidentialityRatifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
 	 */
 	public function testRefusals(): void {
 		$ratifier = $this->ratifier();

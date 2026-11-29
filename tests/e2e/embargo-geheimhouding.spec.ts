@@ -18,7 +18,7 @@
  * The target comes from base-url.ts (BASE_URL / PLAYWRIGHT_BASE_URL /
  * NEXTCLOUD_URL); there is no fallback to a shared container.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
  */
 import type { APIRequestContext } from '@playwright/test'
 

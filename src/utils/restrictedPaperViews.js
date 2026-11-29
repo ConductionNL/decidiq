@@ -15,7 +15,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} restrictionId The confidentiality restriction id.
  * @return {string} The URL.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 export function viewsUrl(restrictionId) {
 	return generateUrl(
@@ -32,7 +32,7 @@ export function viewsUrl(restrictionId) {
  *
  * @param {Array<object>} views The `views` list the endpoint answers.
  * @return {Array<{key: string, reader: string, at: string, paper: string, agendaItem: string}>} The rows.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 export function viewRows(views) {
 	if (!Array.isArray(views)) {
@@ -62,7 +62,7 @@ export function viewRows(views) {
  * @param {string} at The ISO 8601 time.
  * @param {string} [locale] The locale, for a test.
  * @return {string} The time, or the raw value when it is no date.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 export function viewTime(at, locale = undefined) {
 	const date = new Date(at)
@@ -82,7 +82,7 @@ export function viewTime(at, locale = undefined) {
  * @param {object} error The axios error.
  * @param {string} fallback The text when the server said nothing.
  * @return {string} The message.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 export function viewsRefusal(error, fallback) {
 	const message = error?.response?.data?.message

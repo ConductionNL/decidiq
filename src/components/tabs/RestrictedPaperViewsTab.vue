@@ -6,7 +6,7 @@
  first, read from GET /api/confidentiality/restrictions/{id}/views. The server
  lets only the imposing body's staff read the list; anyone else sees the
  refusal it answers. The rules live in src/utils/restrictedPaperViews.js.
- @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 -->
 <template>
 	<div class="restricted-paper-views" data-testid="restricted-paper-views">
@@ -69,7 +69,7 @@ export default {
 
 	components: { NcLoadingIcon },
 
-	/** @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding */
+	/** @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding */
 	mixins: [objectIdLoader],
 
 	data() {
@@ -80,7 +80,7 @@ export default {
 		/**
 		 * Read the openings of this restriction's papers.
 		 *
-		 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+		 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 		 */
 		async load() {
 			if (!this.objectId) return
@@ -102,7 +102,7 @@ export default {
 		 *
 		 * @param {string} at The ISO 8601 time.
 		 * @return {string} The time.
-		 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+		 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 		 */
 		time(at) {
 			return viewTime(at)

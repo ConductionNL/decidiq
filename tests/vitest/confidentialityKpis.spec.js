@@ -4,7 +4,7 @@
 /**
  * embargo-geheimhouding task 8: the four confidentiality KPIs on the dashboard.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
  */
 import { needsListEndpoint } from '@conduction/nextcloud-vue/src/utils/fetchFilterCounts.js'
 import { resolveFilterTokens } from '@conduction/nextcloud-vue/src/utils/resolveFilterTokens.js'

@@ -39,7 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Listener\ConfidentialityPublishedListener
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
  */
 final class ConfidentialityPublishedListenerTest extends TestCase {
 

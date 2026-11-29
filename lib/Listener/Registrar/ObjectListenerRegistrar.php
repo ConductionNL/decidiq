@@ -318,7 +318,7 @@ class ObjectListenerRegistrar {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	private function subscribeConfidentiality(IEventDispatcher $dispatcher): void {

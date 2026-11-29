@@ -9,7 +9,7 @@
   "Impose confidentiality" header action. The rules live in
   src/utils/confidentialityActions.js.
 
-  @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+  @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 -->
 <template>
 	<ConfidentialityDialogShell
@@ -81,7 +81,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
+		/** @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
 		organs() {
 			return [
 				{ id: 'body', label: this.t('decidiq', 'Body') },
@@ -90,7 +90,7 @@ export default {
 			]
 		},
 
-		/** @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
+		/** @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
 		payload() {
 			return imposePayload({
 				schema: this.schema || this.object?.['@self']?.schema || '',
@@ -102,7 +102,7 @@ export default {
 		},
 	},
 
-	/** @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
+	/** @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
 	async mounted() {
 		try {
 			const [grounds, bodies] = await Promise.all([
@@ -119,7 +119,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
+		/** @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground */
 		async confirm() {
 			this.working = true
 			this.error = await runModeration(

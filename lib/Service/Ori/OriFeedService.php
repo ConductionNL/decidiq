@@ -152,7 +152,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @return array<string, true> The withheld document ids.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
 	private function withheldDocuments(): array {
 		$documents = [];
@@ -198,7 +198,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
 	private function isWithheld(array $document, array $withheld): bool {
 		if (isset($withheld[(string)$document['id']]) === true) {

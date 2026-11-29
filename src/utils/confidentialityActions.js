@@ -30,7 +30,7 @@ export const IMPOSING_ORGANS = ['body', 'chair', 'executive-board']
  * @param {'impose'|'ratify'|'lift'} action The action.
  * @param {string} [restrictionId] The restriction, for ratify and lift.
  * @return {string} The URL.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function restrictionUrl(action, restrictionId = '') {
 	const base = '/apps/decidiq/api/confidentiality/restrictions'
@@ -46,7 +46,7 @@ export function restrictionUrl(action, restrictionId = '') {
  *
  * @param {string} schema The schema slug (confidentiality-ground, governance-body, decision).
  * @return {string} The URL.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function optionsUrl(schema) {
 	return generateUrl(`${OBJECTS}/${encodeURIComponent(schema)}?_limit=200`)
@@ -75,7 +75,7 @@ function idOf(row) {
  * @param {object|Array} data The list answer (`{ results }` or a plain array).
  * @param {string} schema The schema slug the rows come from.
  * @return {Array<{id: string, label: string}>} The options.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function objectOptions(data, schema) {
 	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
@@ -97,7 +97,7 @@ export function objectOptions(data, schema) {
  * @param {object} object The page's object.
  * @param {string} [preset] The body the page passes.
  * @return {string} The body id, or ''.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function defaultBodyOf(object, preset = '') {
 	for (const value of [preset, object?.decidingBody, object?.governanceBody, object?.body, object?.imposedByBody]) {
@@ -128,7 +128,7 @@ function chosen(choice) {
  * @param {string} form.organ The imposing organ.
  * @param {object|string|null} form.body The imposing body.
  * @return {object|null} The body, or null.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function imposePayload({ schema, target, ground, organ, body }) {
 	const scope = SCOPE_OF_SCHEMA[schema]
@@ -149,7 +149,7 @@ export function imposePayload({ schema, target, ground, organ, body }) {
  *
  * @param {object|string|null} decision The ratifying decision.
  * @return {object|null} The body, or null.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  */
 export function ratifyPayload(decision) {
 	const id = chosen(decision)
@@ -163,7 +163,7 @@ export function ratifyPayload(decision) {
  * @param {object|string|null} decision The lifting decision.
  * @param {string} conditions The lifting conditions, free text.
  * @return {object|null} The body, or null.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
  */
 export function liftPayload(decision, conditions = '') {
 	const id = chosen(decision)
@@ -179,7 +179,7 @@ export function liftPayload(decision, conditions = '') {
  * @param {object|string|null} decision The decision.
  * @param {string} conditions The lifting conditions (lift only).
  * @return {object|null} The body, or null.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  */
 export function decisionPayload(action, decision, conditions = '') {
 	return action === 'lift' ? liftPayload(decision, conditions) : ratifyPayload(decision)
@@ -191,7 +191,7 @@ export function decisionPayload(action, decision, conditions = '') {
  * @param {object} error The axios error.
  * @param {string} fallback The text when the server said nothing.
  * @return {string} The message.
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function refusalOf(error, fallback) {
 	const message = error?.response?.data?.message

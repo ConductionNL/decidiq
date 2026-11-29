@@ -1,7 +1,7 @@
 {
 	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
 	"_note": "Embargo & geheimhouding (DECLARATIVE CORE) — appended onto the bundled src/manifest.json by main.js::mergeManifestFragments (ADR-037). Index + detail pages for the geheimhoudingenregister and the configurable grounds list; schema refs BY SLUG (geheimhouding / geheimhouding-grond), never PascalCase. The geheimhoudingenregister index is the per-body overview (REQ-EMB-006). The awaiting-bekrachtiging KPI reads the declarative awaitingBekrachtigingCount aggregation; the OVERDUE narrowing (bekrachtigingDeadline < now) is computed in this view over the deadline column, because the aggregation filter DSL is equality-only (see fragment 65 aggregations _note). OUT-OF-CORE (imperative, not in this fragment): the impose/bekrachtig/opheffen dialogs (src/dialogs/*), the Dashboard stat widgets (mergePages replaces a same-id page wholesale, so a fragment cannot add a widget to the base Dashboard page without duplicating it), and the workflow action buttons wired to GeheimhoudingController routes.",
-	"_spec": "openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md",
+	"_spec": "openspec/specs/embargo-geheimhouding/spec.md",
 	"menu": [
 		{
 			"id": "ConfidentialityRestrictions",
@@ -24,7 +24,7 @@
 			"route": "/confidentiality-restrictions",
 			"type": "index",
 			"title": "Confidentiality register",
-			"_note": "spec: openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md (REQ-EMB-006). Geheimhoudingenregister index — the per-body overview. Columns scope/ground/imposedBy/imposedByBody/imposedAt/lifecycle/bekrachtigingDeadline; quick filters on lifecycle. The awaiting-bekrachtiging workload is this index filtered to lifecycle=opgelegd; overdue (bekrachtigingDeadline in the past) is read off the deadline column (the declarative awaitingBekrachtigingCount aggregation counts opgelegd per body; the overdue narrowing needs a time predicate the aggregation filter cannot express). Geheimhouding records are authenticated-only (never public / ORI), so no public predicate applies.",
+			"_note": "spec: openspec/specs/embargo-geheimhouding/spec.md (REQ-EMB-006). Geheimhoudingenregister index — the per-body overview. Columns scope/ground/imposedBy/imposedByBody/imposedAt/lifecycle/bekrachtigingDeadline; quick filters on lifecycle. The awaiting-bekrachtiging workload is this index filtered to lifecycle=opgelegd; overdue (bekrachtigingDeadline in the past) is read off the deadline column (the declarative awaitingBekrachtigingCount aggregation counts opgelegd per body; the overdue narrowing needs a time predicate the aggregation filter cannot express). Geheimhouding records are authenticated-only (never public / ORI), so no public predicate applies.",
 			"config": {
 				"register": "decidiq",
 				"schema": "confidentiality-restriction",
@@ -76,7 +76,7 @@
 				"widget-geheimhouding-views": "RestrictedPaperViewsTab"
 			},
 			"title": "Confidentiality",
-			"_note": "spec: openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md (REQ-EMB-006 / REQ-EMB-007). GeheimhoudingDetail. Record data leads 8-wide (scope + target reference, imposedBy/imposedByBody/imposedAt, bekrachtiging + opheffing fields when set); the resolved ground (citation incl. legacyCitation), imposedByBody, target, bekrachtigingsbesluit and opheffingsbesluit render as resolved references in the data + Related widgets. Audit trail is a sidebar tab (REQ-EMB-007: the per-geheimhouding view-audit list of stukken under geheimhouding is queryable here for griffie/staff — the audit logging itself is imperative and out of this declarative fragment). The impose/bekrachtig/opheffen action buttons (wired to GeheimhoudingController) are the imperative tail and are NOT declared here. confidentiality-term-and-lapse (REQ-EMB-023, board DcGeheimhouding): the header carries the status pill and, through headerWidget, the ratification line and the stepper; the body shows the Confidentiality card (the restriction's own fields, empty ones hidden), What the confidentiality covers (scope and target), Ground, Related and the four-step status timeline.",
+			"_note": "spec: openspec/specs/embargo-geheimhouding/spec.md (REQ-EMB-006 / REQ-EMB-007). GeheimhoudingDetail. Record data leads 8-wide (scope + target reference, imposedBy/imposedByBody/imposedAt, bekrachtiging + opheffing fields when set); the resolved ground (citation incl. legacyCitation), imposedByBody, target, bekrachtigingsbesluit and opheffingsbesluit render as resolved references in the data + Related widgets. Audit trail is a sidebar tab (REQ-EMB-007: the per-geheimhouding view-audit list of stukken under geheimhouding is queryable here for griffie/staff — the audit logging itself is imperative and out of this declarative fragment). The impose/bekrachtig/opheffen action buttons (wired to GeheimhoudingController) are the imperative tail and are NOT declared here. confidentiality-term-and-lapse (REQ-EMB-023, board DcGeheimhouding): the header carries the status pill and, through headerWidget, the ratification line and the stepper; the body shows the Confidentiality card (the restriction's own fields, empty ones hidden), What the confidentiality covers (scope and target), Ground, Related and the four-step status timeline.",
 			"config": {
 				"register": "decidiq",
 				"schema": "confidentiality-restriction",
@@ -236,7 +236,7 @@
 			"route": "/confidentiality-grounds",
 			"type": "index",
 			"title": "Confidentiality grounds",
-			"_note": "spec: openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md (REQ-EMB-002). Configurable grounds list — grounds are admin-editable DATA (add/edit/deactivate). Columns name/citation/legacyCitation/category/requiresBekrachtiging/active; quick filters on category and active. Deactivated grounds stay listed (and resolvable on old records) but the app-side ground picker excludes them for new geheimhoudingen (not expressible as a schema constraint).",
+			"_note": "spec: openspec/specs/embargo-geheimhouding/spec.md (REQ-EMB-002). Configurable grounds list — grounds are admin-editable DATA (add/edit/deactivate). Columns name/citation/legacyCitation/category/requiresBekrachtiging/active; quick filters on category and active. Deactivated grounds stay listed (and resolvable on old records) but the app-side ground picker excludes them for new geheimhoudingen (not expressible as a schema constraint).",
 			"config": {
 				"register": "decidiq",
 				"schema": "confidentiality-ground",
@@ -293,7 +293,7 @@
 			"route": "/confidentiality-grounds/:id",
 			"type": "detail",
 			"title": "Confidentiality ground",
-			"_note": "spec: openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md (REQ-EMB-002). GeheimhoudingGrondDetail. Ground data (name, citation, legacyCitation, category, requiresBekrachtiging, description, builtIn, active). Editable by administrators; deactivating a ground keeps it resolvable on existing geheimhoudingen.",
+			"_note": "spec: openspec/specs/embargo-geheimhouding/spec.md (REQ-EMB-002). GeheimhoudingGrondDetail. Ground data (name, citation, legacyCitation, category, requiresBekrachtiging, description, builtIn, active). Editable by administrators; deactivating a ground keeps it resolvable on existing geheimhoudingen.",
 			"config": {
 				"register": "decidiq",
 				"schema": "confidentiality-ground",

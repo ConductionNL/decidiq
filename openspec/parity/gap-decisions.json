@@ -1619,7 +1619,7 @@
     "row": "pub-07",
     "matrix": "decidiq",
     "decision": "decided-no",
-    "reason": "Specified without a change, decided no: A recorded non-goal: openspec/changes/embargo-geheimhouding/tasks.md states a passed deadline flags the restriction overdue and never lifts it automatically, because the body lifts secrecy by decision.",
+    "reason": "Specified without a change, decided no: A recorded non-goal: openspec/changes/archive/2026-11-29-embargo-geheimhouding/tasks.md states a passed deadline flags the restriction overdue and never lifts it automatically, because the body lifts secrecy by decision.",
     "change": null,
     "decidedOn": "2026-09-29"
   },

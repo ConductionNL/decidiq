@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * learns nothing about the target. The target is then read with the caller's
  * own object rights: a target they cannot read answers 404.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityImposer {
 
@@ -98,7 +98,7 @@ class ConfidentialityImposer {
 	 * @param ITimeFactory           $time          The clock.
 	 * @param LoggerInterface        $logger        Logs a classifier that could not be driven.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -124,8 +124,8 @@ class ConfidentialityImposer {
 	 *
 	 * @throws ConfidentialityImposeRefusedException On a refusal (400, 403, 404 or 422).
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-college-imposes-geheimhouding-on-a-document-for-the-raad
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-college-imposes-geheimhouding-on-a-document-for-the-raad
 	 */
 	public function impose(string $userId, array $params): array {
 		$request = self::request(params: $params);
@@ -157,7 +157,7 @@ class ConfidentialityImposer {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 400 when a value is missing or unknown.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public static function request(array $params): array {
 		$request = [];
@@ -195,7 +195,7 @@ class ConfidentialityImposer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function mayImpose(string $userId, string $bodyId): bool {
 		if ($userId === '') {
@@ -224,7 +224,7 @@ class ConfidentialityImposer {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 422.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
 	 */
 	private function requireSelectableGround(string $groundId): void {
 		$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
@@ -247,7 +247,7 @@ class ConfidentialityImposer {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 404.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	private function requireReadableTarget(string $scope, string $targetId): void {
 		try {
@@ -269,7 +269,7 @@ class ConfidentialityImposer {
 	 *
 	 * @return array<string, mixed> The stored restriction.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	private function record(array $request): array {
 		$restriction = [
@@ -307,7 +307,7 @@ class ConfidentialityImposer {
 	 *
 	 * @return string `closed`, `not-needed` (a paper, or already closed) or `not-updated`.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
 	 */
 	private function closeTarget(string $scope, string $targetId): string {
 		if (isset(self::CLASSIFIERS[$scope]) === false) {
