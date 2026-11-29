@@ -96,7 +96,7 @@ function queueingRegistry(namespace) {
  *   duplicate warning uses. The leaf module makes the
  *   `integrations.register(descriptor)` call itself, so the server/JS parity
  *   check (gate-24 R2) finds the registration at its own call site.
- * @spec openspec/changes/leaf-integrations/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md
  * @return {void}
  */
 export function registerLeaf(globalRef, leaf) {
