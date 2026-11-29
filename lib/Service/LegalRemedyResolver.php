@@ -51,7 +51,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -67,7 +67,7 @@ use OCA\Decidiq\Kernel\Contracts\LegalRemedyResolverInterface;
 /**
  * Resolves a decision type's remedy declaration onto a decision.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
  */
 final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	/**
@@ -97,7 +97,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @throws InvalidArgumentException When the declaration is missing or malformed.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function assertPublishable(array $type): void {
 		$remedies = ($type['legalRemedies'] ?? null);
@@ -164,7 +164,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @throws InvalidArgumentException When the type declares no remedies.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function resolve(array $type): array {
 		$this->assertPublishable(type: $type);
@@ -200,7 +200,7 @@ final class LegalRemedyResolver implements LegalRemedyResolverInterface {
 	 *
 	 * @return array<string, mixed> The decision, carrying its clause.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function stamp(array $decision, array $type): array {
 		if (is_array($decision['legalRemedyClause'] ?? null) === true && $decision['legalRemedyClause'] !== []) {

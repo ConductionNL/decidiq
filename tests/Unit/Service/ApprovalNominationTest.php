@@ -27,7 +27,7 @@ use RuntimeException;
 /**
  * A requester names the approver of a step, inside the step's group (REQ-DWP-009).
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
  */
 class ApprovalNominationTest extends TestCase {
 	/**

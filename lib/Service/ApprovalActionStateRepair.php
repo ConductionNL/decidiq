@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
 /**
  * Writes the terminal state onto stored approval actions that record an act.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
  */
 class ApprovalActionStateRepair implements ApprovalActionStateRepairInterface {
 	/**
@@ -65,7 +65,7 @@ class ApprovalActionStateRepair implements ApprovalActionStateRepairInterface {
 	 *
 	 * @return integer How many actions were repaired.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function repair(): int {
 		$repaired = 0;

@@ -9,7 +9,7 @@
  remounted so it reads the new stages. Above the chain the approver reads
  the decision's risk band, its score and the properties that produced it.
 
- @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  @spec openspec/changes/archive/2026-11-20-routes-send-proposal-along-route/specs/approval-routes/spec.md#requirement-req-rspr-001-a-proposal-is-sent-along-a-route-from-its-page
 -->
 <template>
@@ -78,7 +78,7 @@ export default {
 			 * Read the risk again for another decision.
 			 *
 			 * @return {void}
-			 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+			 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
 			 */
 			handler() {
 				this.loadRisk()
@@ -92,7 +92,7 @@ export default {
 		 * without one, or a read that fails, shows no risk block.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+		 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
 		 */
 		async loadRisk() {
 			if (!this.objectId) {

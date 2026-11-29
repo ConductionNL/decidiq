@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -57,7 +57,7 @@ use DateTimeImmutable;
 /**
  * Decides which granted approvals a change to the subject withdraws.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  */
 final class ApprovalBasisWatcher {
 	/**
@@ -76,7 +76,7 @@ final class ApprovalBasisWatcher {
 	 *
 	 * @return array<int, string> The paths that changed, in the order the basis declares them.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function changedPaths(array $step, array $before, array $after): array {
 		$basis = ($step['approvalBasis'] ?? []);
@@ -114,7 +114,7 @@ final class ApprovalBasisWatcher {
 	 *
 	 * @return array<int, array<string, mixed>> The withdrawn actions, each with its reason and the paths that caused it.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function withdrawals(
 		array $step,
@@ -160,7 +160,7 @@ final class ApprovalBasisWatcher {
 	 *
 	 * @return bool True when at least one grant is withdrawn.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function reopens(array $step, array $actions, array $before, array $after): bool {
 		return ($this->withdrawals(step: $step, actions: $actions, before: $before, after: $after) !== []);
@@ -177,7 +177,7 @@ final class ApprovalBasisWatcher {
 	 *
 	 * @return array<int, string> The actors, without duplicates.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function actorsToNotify(array $withdrawals): array {
 		$actors = [];

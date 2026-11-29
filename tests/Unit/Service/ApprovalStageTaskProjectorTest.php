@@ -289,7 +289,7 @@ class ApprovalStageTaskProjectorTest extends TestCase {
 	 * The task carries the subject, the step and the stage's due date, so the
 	 * assignee's inbox can show and sort the approval as a work item.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
 	 *
 	 * @return void
 	 */
@@ -321,7 +321,7 @@ class ApprovalStageTaskProjectorTest extends TestCase {
 	/**
 	 * A stage with no due date opens a task without one.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
 	 *
 	 * @return void
 	 */
@@ -341,7 +341,7 @@ class ApprovalStageTaskProjectorTest extends TestCase {
 	 * A due date that does not parse is left off, and the task still opens:
 	 * losing the date is better than losing the task.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
 	 *
 	 * @return void
 	 */

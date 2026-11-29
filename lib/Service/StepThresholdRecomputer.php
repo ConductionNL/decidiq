@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use DateTimeImmutable;
 /**
  * Applies a threshold change to the step it belongs to.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  */
 class StepThresholdRecomputer {
 	/**
@@ -72,7 +72,7 @@ class StepThresholdRecomputer {
 	 * @param RegisterObjectStore   $store    Reads the step, writes the stages and the action.
 	 * @param ApprovalRouteAdvancer $advancer Walks the route on, or rewinds it.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
@@ -91,7 +91,7 @@ class StepThresholdRecomputer {
 	 *
 	 * @return array<string, mixed>|null The recorded action, or null when the threshold did not change.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function stageChanged(array $before, array $after, string $actor): ?array {
 		if (self::thresholdOf(stage: $before) === self::thresholdOf(stage: $after)

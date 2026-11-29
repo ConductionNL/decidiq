@@ -2,7 +2,7 @@
   "x-openregister": {
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
-  "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process, reachability prerequisite. thresholdKind, thresholdValue, approvalBasis and stepKind existed ONLY on the ApprovalRoute step, which is the template. A running DecisionStage carried none of them, so the three services that read a step's configuration (ApprovalThresholdCalculator, ApprovalBasisWatcher, AdmissibilityVerdictService) had nothing to read even once they were called. This puts the four fields on the stage so the configuration travels with the work. Every one keeps the route step's own default, so no stored stage changes meaning. See openspec/changes/the-decision-as-a-walked-process/reachability-scope.md.",
+  "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process, reachability prerequisite. thresholdKind, thresholdValue, approvalBasis and stepKind existed ONLY on the ApprovalRoute step, which is the template. A running DecisionStage carried none of them, so the three services that read a step's configuration (ApprovalThresholdCalculator, ApprovalBasisWatcher, AdmissibilityVerdictService) had nothing to read even once they were called. This puts the four fields on the stage so the configuration travels with the work. Every one keeps the route step's own default, so no stored stage changes meaning. See openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/reachability-scope.md.",
   "components": {
     "schemas": {
       "DecisionStage": {

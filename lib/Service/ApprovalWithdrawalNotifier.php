@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Notifies the actors whose granted approvals were withdrawn.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  */
 class ApprovalWithdrawalNotifier {
 	/**
@@ -68,7 +68,7 @@ class ApprovalWithdrawalNotifier {
 	 *
 	 * @return int How many actors were notified.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function notify(array $withdrawals, string $deepLink): int {
 		$notified = 0;
@@ -97,7 +97,7 @@ class ApprovalWithdrawalNotifier {
 	 *
 	 * @return array<string, array{steps: array<int, int>, paths: array<int, string>}> Per actor.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public static function noticesPerActor(array $withdrawals): array {
 		$notices = [];
@@ -129,7 +129,7 @@ class ApprovalWithdrawalNotifier {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public static function message(array $steps, array $paths): string {
 		$changed = 'What you approved was changed';
@@ -153,7 +153,7 @@ class ApprovalWithdrawalNotifier {
 	 *
 	 * @return string The link.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function deepLink(string $subject, string $subjectSchema): string {
 		if ($subjectSchema === 'decision' && $subject !== '') {

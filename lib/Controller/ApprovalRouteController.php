@@ -168,7 +168,7 @@ class ApprovalRouteController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>> The stages.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	private function stagesFor(array $route, string $subject, string $subjectSchema): array {
 		if ((string)($route['origin'] ?? '') === 'adhoc') {
@@ -204,7 +204,7 @@ class ApprovalRouteController extends Controller {
 	 *
 	 * @return array<mixed, mixed> The nominations; empty when none were sent.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	private function nominations(): array {
 		$nominations = $this->request->getParam('nominations', []);
@@ -220,7 +220,7 @@ class ApprovalRouteController extends Controller {
 	 *
 	 * @return string The user id, or empty.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	private function requester(): string {
 		$user = $this->userSession->getUser();
@@ -345,7 +345,7 @@ class ApprovalRouteController extends Controller {
 	 * @return JSONResponse The clearance answer, or an error.
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	#[NoAdminRequired]
 	public function clearance(): JSONResponse {

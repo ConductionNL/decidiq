@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use DateTimeImmutable;
 /**
  * Withdraws stale approvals when their subject changes.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
  */
 class ApprovalStalenessService {
 	/**
@@ -75,7 +75,7 @@ class ApprovalStalenessService {
 	 *
 	 * @return array<int, array<string, mixed>> The withdrawn actions, each with its `withdrawnPaths`.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function subjectChanged(SubjectVersions $change): array {
 		if (trim($change->subject) === '') {
@@ -133,7 +133,7 @@ class ApprovalStalenessService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	private function writeWithdrawals(array $withdrawals, string $withdrawnAt): void {
 		foreach (array_keys($withdrawals) as $id) {
@@ -156,7 +156,7 @@ class ApprovalStalenessService {
 	 *
 	 * @return bool True when it is watched.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public static function isWatched(array $stage): bool {
 		$basis = ($stage['approvalBasis'] ?? []);
@@ -175,7 +175,7 @@ class ApprovalStalenessService {
 	 *
 	 * @return array<int, array<string, mixed>> The step's actions.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public static function actionsOfStep(array $actions, int $sequence): array {
 		return array_values(

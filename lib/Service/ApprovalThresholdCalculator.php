@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,7 +59,7 @@ use InvalidArgumentException;
 /**
  * Computes a step's outcome from its actions and its threshold.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  */
 final class ApprovalThresholdCalculator {
 	/**
@@ -122,7 +122,7 @@ final class ApprovalThresholdCalculator {
 	 *
 	 * @throws InvalidArgumentException When the threshold is not one the engine knows.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function required(array $step, int $approverCount): int {
 		$kind = (string)($step['thresholdKind'] ?? self::KIND_ALL);
@@ -171,7 +171,7 @@ final class ApprovalThresholdCalculator {
 	 *
 	 * @return array{outcome: string, granted: int, refused: int, required: int, approvers: int} The outcome and its inputs.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function outcome(array $step, array $actions, ?int $approverCount = null): array {
 		$tally = $this->tally(actions: $actions);
@@ -268,7 +268,7 @@ final class ApprovalThresholdCalculator {
 	 *
 	 * @throws InvalidArgumentException When nobody is named.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function recomputationAction(
 		array $step,

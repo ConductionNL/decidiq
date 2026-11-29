@@ -200,7 +200,7 @@ class DecisionPublicationService {
 	 *
 	 * @return array<string, mixed>|null The type, or null when there is none to read.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	private function typeOf(object $objectService, array $decision): ?array {
 		$typeId = trim((string)($decision['type'] ?? ''));

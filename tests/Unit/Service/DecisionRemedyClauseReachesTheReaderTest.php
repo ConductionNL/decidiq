@@ -210,7 +210,7 @@ class DecisionRemedyClauseReachesTheReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	public function testAPublishedDecisionReachesAnAnonymousReaderCarryingItsRemedyClause(): void {
@@ -298,7 +298,7 @@ class DecisionRemedyClauseReachesTheReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testATypeDeclaringNoRemediesIsRefusedAndNothingReachesAReader(): void {
 		$result = $this->publish(type: ['id' => 'type-1', 'name' => 'Besluit zonder rechtsmiddel']);
@@ -329,7 +329,7 @@ class DecisionRemedyClauseReachesTheReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testATypeDeclaringGeenTellsTheReaderNoRemedyIsOpen(): void {
 		$result = $this->publish(type: ['id' => 'type-1', 'legalRemedies' => [['kind' => 'geen']]]);
@@ -359,7 +359,7 @@ class DecisionRemedyClauseReachesTheReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testAnUntypedDecisionPublishesWithNoClauseRatherThanAnEmptyOne(): void {
 		$result = $this->publish(type: null, decision: $this->adoptedDecision(typeId: ''));

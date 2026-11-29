@@ -3,7 +3,7 @@
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
   "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process task 9.1 (REQ-DWP-009). A route step may let the requester name its approver, bounded by a Nextcloud group: `nominationGroup` on the ApprovalRoute step. ApprovalNomination checks the nominee is in that group when the route is sent and writes the nominee as the step's person; ApprovalRouteStepMapper copies the bound onto the stage, and `nominatedBy` records who named the approver. Properties only, so no schema version moves, as in 137-a-committee-step-names-its-body.",
-  "_spec": "openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-009-an-applicant-may-name-their-own-approver",
+  "_spec": "openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-009-an-applicant-may-name-their-own-approver",
   "components": {
     "schemas": {
       "ApprovalRoute": {

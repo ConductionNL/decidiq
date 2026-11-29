@@ -13,7 +13,7 @@
  *
  * @param {number|string|boolean|null|undefined} value The value.
  * @return {number|null}
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  */
 function asNumber(value) {
 	if (value === null || value === undefined || value === '' || typeof value === 'boolean') {
@@ -30,7 +30,7 @@ function asNumber(value) {
  *
  * @param {Array} basis The assessment's `basis`.
  * @return {Array<{property: string, value: string, points: number}>}
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  */
 export function riskBasisRows(basis) {
 	if (!Array.isArray(basis)) {
@@ -51,7 +51,7 @@ export function riskBasisRows(basis) {
  *
  * @param {object|null} decision The decision object.
  * @return {{band: string, score: number, basis: Array}|null}
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  */
 export function riskSummary(decision) {
 	const assessment = decision?.riskAssessment

@@ -75,7 +75,7 @@ export function buildTimeline(current) {
  * Who may withdraw a decision (REQ-DWP-005). Mirrors
  * DecisionWithdrawalService::ACTOR_KINDS; the server refuses anything else.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
  */
 export const WITHDRAWN_BY = ['bestuursorgaan', 'belanghebbende']
 
@@ -86,7 +86,7 @@ export const WITHDRAWN_BY = ['bestuursorgaan', 'belanghebbende']
  * @param {string} withdrawnBy The actor kind chosen in the form
  * @param {string} reason Why, written for the person who receives it
  * @return {{withdrawnBy: string, reason: string}|null}
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
  */
 export function buildWithdrawRequest(withdrawnBy, reason) {
 	if (!WITHDRAWN_BY.includes(withdrawnBy)) {

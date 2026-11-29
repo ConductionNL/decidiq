@@ -213,7 +213,7 @@ class ApprovalStageTaskProjector implements ApprovalStageTaskProjectorInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
 	 */
 	private function openTask(object $tasks, string $subject, array $stage): void {
 		$assignee = trim((string)($stage['assignedPerson'] ?? ''));
@@ -276,7 +276,7 @@ class ApprovalStageTaskProjector implements ApprovalStageTaskProjectorInterface 
 	 *
 	 * @return string|null The due date in ISO 8601, or null when there is none.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
 	 */
 	private function dueAtOf(array $stage): ?string {
 		$raw = trim((string)($stage['dueAt'] ?? ''));
