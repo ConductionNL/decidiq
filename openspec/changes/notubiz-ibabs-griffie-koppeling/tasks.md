@@ -6,25 +6,26 @@
 
 ## 1. Schemas in decidiq's register
 
-- [ ] 1.1 Add the register fragment `lib/Settings/register.d/146-sync-bindings-and-conflicts.json` with two schemas:
+- [x] 1.1 Add the register fragment `lib/Settings/register.d/146-sync-bindings-and-conflicts.json` with two schemas:
   - `ExternalIdentifier` (slug `external-identifier`): `localObjectType`, `localObjectId`, `provider` (enum `notubiz`, `ibabs`), `externalId`, `externalUrl`, `externalEtag`, `lastSyncedAt`, `lastModifiedLocal`, `lastModifiedExternal`.
   - `SyncConflict` (slug `sync-conflict`): `externalIdentifier` (ref), `localObjectType`, `localObjectId`, `field`, `localValue`, `externalValue`, `localChangedBy`, `localChangedAt`, `externalChangedBy`, `externalChangedAt`, `detectedAt`, `status` (enum `open`, `resolved-local`, `resolved-external`, `resolved-merged`), `resolvedBy`, `resolvedAt`, `resolution`.
   Read and write for the secretariat (griffie) and admins only. Example objects in the municipality example set (2 bindings, 2 conflicts: one open, one resolved).
   **Acceptance:** register tests pass; the fragment merges at load; the example set validates against the schemas.
 
-- [ ] 1.2 No domain schema change: an `ExternalIdentifier` points at the decidiq object (`localObjectType` + `localObjectId`, design D1), so Meeting, AgendaItem and the other domain schemas stay as they are. Existing decidiq schemas already carry what the original 1.2/`FractieRol` asked for: a member's faction is `Membership.faction` (register.d/106), fraction roles are `Post`s on the faction body (register.d/99), attendance is `MeetingAttendance` (register.d/103), written and oral questions are `MondelingeVraag`/`TechnischeVraag`.
+- [x] 1.2 No domain schema change: an `ExternalIdentifier` points at the decidiq object (`localObjectType` + `localObjectId`, design D1), so Meeting, AgendaItem and the other domain schemas stay as they are. Existing decidiq schemas already carry what the original 1.2/`FractieRol` asked for: a member's faction is `Membership.faction` (register.d/106), fraction roles are `Post`s on the faction body (register.d/99), attendance is `MeetingAttendance` (register.d/103), written and oral questions are `MondelingeVraag`/`TechnischeVraag`.
   **Acceptance:** no new property on a domain schema; this task closes with 1.1.
 
 ## 2. Conflict recording and resolution
 
-- [ ] 2.1 `SyncConflictService::record()`: integriq (or any importer) reports a field it found changed on both sides since the binding's `lastSyncedAt`; decidiq stores one open `SyncConflict` per (binding, field), and a second report for the same open (binding, field) updates that conflict's external side instead of adding another.
+- [x] 2.1 `SyncConflictService::record()`: integriq (or any importer) reports a field it found changed on both sides since the binding's `lastSyncedAt`; decidiq stores one open `SyncConflict` per (binding, field), and a second report for the same open (binding, field) updates that conflict's external side instead of adding another.
   **Acceptance:** unit tests for a new conflict, the repeated report and a report for an unknown binding (refused).
 
-- [ ] 2.2 `SyncConflictService::resolve()` with resolution `local`, `external` or `merged` (with a merged value): `external` and `merged` write the chosen value into the decidiq object's field; `local` keeps it. The conflict records `status`, `resolvedBy`, `resolvedAt` and `resolution`; the binding's `lastSyncedAt` moves to now. A resolved conflict cannot be resolved again. Sending the chosen value back to the provider is integriq's (section 5).
+- [x] 2.2 `SyncConflictService::resolve()` with resolution `local`, `external` or `merged` (with a merged value): `external` and `merged` write the chosen value into the decidiq object's field; `local` keeps it. The conflict records `status`, `resolvedBy`, `resolvedAt` and `resolution`; the binding's `lastSyncedAt` moves to now. A resolved conflict cannot be resolved again. Sending the chosen value back to the provider is integriq's (section 5).
   **Acceptance:** unit tests for all three paths, the second-resolve refusal and a merged resolution without a value (refused).
 
-- [ ] 2.3 API: `POST /api/sync-conflicts` (record) and `POST /api/sync-conflicts/{id}/resolve`, admin or secretariat only.
+- [x] 2.3 API: `POST /api/sync-conflicts` (record) and `POST /api/sync-conflicts/{id}/resolve`, admin or secretariat only.
   **Acceptance:** controller unit tests for 201/200, 400 on bad input, 403 for another user, 404 for an unknown id or binding.
+  Done: `SyncConflictService`, `SyncConflictController`, register fragment 146 + example and demo objects; the open-conflict lookup (`findOpenConflict`) is public so the screens can use it.
 
 ## 3. Screens
 
