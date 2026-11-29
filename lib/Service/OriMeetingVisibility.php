@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -40,7 +41,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
  */
-final class OriMeetingVisibility {
+final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
 	/**
 	 * The meeting lifecycle states an anonymous caller may see.
@@ -84,6 +85,7 @@ final class OriMeetingVisibility {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
+	#[\Override]
 	public function judges(string $resource): bool {
 		return in_array($resource, self::RESOURCES, true);
 	}//end judges()
@@ -99,6 +101,7 @@ final class OriMeetingVisibility {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
+	#[\Override]
 	public function filters(string $resource, array $filters): array {
 		if ($resource === 'events') {
 			$filters['isPublic'] = true;
@@ -117,6 +120,7 @@ final class OriMeetingVisibility {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
+	#[\Override]
 	public function visibleObjects(string $resource, iterable $objects): iterable {
 		if ($this->judges(resource: $resource) === false) {
 			return $objects;
@@ -147,6 +151,7 @@ final class OriMeetingVisibility {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
+	#[\Override]
 	public function shows(string $resource, array $object): bool {
 		if ($resource === 'events') {
 			return self::isPublicMeeting(meeting: $object);
@@ -161,7 +166,9 @@ final class OriMeetingVisibility {
 			return false;
 		}
 
-		return self::isPublicMeeting(meeting: $this->meeting(id: $meetingId));
+		$meeting = $this->meeting(id: $meetingId);
+
+		return self::isPublicMeeting(meeting: $meeting);
 	}//end shows()
 
 	/**

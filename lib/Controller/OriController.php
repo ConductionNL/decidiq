@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
 use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
@@ -114,9 +115,9 @@ class OriController extends CorsJsonController {
 	/**
 	 * The meeting and agenda-item rule of this request, made on first use.
 	 *
-	 * @var OriMeetingVisibility|null
+	 * @var OriMeetingVisibilityInterface|null
 	 */
-	private ?OriMeetingVisibility $meetingRule = null;
+	private ?OriMeetingVisibilityInterface $meetingRule = null;
 
 	/**
 	 * ORI resources whose visibility is OriVotePublicationRule's, not a filter:
@@ -236,7 +237,7 @@ class OriController extends CorsJsonController {
 		}//end try
 
 		$type = self::ORI_TYPE_MAP[$resource];
-		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: ($objects ?? []));
+		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: $objects);
 
 		return $this->collectionResponse(type: $type, items: $items);
 
@@ -422,11 +423,11 @@ class OriController extends CorsJsonController {
 	/**
 	 * The meeting and agenda-item rule, reading with OpenRegister's object service.
 	 *
-	 * @return OriMeetingVisibility
+	 * @return OriMeetingVisibilityInterface
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	private function meetingRule(): OriMeetingVisibility {
+	private function meetingRule(): OriMeetingVisibilityInterface {
 		if ($this->meetingRule === null) {
 			$this->meetingRule = new OriMeetingVisibility(objectService: $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
 		}
