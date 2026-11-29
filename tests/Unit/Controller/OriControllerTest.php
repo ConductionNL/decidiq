@@ -589,10 +589,15 @@ class OriControllerTest extends TestCase {
 	 */
 	public function testOrganizationsListIsNotLifecycleFiltered(): void {
 		$this->objectService->expects(self::once())->method('findAll')
-			->with(self::callback(fn (array $config): bool => isset($config['filters']['lifecycle']) === false && $config['filters']['schema'] === 'governance-body'))
+			->with(
+				self::callback(
+					callback: fn (array $config): bool => isset($config['filters']['lifecycle']) === false
+						&& $config['filters']['schema'] === 'governance-body'
+				)
+			)
 			->willReturn([$this->makeEntity(data: ['uuid' => 'gb-1', 'name' => 'Gemeenteraad'])]);
 
-		self::assertSame(1, $this->controller->index(resource: 'organizations')->getData()['count']);
+		self::assertSame(expected: 1, actual: $this->controller->index(resource: 'organizations')->getData()['count']);
 	}//end testOrganizationsListIsNotLifecycleFiltered()
 
 	/**
@@ -604,7 +609,12 @@ class OriControllerTest extends TestCase {
 	 */
 	public function testEventsListsPublicMeetingsLeftDraft(): void {
 		$this->objectService->expects(self::once())->method('findAll')
-			->with(self::callback(fn (array $config): bool => ($config['filters']['isPublic'] ?? null) === true && isset($config['filters']['lifecycle']) === false))
+			->with(
+				self::callback(
+					callback: fn (array $config): bool => ($config['filters']['isPublic'] ?? null) === true
+						&& isset($config['filters']['lifecycle']) === false
+				)
+			)
 			->willReturn(
 				[
 					$this->makeEntity(data: ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'scheduled', 'title' => 'Raad']),
@@ -614,7 +624,7 @@ class OriControllerTest extends TestCase {
 			);
 
 		$body = $this->controller->index(resource: 'events')->getData();
-		self::assertSame(1, $body['count']);
+		self::assertSame(expected: 1, actual: $body['count']);
 	}//end testEventsListsPublicMeetingsLeftDraft()
 
 	/**
@@ -626,7 +636,7 @@ class OriControllerTest extends TestCase {
 	 */
 	public function testShowEventByTheSameRule(): void {
 		$this->storeBySchema(
-			[
+			bySchema: [
 				'meeting' => [
 					'm-1' => ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'closed'],
 					'm-2' => ['uuid' => 'm-2', 'isPublic' => true, 'lifecycle' => 'draft'],
@@ -635,9 +645,9 @@ class OriControllerTest extends TestCase {
 			]
 		);
 
-		self::assertSame(Http::STATUS_OK, $this->controller->show(resource: 'events', id: 'm-1')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'events', id: 'm-2')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'events', id: 'm-3')->getStatus());
+		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller->show(resource: 'events', id: 'm-1')->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-2')->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'events', id: 'm-3')->getStatus());
 	}//end testShowEventByTheSameRule()
 
 	/**
@@ -650,7 +660,7 @@ class OriControllerTest extends TestCase {
 	 */
 	public function testAgendaItemsListFollowsItsMeeting(): void {
 		$this->storeBySchema(
-			[
+			bySchema: [
 				'meeting' => [
 					'open' => ['uuid' => 'open', 'isPublic' => true, 'lifecycle' => 'opened'],
 					'draft' => ['uuid' => 'draft', 'isPublic' => true, 'lifecycle' => 'draft'],
@@ -669,7 +679,7 @@ class OriControllerTest extends TestCase {
 		);
 
 		$body = $this->controller->index(resource: 'agendaitems')->getData();
-		self::assertSame(1, $body['count']);
+		self::assertSame(expected: 1, actual: $body['count']);
 	}//end testAgendaItemsListFollowsItsMeeting()
 
 	/**
@@ -681,7 +691,7 @@ class OriControllerTest extends TestCase {
 	 */
 	public function testShowAgendaItemByTheSameRule(): void {
 		$this->storeBySchema(
-			[
+			bySchema: [
 				'meeting' => [
 					'open' => ['uuid' => 'open', 'isPublic' => true, 'lifecycle' => 'adjourned'],
 					'draft' => ['uuid' => 'draft', 'isPublic' => true, 'lifecycle' => 'draft'],
@@ -694,9 +704,9 @@ class OriControllerTest extends TestCase {
 			]
 		);
 
-		self::assertSame(Http::STATUS_OK, $this->controller->show(resource: 'agendaitems', id: 'a-1')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'agendaitems', id: 'a-2')->getStatus());
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'agendaitems', id: 'a-3')->getStatus());
+		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller->show(resource: 'agendaitems', id: 'a-1')->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'agendaitems', id: 'a-2')->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->show(resource: 'agendaitems', id: 'a-3')->getStatus());
 	}//end testShowAgendaItemByTheSameRule()
 
 	/**

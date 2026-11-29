@@ -59,7 +59,7 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @dataProvider lifecycleProvider
 	 */
 	public function testAPublicMeetingIsShownByItsLifecycle(string $lifecycle, bool $expected): void {
-		self::assertSame($expected, OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true, 'lifecycle' => $lifecycle]));
+		self::assertSame(expected: $expected, actual: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true, 'lifecycle' => $lifecycle]));
 	}//end testAPublicMeetingIsShownByItsLifecycle()
 
 	/**
@@ -68,11 +68,11 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMeetingNotMarkedPublicIsWithheld(): void {
-		self::assertFalse(OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => false, 'lifecycle' => 'closed']));
-		self::assertFalse(OriMeetingVisibility::isPublicMeeting(meeting: ['lifecycle' => 'scheduled']));
-		self::assertFalse(OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => 'true', 'lifecycle' => 'scheduled']));
-		self::assertFalse(OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true]));
-		self::assertFalse(OriMeetingVisibility::isPublicMeeting(meeting: null));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => false, 'lifecycle' => 'closed']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicMeeting(meeting: ['lifecycle' => 'scheduled']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => 'true', 'lifecycle' => 'scheduled']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicMeeting(meeting: ['isPublic' => true]));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicMeeting(meeting: null));
 	}//end testAMeetingNotMarkedPublicIsWithheld()
 
 	/**
@@ -81,12 +81,12 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAgendaItemOnItsOwn(): void {
-		self::assertTrue(OriMeetingVisibility::isPublicItemOnItsOwn(item: []));
-		self::assertTrue(OriMeetingVisibility::isPublicItemOnItsOwn(item: ['public' => true, 'confidentiality' => 'public']));
-		self::assertTrue(OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => '']));
-		self::assertFalse(OriMeetingVisibility::isPublicItemOnItsOwn(item: ['public' => false]));
-		self::assertFalse(OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => 'internal']));
-		self::assertFalse(OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => 'confidential']));
+		self::assertTrue(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: []));
+		self::assertTrue(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: ['public' => true, 'confidentiality' => 'public']));
+		self::assertTrue(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => '']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: ['public' => false]));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => 'internal']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicItemOnItsOwn(item: ['confidentiality' => 'confidential']));
 	}//end testAnAgendaItemOnItsOwn()
 
 	/**
@@ -96,10 +96,10 @@ class OriMeetingVisibilityTest extends TestCase {
 	 */
 	public function testAnAgendaItemNeedsAPublicMeeting(): void {
 		$meeting = ['isPublic' => true, 'lifecycle' => 'opened'];
-		self::assertTrue(OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: $meeting));
-		self::assertFalse(OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: ['isPublic' => true, 'lifecycle' => 'draft']));
-		self::assertFalse(OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: null));
-		self::assertFalse(OriMeetingVisibility::isPublicAgendaItem(item: ['confidentiality' => 'confidential'], meeting: $meeting));
+		self::assertTrue(condition: OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: $meeting));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: ['isPublic' => true, 'lifecycle' => 'draft']));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicAgendaItem(item: [], meeting: null));
+		self::assertFalse(condition: OriMeetingVisibility::isPublicAgendaItem(item: ['confidentiality' => 'confidential'], meeting: $meeting));
 	}//end testAnAgendaItemNeedsAPublicMeeting()
 
 	/**
@@ -108,10 +108,10 @@ class OriMeetingVisibilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testMeetingIdOf(): void {
-		self::assertSame('m-1', OriMeetingVisibility::meetingIdOf(item: ['meeting' => 'm-1']));
-		self::assertSame('m-2', OriMeetingVisibility::meetingIdOf(item: ['meeting' => ['id' => 'm-2']]));
-		self::assertSame('m-3', OriMeetingVisibility::meetingIdOf(item: ['meeting' => ['uuid' => 'm-3']]));
-		self::assertNull(OriMeetingVisibility::meetingIdOf(item: ['meeting' => '']));
-		self::assertNull(OriMeetingVisibility::meetingIdOf(item: []));
+		self::assertSame(expected: 'm-1', actual: OriMeetingVisibility::meetingIdOf(item: ['meeting' => 'm-1']));
+		self::assertSame(expected: 'm-2', actual: OriMeetingVisibility::meetingIdOf(item: ['meeting' => ['id' => 'm-2']]));
+		self::assertSame(expected: 'm-3', actual: OriMeetingVisibility::meetingIdOf(item: ['meeting' => ['uuid' => 'm-3']]));
+		self::assertNull(actual: OriMeetingVisibility::meetingIdOf(item: ['meeting' => '']));
+		self::assertNull(actual: OriMeetingVisibility::meetingIdOf(item: []));
 	}//end testMeetingIdOf()
 }//end class

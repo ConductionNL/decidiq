@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
+
 /**
  * Pure predicates for the public visibility of a meeting and an agenda item.
  *
@@ -45,6 +48,148 @@ final class OriMeetingVisibility {
 	 * @var list<string>
 	 */
 	public const PUBLIC_MEETING_STATES = ['scheduled', 'opened', 'paused', 'adjourned', 'closed'];
+
+	/**
+	 * The ORI resources this rule judges.
+	 *
+	 * @var list<string>
+	 */
+	public const RESOURCES = ['events', 'agendaitems'];
+
+	/**
+	 * Meetings read in this request: id => meeting (null = absent).
+	 *
+	 * @var array<string, array<string, mixed>|null>
+	 */
+	private array $meetings = [];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param object $objectService The OpenRegister object service the caller reads with
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function __construct(
+		private readonly object $objectService,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether this rule judges an ORI resource.
+	 *
+	 * @param string $resource The ORI resource slug
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function judges(string $resource): bool {
+		return in_array($resource, self::RESOURCES, true);
+	}//end judges()
+
+	/**
+	 * The OpenRegister filters for a judged resource's list: only meetings marked
+	 * public are read; agenda items are judged one by one.
+	 *
+	 * @param string                    $resource The ORI resource slug
+	 * @param array<string, mixed>      $filters  The register and schema filters
+	 *
+	 * @return array<string, mixed> The filters
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function filters(string $resource, array $filters): array {
+		if ($resource === 'events') {
+			$filters['isPublic'] = true;
+		}
+
+		return $filters;
+	}//end filters()
+
+	/**
+	 * The objects of a list an anonymous caller may see; other resources pass unchanged.
+	 *
+	 * @param string   $resource The ORI resource slug
+	 * @param iterable $objects  The objects the list read
+	 *
+	 * @return iterable The visible objects
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function visibleObjects(string $resource, iterable $objects): iterable {
+		if ($this->judges(resource: $resource) === false) {
+			return $objects;
+		}
+
+		$visible = [];
+		foreach ($objects as $object) {
+			$data = $object;
+			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+				$data = $object->jsonSerialize();
+			}
+
+			if (is_array($data) === true && $this->shows(resource: $resource, object: $data) === true) {
+				$visible[] = $data;
+			}
+		}
+
+		return $visible;
+	}//end visibleObjects()
+
+	/**
+	 * Whether an anonymous caller may see one meeting or agenda item.
+	 *
+	 * @param string               $resource `events` or `agendaitems`
+	 * @param array<string, mixed> $object   The meeting or agenda item
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function shows(string $resource, array $object): bool {
+		if ($resource === 'events') {
+			return self::isPublicMeeting(meeting: $object);
+		}
+
+		if (self::isPublicItemOnItsOwn(item: $object) === false) {
+			return false;
+		}
+
+		$meetingId = self::meetingIdOf(item: $object);
+		if ($meetingId === null) {
+			return false;
+		}
+
+		return self::isPublicMeeting(meeting: $this->meeting(id: $meetingId));
+	}//end shows()
+
+	/**
+	 * The meeting with this id, read once per request; null when it does not exist.
+	 *
+	 * @param string $id The meeting id
+	 *
+	 * @return array<string, mixed>|null The meeting
+	 */
+	private function meeting(string $id): ?array {
+		if (array_key_exists($id, $this->meetings) === true) {
+			return $this->meetings[$id];
+		}
+
+		$meeting = null;
+		try {
+			$entity = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+			if ($entity !== null) {
+				$meeting = $entity->jsonSerialize();
+			}
+		} catch (DoesNotExistException $e) {
+			$meeting = null;
+		}
+
+		$this->meetings[$id] = $meeting;
+
+		return $meeting;
+	}//end meeting()
 
 	/**
 	 * Whether a meeting is public.
