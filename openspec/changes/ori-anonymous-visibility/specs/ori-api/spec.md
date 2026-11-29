@@ -1,4 +1,4 @@
-# Spec Delta: ori-api — what an anonymous caller sees of meetings, agenda items and bodies
+# Spec Delta: ori-api: what an anonymous caller sees of meetings, agenda items and bodies
 
 ## ADDED Requirements
 
