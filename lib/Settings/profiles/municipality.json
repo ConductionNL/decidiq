@@ -6303,6 +6303,88 @@
 						"author": "00000000-0000-0000-0000-000000000000",
 						"agendaItem": "notulen-2024-12-18"
 					}
+				],
+				"external-identifier": [
+					{
+						"@self": {
+							"configuration": "decidiq",
+							"register": "decidiq",
+							"schema": "external-identifier"
+						},
+						"slug": "notubiz-commissie-ruimte-2026-11-03",
+						"localObjectType": "meeting",
+						"localObjectId": "commissie-ruimte-2026-11-03",
+						"provider": "notubiz",
+						"externalId": "nb-4411",
+						"externalUrl": "https://amsterdam.notubiz.nl/vergadering/4411",
+						"externalEtag": "W/\"4411-17\"",
+						"lastSyncedAt": "2026-11-03T10:00:00+01:00",
+						"lastModifiedLocal": "2026-11-03T10:35:00+01:00",
+						"lastModifiedExternal": "2026-11-03T10:30:00+01:00"
+					},
+					{
+						"@self": {
+							"configuration": "decidiq",
+							"register": "decidiq",
+							"schema": "external-identifier"
+						},
+						"slug": "notubiz-begroting-2026-bespreking",
+						"localObjectType": "agenda-item",
+						"localObjectId": "begroting-2026-bespreking",
+						"provider": "notubiz",
+						"externalId": "nb-ap-90213",
+						"externalUrl": "https://amsterdam.notubiz.nl/agendapunt/90213",
+						"lastSyncedAt": "2026-11-02T09:15:00+01:00",
+						"lastModifiedLocal": "2026-11-01T16:40:00+01:00",
+						"lastModifiedExternal": "2026-11-02T09:10:00+01:00"
+					}
+				],
+				"sync-conflict": [
+					{
+						"@self": {
+							"configuration": "decidiq",
+							"register": "decidiq",
+							"schema": "sync-conflict"
+						},
+						"slug": "conflict-commissie-ruimte-locatie",
+						"externalIdentifier": "notubiz-commissie-ruimte-2026-11-03",
+						"localObjectType": "meeting",
+						"localObjectId": "commissie-ruimte-2026-11-03",
+						"provider": "notubiz",
+						"field": "location",
+						"localValue": "Stadhuis Amsterdam, Raadzaal",
+						"externalValue": "Stadhuis Amsterdam, Burgerzaal",
+						"localChangedBy": "Fatima El Amrani",
+						"localChangedAt": "2026-11-03T10:35:00+01:00",
+						"externalChangedBy": "Griffie Amsterdam",
+						"externalChangedAt": "2026-11-03T10:30:00+01:00",
+						"detectedAt": "2026-11-03T10:45:00+01:00",
+						"status": "open"
+					},
+					{
+						"@self": {
+							"configuration": "decidiq",
+							"register": "decidiq",
+							"schema": "sync-conflict"
+						},
+						"slug": "conflict-begroting-titel",
+						"externalIdentifier": "notubiz-begroting-2026-bespreking",
+						"localObjectType": "agenda-item",
+						"localObjectId": "begroting-2026-bespreking",
+						"provider": "notubiz",
+						"field": "title",
+						"localValue": "Kadernota begroting 2026",
+						"externalValue": "Kadernota 2026",
+						"localChangedBy": "Jan de Vries",
+						"localChangedAt": "2026-11-01T16:40:00+01:00",
+						"externalChangedBy": "Griffie Amsterdam",
+						"externalChangedAt": "2026-11-01T16:55:00+01:00",
+						"detectedAt": "2026-11-01T17:00:00+01:00",
+						"status": "resolved-local",
+						"resolvedBy": "Maria Garcia",
+						"resolvedAt": "2026-11-02T09:15:00+01:00",
+						"resolution": "De titel uit de kadernota zelf blijft leidend."
+					}
 				]
 			}
 		}

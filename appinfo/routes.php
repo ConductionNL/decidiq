@@ -516,6 +516,11 @@ $extra = [
         ['name' => 'annotation#destroyOwn', 'url' => '/api/annotations/own',                       'verb' => 'DELETE'],
         ['name' => 'annotation#update',     'url' => '/api/annotations/{id}',                      'verb' => 'PUT'],
         ['name' => 'annotation#destroy',    'url' => '/api/annotations/{id}',                      'verb' => 'DELETE'],
+        // notubiz-ibabs-griffie-koppeling (REQ-NIK-004): a sync reports a field
+        // changed on both sides; the secretariat resolves the conflict.
+        // @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+        ['name' => 'syncConflict#create',  'url' => '/api/sync-conflicts',              'verb' => 'POST'],
+        ['name' => 'syncConflict#resolve', 'url' => '/api/sync-conflicts/{id}/resolve', 'verb' => 'POST'],
 ];
 
 // Preferred path: the OpenRegister AppHost owns the canonical route table.
