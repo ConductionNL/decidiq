@@ -202,7 +202,7 @@ class FormResponseReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/leaf-integrations/tasks.md#task-4-forms-leaf--reaction-intake-on-consultationdetail
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md#task-4-forms-leaf--reaction-intake-on-consultationdetail
 	 */
 	private function rows(string $sql, int $formId): array {
 		// The connection binds parameters as strings; the form id column compares them as integers.

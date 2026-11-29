@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -39,7 +39,7 @@ use OCP\ICacheFactory;
 /**
  * The compile state per meeting.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
  */
 class BoardBookJobState {
 
@@ -99,7 +99,7 @@ class BoardBookJobState {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function set(string $meetingId, string $state, array $outcome=[]): void {
 		$value = (string)json_encode(['state' => $state, 'outcome' => $outcome, 'at' => time()]);
@@ -118,7 +118,7 @@ class BoardBookJobState {
 	 *
 	 * @return array{state: string, outcome: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function get(string $meetingId): array {
 		$decoded = json_decode($this->stored(meetingId: $meetingId), true);
@@ -142,7 +142,7 @@ class BoardBookJobState {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function inFlight(string $meetingId): bool {
 		return in_array($this->get(meetingId: $meetingId)['state'], self::IN_FLIGHT, true);
@@ -155,7 +155,7 @@ class BoardBookJobState {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	private function stored(string $meetingId): string {
 		if ($this->shared === true) {

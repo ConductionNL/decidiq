@@ -1,5 +1,5 @@
 ---
-status: draft
+status: implemented
 ---
 
 # Spec: leaf-integrations — calendar, contacts, polls and forms leaves + Mail-sidebar linking
@@ -12,17 +12,13 @@ Mail sidebar (`configuration.linkedTypes` + `configuration.mailObjectTemplate`) 
 existing email tabs presuppose. Everything is declarative: manifest widgets and register
 configuration, no bespoke components.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: REQ-LEAF-001 — The meeting detail SHALL offer a calendar leaf
 
 The `MeetingIntegrations` page SHALL declare a widget
-`{"type": "integration", "integrationId": "calendar"}` so a meeting — a `schema:Event` with
-`scheduledDate`, `endDate`, `location`, `virtualLocation` and `eventAttendanceMode` — is
-surfaced through the registry's calendar leaf alongside the existing `mi-deck`, `mi-talk`,
-`mi-files` and `mi-notes` widgets. The system SHALL NOT add a calendar surface for
-action-item deadlines: `ActionItem` is a read-only CalDAV VTODO projection whose `dueDate`
-already surfaces via the existing `tasks` leaf and the Tasks app.
+`{"type": "integration", "integrationId": "calendar"}` so a meeting is surfaced through the
+registry's calendar leaf. The system SHALL NOT add a calendar surface for action-item deadlines.
 
 #### Scenario: Calendar leaf renders on the meeting integrations page
 - **GIVEN** the Nextcloud Calendar app is enabled
@@ -34,15 +30,16 @@ already surfaces via the existing `tasks` leaf and the Tasks app.
 - **WHEN** all `integrationId: "calendar"` widgets are collected
 - **THEN** exactly one exists, on `MeetingIntegrations`, and none on `ActionItemDetail` or `AgendaItemIntegrations`
 
+Detail: a meeting is a `schema:Event` with `scheduledDate`, `endDate`, `location`,
+`virtualLocation` and `eventAttendanceMode`; the calendar leaf sits alongside the existing
+`mi-deck`, `mi-talk`, `mi-files` and `mi-notes` widgets. `ActionItem` is a read-only CalDAV VTODO
+projection whose `dueDate` already surfaces via the existing `tasks` leaf and the Tasks app.
+
 ### Requirement: REQ-LEAF-002 — People and body pages SHALL offer a contacts leaf
 
 The `ParticipantDetail` and `GovernanceBodyDetail` pages SHALL each declare a widget
 `{"type": "integration", "integrationId": "contacts"}`, surfacing Nextcloud Contacts against
-the people-shaped data decidiq stores (`Participant.email`, `Participant.nextcloudUserId`;
-`Person.email`, `Person.contactDetails`; the `ContactDetail` schema's `type`/`value`/`label`
-records with `person` and `governanceBody` refs). Because no Person detail page exists in the
-manifest, the participant page is the person-facing placement; the widget SHALL move to a
-Person page if one is introduced.
+the people-shaped data decidiq stores.
 
 #### Scenario: Contacts leaf on the participant page
 - **GIVEN** the Nextcloud Contacts app is enabled
@@ -54,15 +51,18 @@ Person page if one is introduced.
 - **WHEN** a user opens a governance body's detail page
 - **THEN** the contacts leaf widget renders alongside the existing `body-files` widget
 
+Detail: the people-shaped data is `Participant.email`, `Participant.nextcloudUserId`;
+`Person.email`, `Person.contactDetails`; the `ContactDetail` schema's `type`/`value`/`label`
+records with `person` and `governanceBody` refs. Because no Person detail page exists in the
+manifest, the participant page is the person-facing placement; the widget SHALL move to a
+Person page if one is introduced.
+
 ### Requirement: REQ-LEAF-003 — Straw polls SHALL be offered as an advisory polls leaf, upstream of formal voting
 
 The `ConsultationDetail` page and the `DecisionIntegrations` page SHALL declare a widget
-`{"type": "integration", "integrationId": "polls"}` titled as a straw poll, so citizen
-participation and pre-decision sounding can run an informal poll before a formal
-`VotingRound` is opened. The poll surface SHALL be advisory only: it SHALL NOT create,
-mutate or substitute for `VotingRound`, `Vote` or `CitizenVote` objects, and formal voting
-SHALL remain exclusively with decidiq's voting system (`VotingRoundOpener`,
-`VoteCastingService`, `VotingRoundCloser`).
+`{"type": "integration", "integrationId": "polls"}` titled as a straw poll. The poll surface
+SHALL be advisory only: it SHALL NOT create, mutate or substitute for `VotingRound`, `Vote` or
+`CitizenVote` objects.
 
 #### Scenario: Straw poll on a consultation
 - **GIVEN** a `PublicConsultation` and the Nextcloud Polls app enabled
@@ -78,6 +78,10 @@ SHALL remain exclusively with decidiq's voting system (`VotingRoundOpener`,
 - **GIVEN** a completed straw poll linked to a decision
 - **WHEN** decidiq objects for that decision are inspected
 - **THEN** no `VotingRound`, `Vote` or `CitizenVote` object was created or modified by the poll surface
+
+Detail: the straw poll lets citizen participation and pre-decision sounding run an informal
+poll before a formal `VotingRound` is opened. Formal voting SHALL remain exclusively with
+decidiq's voting system (`VotingRoundOpener`, `VoteCastingService`, `VotingRoundCloser`).
 
 ### Requirement: REQ-LEAF-004 — Consultation intake SHALL be offered via the forms leaf into the existing reaction path
 
@@ -100,12 +104,9 @@ structured intake channel of a `PublicConsultation`. Imported form responses SHA
 
 ### Requirement: REQ-LEAF-005 — Mail-sidebar linking SHALL be declared on the schemas that carry email surfaces
 
-`lib/Settings/decidesk_register.json` SHALL declare `configuration.linkedTypes` — including
-the registry's mail linked-type id (validated against `IntegrationRegistry::listIds()` plus
-the legacy allow-list; import fails loudly on an unknown id) — on exactly `Meeting`,
-`Decision`, `AgendaItem` and `ActionItem`, so the Mail sidebar can link an email to the
-objects whose detail pages already render email/files tabs. The register `version` SHALL be
-bumped in the same change (schema re-import is version-gated).
+`lib/Settings/decidesk_register.json` SHALL declare `configuration.linkedTypes`, including
+the registry's mail linked-type id, on exactly `Meeting`, `Decision`, `AgendaItem` and
+`ActionItem`, and SHALL bump the register `version` in the same change.
 
 #### Scenario: The Mail sidebar offers the four schemas
 - **GIVEN** the register has been re-imported after the version bump
@@ -118,15 +119,17 @@ bumped in the same change (schema re-import is version-gated).
 - **WHEN** the register is imported
 - **THEN** the import fails with an `InvalidArgumentException` naming the allowed ids, rather than silently accepting the value
 
+Detail: the linked-type id is validated against `IntegrationRegistry::listIds()` plus the
+legacy allow-list, and import fails loudly on an unknown id. The four schemas are the objects
+whose detail pages already render email/files tabs, so the Mail sidebar can link an email to
+them. The version bump is needed because schema re-import is version-gated.
+
 ### Requirement: REQ-LEAF-006 — Create-from-email SHALL exist for draft decisions only
 
 The `Decision` schema SHALL declare `configuration.mailObjectTemplate` mapping `title` ←
 `{{subject}}`, `text` ← `{{preview}}`, `externalReference` ← `{{mailRef}}`, with the verbatim
-values `lifecycle: "draft"` and `decisionType: "resolution"`, so the Mail sidebar's
-create-from-email button produces an inert draft decision. No other decidiq schema SHALL
-declare `mailObjectTemplate`; in particular `ActionItem` SHALL NOT, because create-from-email
-writes through `ObjectService::saveObject()` and the `action-item` schema is a read-only
-CalDAV VTODO projection that rejects such writes.
+values `lifecycle: "draft"` and `decisionType: "resolution"`. No other decidiq schema SHALL
+declare `mailObjectTemplate`.
 
 #### Scenario: A decision is created from an email as a draft
 - **GIVEN** an email with subject "Parking garage contract" open in Mail
@@ -138,6 +141,11 @@ CalDAV VTODO projection that rejects such writes.
 - **GIVEN** the register JSON after this change
 - **WHEN** all `mailObjectTemplate` declarations are collected
 - **THEN** exactly one exists, on the `Decision` schema
+
+Detail: the template makes the Mail sidebar's create-from-email button produce an inert draft
+decision. In particular `ActionItem` SHALL NOT declare one, because create-from-email writes
+through `ObjectService::saveObject()` and the `action-item` schema is a read-only CalDAV VTODO
+projection that rejects such writes.
 
 ### Requirement: REQ-LEAF-007 — Every new leaf SHALL degrade gracefully when its app is absent
 

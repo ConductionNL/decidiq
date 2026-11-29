@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * The meeting, its agenda and its earlier packs, as plain arrays.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
  */
 class BoardBookAgenda {
 
@@ -78,7 +78,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
 	public function meeting(string $meetingId): ?array {
 		$meeting = $this->one(id: $meetingId, schema: 'meeting');
@@ -100,7 +100,7 @@ class BoardBookAgenda {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
 	public function bodyId(array $meeting): string {
 		return $this->idOf(value: ($meeting['governanceBody'] ?? null));
@@ -113,7 +113,7 @@ class BoardBookAgenda {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function bodyName(array $meeting): string {
 		$bodyId = $this->idOf(value: ($meeting['governanceBody'] ?? null));
@@ -131,7 +131,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function items(string $meetingId): array {
 		$items = $this->linkedTo(schema: 'agenda-item', meetingId: $meetingId);
@@ -147,7 +147,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
 	public function packs(string $meetingId): array {
 		$packs = $this->linkedTo(schema: self::PACK_SCHEMA, meetingId: $meetingId);
@@ -163,7 +163,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array{rows: array<string, array<int, array<string, mixed>>>, nodes: array<string, array<int, object>>}
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function attachments(array $items): array {
 		$rows = [];
@@ -192,7 +192,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<string, mixed> The pack as saved.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
 	public function savePack(array $pack): array {
 		$saved = $this->objectService->saveObject(
@@ -211,7 +211,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	private function one(string $id, string $schema): ?array {
 		try {
@@ -236,7 +236,7 @@ class BoardBookAgenda {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	private function linkedTo(string $schema, string $meetingId): array {
 		try {

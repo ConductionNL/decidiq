@@ -7,7 +7,7 @@
  * registration moved behind a shared helper the check saw zero JS
  * registrations and reported both server leaves as phantom.
  *
- * @spec openspec/changes/leaf-integrations/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-leaf-integrations/tasks.md
  */
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'

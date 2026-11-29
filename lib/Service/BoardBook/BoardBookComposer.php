@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -34,7 +34,7 @@ namespace OCA\Decidiq\Service\BoardBook;
  * An agenda item is `{id, title, orderNumber, itemType, description,
  * confidentiality}`; an attachment is `{id, name, etag, mime, size}`.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
  */
 class BoardBookComposer {
 
@@ -79,7 +79,7 @@ class BoardBookComposer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
 	public function isConfidential(array $item): bool {
 		return ($item['confidentiality'] ?? 'internal') === 'confidential';
@@ -94,7 +94,7 @@ class BoardBookComposer {
 	 *
 	 * @return string `sha256:<hex>`.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function fingerprint(array $items, array $attachments): string {
 		$state = [];
@@ -118,7 +118,7 @@ class BoardBookComposer {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function bookmarks(array $items): array {
 		$bookmarks = [];
@@ -137,7 +137,7 @@ class BoardBookComposer {
 	 *
 	 * @return string E.g. `Vergaderbundel Raadsvergadering 2025-01-15 v2.pdf`.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-006-offline-delivery-into-attendees-own-files
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-006-offline-delivery-into-attendees-own-files
 	 */
 	public function fileName(array $meeting, int $version): string {
 		$parts = ['Vergaderbundel'];
@@ -165,7 +165,7 @@ class BoardBookComposer {
 	 *
 	 * @return string An HTML fragment.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function frontMatter(array $meeting, string $bodyName, array $items): string {
 		$cover = ['<div class="cover">'];
@@ -205,7 +205,7 @@ class BoardBookComposer {
 	 *
 	 * @return string An HTML fragment that starts on a new page.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-005-access-control-and-confidential-item-exclusion
 	 */
 	public function section(array $item): string {
 		$html = [
@@ -240,7 +240,7 @@ class BoardBookComposer {
 	 *
 	 * @return string An HTML fragment that starts on a new page.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
 	 */
 	public function placeholder(string $fileName): string {
 		return implode(
@@ -262,7 +262,7 @@ class BoardBookComposer {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function document(string $title, array $fragments): string {
 		return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' . $this->escape(text: $title) . '</title></head><body>'
@@ -277,7 +277,7 @@ class BoardBookComposer {
 	 *
 	 * @return string|null Why it is not merged, or null when it can be.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
 	 */
 	public function unmergeableReason(array $file, int $maxBytes): ?string {
 		$name = strtolower((string)($file['name'] ?? ''));
@@ -300,7 +300,7 @@ class BoardBookComposer {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
 	public function pageCount(string $pdf): int {
 		return (int)preg_match_all('#/Type\s*/Page(?![a-zA-Z])#', $pdf);
