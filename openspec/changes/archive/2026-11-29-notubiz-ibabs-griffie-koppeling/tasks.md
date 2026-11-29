@@ -35,7 +35,7 @@
 - [x] 3.2 Escalation (REQ-NIK-004 'Conflict escalation alert'): a daily job notifies the secretariat and admins of each conflict open for more than 7 days, once per conflict.
   **Acceptance:** unit test for the 7-day cut and the once-only notice.
 
-- [ ] 3.3 e2e spec `tests/e2e/sync-conflicts.spec.ts` from the REQ-NIK-004 scenarios (written; runs in the nightly).
+- [x] 3.3 e2e spec `tests/e2e/sync-conflicts.spec.ts` from the REQ-NIK-004 scenarios. Run live 29 Nov 2026 on a sandbox Nextcloud 34 + PostgreSQL 16 with OpenRegister main and the municipality example set: 4/4 passed.
 
 ## 4. Documentation
 

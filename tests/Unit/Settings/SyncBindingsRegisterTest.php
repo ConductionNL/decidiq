@@ -5,7 +5,7 @@
  * secretariat and admins only, writes closed on the object API, and example
  * objects that fit them.
  *
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -18,7 +18,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
  */
 class SyncBindingsRegisterTest extends TestCase {
 

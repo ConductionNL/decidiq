@@ -6,7 +6,7 @@
  * sends for each choice, and whether the conflict can still be resolved.
  * Pure, so the panel's choices are tested without a browser.
  *
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 
 /** The three choices the secretariat has. */
@@ -17,7 +17,7 @@ export const RESOLUTIONS = ['local', 'external', 'merged']
  *
  * @param {string} id The conflict
  * @return {string}
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 export function resolveUrl(id) {
 	return `/apps/decidiq/api/sync-conflicts/${encodeURIComponent(id)}/resolve`
@@ -28,7 +28,7 @@ export function resolveUrl(id) {
  *
  * @param {object} conflict The conflict
  * @return {boolean}
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 export function isOpen(conflict) {
 	return (conflict?.status ?? 'open') === 'open'
@@ -42,7 +42,7 @@ export function isOpen(conflict) {
  * @param {string} mergedValue The merged value
  * @param {string} note        Why, in the secretariat's words
  * @return {object|null}
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 export function resolveBody(resolution, mergedValue = '', note = '') {
 	if (!RESOLUTIONS.includes(resolution)) return null
@@ -63,7 +63,7 @@ export function resolveBody(resolution, mergedValue = '', note = '') {
  *
  * @param {unknown} value The value
  * @return {string}
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 export function shownValue(value) {
 	if (value === null || value === undefined || value === '') return '–'

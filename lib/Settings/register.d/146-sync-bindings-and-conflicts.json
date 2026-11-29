@@ -1,6 +1,6 @@
 {
   "_comment": "ADR-037 register fragment, change notubiz-ibabs-griffie-koppeling task 1.1 (REQ-NIK-011, REQ-NIK-004). An external identifier binds one decidiq object to one record in an external meeting system (NOTUBIZ or iBabs, whose connectors are integriq's); a sync conflict keeps one field that changed on both sides since the last sync until the secretariat resolves it. The secretariat and administrators read both; the write actions are left out on purpose: a schema block replaces the register block whole, so an omitted write stays closed on the object API and only decidiq's SyncConflictService writes them, after its own secretariat check.",
-  "_spec": "openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md",
+  "_spec": "openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md",
   "x-openregister": {
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },

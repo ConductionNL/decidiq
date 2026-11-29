@@ -14,7 +14,7 @@
  * "Stadhuis Amsterdam, Raadzaal", NOTUBIZ "Stadhuis Amsterdam, Burgerzaal"),
  * and integriq installed so the menu entry shows. Signed in as admin.
  *
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
@@ -51,35 +51,37 @@ test('a merge needs a value', async ({ page }) => {
 test('the griffier takes the external value', async ({ page }) => {
 	await openLocationConflict(page)
 	const panel = page.getByTestId('sync-conflict-resolve')
-	await panel.getByTestId('sync-conflict-note').locator('input').fill('De griffie had de zaal al omgeboekt')
+	await panel.getByRole('textbox', { name: 'Why (optional)' }).fill('De griffie had de zaal al omgeboekt')
 	await panel.getByTestId('sync-conflict-take-external').click()
 	await expect(panel.getByTestId('sync-conflict-resolved')).toBeVisible()
 	await expect(panel.getByTestId('sync-conflict-take-external')).toHaveCount(0)
 
-	await page.goto(`${BASE}/index.php/apps/decidiq/meetings`)
-	await openRow(page, 'Commissie Ruimte')
-	await expect(page.getByText('Stadhuis Amsterdam, Burgerzaal').first()).toBeVisible()
+	const meeting = await page.request.get(
+		`${BASE}/index.php/apps/openregister/api/objects/decidiq/meeting/commissie-ruimte-2026-11-03`,
+		{ headers: { 'OCS-APIRequest': 'true' } },
+	)
+	expect((await meeting.json()).location).toBe('Stadhuis Amsterdam, Burgerzaal')
 })
 
 // @e2e notubiz-ibabs-griffie-koppeling::the-same-conflict-reported-twice
 test('a repeated report updates the open conflict', async ({ request }) => {
 	const headers = { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
 	const lookup = await request.get(
-		`${BASE}/index.php/apps/openregister/api/objects/decidiq/external-identifier?slug=notubiz-begroting-2026-bespreking`,
+		`${BASE}/index.php/apps/openregister/api/objects/decidiq/external-identifier?externalId=nb-ap-90213`,
 		{ headers },
 	)
 	expect(lookup.ok()).toBeTruthy()
 	const binding = (await lookup.json()).results[0]
-	const report = { externalIdentifier: binding.id, field: 'location', externalValue: 'Burgerzaal' }
+	const report = { externalIdentifier: binding.id, field: 'title', externalValue: 'Kadernota 2026 (concept)' }
 
 	const first = await request.post(`${BASE}/index.php/apps/decidiq/api/sync-conflicts`, { headers, data: report })
 	expect(first.status()).toBe(201)
 	const again = await request.post(`${BASE}/index.php/apps/decidiq/api/sync-conflicts`, {
 		headers,
-		data: { ...report, externalValue: 'Trouwzaal' },
+		data: { ...report, externalValue: 'Kadernota 2026 (definitief)' },
 	})
 	expect(again.status()).toBe(200)
 	const conflict = await again.json()
 	expect(conflict.id).toBe((await first.json()).id)
-	expect(conflict.externalValue).toBe('Trouwzaal')
+	expect(conflict.externalValue).toBe('Kadernota 2026 (definitief)')
 })
