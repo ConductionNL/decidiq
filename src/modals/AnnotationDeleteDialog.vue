@@ -6,7 +6,7 @@
  annotator's panel, or every own annotation from the user settings. The
  caller does the deleting; this only asks.
 
- @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+ @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 -->
 <template>
 	<NcDialog

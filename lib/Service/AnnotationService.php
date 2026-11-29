@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Annotation reads, writes, counts and the author's own export and removal.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 class AnnotationService {
 	/**
@@ -71,7 +71,7 @@ class AnnotationService {
 	 * @param CsvCell                     $csvCell       CSV cell escaping
 	 * @param AnnotationInput             $input         Checks and shapes the request body
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function __construct(
 		private readonly AnnotationStore $store,
@@ -96,7 +96,7 @@ class AnnotationService {
 	 *
 	 * @throws MissingObjectException When the user cannot read the file.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 	 */
 	public function listForDocument(int $fileId, string $userId, array $context = []): array {
 		$current = $this->versions->current(userId: $userId, fileId: $fileId, paper: self::paperOf(context: $context));
@@ -139,7 +139,7 @@ class AnnotationService {
 	 * @throws MissingObjectException When the user cannot read the file.
 	 * @throws \OCA\Decidiq\Exception\AnnotationRefusedException When the content is refused.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function create(int $fileId, array $data, string $userId): array {
 		$current = $this->versions->current(userId: $userId, fileId: $fileId, paper: self::paperOf(context: $data));
@@ -184,7 +184,7 @@ class AnnotationService {
 	 * @throws \OCA\Decidiq\Exception\AccessDeniedException When the user is not the author.
 	 * @throws \OCA\Decidiq\Exception\AnnotationRefusedException When the content is refused.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function update(string $id, array $data, string $userId): array {
 		$stored = $this->visibleOrMissing(id: $id, userId: $userId);
@@ -217,7 +217,7 @@ class AnnotationService {
 	 * @throws MissingObjectException When it does not exist or is not visible.
 	 * @throws \OCA\Decidiq\Exception\AccessDeniedException When the user is not the author.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function delete(string $id, string $userId): void {
 		$stored = $this->visibleOrMissing(id: $id, userId: $userId);
@@ -237,7 +237,7 @@ class AnnotationService {
 	 *
 	 * @return array<string, int> Agenda item id => count
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 	 */
 	public function countsForMeeting(string $meetingId, string $userId): array {
 		$counts = [];
@@ -267,7 +267,7 @@ class AnnotationService {
 	 *
 	 * @return list<array<string, string|int>> One row per annotation, keyed by EXPORT_COLUMNS
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 	 */
 	public function exportRows(string $userId): array {
 		$rows = [];
@@ -300,7 +300,7 @@ class AnnotationService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 	 */
 	public function exportCsv(string $userId): string {
 		$lines = [implode(',', self::EXPORT_COLUMNS)];
@@ -323,7 +323,7 @@ class AnnotationService {
 	 *
 	 * @return int How many were deleted
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 	 */
 	public function deleteOwn(string $userId): int {
 		return $this->store->removeAll(ids: array_map(static fn (array $annotation): string => (string)$annotation['id'], $this->own(userId: $userId)));
@@ -380,7 +380,7 @@ class AnnotationService {
 	 *
 	 * @return array{schema?: string, objectId?: string}
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 	 */
 	public static function paperOf(array $context): array {
 		$agendaItem = trim((string)($context['agendaItem'] ?? ''));

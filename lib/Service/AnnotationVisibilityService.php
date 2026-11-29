@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Who sees and who changes an annotation.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 class AnnotationVisibilityService {
 	/**
@@ -69,7 +69,7 @@ class AnnotationVisibilityService {
 	 * @param ParticipantResolverInterface $participants  Meeting participants
 	 * @param ITimeFactory                 $timeFactory   Clock, for ended memberships
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -90,7 +90,7 @@ class AnnotationVisibilityService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function canRead(array $annotation, string $userId): bool {
 		$author = (string)($annotation['author'] ?? '');
@@ -125,7 +125,7 @@ class AnnotationVisibilityService {
 	 *
 	 * @throws AccessDeniedException When the user is not the author.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function assertAuthor(array $annotation, string $userId): void {
 		$author = (string)($annotation['author'] ?? '');
@@ -148,7 +148,7 @@ class AnnotationVisibilityService {
 	 *
 	 * @throws AnnotationRefusedException When the visibility cannot be used.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function assertMayShare(string $visibility, string $userId, string $meetingId): void {
 		if (in_array(needle: $visibility, haystack: self::VISIBILITIES, strict: true) === false) {
@@ -171,7 +171,7 @@ class AnnotationVisibilityService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function hasFaction(string $userId): bool {
 		return $this->factionsOf(userId: $userId) !== [];
@@ -187,7 +187,7 @@ class AnnotationVisibilityService {
 	 *
 	 * @return list<string> Faction (governance body) ids
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
 	public function factionsOf(string $userId): array {
 		if ($userId === '') {

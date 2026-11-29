@@ -760,7 +760,7 @@ export default {
 		 * request. The server counts only what the caller may see; a failure
 		 * leaves no badges.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 		 */
 		async loadAnnotationCounts() {
 			this.annotationCounts = { ...(await useAnnotationStore().loadCounts(this.objectId)) }
@@ -769,7 +769,7 @@ export default {
 		/**
 		 * @param {string} itemId The agenda item.
 		 * @return {number} Its annotation count, 0 for none.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 		 */
 		annotationCount(itemId) {
 			return countOf(this.annotationCounts, itemId)

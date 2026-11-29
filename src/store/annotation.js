@@ -6,7 +6,7 @@
  * agenda item of a meeting (document-annotations). Every read goes through
  * decidiq's annotation API, which returns only what the caller may see.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 
 import { getRequestToken } from '@nextcloud/auth'
@@ -71,7 +71,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 * @param {number} fileId The Nextcloud file id.
 		 * @param {{agendaItem?: string, meeting?: string}} context Where the document was opened from.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		async load(fileId, context = {}) {
 			this.fileId = Number(fileId)
@@ -100,7 +100,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 *
 		 * @param {object} annotation The anchor and content.
 		 * @return {Promise<object>} The stored annotation.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		async create(annotation) {
 			const data = await request(
@@ -118,7 +118,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 * @param {string} id The annotation.
 		 * @param {object} changes The changes.
 		 * @return {Promise<object>} The stored annotation.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 		 */
 		async update(id, changes) {
 			const data = await request(annotationUrl(id), 'PUT', changes)
@@ -137,7 +137,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 *
 		 * @param {string} id The annotation.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 		 */
 		async remove(id) {
 			await request(annotationUrl(id), 'DELETE')
@@ -151,7 +151,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 *
 		 * @param {string} meetingId The meeting.
 		 * @return {Promise<object>} Agenda item id to count; empty on failure.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 		 */
 		async loadCounts(meetingId) {
 			try {
@@ -168,7 +168,7 @@ export const useAnnotationStore = defineStore('annotation', {
 		 * Delete every annotation the user wrote.
 		 *
 		 * @return {Promise<number>} How many were deleted.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 		 */
 		async deleteOwn() {
 			const data = await request(ownUrl(), 'DELETE')

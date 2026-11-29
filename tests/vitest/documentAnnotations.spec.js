@@ -8,7 +8,7 @@
  * annotate tab, the visibility choices, the agenda counts, and the store's
  * round trips. global fetch is mocked; @nextcloud/auth + router are stubbed.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 
 import { createPinia, setActivePinia } from 'pinia'
