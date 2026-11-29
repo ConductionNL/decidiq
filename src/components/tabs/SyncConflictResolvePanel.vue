@@ -84,22 +84,23 @@ export default {
 
 	components: { CnNoteCard, NcButton, NcTextField },
 
+	// The detail page also passes objectType, register and schema; the panel
+	// only needs the conflict's id, so those stay off the root element.
+	inheritAttrs: false,
+
 	props: {
 		objectId: { type: [String, Number], default: '' },
-		objectType: { type: String, default: '' },
-		register: { type: String, default: '' },
-		schema: { type: String, default: '' },
 	},
 
 	data() {
 		return {
-			loading: false,
-			busy: false,
-			error: '',
-			notice: '',
 			conflict: {},
 			mergedValue: '',
 			note: '',
+			loading: false,
+			busy: false,
+			notice: '',
+			error: '',
 		}
 	},
 
