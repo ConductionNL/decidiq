@@ -63,6 +63,20 @@ async function ensurePdfPaper(page: Page): Promise<void> {
 }
 
 /**
+ * Bring the agenda item's Annotate widget on screen: under the Papers tab in
+ * the simple structure, below the fold in the full one.
+ *
+ * @param page The Playwright page.
+ */
+async function showAnnotateWidget(page: Page): Promise<void> {
+	const papersTab = page.getByRole('tab', { name: 'Papers' })
+	if (await papersTab.count() > 0) {
+		await papersTab.first().click()
+	}
+	await page.getByTestId('document-annotations-row').first().scrollIntoViewIfNeeded()
+}
+
+/**
  * Open the annotator on the first PDF paper of the agenda item.
  *
  * @param page The Playwright page.
@@ -73,8 +87,7 @@ async function openAnnotator(page) {
 	// the row is not always on screen.
 	await page.goto(`${BASE}/index.php/apps/decidiq/agenda-items/${itemId}`)
 	await expect(page.getByText(ITEM).first()).toBeVisible()
-	// The widget sits below the fold and mounts when it scrolls into view.
-	await page.getByRole('group', { name: 'agenda-annotations' }).scrollIntoViewIfNeeded()
+	await showAnnotateWidget(page)
 	await page.getByTestId('document-annotations-open').first().click()
 	await expect(page).toHaveURL(/\/apps\/decidiq\/annotate\/\d+/)
 	await expect(page.getByTestId('annotation-view')).toBeVisible()
@@ -135,7 +148,7 @@ test.describe('AnnotationView', () => {
 	test('only PDF papers are offered for annotating', async ({ page }) => {
 		await ensurePdfPaper(page)
 		await page.goto(`${BASE}/index.php/apps/decidiq/agenda-items/${itemId}`)
-		await page.getByRole('group', { name: 'agenda-annotations' }).scrollIntoViewIfNeeded()
+		await showAnnotateWidget(page)
 		const rows = page.getByTestId('document-annotations-row')
 		await expect(rows.first()).toBeVisible()
 		for (const name of await rows.allTextContents()) {
