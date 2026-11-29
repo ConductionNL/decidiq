@@ -491,6 +491,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Decidiq\Repair\SeedDecisionTypes</step>
             <!--
+                a-zgw-besluit-is-a-taken-decision: adds a type the shipped seed gained
+                after this instance stored its vocabulary (zgw-besluit, for dossiq's
+                BRC), once per type; an admin's later removal sticks. After the seed.
+            -->
+            <step>OCA\Decidiq\Repair\AddDecisionTypesSinceSeed</step>
+            <!--
                 parafering-route-runtime label repair: instantiate() used to
                 write '' for route steps without labels, OpenRegister stored
                 NULL, and the required `label` then 400'd the patch recording
@@ -640,6 +646,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 yet. Idempotent; never overwrites a stored vocabulary.
             -->
             <step>OCA\Decidiq\Repair\SeedDecisionTypes</step>
+            <!--
+                a-zgw-besluit-is-a-taken-decision: adds a type the shipped seed gained
+                after this instance stored its vocabulary (zgw-besluit, for dossiq's
+                BRC), once per type; an admin's later removal sticks. After the seed.
+            -->
+            <step>OCA\Decidiq\Repair\AddDecisionTypesSinceSeed</step>
             <!--
                 Same step as in <post-migration>, for the same reason the other
                 rename legs appear in both blocks: <install> is the path a real
