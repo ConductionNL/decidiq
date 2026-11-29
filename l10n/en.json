@@ -4200,7 +4200,27 @@
         "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}": "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}",
         "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}",
         "Urgent decisions": "Urgent decisions",
-        "A sync conflict on %s has been open for more than seven days": "A sync conflict on %s has been open for more than seven days"
+        "A sync conflict on %s has been open for more than seven days": "A sync conflict on %s has been open for more than seven days",
+        "Sync conflicts": "Sync conflicts",
+        "Sync conflict": "Sync conflict",
+        "Field": "Field",
+        "Object type": "Object type",
+        "External system": "External system",
+        "Value in decidiq": "Value in decidiq",
+        "External value": "External value",
+        "Found on": "Found on",
+        "Resolved": "Resolved",
+        "Resolve": "Resolve",
+        "Reading the conflict…": "Reading the conflict…",
+        "Resolved by {user} on {date}.": "Resolved by {user} on {date}.",
+        "Merged value": "Merged value",
+        "Why (optional)": "Why (optional)",
+        "Keep decidiq value": "Keep decidiq value",
+        "Take external value": "Take external value",
+        "Merge": "Merge",
+        "Enter the merged value.": "Enter the merged value.",
+        "The conflict is resolved.": "The conflict is resolved.",
+        "The sync conflict could not be saved.": "The sync conflict could not be saved."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

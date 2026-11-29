@@ -4596,7 +4596,26 @@ OC.L10N.register(
         "Search this list": "Zoek in deze lijst",
         "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}": "{urgencyDeclaredInOffice} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}",
         "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}",
-        "A sync conflict on %s has been open for more than seven days": "Een synchronisatieconflict over %s staat al meer dan zeven dagen open"
+        "A sync conflict on %s has been open for more than seven days": "Een synchronisatieconflict over %s staat al meer dan zeven dagen open",
+        "Sync conflicts": "Synchronisatieconflicten",
+        "Sync conflict": "Synchronisatieconflict",
+        "Field": "Veld",
+        "External system": "Extern systeem",
+        "Value in decidiq": "Waarde in decidiq",
+        "External value": "Externe waarde",
+        "Found on": "Gevonden op",
+        "Resolved": "Opgelost",
+        "Resolve": "Oplossen",
+        "Reading the conflict…": "Het conflict wordt gelezen…",
+        "Resolved by {user} on {date}.": "Opgelost door {user} op {date}.",
+        "Merged value": "Samengevoegde waarde",
+        "Why (optional)": "Waarom (optioneel)",
+        "Keep decidiq value": "Waarde in decidiq houden",
+        "Take external value": "Externe waarde overnemen",
+        "Merge": "Samenvoegen",
+        "Enter the merged value.": "Vul de samengevoegde waarde in.",
+        "The conflict is resolved.": "Het conflict is opgelost.",
+        "The sync conflict could not be saved.": "Het synchronisatieconflict kon niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

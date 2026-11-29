@@ -112,7 +112,7 @@
       },
       "SyncConflict": {
         "slug": "sync-conflict",
-        "icon": "SourceBranchSync",
+        "icon": "SwapHorizontal",
         "version": "1.0.0",
         "title": "Sync conflict",
         "description": "One field changed both in decidiq and in the external system since the last sync, kept with both values until the secretariat resolves it.",
