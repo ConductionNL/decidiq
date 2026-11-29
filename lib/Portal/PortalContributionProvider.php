@@ -128,7 +128,7 @@ class PortalContributionProvider {
 	 *
 	 * @return list<array<string, string>> `{id, title, subtitle?}` per member.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 */
 	public function publicMembers(): array {
 		return ($this->votingRecords?->members() ?? []);
@@ -141,7 +141,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 */
 	public function publicVotingRecord(string $personId): ?array {
 		return $this->votingRecords?->record(personId: $personId);
@@ -156,7 +156,7 @@ class PortalContributionProvider {
 	 *
 	 * @return list<array<string, mixed>> Portal document entries.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public function confidentialPapers(string $itemId): array {
 		return ($this->confidentialPapers?->papers(itemId: $itemId) ?? []);
@@ -171,7 +171,7 @@ class PortalContributionProvider {
 	 *
 	 * @return bool True only when the audit entry was written.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
 	 */
 	public function confidentialPaperOpened(string $itemId, string $documentId, array $subject): bool {
 		return ($this->confidentialPapers?->opened(itemId: $itemId, documentId: $documentId, subject: $subject) ?? false);
@@ -355,7 +355,7 @@ class PortalContributionProvider {
 	 * @return list<array<string, string>>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 */
 	private function publicRecords(): array {
 		$council = 'Council';
@@ -414,7 +414,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	private function confidentialAgendaItemsCollection(): array {
 		return [

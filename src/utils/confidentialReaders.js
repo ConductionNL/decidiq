@@ -15,7 +15,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} itemId The agenda item id.
  * @param {string} [personId] A reader, for the delete.
  * @return {string}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function readersUrl(itemId, personId = '') {
 	const base = `/apps/decidiq/api/agenda-items/${encodeURIComponent(itemId)}/readers`
@@ -40,7 +40,7 @@ function idsOf(row) {
  * @param {object} item The agenda item.
  * @param {object[]} persons The person rows.
  * @return {Array<{id: string, name: string}>}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function readerRows(item, persons) {
 	const readers = Array.isArray(item?.authorisedPersons) ? item.authorisedPersons : []
@@ -58,7 +58,7 @@ export function readerRows(item, persons) {
  * @param {object} item The agenda item.
  * @param {object[]} persons The person rows.
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function personOptions(item, persons) {
 	const readers = Array.isArray(item?.authorisedPersons) ? item.authorisedPersons : []
@@ -73,7 +73,7 @@ export function personOptions(item, persons) {
  *
  * @param {object} item The agenda item.
  * @return {boolean}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function readersOpen(item) {
 	return item?.public === false
@@ -86,7 +86,7 @@ export function readersOpen(item) {
  * @param {string} identityType `bsn` or `kvk`.
  * @param {string} number The number as typed.
  * @return {{person: string, identityType: string, number: string}}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function addBody(person, identityType, number) {
 	return {

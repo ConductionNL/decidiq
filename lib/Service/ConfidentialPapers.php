@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
  */
 class ConfidentialPapers implements ConfidentialPapersInterface {
 
@@ -77,7 +77,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @return string `substantial` or `high`.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public function minTrust(): string {
 		return self::trustOf(value: $this->appConfig->getValueString(AppIdentity::APP_ID, self::MIN_TRUST_KEY, ''));
@@ -90,7 +90,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @return string `substantial` or `high`.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public static function trustOf(string $value): string {
 		$value = strtolower(trim($value));
@@ -108,7 +108,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @return list<array<string, mixed>> Portal document entries.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public function papers(string $itemId): array {
 		$item = $this->confidentialItem(itemId: $itemId);
@@ -136,7 +136,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @return bool Whether the portal may stream the paper.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
 	 */
 	public function opened(string $itemId, string $documentId, array $subject): bool {
 		$item = $this->confidentialItem(itemId: $itemId);

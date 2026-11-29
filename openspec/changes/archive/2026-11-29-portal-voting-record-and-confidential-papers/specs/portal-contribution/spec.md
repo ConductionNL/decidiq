@@ -3,7 +3,7 @@
 **Status**: planned
 **Scope**: decidiq
 **OpenSpec changes**:
-- [portal-voting-record-and-confidential-papers](../../) (this delta)
+- [portal-voting-record-and-confidential-papers](../../) (this delta, archived 2026-11-29)
 
 ## Purpose
 
