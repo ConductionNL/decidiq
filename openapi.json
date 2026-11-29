@@ -256,6 +256,10 @@
             "description": "Declarative store search and install for AppHost-adopting apps."
         },
         {
+            "name": "sync-conflict",
+            "description": "Conflicts a sync with NOTUBIZ or iBabs found on a field changed on both sides, resolved by the secretariat."
+        },
+        {
             "name": "teams-meeting",
             "description": "The Microsoft Teams meeting of a digital or hybrid meeting."
         },
@@ -9678,6 +9682,60 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/sync-conflicts/{id}/resolve": {
+            "post": {
+                "operationId": "syncConflict-resolve",
+                "summary": "Resolve a sync conflict with an external meeting system",
+                "description": "Resolve an open sync conflict. POST /api/sync-conflicts/{id}/resolve, body { resolution: local|external|merged, mergedValue?, note? }. Only admins and the secretariat. external and merged write the chosen value into the decidiq object's field as the caller, so that object's own update rules apply; local keeps it. Records resolvedBy, resolvedAt and the note, and moves the binding's lastSyncedAt to now. Returns 200 with the resolved conflict, 400 for another resolution or a merged resolution without a value, 401, 403 for another caller or an object save the caller may not make, 404 for an unknown conflict or object, 409 when it is already resolved. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "sync-conflict"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "UUID of the SyncConflict object.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }

@@ -9667,6 +9667,117 @@
         "text": "Voorbeeld Text 3",
         "percentComplete": 2,
         "reportedBy": "Voorbeeld Reportedby 3"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-1"
+        },
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "externalId": "nb-4411",
+        "externalUrl": "https://gemeente.notubiz.nl/vergadering/4411",
+        "lastSyncedAt": "2026-11-01T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-01T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-01T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-2"
+        },
+        "localObjectType": "agenda-item",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "externalId": "nb-ap-90213",
+        "externalUrl": "https://gemeente.notubiz.nl/agendapunt/90213",
+        "lastSyncedAt": "2026-11-02T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-02T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-02T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-3"
+        },
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "ibabs",
+        "externalId": "ib-2026-118",
+        "externalUrl": "https://gemeente.ibabs.eu/Agenda/Index/118",
+        "lastSyncedAt": "2026-11-03T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-03T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-03T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-1"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "field": "location",
+        "localValue": "Raadszaal",
+        "externalValue": "Burgerzaal",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-01T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-01T10:30:00+00:00",
+        "detectedAt": "2026-11-01T10:45:00+00:00",
+        "status": "open"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-2"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "agenda-item",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "field": "title",
+        "localValue": "Kadernota begroting 2026",
+        "externalValue": "Kadernota 2026",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-02T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-02T10:30:00+00:00",
+        "detectedAt": "2026-11-02T10:45:00+00:00",
+        "status": "resolved-local",
+        "resolvedBy": "griffier",
+        "resolvedAt": "2026-11-02T12:00:00+00:00",
+        "resolution": "De titel uit de kadernota blijft leidend."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-3"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "ibabs",
+        "field": "location",
+        "localValue": "Commissiekamer 2",
+        "externalValue": "Commissiekamer 3",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-03T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-03T10:30:00+00:00",
+        "detectedAt": "2026-11-03T10:45:00+00:00",
+        "status": "resolved-external",
+        "resolvedBy": "griffier",
+        "resolvedAt": "2026-11-03T12:00:00+00:00",
+        "resolution": "De griffie had de zaal al omgeboekt."
       }
     ]
   }

@@ -147,6 +147,8 @@ class RegisterAuthorizationTest extends TestCase {
 		'MandateSubstitution'  => 'MandateSubstitutionService (substitute mandate swap)',
 		'AccessibilityOverride' => 'AccessibilityOverrideLog (document accessibility gate)',
 		'Annotation'           => 'the annotation endpoints (document annotations)',
+		'ExternalIdentifier'   => 'SyncConflictService (NOTUBIZ/iBabs sync bindings)',
+		'SyncConflict'         => 'SyncConflictService (NOTUBIZ/iBabs sync conflicts)',
 	];
 
 	/**
@@ -764,7 +766,7 @@ class RegisterAuthorizationTest extends TestCase {
 		// ChangeRecommendation), 1 is ImplementationUpdate, 1 is RoomSystemMessage,
 		// 17 are retired. A different number means schemas gained or lost their own
 		// block, which changes which ones the register baseline governs.
-		$this->assertCount(expectedCount: 57, haystack: $blocks, message: 'Expected 57 schema-level authorization blocks.');
+		$this->assertCount(expectedCount: 59, haystack: $blocks, message: 'Expected 59 schema-level authorization blocks.');
 	}//end testEverySchemaBlockDeclaresItsWritesOnPurpose()
 
 	/**
