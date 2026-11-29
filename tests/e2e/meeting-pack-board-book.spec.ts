@@ -53,7 +53,7 @@
  * the spec-coverage gate does not read it as an exclusion; it has to be
  * mirrored as `<!-- @e2e exclude … -->` under the scenario in the change spec.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

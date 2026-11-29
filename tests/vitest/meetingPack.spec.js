@@ -7,7 +7,7 @@
  * asks for a change note from version 2, and shows "outdated" only when a
  * pack exists and the agenda moved since.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 import { describe, expect, it } from 'vitest'
 import {

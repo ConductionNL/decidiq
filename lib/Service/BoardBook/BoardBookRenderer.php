@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Renders the pack PDF, or answers null when filinq cannot render at all.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
  */
 class BoardBookRenderer {
 
@@ -90,7 +90,7 @@ class BoardBookRenderer {
 	 *
 	 * @return array{pdf: string, skipped: array<int, string>}|null Null when filinq cannot render a PDF.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function render(array $meeting, string $bodyName, array $items, array $attachments): ?array {
 		$title = 'Vergaderbundel ' . (string)($meeting['title'] ?? '');
@@ -127,7 +127,7 @@ class BoardBookRenderer {
 	 *
 	 * @return array{0: array{parts: array<int, array<string, string>>, skipped: array<int, string>, pdfs: int}, 1: string|null}
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	private function mergedPack(array $agenda, string $title): array {
 		$flat = $this->plan(agenda: $agenda);
@@ -160,7 +160,7 @@ class BoardBookRenderer {
 	 *
 	 * @return array<string, true>
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	private function unmergeable(array $parts): array {
 		$refused = [];

@@ -15,7 +15,7 @@ export const IN_FLIGHT = ['queued', 'running']
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function compileUrl(meetingId) {
 	return generateUrl(`/apps/decidiq/api/meetings/${encodeURIComponent(meetingId)}/board-book`)
@@ -26,7 +26,7 @@ export function compileUrl(meetingId) {
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
  */
 export function statusUrl(meetingId) {
 	return `${compileUrl(meetingId)}/status`
@@ -37,7 +37,7 @@ export function statusUrl(meetingId) {
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
  */
 export function packsUrl(meetingId) {
 	return generateUrl(
@@ -54,7 +54,7 @@ export function packsUrl(meetingId) {
  * @param {string} filePath The pack's file path.
  * @param {string} uid The signed-in user.
  * @return {string} The URL, or '' without a path or a user.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function downloadUrl(filePath, uid) {
 	const name = String(filePath || '').split('/').pop()
@@ -68,7 +68,7 @@ export function downloadUrl(filePath, uid) {
  * @param {object[]} rows The MeetingPack objects read.
  * @param {string} meetingId The meeting.
  * @return {object[]} The versions.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
  */
 export function versionsOf(rows, meetingId) {
 	return (Array.isArray(rows) ? rows : [])
@@ -81,7 +81,7 @@ export function versionsOf(rows, meetingId) {
  *
  * @param {object|null} roles The caller's meeting roles.
  * @return {boolean} True when the caller may compile.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function canCompile(roles) {
 	return Boolean(roles && (roles.chair || roles.secretary || roles.admin))
@@ -92,7 +92,7 @@ export function canCompile(roles) {
  *
  * @param {object[]} versions The versions, newest first.
  * @return {boolean} True when a note is required.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
  */
 export function needsChangeNote(versions) {
 	return Array.isArray(versions) && versions.length > 0
@@ -103,7 +103,7 @@ export function needsChangeNote(versions) {
  *
  * @param {object|null} status The status endpoint's answer.
  * @return {boolean} True to show "Vergaderbundel verouderd".
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
  */
 export function isOutdated(status) {
 	return Boolean(status && Number(status.latestVersion || 0) > 0 && status.outdated === true)
@@ -114,7 +114,7 @@ export function isOutdated(status) {
  *
  * @param {object|null} status The status endpoint's answer.
  * @return {boolean} True while it is under way.
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function isCompiling(status) {
 	return Boolean(status && IN_FLIGHT.includes(status.state))

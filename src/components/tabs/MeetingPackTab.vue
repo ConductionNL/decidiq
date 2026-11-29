@@ -9,7 +9,7 @@
  note from version 2 on). The packs are read from the OpenRegister objects
  API under the meeting's own access (meeting-pack-board-book, task 8).
 
- @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+ @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
 -->
 <template>
 	<div class="meeting-pack" data-testid="meeting-pack">
@@ -141,7 +141,7 @@ export default {
 
 	components: { CnStatusBadge, NcButton, NcLoadingIcon, NcNoteCard, NcTextArea },
 
-	/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
+	/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
 	mixins: [objectIdLoader],
 
 	data() {
@@ -157,32 +157,32 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
 		mayCompile() {
 			return canCompile(this.roles)
 		},
 
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking */
 		noteNeeded() {
 			return needsChangeNote(this.versions)
 		},
 
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator */
 		outdated() {
 			return isOutdated(this.status)
 		},
 
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
 		compiling() {
 			return isCompiling(this.status)
 		},
 
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page */
 		skipped() {
 			return this.status?.skipped || []
 		},
 
-		/** @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-006-offline-delivery-into-attendees-own-files */
+		/** @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-006-offline-delivery-into-attendees-own-files */
 		deliveryFailures() {
 			return this.status?.deliveryFailures || []
 		},
@@ -192,7 +192,7 @@ export default {
 		/**
 		 * Read the versions, the status and the caller's roles.
 		 *
-		 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+		 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
 		 */
 		async load() {
 			if (!this.objectId) return
@@ -217,7 +217,7 @@ export default {
 		/**
 		 * Ask for the next version.
 		 *
-		 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+		 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 		 */
 		async compile() {
 			this.working = true
@@ -239,7 +239,7 @@ export default {
 		 *
 		 * @param {object} pack The MeetingPack.
 		 * @return {string} The URL, or ''.
-		 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+		 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
 		 */
 		download(pack) {
 			return downloadUrl(pack?.filePath, getCurrentUser()?.uid || '')
@@ -250,7 +250,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The local date and time, or the value as given.
-		 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
+		 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
 		 */
 		formatDate(value) {
 			const date = new Date(value)

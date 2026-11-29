@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -31,7 +31,7 @@ namespace OCA\Decidiq\Service\BoardBook;
 /**
  * Collects the pack's parts in order.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
  */
 class BoardBookPlan {
 
@@ -68,7 +68,7 @@ class BoardBookPlan {
 	 *
 	 * @param string $frontMatter The front matter's HTML.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function __construct(string $frontMatter) {
 		$this->parts[] = ['html' => $frontMatter, 'bookmark' => ''];
@@ -82,7 +82,7 @@ class BoardBookPlan {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function openSection(string $html, string $bookmark): void {
 		$this->parts[] = ['html' => $html, 'bookmark' => $bookmark];
@@ -96,7 +96,7 @@ class BoardBookPlan {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
 	 */
 	public function addPlaceholder(string $html, string $skipped): void {
 		$this->skipped[] = $skipped;
@@ -116,7 +116,7 @@ class BoardBookPlan {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function addPdf(string $pdf): void {
 		$this->parts[] = ['pdf' => $pdf];
@@ -129,7 +129,7 @@ class BoardBookPlan {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
 	 */
 	public function pdfBytes(): int {
 		return $this->bytes;
@@ -140,7 +140,7 @@ class BoardBookPlan {
 	 *
 	 * @return array{parts: array<int, array<string, string>>, skipped: array<int, string>, pdfs: int}
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
 	 */
 	public function result(): array {
 		return ['parts' => $this->parts, 'skipped' => $this->skipped, 'pdfs' => $this->pdfs];
