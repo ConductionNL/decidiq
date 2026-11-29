@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What an anonymous ORI caller sees of meetings and agenda items (REQ-ORI-008).
  *
- * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+ * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
  */
 class OriMeetingVisibilityTest extends TestCase {
 

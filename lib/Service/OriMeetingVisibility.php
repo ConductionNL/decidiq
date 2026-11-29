@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+ * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -40,7 +40,7 @@ use Override;
  * Every missing field fails closed except an unset `public` or `confidentiality`
  * on an agenda item, which the schema treats as public.
  *
- * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+ * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
  */
 final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 
@@ -70,7 +70,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @param object $objectService The OpenRegister object service the caller reads with
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function __construct(
 		private readonly object $objectService,
@@ -84,7 +84,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	#[Override]
 	public function judges(string $resource): bool {
@@ -100,7 +100,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return array<string, mixed> The filters
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	#[Override]
 	public function filters(string $resource, array $filters): array {
@@ -119,7 +119,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return iterable The visible objects
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	#[Override]
 	public function visibleObjects(string $resource, iterable $objects): iterable {
@@ -150,7 +150,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	#[Override]
 	public function shows(string $resource, array $object): bool {
@@ -206,7 +206,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public static function isPublicMeeting(?array $meeting): bool {
 		if ($meeting === null || ($meeting['isPublic'] ?? null) !== true) {
@@ -223,7 +223,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public static function isPublicItemOnItsOwn(array $item): bool {
 		if (($item['public'] ?? null) === false) {
@@ -243,7 +243,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public static function isPublicAgendaItem(array $item, ?array $meeting): bool {
 		return self::isPublicItemOnItsOwn(item: $item) === true && self::isPublicMeeting(meeting: $meeting) === true;
@@ -256,7 +256,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @return string|null The meeting id, or null when the item names none
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public static function meetingIdOf(array $item): ?string {
 		$meeting = ($item['meeting'] ?? null);

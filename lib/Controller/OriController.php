@@ -263,7 +263,7 @@ class OriController extends CorsJsonController {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function buildFilters(string $resource, string $schema): array {
 		$filters = [
@@ -398,7 +398,7 @@ class OriController extends CorsJsonController {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function isPubliclyVisible(string $resource, array $object): bool {
 		if ($resource === self::PUBLICATIONS || in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true) {
@@ -425,7 +425,7 @@ class OriController extends CorsJsonController {
 	 *
 	 * @return OriMeetingVisibilityInterface
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function meetingRule(): OriMeetingVisibilityInterface {
 		if ($this->meetingRule === null) {

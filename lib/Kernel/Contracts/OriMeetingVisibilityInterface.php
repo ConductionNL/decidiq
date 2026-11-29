@@ -44,7 +44,7 @@ interface OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function judges(string $resource): bool;
 
@@ -56,7 +56,7 @@ interface OriMeetingVisibilityInterface {
 	 *
 	 * @return array<string, mixed> The filters
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function filters(string $resource, array $filters): array;
 
@@ -68,7 +68,7 @@ interface OriMeetingVisibilityInterface {
 	 *
 	 * @return iterable The visible objects
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function visibleObjects(string $resource, iterable $objects): iterable;
 
@@ -80,7 +80,7 @@ interface OriMeetingVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function shows(string $resource, array $object): bool;
 }//end interface
