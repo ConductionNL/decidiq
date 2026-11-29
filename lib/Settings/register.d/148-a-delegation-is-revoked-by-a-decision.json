@@ -1,0 +1,66 @@
+{
+	"_note": "delegatie-mandaatregister REQ-DMR-002, the action: Revoke on an in-force delegation asks for the revoking decision and moves the delegation to withdrawn with withdrawnBy in the same save. It is an OpenRegister declared object action over the lifecycle transition `revoke` (fragment 86 names the transitions), so OpenRegister checks the right, the precondition and the input, and the transition merges withdrawnBy into the write that flips the status. The decision picker is the action's input schema: a reference to Decision in this register, labelled by its title. Only those who may update a delegation may revoke one.",
+	"_spec": "openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision",
+	"components": {
+		"schemas": {
+			"AuthorityDelegation": {
+				"slug": "authority-delegation",
+				"x-openregister-action": {
+					"revoke": {
+						"label": {
+							"en": "Revoke",
+							"nl": "Intrekken"
+						},
+						"description": "Withdraw this delegation or mandate under the decision that revokes it.",
+						"icon": "CancelOutline",
+						"surfaces": [
+							"header"
+						],
+						"transition": "revoke",
+						"inputs": {
+							"type": "object",
+							"required": [
+								"withdrawnBy"
+							],
+							"properties": {
+								"withdrawnBy": {
+									"type": "string",
+									"format": "uuid",
+									"$ref": "Decision",
+									"x-external-register": "decidiq",
+									"x-label-field": "title",
+									"title": "Revoking decision",
+									"description": "The decision that revokes this delegation or mandate."
+								}
+							}
+						},
+						"when": {
+							"==": [
+								{
+									"var": "object.status"
+								},
+								"effective"
+							]
+						},
+						"whenMessage": {
+							"en": "Only a delegation or mandate in force can be revoked.",
+							"nl": "Alleen een toedeling die van kracht is kan worden ingetrokken."
+						},
+						"confirm": {
+							"en": "The delegation or mandate is withdrawn under the decision you chose. This cannot be undone.",
+							"nl": "De toedeling wordt ingetrokken onder het gekozen besluit. Dit kan niet ongedaan worden gemaakt."
+						},
+						"mode": "sync",
+						"next": "stay"
+					}
+				},
+				"authorization": {
+					"revoke": [
+						"decidiq-administrators",
+						"decidesk-administrators"
+					]
+				}
+			}
+		}
+	}
+}

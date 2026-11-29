@@ -335,20 +335,27 @@
 						"withdrawn",
 						"lapsed"
 					],
-					"transitions": [
-						{
+					"transitions": {
+						"bring-into-force": {
 							"from": "draft",
 							"to": "effective"
 						},
-						{
+						"revoke": {
 							"from": "effective",
-							"to": "withdrawn"
+							"to": "withdrawn",
+							"inputs": [
+								{
+									"field": "withdrawnBy",
+									"required": true,
+									"label": "Revoking decision"
+								}
+							]
 						},
-						{
+						"lapse": {
 							"from": "effective",
 							"to": "lapsed"
 						}
-					],
+					},
 					"_note": "Declarative guarded transition map (ADR-031, REQ-DMR-002). Canonical dialect verbatim from the sibling fragments (keyword 'initial', never 'initialState'/'default'). concept → van-kracht → ingetrokken | vervallen; ingetrokken and vervallen terminal. ingetrokken is an explicit intrekking (the UI action stores the revoking Decision in ingetrokkenDoor in the same save); vervallen records lapse by time (geldigTot passed) or by the underlying besluit expiring, without a revoking decision. No app-side state machine."
 				},
 				"x-openregister-notifications": {
