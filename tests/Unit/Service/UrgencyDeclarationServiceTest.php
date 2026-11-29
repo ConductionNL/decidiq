@@ -245,7 +245,7 @@ class UrgencyDeclarationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function testADeclarationWithoutABodyIsRefused(): void {
 		foreach ([[], ['body' => ''], ['body' => '   '], ['body' => ['x']]] as $declarer) {
@@ -264,7 +264,7 @@ class UrgencyDeclarationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function testTheRoleIsCheckedBeforeTheBody(): void {
 		$this->assertSame(expected: 403, actual: $this->service()->declare(decisionId: 'dec-1', userId: 'raadslid', reason: 'Spoed')['status']);
@@ -276,7 +276,7 @@ class UrgencyDeclarationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function testTheCollegeDeclaresWithoutAnOffice(): void {
 		$tooLong = ['body' => 'body-college', 'office' => str_repeat('x', 256)];

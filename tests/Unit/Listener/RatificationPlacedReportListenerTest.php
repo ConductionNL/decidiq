@@ -43,7 +43,7 @@ use RuntimeException;
 /**
  * Tests for RatificationPlacedReportListener.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
  */
 class RatificationPlacedReportListenerTest extends TestCase {
 
@@ -217,7 +217,7 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	public function testALetterNamingTheDecisionSetsTheReportDate(): void {
 		$this->decisionIs(decision: ['title' => 'Noodverordening Havenfestival 2026', 'isUrgent' => true]);
@@ -240,7 +240,7 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	public function testALaterLetterKeepsTheEarlierDate(): void {
 		$this->decisionIs(decision: ['isUrgent' => true, 'reportedToRatifyingBodyAt' => '2026-10-06']);
@@ -258,7 +258,7 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	public function testReportedDecisions(): void {
 		$placed = ['meeting' => 'm', 'ratifiesDecision' => 'dec-1'];

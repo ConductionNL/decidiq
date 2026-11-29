@@ -209,7 +209,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @throws RuntimeException When the id is unknown or OpenRegister is absent.
 	 *
 	 * @spec openspec/specs/seed-profiles/spec.md#requirement-import-one-example-set
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
 	public function install(string $profileId): array {

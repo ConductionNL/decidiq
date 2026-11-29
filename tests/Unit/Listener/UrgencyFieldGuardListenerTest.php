@@ -191,7 +191,7 @@ class UrgencyFieldGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-1-fields
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-1-fields
 	 */
 	public function testTheRegisterFieldsAreGuardedAndCarriedForward(): void {
 		$stored = array_merge(
@@ -223,7 +223,7 @@ class UrgencyFieldGuardListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-1-fields
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-1-fields
 	 */
 	public function testTheGrantedReportSetsTheDate(): void {
 		$grant = new UrgencyWriteGrant();

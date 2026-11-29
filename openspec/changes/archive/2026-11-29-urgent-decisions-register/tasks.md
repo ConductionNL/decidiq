@@ -5,7 +5,7 @@ Build after `urgent-decision-procedure` (it adds the declaration endpoint, `Urge
 ## Implementation tasks
 
 ### Task 1: Fields
-- **spec_ref**: `openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office`
 - **files**: `lib/Settings/register.d/128-urgent-decisions-register.json` (next free number at build time, `slug: decision`)
 - **acceptance_criteria**:
   - GIVEN the import WHEN `decision` is read THEN `urgencyDeclaredByBody` (`$ref` governance-body), `urgencyDeclaredInOffice` (string) and `reportedToRatifyingBodyAt` (date) exist, optional, and the import log has no `PARTIAL IMPORT`
