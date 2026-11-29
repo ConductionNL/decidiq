@@ -73,6 +73,7 @@ class SyncConflictEscalationJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$now = new DateTimeImmutable('@' . $this->time->getTime());
 		try {
