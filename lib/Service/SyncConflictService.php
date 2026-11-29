@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -44,7 +44,7 @@ use Throwable;
  * object API). The resolved value is written into the decidiq object as the
  * caller, so that object's own update rules still apply.
  *
- * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
  */
 class SyncConflictService {
 
@@ -102,7 +102,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 400, 401, 403 or 404
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function record(array $report): array {
 		$this->assertClerk();
@@ -168,7 +168,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 400, 401, 403, 404 or 409
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function resolve(string $id, string $resolution, mixed $mergedValue=null, ?string $note=null): array {
 		$uid = $this->assertClerk();
@@ -213,7 +213,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 400 for another choice or a merge without a value, 404, 409 when resolved
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function openConflictToResolve(string $id, string $resolution, mixed $mergedValue): array {
 		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
@@ -243,7 +243,7 @@ class SyncConflictService {
 	 *
 	 * @return bool True for admins and the secretariat.
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	public function isClerk(string $uid): bool {
 		$groups = array_filter(
@@ -265,7 +265,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 404 when the object is gone, 403 when the caller may not change it
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function applyToObject(array $conflict, mixed $value): void {
 		$schema = (string)($conflict['localObjectType'] ?? '');
@@ -295,7 +295,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 404 when it does not resolve
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	private function boundObject(array $binding): array {
 		$schema = (string)($binding['localObjectType'] ?? '');
@@ -319,7 +319,7 @@ class SyncConflictService {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function findOpenConflict(string $bindingId, string $field): ?array {
 		$found = $this->objectService->findAll(
@@ -356,7 +356,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 401 without a user, 403 outside the secretariat
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	private function assertClerk(): string {
 		$uid = $this->userSession->getUser()?->getUID();
@@ -380,7 +380,7 @@ class SyncConflictService {
 	 *
 	 * @throws SyncConflictRefusedException 400 for anything but a plain property name
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function field(mixed $value): string {
 		$field = $this->text(value: $value);
@@ -401,7 +401,7 @@ class SyncConflictService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	private function read(string $schema, string $id): ?array {
 		try {
@@ -422,7 +422,7 @@ class SyncConflictService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function write(string $schema, array $object, ?string $uuid): array {
 		return SystemObjectStore::write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $uuid);
@@ -435,7 +435,7 @@ class SyncConflictService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function text(mixed $value): string {
 		if (is_string($value) === false) {
@@ -452,7 +452,7 @@ class SyncConflictService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function nullableText(mixed $value): ?string {
 		$text = $this->text(value: $value);
@@ -468,7 +468,7 @@ class SyncConflictService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function now(): string {
 		return $this->timeFactory->getDateTime()->format(DATE_ATOM);

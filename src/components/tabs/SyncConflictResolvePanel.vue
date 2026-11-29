@@ -8,7 +8,7 @@
  The server writes the chosen value and records who chose it; sending it
  back to the external system is integriq's.
 
- @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 -->
 <template>
 	<div class="decidiq-tab" data-testid="sync-conflict-resolve">
@@ -105,7 +105,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
+		/** @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
 		open() {
 			return isOpen(this.conflict)
 		},
@@ -114,7 +114,7 @@ export default {
 	watch: {
 		objectId: {
 			immediate: true,
-			/** @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
+			/** @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits */
 			handler() {
 				this.refresh()
 			},
@@ -128,7 +128,7 @@ export default {
 		 * Read the conflict from OpenRegister.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+		 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 		 */
 		async refresh() {
 			if (!this.objectId) return
@@ -151,7 +151,7 @@ export default {
 		 *
 		 * @param {string} resolution local, external or merged
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+		 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 		 */
 		async resolve(resolution) {
 			const body = resolveBody(resolution, this.mergedValue, this.note)
@@ -178,7 +178,7 @@ export default {
 		 * @param {string} url    The URL
 		 * @param {object} [body] The JSON body
 		 * @return {Promise<object>}
-		 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+		 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 		 */
 		async call(method, url, body = undefined) {
 			const response = await fetch(url, {
