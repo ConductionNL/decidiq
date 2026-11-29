@@ -19,7 +19,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
  *
  * @param {Date|string|null|undefined} value A Date, an ISO date string or nothing.
  * @return {string} The day, or '' when there is none.
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  */
 export function isoDay(value) {
 	if (typeof value === 'string') {
@@ -37,7 +37,7 @@ export function isoDay(value) {
  *
  * @param {string} day The day, `YYYY-MM-DD`.
  * @return {object} The query keys.
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  */
 export function inForceOnDateQuery(day) {
 	return {
@@ -53,7 +53,7 @@ export function inForceOnDateQuery(day) {
  *
  * @param {object|null|undefined} query The route query.
  * @return {string} The day, or '' when the query is not this filter.
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  */
 export function dayFromQuery(query) {
 	if (!query || typeof query !== 'object') {
@@ -73,7 +73,7 @@ export function dayFromQuery(query) {
  * @param {object|null|undefined} query The current route query.
  * @param {string} day The day, `YYYY-MM-DD`, or '' to clear the filter.
  * @return {object} The next route query.
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  */
 export function withInForceDay(query, day) {
 	const next = { ...(query || {}) }

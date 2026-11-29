@@ -8,7 +8,7 @@
  * 25 Nov 2026: a decision's "Taken under" list showed another delegation
  * ("1–1 of 9") instead of the one the decision names.
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
  */
 
 import fs from 'fs'
