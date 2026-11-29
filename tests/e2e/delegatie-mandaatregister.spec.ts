@@ -19,7 +19,7 @@
  * removed in afterAll. The anonymous reads use a request context with an empty
  * storage state, so no admin cookie leaks into them.
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md
  * @e2e delegatie-mandaatregister/requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export/who-may-decide-what-on-a-given-date
  * @e2e delegatie-mandaatregister/requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export/per-delegataris-view-and-export
  * @e2e delegatie-mandaatregister/requirement-req-dmr-005-public-register-via-the-or-published-predicate-on-the-live-object/published-toedeling-is-anonymously-readable

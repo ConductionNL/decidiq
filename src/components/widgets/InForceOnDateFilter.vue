@@ -35,7 +35,7 @@ export default {
 			 * The day the address asks about, as a Date for the picker.
 			 *
 			 * @return {Date|null} The day, or null when none is chosen.
-			 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+			 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
 			 */
 			get() {
 				const day = dayFromQuery(this.$route && this.$route.query)
@@ -51,7 +51,7 @@ export default {
 			 *
 			 * @param {Date|null} value The picked date.
 			 * @return {void}
-			 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+			 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
 			 */
 			set(value) {
 				this.onPick(value)
@@ -65,7 +65,7 @@ export default {
 		 *
 		 * @param {Date|null} value The picked date.
 		 * @return {void}
-		 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
 		 */
 		onPick(value) {
 			const query = (this.$route && this.$route.query) || {}

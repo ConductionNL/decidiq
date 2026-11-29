@@ -5881,7 +5881,7 @@
 				"evidence": "src/manifest.d/delegatie-mandaatregister.json pages AuthorityDelegations (/authority-delegations) and AuthorityDelegationDetail with the delegation-chain widget (:100) rendered by src/components/widgets/DelegationChainWidget.vue, registered in src/components/widgets/registerDetailWidgets.js:272 (called from src/main.js:280); schema AuthorityDelegation in lib/Settings/register.d/86-the-last-two-dutch-names.json.",
 				"owner": "ConductionNL/decidiq",
 				"change": "delegatie-mandaatregister",
-				"requirement": "openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister :: REQ-DMR-001 Bevoegdheidstoedeling schema"
+				"requirement": "openspec/specs/delegatie-mandaatregister :: REQ-DMR-001 Bevoegdheidstoedeling schema"
 			},
 			"reachedOn": "Delegations & mandates index (/authority-delegations) and detail with sub-mandate chain",
 			"provider": "decidiq",

@@ -16,7 +16,7 @@
 			"route": "/authority-delegations",
 			"type": "index",
 			"title": "Delegations & mandates",
-			"_note": "spec: openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export",
+			"_note": "spec: openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export",
 			"config": {
 				"register": "decidiq",
 				"schema": "authority-delegation",
@@ -91,7 +91,7 @@
 			"route": "/authority-delegations/:id",
 			"type": "detail",
 			"title": "Delegation / mandate",
-			"_note": "spec: openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free",
+			"_note": "spec: openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free",
 			"config": {
 				"register": "decidiq",
 				"schema": "authority-delegation",

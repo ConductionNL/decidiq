@@ -244,7 +244,7 @@ export default {
 		 * The toedeling's depth in its chain: the number of ancestors above
 		 * it, so a hoofdmandaat is depth 0 and its ondermandaat depth 1.
 		 *
-		 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
 		 * @return {number} The depth.
 		 */
 		depth() {

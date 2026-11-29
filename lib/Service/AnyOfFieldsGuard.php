@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ namespace OCA\Decidiq\Service;
  * A field counts as filled when it holds a non-blank string, a number, a
  * boolean, or a non-empty array (a reference object or a list).
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
  */
 class AnyOfFieldsGuard {
 
@@ -43,7 +43,7 @@ class AnyOfFieldsGuard {
 	 *
 	 * @return list<string> The labels of the empty groups; empty when every group has a filled field.
 	 *
-	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
 	 */
 	public function emptyGroups(array $row, array $groups): array {
 		$empty = [];
