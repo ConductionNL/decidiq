@@ -147,7 +147,7 @@ class CrossAppEventRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 */
 	private function registerSigningConcludedListener(IRegistrationContext $context): void {
 		foreach (FleetAppId::classCandidates(canonical: 'filinq', relative: SigningConcludedListener::EVENT) as $event) {

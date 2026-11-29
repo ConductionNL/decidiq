@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for SigningConclusion.
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  */
 class SigningConclusionTest extends TestCase {
 
@@ -91,7 +91,7 @@ class SigningConclusionTest extends TestCase {
 	 * Signed: the record links the signed document, stamps its signers, and
 	 * the stages resolve on the request id; written in system context.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
 	 *
 	 * @return void
 	 */
@@ -129,7 +129,7 @@ class SigningConclusionTest extends TestCase {
 	 * Declined, expired and cancelled mark the round failed and leave the
 	 * stage open with the reason.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
 	 *
 	 * @return void
 	 */

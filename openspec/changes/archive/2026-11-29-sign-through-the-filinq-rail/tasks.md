@@ -1,7 +1,8 @@
 # Tasks: sign-through-the-filinq-rail
 
-- [ ] 1. On a live instance with decidiq and filinq, confirm that no Source with slug `docudesk-signing` or `eidas-qes` is configured and nothing calls the dark path; note the result in the PR body
+- [x] 1. On a live instance with decidiq and filinq, confirm that no Source with slug `docudesk-signing` or `eidas-qes` is configured and nothing calls the dark path; note the result in the PR body
   - spec_ref: `specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-005-signature-method-delegates-document-signature-to-filinq`
+  - Done (live, 29 Nov 2026, sandbox Nextcloud 34.0.6 + PostgreSQL 16, decidiq development 9b4d1fd0, filinq development 5b442c6, OpenRegister main): the container binds `IEIDASSignatureService` to `EIDASSignatureService` (filinq enabled, its signing event loads); `oc_openregister_sources` holds no row naming `docudesk-signing` or `eidas-qes`, and no other `*source*` table does; openconnector is not installed; no code under lib/ calls a Source (no `invokeOpenconnector`, `docudeskSource`, `integriqSource` or `/api/sources`); the log carries no signing Source call.
 - [x] 2. `initializeSigningRequest()` dispatches filinq's `DocumentSigningRequestedEvent` (via `FleetAppId`) with subject register/schema/id, the PDF file id from `FilinqSigningRequest`, the ordered signers and the signature level; it stores the returned signing request id on the stage; without filinq, or when not handled, it answers `success: false`
   - files: `lib/Service/EIDASSignatureService.php`, `lib/Service/FilinqSigningRequest.php`, `tests/Unit/Service/EIDASSignatureServiceTest.php`
   - Done: signers go out as `userId` (the participant's `nextcloudUserId`), `displayName`, `email`, `order`, the shape filinq reads; the request id is stored on the record (`signingRequestId`) and on its method=signature stages (`signingReference`, register fragment 145 also declares `signingOutcome`).

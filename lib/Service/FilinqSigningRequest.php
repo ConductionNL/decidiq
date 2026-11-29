@@ -20,7 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,7 +65,7 @@ class FilinqSigningRequest {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 */
 	public function payload(string $subjectType, string $subjectId, array $signatories): array {
 		$file = $this->document(subjectType: $subjectType, subjectId: $subjectId);
@@ -168,7 +168,7 @@ class FilinqSigningRequest {
 	 *
 	 * @return array<int, array{userId: string, displayName: string, email: string, order: int}>
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 */
 	private function signers(array $signatories): array {
 		$signers = [];

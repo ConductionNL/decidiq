@@ -137,7 +137,7 @@ class DomainServiceRegistrar {
 	 *
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.3
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 */
 	private function registerEidasBindings(IRegistrationContext $context): void {
 		// Resolve the IEIDASSignatureService interface at request time.

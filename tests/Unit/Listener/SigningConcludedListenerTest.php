@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SigningConcludedListener.
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  */
 class SigningConcludedListenerTest extends TestCase {
 
@@ -94,7 +94,7 @@ class SigningConcludedListenerTest extends TestCase {
 	 * filinq's outcome for a decidiq request reaches the conclusion with the
 	 * subject and the request it names.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
 	 *
 	 * @return void
 	 */
@@ -113,7 +113,7 @@ class SigningConcludedListenerTest extends TestCase {
 	/**
 	 * A declined request is handed on as declined.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
 	 *
 	 * @return void
 	 */

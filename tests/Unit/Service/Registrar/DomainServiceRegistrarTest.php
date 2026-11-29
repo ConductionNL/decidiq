@@ -96,7 +96,7 @@ class DomainServiceRegistrarTest extends TestCase {
 	/**
 	 * With filinq enabled, eIDAS signing goes through filinq's rail.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return void
 	 */
@@ -114,7 +114,7 @@ class DomainServiceRegistrarTest extends TestCase {
 	 * Without filinq, eIDAS signing is the dormant log service, even when
 	 * integriq is there: no integriq Source signs any more.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return void
 	 */
