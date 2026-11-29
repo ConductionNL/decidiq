@@ -84,7 +84,8 @@
 - Note (2 Oct): `SelectionCategoryReader::forObject()` is the one place a dossier's category is decided (design.md). OpenRegister's per-object read of `archive.classificationProperty` is the openregister lane's (openregister#4228 follow-up), so the live check, that OpenRegister writes the dossier's own retention, stays open.
 - [x] Implement
 - [x] Test
-- [ ] Live check once OpenRegister reads the per-object category (live pass, decision 139)
+- [x] Live check once OpenRegister reads the per-object category (live pass, decision 139)
+  - Live 29 Nov 2026 (sandbox Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main b8eacc54 plus openregister#11421, decidiq development). OpenRegister reads the per-object category since `ClassificationOverride` (archive.classificationProperty); its selectielijst lookup missed every row until openregister#11421 (it filtered the magic table on `object->categorie`). With a selectielijst register and schema set under OpenRegister's Retention settings, decidiq's four `components.selectionLists` rows are seeded on import, and: a dossier without its own category gets `classification 2.1, archiefnominatie bewaren, selectielijstBron app:decidiq`; a dossier whose own `selectielijstCategorie` is 11.1 gets `11.1, vernietigen, P10Y`; decidiq's `GET /api/dossiers/{id}/disposition` agrees (11.1: destruction, overridden true; 2.1: transfer, overridden false). Differs from this task's second criterion at the OpenRegister layer: a dossier saved with an own category no row exists for (99.9) is refused by OpenRegister (`matches no selectielijst row`) instead of falling back to the schema's category; decidiq's archivist path refuses an unknown one too. Without a configured selectielijst register OpenRegister finds no rows at all, so every own category is refused and the schema's category carries no period: an install needs those Retention settings.
 
 ## Verification
 - All tasks checked off; `openspec validate` passes
