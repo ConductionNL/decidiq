@@ -35,7 +35,7 @@ interface BoardBookServiceInterface {
 	 *
 	 * @return array<string, mixed> `success`, `code`, `message`, and for a pack its version, path, pageCount, skipped and deliveryFailures
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
 	public function compile(string $meetingId, string $userId, string $changeNote=''): array;
 
@@ -47,7 +47,7 @@ interface BoardBookServiceInterface {
 	 *
 	 * @return array{ok: bool, code: string, message: string, nextVersion: int}
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
 	public function precheck(string $meetingId, string $changeNote): array;
 
@@ -58,7 +58,7 @@ interface BoardBookServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the meeting cannot be read
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	public function freshness(string $meetingId): ?array;
 }//end interface

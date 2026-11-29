@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -44,7 +44,7 @@ use OCP\IUserSession;
 /**
  * Compile (secretary or chair) and status (anyone on the meeting) of a meeting pack.
  *
- * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
+ * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
  */
 class BoardBookController extends Controller {
 
@@ -92,7 +92,7 @@ class BoardBookController extends Controller {
 	 *
 	 * @return JSONResponse 202 `{status, meetingId, nextVersion}`; 401, 403, 404, 409 or 422.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-003-meetingpack-version-tracking
 	 */
 	#[NoAdminRequired]
 	public function compile(string $id): JSONResponse {
@@ -134,7 +134,7 @@ class BoardBookController extends Controller {
 	 *
 	 * @return JSONResponse 200; 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
+	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
 	 */
 	#[NoAdminRequired]
 	public function status(string $id): JSONResponse {

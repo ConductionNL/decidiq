@@ -138,7 +138,7 @@ class FilinqPdf
      *
      * @return string|null The merged PDF, or null.
      *
-     * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+     * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
      */
     public function merge(array $pdfs, array $bookmarks, string $context): ?string {
         try {
@@ -167,7 +167,7 @@ class FilinqPdf
      *
      * @return object|null An object with `mergePdfs(array, array): string`.
      *
-     * @spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
+     * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-002-defensive-attachment-merging-with-placeholder-pages
      */
     private function merger(): ?object {
         foreach (['Service\PdfMerger', 'Service\PdfService'] as $relative) {

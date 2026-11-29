@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "Decidiq Meeting Pack (Board Book) Contract Suite",
-  "description": "Wire contract of the compiled meeting pack (openspec/changes/meeting-pack-board-book, task 9):\n\n  POST /api/meetings/{id}/board-book         boardBook#compile   401 / 403 (not chair or secretary) / 422 empty_agenda / 202 queued with nextVersion\n  GET  /api/meetings/{id}/board-book/status  boardBook#status    200 contract shape / 401 / 403 (no participant) / 404 unknown meeting\n\nThe administrator stands in for the secretary (MeetingRoleGate lets an administrator compile). The 202 request queues BoardBookCompileJob; this suite does not wait for it, so the status request accepts any non-idle state. Self-contained and idempotent: it seeds a stranger probe user, a governance body, a meeting with one agenda item and an empty meeting, and deletes them, plus any MeetingPack a compile job created, in teardown.\n\n@spec openspec/changes/meeting-pack-board-book/specs/meeting-pack-board-book/spec.md\n\nSPDX-License-Identifier: EUPL-1.2\nSPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>",
+  "description": "Wire contract of the compiled meeting pack (openspec/changes/archive/2026-11-29-meeting-pack-board-book, task 9):\n\n  POST /api/meetings/{id}/board-book         boardBook#compile   401 / 403 (not chair or secretary) / 422 empty_agenda / 202 queued with nextVersion\n  GET  /api/meetings/{id}/board-book/status  boardBook#status    200 contract shape / 401 / 403 (no participant) / 404 unknown meeting\n\nThe administrator stands in for the secretary (MeetingRoleGate lets an administrator compile). The 202 request queues BoardBookCompileJob; this suite does not wait for it, so the status request accepts any non-idle state. Self-contained and idempotent: it seeds a stranger probe user, a governance body, a meeting with one agenda item and an empty meeting, and deletes them, plus any MeetingPack a compile job created, in teardown.\n\n@spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md\n\nSPDX-License-Identifier: EUPL-1.2\nSPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>\n\nRequests as the stranger go to {{noAuthBase}}, like the 401 probes: Newman keeps one cookie jar per host, and on {{baseUrl}} the admin's session cookie from the setup requests would be sent along and win over the stranger's basic auth (measured 29 Nov 2026: 202 and 200 instead of 403).",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "auth": {
@@ -156,7 +156,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"name\": \"MPB Newman gemeenteraad\",\n  \"bodyType\": \"legislative\"\n}"
+       "raw": "{\n  \"name\": \"MPB Newman gemeenteraad\",\n  \"bodyType\": \"legislative\",\n  \"domain\": \"municipality\"\n}"
       }
      }
     },
@@ -224,7 +224,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"title\": \"MPB Newman Raadsvergadering 9 december 2026\",\n  \"meetingType\": \"regular\",\n  \"scheduledDate\": \"2026-12-09T19:30:00+00:00\",\n  \"location\": \"Raadzaal\",\n  \"governanceBody\": \"{{mpbBodyId}}\"\n}"
+       "raw": "{\n  \"title\": \"MPB Newman Raadsvergadering 9 december 2026\",\n  \"meetingType\": \"regular\",\n  \"meetingMode\": \"in-person\",\n  \"scheduledDate\": \"2026-12-09T19:30:00+00:00\",\n  \"location\": \"Raadzaal\",\n  \"governanceBody\": \"{{mpbBodyId}}\"\n}"
       }
      }
     },
@@ -360,7 +360,7 @@
       },
       "body": {
        "mode": "raw",
-       "raw": "{\n  \"title\": \"MPB Newman lege vergadering\",\n  \"meetingType\": \"regular\",\n  \"scheduledDate\": \"2026-12-10T19:30:00+00:00\",\n  \"governanceBody\": \"{{mpbBodyId}}\"\n}"
+       "raw": "{\n  \"title\": \"MPB Newman lege vergadering\",\n  \"meetingType\": \"regular\",\n  \"meetingMode\": \"in-person\",\n  \"scheduledDate\": \"2026-12-10T19:30:00+00:00\",\n  \"governanceBody\": \"{{mpbBodyId}}\"\n}"
       }
      }
     }
@@ -453,9 +453,9 @@
        }
       ],
       "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{mpbMeetingId}}/board-book",
+       "raw": "{{noAuthBase}}/index.php/apps/decidiq/api/meetings/{{mpbMeetingId}}/board-book",
        "host": [
-        "{{baseUrl}}"
+        "{{noAuthBase}}"
        ],
        "path": [
         "index.php",
@@ -777,9 +777,9 @@
        }
       ],
       "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{mpbMeetingId}}/board-book/status",
+       "raw": "{{noAuthBase}}/index.php/apps/decidiq/api/meetings/{{mpbMeetingId}}/board-book/status",
        "host": [
-        "{{baseUrl}}"
+        "{{noAuthBase}}"
        ],
        "path": [
         "index.php",
