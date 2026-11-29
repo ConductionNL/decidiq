@@ -16,9 +16,9 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-005-public-register-via-the-or-published-predicate-on-the-live-object
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-005-public-register-via-the-or-published-predicate-on-the-live-object
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-006-assistive-bevoegdheidsgrondslag-link-on-decision-never-enforcement
  * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -231,7 +231,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-001-bevoegdheidstoedeling-schema
 	 */
 	public function testADelegationNeedsItsGrantingDecision(): void {
 		$schema = self::schemas()['AuthorityDelegation'];
@@ -245,7 +245,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
 	 */
 	public function testTheLifecycleEndsInWithdrawnOrLapsed(): void {
 		$lifecycle = self::schemas()['AuthorityDelegation']['x-openregister-lifecycle'];
@@ -269,7 +269,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
 	 */
 	public function testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove(): void {
 		$schema = self::schemas()['AuthorityDelegation'];
@@ -304,7 +304,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-007-declarative-geldigheid-expiry-notifications
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-007-declarative-geldigheid-expiry-notifications
 	 */
 	public function testTheExpiryRemindersWatchTheEndDate(): void {
 		$rules = self::schemas()['AuthorityDelegation']['x-openregister-notifications'];

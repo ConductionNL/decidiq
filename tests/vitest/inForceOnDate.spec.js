@@ -6,7 +6,7 @@
  * four-key validity-window query in the address, clearing it takes those
  * keys off, and every other key of the address stays.
  *
- * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
+ * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export
  */
 import * as fs from 'fs'
 import * as path from 'path'
