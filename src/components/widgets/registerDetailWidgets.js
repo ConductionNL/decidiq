@@ -459,7 +459,10 @@ export async function registerDetailWidgets() {
 		{ default: DetailSectionsWidget },
 		{ default: ConfidentialityHeaderWidget },
 	] = await Promise.all([
-		import('@conduction/nextcloud-vue'),
+		// Only the one export: a bare import() of the index keeps every library
+		// export in the first bundle, because webpack cannot see which names the
+		// Promise.all destructuring reads.
+		import(/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'),
 		import('./ConfidentialityStatusTimelineWidget.vue'),
 		import('./DelegationChainWidget.vue'),
 		import('./RegisterVersionTimelineWidget.vue'),
