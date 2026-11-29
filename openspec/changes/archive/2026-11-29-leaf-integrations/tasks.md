@@ -7,7 +7,7 @@ change dirs evaporate on archive.
 ## Implementation Tasks
 
 ### Task 1: Calendar leaf on the meeting integrations page
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-001-the-meeting-detail-shall-offer-a-calendar-leaf`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-001-the-meeting-detail-shall-offer-a-calendar-leaf`
 - **files**: `src/manifest.json`
 - **acceptance_criteria**:
   - GIVEN `MeetingIntegrations` WHEN its widgets are read THEN a widget `{"type": "integration", "integrationId": "calendar"}` exists alongside `mi-deck`/`mi-talk`/`mi-files`/`mi-notes`
@@ -17,7 +17,7 @@ change dirs evaporate on archive.
 - [x] Test
 
 ### Task 2: Contacts leaf on ParticipantDetail and GovernanceBodyDetail
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-002-people-and-body-pages-shall-offer-a-contacts-leaf`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-002-people-and-body-pages-shall-offer-a-contacts-leaf`
 - **files**: `src/manifest.json`
 - **acceptance_criteria**:
   - GIVEN `ParticipantDetail` and `GovernanceBodyDetail` WHEN their widgets are read THEN each declares `{"type": "integration", "integrationId": "contacts"}`
@@ -26,7 +26,7 @@ change dirs evaporate on archive.
 - [x] Test
 
 ### Task 3: Polls leaf (straw poll) on ConsultationDetail and DecisionIntegrations
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-003-straw-polls-shall-be-offered-as-an-advisory-polls-leaf-upstream-of-formal-voting`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-003-straw-polls-shall-be-offered-as-an-advisory-polls-leaf-upstream-of-formal-voting`
 - **files**: `src/manifest.json`, `src/manifest.d/citizen-participation.json`
 - **acceptance_criteria**:
   - GIVEN `ConsultationDetail` (citizen-participation fragment) and `DecisionIntegrations` WHEN their widgets are read THEN each declares `{"type": "integration", "integrationId": "polls"}` with a "Straw poll" title
@@ -35,7 +35,7 @@ change dirs evaporate on archive.
 - [x] Test
 
 ### Task 4: Forms leaf + reaction intake on ConsultationDetail
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path`
 - **files**: `src/manifest.d/citizen-participation.json`, `lib/Service/ReactionIntakeService.php` (import entry point only if one is missing)
 - **acceptance_criteria**:
   - GIVEN `ConsultationDetail` WHEN its widgets are read THEN a `{"type": "integration", "integrationId": "forms"}` widget exists
@@ -48,7 +48,7 @@ change dirs evaporate on archive.
   - The widget is asserted in `tests/Unit/Settings/LeafIntegrationsTest.php`; the import in `tests/Unit/Service/Forms/FormResponseImportServiceTest.php` (3 responses give 3 pending reactions, a re-run gives none), `FormResponseReaderTest.php`, `tests/Unit/Service/ReactionIntakeImportTest.php` and `tests/Unit/Command/ImportFormResponsesTest.php`. A live import on :8080 is not run here.
 
 ### Task 5: `linkedTypes` on Meeting / Decision / AgendaItem / ActionItem + register version bump
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-005-mail-sidebar-linking-shall-be-declared-on-the-schemas-that-carry-email-surfaces`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-005-mail-sidebar-linking-shall-be-declared-on-the-schemas-that-carry-email-surfaces`
 - **files**: `lib/Settings/decidesk_register.json`
 - **acceptance_criteria**:
   - GIVEN the register JSON WHEN `configuration.linkedTypes` declarations are collected THEN exactly `Meeting`, `Decision`, `AgendaItem` and `ActionItem` carry one, each including the registry's mail linked-type id (resolve the exact id against `IntegrationRegistry::listIds()` + `legacyLinkedTypeIds()` — do not guess the string)
@@ -59,7 +59,7 @@ change dirs evaporate on archive.
 - [x] Test
 
 ### Task 6: `mailObjectTemplate` on Decision only
-- **spec_ref**: `openspec/changes/leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-006-create-from-email-shall-exist-for-draft-decisions-only`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-leaf-integrations/specs/leaf-integrations/spec.md#requirement-req-leaf-006-create-from-email-shall-exist-for-draft-decisions-only`
 - **files**: `lib/Settings/decidesk_register.json`
 - **acceptance_criteria**:
   - GIVEN the register JSON WHEN `mailObjectTemplate` declarations are collected THEN exactly one exists, on `Decision`: `title` ← `{{subject}}`, `text` ← `{{preview}}`, `externalReference` ← `{{mailRef}}`, verbatim `lifecycle: "draft"` and `decisionType: "resolution"`
