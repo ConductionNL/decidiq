@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  */
 class SigningConcludedListener implements IEventListener {
 
@@ -60,7 +60,7 @@ class SigningConcludedListener implements IEventListener {
 	 * @param SigningConclusion $conclusion Records the outcome
 	 * @param LoggerInterface   $logger     Logger
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly SigningConclusion $conclusion,
@@ -73,7 +73,7 @@ class SigningConcludedListener implements IEventListener {
 	 *
 	 * @param Event $event The event
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return void
 	 */
@@ -115,7 +115,7 @@ class SigningConcludedListener implements IEventListener {
 	 * @param Event  $event  filinq's event
 	 * @param string $getter The getter's name
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return string
 	 */

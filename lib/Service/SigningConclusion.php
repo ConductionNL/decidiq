@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Record filinq's signing outcome on the signed record and its stages.
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
  */
 class SigningConclusion {
 
@@ -67,7 +67,7 @@ class SigningConclusion {
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param EIDASSignatureService  $signatures    Resolves the signature stages
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -82,7 +82,7 @@ class SigningConclusion {
 	 * @param string               $subjectId  The record's UUID
 	 * @param array<string, mixed> $conclusion requestId, status, signedDocumentRef and signedAt
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return string signed, failed, or ignored when no record is out on the request.
 	 */
@@ -123,7 +123,7 @@ class SigningConclusion {
 	 *
 	 * @param string $status The status filinq reported
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return bool
 	 */
@@ -138,7 +138,7 @@ class SigningConclusion {
 	 * @param string $subjectId The record's UUID
 	 * @param string $requestId filinq's signing request id
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<string, mixed>|null
 	 */
@@ -167,7 +167,7 @@ class SigningConclusion {
 	 *
 	 * @param mixed $entity What the object service found
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -186,7 +186,7 @@ class SigningConclusion {
 	 * @param array<string, mixed> $data       The record
 	 * @param array<string, mixed> $conclusion signedDocumentRef and signedAt
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -210,7 +210,7 @@ class SigningConclusion {
 	 * @param array<int, mixed> $signers  The record's signers
 	 * @param string            $signedAt When the request was signed
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -236,7 +236,7 @@ class SigningConclusion {
 	 * @param array<string, mixed> $entry    The signer
 	 * @param string               $signedAt When the request was signed
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return string
 	 */

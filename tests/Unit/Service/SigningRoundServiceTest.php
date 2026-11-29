@@ -472,7 +472,7 @@ class SigningRoundServiceTest extends TestCase {
 	/**
 	 * The signature stage's new fields validate against the merged schema.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return void
 	 */
