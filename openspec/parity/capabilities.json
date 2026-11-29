@@ -5735,7 +5735,7 @@
 				"plan": [
 					"openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process",
 					"openspec/changes/routes-send-proposal-along-route",
-					"openspec/changes/competitor-parity-2026-09"
+					"openspec/changes/archive/2026-11-29-competitor-parity-2026-09"
 				],
 				"state": "building",
 				"evidence": "lib/Service/ApprovalRouteService.php:354 instantiate() and :483 record(), lib/Service/ApprovalRouteAdvancer.php, ApprovalThresholdCalculator; started via routes.php:58 POST /api/approval-routes/instantiate or lib/Listener/ApprovalRouteRequestedListener.php:84 (registered lib/AppInfo/Registrar/CrossAppEventRegistrar.php:83). Frontend: src/integrations/approvalChainLink.js:237 holdRoute() is exported but called by no component; CnApprovalChainWidget.vue:306 recordAction() lets the actor approve/reject. Inside decidiq, src/components/tabs/DecisionRouteTab.vue is read-only and no decidiq screen starts a route (src/dialogs/DecisionFormDialog.vue has no route step).",
