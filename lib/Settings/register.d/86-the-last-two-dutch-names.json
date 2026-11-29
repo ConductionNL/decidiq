@@ -472,6 +472,10 @@
 					"delete": [
 						"decidiq-administrators",
 						"decidesk-administrators"
+					],
+					"revoke": [
+						"decidiq-administrators",
+						"decidesk-administrators"
 					]
 				},
 				"required": [

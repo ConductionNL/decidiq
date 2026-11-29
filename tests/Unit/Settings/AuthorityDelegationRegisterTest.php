@@ -292,7 +292,7 @@ class AuthorityDelegationRegisterTest extends TestCase {
 
 		$this->assertSame(expected: $schema['authorization']['update'], actual: $schema['authorization']['revoke']);
 
-		$page = self::fragmentPage('AuthorityDelegationDetail');
+		$page = self::fragmentPage(id: 'AuthorityDelegationDetail');
 		$this->assertSame(expected: ['openregister', ['revoke']], actual: [$page['actionsFrom'], $page['actionsInclude']]);
 	}//end testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove()
 
