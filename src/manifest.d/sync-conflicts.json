@@ -5,7 +5,7 @@
 		{
 			"id": "SyncConflictsMenu",
 			"label": "Sync conflicts",
-			"icon": "SourceBranchSync",
+			"icon": "SwapHorizontal",
 			"route": "SyncConflicts",
 			"section": "settings",
 			"order": 98,
@@ -120,7 +120,7 @@
 						"id": "sync-conflict-data",
 						"type": "data",
 						"title": "Sync conflict",
-						"icon": "SourceBranchSync",
+						"icon": "SwapHorizontal",
 						"content": {
 							"columns": 2
 						}
@@ -130,7 +130,7 @@
 						"type": "custom",
 						"component": "SyncConflictResolvePanel",
 						"title": "Resolve",
-						"icon": "CheckDecagramOutline"
+						"icon": "CheckCircleOutline"
 					}
 				],
 				"layout": [
