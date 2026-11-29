@@ -35,6 +35,7 @@ import {
 	relativePoint,
 	strokePath,
 	thinStroke,
+	versionToOpen,
 	versionUrl,
 	visibilityOptions,
 } from '../../src/utils/annotations.js'
@@ -237,6 +238,15 @@ describe('the annotate entry and the agenda counts', () => {
 		expect(documentUrl({ paper: null, userId: 'anna', fileId: 42, path: '/Stuk.pdf', version: '9' })).toBe(
 			'http://localhost/remote.php/dav/versions/anna/versions/42/9',
 		)
+	})
+
+	it('opens an earlier version from own files, never for a stored paper', () => {
+		const made = { id: 'a1', fileVersion: '1700000000', versionLabel: 'v1' }
+		expect(versionToOpen(made, '1800000000', null)).toBe('1700000000')
+		expect(versionToOpen(made, '1700000000', null)).toBe('')
+		expect(versionToOpen(made, '1800000000', { schema: 'agenda-item', objectId: 'i1' })).toBe('')
+		expect(versionToOpen({ id: 'a2' }, '1800000000', null)).toBe('')
+		expect(versionToOpen(null, '1800000000', null)).toBe('')
 	})
 })
 

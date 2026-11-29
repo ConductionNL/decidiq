@@ -432,6 +432,19 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 		await page.context().close()
 	})
 
+	// @e2e document-annotations::a-prior-version-annotation-on-a-paper-openregister-stores-shows-its-label-only
+	test('on a stored paper a v1 annotation keeps its label and offers no view of version 1', async ({ browser }) => {
+		const page = await signIn(browser, 'a')
+		await openAnnotator(page)
+		const entry = page.getByTestId(`annotation-panel-entry-${ids.drawing}`)
+		await expect(entry).toContainText('made on v1')
+		await entry.click()
+		await expect(page.getByTestId('annotation-other-version')).toHaveCount(0)
+		expect(new URL(page.url()).searchParams.get('version')).toBeNull()
+		await expect(page.getByTestId('annotation-overlay')).toHaveCount(3)
+		await page.context().close()
+	})
+
 	// @e2e document-annotations::bulk-delete-clears-every-surface
 	test("deleting all own annotations removes them for every reader and from the counts", async () => {
 		const res = await as.a!.delete(`${API}/annotations/own`)
@@ -444,5 +457,69 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 		expect((await list('c')).results).toHaveLength(0)
 		const counts = await as.b!.get(`${API}/meetings/${world.meeting}/annotation-counts`)
 		expect((await counts.json()).counts[world.item]).toBe(2)
+	})
+})
+
+test.describe('annotations: an earlier version of a file in the user\'s own files', () => {
+	const own = { fileId: 0, name: '' }
+
+	/**
+	 * Put the fixture into A's own files through WebDAV, with a marker so
+	 * each upload is a new version.
+	 *
+	 * @param marker Bytes that make this upload differ.
+	 */
+	async function upload(marker: string): Promise<void> {
+		const bytes = Buffer.concat([readFileSync(path.resolve(__dirname, 'fixtures', PAPER)), Buffer.from(`\n% ${marker}\n`)])
+		const res = await as.a!.put(`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`, {
+			data: bytes,
+			headers: { 'Content-Type': 'application/pdf' },
+		})
+		expect(res.status(), await res.text()).toBeLessThan(300)
+	}
+
+	// @e2e document-annotations::viewing-a-prior-version-annotation-in-context
+	test('a v1 annotation on an own file opens version 1 with the mark in place', async ({ browser }) => {
+		own.name = `${tag}-eigen-stuk.pdf`
+		await upload('v1')
+		const found = await as.a!.fetch(`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`, {
+			method: 'PROPFIND',
+			headers: { Depth: '0', 'Content-Type': 'application/xml' },
+			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+		})
+		own.fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await found.text())?.[1] ?? 0)
+		expect(own.fileId).toBeGreaterThan(0)
+
+		const made = await as.a!.post(`${API}/documents/${own.fileId}/annotations`, {
+			data: { annotationType: 'drawing', page: 2, path: [[0.2, 0.2], [0.5, 0.2], [0.5, 0.4]] },
+		})
+		expect(made.status(), await made.text()).toBe(201)
+		const note = (await made.json()).annotation
+		// Versions are named by modification time in seconds: the next upload must land in a later second.
+		await new Promise((resolve) => setTimeout(resolve, 1500))
+		await upload('v2')
+		const listed = await as.a!.get(`${API}/documents/${own.fileId}/annotations`)
+		expect(listed.status(), await listed.text()).toBe(200)
+		const answer = await listed.json()
+		expect(answer.fileVersion).not.toBe(note.fileVersion)
+		expect(answer.versionLabel).toBe('v2')
+		expect(answer.results.find((row: any) => row.id === note.id)).toMatchObject({ current: false, versionLabel: 'v1' })
+
+		const page = await signIn(browser, 'a')
+		await page.goto(`${BASE}/index.php/apps/decidiq/annotate/${own.fileId}`)
+		await expect(page.getByTestId('annotation-view')).toBeVisible()
+		await expect(page.getByTestId('annotation-overlay')).toHaveCount(3)
+		await expect(page.getByTestId(`annotation-mark-${note.id}`)).toHaveCount(0)
+		const entry = page.getByTestId(`annotation-panel-entry-${note.id}`)
+		await expect(entry).toContainText('made on v1')
+		await entry.click()
+		await expect(page.getByTestId('annotation-other-version')).toBeVisible()
+		expect(new URL(page.url()).searchParams.get('version')).toBe(String(note.fileVersion))
+		await expect(page.getByTestId('annotation-overlay')).toHaveCount(3)
+		await expect(page.getByTestId(`annotation-mark-${note.id}`)).toBeVisible()
+		await page.getByRole('button', { name: 'Back to the current version' }).click()
+		await expect(page.getByTestId('annotation-other-version')).toHaveCount(0)
+		await expect(page.getByTestId(`annotation-mark-${note.id}`)).toHaveCount(0)
+		await page.context().close()
 	})
 })

@@ -388,6 +388,24 @@ export function otherVersionLabel(annotation, fileVersion) {
 }
 
 /**
+ * The version a panel entry opens: its own when it was made on another one
+ * and that version can be shown, else none (stay on the version on screen).
+ * A paper OpenRegister stores is read through the paper view, which serves
+ * its current version only, so it never opens an earlier one.
+ *
+ * @param {object} annotation The annotation.
+ * @param {string} fileVersion The version on screen.
+ * @param {{schema: string, objectId: string}|null} paper The object a stored paper is read through.
+ * @return {string} The version to open, empty for none.
+ * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+ */
+export function versionToOpen(annotation, fileVersion, paper) {
+	if (paper || !annotation) return ''
+	const version = String(annotation.fileVersion ?? '')
+	return version !== '' && version !== String(fileVersion) ? version : ''
+}
+
+/**
  * The count of an agenda item, 0 when it has none.
  *
  * @param {object|null} counts Agenda item id to count, from the server.

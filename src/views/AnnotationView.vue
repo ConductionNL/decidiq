@@ -199,6 +199,7 @@ import {
 	drawnOnPage,
 	quadsFromRects,
 	thinStroke,
+	versionToOpen,
 	visibilityOptions,
 } from '../utils/annotations.js'
 
@@ -636,17 +637,20 @@ export default {
 
 		/**
 		 * Go to an annotation: its page and mark, or its own version when it
-		 * was made on another one.
+		 * was made on another one that can be shown. A paper OpenRegister
+		 * stores keeps an earlier-version annotation as its label only.
 		 *
 		 * @param {object} annotation The annotation.
 		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 */
 		async activate(annotation) {
 			this.activeId = annotation.id
-			if (String(annotation.fileVersion) !== this.shownVersion) {
-				this.showVersion(String(annotation.fileVersion))
+			const version = versionToOpen(annotation, this.shownVersion, this.store.paper)
+			if (version !== '') {
+				this.showVersion(version)
 				return
 			}
+			if (String(annotation.fileVersion) !== this.shownVersion) return
 			this.refOf(`page-${annotation.page}`)?.scrollIntoView?.({
 				behavior: 'smooth',
 				block: 'start',

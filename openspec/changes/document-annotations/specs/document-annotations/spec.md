@@ -94,7 +94,7 @@ The system SHALL provide a decidiq annotation view that renders a PDF attached t
 
 ### Requirement: REQ-ANN-004 Annotations survive re-versioning, labeled with their source version
 
-Annotations SHALL remain bound to the document version they were created on. When the annotated file has a newer version than an annotation's version identifier, the system SHALL keep that annotation accessible and SHALL show a clear "gemaakt op v(N)" indicator instead of rendering its anchor onto the newer content. The annotation view SHALL let the user list prior-version annotations and view them against their own version where the version content is still available. The system SHALL NOT re-anchor annotations onto a new version (carry-forward heuristics are out of scope).
+Annotations SHALL remain bound to the document version they were created on. When the annotated file has a newer version than an annotation's version identifier, the system SHALL keep that annotation accessible and SHALL show a clear "gemaakt op v(N)" indicator instead of rendering its anchor onto the newer content. The annotation view SHALL let the user list prior-version annotations and view them against their own version where the file keeps Nextcloud file versions (a file in the user's own files) and that version is still available. A paper OpenRegister stores for a meeting or an agenda item is read only through decidiq's paper view, which serves its current version; for such a paper a prior-version annotation SHALL show its "gemaakt op v(N)" label only. The system SHALL NOT re-anchor annotations onto a new version (carry-forward heuristics are out of scope).
 
 #### Scenario: New upload does not orphan existing notes
 
@@ -105,11 +105,16 @@ Annotations SHALL remain bound to the document version they were created on. Whe
 
 #### Scenario: Viewing a prior-version annotation in context
 
-- GIVEN an annotation labeled "gemaakt op v1" while v2 is current and v1 is still available in Nextcloud file versions
+- GIVEN a PDF in the user's own files with an annotation labeled "gemaakt op v1" while v2 is current and v1 is still available in Nextcloud file versions
 - WHEN the user chooses to view it on its own version
 - THEN the annotation view renders version 1 with the annotation anchored in place
 
-@e2e exclude a paper OpenRegister stores is read only through decidiq's paper view (decision 25 Nov 2026), which serves its current version, and OpenRegister's file update keeps no earlier version under its account, so version 1 of such a paper cannot be shown; the annotation's "made on v1" label and that it is not drawn on the new version are walked by document-annotations-visibility.spec.ts (new-upload-does-not-orphan-existing-notes)
+#### Scenario: A prior-version annotation on a paper OpenRegister stores shows its label only
+
+- GIVEN a paper OpenRegister stores for an agenda item, with an annotation labeled "gemaakt op v1" while v2 is current
+- WHEN the user opens the paper in the annotation view
+- THEN the annotation is listed with its "gemaakt op v1" label
+- AND no view of version 1 is offered, because the paper view serves the current version only
 
 ### Requirement: REQ-ANN-005 Annotation counts on agenda-item rows
 
