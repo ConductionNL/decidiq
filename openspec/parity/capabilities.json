@@ -6455,9 +6455,9 @@
 			"origin": "code",
 			"decidiq": "no",
 			"built": {
-				"plan": "openspec/changes/hand-woo-diwoo-to-integriq",
+				"plan": "openspec/changes/archive/2026-11-29-hand-woo-diwoo-to-integriq",
 				"state": "decided-no",
-				"evidence": "lib/Settings/register.d/87-hand-woo-diwoo-to-integriq.json:2 _note: 'Woo informatiecategorieën, TOOI bestuursorgaan identifiers and DROP/STOP-TPOD delivery packages ... Mapping an object onto a publication standard is integriq's responsibility'; WooCategorieMapping, WooBestuursorgaan retired active:false; openspec/changes/hand-woo-diwoo-to-integriq/",
+				"evidence": "lib/Settings/register.d/87-hand-woo-diwoo-to-integriq.json:2 _note: 'Woo informatiecategorieën, TOOI bestuursorgaan identifiers and DROP/STOP-TPOD delivery packages ... Mapping an object onto a publication standard is integriq's responsibility'; WooCategorieMapping, WooBestuursorgaan retired active:false; openspec/changes/archive/2026-11-29-hand-woo-diwoo-to-integriq/",
 				"owner": "ConductionNL/integriq"
 			},
 			"reachedOn": "nothing reaches it: Woo schemas retired (active:false), no page, no DiWoo/sitemap delivery code",

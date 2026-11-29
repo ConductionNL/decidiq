@@ -10,7 +10,13 @@
 ## 2. Hand over
 
 - [x] 2.1 Write what integriq needs to take this on, in the proposal.
-- [ ] 2.2 Raise it with integriq's owners. NOT done here: this repository cannot open that work. (not run: another repo; written to for-ruben/decidiq-sibling-asks.md)
+- [x] 2.2 Raise it with integriq's owners.
+      <!-- Done 2026-11-29: integriq#4118 (merged) opens
+      `openspec/changes/publication-regime-mappings-from-decidiq` on integriq
+      development: REQ-WOOM-004 category bindings per object type,
+      REQ-WOOM-005 body identifiers, REQ-WOOM-006 the delivery package from
+      sealed governing-document versions, REQ-WOOM-007 a one-time read-across
+      of the retired rows. Its tasks are integriq's builder's. -->
 
 ## 3. Prove it
 
