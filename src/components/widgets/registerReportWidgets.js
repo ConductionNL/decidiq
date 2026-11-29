@@ -19,7 +19,10 @@ export async function registerReportWidgets() {
 		{ registerDashboardWidget },
 		{ default: AccessibilityReportExportWidget },
 	] = await Promise.all([
-		import('@conduction/nextcloud-vue'),
+		// Only the one export: a bare import() of the index keeps every library
+		// export in the first bundle, because webpack cannot see which names the
+		// Promise.all destructuring reads.
+		import(/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'),
 		import('./AccessibilityReportExportWidget.vue'),
 	])
 
