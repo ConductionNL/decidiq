@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Register and seed tests for urgent-decisions-register tasks 1 and 5.
  *
- * @spec openspec/changes/urgent-decisions-register/tasks.md#task-1-fields
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-1-fields
  */
 class UrgentDecisionsRegisterTest extends TestCase {
 
@@ -43,7 +43,7 @@ class UrgentDecisionsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function testTheDecisionCarriesTheRegisterFields(): void {
 		$schema     = MergedRegisterSchema::forSlug(slug: 'decision');
@@ -78,7 +78,7 @@ class UrgentDecisionsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-1-fields
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-1-fields
 	 */
 	public function testTheFieldsAreGuarded(): void {
 		foreach (self::FIELDS as $field) {
@@ -94,8 +94,8 @@ class UrgentDecisionsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-5-example-data
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-4-list-per-board-dcspoedbesluiten
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-5-example-data
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-4-list-per-board-dcspoedbesluiten
 	 */
 	public function testTheExampleSetHoldsFiveUrgentDecisions(): void {
 		$objects = self::objects();

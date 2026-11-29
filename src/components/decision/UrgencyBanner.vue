@@ -132,7 +132,7 @@ export default {
 			return urgencyState(this.decision, this.stages)
 		},
 
-		/** @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once */
+		/** @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once */
 		reportable() {
 			return canReport(this.decision, this.state)
 		},
@@ -216,7 +216,7 @@ export default {
 		 * decision's own meeting body picked first.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+		 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 		 */
 		async loadBodies() {
 			try {
@@ -234,7 +234,7 @@ export default {
 		 * Record that the urgent decision was reported to its ratifying body.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+		 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 		 */
 		async report() {
 			await this.submit('urgency/reported', {})
@@ -245,7 +245,7 @@ export default {
 		 *
 		 * @param {string} action The action posted.
 		 * @return {string}
-		 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+		 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 		 */
 		successMessage(action) {
 			if (action === 'urgency') {

@@ -4,7 +4,7 @@
  * SeedUrgencyGrants: an example set's own urgent decisions are granted past
  * the urgency field guard for the length of the import, and only those.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 
 declare(strict_types=1);

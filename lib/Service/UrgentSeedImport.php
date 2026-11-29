@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -30,7 +30,7 @@ use Throwable;
  * container without it (a unit run, an install without the service) runs the
  * import as is.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 class UrgentSeedImport {
 
@@ -43,7 +43,7 @@ class UrgentSeedImport {
 	 *
 	 * @return mixed What the import returns.
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 */
 	public function run(ContainerInterface $container, array $descriptor, callable $import): mixed {
 		try {

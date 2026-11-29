@@ -53,7 +53,7 @@ class UrgencyDeclarationService {
 	 *
 	 * @var list<string>
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/tasks.md#task-1-fields
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-1-fields
 	 */
 	public const URGENCY_FIELDS = [
 		'isUrgent',
@@ -113,7 +113,7 @@ class UrgencyDeclarationService {
 	 * @return array{status: int, data: array<string, mixed>} The HTTP status and the body to answer with.
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-001-guarded-urgency-declaration
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	public function declare(string $decisionId, string $userId, string $reason, ?string $bodyOverride=null, array $declarer=[]): array {
 		try {
@@ -229,7 +229,7 @@ class UrgencyDeclarationService {
 	 *
 	 * @return array<string, string|null>|string The fields, or the refusal message naming the field.
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 	 */
 	private static function declaredBy(array $declarer): array|string {
 		$body = $declarer['body'] ?? null;

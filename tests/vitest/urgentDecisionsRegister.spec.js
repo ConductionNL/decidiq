@@ -7,7 +7,7 @@
  * person's), and the report to the ratifying body can be recorded while the
  * decision waits for ratification and has no report date yet.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 import { describe, expect, it } from 'vitest'
 import { canDeclare, canReport, declarationBody } from '../../src/services/urgency.js'

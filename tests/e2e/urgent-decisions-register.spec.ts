@@ -17,7 +17,7 @@ import { expect, test } from '@playwright/test'
  * runs in the nightly), and the list scenarios
  * (REQ-022) wait on task 4, the list as the board draws it.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 import fs from 'fs'
 import { BASE_URL as BASE } from './base-url.ts'

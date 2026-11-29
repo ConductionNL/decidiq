@@ -79,7 +79,7 @@ export async function postUrgentAction(decisionId, action, body) {
  *
  * @param {{reason?: string, body?: string|{id?: string}|null, office?: string}} form The dialog's fields.
  * @return {{reason: string, urgencyDeclaredByBody: string, urgencyDeclaredInOffice: string|null}} The body to post.
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
  */
 export function declarationBody(form = {}) {
 	const body = typeof form.body === 'object' && form.body !== null ? form.body.id : form.body
@@ -96,7 +96,7 @@ export function declarationBody(form = {}) {
  *
  * @param {object} form The dialog's fields.
  * @return {boolean}
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
  */
 export function canDeclare(form = {}) {
 	const body = declarationBody(form)
@@ -110,7 +110,7 @@ export function canDeclare(form = {}) {
  * @param {object|null} decision The decision.
  * @param {{awaiting: boolean}} state Its banner state.
  * @return {boolean}
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
  */
 export function canReport(decision, state) {
 	return state?.awaiting === true && String(decision?.reportedToRatifyingBodyAt || '') === ''

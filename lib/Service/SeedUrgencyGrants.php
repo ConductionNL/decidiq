@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -45,7 +45,7 @@ use Throwable;
  * decision. While still granted, each urgent decision is saved once more
  * after the import, unchanged, so the calculation sees its stages.
  *
- * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+ * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 class SeedUrgencyGrants {
 
@@ -71,7 +71,7 @@ class SeedUrgencyGrants {
 	 *
 	 * @return mixed What the import returns.
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 */
 	public function during(array $descriptor, callable $import): mixed {
 		$ids = self::urgentDecisionIds(descriptor: $descriptor);
@@ -102,7 +102,7 @@ class SeedUrgencyGrants {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 */
 	private function resave(string $decisionId): void {
 		try {
@@ -130,7 +130,7 @@ class SeedUrgencyGrants {
 	 *
 	 * @return list<string> The ids.
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 */
 	public static function urgentDecisionIds(array $descriptor): array {
 		$decisions = ($descriptor['x-openregister']['seedData']['objects']['decision'] ?? []);

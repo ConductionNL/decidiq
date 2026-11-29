@@ -7,7 +7,7 @@
   answer, so a refusal reads exactly as the server gave it.
 
   @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-001-guarded-urgency-declaration
-  @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+  @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 -->
 <template>
 	<NcDialog
@@ -84,12 +84,12 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
+		/** @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
 		payload() {
 			return declarationBody({ reason: this.reason, body: this.body, office: this.office })
 		},
 
-		/** @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
+		/** @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
 		ready() {
 			return canDeclare({ reason: this.reason, body: this.body })
 		},
@@ -100,7 +100,7 @@ export default {
 		 * The bodies arrive after the dialog opens: pick the default once they do.
 		 *
 		 * @param {Array<{id: string, label: string}>} options The bodies.
-		 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
+		 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 		 */
 		bodies(options) {
 			if (this.body === null) {

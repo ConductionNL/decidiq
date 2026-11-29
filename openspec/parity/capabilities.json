@@ -5923,7 +5923,7 @@
 				"readOn": "2026-10-08",
 				"change": "urgent-decisions-register",
 				"requirement": [
-					"openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure :: REQ-020 The declaration records the declaring body or office",
+					"openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure :: REQ-020 The declaration records the declaring body or office",
 					"openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure :: REQ-005 Ratification outcome confirms or reverses"
 				]
 			},

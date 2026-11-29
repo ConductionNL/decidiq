@@ -411,7 +411,7 @@ class ObjectListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
 	 */
 	private function subscribeUrgentReport(IEventDispatcher $dispatcher): void {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $placedEvent) {
