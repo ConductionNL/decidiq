@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCA\Decidiq\Service\SettingsService;
 /**
  * The Selectielijst category of a schema, as the merged register declares it.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
  */
 class SelectionCategoryReader {
 	/**
@@ -59,7 +59,7 @@ class SelectionCategoryReader {
 	 *
 	 * @param SettingsService $settings The merged register
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function __construct(
 		private readonly SettingsService $settings,
@@ -74,7 +74,7 @@ class SelectionCategoryReader {
 	 * @return array{category: string, action: string, retentionYears: int|null, description: string}|null
 	 *         Null when the schema names no category, or a category the register ships no row for
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function forSchema(string $schemaKey): ?array {
 		$config = $this->settings->mergedRegisterConfig();
@@ -103,7 +103,7 @@ class SelectionCategoryReader {
 	 * @return array{category: string, action: string, retentionYears: int|null, description: string, overridden: bool}|null
 	 *         Null when neither the object nor its schema names a category with a row
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function forObject(string $schemaKey, array $object): ?array {
 		$schemaRow = $this->forSchema(schemaKey: $schemaKey);
@@ -136,7 +136,7 @@ class SelectionCategoryReader {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function overrideProperty(string $schemaKey): ?string {
 		$archive = ($this->settings->mergedRegisterConfig()['components']['schemas'][$schemaKey]['archive'] ?? []);
@@ -159,7 +159,7 @@ class SelectionCategoryReader {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function isKnown(string $category): bool {
 		return $this->row(rows: ($this->settings->mergedRegisterConfig()['components']['selectionLists'] ?? []), category: $category) !== null;
@@ -173,7 +173,7 @@ class SelectionCategoryReader {
 	 *
 	 * @return array{category: string, action: string, retentionYears: int|null, description: string}|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	private function row(mixed $rows, string $category): ?array {
 		if (is_array($rows) === false) {

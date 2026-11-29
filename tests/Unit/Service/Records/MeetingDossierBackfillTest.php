@@ -4,7 +4,7 @@
  * MeetingDossierBackfill: every meeting with an archival dossier is pointed at
  * it, and the count says how many changed.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
  */
 
 declare(strict_types=1);

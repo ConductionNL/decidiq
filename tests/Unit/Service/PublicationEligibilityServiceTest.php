@@ -202,7 +202,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 	 * REQ-RMA-008) is refused structurally, before the lifecycle check:
 	 * approved minutes labelled vertrouwelijk never reach the payload.
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 *
 	 * @return void
 	 */

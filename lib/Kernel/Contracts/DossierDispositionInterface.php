@@ -52,7 +52,7 @@ interface DossierDispositionInterface {
 	 * @throws MissingObjectException When the dossier does not exist
 	 * @throws AccessDeniedException  When the caller is not an archivist or administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function describe(string $dossierId): array;
 
@@ -69,7 +69,7 @@ interface DossierDispositionInterface {
 	 * @throws DossierRefusedException When it is not closed, already on a list, has no category,
 	 *                                 or OpenRegister cannot take it
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function propose(string $dossierId): array;
 
@@ -85,7 +85,7 @@ interface DossierDispositionInterface {
 	 * @throws MissingObjectException When the dossier does not exist
 	 * @throws AccessDeniedException  When the caller is not an archivist or administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	public function reflectOutcome(string $dossierId): array;
 }//end interface

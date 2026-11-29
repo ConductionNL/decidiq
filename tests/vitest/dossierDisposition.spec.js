@@ -5,7 +5,7 @@
  * The archival dossier panel's choices (records-management-archiving,
  * tasks 4 to 6): which state a described dossier is in, and the action URLs.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 import { describe, expect, it } from 'vitest'
 import {

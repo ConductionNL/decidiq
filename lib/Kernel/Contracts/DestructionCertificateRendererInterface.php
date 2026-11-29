@@ -52,7 +52,7 @@ interface DestructionCertificateRendererInterface {
 	 * @throws AccessDeniedException   When the caller is not an archivist or administrator
 	 * @throws DossierRefusedException When OpenRegister holds no certificate for it
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	public function render(string $dossierId): array;
 }//end interface

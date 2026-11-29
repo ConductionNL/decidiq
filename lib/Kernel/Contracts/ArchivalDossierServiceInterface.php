@@ -52,7 +52,7 @@ interface ArchivalDossierServiceInterface {
 	 * @throws AccessDeniedException   When the caller lacks authority on the meeting
 	 * @throws DossierRefusedException When the dossier is no longer forming
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function assemble(string $dossierId): array;
 
@@ -69,7 +69,7 @@ interface ArchivalDossierServiceInterface {
 	 * @throws AccessDeniedException   When the caller lacks authority on the meeting
 	 * @throws DossierRefusedException When it is no longer forming, or has gaps and no reason
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function close(string $dossierId, ?string $overrideReason): array;
 
@@ -83,7 +83,7 @@ interface ArchivalDossierServiceInterface {
 	 * @throws MissingObjectException When the meeting does not exist
 	 * @throws AccessDeniedException  When the caller is not the meeting's chair, secretary or an administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function formForMeeting(string $meetingId): array;
 }//end interface

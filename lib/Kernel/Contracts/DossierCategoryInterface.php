@@ -55,7 +55,7 @@ interface DossierCategoryInterface {
 	 * @throws DossierRefusedException When the category is unknown, the schema names no
 	 *                                 override property, or the dossier is already on a list
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	public function set(string $dossierId, string $category): array;
 }//end interface

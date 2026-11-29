@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use OCP\IUserSession;
 /**
  * Form, gather and close a meeting's archival dossier.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  */
 class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	/**
@@ -75,7 +75,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @param IL10N                  $l10n          Translations
 	 * @param OpenRegisterArchive    $archive       The register's TMLO switch
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -99,8 +99,8 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @throws MissingObjectException When the meeting does not exist
 	 * @throws AccessDeniedException  When the caller is not the meeting's chair, secretary or an administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
 	public function formForMeeting(string $meetingId): array {
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
@@ -149,7 +149,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @throws AccessDeniedException   When the caller lacks authority on the meeting
 	 * @throws DossierRefusedException When the dossier is no longer forming
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function assemble(string $dossierId): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
@@ -170,7 +170,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @throws AccessDeniedException   When the caller lacks authority on the meeting
 	 * @throws DossierRefusedException When it is no longer forming, or has gaps and no reason
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function close(string $dossierId, ?string $overrideReason): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
@@ -214,7 +214,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @throws AccessDeniedException   When the caller lacks authority on the meeting
 	 * @throws DossierRefusedException When the dossier is no longer forming
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function formingDossier(string $dossierId): array {
 		$dossier = $this->read(schema: self::SCHEMA, id: $dossierId);
@@ -250,7 +250,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function gathered(array $dossier, array $meeting): array {
 		$gathered = $this->members->collect(meetingId: (string)$dossier['meeting'], meeting: $meeting);
@@ -275,7 +275,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function gapList(array $gaps): string {
 		$labels = array_map(
@@ -301,7 +301,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @throws AccessDeniedException When the caller lacks that authority
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function requireAuthority(string $meetingId): void {
 		$uid = $this->userSession->getUser()?->getUID();
@@ -326,7 +326,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function read(string $schema, string $id): ?array {
 		return SystemObjectStore::read(objectService: $this->objectService, schema: $schema, id: $id);
@@ -342,7 +342,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
 	private function linkMeeting(string $meetingId, string $dossierId): void {
 		(new MeetingDossierLink(objectService: $this->objectService))->link(meetingId: $meetingId, dossierId: $dossierId);
@@ -356,7 +356,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored dossier, with its id
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function write(array $dossier, ?string $uuid): array {
 		return SystemObjectStore::write(objectService: $this->objectService, schema: self::SCHEMA, object: $dossier, uuid: $uuid);

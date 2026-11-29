@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 /**
  * The records of a meeting, by uuid, and the gaps in them.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  */
 class DossierMemberCollector {
 	/**
@@ -71,7 +71,7 @@ class DossierMemberCollector {
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object facade
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -89,7 +89,7 @@ class DossierMemberCollector {
 	 *     gaps: list<string>, restrictiveMember: array{member: string, kind: string, level: string}|null
 	 * }
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function collect(string $meetingId, array $meeting): array {
 		$items = $this->ids(rows: $this->rows(schema: 'agenda-item', filters: ['meeting' => $meetingId]));
@@ -126,7 +126,7 @@ class DossierMemberCollector {
 	 *
 	 * @return array{member: string, kind: string, level: string}|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	private function mostRestrictive(array $kinds): ?array {
 		$found = null;
@@ -149,7 +149,7 @@ class DossierMemberCollector {
 	 *
 	 * @return array{0: list<array<string, mixed>>, 1: list<string>}
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function minutes(string $meetingId): array {
 		$all = $this->rows(schema: 'minutes', filters: ['meeting' => $meetingId]);
@@ -175,7 +175,7 @@ class DossierMemberCollector {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function votingRounds(array $decisions): array {
 		$rounds = [];
@@ -200,7 +200,7 @@ class DossierMemberCollector {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function ids(array $rows): array {
 		$ids = array_map(static fn (array $row): string => (string)$row['id'], $rows);
@@ -216,7 +216,7 @@ class DossierMemberCollector {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	private function rows(string $schema, array $filters): array {
 		$found = $this->objectService->findAll(

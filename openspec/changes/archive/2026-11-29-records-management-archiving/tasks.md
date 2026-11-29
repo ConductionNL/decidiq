@@ -5,7 +5,7 @@
 ## Implementation Tasks
 
 ### Task 1: Register fragment — ArchivalDossier schema, archive config, classification
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly`
 - **files**: `lib/Settings/register.d/115-records-management-archiving.json`, `src/icons.js`, `tests/Unit/Settings/RecordsManagementRegisterTest.php`
 - **acceptance_criteria**:
   - GIVEN the register is imported on a clean instance WHEN schemas are listed THEN `archival-dossier` exists with `x-openregister-lifecycle` (canonical `field`/`initial`/`states`/`terminal`/`transitions` keys), aggregations, calculations, notifications (ADR-031 dialect), and relations — and no `retention-rule`, `transfer-package`, or `destruction-list` schema is created
@@ -16,7 +16,7 @@
 - [x] Test
 
 ### Task 2: Seed data — Selectielijst 2020 as OR SelectionList objects + example dossiers
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice`
 - **files**: `lib/Settings/register.d/115-records-management-archiving.json` (`components.selectionLists`), `lib/Settings/profiles/municipality.json`, `lib/Settings/decidiq_mock_register.json`
 - **acceptance_criteria**:
   - GIVEN a clean install WHEN seeds import THEN 4 OpenRegister `SelectionList` objects exist (categories 2.1/3.1 bewaren, 19.1/11.1 vernietigen, per design Seed Data) — no decidiq-local retention-rule objects
@@ -27,7 +27,7 @@
 - [x] Test
 
 ### Task 3: ArchivalDossierService — assembly, completeness, close
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly`
 - **files**: `lib/Service/ArchivalDossierService.php`, `lib/Service/DossierMemberCollector.php`, `lib/Exception/DossierRefusedException.php`, `lib/Controller/ArchivalDossierController.php`, `appinfo/routes.php`, `tests/Unit/Service/ArchivalDossierServiceTest.php`, `tests/Unit/Controller/ArchivalDossierControllerTest.php`
 - **acceptance_criteria**:
   - GIVEN a completed meeting WHEN assemble runs THEN the dossier enumerates approved minutes, all linked decisions (incl. decisionType variants), voting rounds, and attachments by UUID
@@ -37,7 +37,7 @@
 - [x] Test
 
 ### Task 4: MDTO fields + transfer/destruction hand-off to OpenRegister
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot`
 - **files**: `lib/Service/ArchivalDossierService.php`, `lib/Controller/ArchivalDossierController.php`
 - **acceptance_criteria**:
   - GIVEN a dossier being closed WHEN it is saved THEN its OR `tmlo` field carries MDTO descriptive metadata and OR's `MdtoXmlGenerator` serves its MDTO record — decidiq contains no MDTO mapping table, serializer, or item-level derivation
@@ -49,7 +49,7 @@
 - [x] Test
 
 ### Task 5: Vernietigingsverklaring rendering + security classification
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering`
 - **files**: `lib/Service/ArchivalDossierService.php`, `lib/Service/PublicationEligibilityService.php`
 - **acceptance_criteria**:
   - GIVEN an OR destruction execution has produced a `verklaring_van_vernietiging` certificate WHEN decidiq renders it THEN it is fetched from OR's certificates route, rendered (Docudesk PDF, markdown fallback), persisted with permanent retention, never destruction-eligible, and OR-reported skipped objects are visible — decidiq does not compose or re-derive the certificate
@@ -60,7 +60,7 @@
 - [x] Test
 
 ### Task 6: Manifest fragment — pages, compliance dashboard, i18n, docs
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard`
 - **files**: `src/manifest.d/records-management.json`, `l10n/`, `docs/features/records-management.md`
 - **acceptance_criteria**:
   - GIVEN the manifest fragment (schema refs by slug) WHEN the app loads THEN dossier index/detail pages and dashboard widgets render with counters from declarative aggregations (dossiers per state, overdue transfers, unresolved retention, meetings without dossier, pending OR destruction lists)
@@ -75,7 +75,7 @@
 - [x] Live check of the archive dashboard and dossier pages, counters against seeded gaps (live pass, decision 139)
 
 ### Task 7: A dossier's own Selectielijst category (DECISIONS row 48)
-- **spec_ref**: `openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice`
 - **files**: `lib/Settings/register.d/115-records-management-archiving.json`, `lib/Service/Records/{SelectionCategoryReader,DossierCategory,DossierDisposition}.php`, `lib/Controller/DossierDispositionController.php`
 - **acceptance_criteria**:
   - GIVEN the dossier schema's category 2.1 and a dossier whose own `selectielijstCategorie` is 11.1 WHEN it is routed THEN it goes to destruction, and the disposition says the category is the dossier's own

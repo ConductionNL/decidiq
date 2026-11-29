@@ -8,7 +8,7 @@
  destruction certificate. Without an e-depot connection it says so and points
  to OpenRegister's settings; it never builds a package itself.
 
- @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 -->
 <template>
 	<div class="decidiq-tab" data-testid="dossier-disposition">
@@ -126,17 +126,17 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot */
+		/** @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot */
 		state() {
 			return panelState(this.described)
 		},
 
-		/** @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering */
+		/** @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering */
 		certificateReady() {
 			return canRenderCertificate(this.described)
 		},
 
-		/** @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice */
+		/** @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice */
 		routeLabel() {
 			const category = this.described.category || '?'
 			if (this.described.route === 'transfer') {
@@ -160,7 +160,7 @@ export default {
 	watch: {
 		objectId: {
 			immediate: true,
-			/** @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot */
+			/** @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot */
 			handler() {
 				this.refresh()
 			},
@@ -176,7 +176,7 @@ export default {
 		 * Read where the dossier goes.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+		 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 		 */
 		async refresh() {
 			if (!this.objectId) return
@@ -200,7 +200,7 @@ export default {
 		 *
 		 * @param {Function} urlFor Builds the action's URL from the dossier id
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+		 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 		 */
 		async act(urlFor) {
 			this.busy = true
@@ -225,7 +225,7 @@ export default {
 		 * @param {string} method The HTTP method
 		 * @param {string} path   The app-relative path
 		 * @return {Promise<object>}
-		 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+		 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 		 */
 		async call(method, path) {
 			const response = await fetch(generateUrl(path), {

@@ -12,7 +12,7 @@
  * Reads whatever the instance holds (the municipality example set on a seeded
  * instance); it creates nothing.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
  */
 
 import { expect, test } from '@playwright/test'
