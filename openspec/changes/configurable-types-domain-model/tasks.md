@@ -74,8 +74,8 @@ collapsing 24 schemas in one commit would do the same.
 
 - [x] 5.1 Inventory what decidiq holds and what humaniq already ships
 - [x] 5.2 Write `humaniq-handoff.md` — adopt onboarding/offboarding, move terms, delete the rooster
-- [ ] 5.3 Open the proposal on humaniq's backlog, sequenced after `humaniq-rule-compliance-enforcement`
-- [ ] 5.4 Delete decidiq's `OnboardingTraject` / `OffboardingTraject` once humaniq accepts
+- [x] 5.3 (cancelled 29 Nov 2026, FINISH-ORDER.md DECISIONS "configurable-types-domain-model 5.3/5.4 humaniq handoff" option (a): council seat onboarding is governance, not employment; decidiq keeps `OnboardingTraject`/`OffboardingTraject`, built and archived as member-onboarding on 24 Nov, and humaniq keeps Onboarding for employees. Nothing deleted, no humaniq proposal opened) ~~Open the proposal on humaniq's backlog, sequenced after `humaniq-rule-compliance-enforcement`~~
+- [x] 5.4 (cancelled with 5.3, same decision: nothing is deleted) ~~Delete decidiq's `OnboardingTraject` / `OffboardingTraject` once humaniq accepts~~
 
 ## Cancelled
 

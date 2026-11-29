@@ -23,6 +23,6 @@
 
 ## 3. Not in this change
 
-- [ ] 3.1 (not run: another repo; written to for-ruben/decidiq-sibling-asks.md) dossiq repointing `BrcController` at this register, and retiring its
+- [x] 3.1 (handed to dossiq, 29 Nov 2026, FINISH-ORDER.md DECISIONS "two besluit stores" option (a): dossiq's archived `the-besluit-resolves-to-decidiqs-decision` already points a fresh install's BRC at this register (REQ-BRC-020) and moves an instance on request (`occ dossiq:migrate-besluiten`, REQ-BRC-021); dossiq#7181 opens `brc-writes-new-besluiten-to-decidiq` for dossiq's builder: new besluiten go to this register, the BRC reads both stores, decidiq first. Retiring dossiq's own `decision` and moving its rows stays a separate decision for Ruben, not built) dossiq repointing `BrcController` at this register, and retiring its
       own `decision`. That is what actually clears the collision; this only
       makes the target able to hold the record.

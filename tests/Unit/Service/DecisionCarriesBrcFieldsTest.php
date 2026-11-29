@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-decision-carries-the-brc-besluit-fields/specs/decision-management/spec.md#requirement-the-decision-carries-the-brc-besluit-fields-req-dm-040
+ * @spec openspec/specs/decision-management/spec.md#requirement-the-decision-carries-the-brc-besluit-fields-req-dm-040
  */
 
 declare(strict_types=1);
