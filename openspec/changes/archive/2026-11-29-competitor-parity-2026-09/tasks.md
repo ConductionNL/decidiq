@@ -8,7 +8,8 @@
   Settled by the walked-process change itself (archived 2026-11-29): its proposal's Out of scope says a future effective date releases a decidiq governing document, not a filinq template, and REQ-DWP-006 is met by decidiq's `GoverningDocumentReleaseJob` (GoverningDocumentReleaseJobTest, GoverningDocumentReleaseTest). filinq stores the file and needs nothing of its own.
 - [x] 3.1 Confirm row 3.13 stays covered by `document-approval-chain-leaf` when that change lands, and record it here if the scope moves.
   Confirmed (2026-11-24): the change landed and is archived as `archive/2026-10-10-document-approval-chain-leaf`; its proposal still cites M1 row 3.13 (finding B23) and its screens name row 3.13 on DqUwWachtrij and DqZaakDocumenten. The scope did not move. Its one open box is the journeydoc screenshots (live pass).
-- [ ] 3.2 Add any later decidiq change that cites the gap register or the discovery sweep to the index above, in the same PR that opens it.
+- [x] 3.2 Add any later decidiq change that cites the gap register or the discovery sweep to the index above, in the same PR that opens it.
+  Checked 2026-11-29 on decidiq development e1da1f7e: the only decidiq changes that cite the gap register or the discovery sweep are the two indexed in proposal.md (`the-decision-as-a-walked-process`, `approval-routes-resolve-a-manager-and-declare-silence`), both built and archived; no open change cites either. A later change that does cites this archived umbrella in its own proposal.
 - [x] 4.1 Build `approval-routes-resolve-a-manager-and-declare-silence` (gap-register rows 3.24 and 3.31). Archive it on merge and tick it here.
   Built and archived as `archive/2026-10-09-approval-routes-resolve-a-manager-and-declare-silence` (all tasks ticked; rows 3.24 and 3.31 in its proposal).
 - [x] 4.2 Hand dossiq its half of rows 3.24 and 3.31: refuse to close a case while a required approval route on it is unconcluded, reading the clearance answer from decidiq.
