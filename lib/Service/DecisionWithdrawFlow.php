@@ -21,7 +21,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/decision-management/spec.md
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * can be resolved.
  *
  * @spec openspec/specs/decision-management/spec.md
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
  */
 class DecisionWithdrawFlow {
 	/**
@@ -103,7 +103,7 @@ class DecisionWithdrawFlow {
 	 * @param string|null $currentUserId Nextcloud UID of the requesting user (chair gate + audit actor)
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
@@ -141,7 +141,7 @@ class DecisionWithdrawFlow {
 	 *
 	 * @param DecisionWithdrawalRequest $request The decision, actor kind, reason and requesting user
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
@@ -224,7 +224,7 @@ class DecisionWithdrawFlow {
 	 * @param array<string, mixed>  $withdrawn Decision as stamped by DecisionWithdrawalService
 	 * @param DecisionTransitionRun $run       The withdrawal: decision, audit actor, comment and states
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */

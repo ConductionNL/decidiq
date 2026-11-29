@@ -2,7 +2,7 @@
   "x-openregister": {
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
-  "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process. Patches four existing schemas by key union: ApprovalAction gains the fields that make an awaited approval a work item and a withdrawn one explainable; ApprovalRoute's steps gain a threshold, an approval basis and a step kind; Decision gains its withdrawal, its admissibility verdict and the remedy clause stamped at decision time; DecisionTemplate gains the remedy declaration those clauses resolve from. Every addition defaults to today's behaviour, so no stored route or decision changes meaning. See openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md, REQ-DWP-001 through REQ-DWP-005 and REQ-DWP-007.",
+  "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process. Patches four existing schemas by key union: ApprovalAction gains the fields that make an awaited approval a work item and a withdrawn one explainable; ApprovalRoute's steps gain a threshold, an approval basis and a step kind; Decision gains its withdrawal, its admissibility verdict and the remedy clause stamped at decision time; DecisionTemplate gains the remedy declaration those clauses resolve from. Every addition defaults to today's behaviour, so no stored route or decision changes meaning. See openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md, REQ-DWP-001 through REQ-DWP-005 and REQ-DWP-007.",
   "components": {
     "schemas": {
       "ApprovalAction": {

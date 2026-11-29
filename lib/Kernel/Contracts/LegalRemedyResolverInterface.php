@@ -48,7 +48,7 @@ interface LegalRemedyResolverInterface {
 	 *
 	 * @throws InvalidArgumentException When the declaration is missing or malformed.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function assertPublishable(array $type): void;
 
@@ -64,7 +64,7 @@ interface LegalRemedyResolverInterface {
 	 *
 	 * @return array<string, mixed> The decision, carrying its clause.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function stamp(array $decision, array $type): array;
 }//end interface

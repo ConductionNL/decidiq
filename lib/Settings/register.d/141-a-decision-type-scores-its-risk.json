@@ -3,7 +3,7 @@
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
   "_comment": "ADR-037 register fragment - the-decision-as-a-walked-process tasks 8.1 and 8.2 (REQ-DWP-008). A decision type may declare `riskScore`, a declarative expression over the decision's own properties: rules that each add points when a property matches, and bands that name the total. DecisionRiskScoreListener evaluates it on every save of a decision (so a send, which writes the decision, scores it, and a change to a property the expression reads scores it again) and writes `riskAssessment`: the score, the band and the properties that produced it. No model and no service call. Properties only, so no schema version moves, as in 140-a-step-may-take-a-nominated-approver.",
-  "_spec": "openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval",
+  "_spec": "openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval",
   "components": {
     "schemas": {
       "DecisionTemplate": {

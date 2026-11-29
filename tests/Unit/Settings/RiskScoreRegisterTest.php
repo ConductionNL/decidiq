@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A decision type declares a risk expression; a decision carries its assessment (REQ-DWP-008, task 8.1).
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  */
 class RiskScoreRegisterTest extends TestCase {
 	/**

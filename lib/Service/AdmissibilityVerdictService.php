@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use InvalidArgumentException;
 /**
  * Records an admissibility verdict and says what the route does next.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
  */
 final class AdmissibilityVerdictService {
 	/**
@@ -103,7 +103,7 @@ final class AdmissibilityVerdictService {
 	 *
 	 * @throws InvalidArgumentException When the step is not an intake step, the verdict is unknown, or a refusal names no ground.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function record(array $step, IntakeVerdict $verdict): array {
 		$this->assertIntakeStep(step: $step);
@@ -219,7 +219,7 @@ final class AdmissibilityVerdictService {
 	 *
 	 * @return array<string, mixed>|null The verdict, or null when the route had no intake step.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function readFrom(array $decision): ?array {
 		$verdict = (string)($decision['ontvankelijkheid'] ?? '');

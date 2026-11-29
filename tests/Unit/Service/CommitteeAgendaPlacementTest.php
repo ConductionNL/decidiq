@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A committee stage goes on its body's agenda and returns with the body's decision.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
  */
 class CommitteeAgendaPlacementTest extends TestCase {
 
@@ -185,7 +185,7 @@ class CommitteeAgendaPlacementTest extends TestCase {
 	/**
 	 * The active committee stage goes, last, on the body's next regular open meeting.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @return void
 	 */
@@ -217,7 +217,7 @@ class CommitteeAgendaPlacementTest extends TestCase {
 	/**
 	 * Without an open meeting the stage waits, and the body's next created meeting takes it.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @return void
 	 */
@@ -245,7 +245,7 @@ class CommitteeAgendaPlacementTest extends TestCase {
 	 * The body's adopted decision on the item closes the stage with outcome, meeting and date,
 	 * and the route walks on to the next step.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @return void
 	 */
@@ -270,7 +270,7 @@ class CommitteeAgendaPlacementTest extends TestCase {
 	/**
 	 * A rejected decision ends the route at the committee step; the meeting comes from the item.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @return void
 	 */
@@ -290,7 +290,7 @@ class CommitteeAgendaPlacementTest extends TestCase {
 	/**
 	 * Other stages and other decisions are left alone.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @return void
 	 */

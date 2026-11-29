@@ -127,7 +127,7 @@ class DecisionPublicationRemedyClauseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testAPublishedDecisionTellsTheReaderHowToContestIt(): void {
 		$service = $this->service(
@@ -162,7 +162,7 @@ class DecisionPublicationRemedyClauseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testATypeDeclaringNoRemediesIsRefusedAndNothingIsSaved(): void {
 		$service = $this->service(
@@ -189,7 +189,7 @@ class DecisionPublicationRemedyClauseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testAnAlreadyStampedClauseIsNotRewritten(): void {
 		$decision = ($this->adoptedDecision() + [
@@ -213,7 +213,7 @@ class DecisionPublicationRemedyClauseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testAnUntypedDecisionStillPublishes(): void {
 		$result = $this->service(decision: $this->adoptedDecision(typeId: ''), type: null)

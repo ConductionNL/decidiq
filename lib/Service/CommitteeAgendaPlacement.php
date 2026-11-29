@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Places committee stages on their body's agenda and closes them from the body's decision.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
  */
 class CommitteeAgendaPlacement {
 
@@ -77,7 +77,7 @@ class CommitteeAgendaPlacement {
 	 * @param ITimeFactory                $timeFactory The current time, for the "next" meeting.
 	 * @param ApprovalStageActivator|null $activator   Resolves the next stage's actor rule when the route walks on.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
@@ -97,7 +97,7 @@ class CommitteeAgendaPlacement {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public static function awaitsPlacement(array $stage): bool {
 		return ($stage['stepKind'] ?? '') === 'committee'
@@ -115,7 +115,7 @@ class CommitteeAgendaPlacement {
 	 * @return array<string, mixed>|null The agenda item, or null when the stage
 	 *         is not awaiting placement or waits for the body's next meeting.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function placeStage(array $stage): ?array {
 		if (self::awaitsPlacement(stage: $stage) === false) {
@@ -138,7 +138,7 @@ class CommitteeAgendaPlacement {
 	 *
 	 * @return int The number of stages placed.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function placePending(array $meeting): int {
 		$body = self::ref(value: ($meeting['governanceBody'] ?? null));
@@ -177,7 +177,7 @@ class CommitteeAgendaPlacement {
 	 * @return array<string, mixed>|null The closed stage, or null when the
 	 *         decision answers no active committee stage.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function closeFromDecision(array $decision): ?array {
 		$outcome = (string)($decision['outcome'] ?? '');

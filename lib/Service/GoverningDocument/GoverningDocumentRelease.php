@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * The daily release of governing documents whose planned date has arrived.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
  */
 class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 
@@ -61,7 +61,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 * @param ITimeFactory        $time   The clock.
 	 * @param LoggerInterface     $logger The logger.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
@@ -82,7 +82,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
 	public function dueFor(array $document, string $today): ?string {
 		if (self::isPending(document: $document, today: $today) === false) {
@@ -105,7 +105,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
 	private static function isPending(array $document, string $today): bool {
 		$planned = self::day(value: ($document['plannedEffectiveDate'] ?? null));
@@ -126,7 +126,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 *
 	 * @return array{released: list<string>, overdue: list<string>, failed: list<string>} The document ids.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
 	public function sweep(?DateTimeImmutable $now=null): array {
 		$today  = ($now ?? DateTimeImmutable::createFromMutable($this->time->getDateTime()))->format('Y-m-d');
@@ -157,7 +157,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 *
 	 * @return string `released`, or `failed` when the save was refused (logged).
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
 	private function release(string $id, string $planned): string {
 		try {

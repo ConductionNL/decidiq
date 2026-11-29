@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -58,7 +58,7 @@ use RuntimeException;
 /**
  * Blocks a subject on its open mandatory approvals, and lists them as work.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
  */
 final class OpenApprovalGuard {
 	/**
@@ -111,7 +111,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return string The state, or an empty string for a verb this does not know.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function stateForVerb(string $verb): string {
 		return (self::VERB_STATES[$verb] ?? '');
@@ -132,7 +132,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return list<array<string, mixed>> The open items on that step waiting on others.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function othersOpenOnStep(array $stage, array $actions, string $actor): array {
 		$others = [];
@@ -154,7 +154,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return list<array<string, mixed>> The actor's open items on that step.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function ownOpenOnStep(array $stage, array $actions, string $actor): array {
 		$own = [];
@@ -178,7 +178,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @throws RuntimeException Naming each open item and its assignee.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function assertStepMayClose(array $stage, array $actions, string $actor): void {
 		$this->assertCanAdvance(
@@ -221,7 +221,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return array<int, array<string, mixed>> The open mandatory actions.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function blockingActions(array $step, array $actions): array {
 		// An optional step cannot block: skipping it is already allowed, so an
@@ -257,14 +257,14 @@ final class OpenApprovalGuard {
 	 *
 	 * @throws RuntimeException When an open mandatory action stands.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 *
 	 * @orphan-auth exclude Dormant on purpose and cannot be called yet. The
 	 * schema defaults an action's state to open and nothing ever writes a
 	 * terminal value, so calling this today would block every subject on every
 	 * action ever recorded. Reaching it needs appendAction() to write state
 	 * plus a backfill migration for stored rows, scoped as item 4 of
-	 * openspec/changes/the-decision-as-a-walked-process/reachability-scope.md
+	 * openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/reachability-scope.md
 	 * and deliberately held back so the migration does not ride along with a
 	 * guard. Covered in isolation by tests/Unit/Service/DecisionWalkedProcessTest.php
 	 * at lines 336, 353 and 371, which is coverage of the method and not of any
@@ -309,7 +309,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return bool True when it cannot advance.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function isBlocked(array $step, array $actions): bool {
 		return ($this->blockingActions(step: $step, actions: $actions) !== []);
@@ -327,7 +327,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return array<int, array<string, mixed>> Their open approvals.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function taskListFor(string $assignee, array $actions): array {
 		$mine = [];

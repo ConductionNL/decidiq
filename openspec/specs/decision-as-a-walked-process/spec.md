@@ -1,9 +1,9 @@
 # decision-as-a-walked-process Specification
 
-**Status**: proposed
+**Status**: implemented
 **Scope**: decidiq
 **OpenSpec changes**:
-- [the-decision-as-a-walked-process](../../changes/the-decision-as-a-walked-process/)
+- [the-decision-as-a-walked-process](../../changes/archive/2026-11-29-the-decision-as-a-walked-process/)
 
 ## Purpose
 
@@ -14,7 +14,7 @@ declared per decision type, a risk score and an approver the applicant
 names. Extends `approval-routes`. Requested by the dossiq competitor
 programme, discovery cluster 22.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: REQ-DWP-001 An open approval is a work item
 

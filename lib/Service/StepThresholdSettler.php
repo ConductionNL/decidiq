@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use InvalidArgumentException;
 /**
  * Settles a step's threshold after one of its stages completes.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  */
 final class StepThresholdSettler {
 	/**
@@ -75,7 +75,7 @@ final class StepThresholdSettler {
 	 *
 	 * @param RegisterObjectStore $store Writes the closed stages and the cached result.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
@@ -90,7 +90,7 @@ final class StepThresholdSettler {
 	 *
 	 * @return bool True for `count` and `share`.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public static function declares(array $stage): bool {
 		$kind = (string)($stage['thresholdKind'] ?? ApprovalThresholdCalculator::KIND_ALL);
@@ -106,7 +106,7 @@ final class StepThresholdSettler {
 	 *
 	 * @return array<int, array<string, mixed>> The step's stages, the given one included.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function groupOf(array $stages, array $stage): array {
 		$route    = (string)($stage['route'] ?? '');
@@ -128,7 +128,7 @@ final class StepThresholdSettler {
 	 *
 	 * @return array<string, mixed>|null The computed result, or null when the step declares no usable threshold.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function settle(array $stages, array $active): ?array {
 		if (self::declares(stage: $active) === false) {
@@ -178,7 +178,7 @@ final class StepThresholdSettler {
 	 *
 	 * @return array<string, mixed>|null The result, or null when the threshold cannot be read.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function resultOf(array $stage, array $group): ?array {
 		$actions = [];

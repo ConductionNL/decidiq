@@ -41,7 +41,7 @@
  * reader is walked end to end in
  * tests/Unit/Service/DecisionRemedyClauseReachesTheReaderTest.php.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
  * @e2e decision-as-a-walked-process/requirement-req-dwp-001-an-open-approval-is-a-work-item/the-assignee-sees-the-approval-as-work
  * @e2e decision-as-a-walked-process::a-published-besluit-reaches-an-anonymous-reader-carrying-its-remedy-clause
  * @e2e decision-as-a-walked-process::the-register-carries-the-decision-type-schema-the-guard-reads

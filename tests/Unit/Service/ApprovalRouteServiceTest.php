@@ -976,7 +976,8 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002, REQ-DWP-003, REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+	 *       (REQ-DWP-002, REQ-DWP-003, REQ-DWP-004)
 	 */
 	public function testAStageCarriesItsStepConfiguration(): void {
 		$route = $this->route();
@@ -1000,7 +1001,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAStageDeclaringNoStepConfigurationCarriesNone(): void {
 		$this->service()->instantiate(route: $this->route(), subject: 'subj-1', subjectSchema: 'proposal');
@@ -1020,7 +1021,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function testAnEmptyApprovalBasisIsNotStored(): void {
 		$route = $this->route();
@@ -1049,7 +1050,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function testARecordedActCarriesItsTerminalState(): void {
 		$service = $this->service();
@@ -1071,7 +1072,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function testAnOpenMandatoryApprovalOfSomebodyElseBlocksTheStep(): void {
 		$service = $this->service();
@@ -1095,7 +1096,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function testTheActorsOwnOpenApprovalIsEndedByTheirAct(): void {
 		$service = $this->service();
@@ -1115,7 +1116,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function testOnlyAnOpenWorkItemOnTheMandatoryStepBlocks(): void {
 		$service = $this->service();
@@ -1162,7 +1163,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testAnInadmissibleRequestEndsTheRouteAtIntake(): void {
 		$service = $this->service();
@@ -1187,7 +1188,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testAnAdmissibleRequestWalksOn(): void {
 		$service = $this->service();
@@ -1206,7 +1207,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testAVerdictOnAnotherSubjectStaysOnTheRoute(): void {
 		$service = $this->service();
@@ -1223,7 +1224,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testAVerdictWithoutAGroundIsRefusedAndWritesNothing(): void {
 		$service = $this->service();
@@ -1246,7 +1247,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testASignOffOnAnIntakeStepIsRefused(): void {
 		$service = $this->service();
@@ -1263,7 +1264,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function testAVerdictOnAnApprovalStepIsRefused(): void {
 		$service = $this->service();
@@ -1298,7 +1299,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function testACommitteeStageCarriesItsBody(): void {
 		$this->service()->instantiate(route: $this->committeeRoute(), subject: 'dec-1', subjectSchema: 'decision');
@@ -1314,7 +1315,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function testOneActorCannotCloseACommitteeStep(): void {
 		$service = $this->service();
@@ -1376,7 +1377,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAStepClosesOnceItsShareIsReached(): void {
 		$service = $this->service();
@@ -1421,7 +1422,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAStepClosesOnItsCount(): void {
 		$service = $this->service();
@@ -1444,7 +1445,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAStepWithoutAThresholdWaitsForEveryone(): void {
 		$service = $this->service();
@@ -1464,7 +1465,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAnUnreadableThresholdWaitsForEveryone(): void {
 		$service = $this->service();
@@ -1503,7 +1504,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testLoweringTheThresholdClosesAnOpenStep(): void {
 		$service = $this->service();
@@ -1546,7 +1547,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testRaisingTheThresholdReopensAClosedStep(): void {
 		$service = $this->service();
@@ -1581,7 +1582,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testOnlyAChangedThresholdIsRecomputedAndRecorded(): void {
 		$service = $this->service();
@@ -1616,7 +1617,7 @@ class ApprovalRouteServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function testAnUnreadableNewThresholdIsRecordedOnceAndClosesNothing(): void {
 		$service = $this->service();

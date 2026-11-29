@@ -28,7 +28,7 @@ use RuntimeException;
 /**
  * What a recorded verb leaves its action in, and which open items hold a step.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
  */
 #[CoversClass(OpenApprovalGuard::class)]
 final class OpenApprovalGuardStepTest extends TestCase {

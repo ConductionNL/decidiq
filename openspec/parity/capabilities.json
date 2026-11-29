@@ -5733,7 +5733,7 @@
 			"decidiq": "partial",
 			"built": {
 				"plan": [
-					"openspec/changes/the-decision-as-a-walked-process",
+					"openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process",
 					"openspec/changes/routes-send-proposal-along-route",
 					"openspec/changes/competitor-parity-2026-09"
 				],

@@ -135,7 +135,7 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @throws RuntimeException Naming each open approval and its assignee.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function assertNoOpenApprovalHoldsTheStep(string $subject, array $stages, array $active, string $actor): array {
 		$trail = $this->store->findAll(schema: 'approval-action', filters: ['subject' => $subject]);
@@ -160,7 +160,7 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function closeOwnOpenApprovals(array $trail, array $active, string $actor, string $verb): void {
 		foreach ($this->openGuard->ownOpenOnStep(stage: $active, actions: $trail, actor: $actor) as $item) {
@@ -283,8 +283,8 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
 	 */
 	public function completeWithOutcome(array $stages, array $active, string $outcome, string $status = 'decided'): void {
 		$completion = [
@@ -376,7 +376,7 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function concludeWithOutcome(array $stages, array $active, string $outcome): void {
 		$this->store->patch(
@@ -467,7 +467,7 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return array<int, string> The ids of the stages that changed.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	public function reopenWithdrawnStages(array $stages, array $reopened): array {
 		$earliest = [];
@@ -503,7 +503,7 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return array<string, mixed>|null The patch.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
 	 */
 	private static function rewindPatch(array $stage, array $plan): ?array {
 		$earliest = $plan['earliest'];

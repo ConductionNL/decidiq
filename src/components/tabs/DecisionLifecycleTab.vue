@@ -175,7 +175,7 @@ export default {
 			return buildTimeline(this.lifecycle)
 		},
 
-		/** @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md */
+		/** @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md */
 		withdrawRequest() {
 			return buildWithdrawRequest(this.withdrawnBy, this.withdrawReason)
 		},
@@ -229,7 +229,7 @@ export default {
 		/**
 		 * @param {string} kind The actor kind (bestuursorgaan|belanghebbende)
 		 * @return {string} The translated label
-		 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
 		 */
 		withdrawnByLabel(kind) {
 			const labels = {
@@ -326,7 +326,7 @@ export default {
 		 * Withdraw the decision: who withdrew it and why travel with the
 		 * request, and the server decides whether the current state allows it.
 		 *
-		 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md
 		 */
 		async withdraw() {
 			const request = this.withdrawRequest

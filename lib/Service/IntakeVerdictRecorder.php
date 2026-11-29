@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * Applies an admissibility verdict to the route it was given on.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
  */
 final class IntakeVerdictRecorder {
 	/**
@@ -70,7 +70,7 @@ final class IntakeVerdictRecorder {
 	 *
 	 * @return bool True for an intake stage.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public static function isIntakeStage(array $stage): bool {
 		return (string)($stage['stepKind'] ?? '') === AdmissibilityVerdictService::STEP_KIND_INTAKE;
@@ -88,7 +88,7 @@ final class IntakeVerdictRecorder {
 	 *
 	 * @throws RuntimeException When the verdict is refused; nothing is written then.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	public function conclude(array $action, array $stages, array $active): array {
 		$verdict = $this->verdictOf(action: $action, active: $active);

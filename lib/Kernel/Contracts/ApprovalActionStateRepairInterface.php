@@ -41,7 +41,7 @@ interface ApprovalActionStateRepairInterface {
 	 *
 	 * @return integer How many actions were repaired.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
 	public function repair(): int;
 }//end interface

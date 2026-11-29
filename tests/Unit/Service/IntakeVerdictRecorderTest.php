@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * Covers how an admissibility verdict moves the route and reaches the decision.
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
  */
 #[CoversClass(IntakeVerdictRecorder::class)]
 #[UsesClass(AdmissibilityVerdictService::class)]

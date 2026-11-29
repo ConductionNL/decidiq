@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Settling a step at its threshold (REQ-DWP-002).
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
  */
 class StepThresholdSettlerTest extends TestCase {
 	/**

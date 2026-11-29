@@ -121,7 +121,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testRegisterDeclaresAllSchemaSlugs(): void {
 		$expected = array_values($this->declaredSlugs());
@@ -154,7 +154,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testEveryAttachedSlugHasADefinition(): void {
 		$defined = array_values($this->declaredSlugs());
@@ -256,7 +256,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testThePreviouslyUnattachedSchemasAreCarried(): void {
 		$wereUnattached = [
@@ -297,7 +297,7 @@ class RegisterDescriptorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
 	 */
 	public function testThePublicationPayloadDeclaresTheRemedyClause(): void {
 		$payload = ($this->descriptor['components']['schemas']['PublicationPayload']['properties'] ?? []);

@@ -313,11 +313,22 @@ them reachable is in reachability-scope.md beside this file.
 
 ## 11. Handover
 
-- [ ] 11.1 Give the dossiq lane the consumer half: the approval outcome on the case, the admissibility verdict, the remedy clause.
+- [x] 11.1 Give the dossiq lane the consumer half: the approval outcome on the case, the admissibility verdict, the remedy clause.
+      <!-- Confirmed 2026-11-29 on dossiq development bf21cea8: dossiq built and
+      archived its half as `archive/2026-10-07-decision-outcomes-on-the-case`
+      (11/11 tasks; listed in dossiq's competitor-parity-2026-09 index as the
+      consumer half of this change, candidates C-decisions-1, -13 and -25).
+      REQ-DEC-01 gates any declared act of a case type on the approval outcome
+      decidiq walks (caseType.approvalGates, ApprovalGate reads decidiq and
+      fails closed; ApprovalGuard runs on every transition), REQ-DEC-02 closes
+      a case at intake on an inadmissible verdict, REQ-DEC-03/04 print the
+      remedy clause declared on the case type and start its term. Synced into
+      dossiq openspec/specs/besluitvorming-leaf and beschikking-generatie. -->
 - [x] 11.2 Confirm `ZgwZrcRulesService`'s refusal in dossiq stays where it is, so C-decisions-22 is not built twice.
       <!-- Confirmed 2026-11-15 on dossiq development: the zrc-020 refusal of a resultaat whose
       resultaattype the zaak's zaaktype does not carry now lives in
       lib/Service/Zgw/ZrcSubResourceRules.php (rulesResultatenCreate), the delegate ZgwZrcRulesService
       constructs and calls; the proposal's line reference (ZgwZrcRulesService.php:362) predates that
       split. decidiq's lib/ holds no resultaattype check, so the rule is built once, in dossiq. -->
-- [ ] 11.3 Tick this change in `competitor-parity-2026-09/tasks.md` when it archives.
+- [x] 11.3 Tick this change in `competitor-parity-2026-09/tasks.md` when it archives.
+      <!-- Ticked as 1.1 there in the PR that archives this change. -->

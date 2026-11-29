@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A route step may take its approver from the requester, inside a group (REQ-DWP-009).
  *
- * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+ * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
  */
 class NominatedApproverRegisterTest extends TestCase {
 	/**

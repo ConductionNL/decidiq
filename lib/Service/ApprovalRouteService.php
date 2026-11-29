@@ -103,7 +103,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 *
 	 * @param RegisterObjectStore $store Reads and writes the objects a route is made of.
 	 * @param ApprovalStageGuard $guard The fail-closed gate every action passes through.
@@ -427,7 +427,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * @spec openspec/specs/approval-routes/spec.md
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-015)
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
 	 */
 	public function instantiate(
 		array $route,
@@ -589,7 +589,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function record(array $action): array {
 		$subject = (string)($action['subject'] ?? '');
@@ -664,7 +664,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @throws RuntimeException When the verdict is refused.
 	 *
-	 * @spec openspec/changes/the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
 	private function recordVerdict(array $action, array $stages, array $active): array {
 		$verdict  = $this->intake->conclude(action: $action, stages: $stages, active: $active);
