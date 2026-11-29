@@ -228,7 +228,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 	 */
 	public function testEverySettingsLinkPointsAtAnExistingSection(): void {
 		$tabs      = (string)file_get_contents($this->root() . '/src/views/settings/adminTabs.js');
