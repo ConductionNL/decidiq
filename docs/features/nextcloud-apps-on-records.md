@@ -19,6 +19,12 @@ Action-item deadlines get no calendar of their own: action items are tasks in
 your Nextcloud calendar already, and the Tasks app and the action items board
 show them.
 
+![The Meeting calendar leaf on a meeting's integrations page](/screenshots/features/leaf-meeting-calendar.png)
+
+![The Straw poll and Intake form leaves on a public consultation](/screenshots/features/leaf-consultation-polls-forms.png)
+
+When one of these apps is not installed, the widget says so ("Calendar is not installed") instead of showing an empty list.
+
 ## A straw poll is advisory
 
 A straw poll is a sounding, not a vote. It never opens a voting round, never

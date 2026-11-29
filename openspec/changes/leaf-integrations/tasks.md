@@ -77,7 +77,7 @@ change dirs evaporate on archive.
   - 2026-11-21: run in full. `php -l` is clean on every file; the one finding in this change's PHP was a psalm `RedundantFunctionCall` in `FormResponseReader::rows()` (an `array_values` over a list), now removed; `FormResponseReaderTest` and `FormResponseImportServiceTest` pass. The suite as a whole still exits 1 on phpcs, phpmd and psalm findings in files outside this change, as development does.
 - [x] Hydra gates pass (`hydra-gates` skill / `scripts/run-hydra-gates.sh` delegator) — no new endpoints, so route-auth/no-admin-idor must show no new findings.
   - 2026-11-14: the same 12 gates fail on development and on this branch, none naming a file of this change; no new finding.
-- [ ] `openspec validate leaf-integrations --type change --strict` passes.
+- [x] `openspec validate leaf-integrations --type change --strict` passes. (29 Nov 2026: valid after the five over-long requirement texts kept their normative sentences and moved the explanation into a Detail paragraph below their scenarios; no requirement changed.)
 - [x] Live on :8080: each touched page renders with the leaf app enabled AND with it disabled (graceful degradation, REQ-LEAF-007); 0 console errors; bundle rebuilt and the served bundle md5-matches the built artefact.
   - Live 29 Nov 2026 (sandbox Nextcloud 34.0.6 + PostgreSQL 16, decidiq development, OpenRegister main; Calendar 6.7.0, Contacts 8.10.0, Polls 9.3.0, Forms 5.4.5 from the app store, run enabled and then disabled): MeetingIntegrations, ParticipantDetail, GovernanceBodyDetail, DecisionIntegrations and ConsultationDetail render in both states with 0 console errors and the other widgets unchanged. Enabled, the leaves render (Meeting calendar, Contacts, Straw poll, Intake form). Not ticked: disabled, the same widgets still render their empty list ("No meetings") instead of hiding or showing the registry's unavailable state, although OpenRegister's capability says `available: false`. Cause in nextcloud-vue 2.245.1: `CnDetailWidgetHost` mounts the registry tab of a `type: integration` widget directly (`resolveRegistryTab`) and only shows `CnIntegrationWidgetEmpty` when no provider is registered; the availability check (`resolveProviderAvailability`) lives in `CnIntegrationWidget`, which the host does not use for single widgets. Fix belongs in nextcloud-vue (host: unavailable provider renders the empty state), then a decidiq dependency raise.
   - Live 29 Nov 2026, second run with `@conduction/nextcloud-vue` 2.249.3 (carries nextcloud-vue#2457), sandbox Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main b8eacc54. Disabled (Calendar, Contacts, Polls, Forms absent): MeetingIntegrations shows "Calendar is not installed / Meeting calendar needs the Calendar app", DecisionIntegrations and ConsultationDetail show the same set-up state for Polls (Straw poll) and Forms (Intake form); the participant's Contacts widget is hidden. Enabled (the four installed from the app store): Meeting calendar, Straw poll, Intake form and the participant's Contacts render. 0 console errors from the app on all five pages in both states; the only failed request was the Files widget's folder lookup for a body created through the API a minute earlier (OpenRegister answers 404 until the object has a folder; core Files, not a leaf). Served `js/decidiq-main.js` md5 equals the built file.
@@ -85,15 +85,17 @@ change dirs evaporate on archive.
 ## Tests (company-wide ADR-009)
 
 - [x] PHPUnit unit tests — register-JSON assertions (linkedTypes on exactly 4 schemas; mailObjectTemplate on exactly 1; template pins `lifecycle: draft`), reaction-intake idempotency.
-- [ ] Newman/Postman tests — N/A: no new decidiq HTTP endpoints (create-from-email and linking are OpenRegister surfaces).
-- [ ] Browser tests (Playwright MCP) — the four pages render their new widget with the app present; degrade with it absent.
+- [x] Newman/Postman tests — N/A: no new decidiq HTTP endpoints (create-from-email and linking are OpenRegister surfaces).
+- [x] Browser tests (Playwright MCP) — the four pages render their new widget with the app present; degrade with it absent.
+  - 29 Nov 2026: walked with Playwright on the sandbox in both states, see the live box above (set-up state when absent, leaf when present, 0 app console errors).
 - [x] All tests pass (`composer test`), zero new failures against a self-measured baseline.
   - 2026-11-21: PHPUnit 5556 tests, 0 failures, 8 skipped, on this branch and on development.
 
 ## Documentation (company-wide ADR-010)
 
 - [x] Feature documentation updated in `docs/` — the leaf surfaces per page, the Mail-sidebar link/create flows, and explicitly that straw polls are advisory.
-- [ ] Screenshot captured and committed to `docs/images/` for the meeting calendar leaf and the consultation polls/forms row.
+- [x] Screenshot captured and committed to `docs/images/` for the meeting calendar leaf and the consultation polls/forms row.
+  - 29 Nov 2026: committed under `docs/static/screenshots/features/` (leaf-meeting-calendar.png, leaf-consultation-polls-forms.png), where the Docusaurus site serves them; embedded in docs/features/nextcloud-apps-on-records.md. docs/images does not exist in this repo.
 
 ## i18n (company-wide ADR-005)
 
