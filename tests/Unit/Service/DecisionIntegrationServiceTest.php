@@ -377,6 +377,130 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionCreatesNewWhenNoTupleMatch()
 
 	/**
+	 * A record of a taken decision is written with its fields, as decided.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWritesARecordAsATakenDecision(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$captured = null;
+		$savedEntity = $this->entity(data: ['id' => 'dec-brc', 'uuid' => 'dec-brc']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $savedEntity) {
+				$captured = $object;
+				return $savedEntity;
+			}
+		);
+
+		$result = $this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'zgw-besluit',
+				'title' => 'Vergunning verleend',
+				'decisionDate' => '2026-11-20',
+				'sourceApp' => 'dossiq',
+				'subjectId' => 'case-9',
+				'externalReference' => 'besluit-1',
+				'record' => [
+					'besluittype' => 'https://ztc.example/besluittypen/1',
+					'effectiveDate' => '2026-11-21',
+					'responsibleOrganisation' => '002220647',
+					'governingBody' => 'college',
+					'background' => 'Getoetst aan het bestemmingsplan.',
+				],
+			],
+			actorId: 'alice'
+		);
+
+		self::assertTrue(condition: $result['success']);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'decided', actual: $captured['lifecycle']);
+		self::assertSame(expected: 'zgw-besluit', actual: $captured['decisionType']);
+		self::assertSame(expected: 'https://ztc.example/besluittypen/1', actual: $captured['besluittype']);
+		self::assertSame(expected: '2026-11-21', actual: $captured['effectiveDate']);
+		self::assertSame(expected: '002220647', actual: $captured['responsibleOrganisation']);
+		self::assertSame(expected: 'college', actual: $captured['governingBody']);
+		self::assertSame(expected: 'Getoetst aan het bestemmingsplan.', actual: $captured['background']);
+		self::assertSame(expected: 'adopted', actual: $captured['outcome']);
+		self::assertSame(expected: '2026-11-20', actual: $captured['decisionDate']);
+
+	}//end testCreateDecisionWritesARecordAsATakenDecision()
+
+	/**
+	 * A record without its decision date is refused and nothing is saved.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionRefusesARecordWithoutItsDate(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->expects(self::never())->method('saveObject');
+
+		$result = $this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'zgw-besluit',
+				'title' => 'Vergunning verleend',
+				'sourceApp' => 'dossiq',
+				'subjectId' => 'case-9',
+				'record' => ['besluittype' => 'https://ztc.example/besluittypen/1'],
+			],
+			actorId: 'alice'
+		);
+
+		self::assertFalse(condition: $result['success']);
+		self::assertStringContainsString(needle: 'decision date', haystack: $result['message']);
+
+	}//end testCreateDecisionRefusesARecordWithoutItsDate()
+
+	/**
+	 * Unknown record keys never reach the saved decision, and cannot overwrite
+	 * the lifecycle, the type or the provenance.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionKeepsUnknownRecordKeysOut(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$captured = null;
+		$savedEntity = $this->entity(data: ['id' => 'dec-k', 'uuid' => 'dec-k']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $savedEntity) {
+				$captured = $object;
+				return $savedEntity;
+			}
+		);
+
+		$this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'zgw-besluit',
+				'title' => 'Vergunning verleend',
+				'decisionDate' => '2026-11-20',
+				'sourceApp' => 'dossiq',
+				'subjectId' => 'case-9',
+				'record' => [
+					'lifecycle' => 'archived',
+					'decisionType' => 'motion',
+					'sourceApp' => 'other',
+					'isPublished' => true,
+					'expiryDate' => '',
+				],
+			],
+			actorId: 'alice'
+		);
+
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'decided', actual: $captured['lifecycle']);
+		self::assertSame(expected: 'zgw-besluit', actual: $captured['decisionType']);
+		self::assertSame(expected: 'dossiq', actual: $captured['sourceApp']);
+		self::assertArrayNotHasKey(key: 'isPublished', array: $captured);
+		self::assertArrayNotHasKey(key: 'expiryDate', array: $captured);
+
+	}//end testCreateDecisionKeepsUnknownRecordKeysOut()
+
+	/**
 	 * A flow-raised decision without a `text` derives it from the delegation
 	 * context (the ask's question), so the created object carries the full
 	 * schema-required triple (title, text, decisionType) from birth. An empty
@@ -730,6 +854,8 @@ class DecisionIntegrationServiceTest extends TestCase {
 			'advice',
 			'bezwaar-decision',
 			'woo-decision',
+			// The BRC of dossiq (a-zgw-besluit-is-a-taken-decision).
+			'zgw-besluit',
 			// stackiq (contract decisions on catalogue entries).
 			'contract',
 		];

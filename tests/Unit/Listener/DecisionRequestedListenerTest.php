@@ -101,6 +101,50 @@ class DecisionRequestedListenerTest extends TestCase {
 	}//end testHandleForwardsDelegationContext()
 
 	/**
+	 * A record block in the payload reaches createDecision() as `record`.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHandleForwardsTheRecordBlock(): void {
+		$record = [
+			'besluittype' => 'https://ztc.example/besluittypen/1',
+			'responsibleOrganisation' => '002220647',
+		];
+		$event = new DecisionRequestedEvent(
+			sourceApp: 'dossiq',
+			subjectRegister: 'dossiq',
+			subjectSchema: 'case',
+			subjectId: 'case-9',
+			decisionType: 'zgw-besluit',
+			actorId: 'alice',
+			payload: ['title' => 'Vergunning verleend', 'decisionDate' => '2026-11-20', 'record' => $record],
+			externalReference: 'besluit-1',
+		);
+
+		$captured = null;
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration->method('createDecision')->willReturnCallback(
+			function (array $decisionData) use (&$captured): array {
+				$captured = $decisionData;
+				return ['success' => true, 'decisionId' => 'dec-3', 'created' => true];
+			}
+		);
+
+		(new DecisionRequestedListener(
+			integrationService: $integration,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		))->handle($event);
+
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: $record, actual: $captured['record'] ?? null);
+		self::assertSame(expected: '2026-11-20', actual: $captured['decisionDate']);
+		self::assertTrue(condition: $event->isHandled());
+
+	}//end testHandleForwardsTheRecordBlock()
+
+	/**
 	 * A payload without a context array forwards no context key at all — the
 	 * service falls back to its documented source-naming sentence.
 	 *

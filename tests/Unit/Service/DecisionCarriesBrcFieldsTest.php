@@ -51,6 +51,7 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 		'publicationDate',
 		'responsibleOrganisation',
 		'governingBody',
+		'besluittype',
 	];
 
 	/**

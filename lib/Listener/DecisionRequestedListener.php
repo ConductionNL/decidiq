@@ -163,6 +163,7 @@ class DecisionRequestedListener implements IEventListener {
 	 * @param DecisionRequestedEvent $event The request event
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -196,6 +197,14 @@ class DecisionRequestedListener implements IEventListener {
 		$context = ($payload['context'] ?? null);
 		if (is_array($context) === true) {
 			$decisionData['context'] = $context;
+		}
+
+		// A record of a decision already taken (dossiq's BRC sends the ZGW
+		// besluit's fields here). The service keeps only the record fields it
+		// knows and writes the decision as taken.
+		$record = ($payload['record'] ?? null);
+		if (is_array($record) === true) {
+			$decisionData['record'] = $record;
 		}
 
 		return $decisionData;

@@ -135,6 +135,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	public function createDecision(array $decisionData, string $actorId): array {
 		try {
@@ -203,6 +204,14 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		$decisionDate = trim((string)($decisionData['decisionDate'] ?? ''));
 		if ($decisionDate !== '') {
 			$object['decisionDate'] = $decisionDate;
+		}
+
+		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
+		if ($object === null) {
+			return [
+				'success' => false,
+				'message' => 'A taken decision carries its decision date; the record has none.',
+			];
 		}
 
 		return $this->persistDecision(
