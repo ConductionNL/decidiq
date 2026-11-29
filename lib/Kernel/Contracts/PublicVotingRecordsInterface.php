@@ -45,7 +45,7 @@ interface PublicVotingRecordsInterface {
 	 *
 	 * @return list<array<string, string>>
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
 	public function members(): array;
@@ -57,7 +57,7 @@ interface PublicVotingRecordsInterface {
 	 *
 	 * @return array<string, mixed>|null `{title, subtitle?, summary, columns, rows, note}`
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
 	public function record(string $personId): ?array;

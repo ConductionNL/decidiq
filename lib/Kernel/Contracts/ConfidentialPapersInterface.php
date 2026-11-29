@@ -47,7 +47,7 @@ interface ConfidentialPapersInterface {
 	 *
 	 * @return string `substantial` or `high`.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public function minTrust(): string;
 
@@ -58,7 +58,7 @@ interface ConfidentialPapersInterface {
 	 *
 	 * @return list<array<string, mixed>> `{id, title, kind, date, file, mimeType?}` per paper, [] once public.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
 	public function papers(string $itemId): array;
 
@@ -71,7 +71,7 @@ interface ConfidentialPapersInterface {
 	 *
 	 * @return bool True only when the entry was written.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
 	 */
 	public function opened(string $itemId, string $documentId, array $subject): bool;
 }//end interface

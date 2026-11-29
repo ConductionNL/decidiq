@@ -12,7 +12,7 @@
 - [x] Test
 
 ### Task 2: The public voting record (task 1 of portal-voting-record-and-confidential-papers)
-- **spec_ref**: `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session`
 - **files**: `lib/Service/PublicVotingRecords.php`, `lib/Portal/PortalContributionProvider.php`, `tests/Unit/Portal/PortalPublicRecordsTest.php`
 - [x] Implement
 - [x] Test (real rule classes over seeded objects)

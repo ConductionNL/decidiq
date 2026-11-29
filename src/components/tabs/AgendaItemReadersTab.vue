@@ -7,7 +7,7 @@
  number (Lezers toevoegen); portaliq provisions the portal account and decidiq
  keeps only its reference. The server decides who may; this widget shows the
  refusal it answers. The rules live in src/utils/confidentialReaders.js.
- @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 -->
 <template>
 	<div class="confidential-readers" data-testid="confidential-readers">
@@ -179,7 +179,7 @@ export default {
 		/**
 		 * @return {boolean} Whether readers can be added.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		open() {
 			return readersOpen(this.item)
@@ -188,7 +188,7 @@ export default {
 		/**
 		 * @return {Array<{id: string, name: string}>} The readers with names.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		readers() {
 			return readerRows(this.item, this.persons)
@@ -197,7 +197,7 @@ export default {
 		/**
 		 * @return {Array<{id: string, label: string}>} The people to pick from.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		options() {
 			return personOptions(this.item, this.persons)
@@ -217,7 +217,7 @@ export default {
 		/**
 		 * Read the item and the people.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		async load() {
 			if (!this.objectId) return
@@ -262,7 +262,7 @@ export default {
 		/**
 		 * Add the picked person as a reader.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		async add() {
 			await this.send(() =>
@@ -282,7 +282,7 @@ export default {
 		 *
 		 * @param {string} personId The reader.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		async remove(personId) {
 			await this.send(() => axios.delete(readersUrl(this.objectId, personId)))
@@ -293,7 +293,7 @@ export default {
 		 *
 		 * @param {() => Promise<{data: object}>} request The request.
 		 *
-		 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+		 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 		 */
 		async send(request) {
 			this.busy = true

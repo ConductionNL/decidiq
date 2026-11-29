@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/decidiq
  *
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- one collaborator per step of the flow.
  */
@@ -136,7 +136,7 @@ class ConfidentialReaders {
 	 *
 	 * @throws ConfidentialReaderRefusedException 401, 403, 404, 409 or 422 with the reason.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 	 */
 	public function add(string $itemId, string $personId, string $identityType, string $number, string $organisation=''): array {
 		$item = $this->authorisedItem(itemId: $itemId);
@@ -178,7 +178,7 @@ class ConfidentialReaders {
 	 *
 	 * @throws ConfidentialReaderRefusedException 401, 403 or 404 with the reason.
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 	 */
 	public function remove(string $itemId, string $personId): array {
 		$item = $this->authorisedItem(itemId: $itemId);
@@ -199,7 +199,7 @@ class ConfidentialReaders {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 	 */
 	public static function validBsn(string $bsn): bool {
 		if (preg_match('/^\d{9}$/', $bsn) !== 1 || $bsn === '000000000') {
@@ -223,7 +223,7 @@ class ConfidentialReaders {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
+	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
 	 */
 	public static function validKvk(string $kvk): bool {
 		return preg_match('/^\d{8}$/', $kvk) === 1 && $kvk !== '00000000';

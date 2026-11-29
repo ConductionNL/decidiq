@@ -6777,7 +6777,7 @@
 				"readOn": "2026-10-07",
 				"requirement": [
 					"openspec/specs/ori-api :: REQ-MPR-006 The public ORI API returns public votes with their voter",
-					"openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution :: REQ-PSH-001 decidiq offers each public member's voting record to the portal without a session"
+					"openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution :: REQ-PSH-001 decidiq offers each public member's voting record to the portal without a session"
 				]
 			},
 			"reachedOn": "anonymous GET /api/ori/v1/votes?voter=<person> (machine-readable); no public page",
@@ -7797,7 +7797,7 @@
 				"owner": "ConductionNL/portaliq",
 				"readOn": "2026-10-07",
 				"change": "portal-voting-record-and-confidential-papers",
-				"requirement": "openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution :: REQ-PSH-003 Confidential papers reach only a named reader at the declared trust level"
+				"requirement": "openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution :: REQ-PSH-003 Confidential papers reach only a named reader at the declared trust level"
 			},
 			"reachedOn": "portaliq's OIDC broker login (/portal/api/session/oidc/start) when the organisation fronts it with its own OIDC identity provider; no decidiq-specific DigiD gate on confidential papers",
 			"provider": "portaliq",

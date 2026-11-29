@@ -5,7 +5,7 @@ Build after `agenda-item-confidential-papers` (it adds `AgendaItem.public`, `aut
 ## Implementation tasks
 
 ### Task 1: The public voting record
-- **spec_ref**: `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session`
 - **files**: `lib/Portal/PortalContributionProvider.php` (`publicRecords`, `publicMembers()`, `publicVotingRecord()`), `tests/Unit/Portal/PortalContributionProviderTest.php`
 - **acceptance_criteria**:
   - GIVEN the citizen contribution WHEN read THEN it declares `publicRecords` with `memberVotingRecords`, `listProvider: publicMembers`, `recordProvider: publicVotingRecord`
@@ -18,7 +18,7 @@ Build after `agenda-item-confidential-papers` (it adds `AgendaItem.public`, `aut
 - [x] Test (real rule classes over seeded objects, not mocked rules)
 
 ### Task 2: Fields for named readers
-- **spec_ref**: `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item`
 - **files**: `lib/Settings/register.d/126-portal-confidential-readers.json`, `lib/Settings/profiles/municipality.json`
 - **acceptance_criteria**:
   - GIVEN the register WHEN imported THEN `agenda-item` carries `authorisedPersons` (array of person ids) and `person` carries `portalAccountRef`, with a slug on every fragment schema
@@ -30,7 +30,7 @@ Build after `agenda-item-confidential-papers` (it adds `AgendaItem.public`, `aut
   - `tests/Unit/Settings/PortalConfidentialReadersRegisterTest.php`. The import log line needs a live import.
 
 ### Task 3: Add and remove a reader from the item page
-- **spec_ref**: `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item`
 - **files**: `lib/Controller/ConfidentialReaderController.php`, `appinfo/routes.php`, `src/manifest.json` (`AgendaItemDetail`, Lezers toevoegen), `tests/Unit/Controller/ConfidentialReaderControllerTest.php`
 - **acceptance_criteria**:
   - GIVEN the griffier and a non-public item WHEN she adds Pieter Bos with a valid BSN THEN the provision and claim events are dispatched, `portalAccountRef` and `authorisedPersons` are set, and no BSN is in any decidiq object or log
@@ -45,7 +45,7 @@ Build after `agenda-item-confidential-papers` (it adds `AgendaItem.public`, `aut
   - `tests/Unit/Service/ConfidentialReadersTest.php` (stub event classes in `tests/Stubs/Portaliq/Event/`, loaded only without portaliq), `tests/Unit/Controller/ConfidentialReaderControllerTest.php`, `tests/vitest/confidentialReaders.spec.js`. The route-auth, route-reachability, no-admin-idor and semantic-auth gates run in CI, not here.
 
 ### Task 4: Offer the papers at the declared trust level, with the audit entry
-- **spec_ref**: `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level`, `openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level`, `openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first`
 - **files**: `lib/Portal/PortalContributionProvider.php` (`confidentialAgendaItems`, `confidentialPapers()`, `confidentialPaperOpened()`), `lib/Settings/AdminSettings.php` and its settings section (`portal_confidential_min_trust`), `tests/Unit/Portal/PortalContributionProviderTest.php`, `tests/newman/portal-voting-record-and-confidential-papers.json`
 - **acceptance_criteria**:
   - GIVEN the setting unset WHEN the contribution is read THEN `confidentialAgendaItems` has `minTrust: substantial`, `scopeClaim: decidiq.personId`, `scopeField: authorisedPersons`, `defaultFilters: {public: false}`
@@ -57,9 +57,10 @@ Build after `agenda-item-confidential-papers` (it adds `AgendaItem.public`, `aut
   - GIVEN the provider docblock WHEN read THEN it no longer calls DigiD and eHerkenning deferred
 - [x] Implement
   - `confidentialAgendaItems` in `PortalContributionProvider` (scoped by `decidiq.personId` against `authorisedPersons`, `defaultFilters: {public: false}`, `minTrust` from the setting, documents through `confidentialPapers` with the `opened` hook `confidentialPaperOpened`), backed by `lib/Service/ConfidentialPapers.php` (papers only while the item is non-public; one `material-access` entry with channel portal and the trust before a paper streams, false when it was not written). The setting `portal_confidential_min_trust` is in `SettingsService` and on the admin page (`ConfidentialPapersSettings.vue`); `trustOf` reads unset as substantial and anything else as high. The provider docblock no longer calls DigiD and eHerkenning deferred.
-- [ ] Test (Newman with portaliq and a stub envelope; the live DigiD run waits on decision D1, integriq#1495)
+- [x] Test (Newman with portaliq and a stub envelope; the live DigiD run waits on decision D1, integriq#1495)
   - Unit: `tests/Unit/Service/ConfidentialPapersTest.php` and the confidential tests in `tests/Unit/Portal/PortalContributionProviderTest.php` (golden updated). Newman: `tests/newman/portal-voting-record-and-confidential-papers.json` is written (who may add a reader, the refusals before portaliq is asked, add and remove with no number kept, the setting). Open: a run against a live instance with portaliq and a stub envelope; the opening of a paper through the portal is portaliq's `tests/e2e/confidential-papers.spec.ts`.
   - Live 29 Nov 2026 (sandbox Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main b8eacc54, portaliq development 0.2.23-unstable): Newman `tests/newman/portal-voting-record-and-confidential-papers.json` 16 requests, 20/20 assertions, with portaliq: the reader is added (201, portaliq provisions a pending portal account, the person keeps no number) and removed (200). Collection fixes: the agenda-item seeds carry the now-required `orderNumber`; the anonymous and member probes go to `{{noAuthBase}}` (Newman's cookie jar sent the admin's session along: 409 instead of 401/403; curl answers 401/403); the add names the portal tenant `{{organisation}}` (organisation slug), without which portaliq provisions nothing (409 'did not provision'). Still open: the opening of a paper through the portal on a stub envelope (portaliq `tests/e2e/confidential-papers.spec.ts`), which needs a portal site with dev-login seeded in portaliq; 2/2 time out at `site-devlogin` on a bare portaliq install, so it stays with portaliq's live pass.
+  - Live 29 Nov 2026, later (sandbox Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main abdb1d7d, portaliq development f75fd50, seeded with portaliq's `tests/e2e/ci-seed.sh`, which sets `portaliq/dev_login_enabled` and imports the portal pages; the earlier timeouts at `site-devlogin` were that missing seed): portaliq `tests/e2e/confidential-papers.spec.ts` 2/2 green (a password account opens the confidential papers page and is offered only DigiD and eHerkenning, each returning to the same page, with no collection shown; a portal with no such login says it is not available here yet). On SQLite OpenRegister's seed import fails (`information_schema.columns`), so the run needs PostgreSQL. What stays outside this box, as its title says: opening a paper at `substantial` needs a real DigiD (test) session, which dev-login does not mint (it signs in at `low`); that run waits on decision D1 (integriq#1495).
 
 ## Verification
 

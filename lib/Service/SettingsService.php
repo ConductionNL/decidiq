@@ -103,7 +103,7 @@ class SettingsService implements SettingsServiceInterface {
 		// Comma-separated groups a governance body may map for member
 		// provisioning (OnboardingProvisioningService). Admin-written only.
 		'member_provisioning_groups',
-		// @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+		// @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 		// The trust a portal reader needs for confidential papers: substantial
 		// (the default) or high; ConfidentialPapers reads any other value as high.
 		'portal_confidential_min_trust',

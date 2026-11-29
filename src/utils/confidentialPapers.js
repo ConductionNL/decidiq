@@ -15,7 +15,7 @@ export const CONFIDENTIAL_TRUST_LEVELS = ['substantial', 'high']
  *
  * @param {object} settings The app settings.
  * @return {string} `substantial` or `high`.
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
  */
 export function confidentialTrust(settings) {
 	const value = String(settings?.portal_confidential_min_trust ?? '')
@@ -29,7 +29,7 @@ export function confidentialTrust(settings) {
  *
  * @param {string} level `substantial` or `high`.
  * @return {{portal_confidential_min_trust: string}}
- * @spec openspec/changes/portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
+ * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
  */
 export function confidentialTrustPayload(level) {
 	return { portal_confidential_min_trust: confidentialTrust({ portal_confidential_min_trust: level }) }
