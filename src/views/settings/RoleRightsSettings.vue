@@ -15,9 +15,6 @@
 -->
 <template>
 	<div class="decidiq-role-rights" data-testid="role-rights-settings">
-		<h3 class="decidiq-role-rights__title">
-			{{ t('decidiq', 'Rights per record type') }}
-		</h3>
 		<p>
 			{{
 				t(

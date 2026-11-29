@@ -12,9 +12,6 @@
 -->
 <template>
 	<div class="decidiq-member-provisioning" data-testid="member-provisioning-settings">
-		<h3 class="decidiq-member-provisioning__title">
-			{{ t('decidiq', 'Member provisioning') }}
-		</h3>
 		<p>
 			{{ t('decidiq', 'The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.') }}
 		</p>

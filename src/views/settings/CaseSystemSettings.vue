@@ -11,7 +11,6 @@
 -->
 <template>
 	<div class="decidiq-case-settings" data-testid="case-system-settings">
-		<h3>{{ t('decidiq', 'Case system') }}</h3>
 		<p>
 			{{
 				t(

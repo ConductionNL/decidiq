@@ -4615,7 +4615,9 @@ OC.L10N.register(
         "Merge": "Samenvoegen",
         "Enter the merged value.": "Vul de samengevoegde waarde in.",
         "The conflict is resolved.": "Het conflict is opgelost.",
-        "The sync conflict could not be saved.": "Het synchronisatieconflict kon niet worden opgeslagen."
+        "The sync conflict could not be saved.": "Het synchronisatieconflict kon niet worden opgeslagen.",
+        "Meetings and voting": "Vergaderen en stemmen",
+        "People and rights": "Mensen en rechten"
     },
     "nplurals=2; plural=(n != 1);"
 )

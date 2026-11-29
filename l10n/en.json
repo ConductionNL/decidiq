@@ -4220,7 +4220,9 @@
         "Merge": "Merge",
         "Enter the merged value.": "Enter the merged value.",
         "The conflict is resolved.": "The conflict is resolved.",
-        "The sync conflict could not be saved.": "The sync conflict could not be saved."
+        "The sync conflict could not be saved.": "The sync conflict could not be saved.",
+        "Meetings and voting": "Meetings and voting",
+        "People and rights": "People and rights"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

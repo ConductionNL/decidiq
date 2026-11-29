@@ -14,9 +14,6 @@
 -->
 <template>
 	<div class="decidiq-document-scan" data-testid="document-scan-settings">
-		<h3 class="decidiq-document-scan__title">
-			{{ t('decidiq', 'Document accessibility check') }}
-		</h3>
 		<p>
 			{{
 				t(

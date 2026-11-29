@@ -13,9 +13,6 @@
 -->
 <template>
 	<div class="decidiq-confidential-papers" data-testid="confidential-papers-settings">
-		<h3 class="decidiq-confidential-papers__title">
-			{{ t('decidiq', 'Confidential papers on the portal') }}
-		</h3>
 		<p>
 			{{
 				t(

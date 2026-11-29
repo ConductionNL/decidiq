@@ -13,9 +13,6 @@
 -->
 <template>
 	<div class="decidiq-accessibility" data-testid="accessibility-settings">
-		<h3 class="decidiq-accessibility__title">
-			{{ t('decidiq', 'Accessibility') }}
-		</h3>
 		<p>
 			{{
 				t(

@@ -218,16 +218,22 @@ class ConnectionsDeclarationTest extends TestCase {
 	}//end testNoTextCarriesAnEmDash()
 
 	/**
-	 * Every settings link lands on a section the admin page really has.
+	 * Every settings link opens a tab the admin page really has.
 	 *
-	 * A link into a section that does not exist opens the page at the top and
-	 * logs nothing. Gate 116 checks the same rule on the whole of `src/`.
+	 * The admin page keeps the open tab in the fragment (`#<tab>`, hydra
+	 * admin-settings-tabs): a link to a tab id opens that tab, any other
+	 * fragment opens the page on its first tab and logs nothing. The ORI
+	 * endpoint section sits on the Publication tab. Gate 116 checks the
+	 * `#section-` form of the same rule on the whole of `src/`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 	 */
 	public function testEverySettingsLinkPointsAtAnExistingSection(): void {
-		$settingsPage = (string)file_get_contents($this->root() . '/src/views/settings/Settings.vue');
-		$linked = [];
+		$tabs      = (string)file_get_contents($this->root() . '/src/views/settings/adminTabs.js');
+		$adminRoot = (string)file_get_contents($this->root() . '/src/views/settings/AdminRoot.vue');
+		$linked    = [];
 
 		foreach ($this->declaration()['connections'] as $connection) {
 			if (array_key_exists('settingsUrl', $connection) === false) {
@@ -235,17 +241,21 @@ class ConnectionsDeclarationTest extends TestCase {
 			}
 
 			$url = (string)$connection['settingsUrl'];
-			$this->assertStringStartsWith(prefix: '/settings/admin/decidiq#section-', string: $url, message: $connection['key']);
-			$anchor = substr($url, (strpos($url, '#') + 1));
+			$this->assertStringStartsWith(prefix: '/settings/admin/decidiq#', string: $url, message: $connection['key']);
+			$tab = substr($url, (strpos($url, '#') + 1));
 			$this->assertStringContainsString(
-				needle: 'id="' . $anchor . '"',
-				haystack: $settingsPage,
-				message: $connection['key'] . ' links to a missing section'
+				needle: "id: '" . $tab . "'",
+				haystack: $tabs,
+				message: $connection['key'] . ' links to a missing tab'
 			);
 			$linked[] = $connection['key'];
 		}
 
 		$this->assertSame(expected: ['ori'], actual: $linked);
+
+		$publication = substr($adminRoot, (int)strpos($adminRoot, '<template #tab-publication>'));
+		$publication = substr($publication, 0, (int)strpos($publication, '</template>'));
+		$this->assertStringContainsString(needle: 'part="publication"', haystack: $publication, message: 'the ORI endpoint section is on the Publication tab');
 	}//end testEverySettingsLinkPointsAtAnExistingSection()
 
 	/**

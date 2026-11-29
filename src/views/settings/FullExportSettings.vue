@@ -14,9 +14,6 @@
 -->
 <template>
 	<div class="decidiq-full-export" data-testid="full-export-settings">
-		<h3 class="decidiq-full-export__title">
-			{{ t('decidiq', 'Export all data') }}
-		</h3>
 		<p>
 			{{
 				t(

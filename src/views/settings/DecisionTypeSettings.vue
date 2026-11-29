@@ -13,9 +13,6 @@
 -->
 <template>
 	<div class="decidiq-decision-types" data-testid="decision-type-settings">
-		<h3 class="decidiq-decision-types__title">
-			{{ t('decidiq', 'Decision types') }}
-		</h3>
 		<p>
 			{{
 				t(

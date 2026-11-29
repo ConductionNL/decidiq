@@ -13,9 +13,6 @@
 -->
 <template>
 	<div class="decidiq-office-papers" data-testid="office-paper-settings">
-		<h3 class="decidiq-office-papers__title">
-			{{ t('decidiq', 'Office papers as PDF') }}
-		</h3>
 		<p>
 			{{
 				t(

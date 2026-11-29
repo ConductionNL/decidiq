@@ -11,9 +11,6 @@
 -->
 <template>
 	<div class="decidiq-motion-forwarding" data-testid="motion-forwarding-settings">
-		<h3 class="decidiq-motion-forwarding__title">
-			{{ t('decidiq', 'Forward motions') }}
-		</h3>
 		<p>
 			{{
 				t(

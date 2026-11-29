@@ -15,9 +15,6 @@
 -->
 <template>
 	<div class="decidiq-pub-settings" data-testid="publication-settings">
-		<h3 class="decidiq-pub-settings__title">
-			{{ t('decidiq', 'Public publication') }}
-		</h3>
 		<p class="decidiq-pub-settings__intro">
 			{{
 				t(
