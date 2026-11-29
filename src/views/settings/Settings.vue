@@ -292,7 +292,7 @@ export default {
 		 * `meetings` email voting; `publication` the ORI endpoint and the
 		 * citizen participation defaults.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		part: {
 			type: String,
