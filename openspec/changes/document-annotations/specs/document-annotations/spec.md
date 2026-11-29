@@ -109,6 +109,8 @@ Annotations SHALL remain bound to the document version they were created on. Whe
 - WHEN the user chooses to view it on its own version
 - THEN the annotation view renders version 1 with the annotation anchored in place
 
+@e2e exclude a paper OpenRegister stores is read only through decidiq's paper view (decision 25 Nov 2026), which serves its current version, and OpenRegister's file update keeps no earlier version under its account, so version 1 of such a paper cannot be shown; the annotation's "made on v1" label and that it is not drawn on the new version are walked by document-annotations-visibility.spec.ts (new-upload-does-not-orphan-existing-notes)
+
 ### Requirement: REQ-ANN-005 Annotation counts on agenda-item rows
 
 The meeting agenda list SHALL show, per agenda item, a badge with the count of annotations visible to the current user on that item's documents (own plus shared-with-them), e.g. "3 notities". Items with zero visible annotations SHALL show no badge. The count MUST be derived from the same server-side visibility filtering as REQ-ANN-002, so it never reveals the existence of other users' private annotations.
