@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for EIDASSignatureService.
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  */
 class EIDASSignatureServiceTest extends TestCase {
 
@@ -179,7 +179,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	 * A signature stage asks filinq to sign: the event names the subject, the
 	 * PDF and the signers in order, and the request id is stored on the stage.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-signature-stage-asks-filinq-to-sign
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-signature-stage-asks-filinq-to-sign
 	 *
 	 * @return void
 	 */
@@ -241,7 +241,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	/**
 	 * Without filinq the stage stays unresolved: nothing is dispatched or saved.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-no-signing-provider-fails-closed
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-no-signing-provider-fails-closed
 	 *
 	 * @return void
 	 */
@@ -258,7 +258,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	/**
 	 * An event nobody handles fails closed.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-no-signing-provider-fails-closed
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-no-signing-provider-fails-closed
 	 *
 	 * @return void
 	 */
@@ -316,7 +316,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	 * A signed request resolves the stages that wait on it, matched on the
 	 * request id.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-completed-filinq-signing-resolves-the-stage
 	 *
 	 * @return void
 	 */
@@ -338,7 +338,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	/**
 	 * A declined request leaves the stage unresolved and records why.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/specs/decidesk-contract-decision-hub/spec.md#scenario-a-declined-signing-leaves-the-stage-open
 	 *
 	 * @return void
 	 */
@@ -357,7 +357,7 @@ class EIDASSignatureServiceTest extends TestCase {
 	/**
 	 * The checks filinq performs never answer valid in decidiq.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return void
 	 */

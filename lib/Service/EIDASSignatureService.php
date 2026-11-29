@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Signs through filinq's signing rail.
  *
- * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
  * @spec openspec/changes/archive/2026-06-14-decision-methods/tasks.md#4-eidas-signature-method-wiring-code
  */
 class EIDASSignatureService implements IEIDASSignatureService {
@@ -95,7 +95,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param ObjectServiceInterface $objectService   The OpenRegister object service
 	 * @param IEventDispatcher       $dispatcher      Dispatches filinq's request event
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -120,7 +120,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param array<string> $signatories Ordered list of member (Person) UUIDs
 	 * @param string        $subjectType What is signed: minutes, decision-list or motion
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 *
 	 * @return array{success: bool, requestId: ?string, signingUrl: ?string, message: string}
@@ -160,7 +160,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param array<string> $signatories Ordered member UUIDs
 	 * @param string        $subjectType minutes, decision-list or motion
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return array{0: ?string, 1: string} The request id (null when nothing was sent) and why not.
 	 */
@@ -195,7 +195,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param object $event filinq's DocumentSigningRequestedEvent, after dispatch
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return array{0: ?string, 1: string}
 	 */
@@ -216,7 +216,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param array{id: string, type: string}      $subject     The record's UUID and subject type
 	 * @param array<string>                        $signatories Ordered member UUIDs
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return object filinq's DocumentSigningRequestedEvent
 	 */
@@ -252,7 +252,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param string $relative The class name relative to filinq's namespace.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return string|null
 	 */
@@ -265,7 +265,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param string $message Why nothing was sent.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return array{success: bool, requestId: ?string, signingUrl: ?string, message: string}
 	 */
@@ -285,7 +285,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string $minutesId The signed record's UUID
 	 * @param string $requestId filinq's signing request id
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -317,7 +317,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param string $requestId The signing request id
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return array{status: string, document: ?string, fileName: ?string, message: string}
 	 */
@@ -343,7 +343,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string $requestId UUID of the signing request
 	 * @param string $signature Base-64 encoded signature blob
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return array{valid: bool, certificateThumbprint: ?string, timestamp: ?string, message: string}
 	 */
@@ -371,7 +371,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string                    $minutesId     UUID of the BoardMinutes record
 	 * @param array<int, array<string>> $signatureList List of {signer, signature, timestamp} tuples
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return array{success: bool, pdfArchiveReference: ?string, hashSha256: ?string, message: string}
 	 */
@@ -397,7 +397,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param string $certThumbprint SHA-256 thumbprint of the cert
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return array{valid: bool, issuer: ?string, trustListLevel: ?string, message: string}
 	 */
@@ -428,7 +428,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string      $minutesId        UUID of the signed record
 	 * @param string|null $signingReference filinq's signing request id
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-06-14-decision-methods/tasks.md#4-eidas-signature-method-wiring-code
 	 *
 	 * @return void
@@ -455,7 +455,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string      $minutesId        UUID of the signed record
 	 * @param string|null $signingReference filinq's signing request id
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<string, string>
 	 */
@@ -474,7 +474,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param string $signingReference filinq's signing request id
 	 * @param string $outcome          declined, expired or cancelled
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return int The number of stages that now carry the outcome.
 	 */
@@ -516,7 +516,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 *
 	 * @param array<string, string> $filters Extra filters on the stage.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -591,7 +591,7 @@ class EIDASSignatureService implements IEIDASSignatureService {
 	 * @param array<string, mixed> $stage   The stage data.
 	 * @param string               $stageId The stage UUID.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-3
 	 *
 	 * @return void
 	 */

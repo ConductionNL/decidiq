@@ -132,39 +132,49 @@ avoiding imperative leaf-app dispatch.
 
 ---
 
-### Requirement: REQ-DCDH-005 — Signature method delegates document signature to docudesk
+### Requirement: REQ-DCDH-005 — Signature method delegates document signature to filinq
 
 For a Decision stage with `method=signature`, the system SHALL delegate the actual document
-e-signature to **docudesk** (the canonical document e-signature owner, cross-app contract #2) by
-composing a docudesk `signingRequest` from the stage's `signedDocument` (DigitalDocument) and the
-resolved signatories, via the ADR-019 integration registry, and SHALL store the returned signing
-reference on the signature stage. When docudesk reports the signing complete, the existing
-`EIDASSignatureService` stage-resolution seam (`resolveSignatureStage()`) SHALL resolve the stage
-(`outcome=adopted` + `decidedAt` + link the signed document) — unchanged behaviour, new transport.
-The system SHALL retain openconnector's `e-sign` Source as a fallback provider when docudesk is
-absent, selecting the provider via the registry. The signature method SHALL fail **closed** (the
-stage stays unresolved) when no signing provider is available — it SHALL NOT silently mark a document
-signed. decidiq SHALL NOT implement its own document e-signature engine.
+e-signature to **filinq**, the fleet's signing rail (hydra ADR-125), by dispatching filinq's
+`DocumentSigningRequestedEvent` with the stage's subject (register, schema, id), the file id of the
+`signedDocument` PDF, the signatories decidiq resolved in signing order, and the signature level. The
+system SHALL store the returned signing request id on the signature stage. decidiq keeps deciding who
+may sign and when (signatory resolution, approval route, `QesGuard`). When filinq's
+`SigningConcludedEvent` reports that request `signed`, the `EIDASSignatureService` stage-resolution seam
+(`resolveSignatureStage()`) SHALL resolve the stage (`outcome=adopted` + `decidedAt` + link the signed
+document). A `declined`, `expired` or `cancelled` outcome SHALL leave the stage unresolved and record
+the reason. The system SHALL NOT reach a signing service through an integriq or openconnector Source.
+The signature method SHALL fail **closed** (the stage stays unresolved) when filinq is not installed or
+does not handle the request; it SHALL NOT silently mark a document signed. decidiq SHALL NOT implement
+its own document e-signature engine.
 
-#### Scenario: A signature stage composes a docudesk signing request
+#### Scenario: A signature stage asks filinq to sign
 
 - GIVEN a `method=signature` stage on a contract Decision with a `signedDocument` and signatories
-- WHEN the signature method runs with docudesk available
-- THEN decidiq composes a docudesk `signingRequest` via the registry and stores the returned signing
-  reference on the stage
+- WHEN the signature method runs with filinq installed
+- THEN decidiq dispatches `DocumentSigningRequestedEvent` naming the stage's subject, the PDF and the
+  signatories in order, and stores the returned signing request id on the stage
 
-#### Scenario: Completed docudesk signing resolves the stage
+#### Scenario: Completed filinq signing resolves the stage
 
-- GIVEN docudesk reports the `signingRequest` complete
-- WHEN `EIDASSignatureService.resolveSignatureStage()` runs
+- GIVEN filinq dispatches `SigningConcludedEvent` with status `signed` for that signing request id
+- WHEN decidiq's listener handles it
 - THEN the signature stage is set `outcome=adopted` with `decidedAt`, the signed document is linked,
   and the outcome envelope reports `signed=true` with the signing reference
+
+#### Scenario: A declined signing leaves the stage open
+
+@e2e exclude backend integration contract — covered by PHPUnit on the listener
+
+- GIVEN filinq dispatches `SigningConcludedEvent` with status `declined` for that signing request id
+- WHEN decidiq's listener handles it
+- THEN the stage stays unresolved and records that the signing was declined
 
 #### Scenario: No signing provider fails closed
 
 @e2e exclude backend integration contract — no-provider failure path is covered by PHPUnit, not a UI flow
 
-- GIVEN neither docudesk nor the openconnector e-sign Source is available
+- GIVEN filinq is not installed, or does not handle the request
 - WHEN a `method=signature` stage is run
 - THEN the stage stays unresolved and the document is NOT marked signed
 

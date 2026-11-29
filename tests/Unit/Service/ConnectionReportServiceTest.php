@@ -198,7 +198,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 * The delegating signer hands every request to filinq, so it is configured
 	 * and says it is untested.
 	 *
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 *
 	 * @return void
 	 */

@@ -169,7 +169,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 * @return array{0: string, 1: string} The status and the message.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
-	 * @spec openspec/changes/sign-through-the-filinq-rail/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-sign-through-the-filinq-rail/tasks.md#task-4
 	 */
 	public function observeSigning(): array {
 		try {
