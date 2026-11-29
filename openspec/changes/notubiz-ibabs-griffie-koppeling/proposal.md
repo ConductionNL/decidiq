@@ -1,9 +1,11 @@
 ---
-kind: openconnector
+kind: code
 depends_on: []
 ---
 
 # NOTUBIZ en iBabs Griffie-Koppeling (Bidirectional Sync)
+
+> **Rescoped 29 Nov 2026** (coordinator decision, option (a)): integriq already ships the NOTUBIZ and iBabs connectors (`NotuBizConnectorService`, `IBabsConnectorService`) and the poll job (`RISPollJob`). The adapters, sync engine, `SyncJob` and `FractieRol` below are no longer built here. decidiq keeps `ExternalIdentifier`, `SyncConflict` and the griffie's conflict screens; see `tasks.md` and the spec delta. The text below is the original proposal.
 
 ## Why
 

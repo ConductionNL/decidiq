@@ -1,5 +1,7 @@
 # Design — NOTUBIZ en iBabs Griffie-Koppeling (Bidirectional Sync)
 
+> **Rescoped 29 Nov 2026** (coordinator decision, option (a)): integriq already ships the NOTUBIZ and iBabs connectors (`NotuBizConnectorService`, `IBabsConnectorService`) and the poll job (`RISPollJob`). The adapters, sync engine, `SyncJob` and `FractieRol` below are no longer built here. decidiq keeps `ExternalIdentifier`, `SyncConflict` and the griffie's conflict screens; see `tasks.md` and the spec delta. The text below is the original design; D1 (polymorph binding) and D2 (no automatic merge) still hold, D3-D6 are integriq's.
+
 ## Context
 
 The decidiq platform aims to disintermediate municipal political decision-making by exposing vendor-controlled data (NOTUBIZ/iBabs) through an open data model. The sync layer bridges proprietary systems and open standards without requiring immediate vendor exit — incremental migration over 2–5 years.
