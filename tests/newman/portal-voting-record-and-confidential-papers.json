@@ -14,6 +14,11 @@
             "value": "http://localhost:8080"
         },
         {
+            "key": "noAuthBase",
+            "value": "http://127.0.0.1:8080",
+            "description": "Same instance under another host name. Newman keeps one cookie jar per host, so on {{baseUrl}} the admin's session cookie from the setup requests rides along and wins over noauth or the member's basic auth (measured 29 Nov 2026: 409 instead of 401 and 403)."
+        },
+        {
             "key": "adminUser",
             "value": "admin"
         },
@@ -174,7 +179,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"title\": \"Newman Grondaankoop\", \"itemType\": \"decision\", \"public\": false, \"authorisedPersons\": []}",
+                            "raw": "{\"title\": \"Newman Grondaankoop\", \"itemType\": \"decision\", \"public\": false, \"authorisedPersons\": [], \"orderNumber\": 1}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -245,7 +250,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"title\": \"Newman Openbaar\", \"itemType\": \"decision\", \"public\": true}",
+                            "raw": "{\"title\": \"Newman Openbaar\", \"itemType\": \"decision\", \"public\": true, \"orderNumber\": 2}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -364,9 +369,9 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/index.php/apps/decidiq/api/agenda-items/{{confidentialItem}}/readers",
+                            "raw": "{{noAuthBase}}/index.php/apps/decidiq/api/agenda-items/{{confidentialItem}}/readers",
                             "host": [
-                                "{{baseUrl}}"
+                                "{{noAuthBase}}"
                             ],
                             "path": [
                                 "index.php",
@@ -434,9 +439,9 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/index.php/apps/decidiq/api/agenda-items/{{confidentialItem}}/readers",
+                            "raw": "{{noAuthBase}}/index.php/apps/decidiq/api/agenda-items/{{confidentialItem}}/readers",
                             "host": [
-                                "{{baseUrl}}"
+                                "{{noAuthBase}}"
                             ],
                             "path": [
                                 "index.php",
