@@ -84,6 +84,7 @@ class Notifier implements INotifier {
 		'minutes_available'         => ['The minutes of %s are available', 'minutes/'],
 		'full_export_ready'         => ['Your data export is ready to download', 'api/export/full/'],
 		'full_export_failed'        => ['Your data export failed. Try again, or read the Nextcloud log for the cause.', ''],
+		'sync_conflict_open'        => ['A sync conflict on %s has been open for more than seven days', 'sync-conflicts/'],
 	];
 
 	/**
