@@ -25,6 +25,7 @@ namespace OCA\Decidiq\BackgroundJob;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\SyncConflictEscalation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
@@ -39,7 +40,7 @@ class SyncConflictEscalationJob extends TimedJob {
 	 *
 	 * @var int
 	 */
-	private const INTERVAL_SECONDS = 86400;
+	private const ONCE_A_DAY = 86400;
 
 	/**
 	 * Constructor.
@@ -56,7 +57,9 @@ class SyncConflictEscalationJob extends TimedJob {
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL_SECONDS);
+		// A reminder may wait for a quiet moment; it never needs the exact hour.
+		$this->setTimeSensitivity(sensitivity: IJob::TIME_INSENSITIVE);
+		$this->setInterval(seconds: self::ONCE_A_DAY);
 	}//end __construct()
 
 	/**
@@ -71,8 +74,9 @@ class SyncConflictEscalationJob extends TimedJob {
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	protected function run(mixed $argument): void {
+		$now = new DateTimeImmutable('@' . $this->time->getTime());
 		try {
-			$reminded = $this->escalation->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));
+			$reminded = $this->escalation->sweep(now: $now);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: the sync conflict reminder sweep failed', ['reason' => $e->getMessage()]);
 			return;

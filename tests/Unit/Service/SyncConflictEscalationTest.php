@@ -57,7 +57,13 @@ class SyncConflictEscalationTest extends TestCase {
 		$this->conflicts = [
 			'c-due'      => ['status' => 'open', 'field' => 'location', 'localObjectType' => 'meeting', 'detectedAt' => '2026-11-20T10:00:00+00:00'],
 			'c-young'    => ['status' => 'open', 'field' => 'title', 'localObjectType' => 'agenda-item', 'detectedAt' => '2026-11-25T10:00:00+00:00'],
-			'c-reminded' => ['status' => 'open', 'field' => 'title', 'localObjectType' => 'meeting', 'detectedAt' => '2026-11-01T10:00:00+00:00', 'escalatedAt' => '2026-11-09T03:00:00+00:00'],
+			'c-reminded' => [
+				'status'          => 'open',
+				'field'           => 'title',
+				'localObjectType' => 'meeting',
+				'detectedAt'      => '2026-11-01T10:00:00+00:00',
+				'escalatedAt'     => '2026-11-09T03:00:00+00:00',
+			],
 			'c-resolved' => ['status' => 'resolved-local', 'field' => 'title', 'localObjectType' => 'meeting', 'detectedAt' => '2026-11-01T10:00:00+00:00'],
 		];
 		$this->sent = [];
@@ -103,7 +109,10 @@ class SyncConflictEscalationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConflictWithoutAFoundOnTimeIsSkipped(): void {
-		$this->conflicts = ['c-x' => ['status' => 'open', 'field' => 'title', 'detectedAt' => 'not a date'], 'c-y' => ['status' => 'open', 'field' => 'title']];
+		$this->conflicts = [
+			'c-x' => ['status' => 'open', 'field' => 'title', 'detectedAt' => 'not a date'],
+			'c-y' => ['status' => 'open', 'field' => 'title'],
+		];
 
 		self::assertSame(expected: 0, actual: $this->sweeper()->sweep(now: new DateTimeImmutable(self::NOW)));
 		self::assertSame(expected: [], actual: $this->sent);

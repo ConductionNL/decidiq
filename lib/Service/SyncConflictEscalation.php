@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use DateInterval;
+use DateTime;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -83,7 +85,7 @@ class SyncConflictEscalation {
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function sweep(DateTimeImmutable $now): int {
-		$cutoff = $now->sub(new \DateInterval(self::OPEN_FOR));
+		$cutoff = $now->sub(new DateInterval(self::OPEN_FOR));
 		$due = array_filter(
 			$this->openConflicts(),
 			fn (array $conflict): bool => $this->isDue(conflict: $conflict, cutoff: $cutoff)
@@ -192,7 +194,7 @@ class SyncConflictEscalation {
 			$notification = $this->notifications->createNotification();
 			$notification->setApp(AppIdentity::APP_ID)
 				->setUser($uid)
-				->setDateTime(\DateTime::createFromImmutable($now))
+				->setDateTime(DateTime::createFromImmutable($now))
 				->setObject('sync-conflict', (string)$conflict['id'])
 				->setSubject('sync_conflict_open', ['title' => $title]);
 			$this->notifications->notify($notification);

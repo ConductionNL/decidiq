@@ -36,7 +36,7 @@ class SyncConflictEscalationJobTest extends TestCase {
 		$time->method('getTime')->willReturn((int)(new DateTimeImmutable('2026-11-29T03:00:00Z'))->format('U'));
 		$sweep = $this->createMock(originalClassName: SyncConflictEscalation::class);
 		$sweep->expects(self::once())->method('sweep')
-			->with(self::callback(static fn (DateTimeImmutable $now): bool => $now->format(DATE_ATOM) === '2026-11-29T03:00:00+00:00'))
+			->with(self::callback(callback: static fn (DateTimeImmutable $now): bool => $now->format(DATE_ATOM) === '2026-11-29T03:00:00+00:00'))
 			->willReturn(2);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects(self::once())->method('info')->with('Decidiq: sync conflict reminders sent', ['conflicts' => 2]);
