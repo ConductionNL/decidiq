@@ -7,7 +7,7 @@
   them, and the confirm and Cancel buttons. The dialog that uses it posts and
   passes the refusal back as `error`.
 
-  @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+  @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 -->
 <template>
 	<NcDialog
@@ -59,7 +59,7 @@ export default {
 		 * Cancel, then the confirm button named after the dialog.
 		 *
 		 * @return {Array<object>} The buttons.
-		 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+		 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 		 */
 		buttons() {
 			return [

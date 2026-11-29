@@ -92,7 +92,7 @@ class ClosedAgendaItemReadRulesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
 	public function testAPaperUnderEmbargoAdmitsOnlyItsAudience(): void {
 		$authorization = MergedRegisterSchema::forSlug(slug: 'digital-document')['authorization'];

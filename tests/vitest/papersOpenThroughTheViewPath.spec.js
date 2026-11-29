@@ -8,7 +8,7 @@
  * paper is watermarked. Without `viewUrl` the leaf opens the file straight
  * from OpenRegister in the Viewer and no decidiq code sees the reading.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 import fs from 'fs'
 import path from 'path'

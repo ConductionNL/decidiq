@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Decidiq\Exception;
 /**
  * A refused imposition and its HTTP status.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityImposeRefusedException extends \RuntimeException {
 	/**
@@ -39,7 +39,7 @@ class ConfidentialityImposeRefusedException extends \RuntimeException {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function __construct(string $message, private readonly int $status=422) {
 		parent::__construct(message: $message);
@@ -50,7 +50,7 @@ class ConfidentialityImposeRefusedException extends \RuntimeException {
 	 *
 	 * @return int The status.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function getStatus(): int {
 		return $this->status;

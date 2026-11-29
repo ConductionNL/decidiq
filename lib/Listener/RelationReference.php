@@ -39,7 +39,7 @@ class RelationReference {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function idOf(mixed $value): ?string {
 		$id = $value;

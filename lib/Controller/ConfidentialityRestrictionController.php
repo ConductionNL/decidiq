@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use OCP\IUserSession;
  * and in ConfidentialityRatifier and ConfidentialityLifter right after the
  * restriction is read with the caller's own rights.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityRestrictionController extends Controller {
 
@@ -62,7 +62,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 * @param ConfidentialityRatifier $ratifier   Places it for ratification, and records the ratification.
 	 * @param RestrictedPaperViews    $views      Who opened the restriction's papers.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function __construct(
 		IRequest $request,
@@ -85,7 +85,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	#[NoAdminRequired]
 	public function impose(): JSONResponse {
@@ -133,7 +133,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	#[NoAdminRequired]
 	public function ratify(string $id): JSONResponse {
@@ -165,7 +165,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	#[NoAdminRequired]
 	public function lift(string $id): JSONResponse {
@@ -198,7 +198,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	#[NoAdminRequired]
 	public function views(string $id): JSONResponse {

@@ -36,7 +36,7 @@ use ReflectionMethod;
 /**
  * Tests for ConfidentialityRestrictionController.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityRestrictionControllerTest extends TestCase {
 
@@ -95,7 +95,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testSignedOutIsUnauthorised(): void {
 		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
@@ -109,7 +109,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testImposedIsCreated(): void {
 		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
@@ -137,7 +137,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testARefusalKeepsItsStatus(): void {
 		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
@@ -154,7 +154,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testTheEndpointIsOpenToNonAdministrators(): void {
 		foreach (['impose', 'ratify', 'lift', 'views'] as $name) {
@@ -168,7 +168,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testLift(): void {
 		$never = $this->createMock(originalClassName: ConfidentialityLifter::class);
@@ -195,7 +195,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testRatify(): void {
 		$never = $this->createMock(originalClassName: ConfidentialityRatifier::class);
@@ -219,7 +219,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testViews(): void {
 		$never = $this->createMock(originalClassName: RestrictedPaperViews::class);

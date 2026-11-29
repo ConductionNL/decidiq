@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Throwable;
  * written, the opening is refused rather than served unrecorded. A paper
  * whose restriction was lifted, or lapsed, is not specially recorded.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 class RestrictedPaperViews {
 
@@ -76,7 +76,7 @@ class RestrictedPaperViews {
 	 * @param ConfidentialityImposer   $imposer       Who holds the imposing body's authority.
 	 * @param LoggerInterface          $logger        Logs a refused opening.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -95,7 +95,7 @@ class RestrictedPaperViews {
 	 *
 	 * @return string|null Null when the opening may go ahead (recorded, or nothing to record), else the refusal.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function record(string $readerUid, ?string $agendaItemId, int $fileId): ?string {
 		try {
@@ -144,7 +144,7 @@ class RestrictedPaperViews {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 404 (unreadable restriction), 403 (not staff) or 503 (audit unreadable).
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function viewsOf(string $userId, string $restrictionId): array {
 		try {
@@ -185,7 +185,7 @@ class RestrictedPaperViews {
 	 *
 	 * @return list<array{actor: string, at: string, document: string, agendaItem: string, fileId: int}>
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public static function views(array $entries, string $restrictionId): array {
 		$views = [];
@@ -221,7 +221,7 @@ class RestrictedPaperViews {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	private function activeOn(string $agendaItemId, int $fileId): array {
 		$documents = [];
@@ -252,7 +252,7 @@ class RestrictedPaperViews {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	private static function covers(array $restriction, string $agendaItemId, array $documents): bool {
 		$scope = ($restriction['scope'] ?? '');

@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Tests for ConfidentialityLifter.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
  */
 class ConfidentialityLifterTest extends TestCase {
 
@@ -201,7 +201,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-recorded-with-conditions
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-recorded-with-conditions
 	 */
 	public function testLiftingRecordsTheDecisionAndReopensToInternal(): void {
 		$result = $this->lifter()->lift(
@@ -231,7 +231,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	public function testAnImposedRestrictionWithoutRatificationIsLifted(): void {
 		$result = $this->lifter()->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift']);
@@ -249,7 +249,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-lifecycle-transitions-are-guarded-declaratively
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-lifecycle-transitions-are-guarded-declaratively
 	 */
 	public function testRatificationComesFirst(): void {
 		$this->objects['confidentiality-restriction']['r-dec']['lifecycle'] = 'imposed';
@@ -267,7 +267,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testALiftedOrLapsedRestrictionIsRefused(): void {
 		$lifter = $this->lifter();
@@ -282,7 +282,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testACallerWithoutAuthorityIsRefused(): void {
 		$lifter = $this->lifter(authorised: false);
@@ -297,7 +297,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testTheRequestAndItsObjectsAreChecked(): void {
 		$this->hiddenFromCaller = ['r-item'];
@@ -315,7 +315,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	public function testAnotherActiveRestrictionKeepsTheTargetClosed(): void {
 		$this->objects['confidentiality-restriction']['r-dec-2'] = [
@@ -334,7 +334,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	public function testTheClassifierOutcomeIsReported(): void {
 		$this->failingSaves = ['decision'];
@@ -354,7 +354,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function testTheRequestIsValidated(): void {
 		$this->assertSame(['dissolutionDecision' => 'dec-lift', 'liftingConditions' => null], ConfidentialityLifter::request(params: ['dissolutionDecision' => 'dec-lift', 'liftingConditions' => '  ']));
@@ -365,7 +365,7 @@ class ConfidentialityLifterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 */
 	public function testOnlyAnItemOrDecisionAwaitsPublication(): void {
 		$this->assertTrue(condition: ConfidentialityLifter::awaitsPublication(restriction: ['scope' => 'decision']));

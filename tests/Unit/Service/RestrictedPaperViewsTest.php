@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Tests for RestrictedPaperViews.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
 class RestrictedPaperViewsTest extends TestCase {
 
@@ -164,7 +164,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function testAnOpeningUnderARestrictionIsRecorded(): void {
 		$this->assertNull($this->views()->record(readerUid: 'j.jansen', agendaItemId: 'item-9', fileId: 42));
@@ -185,7 +185,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function testEachRestrictionInForceIsRecorded(): void {
 		$this->assertNull($this->views()->record(readerUid: 'j.jansen', agendaItemId: 'item-1', fileId: 42));
@@ -198,7 +198,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testNoEntryWithoutARestrictionInForce(): void {
 		$views = $this->views();
@@ -213,7 +213,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testAnOpeningThatCannotBeRecordedIsRefused(): void {
 		$this->appendSucceeds = false;
@@ -228,7 +228,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function testTheStaffListTheOpenings(): void {
 		$this->queryAnswer = ['success' => true, 'entries' => [
@@ -250,7 +250,7 @@ class RestrictedPaperViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testTheListIsForStaffOnly(): void {
 		$statusOf = static function (callable $call): int {

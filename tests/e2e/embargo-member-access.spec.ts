@@ -12,7 +12,7 @@
  * gets a 404 and no list row. When the embargo is released (embargoActive
  * written false, as the release job does) the member reads it too.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
  */
 import type { PlaywrightWorkerArgs } from '@playwright/test'
 

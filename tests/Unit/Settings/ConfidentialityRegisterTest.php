@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Register and seed tests for embargo-geheimhouding tasks 1 and 2.
  *
- * @spec openspec/changes/embargo-geheimhouding/tasks.md#task-1-register-fragment-65--schemas--declarative-dialects--embargo-properties
+ * @spec openspec/changes/archive/2026-11-29-embargo-geheimhouding/tasks.md#task-1-register-fragment-65--schemas--declarative-dialects--embargo-properties
  */
 class ConfidentialityRegisterTest extends TestCase {
 
@@ -37,7 +37,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testARestrictionCarriesItsGroundAndTarget(): void {
 		$schema     = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction');
@@ -61,7 +61,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testTheLifecycleIsDeclaredInTheCanonicalDialect(): void {
 		$lifecycle = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction')['x-openregister-lifecycle'];
@@ -85,7 +85,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testTheDirectLiftIsGuardedOnUpdate(): void {
 		self::assertContains(
@@ -100,7 +100,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
 	 */
 	public function testRatificationAndLiftAreAnnounced(): void {
 		$rules = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction')['x-openregister-notifications'];
@@ -121,7 +121,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
 	 */
 	public function testAGroundIsConfigurableData(): void {
 		$ground = MergedRegisterSchema::forSlug(slug: 'confidentiality-ground');
@@ -144,7 +144,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/tasks.md#task-1-register-fragment-65--schemas--declarative-dialects--embargo-properties
+	 * @spec openspec/changes/archive/2026-11-29-embargo-geheimhouding/tasks.md#task-1-register-fragment-65--schemas--declarative-dialects--embargo-properties
 	 */
 	public function testTheEmbargoFieldsAreAdditive(): void {
 		$schema = MergedRegisterSchema::forSlug(slug: 'digital-document');
@@ -172,7 +172,7 @@ class ConfidentialityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/tasks.md#task-2-seed-data--grounds-with-dual-article-labels--example-geheimhoudingen--embargo-documents
+	 * @spec openspec/changes/archive/2026-11-29-embargo-geheimhouding/tasks.md#task-2-seed-data--grounds-with-dual-article-labels--example-geheimhoudingen--embargo-documents
 	 */
 	public function testTheExampleSetsSeedEveryState(): void {
 		$grounds = self::seeded(slug: 'confidentiality-ground');

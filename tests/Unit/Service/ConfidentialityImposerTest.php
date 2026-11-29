@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Tests for ConfidentialityImposer.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityImposerTest extends TestCase {
 
@@ -201,7 +201,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-college-imposes-geheimhouding-on-a-document-for-the-raad
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-college-imposes-geheimhouding-on-a-document-for-the-raad
 	 */
 	public function testImposingOnAPaperRecordsTheRestriction(): void {
 		$result = $this->imposer()->impose(userId: 'griffier', params: self::params());
@@ -227,7 +227,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
 	 */
 	public function testImposingOnAnAgendaItemClosesIt(): void {
 		$result = $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'item', 'target' => 'item-1']));
@@ -247,7 +247,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testImposingOnADecisionClosesIt(): void {
 		$result = $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'decision', 'target' => 'dec-1']));
@@ -264,7 +264,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-imposing-on-an-agenda-item-drives-the-existing-confidentiality-enum
 	 */
 	public function testATargetAlreadyClosedIsLeftAlone(): void {
 		$this->objects['agenda-item']['item-1']['confidentiality'] = 'confidential';
@@ -280,7 +280,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testAFailedClassifierSaveIsReported(): void {
 		$this->failingSaves = ['decision'];
@@ -297,7 +297,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testACallerWithoutAuthorityIsRefusedFirst(): void {
 		$imposer = $this->imposer(signatory: false);
@@ -312,7 +312,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testAuthorityIsPerBody(): void {
 		$imposer = $this->imposer();
@@ -325,7 +325,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testTheSecretariatAndAdministratorsMayImpose(): void {
 		$this->assertTrue($this->imposer(groups: ['decidiq-secretariat' => true], signatory: false)->mayImpose(userId: 'griffier', bodyId: 'body-raad'));
@@ -340,7 +340,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
 	 */
 	public function testAGroundIsRequiredAndMustBeInUse(): void {
 		$imposer = $this->imposer();
@@ -356,7 +356,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testAnUnreadableTargetIsNotFound(): void {
 		$this->hiddenFromCaller = ['doc-1'];
@@ -372,7 +372,7 @@ class ConfidentialityImposerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
 	public function testTheRequestIsValidated(): void {
 		$this->assertSame(400, self::refusal(static fn () => ConfidentialityImposer::request(params: self::params(['scope' => 'meeting']))));

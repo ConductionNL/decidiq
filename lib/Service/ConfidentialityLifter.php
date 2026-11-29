@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  * then written as the system: the register lets only administrators update
  * a restriction, and the lifting follows from the body's decision.
  *
- * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+ * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
  */
 class ConfidentialityLifter {
 
@@ -84,7 +84,7 @@ class ConfidentialityLifter {
 	 * @param ITimeFactory           $time          The clock.
 	 * @param LoggerInterface        $logger        Logs a classifier that could not be reopened.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -109,8 +109,8 @@ class ConfidentialityLifter {
 	 *
 	 * @throws ConfidentialityImposeRefusedException On a refusal (400, 403, 404, 409 or 422).
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-recorded-with-conditions
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-recorded-with-conditions
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 */
 	public function lift(string $userId, string $restrictionId, array $params): array {
 		$restriction = $this->readable(id: $restrictionId);
@@ -161,7 +161,7 @@ class ConfidentialityLifter {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 400 when the decision is missing.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	public static function request(array $params): array {
 		$decision = ($params['dissolutionDecision'] ?? null);
@@ -196,7 +196,7 @@ class ConfidentialityLifter {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 404.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	private function readable(string $id): array {
 		try {
@@ -222,7 +222,7 @@ class ConfidentialityLifter {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 409.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-lifecycle-transitions-are-guarded-declaratively
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-lifecycle-transitions-are-guarded-declaratively
 	 */
 	private function requireLiftable(array $restriction): void {
 		$state = (string)($restriction['lifecycle'] ?? '');
@@ -258,7 +258,7 @@ class ConfidentialityLifter {
 	 *
 	 * @throws ConfidentialityImposeRefusedException With 422.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
 	private function requireDecision(string $decisionId): void {
 		try {
@@ -283,7 +283,7 @@ class ConfidentialityLifter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 */
 	public static function awaitsPublication(array $restriction): bool {
 		return isset(self::REOPENED[(string)($restriction['scope'] ?? '')]);
@@ -299,7 +299,7 @@ class ConfidentialityLifter {
 	 *
 	 * @return string `reopened`, `not-needed`, `still-restricted` or `not-updated`.
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	private function reopenTarget(array $restriction, string $restrictionId): string {
 		$scope = (string)($restriction['scope'] ?? '');
@@ -350,7 +350,7 @@ class ConfidentialityLifter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-opheffing-never-auto-publishes
 	 */
 	private function otherActive(string $scope, string $targetField, string $targetId, string $restrictionId): bool {
 		$rows = $this->objectService->findAll(

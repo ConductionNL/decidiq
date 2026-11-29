@@ -27,7 +27,7 @@ Board **DcGeheimhouding** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFK
 | Restriction and ground schemas, lifecycle | `lib/Settings/register.d/83-confidentiality-in-plain-words.json` |
 | Pages, three-stage timeline | `src/manifest.d/embargo-geheimhouding.json` (:93 timeline), `buildConfidentialityStages` in `src/components/widgets/registerDetailWidgets.js` |
 | Publication refusal | `lib/Service/ConfidentialityRestrictions.php` (active states imposed, ratified) |
-| Ratification and lifting workflow | `openspec/changes/embargo-geheimhouding` REQ-EMB-003, REQ-EMB-004 (not built) |
+| Ratification and lifting workflow | `openspec/changes/archive/2026-11-29-embargo-geheimhouding` REQ-EMB-003, REQ-EMB-004 (not built) |
 
 ## Decisions
 

@@ -6486,7 +6486,7 @@
 			"origin": "code",
 			"decidiq": "partial",
 			"built": {
-				"plan": "openspec/changes/embargo-geheimhouding",
+				"plan": "openspec/changes/archive/2026-11-29-embargo-geheimhouding",
 				"state": "specified",
 				"evidence": "lib/Settings/register.d/83-confidentiality-in-plain-words.json:6 ConfidentialityRestriction with scope, targets, ground ($ref confidentiality-ground), imposedBy/imposedByBody/imposedAt, ratification fields; src/manifest.d/embargo-geheimhouding.json:23,70 index and detail with a three-stage timeline. No end date: liftingDate (:260) is the date it was lifted, liftingConditions (:269) free text; no link to the imposing decision.",
 				"owner": "ConductionNL/decidiq",

@@ -299,7 +299,7 @@ class PaperControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-viewing-a-geheim-document-is-audited
 	 */
 	public function testTheOpeningIsRecordedForTheReader(): void {
 		$this->views = $this->createMock(RestrictedPaperViews::class);
@@ -319,7 +319,7 @@ class PaperControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/embargo-geheimhouding/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
 	 */
 	public function testAnUnrecordedOpeningIsRefused(): void {
 		$this->views = $this->createMock(RestrictedPaperViews::class);
