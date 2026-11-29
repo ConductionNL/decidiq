@@ -19,6 +19,11 @@
             "description": "Same instance under another host name. Newman keeps one cookie jar per host, so on {{baseUrl}} the admin's session cookie from the setup requests rides along and wins over noauth or the member's basic auth (measured 29 Nov 2026: 409 instead of 401 and 403)."
         },
         {
+            "key": "organisation",
+            "value": "default-organisation",
+            "description": "The portal tenant by OpenRegister organisation slug. portaliq provisions no account without one (AccountProvisionRun::isProvisionable), so the add answers 409 'did not provision'. default-organisation is the slug of a fresh install's Default Organisation."
+        },
+        {
             "key": "adminUser",
             "value": "admin"
         },
@@ -747,7 +752,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"person\": \"{{personId}}\", \"identityType\": \"bsn\", \"number\": \"111222333\"}",
+                            "raw": "{\"person\": \"{{personId}}\", \"identityType\": \"bsn\", \"number\": \"111222333\", \"organisation\": \"{{organisation}}\"}",
                             "options": {
                                 "raw": {
                                     "language": "json"
