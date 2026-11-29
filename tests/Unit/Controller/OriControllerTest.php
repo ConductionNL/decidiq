@@ -541,10 +541,163 @@ class OriControllerTest extends TestCase {
 		return [
 			'voting round'    => ['voteevents'],
 			'agenda item'     => ['agendaitems'],
-			'governance body' => ['organizations'],
+			'meeting'         => ['events'],
 		];
 
 	}//end lifecyclelessResourceProvider()
+
+	/**
+	 * A store whose find() answers by schema: the agenda item or meeting asked for.
+	 *
+	 * @param array<string, array<string, array<string,mixed>>> $bySchema schema => id => object
+	 *
+	 * @return void
+	 */
+	private function storeBySchema(array $bySchema): void {
+		$this->objectService->method('find')->willReturnCallback(
+			function (string $id, $options) use ($bySchema) {
+				$object = ($bySchema[$options->schema][$id] ?? null);
+				if ($object === null) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('not found');
+				}
+
+				return $this->makeEntity(data: $object);
+			}
+		);
+	}//end storeBySchema()
+
+	/**
+	 * Every governance body is public reference data (REQ-ORI-008).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testShowServesEveryGovernanceBody(): void {
+		self::assertSame(
+			expected: Http::STATUS_OK,
+			actual: $this->showStatus(resource: 'organizations', object: ['uuid' => 'gb-1', 'name' => 'Gemeenteraad'])
+		);
+	}//end testShowServesEveryGovernanceBody()
+
+	/**
+	 * The organizations list asks OpenRegister for no lifecycle it cannot have.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testOrganizationsListIsNotLifecycleFiltered(): void {
+		$this->objectService->expects(self::once())->method('findAll')
+			->with(self::callback(fn (array $config): bool => isset($config['filters']['lifecycle']) === false && $config['filters']['schema'] === 'governance-body'))
+			->willReturn([$this->makeEntity(data: ['uuid' => 'gb-1', 'name' => 'Gemeenteraad'])]);
+
+		self::assertSame(1, $this->controller->index(resource: 'organizations')->getData()['count']);
+	}//end testOrganizationsListIsNotLifecycleFiltered()
+
+	/**
+	 * A scheduled public meeting is listed and served; a draft one is not (REQ-ORI-008).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testEventsListsPublicMeetingsLeftDraft(): void {
+		$this->objectService->expects(self::once())->method('findAll')
+			->with(self::callback(fn (array $config): bool => ($config['filters']['isPublic'] ?? null) === true && isset($config['filters']['lifecycle']) === false))
+			->willReturn(
+				[
+					$this->makeEntity(data: ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'scheduled', 'title' => 'Raad']),
+					$this->makeEntity(data: ['uuid' => 'm-2', 'isPublic' => true, 'lifecycle' => 'draft', 'title' => 'Concept']),
+					$this->makeEntity(data: ['uuid' => 'm-3', 'isPublic' => true, 'lifecycle' => 'cancelled', 'title' => 'Vervallen']),
+				]
+			);
+
+		$body = $this->controller->index(resource: 'events')->getData();
+		self::assertSame(1, $body['count']);
+	}//end testEventsListsPublicMeetingsLeftDraft()
+
+	/**
+	 * The item endpoint of events applies the collection's predicate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testShowEventByTheSameRule(): void {
+		$this->storeBySchema(
+			[
+				'meeting' => [
+					'm-1' => ['uuid' => 'm-1', 'isPublic' => true, 'lifecycle' => 'closed'],
+					'm-2' => ['uuid' => 'm-2', 'isPublic' => true, 'lifecycle' => 'draft'],
+					'm-3' => ['uuid' => 'm-3', 'isPublic' => false, 'lifecycle' => 'closed'],
+				],
+			]
+		);
+
+		self::assertSame(Http::STATUS_OK, $this->controller->show(resource: 'events', id: 'm-1')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'events', id: 'm-2')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'events', id: 'm-3')->getStatus());
+	}//end testShowEventByTheSameRule()
+
+	/**
+	 * Agenda items of a public meeting are listed unless confidential; items of a
+	 * draft meeting or of no meeting never are (REQ-ORI-008).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testAgendaItemsListFollowsItsMeeting(): void {
+		$this->storeBySchema(
+			[
+				'meeting' => [
+					'open' => ['uuid' => 'open', 'isPublic' => true, 'lifecycle' => 'opened'],
+					'draft' => ['uuid' => 'draft', 'isPublic' => true, 'lifecycle' => 'draft'],
+				],
+			]
+		);
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeEntity(data: ['uuid' => 'a-1', 'meeting' => 'open', 'title' => 'Opening']),
+				$this->makeEntity(data: ['uuid' => 'a-2', 'meeting' => 'open', 'confidentiality' => 'confidential', 'title' => 'Besloten']),
+				$this->makeEntity(data: ['uuid' => 'a-3', 'meeting' => 'open', 'public' => false, 'title' => 'Niet openbaar']),
+				$this->makeEntity(data: ['uuid' => 'a-4', 'meeting' => 'draft', 'title' => 'Concept']),
+				$this->makeEntity(data: ['uuid' => 'a-5', 'title' => 'Los']),
+				$this->makeEntity(data: ['uuid' => 'a-6', 'meeting' => 'gone', 'title' => 'Verweesd']),
+			]
+		);
+
+		$body = $this->controller->index(resource: 'agendaitems')->getData();
+		self::assertSame(1, $body['count']);
+	}//end testAgendaItemsListFollowsItsMeeting()
+
+	/**
+	 * The item endpoint of agendaitems applies the collection's predicate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	public function testShowAgendaItemByTheSameRule(): void {
+		$this->storeBySchema(
+			[
+				'meeting' => [
+					'open' => ['uuid' => 'open', 'isPublic' => true, 'lifecycle' => 'adjourned'],
+					'draft' => ['uuid' => 'draft', 'isPublic' => true, 'lifecycle' => 'draft'],
+				],
+				'agenda-item' => [
+					'a-1' => ['uuid' => 'a-1', 'meeting' => 'open', 'confidentiality' => 'public'],
+					'a-2' => ['uuid' => 'a-2', 'meeting' => 'open', 'confidentiality' => 'confidential'],
+					'a-3' => ['uuid' => 'a-3', 'meeting' => 'draft'],
+				],
+			]
+		);
+
+		self::assertSame(Http::STATUS_OK, $this->controller->show(resource: 'agendaitems', id: 'a-1')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'agendaitems', id: 'a-2')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->show(resource: 'agendaitems', id: 'a-3')->getStatus());
+	}//end testShowAgendaItemByTheSameRule()
 
 	/**
 	 * A decision is gated on `isPublished`, not on `lifecycle` — an `internal` or
