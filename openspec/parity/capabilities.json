@@ -6183,7 +6183,7 @@
 			"built": {
 				"plan": [
 					"openspec/changes/decision-types-as-configuration",
-					"openspec/changes/the-decision-carries-the-brc-besluit-fields"
+					"openspec/changes/archive/2026-11-29-the-decision-carries-the-brc-besluit-fields"
 				],
 				"state": "built",
 				"evidence": "lib/Controller/IntegrationController.php:155 createDecision(), :236 getOutcome(), :321 subscribe() (routes.php:291-293 /api/v1/decisions, /{id}/outcome, /{id}/subscriptions) over lib/Service/DecisionIntegrationService.php:135/333/446; event path lib/Listener/DecisionRequestedListener.php:83 (registered CrossAppEventRegistrar.php:67); host-app UI via the decisions leaf src/integrations/registerDecisionsLeaf.js / CnDecisionsTab with src/integrations/decisionLink.js:103 createHostDecision(); leaf registered lib/Listener/RegisterDecisionsLeafListener.php.",
