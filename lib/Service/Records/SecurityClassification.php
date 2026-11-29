@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ namespace OCA\Decidiq\Service\Records;
 /**
  * The security labels, least restrictive first.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
  */
 class SecurityClassification {
 	/**
@@ -64,7 +64,7 @@ class SecurityClassification {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	public function normalise(?string $label): string {
 		$label = strtolower(trim((string)$label));
@@ -82,7 +82,7 @@ class SecurityClassification {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	public function openRegisterLevel(?string $label): string {
 		return self::OPENREGISTER_LEVELS[$this->normalise(label: $label)];
@@ -96,7 +96,7 @@ class SecurityClassification {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	public function isMoreRestrictive(?string $label, ?string $than): bool {
 		return $this->rank(label: $label) > $this->rank(label: $than);
@@ -109,7 +109,7 @@ class SecurityClassification {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	public function isPublishable(?string $label): bool {
 		return $this->rank(label: $label) === 0;
@@ -122,7 +122,7 @@ class SecurityClassification {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	private function rank(?string $label): int {
 		return (int)array_search($this->normalise(label: $label), self::LABELS, true);

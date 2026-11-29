@@ -6,7 +6,7 @@
  * the state the disposition panel shows for a described dossier. Pure, so
  * the panel's choices are tested without a browser.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 
 /**
@@ -14,7 +14,7 @@
  *
  * @param {string} id The dossier
  * @return {string}
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 export function dispositionUrl(id) {
 	return `/apps/decidiq/api/dossiers/${encodeURIComponent(id)}/disposition`
@@ -25,7 +25,7 @@ export function dispositionUrl(id) {
  *
  * @param {string} id The dossier
  * @return {string}
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
  */
 export function outcomeUrl(id) {
 	return `/apps/decidiq/api/dossiers/${encodeURIComponent(id)}/outcome`
@@ -36,7 +36,7 @@ export function outcomeUrl(id) {
  *
  * @param {string} id The dossier
  * @return {string}
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
  */
 export function certificateUrl(id) {
 	return `/apps/decidiq/api/dossiers/${encodeURIComponent(id)}/certificate`
@@ -53,7 +53,7 @@ export function certificateUrl(id) {
  *
  * @param {object} described The disposition description
  * @return {string}
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 export function panelState(described) {
 	const lifecycle = described?.lifecycle
@@ -73,7 +73,7 @@ export function panelState(described) {
  *
  * @param {object} described The disposition description
  * @return {boolean}
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
  */
 export function canRenderCertificate(described) {
 	return (

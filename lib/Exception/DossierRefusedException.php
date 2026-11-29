@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * A dossier action refused by the dossier's state.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
  */
 class DossierRefusedException extends RuntimeException {
 	/**
@@ -99,7 +99,7 @@ class DossierRefusedException extends RuntimeException {
 	 * @param string       $reason  One of the reason constants
 	 * @param list<string> $gaps    The gaps that block closing, or the records OpenRegister refused as "uuid: reason"
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function __construct(
 		string $message,
@@ -114,7 +114,7 @@ class DossierRefusedException extends RuntimeException {
 	 *
 	 * @return string self::FROZEN or self::GAPS
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function getReason(): string {
 		return $this->reason;
@@ -125,7 +125,7 @@ class DossierRefusedException extends RuntimeException {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
 	public function getGaps(): array {
 		return $this->gaps;
@@ -137,7 +137,7 @@ class DossierRefusedException extends RuntimeException {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function isConflict(): bool {
 		return in_array($this->reason, self::CONFLICTS, true);

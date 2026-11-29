@@ -5,7 +5,7 @@
  * records-management-archiving task 6: the two archive counters that read
  * OpenRegister's retention block (overdue transfer, unresolved retention).
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
  */
 import { fetchListTotal } from '@conduction/nextcloud-vue/src/utils/fetchFilterCounts.js'
 import { readFileSync } from 'node:fs'

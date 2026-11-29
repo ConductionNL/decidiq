@@ -5,7 +5,7 @@
 - **Sunset:** 2027-06-30
 - **Deciders:** Ruben van der Linde
 - **Scope:** decidiq, two files that hydra gate 23 matches on their name
-- **References:** hydra ADR-022 (apps consume OpenRegister abstractions), exception clause. Hydra gate 23, `or-abstraction-anti-patterns`, rule 3 (`consume-or-approval-workflow-fleet-wide`) and rule 7 (`or-capability:archival-destruction-workflow`). Programme decision 64 (5 October 2026, gate 23 question 7). `openspec/changes/approval-routes-on-flow-user-tasks/`. `openspec/changes/records-management-archiving/design.md`, "What OpenRegister already provides".
+- **References:** hydra ADR-022 (apps consume OpenRegister abstractions), exception clause. Hydra gate 23, `or-abstraction-anti-patterns`, rule 3 (`consume-or-approval-workflow-fleet-wide`) and rule 7 (`or-capability:archival-destruction-workflow`). Programme decision 64 (5 October 2026, gate 23 question 7). `openspec/changes/approval-routes-on-flow-user-tasks/`. `openspec/changes/archive/2026-11-29-records-management-archiving/design.md`, "What OpenRegister already provides".
 
 ## Context
 

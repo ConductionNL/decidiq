@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use OCP\IL10N;
 /**
  * Render and file OpenRegister's destruction certificate for a dossier.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
  */
 class DestructionCertificateRenderer implements DestructionCertificateRendererInterface {
 	/**
@@ -65,7 +65,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 * @param MeetingFolderService   $folders       Files the copy with the meeting
 	 * @param IL10N                  $l10n          Translations
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -88,7 +88,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 * @throws AccessDeniedException   When the caller is not an archivist or administrator
 	 * @throws DossierRefusedException When OpenRegister holds no certificate for it
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	public function render(string $dossierId): array {
 		$this->guard->requireArchivist();
@@ -146,7 +146,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @throws DossierRefusedException When OpenRegister has no destruction-list register
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function certificate(string $listUuid): ?array {
 		$found = $this->archive->certificates(listUuid: $listUuid);
@@ -173,7 +173,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function skipped(array $list): array {
 		$skipped = [];
@@ -195,7 +195,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function markdown(array $certificate, array $skipped): string {
 		$lines = ['# ' . $this->l10n->t('Destruction certificate (verklaring van vernietiging)'), ''];
@@ -224,7 +224,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function value(mixed $value): string {
 		if ($value === true) {
@@ -256,7 +256,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @return array{format: string, path: string|null}
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function file(string $meetingId, string $listUuid, string $markdown): array {
 		$meeting = ($this->read(schema: 'meeting', id: $meetingId) ?? ['id' => $meetingId]);
@@ -286,7 +286,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function read(string $schema, string $id): ?array {
 		return SystemObjectStore::readData(objectService: $this->objectService, schema: $schema, id: $id);

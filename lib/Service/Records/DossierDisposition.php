@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use OCP\IURLGenerator;
 /**
  * Hand a closed dossier to OpenRegister's transfer or destruction list.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDisposition implements DossierDispositionInterface {
 	/**
@@ -80,7 +80,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 * @param IURLGenerator           $urlGenerator  OpenRegister's settings link
 	 * @param IL10N                   $l10n          Translations
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -103,7 +103,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 * @throws MissingObjectException When the dossier does not exist
 	 * @throws AccessDeniedException  When the caller is not an archivist or administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function describe(string $dossierId): array {
 		$this->guard->requireArchivist();
@@ -137,7 +137,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 * @throws DossierRefusedException When it is not closed, already on a list, has no category,
 	 *                                 or OpenRegister cannot take it
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function propose(string $dossierId): array {
 		$this->guard->requireArchivist();
@@ -183,7 +183,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 * @throws MissingObjectException When the dossier does not exist
 	 * @throws AccessDeniedException  When the caller is not an archivist or administrator
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	public function reflectOutcome(string $dossierId): array {
 		$this->guard->requireArchivist();
@@ -206,7 +206,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return array{0: string|null, 1: string|null} [status, transferred|destroyed|null]
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	private function listOutcome(array $dossier): array {
 		if (is_string($dossier['transferList'] ?? null) === true) {
@@ -236,7 +236,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	private function stageFor(?string $status, string $done, string $stage): ?string {
 		if ($status === $done) {
@@ -255,7 +255,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @throws DossierRefusedException When OpenRegister has no transport or no records were found
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function proposeTransfer(array $dossier): array {
 		$list = null;
@@ -284,7 +284,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @throws DossierRefusedException When OpenRegister has no destruction register or found nothing eligible
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	private function proposeDestruction(array $dossier): array {
 		$created = $this->archive->createDestructionList(uuids: $this->memberUuids(dossier: $dossier));
@@ -317,7 +317,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
 	private function route(?array $category): ?string {
 		return match ($category['action'] ?? null) {
@@ -334,7 +334,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function memberUuids(array $dossier): array {
 		$uuids = [];
@@ -355,7 +355,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return list<object>
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function memberEntities(array $dossier): array {
 		$entities = [];
@@ -385,7 +385,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @throws MissingObjectException When it does not exist
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function dossier(string $dossierId): array {
 		$entity = null;
@@ -415,7 +415,7 @@ class DossierDisposition implements DossierDispositionInterface {
 	 *
 	 * @return array<string, mixed> The stored dossier, with its id
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function write(array $dossier, string $uuid): array {
 		return SystemObjectStore::write(objectService: $this->objectService, schema: self::SCHEMA, object: $dossier, uuid: $uuid);

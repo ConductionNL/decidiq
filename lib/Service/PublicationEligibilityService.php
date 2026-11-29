@@ -228,7 +228,7 @@ class PublicationEligibilityService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
 	 */
 	private function isClassified(array $objectData): bool {
 		return (new SecurityClassification())->isPublishable(label: (string)($objectData['securityClassification'] ?? '')) === false;

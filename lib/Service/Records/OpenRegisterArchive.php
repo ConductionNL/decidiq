@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * OpenRegister's archival services, resolved when needed.
  *
- * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+ * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class OpenRegisterArchive {
 	private const EDEPOT = 'OCA\OpenRegister\Service\Edepot\EdepotTransferService';
@@ -65,7 +65,7 @@ class OpenRegisterArchive {
 	 * @param ContainerInterface $container Resolves OpenRegister's services
 	 * @param LoggerInterface    $logger    Logger
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -81,7 +81,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function transferAvailable(): bool {
 		$edepot = $this->service(name: self::EDEPOT, method: 'getTransportConfig');
@@ -106,7 +106,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return array<string, mixed>|null The transfer list, or null when OpenRegister cannot make one
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function createTransferList(array $objects): ?array {
 		$lists = $this->service(name: self::TRANSFER_LISTS, method: 'createTransferList');
@@ -124,7 +124,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	public function transferListStatus(string $uuid): ?string {
 		$records = $this->service(name: self::TRANSFER_RECORDS, method: 'loadTransferList');
@@ -149,7 +149,7 @@ class OpenRegisterArchive {
 	 * @return array{list: array<string, mixed>|null, refused: list<array{uuid: string, reason: string}>}|null
 	 *         Null when OpenRegister has no destruction-list register or no such service
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	public function createDestructionList(array $uuids): ?array {
 		$creator = $this->service(name: self::DESTRUCTION_CREATOR, method: 'createFor');
@@ -186,7 +186,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-005-destruction-via-openregister-destruction-lists
 	 */
 	public function destructionList(string $uuid): ?array {
 		$lists = $this->service(name: self::DESTRUCTION_LISTS, method: 'find');
@@ -209,7 +209,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return array{configured: bool, results: list<array<string, mixed>>, missing: list<string>}
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	public function certificates(string $listUuid): array {
 		$lists = $this->service(name: self::DESTRUCTION_LISTS, method: 'findCertificates');
@@ -233,7 +233,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-002-dossier-level-mdto-via-openregister
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-002-dossier-level-mdto-via-openregister
 	 */
 	public function tmloEnabled(string $register): bool {
 		$registers = $this->service(name: self::REGISTERS, method: 'find');
@@ -262,7 +262,7 @@ class OpenRegisterArchive {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/changes/records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function service(string $name, string $method): ?object {
 		try {
