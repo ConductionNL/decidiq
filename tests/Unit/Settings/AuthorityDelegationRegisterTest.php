@@ -254,11 +254,47 @@ class AuthorityDelegationRegisterTest extends TestCase {
 		$this->assertSame(expected: 'draft', actual: $lifecycle['initial']);
 		$this->assertSame(expected: ['withdrawn', 'lapsed'], actual: $lifecycle['terminal']);
 		$this->assertSame(
-			expected: ['draft>effective', 'effective>withdrawn', 'effective>lapsed'],
+			expected: ['bring-into-force' => 'draft>effective', 'revoke' => 'effective>withdrawn', 'lapse' => 'effective>lapsed'],
 			actual: array_map(static fn (array $edge): string => $edge['from'] . '>' . $edge['to'], $lifecycle['transitions'])
 		);
 		$this->assertSame(expected: [], actual: array_values(array_intersect(array_column($lifecycle['transitions'], 'from'), $lifecycle['terminal'])));
 	}//end testTheLifecycleEndsInWithdrawnOrLapsed()
+
+	/**
+	 * Revoke is OpenRegister's action over the lifecycle move `revoke`: offered on the
+	 * detail page while the delegation is in force, it asks for the revoking decision
+	 * through a picker over Decision, and the move takes that decision as its one
+	 * required input, so status withdrawn and withdrawnBy land in the same save.
+	 * Only those who may update a delegation may revoke it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
+	 */
+	public function testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove(): void {
+		$schema = self::schemas()['AuthorityDelegation'];
+		$move   = $schema['x-openregister-lifecycle']['transitions']['revoke'];
+		$this->assertSame(expected: [['field' => 'withdrawnBy', 'required' => true, 'label' => 'Revoking decision']], actual: $move['inputs']);
+
+		$action = $schema['x-openregister-action']['revoke'];
+		$this->assertSame(expected: 'revoke', actual: $action['transition']);
+		$this->assertSame(expected: ['header'], actual: $action['surfaces']);
+		$this->assertSame(expected: ['==' => [['var' => 'object.status'], 'effective']], actual: $action['when']);
+		$this->assertSame(expected: ['withdrawnBy'], actual: $action['inputs']['required']);
+		$this->assertSame(expected: ['withdrawnBy'], actual: array_keys($action['inputs']['properties']));
+		$picker = $action['inputs']['properties']['withdrawnBy'];
+		$this->assertSame(
+			expected: ['uuid', 'Decision', 'decidiq', 'title'],
+			actual: [$picker['format'], $picker['$ref'], $picker['x-external-register'], $picker['x-label-field']]
+		);
+		$this->assertSame(expected: ['en', 'nl'], actual: array_keys($action['label']));
+		$this->assertArrayHasKey(key: 'confirm', array: $action);
+
+		$this->assertSame(expected: $schema['authorization']['update'], actual: $schema['authorization']['revoke']);
+
+		$page = self::fragmentPage(id: 'AuthorityDelegationDetail');
+		$this->assertSame(expected: ['openregister', ['revoke']], actual: [$page['actionsFrom'], $page['actionsInclude']]);
+	}//end testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove()
 
 	/**
 	 * The two expiry reminders compare validTo with a window: an in-force delegation

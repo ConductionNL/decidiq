@@ -95,7 +95,9 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "authority-delegation",
-				"_note": "BevoegdheidstoedelingDetail (REQ-DMR-003/004/005/006). Toedeling data leads 8-wide, publication stacked right; the linked delegans/delegatarisBody/delegatarisPersoon/besluit/ingetrokkenDoor/parentToedeling render as resolved references in the data + Related widgets. The Related widget also surfaces the ondermandaat chain (parent link + list of ondermandaten, keyboard-navigable, depth walked from the loaded chain — never stored) and the reverse lookup of decisions referencing this toedeling as bevoegdheidsgrondslag (REQ-DMR-006). Files leaf for the scanned mandaatbesluit PDF. Audit trail is a sidebar tab. The publish/withdraw header actions PATCH publicationDate/depublicationDate on the live object (REQ-DMR-005); the decisions list is the REQ-DMR-006 reverse lookup.",
+				"actionsFrom": "openregister",
+				"actionsInclude": [ "revoke" ],
+				"_note": "BevoegdheidstoedelingDetail (REQ-DMR-003/004/005/006). Toedeling data leads 8-wide, publication stacked right; the linked delegans/delegatarisBody/delegatarisPersoon/besluit/ingetrokkenDoor/parentToedeling render as resolved references in the data + Related widgets. The Related widget also surfaces the ondermandaat chain (parent link + list of ondermandaten, keyboard-navigable, depth walked from the loaded chain, never stored) and the reverse lookup of decisions referencing this toedeling as bevoegdheidsgrondslag (REQ-DMR-006). Files leaf for the scanned mandaatbesluit PDF. Audit trail is a sidebar tab. The publish/withdraw header actions PATCH publicationDate/depublicationDate on the live object (REQ-DMR-005); the decisions list is the REQ-DMR-006 reverse lookup. Revoke (REQ-DMR-002) is the OpenRegister action `revoke` (register fragment 148): offered while the delegation is in force, it asks for the revoking decision and saves status withdrawn with withdrawnBy in one write.",
 				"headerActions": [
 					{
 						"id": "publish",
