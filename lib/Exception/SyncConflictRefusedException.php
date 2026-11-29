@@ -41,8 +41,8 @@ class SyncConflictRefusedException extends \RuntimeException {
 	 *
 	 * @return void
 	 */
-	public function __construct(string $message, private readonly int $status=400) {
-		parent::__construct(message: $message);
+	public function __construct(string $message, int $status=400) {
+		parent::__construct(message: $message, code: $status);
 	}//end __construct()
 
 	/**
@@ -53,6 +53,6 @@ class SyncConflictRefusedException extends \RuntimeException {
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function getStatus(): int {
-		return $this->status;
+		return $this->getCode();
 	}//end getStatus()
 }//end class

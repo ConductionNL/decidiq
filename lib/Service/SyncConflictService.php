@@ -127,7 +127,7 @@ class SyncConflictService {
 			'externalChangedAt' => $this->nullableText(value: ($report['externalChangedAt'] ?? null)),
 		];
 
-		$open = $this->openConflict(bindingId: (string)($binding['id'] ?? $bindingId), field: $field);
+		$open = $this->findOpenConflict(bindingId: (string)($binding['id'] ?? $bindingId), field: $field);
 		if ($open !== null) {
 			$uuid = (string)$open['id'];
 			unset($open['id'], $open['@self']);
@@ -321,7 +321,7 @@ class SyncConflictService {
 	 *
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
-	private function openConflict(string $bindingId, string $field): ?array {
+	public function findOpenConflict(string $bindingId, string $field): ?array {
 		$found = $this->objectService->findAll(
 			config: [
 				'filters' => [
@@ -335,40 +335,19 @@ class SyncConflictService {
 			_rbac: false,
 			_multitenancy: false
 		);
-		$wanted = ['externalIdentifier' => $bindingId, 'field' => $field, 'status' => 'open'];
 		foreach (($found['results'] ?? $found) as $entity) {
-			$row = $entity;
-			if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-				$row = $entity->jsonSerialize();
-			}
-
-			if (is_array($row) === true && $this->hasAll(row: $row, wanted: $wanted) === true) {
+			$row = json_decode((string)json_encode($entity), true);
+			if (is_array($row) === true
+				&& ($row['externalIdentifier'] ?? null) === $bindingId
+				&& ($row['field'] ?? null) === $field
+				&& ($row['status'] ?? null) === 'open'
+			) {
 				return $row;
 			}
 		}
 
 		return null;
-	}//end openConflict()
-
-	/**
-	 * Whether the row holds every wanted value.
-	 *
-	 * @param array<string, mixed>  $row    The row
-	 * @param array<string, string> $wanted Key => value
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
-	 */
-	private function hasAll(array $row, array $wanted): bool {
-		foreach ($wanted as $key => $value) {
-			if (($row[$key] ?? null) !== $value) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end hasAll()
+	}//end findOpenConflict()
 
 	/**
 	 * The signed-in user, when they are in the secretariat or an admin.
