@@ -6,7 +6,7 @@
             "title": "ORI publication",
             "description": "Voting results posted to an Open Raadsinformatie (ORI) API endpoint when a voting round closes.",
             "order": 10,
-            "settingsUrl": "/settings/admin/decidiq#section-ori",
+            "settingsUrl": "/settings/admin/decidiq#publication",
             "requiredConfig": ["ori_endpoint"],
             "unconfiguredMessage": "No ORI endpoint is set, so no voting result is published. Set it in the ORI endpoint section."
         },

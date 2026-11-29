@@ -11,9 +11,6 @@
 -->
 <template>
 	<div class="decidiq-voting-groups" data-testid="voting-groups-settings">
-		<h3 class="decidiq-voting-groups__title">
-			{{ t('decidiq', 'Voting groups') }}
-		</h3>
 		<p>
 			{{
 				t(

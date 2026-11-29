@@ -15,6 +15,7 @@
 		     admin page without an object id can save it.
 		     @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-mode-001-organisatie-modus-tenant-setting -->
 		<CnSettingsSection
+			v-if="part === 'general'"
 			id="section-organisation-mode"
 			:name="t('decidiq', 'Organisation')"
 			:description="
@@ -35,11 +36,12 @@
 
 		<!-- Process template management: second on board DcBeheer, full width.
 		     @spec openspec/specs/process-configuration/spec.md -->
-		<ProcessTemplates :wide="true" />
+		<ProcessTemplates v-if="part === 'general'" :wide="true" />
 
 		<!-- Organization defaults -->
 		<!-- @spec openspec/specs/admin-settings/spec.md -->
 		<CnSettingsSection
+			v-if="part === 'general'"
 			:name="t('decidiq', 'Organization')"
 			:description="
 				t(
@@ -135,6 +137,7 @@
 		<!-- @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-10.1 -->
 		<!-- The id is the anchor lib/Settings/connections.json links to (adopt-connection-registry). -->
 		<CnSettingsSection
+			v-if="part === 'publication'"
 			id="section-ori"
 			:name="t('decidiq', 'ORI endpoint')"
 			:description="t('decidiq', 'ORI API endpoint URL')">
@@ -161,6 +164,7 @@
 		<!-- Email voting toggle -->
 		<!-- @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-10.2 -->
 		<CnSettingsSection
+			v-if="part === 'meetings'"
 			id="section-email-voting"
 			:name="t('decidiq', 'Email voting')"
 			:description="t('decidiq', 'Enable voting by email reply')">
@@ -174,6 +178,7 @@
 		<!-- Citizen-participation instance defaults -->
 		<!-- @spec openspec/specs/citizen-participation/spec.md -->
 		<CnSettingsSection
+			v-if="part === 'publication'"
 			:name="t('decidiq', 'Citizen participation defaults')"
 			:description="
 				t(
@@ -257,6 +262,9 @@ const TEXT_SETTINGS = [
 	'participation_anon_rate_limit',
 ]
 
+/** The tabs of the admin page that hold sections of this component. */
+const SETTINGS_PARTS = ['general', 'meetings', 'publication']
+
 /** Where the settings widgets save: the app config endpoint, with the changed fields only. */
 const SETTINGS_SAVE = {
 	url: '/apps/decidiq/api/settings',
@@ -274,6 +282,23 @@ export default {
 		CnSettingsSection,
 		CnSwitchRowsWidget,
 		ProcessTemplates,
+	},
+
+	props: {
+		/**
+		 * Which tab of the admin page this instance draws (hydra
+		 * admin-settings-tabs, board DcBeheerSysteem): `general` the
+		 * organisation, the process templates and the organisation defaults;
+		 * `meetings` email voting; `publication` the ORI endpoint and the
+		 * citizen participation defaults.
+		 *
+		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 */
+		part: {
+			type: String,
+			default: 'general',
+			validator: (value) => SETTINGS_PARTS.includes(value),
+		},
 	},
 
 	data() {
