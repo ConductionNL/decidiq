@@ -8,7 +8,7 @@
  per-row action hook, so the papers are listed here beside it. Other file
  types get no action; plain viewing stays with the Documents leaf.
 
- @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 -->
 <template>
 	<div class="document-annotations" data-testid="document-annotations">
@@ -50,7 +50,7 @@ export default {
 
 	components: { NcButton, NcLoadingIcon },
 
-	/** @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
+	/** @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
 	mixins: [objectIdLoader],
 
 	props: {
@@ -66,7 +66,7 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
+		/** @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
 		schema() {
 			if (this.targetType) return this.targetType
 			return String(this.$route?.name || '').startsWith('AgendaItem')
@@ -76,7 +76,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
+		/** @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents */
 		async load() {
 			if (!this.objectId) return
 			this.loading = true
@@ -102,7 +102,7 @@ export default {
 		 * meeting from the agenda item).
 		 *
 		 * @param {{id: number}} row The paper.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		open(row) {
 			const query =

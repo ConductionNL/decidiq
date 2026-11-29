@@ -25,7 +25,7 @@
  * (who reads, who may share), tests/Unit/Controller/AnnotationControllerTest.php,
  * tests/vitest/documentAnnotations.spec.js (anchor geometry).
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

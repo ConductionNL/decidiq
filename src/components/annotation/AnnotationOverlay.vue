@@ -9,7 +9,7 @@
  drawing mode a drag draws a stroke. The panel is the accessible list of every
  mark; the markers here are focusable too.
 
- @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 -->
 <template>
 	<svg
@@ -105,7 +105,7 @@ export default {
 		/**
 		 * @param {object} annotation The annotation.
 		 * @return {string} Its colour variable.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		colorOf(annotation) {
 			return COLORS[annotation.color] || COLORS.yellow
@@ -114,7 +114,7 @@ export default {
 		/**
 		 * @param {Array<number>} quad A quad.
 		 * @return {object} The SVG rectangle attributes.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		rectOf(quad) {
 			return quadRect(quad, this.width, this.height)
@@ -123,7 +123,7 @@ export default {
 		/**
 		 * @param {Array<Array<number>>} path A stroke.
 		 * @return {string} The SVG path data.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		pathOf(path) {
 			return strokePath(path, this.width, this.height)
@@ -132,7 +132,7 @@ export default {
 		/**
 		 * @param {PointerEvent|MouseEvent} event The event.
 		 * @return {{x: number, y: number}} The point relative to the page.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		pointOf(event) {
 			return relativePoint(
@@ -146,7 +146,7 @@ export default {
 		 * Place a note where the page is clicked, in note mode.
 		 *
 		 * @param {MouseEvent} event The click.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		onClick(event) {
 			if (this.mode !== 'note') return
@@ -155,7 +155,7 @@ export default {
 
 		/**
 		 * @param {PointerEvent} event The pointer.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		onPointerDown(event) {
 			if (this.mode !== 'draw') return
@@ -166,7 +166,7 @@ export default {
 
 		/**
 		 * @param {PointerEvent} event The pointer.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		onPointerMove(event) {
 			if (!this.drawing) return
@@ -177,7 +177,7 @@ export default {
 		/**
 		 * Finish a stroke and hand it to the view to confirm.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		onPointerUp() {
 			if (!this.drawing) return

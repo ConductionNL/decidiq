@@ -14,7 +14,7 @@
  * `tagged-paper.pdf` through OpenRegister's files API first and removes it
  * afterwards.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md
  */
 import type { Page } from '@playwright/test'
 

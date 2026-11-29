@@ -504,7 +504,7 @@ $extra = [
         // Document annotations: every read filtered by who may see each one,
         // every change the author's alone (AnnotationVisibilityService). The
         // literal `export` and `own` routes come before `{id}` so they win.
-        // @spec openspec/changes/document-annotations/specs/document-annotations/spec.md
+        // @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md
         ['name' => 'annotation#index',      'url' => '/api/documents/{fileId}/annotations',         'verb' => 'GET',    'requirements' => ['fileId' => '\\d+']],
         ['name' => 'annotation#create',     'url' => '/api/documents/{fileId}/annotations',         'verb' => 'POST',   'requirements' => ['fileId' => '\\d+']],
         ['name' => 'annotation#counts',     'url' => '/api/meetings/{meetingId}/annotation-counts', 'verb' => 'GET'],

@@ -2859,17 +2859,17 @@
 			"decidiq": "no",
 			"built": {
 				"state": "specified",
-				"evidence": "openspec/changes/document-annotations/ (proposal, design, tasks, specs) proposes an Annotation schema and overlay; no Annotation schema in lib/Settings and no annotation code in src/ (grep 'annotation')",
+				"evidence": "openspec/changes/archive/2026-11-29-document-annotations/ (proposal, design, tasks, specs) proposes an Annotation schema and overlay; no Annotation schema in lib/Settings and no annotation code in src/ (grep 'annotation')",
 				"owner": "ConductionNL/decidiq",
 				"change": "document-annotations",
-				"requirement": "openspec/changes/document-annotations/specs/document-annotations :: REQ-ANN-001 Annotation is an OpenRegister object anchored to a document version"
+				"requirement": "openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations :: REQ-ANN-001 Annotation is an OpenRegister object anchored to a document version"
 			},
 			"reachedOn": "nothing reaches it: only an openspec change",
 			"provider": "decidiq",
 			"providerHow": "read-from-code",
 			"feature": "meeting-papers",
 			"featureConfidence": "high",
-			"note": "Annotating and sharing notes on meeting papers is specified but not built. corrections round 9 (2026-09-28): carried by openspec/changes/document-annotations (open, 0 of 17 tasks), which specifies annotations on meeting documents, private by default and shareable with a faction or the whole body.",
+			"note": "Annotating and sharing notes on meeting papers is specified but not built. corrections round 9 (2026-09-28): carried by openspec/changes/archive/2026-11-29-document-annotations (open, 0 of 17 tasks), which specifies annotations on meeting documents, private by default and shareable with a faction or the whole body.",
 			"notubiz": "yes",
 			"ibabs": "yes",
 			"go-raadsinformatie": "yes",

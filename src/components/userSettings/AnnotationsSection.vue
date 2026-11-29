@@ -7,7 +7,7 @@
  member downloads all of their own as JSON or CSV, or deletes all of them,
  shared ones included. Only the member's own annotations are ever in either.
 
- @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+ @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 -->
 <template>
 	<div class="user-settings-section" data-testid="annotations-section">
@@ -80,7 +80,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 		 * @return {string} The JSON download.
 		 */
 		exportJson() {
@@ -88,7 +88,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 		 * @return {string} The CSV download.
 		 */
 		exportCsv() {
@@ -100,7 +100,7 @@ export default {
 		/**
 		 * Delete every own annotation.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 		 */
 		async deleteAll() {
 			this.deleting = true

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Checks and shapes an annotation request body.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
  */
 class AnnotationInput {
 
@@ -74,7 +74,7 @@ class AnnotationInput {
 	 *
 	 * @param ObjectServiceInterface $objectService Resolves the agenda item and meeting as the acting user
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -90,7 +90,7 @@ class AnnotationInput {
 	 *
 	 * @throws AnnotationRefusedException When the anchor is incomplete or off the page.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function anchor(array $data): array {
 		$type = (string)($data['annotationType'] ?? '');
@@ -181,7 +181,7 @@ class AnnotationInput {
 	 *
 	 * @throws AnnotationRefusedException When the text is too long or the colour unknown.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function content(array $data, array $stored): array {
 		$content = [];
@@ -212,7 +212,7 @@ class AnnotationInput {
 	 *
 	 * @throws AnnotationRefusedException When a reference does not resolve.
 	 *
-	 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 	 */
 	public function context(array $data): array {
 		$context = [];

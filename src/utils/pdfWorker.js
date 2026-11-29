@@ -7,7 +7,7 @@
  * src/views/AnnotationView.vue with `new Worker(new URL(...))`, which webpack
  * turns into a separate chunk loaded only when the annotator opens.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 
 import 'pdfjs-dist/build/pdf.worker.min.mjs'

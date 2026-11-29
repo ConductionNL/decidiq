@@ -12,7 +12,7 @@
  * Who sees an annotation is decided by the server; nothing here filters for
  * privacy. The filters below only narrow what the server already returned.
  *
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
@@ -40,7 +40,7 @@ export const COLORS = {
  * @param {number|string} fileId The Nextcloud file id.
  * @param {{agendaItem?: string, meeting?: string}} context Where the document was opened from.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 export function annotationsUrl(fileId, context = {}) {
 	const url = generateUrl(`/apps/decidiq/api/documents/${Number(fileId)}/annotations`)
@@ -59,7 +59,7 @@ export function annotationsUrl(fileId, context = {}) {
  * @param {{schema: string, objectId: string}} paper The meeting or agenda item the paper belongs to.
  * @param {number|string} fileId The paper's file id.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function paperViewUrl(paper, fileId) {
 	return generateUrl(
@@ -72,7 +72,7 @@ export function paperViewUrl(paper, fileId) {
  *
  * @param {string} id The annotation.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 export function annotationUrl(id) {
 	return generateUrl(`/apps/decidiq/api/annotations/${encodeURIComponent(id)}`)
@@ -83,7 +83,7 @@ export function annotationUrl(id) {
  *
  * @param {string} meetingId The meeting.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
  */
 export function countsUrl(meetingId) {
 	return generateUrl(
@@ -96,7 +96,7 @@ export function countsUrl(meetingId) {
  *
  * @param {string} format json or csv.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
  */
 export function exportUrl(format) {
 	const kind = format === 'csv' ? 'csv' : 'json'
@@ -107,7 +107,7 @@ export function exportUrl(format) {
  * The address that deletes all of the caller's own annotations.
  *
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
  */
 export function ownUrl() {
 	return generateUrl('/apps/decidiq/api/annotations/own')
@@ -119,7 +119,7 @@ export function ownUrl() {
  * @param {string} userId The user.
  * @param {string} path The file's path below the user's files.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function davUrl(userId, path) {
 	const segments = String(path || '')
@@ -137,7 +137,7 @@ export function davUrl(userId, path) {
  *
  * @param {object} file The file.
  * @return {boolean} True for a PDF.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function isPdf(file) {
 	if (!file) return false
@@ -154,7 +154,7 @@ export function isPdf(file) {
  *
  * @param {Array<object>} files Files from OpenRegister's files API.
  * @return {Array<{id: number, name: string}>} One row per PDF.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function pdfRows(files) {
 	return (Array.isArray(files) ? files : [])
@@ -172,7 +172,7 @@ export function pdfRows(files) {
  * @param {boolean} canShareWithFaction What the server said.
  * @param {function(string, string): string} t The translate function.
  * @return {Array<{id: string, label: string}>} The options.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 export function visibilityOptions(canShareWithFaction, t) {
 	const options = [{ id: 'private', label: t('decidiq', 'Private') }]
@@ -202,7 +202,7 @@ function unit(value) {
  * @param {number} clientY The pointer's y on screen.
  * @param {{left: number, top: number, width: number, height: number}} page The page's box on screen.
  * @return {{x: number, y: number}} The point, each between 0 and 1.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
  */
 export function relativePoint(clientX, clientY, page) {
 	if (!page || !(page.width > 0) || !(page.height > 0)) return { x: 0, y: 0 }
@@ -220,7 +220,7 @@ export function relativePoint(clientX, clientY, page) {
  * @param {Array<{left: number, top: number, right: number, bottom: number}>} rects The selection's rectangles on screen.
  * @param {{left: number, top: number, width: number, height: number}} page The page's box on screen.
  * @return {Array<Array<number>>} The quads.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
  */
 export function quadsFromRects(rects, page) {
 	const quads = []
@@ -242,7 +242,7 @@ export function quadsFromRects(rects, page) {
  * @param {number} width The box width.
  * @param {number} height The box height.
  * @return {{x: number, y: number, width: number, height: number}} The rectangle.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function quadRect(quad, width, height) {
 	const xs = [quad[0], quad[2], quad[4], quad[6]]
@@ -264,7 +264,7 @@ export function quadRect(quad, width, height) {
  * @param {number} width The box width.
  * @param {number} height The box height.
  * @return {string} The path data, empty without points.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function strokePath(path, width, height) {
 	return (Array.isArray(path) ? path : [])
@@ -292,7 +292,7 @@ function round(value) {
  * @param {Array<Array<number>>} path The stroke.
  * @param {number} minimum The smallest step to keep.
  * @return {Array<Array<number>>} The thinned stroke.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
  */
 export function thinStroke(path, minimum = 0.002) {
 	const kept = []
@@ -319,7 +319,7 @@ export function thinStroke(path, minimum = 0.002) {
  * @param {number} page The page number.
  * @param {string} fileVersion The version on screen.
  * @return {Array<object>} The annotations to draw.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
  */
 export function drawnOnPage(annotations, page, fileVersion) {
 	return (annotations || []).filter(
@@ -336,7 +336,7 @@ export function drawnOnPage(annotations, page, fileVersion) {
  * @param {Array<object>} annotations The annotations.
  * @param {{visibility?: string, author?: string}} filter The filter; empty values match all.
  * @return {Array<object>} The list.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function panelList(annotations, filter = {}) {
 	return (annotations || [])
@@ -360,7 +360,7 @@ export function panelList(annotations, filter = {}) {
  *
  * @param {Array<object>} annotations The annotations.
  * @return {Array<string>} The author ids.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function authorsOf(annotations) {
 	return [
@@ -379,7 +379,7 @@ export function authorsOf(annotations) {
  * @param {object} annotation The annotation.
  * @param {string} fileVersion The version on screen.
  * @return {string|null} Its label, such as v1.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
  */
 export function otherVersionLabel(annotation, fileVersion) {
 	if (!annotation || String(annotation.fileVersion) === String(fileVersion))
@@ -397,7 +397,7 @@ export function otherVersionLabel(annotation, fileVersion) {
  * @param {string} fileVersion The version on screen.
  * @param {{schema: string, objectId: string}|null} paper The object a stored paper is read through.
  * @return {string} The version to open, empty for none.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
  */
 export function versionToOpen(annotation, fileVersion, paper) {
 	if (paper || !annotation) return ''
@@ -411,7 +411,7 @@ export function versionToOpen(annotation, fileVersion, paper) {
  * @param {object|null} counts Agenda item id to count, from the server.
  * @param {string} itemId The agenda item.
  * @return {number} The count.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
  */
 export function countOf(counts, itemId) {
 	const count = Number(counts?.[itemId] ?? 0)
@@ -426,7 +426,7 @@ export function countOf(counts, itemId) {
  * @param {number|string} fileId The file id.
  * @param {string} fileVersion The version identifier.
  * @return {string} The URL.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
  */
 export function versionUrl(userId, fileId, fileVersion) {
 	return generateRemoteUrl(
@@ -447,7 +447,7 @@ export function versionUrl(userId, fileId, fileVersion) {
  * @param {string} source.path The path in the user's files.
  * @param {string} source.version The earlier version asked for, empty for the current one.
  * @return {string} The URL, empty when the version cannot be read.
- * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
  */
 export function documentUrl({ paper, userId, fileId, path, version }) {
 	if (paper) return version ? '' : paperViewUrl(paper, fileId)

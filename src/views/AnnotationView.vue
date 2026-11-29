@@ -18,7 +18,7 @@
  opened from a meeting or agenda item page, and version to show an earlier
  version.
 
- @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+ @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 -->
 <template>
 	<div class="annotation-view" data-testid="annotation-view">
@@ -260,7 +260,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {object} The annotation store.
 		 */
 		store() {
@@ -268,7 +268,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {number} The file being annotated.
 		 */
 		fileId() {
@@ -276,7 +276,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {string} The signed-in user.
 		 */
 		userId() {
@@ -284,7 +284,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 * @return {string} The version on screen: the one asked for, else the current one.
 		 */
 		shownVersion() {
@@ -294,7 +294,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 * @return {boolean} Whether an earlier version is on screen.
 		 */
 		viewingOtherVersion() {
@@ -305,7 +305,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 * @return {string} The label of the version on screen.
 		 */
 		shownLabel() {
@@ -317,7 +317,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {object} The meeting and agenda item the annotator was opened from.
 		 */
 		context() {
@@ -333,7 +333,7 @@ export default {
 		 * The visibility choices: the faction only for someone in one, and the
 		 * whole body only when the annotator knows the meeting.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 		 * @return {Array<object>} The options.
 		 */
 		visibilityChoices() {
@@ -344,7 +344,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {Array<object>} The colours.
 		 */
 		colorChoices() {
@@ -357,7 +357,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {Array<object>} The tool buttons.
 		 */
 		tools() {
@@ -369,7 +369,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {string} The kind of the annotation being made.
 		 */
 		draftTypeLabel() {
@@ -381,7 +381,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * @return {string} The load or render failure.
 		 */
 		error() {
@@ -393,7 +393,7 @@ export default {
 		fileId: {
 			immediate: true,
 			/**
-			 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+			 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 			 * Load the annotations and render the current version.
 			 */
 			async handler() {
@@ -415,7 +415,7 @@ export default {
 		 *
 		 * @param {number} page The page number.
 		 * @return {Array<object>} The annotations.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 */
 		marksOn(page) {
 			return drawnOnPage(this.store.annotations, page, this.shownVersion)
@@ -425,7 +425,7 @@ export default {
 		 * Fetch the version on screen and draw its pages, each with its text
 		 * layer so text can be selected.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		async render() {
 			if ((!this.store.path && !this.store.paper) || !this.userId) return
@@ -475,7 +475,7 @@ export default {
 		 * that cannot be read is an unavailable version.
 		 *
 		 * @return {Promise<ArrayBuffer>} The PDF.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		async fetchShown() {
 			const url = documentUrl({
@@ -502,7 +502,7 @@ export default {
 		 * @param {number} number The page number.
 		 * @param {object} page The pdf.js page.
 		 * @param {object} viewport Its viewport.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		async drawPage(pdfjs, number, page, viewport) {
 			const canvas = this.refOf(`canvas-${number}`)
@@ -524,7 +524,7 @@ export default {
 		/**
 		 * @param {string} name A template ref.
 		 * @return {HTMLElement|null} The element.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		refOf(name) {
 			const ref = this.$refs[name]
@@ -533,7 +533,7 @@ export default {
 
 		/**
 		 * @param {string} mode select, note or draw.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		setMode(mode) {
 			this.mode = mode
@@ -543,7 +543,7 @@ export default {
 		/**
 		 * A text selection on a page becomes a highlight to confirm.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		onSelectionEnd() {
 			if (this.mode !== 'select' || this.viewingOtherVersion) return
@@ -570,7 +570,7 @@ export default {
 		/**
 		 * @param {number} page The page.
 		 * @param {{x: number, y: number}} point Where the note goes.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		startNote(page, point) {
 			this.openDraft({ annotationType: 'sticky-note', page, point })
@@ -579,7 +579,7 @@ export default {
 		/**
 		 * @param {number} page The page.
 		 * @param {Array<Array<number>>} path The stroke.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		startDrawing(page, path) {
 			const thinned = thinStroke(path)
@@ -589,7 +589,7 @@ export default {
 
 		/**
 		 * @param {object} draft The anchor of the annotation to make.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 */
 		openDraft(draft) {
 			this.draft = draft
@@ -600,7 +600,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * Drop the annotation being made.
 		 */
 		cancelDraft() {
@@ -611,7 +611,7 @@ export default {
 		/**
 		 * Save the annotation being made, private unless chosen otherwise.
 		 *
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-001-annotation-is-an-openregister-object-anchored-to-a-document-version
 		 */
 		async save() {
 			if (!this.draft) return
@@ -641,7 +641,7 @@ export default {
 		 * stores keeps an earlier-version annotation as its label only.
 		 *
 		 * @param {object} annotation The annotation.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 */
 		async activate(annotation) {
 			this.activeId = annotation.id
@@ -659,7 +659,7 @@ export default {
 
 		/**
 		 * @param {string} version The version to show; empty for the current one.
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-004-annotations-survive-re-versioning-labeled-with-their-source-version
 		 */
 		showVersion(version) {
 			const query = { ...(this.$route?.query || {}) }
@@ -672,7 +672,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
+		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-003-annotation-view-with-overlay-and-panel-on-meeting-and-agenda-item-documents
 		 * Delete the annotation the panel asked for.
 		 */
 		async confirmDelete() {
