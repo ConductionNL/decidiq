@@ -140,6 +140,7 @@ class NotifierTest extends TestCase {
 			['email_vote_confirmed', 'voting-round'],
 			['email_vote_abandoned', 'voting-round'],
 			['email_vote_reprompt', 'voting-round'],
+			['sync_conflict_open', 'sync-conflict'],
 		];
 		foreach ($sent as [$subject, $type]) {
 			$this->notifier()->prepare($this->notification(app: 'decidiq', subject: $subject, objectType: $type), 'en');

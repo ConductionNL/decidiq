@@ -4595,7 +4595,8 @@ OC.L10N.register(
         "{shown} of {total} urgent decisions · newest first": "{shown} van {total} spoedbesluiten · nieuwste eerst",
         "Search this list": "Zoek in deze lijst",
         "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}": "{urgencyDeclaredInOffice} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}",
-        "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}"
+        "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · gemeld aan de raad op {reportedToRatifyingBodyAt|date}",
+        "A sync conflict on %s has been open for more than seven days": "Een synchronisatieconflict over %s staat al meer dan zeven dagen open"
     },
     "nplurals=2; plural=(n != 1);"
 )

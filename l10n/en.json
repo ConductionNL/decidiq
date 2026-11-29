@@ -4199,7 +4199,8 @@
         "Search this list": "Search this list",
         "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}": "{urgencyDeclaredInOffice} · reported to the council on {reportedToRatifyingBodyAt|date}",
         "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}": "{body.name} · reported to the council on {reportedToRatifyingBodyAt|date}",
-        "Urgent decisions": "Urgent decisions"
+        "Urgent decisions": "Urgent decisions",
+        "A sync conflict on %s has been open for more than seven days": "A sync conflict on %s has been open for more than seven days"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

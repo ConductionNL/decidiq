@@ -32,7 +32,7 @@
 - [ ] 3.1 Manifest pages over the nextcloud-vue index and detail widgets: "Sync conflicts" (index of `sync-conflict`, open ones first) and the conflict detail with both values side by side and the Keep decidiq value / Take external value / Merge actions calling 2.2.
   **Acceptance:** `npm run check:manifest` passes; a vitest for the action wiring.
 
-- [ ] 3.2 Escalation (REQ-NIK-004 'Conflict escalation alert'): a daily job notifies the secretariat and admins of each conflict open for more than 7 days, once per conflict.
+- [x] 3.2 Escalation (REQ-NIK-004 'Conflict escalation alert'): a daily job notifies the secretariat and admins of each conflict open for more than 7 days, once per conflict.
   **Acceptance:** unit test for the 7-day cut and the once-only notice.
 
 - [ ] 3.3 e2e spec `tests/e2e/sync-conflicts.spec.ts` from the REQ-NIK-004 scenarios (written; runs in the nightly).
