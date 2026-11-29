@@ -1,10 +1,8 @@
 <?php
 
 /**
- * Decidiq Add Decision Types Since Seed Repair Step
- *
- * Adds a decision type that the shipped seed gained after an instance stored
- * its vocabulary, once per type.
+ * Decidiq repair step: decision types added to the seed after an instance
+ * stored its vocabulary reach that instance once (a-zgw-besluit-is-a-taken-decision).
  *
  * @category Repair
  * @package  OCA\Decidiq\Repair
@@ -25,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Repair;
 
-use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -92,7 +90,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		$stored = $this->appConfig->getValueArray(
-			AppIdentity::APP_ID,
+			Application::APP_ID,
 			DecisionTypeRegistryInterface::CONFIG_KEY,
 			[]
 		);
@@ -110,7 +108,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 				$added[]  = $type;
 			}
 
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::MARKER_PREFIX.$type, '1');
+			$this->appConfig->setValueString(Application::APP_ID, self::MARKER_PREFIX.$type, '1');
 		}
 
 		if ($added === []) {
@@ -119,7 +117,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 		}
 
 		$this->appConfig->setValueArray(
-			AppIdentity::APP_ID,
+			Application::APP_ID,
 			DecisionTypeRegistryInterface::CONFIG_KEY,
 			array_values($stored)
 		);
@@ -136,6 +134,6 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
 	private function wasAdded(string $type): bool {
-		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::MARKER_PREFIX.$type, '') === '1';
+		return $this->appConfig->getValueString(Application::APP_ID, self::MARKER_PREFIX.$type, '') === '1';
 	}//end wasAdded()
 }//end class

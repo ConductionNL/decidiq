@@ -386,7 +386,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	public function testCreateDecisionWritesARecordAsATakenDecision(): void {
 		$this->objectService->method('findAll')->willReturn([]);
 		$captured = null;
-		$savedEntity = $this->entity(['id' => 'dec-brc', 'uuid' => 'dec-brc']);
+		$savedEntity = $this->entity(data: ['id' => 'dec-brc', 'uuid' => 'dec-brc']);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$captured, $savedEntity) {
 				$captured = $object;
@@ -413,17 +413,17 @@ class DecisionIntegrationServiceTest extends TestCase {
 			actorId: 'alice'
 		);
 
-		self::assertTrue($result['success']);
-		self::assertIsArray($captured);
-		self::assertSame('decided', $captured['lifecycle']);
-		self::assertSame('zgw-besluit', $captured['decisionType']);
-		self::assertSame('https://ztc.example/besluittypen/1', $captured['besluittype']);
-		self::assertSame('2026-11-21', $captured['effectiveDate']);
-		self::assertSame('002220647', $captured['responsibleOrganisation']);
-		self::assertSame('college', $captured['governingBody']);
-		self::assertSame('Getoetst aan het bestemmingsplan.', $captured['background']);
-		self::assertSame('adopted', $captured['outcome']);
-		self::assertSame('2026-11-20', $captured['decisionDate']);
+		self::assertTrue(condition: $result['success']);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'decided', actual: $captured['lifecycle']);
+		self::assertSame(expected: 'zgw-besluit', actual: $captured['decisionType']);
+		self::assertSame(expected: 'https://ztc.example/besluittypen/1', actual: $captured['besluittype']);
+		self::assertSame(expected: '2026-11-21', actual: $captured['effectiveDate']);
+		self::assertSame(expected: '002220647', actual: $captured['responsibleOrganisation']);
+		self::assertSame(expected: 'college', actual: $captured['governingBody']);
+		self::assertSame(expected: 'Getoetst aan het bestemmingsplan.', actual: $captured['background']);
+		self::assertSame(expected: 'adopted', actual: $captured['outcome']);
+		self::assertSame(expected: '2026-11-20', actual: $captured['decisionDate']);
 
 	}//end testCreateDecisionWritesARecordAsATakenDecision()
 
@@ -449,8 +449,8 @@ class DecisionIntegrationServiceTest extends TestCase {
 			actorId: 'alice'
 		);
 
-		self::assertFalse($result['success']);
-		self::assertStringContainsString('decision date', $result['message']);
+		self::assertFalse(condition: $result['success']);
+		self::assertStringContainsString(needle: 'decision date', haystack: $result['message']);
 
 	}//end testCreateDecisionRefusesARecordWithoutItsDate()
 
@@ -465,7 +465,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	public function testCreateDecisionKeepsUnknownRecordKeysOut(): void {
 		$this->objectService->method('findAll')->willReturn([]);
 		$captured = null;
-		$savedEntity = $this->entity(['id' => 'dec-k', 'uuid' => 'dec-k']);
+		$savedEntity = $this->entity(data: ['id' => 'dec-k', 'uuid' => 'dec-k']);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$captured, $savedEntity) {
 				$captured = $object;
@@ -491,12 +491,12 @@ class DecisionIntegrationServiceTest extends TestCase {
 			actorId: 'alice'
 		);
 
-		self::assertIsArray($captured);
-		self::assertSame('decided', $captured['lifecycle']);
-		self::assertSame('zgw-besluit', $captured['decisionType']);
-		self::assertSame('dossiq', $captured['sourceApp']);
-		self::assertArrayNotHasKey('isPublished', $captured);
-		self::assertArrayNotHasKey('expiryDate', $captured);
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'decided', actual: $captured['lifecycle']);
+		self::assertSame(expected: 'zgw-besluit', actual: $captured['decisionType']);
+		self::assertSame(expected: 'dossiq', actual: $captured['sourceApp']);
+		self::assertArrayNotHasKey(key: 'isPublished', array: $captured);
+		self::assertArrayNotHasKey(key: 'expiryDate', array: $captured);
 
 	}//end testCreateDecisionKeepsUnknownRecordKeysOut()
 
@@ -854,7 +854,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 			'advice',
 			'bezwaar-decision',
 			'woo-decision',
-			// dossiq's BRC (a-zgw-besluit-is-a-taken-decision).
+			// The BRC of dossiq (a-zgw-besluit-is-a-taken-decision).
 			'zgw-besluit',
 			// stackiq (contract decisions on catalogue entries).
 			'contract',

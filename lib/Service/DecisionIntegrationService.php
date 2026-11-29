@@ -89,30 +89,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	];
 
 	/**
-	 * The lifecycle of a decision recorded after it was taken.
-	 *
-	 * @var string
-	 */
-	private const TAKEN_LIFECYCLE = 'decided';
-
-	/**
-	 * Fields a taken decision's record may carry (the BRC besluit's fields
-	 * the decision-data body does not already carry).
-	 *
-	 * @var list<string>
-	 */
-	private const RECORD_FIELDS = [
-		'besluittype',
-		'effectiveDate',
-		'expiryDate',
-		'publicationDate',
-		'deliveryDate',
-		'responsibleOrganisation',
-		'governingBody',
-		'background',
-	];
-
-	/**
 	 * Hostnames that always identify the local machine (SSRF mitigation).
 	 *
 	 * @var list<string>
@@ -230,19 +206,12 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			$object['decisionDate'] = $decisionDate;
 		}
 
-		$record = ($decisionData['record'] ?? null);
-		if (is_array($record) === true) {
-			// A record of a decision already taken, such as a ZGW besluit: it
-			// carries its date, and it is decided rather than a draft.
-			if ($decisionDate === '') {
-				return [
-					'success' => false,
-					'message' => 'A taken decision carries its decision date; the record has none.',
-				];
-			}
-
-			$object = $this->takenRecordFields(record: $record) + $object;
-			$object['lifecycle'] = self::TAKEN_LIFECYCLE;
+		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
+		if ($object === null) {
+			return [
+				'success' => false,
+				'message' => 'A taken decision carries its decision date; the record has none.',
+			];
 		}
 
 		return $this->persistDecision(
@@ -253,30 +222,6 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		);
 
 	}//end createDecision()
-
-	/**
-	 * The known fields of a taken decision's record, non-empty values only.
-	 *
-	 * Unknown keys are dropped, so a caller cannot write provenance, the
-	 * lifecycle or any other field through the record.
-	 *
-	 * @param array<string, mixed> $record The record block from the caller
-	 *
-	 * @return array<string, string> The fields to write
-	 *
-	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
-	 */
-	private function takenRecordFields(array $record): array {
-		$fields = [];
-		foreach (self::RECORD_FIELDS as $field) {
-			$value = $record[$field] ?? null;
-			if (is_scalar($value) === true && trim((string)$value) !== '') {
-				$fields[$field] = trim((string)$value);
-			}
-		}
-
-		return $fields;
-	}//end takenRecordFields()
 
 	/**
 	 * Look up the id of an existing Decision matching the provenance tuple.

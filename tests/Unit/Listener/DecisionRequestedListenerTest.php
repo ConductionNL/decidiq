@@ -124,7 +124,7 @@ class DecisionRequestedListenerTest extends TestCase {
 		);
 
 		$captured = null;
-		$integration = $this->createMock(DecisionIntegrationService::class);
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willReturnCallback(
 			function (array $decisionData) use (&$captured): array {
 				$captured = $decisionData;
@@ -134,13 +134,13 @@ class DecisionRequestedListenerTest extends TestCase {
 
 		(new DecisionRequestedListener(
 			integrationService: $integration,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		))->handle($event);
 
-		self::assertIsArray($captured);
-		self::assertSame($record, $captured['record'] ?? null);
-		self::assertSame('2026-11-20', $captured['decisionDate']);
-		self::assertTrue($event->isHandled());
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: $record, actual: $captured['record'] ?? null);
+		self::assertSame(expected: '2026-11-20', actual: $captured['decisionDate']);
+		self::assertTrue(condition: $event->isHandled());
 
 	}//end testHandleForwardsTheRecordBlock()
 

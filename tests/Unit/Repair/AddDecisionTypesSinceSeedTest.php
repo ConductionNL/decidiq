@@ -51,7 +51,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueArray')->willReturnCallback(
 			fn (string $app, string $key, array $default): array => ($this->store[$key] ?? $default)
 		);
@@ -71,7 +71,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 			}
 		);
 
-		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run($this->createMock(IOutput::class));
+		(new AddDecisionTypesSinceSeed(appConfig: $appConfig))->run(output: $this->createMock(originalClassName: IOutput::class));
 	}//end runStep()
 
 	/**
@@ -86,7 +86,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 
 		$this->runStep();
 
-		self::assertSame(['motion', 'subsidy-award', 'zgw-besluit'], $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]);
+		self::assertSame(expected: ['motion', 'subsidy-award', 'zgw-besluit'], actual: $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]);
 	}//end testASeededInstanceGainsTheNewTypeOnce()
 
 	/**
@@ -103,7 +103,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 		$this->store[DecisionTypeRegistryInterface::CONFIG_KEY] = ['motion'];
 		$this->runStep();
 
-		self::assertSame(['motion'], $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]);
+		self::assertSame(expected: ['motion'], actual: $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]);
 	}//end testARemovalAfterTheAddSticks()
 
 	/**
@@ -116,8 +116,8 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	public function testAnUnseededInstanceIsLeftToTheSeed(): void {
 		$this->runStep();
 
-		self::assertArrayNotHasKey(DecisionTypeRegistryInterface::CONFIG_KEY, $this->store);
-		self::assertSame('1', $this->store[AddDecisionTypesSinceSeed::MARKER_PREFIX.'zgw-besluit']);
+		self::assertArrayNotHasKey(key: DecisionTypeRegistryInterface::CONFIG_KEY, array: $this->store);
+		self::assertSame(expected: '1', actual: $this->store[AddDecisionTypesSinceSeed::MARKER_PREFIX.'zgw-besluit']);
 	}//end testAnUnseededInstanceIsLeftToTheSeed()
 
 	/**
@@ -129,7 +129,7 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 	 */
 	public function testEveryAddedTypeIsInTheSeed(): void {
 		foreach (AddDecisionTypesSinceSeed::TYPES as $type) {
-			self::assertContains($type, DecisionTypeRegistryInterface::DEFAULT_TYPES);
+			self::assertContains(needle: $type, haystack: DecisionTypeRegistryInterface::DEFAULT_TYPES);
 		}
 	}//end testEveryAddedTypeIsInTheSeed()
 }//end class
