@@ -86,13 +86,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -133,13 +135,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -252,7 +256,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -629,14 +634,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -651,12 +656,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -678,14 +686,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -696,6 +704,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -728,14 +739,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -746,6 +757,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -776,7 +790,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -798,6 +812,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -822,12 +839,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -990,7 +1010,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -1008,6 +1028,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -1037,6 +1060,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -1463,13 +1489,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -1510,13 +1538,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -1629,7 +1659,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -2006,14 +2037,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -2028,12 +2059,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -2055,14 +2089,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -2073,6 +2107,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -2105,14 +2142,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -2123,6 +2160,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -2153,7 +2193,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -2175,6 +2215,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -2199,12 +2242,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -2367,7 +2413,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -2385,6 +2431,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -2414,6 +2463,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -2842,13 +2894,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -2889,13 +2943,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -3008,7 +3064,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -3385,14 +3442,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -3407,12 +3464,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -3434,14 +3494,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -3452,6 +3512,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -3484,14 +3547,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -3502,6 +3565,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -3532,7 +3598,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -3554,6 +3620,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -3578,12 +3647,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -3746,7 +3818,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -3764,6 +3836,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -3793,6 +3868,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -4219,13 +4297,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -4266,13 +4346,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -4385,7 +4467,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -4762,14 +4845,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -4784,12 +4867,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -4811,14 +4897,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -4829,6 +4915,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -4861,14 +4950,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -4879,6 +4968,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -4909,7 +5001,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -4931,6 +5023,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -4955,12 +5050,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -5123,7 +5221,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -5141,6 +5239,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -5170,6 +5271,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -5598,13 +5702,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -5645,13 +5751,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -5764,7 +5872,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -6141,14 +6250,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -6163,12 +6272,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -6190,14 +6302,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -6208,6 +6320,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -6240,14 +6355,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -6258,6 +6373,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -6288,7 +6406,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -6310,6 +6428,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -6334,12 +6455,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -6502,7 +6626,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -6520,6 +6644,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -6549,6 +6676,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -6975,13 +7105,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -7022,13 +7154,15 @@
                     {
                         "id": "a",
                         "title": "First",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2000-01-01T00:00:00+00:00"
                     },
                     {
                         "id": "b",
                         "title": "Second",
-                        "lifecycle": "published",
+                        "lifecycle": "scheduled",
+                        "isPublic": true,
                         "publicationDate": "2999-01-01T00:00:00+00:00"
                     }
                 ]
@@ -7141,7 +7275,8 @@
             "data": {
                 "id": "meeting-pub",
                 "title": "Raad",
-                "lifecycle": "published"
+                "lifecycle": "scheduled",
+                "isPublic": true
             },
             "headers": {
                 "Content-Type": "application/json; charset=utf-8",
@@ -7518,14 +7653,14 @@
                         "@type": "Event",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Event",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -7540,12 +7675,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -7567,14 +7705,14 @@
                         "@type": "Motion",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Motion",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -7585,6 +7723,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -7617,14 +7758,14 @@
                         "@type": "Membership",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     },
                     {
                         "@context": "https://argu.co/ns/core",
                         "@type": "Membership",
                         "id": "b",
                         "name": "Second",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -7635,6 +7776,9 @@
                 "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Requested-With"
             },
             "calls": [
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
                 {
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
@@ -7665,7 +7809,7 @@
                         "@type": "Publication",
                         "id": "a",
                         "name": "First",
-                        "status": "published"
+                        "status": "scheduled"
                     }
                 ]
             },
@@ -7687,6 +7831,9 @@
                             "schema": "publication-payload"
                         }
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -7711,12 +7858,15 @@
                     "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
+                },
+                {
                     "findAll": {
                         "limit": 100,
                         "filters": {
                             "register": "decidiq",
                             "schema": "meeting",
-                            "lifecycle": "published"
+                            "isPublic": true
                         }
                     }
                 },
@@ -7879,7 +8029,7 @@
                 "@type": "Event",
                 "id": "meeting-pub",
                 "name": "Raad",
-                "status": "published"
+                "status": "scheduled"
             },
             "headers": {
                 "Content-Type": "application/ld+json",
@@ -7897,6 +8047,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",
@@ -7926,6 +8079,9 @@
                         "register": "decidiq",
                         "schema": "meeting"
                     }
+                },
+                {
+                    "container": "OCA\\OpenRegister\\Service\\ObjectService"
                 },
                 {
                     "config": "overwrite.cli.url",

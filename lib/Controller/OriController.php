@@ -27,9 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
 use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
+use OCA\Decidiq\Service\OriMeetingVisibility;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -99,15 +101,23 @@ class OriController extends CorsJsonController {
 	/**
 	 * ORI resource slugs that must NOT be filtered by lifecycle.
 	 *
-	 * Person and Membership are public reference data (Popolo identity and
-	 * org-relationship) and carry no lifecycle field. Adding a lifecycle=published
-	 * filter would return zero objects.
+	 * Membership and GovernanceBody are public reference data (Popolo
+	 * org-relationship and organisation) and carry no lifecycle field. Adding a
+	 * lifecycle=published filter would return zero objects (REQ-ORI-008).
 	 *
 	 * @var list<string>
 	 */
 	private const NO_LIFECYCLE_GATE = [
 		'memberships',
+		'organizations',
 	];
+
+	/**
+	 * The meeting and agenda-item rule of this request, made on first use.
+	 *
+	 * @var OriMeetingVisibilityInterface|null
+	 */
+	private ?OriMeetingVisibilityInterface $meetingRule = null;
 
 	/**
 	 * ORI resources whose visibility is OriVotePublicationRule's, not a filter:
@@ -220,13 +230,14 @@ class OriController extends CorsJsonController {
 					'filters' => $this->buildFilters(resource: $resource, schema: $schema),
 				]
 			);
+			$objects = $this->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$type = self::ORI_TYPE_MAP[$resource];
-		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: ($objects ?? []));
+		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: $objects);
 
 		return $this->collectionResponse(type: $type, items: $items);
 
@@ -248,10 +259,11 @@ class OriController extends CorsJsonController {
 	 * @param string $resource The ORI resource slug
 	 * @param string $schema The resolved register schema slug
 	 *
-	 * @return array<string, string> The filter set
+	 * @return array<string, mixed> The filter set
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function buildFilters(string $resource, string $schema): array {
 		$filters = [
@@ -268,6 +280,12 @@ class OriController extends CorsJsonController {
 			// PHP (defence-in-depth so a misconfigured RBAC rule cannot leak
 			// future-dated or depublished payloads through the harvest feed).
 			return $filters;
+		}
+
+		if ($this->meetingRule()->judges(resource: $resource) === true) {
+			// REQ-ORI-008: a Meeting has no `published` state and an AgendaItem
+			// no lifecycle; the meeting rule judges them object by object.
+			return $this->meetingRule()->filters(resource: $resource, filters: $filters);
 		}
 
 		$decisionType = self::DECISION_TYPE_MAP[$resource] ?? null;
@@ -357,38 +375,65 @@ class OriController extends CorsJsonController {
 	 * @return array<string, mixed>|null The object, or null when it is not publicly visible
 	 */
 	private function narrowToPublicVisibility(string $resource, ?array $object): ?array {
-		if ($object === null || $resource === self::PUBLICATIONS) {
+		if ($object === null || $this->isPubliclyVisible(resource: $resource, object: $object) === true) {
 			return $object;
+		}
+
+		return null;
+	}//end narrowToPublicVisibility()
+
+	/**
+	 * Whether an anonymous caller may see this object of an ORI resource.
+	 *
+	 * Publications are gated by isPayloadLive() in show(); memberships and
+	 * governance bodies are public reference data; a commitment is public from
+	 * its publication date on (its lifecycle is its progress); a decision by
+	 * `isPublished`; a meeting or agenda item by the meeting rule (REQ-ORI-008);
+	 * everything else by the `published` lifecycle. An absent gating field
+	 * means withheld.
+	 *
+	 * @param string               $resource The ORI resource slug
+	 * @param array<string, mixed> $object   The serialized object
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	private function isPubliclyVisible(string $resource, array $object): bool {
+		if ($resource === self::PUBLICATIONS || in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true) {
+			return true;
 		}
 
 		if ($resource === OriSerializerInterface::COMMITMENTS_RESOURCE) {
-			// A commitment's lifecycle is its progress (open .. disposed), not
-			// its visibility: it is public from its publication date on.
-			if ($this->serializer->isPayloadLive(object: $object) === false) {
-				return null;
-			}
-
-			return $object;
+			return $this->serializer->isPayloadLive(object: $object);
 		}
 
-		if ((self::DECISION_TYPE_MAP[$resource] ?? null) !== null) {
-			if (($object['isPublished'] ?? null) !== 'public') {
-				return null;
-			}
-
-			return $object;
+		if (isset(self::DECISION_TYPE_MAP[$resource]) === true) {
+			return ($object['isPublished'] ?? null) === 'public';
 		}
 
-		if (in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true) {
-			return $object;
+		if ($this->meetingRule()->judges(resource: $resource) === true) {
+			return $this->meetingRule()->shows(resource: $resource, object: $object);
 		}
 
-		if (($object['lifecycle'] ?? null) !== 'published') {
-			return null;
+		return ($object['lifecycle'] ?? null) === 'published';
+	}//end isPubliclyVisible()
+
+	/**
+	 * The meeting and agenda-item rule, reading with OpenRegister's object service.
+	 *
+	 * @return OriMeetingVisibilityInterface
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
+	 */
+	private function meetingRule(): OriMeetingVisibilityInterface {
+		if ($this->meetingRule === null) {
+			$this->meetingRule = new OriMeetingVisibility(objectService: $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
 		}
 
-		return $object;
-	}//end narrowToPublicVisibility()
+		return $this->meetingRule;
+	}//end meetingRule()
 
 	/**
 	 * Retrieve a single ORI resource by id.

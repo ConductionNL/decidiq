@@ -277,8 +277,8 @@ class CorsControllersGoldenTest extends TestCase {
 			public function findAll(array $config): array {
 				$this->test->answer(call: ['findAll' => $config]);
 				return [
-					['id' => 'a', 'title' => 'First', 'lifecycle' => 'published', 'publicationDate' => '2000-01-01T00:00:00+00:00'],
-					['id' => 'b', 'title' => 'Second', 'lifecycle' => 'published', 'publicationDate' => '2999-01-01T00:00:00+00:00'],
+					['id' => 'a', 'title' => 'First', 'lifecycle' => 'scheduled', 'isPublic' => true, 'publicationDate' => '2000-01-01T00:00:00+00:00'],
+					['id' => 'b', 'title' => 'Second', 'lifecycle' => 'scheduled', 'isPublic' => true, 'publicationDate' => '2999-01-01T00:00:00+00:00'],
 				];
 			}//end findAll()
 
@@ -345,7 +345,7 @@ class CorsControllersGoldenTest extends TestCase {
 	 */
 	public function entity(string $id): ?ObjectEntity {
 		$data = [
-			'meeting-pub'    => ['id' => $id, 'title' => 'Raad', 'lifecycle' => 'published'],
+			'meeting-pub'    => ['id' => $id, 'title' => 'Raad', 'lifecycle' => 'scheduled', 'isPublic' => true],
 			'meeting-draft'  => ['id' => $id, 'title' => 'Raad', 'lifecycle' => 'draft'],
 			'motion-pub'     => ['id' => $id, 'title' => 'Motie', 'decisionType' => 'motion', 'isPublished' => 'public'],
 			'payload-live'   => ['id' => $id, 'oriType' => 'Besluit', 'title' => 'B', 'publicationDate' => '2000-01-01T00:00:00+00:00'],
