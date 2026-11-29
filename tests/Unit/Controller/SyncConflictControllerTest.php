@@ -25,9 +25,14 @@ use PHPUnit\Framework\TestCase;
  */
 class SyncConflictControllerTest extends TestCase {
 
+	/**
+	 * A new conflict answers201 and an updated one200.
+	 *
+	 * @return void
+	 */
 	public function testANewConflictAnswers201AndAnUpdatedOne200(): void {
-		$service = $this->createMock(SyncConflictService::class);
-		$service->expects(self::exactly(2))->method('record')
+		$service = $this->createMock(originalClassName: SyncConflictService::class);
+		$service->expects(self::exactly(count: 2))->method('record')
 			->with(['externalIdentifier' => 'b-1', 'field' => 'location'])
 			->willReturnOnConsecutiveCalls(
 				['conflict' => ['id' => 'c-1', 'status' => 'open'], 'created' => true],
@@ -36,47 +41,68 @@ class SyncConflictControllerTest extends TestCase {
 		$controller = $this->controller(service: $service, params: ['externalIdentifier' => 'b-1', 'field' => 'location']);
 
 		$first = $controller->create();
-		self::assertSame(201, $first->getStatus());
-		self::assertSame(['id' => 'c-1', 'status' => 'open'], $first->getData());
-		self::assertSame(200, $controller->create()->getStatus());
+		self::assertSame(expected: 201, actual: $first->getStatus());
+		self::assertSame(expected: ['id' => 'c-1', 'status' => 'open'], actual: $first->getData());
+		self::assertSame(expected: 200, actual: $controller->create()->getStatus());
 	}//end testANewConflictAnswers201AndAnUpdatedOne200()
 
+	/**
+	 * A refused report answers its status.
+	 *
+	 * @return void
+	 */
 	public function testARefusedReportAnswersItsStatus(): void {
 		foreach ([400, 401, 403, 404] as $status) {
-			$service = $this->createMock(SyncConflictService::class);
+			$service = $this->createMock(originalClassName: SyncConflictService::class);
 			$service->method('record')->willThrowException(new SyncConflictRefusedException(message: 'No', status: $status));
 
 			$response = $this->controller(service: $service, params: [])->create();
-			self::assertSame($status, $response->getStatus());
-			self::assertSame(['message' => 'No'], $response->getData());
+			self::assertSame(expected: $status, actual: $response->getStatus());
+			self::assertSame(expected: ['message' => 'No'], actual: $response->getData());
 		}
 	}//end testARefusedReportAnswersItsStatus()
 
+	/**
+	 * Resolve passes the choice and answers200.
+	 *
+	 * @return void
+	 */
 	public function testResolvePassesTheChoiceAndAnswers200(): void {
-		$service = $this->createMock(SyncConflictService::class);
+		$service = $this->createMock(originalClassName: SyncConflictService::class);
 		$service->expects(self::once())->method('resolve')
 			->with('c-1', 'merged', 'Raadszaal', 'samen')
 			->willReturn(['id' => 'c-1', 'status' => 'resolved-merged']);
 		$controller = $this->controller(service: $service, params: ['resolution' => 'merged', 'mergedValue' => 'Raadszaal', 'note' => 'samen']);
 
 		$response = $controller->resolve(id: 'c-1');
-		self::assertSame(200, $response->getStatus());
-		self::assertSame('resolved-merged', $response->getData()['status']);
+		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(expected: 'resolved-merged', actual: $response->getData()['status']);
 	}//end testResolvePassesTheChoiceAndAnswers200()
 
+	/**
+	 * A non text note is dropped.
+	 *
+	 * @return void
+	 */
 	public function testANonTextNoteIsDropped(): void {
-		$service = $this->createMock(SyncConflictService::class);
+		$service = $this->createMock(originalClassName: SyncConflictService::class);
 		$service->expects(self::once())->method('resolve')->with('c-1', 'local', null, null)->willReturn(['id' => 'c-1']);
 
 		$this->controller(service: $service, params: ['resolution' => 'local', 'note' => ['x']])->resolve(id: 'c-1');
 	}//end testANonTextNoteIsDropped()
 
+	/**
+	 * A refused resolution answers its status.
+	 *
+	 * @return void
+	 */
 	public function testARefusedResolutionAnswersItsStatus(): void {
 		foreach ([400, 403, 404, 409] as $status) {
-			$service = $this->createMock(SyncConflictService::class);
+			$service = $this->createMock(originalClassName: SyncConflictService::class);
 			$service->method('resolve')->willThrowException(new SyncConflictRefusedException(message: 'No', status: $status));
 
-			self::assertSame($status, $this->controller(service: $service, params: ['resolution' => 'local'])->resolve(id: 'c-1')->getStatus());
+			$response = $this->controller(service: $service, params: ['resolution' => 'local'])->resolve(id: 'c-1');
+			self::assertSame(expected: $status, actual: $response->getStatus());
 		}
 	}//end testARefusedResolutionAnswersItsStatus()
 
@@ -89,7 +115,7 @@ class SyncConflictControllerTest extends TestCase {
 	 * @return SyncConflictController
 	 */
 	private function controller(SyncConflictService $service, array $params): SyncConflictController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)

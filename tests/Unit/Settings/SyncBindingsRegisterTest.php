@@ -34,7 +34,7 @@ class SyncBindingsRegisterTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function mergedSchema(string $slug): array {
-		$files = array_merge([self::SETTINGS . 'decidesk_register.json'], (glob(self::SETTINGS . 'register.d/*.json') ?: []));
+		$files = array_merge([self::SETTINGS . 'decidesk_register.json'], $this->fragments());
 		$schema = [];
 		foreach ($files as $file) {
 			$doc = json_decode((string)file_get_contents($file), true);
@@ -49,6 +49,20 @@ class SyncBindingsRegisterTest extends TestCase {
 	}//end mergedSchema()
 
 	/**
+	 * The register.d fragment files.
+	 *
+	 * @return array<int, string>
+	 */
+	private function fragments(): array {
+		$files = glob(self::SETTINGS . 'register.d/*.json');
+		if ($files === false) {
+			return [];
+		}
+
+		return $files;
+	}//end fragments()
+
+	/**
 	 * The municipality example set's objects of a schema.
 	 *
 	 * @param string $slug The schema slug
@@ -60,66 +74,86 @@ class SyncBindingsRegisterTest extends TestCase {
 		return ($doc['x-openregister']['seedData']['objects'][$slug] ?? []);
 	}//end seeds()
 
+	/**
+	 * Both schemas are declared and listed.
+	 *
+	 * @return void
+	 */
 	public function testBothSchemasAreDeclaredAndListed(): void {
 		$listed = [];
-		foreach ((glob(self::SETTINGS . 'register.d/*.json') ?: []) as $file) {
+		foreach ($this->fragments() as $file) {
 			$doc = json_decode((string)file_get_contents($file), true);
 			$listed = array_merge($listed, ($doc['components']['registers']['decidiq']['schemas'] ?? []));
 		}
 
 		foreach (['external-identifier', 'sync-conflict'] as $slug) {
-			$schema = $this->mergedSchema($slug);
-			self::assertNotSame([], $schema, $slug . ' exists');
-			self::assertContains($slug, $listed);
-			self::assertFalse($schema['x-openregister']['hardDelete']);
-			self::assertSame(['read' => self::READERS], $schema['authorization'], $slug . ': secretariat and admins read, every write stays closed');
+			$schema = $this->mergedSchema(slug: $slug);
+			self::assertNotSame(expected: [], actual: $schema, message: $slug . ' exists');
+			self::assertContains(needle: $slug, haystack: $listed);
+			self::assertFalse(condition: $schema['x-openregister']['hardDelete']);
+			self::assertSame(
+				expected: ['read' => self::READERS],
+				actual: $schema['authorization'],
+				message: $slug . ': secretariat and admins read, every write stays closed'
+			);
 			foreach ($schema['properties'] as $key => $property) {
-				self::assertNotSame('', (string)($property['title'] ?? ''), $slug . '.' . $key . ' has a title');
+				self::assertNotSame(expected: '', actual: (string)($property['title'] ?? ''), message: $slug . '.' . $key . ' has a title');
 			}
 		}
 	}//end testBothSchemasAreDeclaredAndListed()
 
+	/**
+	 * The binding and the conflict carry their fields.
+	 *
+	 * @return void
+	 */
 	public function testTheBindingAndTheConflictCarryTheirFields(): void {
-		$binding = $this->mergedSchema('external-identifier');
-		self::assertSame(['localObjectType', 'localObjectId', 'provider', 'externalId'], $binding['required']);
-		self::assertSame(['notubiz', 'ibabs'], $binding['properties']['provider']['enum']);
+		$binding = $this->mergedSchema(slug: 'external-identifier');
+		self::assertSame(expected: ['localObjectType', 'localObjectId', 'provider', 'externalId'], actual: $binding['required']);
+		self::assertSame(expected: ['notubiz', 'ibabs'], actual: $binding['properties']['provider']['enum']);
 		foreach (['lastSyncedAt', 'lastModifiedLocal', 'lastModifiedExternal'] as $time) {
-			self::assertSame('date-time', $binding['properties'][$time]['format']);
+			self::assertSame(expected: 'date-time', actual: $binding['properties'][$time]['format']);
 		}
 
-		$conflict = $this->mergedSchema('sync-conflict');
-		self::assertSame(['open', 'resolved-local', 'resolved-external', 'resolved-merged'], $conflict['properties']['status']['enum']);
-		self::assertSame('open', $conflict['properties']['status']['default']);
-		self::assertSame('external-identifier', $conflict['properties']['externalIdentifier']['$ref']);
+		$conflict = $this->mergedSchema(slug: 'sync-conflict');
+		self::assertSame(expected: ['open', 'resolved-local', 'resolved-external', 'resolved-merged'], actual: $conflict['properties']['status']['enum']);
+		self::assertSame(expected: 'open', actual: $conflict['properties']['status']['default']);
+		self::assertSame(expected: 'external-identifier', actual: $conflict['properties']['externalIdentifier']['$ref']);
 		foreach (['localValue', 'externalValue', 'localChangedBy', 'externalChangedBy', 'resolvedBy', 'resolvedAt', 'resolution', 'escalatedAt'] as $key) {
-			self::assertArrayHasKey($key, $conflict['properties']);
+			self::assertArrayHasKey(key: $key, array: $conflict['properties']);
 		}
 	}//end testTheBindingAndTheConflictCarryTheirFields()
 
+	/**
+	 * The example objects fit the schemas.
+	 *
+	 * @return void
+	 */
 	public function testTheExampleObjectsFitTheSchemas(): void {
-		$bindings = $this->seeds('external-identifier');
-		$conflicts = $this->seeds('sync-conflict');
-		self::assertGreaterThanOrEqual(2, count($bindings));
-		self::assertGreaterThanOrEqual(2, count($conflicts));
+		$bindings = $this->seeds(slug: 'external-identifier');
+		$conflicts = $this->seeds(slug: 'sync-conflict');
+		self::assertGreaterThanOrEqual(expected: 2, actual: count($bindings));
+		self::assertGreaterThanOrEqual(expected: 2, actual: count($conflicts));
 
 		$objects = json_decode((string)file_get_contents(self::SETTINGS . 'profiles/municipality.json'), true)['x-openregister']['seedData']['objects'];
 		$bindingSlugs = array_column($bindings, 'slug');
 		foreach ($bindings as $binding) {
-			foreach ($this->mergedSchema('external-identifier')['required'] as $key) {
-				self::assertNotSame('', (string)($binding[$key] ?? ''), $binding['slug'] . ' has ' . $key);
+			foreach ($this->mergedSchema(slug: 'external-identifier')['required'] as $key) {
+				self::assertNotSame(expected: '', actual: (string)($binding[$key] ?? ''), message: $binding['slug'] . ' has ' . $key);
 			}
 
-			self::assertContains($binding['localObjectId'], array_column($objects[$binding['localObjectType']], 'slug'), $binding['slug'] . ' points at an example object');
+			$slugs = array_column($objects[$binding['localObjectType']], 'slug');
+			self::assertContains(needle: $binding['localObjectId'], haystack: $slugs, message: $binding['slug'] . ' points at an example object');
 		}
 
 		$statuses = [];
 		foreach ($conflicts as $conflict) {
-			self::assertContains($conflict['externalIdentifier'], $bindingSlugs);
-			self::assertMatchesRegularExpression('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $conflict['field']);
+			self::assertContains(needle: $conflict['externalIdentifier'], haystack: $bindingSlugs);
+			self::assertMatchesRegularExpression(pattern: '/^[A-Za-z][A-Za-z0-9_]{0,63}$/', string: $conflict['field']);
 			$statuses[] = $conflict['status'];
 		}
 
-		self::assertContains('open', $statuses);
-		self::assertContains('resolved-local', $statuses);
+		self::assertContains(needle: 'open', haystack: $statuses);
+		self::assertContains(needle: 'resolved-local', haystack: $statuses);
 	}//end testTheExampleObjectsFitTheSchemas()
 }//end class

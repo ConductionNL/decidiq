@@ -48,15 +48,31 @@ class SyncConflictServiceTest extends TestCase {
 	 */
 	private array $saves = [];
 
+	/**
+	 * The last generated uuid number.
+	 *
+	 * @var integer
+	 */
 	private int $counter = 0;
 
+	/**
+	 * A meeting, two bindings and no conflicts.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		$this->store = [
 			'meeting' => [
 				'm-1' => ['title' => 'Commissie Ruimte', 'location' => 'Raadszaal'],
 			],
 			'external-identifier' => [
-				'b-1' => ['localObjectType' => 'meeting', 'localObjectId' => 'm-1', 'provider' => 'notubiz', 'externalId' => 'nb-4411', 'lastSyncedAt' => '2026-11-03T10:00:00+01:00'],
+				'b-1' => [
+					'localObjectType' => 'meeting',
+					'localObjectId'   => 'm-1',
+					'provider'        => 'notubiz',
+					'externalId'      => 'nb-4411',
+					'lastSyncedAt'    => '2026-11-03T10:00:00+01:00',
+				],
 				'b-gone' => ['localObjectType' => 'meeting', 'localObjectId' => 'm-404', 'provider' => 'notubiz', 'externalId' => 'nb-1'],
 			],
 			'sync-conflict' => [],
@@ -65,6 +81,11 @@ class SyncConflictServiceTest extends TestCase {
 		$this->counter = 0;
 	}//end setUp()
 
+	/**
+	 * A recorded conflict keeps both values and is open.
+	 *
+	 * @return void
+	 */
 	public function testARecordedConflictKeepsBothValuesAndIsOpen(): void {
 		$result = $this->service()->record(report: [
 			'externalIdentifier' => 'b-1',
@@ -75,68 +96,104 @@ class SyncConflictServiceTest extends TestCase {
 			'localChangedBy'     => 'fatima',
 		]);
 
-		self::assertTrue($result['created']);
+		self::assertTrue(condition: $result['created']);
 		$conflict = $result['conflict'];
-		self::assertSame('open', $conflict['status']);
-		self::assertSame('location', $conflict['field']);
-		self::assertSame('Raadszaal', $conflict['localValue']);
-		self::assertSame('Burgerzaal', $conflict['externalValue']);
-		self::assertSame('Griffie', $conflict['externalChangedBy']);
-		self::assertSame('fatima', $conflict['localChangedBy']);
-		self::assertSame('meeting', $conflict['localObjectType']);
-		self::assertSame('m-1', $conflict['localObjectId']);
-		self::assertSame('notubiz', $conflict['provider']);
-		self::assertSame(self::NOW, $conflict['detectedAt']);
-		self::assertCount(1, $this->store['sync-conflict']);
-		self::assertFalse($this->saves[0][3], 'conflicts are written in system context');
+		self::assertSame(expected: 'open', actual: $conflict['status']);
+		self::assertSame(expected: 'location', actual: $conflict['field']);
+		self::assertSame(expected: 'Raadszaal', actual: $conflict['localValue']);
+		self::assertSame(expected: 'Burgerzaal', actual: $conflict['externalValue']);
+		self::assertSame(expected: 'Griffie', actual: $conflict['externalChangedBy']);
+		self::assertSame(expected: 'fatima', actual: $conflict['localChangedBy']);
+		self::assertSame(expected: 'meeting', actual: $conflict['localObjectType']);
+		self::assertSame(expected: 'm-1', actual: $conflict['localObjectId']);
+		self::assertSame(expected: 'notubiz', actual: $conflict['provider']);
+		self::assertSame(expected: self::NOW, actual: $conflict['detectedAt']);
+		self::assertCount(expectedCount: 1, haystack: $this->store['sync-conflict']);
+		self::assertFalse(condition: $this->saves[0][3], message: 'conflicts are written in system context');
 	}//end testARecordedConflictKeepsBothValuesAndIsOpen()
 
+	/**
+	 * A report for the same open field updates that conflict.
+	 *
+	 * @return void
+	 */
 	public function testAReportForTheSameOpenFieldUpdatesThatConflict(): void {
 		$service = $this->service();
 		$first = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal']);
 		$second = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Trouwzaal']);
 
-		self::assertFalse($second['created']);
-		self::assertSame($first['conflict']['id'], $second['conflict']['id']);
-		self::assertSame('Trouwzaal', $second['conflict']['externalValue']);
-		self::assertSame(self::NOW, $second['conflict']['detectedAt']);
-		self::assertCount(1, $this->store['sync-conflict']);
+		self::assertFalse(condition: $second['created']);
+		self::assertSame(expected: $first['conflict']['id'], actual: $second['conflict']['id']);
+		self::assertSame(expected: 'Trouwzaal', actual: $second['conflict']['externalValue']);
+		self::assertSame(expected: self::NOW, actual: $second['conflict']['detectedAt']);
+		self::assertCount(expectedCount: 1, haystack: $this->store['sync-conflict']);
 	}//end testAReportForTheSameOpenFieldUpdatesThatConflict()
 
+	/**
+	 * A resolved conflict does not absorb a new report.
+	 *
+	 * @return void
+	 */
 	public function testAResolvedConflictDoesNotAbsorbANewReport(): void {
 		$service = $this->service();
 		$first = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal']);
 		$service->resolve(id: $first['conflict']['id'], resolution: 'local');
 		$second = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Trouwzaal']);
 
-		self::assertTrue($second['created']);
-		self::assertCount(2, $this->store['sync-conflict']);
+		self::assertTrue(condition: $second['created']);
+		self::assertCount(expectedCount: 2, haystack: $this->store['sync-conflict']);
 	}//end testAResolvedConflictDoesNotAbsorbANewReport()
 
+	/**
+	 * A report for an unknown binding is refused.
+	 *
+	 * @return void
+	 */
 	public function testAReportForAnUnknownBindingIsRefused(): void {
-		$this->assertRefused(404, fn () => $this->service()->record(report: ['externalIdentifier' => 'b-none', 'field' => 'location']));
+		$this->assertRefused(status: 404, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-none', 'field' => 'location']));
 	}//end testAReportForAnUnknownBindingIsRefused()
 
+	/**
+	 * A report for a binding whose object is gone is refused.
+	 *
+	 * @return void
+	 */
 	public function testAReportForABindingWhoseObjectIsGoneIsRefused(): void {
-		$this->assertRefused(404, fn () => $this->service()->record(report: ['externalIdentifier' => 'b-gone', 'field' => 'location']));
+		$this->assertRefused(status: 404, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-gone', 'field' => 'location']));
 	}//end testAReportForABindingWhoseObjectIsGoneIsRefused()
 
+	/**
+	 * A report without binding or with a bad field is refused.
+	 *
+	 * @return void
+	 */
 	public function testAReportWithoutBindingOrWithABadFieldIsRefused(): void {
-		$this->assertRefused(400, fn () => $this->service()->record(report: ['field' => 'location']));
-		$this->assertRefused(400, fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1', 'field' => 'a.b']));
-		$this->assertRefused(400, fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1', 'field' => 'id']));
-		$this->assertRefused(400, fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1']));
+		$this->assertRefused(status: 400, call: fn () => $this->service()->record(report: ['field' => 'location']));
+		$this->assertRefused(status: 400, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1', 'field' => 'a.b']));
+		$this->assertRefused(status: 400, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1', 'field' => 'id']));
+		$this->assertRefused(status: 400, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-1']));
 	}//end testAReportWithoutBindingOrWithABadFieldIsRefused()
 
+	/**
+	 * Only the secretariat or an admin handles conflicts.
+	 *
+	 * @return void
+	 */
 	public function testOnlyTheSecretariatOrAnAdminHandlesConflicts(): void {
-		$this->assertRefused(401, fn () => $this->service(uid: null)->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location']));
-		$this->assertRefused(403, fn () => $this->service(uid: 'member')->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location']));
-		$this->assertRefused(403, fn () => $this->service(uid: 'member')->resolve(id: 'c-1', resolution: 'local'));
+		$this->assertRefused(status: 401, call: fn () => $this->service(uid: null)->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location']));
+		$report = ['externalIdentifier' => 'b-1', 'field' => 'location'];
+		$this->assertRefused(status: 403, call: fn () => $this->service(uid: 'member')->record(report: $report));
+		$this->assertRefused(status: 403, call: fn () => $this->service(uid: 'member')->resolve(id: 'c-1', resolution: 'local'));
 
 		$result = $this->service(uid: 'admin')->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'X']);
-		self::assertTrue($result['created']);
+		self::assertTrue(condition: $result['created']);
 	}//end testOnlyTheSecretariatOrAnAdminHandlesConflicts()
 
+	/**
+	 * Taking the external value writes it as the caller.
+	 *
+	 * @return void
+	 */
 	public function testTakingTheExternalValueWritesItAsTheCaller(): void {
 		$service = $this->service();
 		$id = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal'])['conflict']['id'];
@@ -144,17 +201,22 @@ class SyncConflictServiceTest extends TestCase {
 
 		$resolved = $service->resolve(id: $id, resolution: 'external', note: 'Griffie leidend');
 
-		self::assertSame('Burgerzaal', $this->store['meeting']['m-1']['location']);
-		self::assertSame('Commissie Ruimte', $this->store['meeting']['m-1']['title'], 'other fields are kept');
-		self::assertSame(['meeting', 'm-1'], [$this->saves[0][0], $this->saves[0][1]]);
-		self::assertTrue($this->saves[0][3], 'the object is written as the caller');
-		self::assertSame('resolved-external', $resolved['status']);
-		self::assertSame('clerk', $resolved['resolvedBy']);
-		self::assertSame(self::NOW, $resolved['resolvedAt']);
-		self::assertSame('Griffie leidend', $resolved['resolution']);
-		self::assertSame(self::NOW, $this->store['external-identifier']['b-1']['lastSyncedAt']);
+		self::assertSame(expected: 'Burgerzaal', actual: $this->store['meeting']['m-1']['location']);
+		self::assertSame(expected: 'Commissie Ruimte', actual: $this->store['meeting']['m-1']['title'], message: 'other fields are kept');
+		self::assertSame(expected: ['meeting', 'm-1'], actual: [$this->saves[0][0], $this->saves[0][1]]);
+		self::assertTrue(condition: $this->saves[0][3], message: 'the object is written as the caller');
+		self::assertSame(expected: 'resolved-external', actual: $resolved['status']);
+		self::assertSame(expected: 'clerk', actual: $resolved['resolvedBy']);
+		self::assertSame(expected: self::NOW, actual: $resolved['resolvedAt']);
+		self::assertSame(expected: 'Griffie leidend', actual: $resolved['resolution']);
+		self::assertSame(expected: self::NOW, actual: $this->store['external-identifier']['b-1']['lastSyncedAt']);
 	}//end testTakingTheExternalValueWritesItAsTheCaller()
 
+	/**
+	 * Keeping the local value leaves the object alone.
+	 *
+	 * @return void
+	 */
 	public function testKeepingTheLocalValueLeavesTheObjectAlone(): void {
 		$service = $this->service();
 		$id = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal'])['conflict']['id'];
@@ -162,46 +224,66 @@ class SyncConflictServiceTest extends TestCase {
 
 		$resolved = $service->resolve(id: $id, resolution: 'local');
 
-		self::assertSame('Raadszaal', $this->store['meeting']['m-1']['location']);
-		self::assertSame([], array_filter($this->saves, static fn (array $s): bool => $s[0] === 'meeting'));
-		self::assertSame('resolved-local', $resolved['status']);
-		self::assertNull($resolved['resolution']);
-		self::assertSame(self::NOW, $this->store['external-identifier']['b-1']['lastSyncedAt']);
+		self::assertSame(expected: 'Raadszaal', actual: $this->store['meeting']['m-1']['location']);
+		self::assertSame(expected: [], actual: array_filter($this->saves, static fn (array $s): bool => $s[0] === 'meeting'));
+		self::assertSame(expected: 'resolved-local', actual: $resolved['status']);
+		self::assertNull(actual: $resolved['resolution']);
+		self::assertSame(expected: self::NOW, actual: $this->store['external-identifier']['b-1']['lastSyncedAt']);
 	}//end testKeepingTheLocalValueLeavesTheObjectAlone()
 
+	/**
+	 * A merged value is written and required.
+	 *
+	 * @return void
+	 */
 	public function testAMergedValueIsWrittenAndRequired(): void {
 		$service = $this->service();
 		$id = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal'])['conflict']['id'];
 
-		$this->assertRefused(400, fn () => $service->resolve(id: $id, resolution: 'merged'));
-		$this->assertRefused(400, fn () => $service->resolve(id: $id, resolution: 'merged', mergedValue: ''));
-		self::assertSame('open', $this->store['sync-conflict'][$id]['status'], 'a refused merge leaves it open');
+		$this->assertRefused(status: 400, call: fn () => $service->resolve(id: $id, resolution: 'merged'));
+		$this->assertRefused(status: 400, call: fn () => $service->resolve(id: $id, resolution: 'merged', mergedValue: ''));
+		self::assertSame(expected: 'open', actual: $this->store['sync-conflict'][$id]['status'], message: 'a refused merge leaves it open');
 
 		$resolved = $service->resolve(id: $id, resolution: 'merged', mergedValue: 'Raadszaal (Burgerzaal bij drukte)');
-		self::assertSame('Raadszaal (Burgerzaal bij drukte)', $this->store['meeting']['m-1']['location']);
-		self::assertSame('resolved-merged', $resolved['status']);
+		self::assertSame(expected: 'Raadszaal (Burgerzaal bij drukte)', actual: $this->store['meeting']['m-1']['location']);
+		self::assertSame(expected: 'resolved-merged', actual: $resolved['status']);
 	}//end testAMergedValueIsWrittenAndRequired()
 
+	/**
+	 * A resolved conflict cannot be resolved again.
+	 *
+	 * @return void
+	 */
 	public function testAResolvedConflictCannotBeResolvedAgain(): void {
 		$service = $this->service();
 		$id = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal'])['conflict']['id'];
 		$service->resolve(id: $id, resolution: 'local');
 
-		$this->assertRefused(409, fn () => $service->resolve(id: $id, resolution: 'external'));
-		self::assertSame('Raadszaal', $this->store['meeting']['m-1']['location']);
+		$this->assertRefused(status: 409, call: fn () => $service->resolve(id: $id, resolution: 'external'));
+		self::assertSame(expected: 'Raadszaal', actual: $this->store['meeting']['m-1']['location']);
 	}//end testAResolvedConflictCannotBeResolvedAgain()
 
+	/**
+	 * An unknown conflict or resolution is refused.
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownConflictOrResolutionIsRefused(): void {
-		$this->assertRefused(404, fn () => $this->service()->resolve(id: 'c-none', resolution: 'local'));
-		$this->assertRefused(400, fn () => $this->service()->resolve(id: 'c-none', resolution: 'both'));
+		$this->assertRefused(status: 404, call: fn () => $this->service()->resolve(id: 'c-none', resolution: 'local'));
+		$this->assertRefused(status: 400, call: fn () => $this->service()->resolve(id: 'c-none', resolution: 'both'));
 	}//end testAnUnknownConflictOrResolutionIsRefused()
 
+	/**
+	 * An object save the caller may not make is refused.
+	 *
+	 * @return void
+	 */
 	public function testAnObjectSaveTheCallerMayNotMakeIsRefused(): void {
 		$service = $this->service(failObjectWrites: true);
 		$id = $service->record(report: ['externalIdentifier' => 'b-1', 'field' => 'location', 'externalValue' => 'Burgerzaal'])['conflict']['id'];
 
-		$this->assertRefused(403, fn () => $service->resolve(id: $id, resolution: 'external'));
-		self::assertSame('open', $this->store['sync-conflict'][$id]['status']);
+		$this->assertRefused(status: 403, call: fn () => $service->resolve(id: $id, resolution: 'external'));
+		self::assertSame(expected: 'open', actual: $this->store['sync-conflict'][$id]['status']);
 	}//end testAnObjectSaveTheCallerMayNotMakeIsRefused()
 
 	/**
@@ -216,11 +298,11 @@ class SyncConflictServiceTest extends TestCase {
 		try {
 			$call();
 		} catch (SyncConflictRefusedException $e) {
-			self::assertSame($status, $e->getStatus(), $e->getMessage());
+			self::assertSame(expected: $status, actual: $e->getStatus(), message: $e->getMessage());
 			return;
 		}
 
-		self::fail('Expected a refusal with status ' . $status);
+		self::fail(message: 'Expected a refusal with status ' . $status);
 	}//end assertRefused()
 
 	/**
@@ -232,7 +314,7 @@ class SyncConflictServiceTest extends TestCase {
 	 * @return SyncConflictService
 	 */
 	private function service(?string $uid='clerk', bool $failObjectWrites=false): SyncConflictService {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
 				$row = ($this->store[(string)$options?->schema][(string)$id] ?? null);
@@ -268,20 +350,20 @@ class SyncConflictServiceTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'admin');
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $u, string $g): bool => $u === 'clerk' && $g === 'decidiq-secretariat'
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => new DateTime(self::NOW));
 
 		return new SyncConflictService(objectService: $objects, userSession: $session, groupManager: $groups, timeFactory: $time);
@@ -296,7 +378,7 @@ class SyncConflictServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $data, string $uuid): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		$entity->method('getUuid')->willReturn($uuid);
 		return $entity;

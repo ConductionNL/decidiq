@@ -172,31 +172,13 @@ class SyncConflictService {
 	 */
 	public function resolve(string $id, string $resolution, mixed $mergedValue=null, ?string $note=null): array {
 		$uid = $this->assertClerk();
-
-		if (isset(self::RESOLUTIONS[$resolution]) === false) {
-			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
+		$conflict = $this->openConflictToResolve(id: $id, resolution: $resolution, mergedValue: $mergedValue);
+		if ($resolution === 'external') {
+			$this->applyToObject(conflict: $conflict, value: ($conflict['externalValue'] ?? null));
 		}
 
-		if ($resolution === 'merged' && ($mergedValue === null || $mergedValue === '')) {
-			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
-		}
-
-		$conflict = $this->read(schema: 'sync-conflict', id: $id);
-		if ($conflict === null) {
-			throw new SyncConflictRefusedException(message: 'This sync conflict does not exist.', status: 404);
-		}
-
-		if (($conflict['status'] ?? 'open') !== 'open') {
-			throw new SyncConflictRefusedException(message: 'This sync conflict is already resolved.', status: 409);
-		}
-
-		if ($resolution !== 'local') {
-			$value = $mergedValue;
-			if ($resolution === 'external') {
-				$value = ($conflict['externalValue'] ?? null);
-			}
-
-			$this->applyToObject(conflict: $conflict, value: $value);
+		if ($resolution === 'merged') {
+			$this->applyToObject(conflict: $conflict, value: $mergedValue);
 		}
 
 		$now = $this->now();
@@ -221,6 +203,40 @@ class SyncConflictService {
 	}//end resolve()
 
 	/**
+	 * The open conflict a resolution is for, after checking the choice.
+	 *
+	 * @param string $id          The conflict
+	 * @param string $resolution  local, external or merged
+	 * @param mixed  $mergedValue The value for a merged resolution
+	 *
+	 * @return array<string, mixed> The open conflict.
+	 *
+	 * @throws SyncConflictRefusedException 400 for another choice or a merge without a value, 404, 409 when resolved
+	 *
+	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function openConflictToResolve(string $id, string $resolution, mixed $mergedValue): array {
+		if (array_key_exists($resolution, self::RESOLUTIONS) === false) {
+			throw new SyncConflictRefusedException(message: 'Choose local, external or merged.');
+		}
+
+		if ($resolution === 'merged' && in_array($mergedValue, [null, ''], true) === true) {
+			throw new SyncConflictRefusedException(message: 'Enter the merged value.');
+		}
+
+		$conflict = $this->read(schema: 'sync-conflict', id: $id);
+		if ($conflict === null) {
+			throw new SyncConflictRefusedException(message: 'This sync conflict does not exist.', status: 404);
+		}
+
+		if (($conflict['status'] ?? 'open') !== 'open') {
+			throw new SyncConflictRefusedException(message: 'This sync conflict is already resolved.', status: 409);
+		}
+
+		return $conflict;
+	}//end openConflictToResolve()
+
+	/**
 	 * Whether the user may report and resolve conflicts.
 	 *
 	 * @param string $uid The user id
@@ -230,17 +246,12 @@ class SyncConflictService {
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	public function isClerk(string $uid): bool {
-		if ($this->groupManager->isAdmin($uid) === true) {
-			return true;
-		}
+		$groups = array_filter(
+			self::CLERK_GROUPS,
+			fn (string $group): bool => $this->groupManager->isInGroup($uid, $group)
+		);
 
-		foreach (self::CLERK_GROUPS as $group) {
-			if ($this->groupManager->isInGroup($uid, $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $groups !== [] || $this->groupManager->isAdmin($uid) === true;
 	}//end isClerk()
 
 	/**
@@ -263,17 +274,10 @@ class SyncConflictService {
 		$field = $this->field(value: ($conflict['field'] ?? null));
 		unset($object['id'], $object['@self']);
 		$object[$field] = $value;
+		$asCaller = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $schema), uuid: $uuid);
 
 		try {
-			$this->objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-					uuid: $uuid
-				),
-				_rbac: true,
-				_multitenancy: true
-			);
+			$this->objectService->saveObject(object: $object, options: $asCaller, _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			throw new SyncConflictRefusedException(
 				message: 'The value could not be saved on the object: ' . $e->getMessage(),
@@ -331,22 +335,40 @@ class SyncConflictService {
 			_rbac: false,
 			_multitenancy: false
 		);
-		foreach (($found['results'] ?? $found) as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = $row->jsonSerialize();
+		$wanted = ['externalIdentifier' => $bindingId, 'field' => $field, 'status' => 'open'];
+		foreach (($found['results'] ?? $found) as $entity) {
+			$row = $entity;
+			if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+				$row = $entity->jsonSerialize();
 			}
 
-			if (is_array($row) === true
-				&& ($row['externalIdentifier'] ?? null) === $bindingId
-				&& ($row['field'] ?? null) === $field
-				&& ($row['status'] ?? null) === 'open'
-			) {
+			if (is_array($row) === true && $this->hasAll(row: $row, wanted: $wanted) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end openConflict()
+
+	/**
+	 * Whether the row holds every wanted value.
+	 *
+	 * @param array<string, mixed>  $row    The row
+	 * @param array<string, string> $wanted Key => value
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function hasAll(array $row, array $wanted): bool {
+		foreach ($wanted as $key => $value) {
+			if (($row[$key] ?? null) !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end hasAll()
 
 	/**
 	 * The signed-in user, when they are in the secretariat or an admin.
@@ -398,6 +420,8 @@ class SyncConflictService {
 	 *
 	 * @return array<string, mixed>|null
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
+	 *
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	private function read(string $schema, string $id): ?array {
@@ -416,6 +440,8 @@ class SyncConflictService {
 	 * @param string|null          $uuid   The uuid when replacing
 	 *
 	 * @return array<string, mixed> The saved object with its id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
 	 *
 	 * @spec openspec/changes/notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
