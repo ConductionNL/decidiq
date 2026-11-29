@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 
 /**
  * Pure predicates for the public visibility of a meeting and an agenda item.
@@ -85,7 +86,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	#[\Override]
+	#[Override]
 	public function judges(string $resource): bool {
 		return in_array($resource, self::RESOURCES, true);
 	}//end judges()
@@ -101,7 +102,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	#[\Override]
+	#[Override]
 	public function filters(string $resource, array $filters): array {
 		if ($resource === 'events') {
 			$filters['isPublic'] = true;
@@ -120,7 +121,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	#[\Override]
+	#[Override]
 	public function visibleObjects(string $resource, iterable $objects): iterable {
 		if ($this->judges(resource: $resource) === false) {
 			return $objects;
@@ -151,7 +152,7 @@ final class OriMeetingVisibility implements OriMeetingVisibilityInterface {
 	 *
 	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	#[\Override]
+	#[Override]
 	public function shows(string $resource, array $object): bool {
 		if ($resource === 'events') {
 			return self::isPublicMeeting(meeting: $object);

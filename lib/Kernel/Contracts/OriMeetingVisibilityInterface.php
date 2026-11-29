@@ -43,6 +43,8 @@ interface OriMeetingVisibilityInterface {
 	 * @param string $resource The ORI resource slug
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function judges(string $resource): bool;
 
@@ -53,6 +55,8 @@ interface OriMeetingVisibilityInterface {
 	 * @param array<string, mixed> $filters  The register and schema filters
 	 *
 	 * @return array<string, mixed> The filters
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function filters(string $resource, array $filters): array;
 
@@ -63,6 +67,8 @@ interface OriMeetingVisibilityInterface {
 	 * @param iterable $objects  The objects the list read
 	 *
 	 * @return iterable The visible objects
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function visibleObjects(string $resource, iterable $objects): iterable;
 
@@ -73,6 +79,8 @@ interface OriMeetingVisibilityInterface {
 	 * @param array<string, mixed> $object   The meeting or agenda item
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/ori-anonymous-visibility/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	public function shows(string $resource, array $object): bool;
 }//end interface
