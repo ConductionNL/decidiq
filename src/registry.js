@@ -115,6 +115,7 @@ import PlannedAgendaActionsTab from './components/tabs/PlannedAgendaActionsTab.v
 import PlanningCycleStepsTab from './components/tabs/PlanningCycleStepsTab.vue'
 import RelatedDecisionsTab from './components/tabs/RelatedDecisionsTab.vue'
 import RestrictedPaperViewsTab from './components/tabs/RestrictedPaperViewsTab.vue'
+import SyncConflictResolvePanel from './components/tabs/SyncConflictResolvePanel.vue'
 import ThemePublicationTab from './components/tabs/ThemePublicationTab.vue'
 import ThemeTimelineTab from './components/tabs/ThemeTimelineTab.vue'
 import WorksCouncilResponseTab from './components/tabs/WorksCouncilResponseTab.vue'
@@ -300,6 +301,7 @@ export default {
 	ParticipantProfileLink: page(ParticipantProfileLink),
 	// Archival dossier route, hand-over and certificate (records-management-archiving, pub-11).
 	DossierDispositionPanel: page(DossierDispositionPanel),
+	SyncConflictResolvePanel: page(SyncConflictResolvePanel),
 	GovernanceBodyTemplateTab: page(GovernanceBodyTemplateTab),
 	// Meeting-efficiency analytics tab (meeting-efficiency): per-body duration
 	// trend, agenda completion, speaking distribution, cost trend and time

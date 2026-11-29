@@ -29,7 +29,7 @@
 
 ## 3. Screens
 
-- [ ] 3.1 Manifest pages over the nextcloud-vue index and detail widgets: "Sync conflicts" (index of `sync-conflict`, open ones first) and the conflict detail with both values side by side and the Keep decidiq value / Take external value / Merge actions calling 2.2.
+- [x] 3.1 Manifest pages over the nextcloud-vue index and detail widgets: "Sync conflicts" (index of `sync-conflict`, open ones first) and the conflict detail with both values side by side and the Keep decidiq value / Take external value / Merge actions calling 2.2.
   **Acceptance:** `npm run check:manifest` passes; a vitest for the action wiring.
 
 - [x] 3.2 Escalation (REQ-NIK-004 'Conflict escalation alert'): a daily job notifies the secretariat and admins of each conflict open for more than 7 days, once per conflict.
@@ -39,7 +39,7 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 `docs/features/sync-conflicts.md`: what a sync conflict is, who sees it, the three resolutions, and that the NOTUBIZ/iBabs connection itself is configured in integriq.
+- [x] 4.1 `docs/features/sync-conflicts.md`: what a sync conflict is, who sees it, the three resolutions, and that the NOTUBIZ/iBabs connection itself is configured in integriq.
 
 ## 5. Moved to integriq (not built in decidiq)
 
