@@ -344,6 +344,10 @@ class ApprovalRouteController extends Controller {
 	 *
 	 * @return JSONResponse The clearance answer, or an error.
 	 *
+	 * @no-admin-idor-exempt the subject is resolved through OpenRegister as the caller
+	 *   (ApprovalRouteService::assertSubjectAccessible) before any sign-off state is read,
+	 *   so a caller who cannot reach the subject gets no clearance answer for it.
+	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
