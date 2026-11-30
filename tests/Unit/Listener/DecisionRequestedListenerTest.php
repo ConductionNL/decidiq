@@ -145,6 +145,48 @@ class DecisionRequestedListenerTest extends TestCase {
 	}//end testHandleForwardsTheRecordBlock()
 
 	/**
+	 * The governance body the delegating app names reaches createDecision(),
+	 * so its domain policy governs the decision (decision 30 Nov 2026: a gate
+	 * approval dossiq raised named none and resolved to the restricted domain).
+	 * A blank one is not forwarded.
+	 *
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHandleForwardsTheGovernanceBody(): void {
+		$captured = [];
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration->method('createDecision')->willReturnCallback(
+			function (array $decisionData) use (&$captured): array {
+				$captured[] = $decisionData;
+				return ['success' => true, 'decisionId' => 'dec-4', 'created' => true];
+			}
+		);
+		$listener = new DecisionRequestedListener(
+			integrationService: $integration,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		foreach ([' body-ops-1 ', '  '] as $body) {
+			$listener->handle(new DecisionRequestedEvent(
+				sourceApp: 'dossiq',
+				subjectRegister: 'dossiq',
+				subjectSchema: 'case',
+				subjectId: 'case-9',
+				decisionType: 'zgw-besluit',
+				actorId: 'alice',
+				payload: ['governanceBody' => $body],
+				externalReference: 'case-9',
+			));
+		}
+
+		self::assertSame(expected: 'body-ops-1', actual: $captured[0]['governanceBody'] ?? null);
+		self::assertArrayNotHasKey(key: 'governanceBody', array: $captured[1]);
+
+	}//end testHandleForwardsTheGovernanceBody()
+
+	/**
 	 * A payload without a context array forwards no context key at all — the
 	 * service falls back to its documented source-naming sentence.
 	 *

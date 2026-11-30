@@ -3,7 +3,7 @@
   "info": {
     "title": "Decidiq Register",
     "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check).",
-    "version": "0.16.0"
+    "version": "0.16.1"
   },
   "x-openregister": {
     "type": "application",
@@ -2320,6 +2320,13 @@
             "format": "uuid",
             "$ref": "governance-body",
             "description": "Revealed when decisionType=appointment. Reference to the GovernanceBody the appointment is for (folded from the retired Voordracht schema's `body` field, renamed to avoid confusion with Decision's own `text`, which is the closest thing this schema has to a body-of-text field). Required for an appointment decision (enforced in the form)."
+          },
+          "governanceBody": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "governance-body",
+            "title": "Governance body",
+            "description": "The GovernanceBody whose domain policy governs this decision's transitions. A delegating app names it on the request (DecisionRequestedEvent payload governanceBody); without one, and without a linked meeting that names one, the domain resolves to restricted and the decision fails closed."
           },
           "targetPosts": {
             "title": "Target posts",
