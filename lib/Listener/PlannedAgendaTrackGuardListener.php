@@ -85,15 +85,7 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 			return;
 		}
 
-		// The new object on an update, the object on a create.
-		$entity = null;
-		if ($event instanceof ObjectCreatingEvent) {
-			$entity = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		}
+		$entity = $this->changedEntity(event: $event);
 
 		if (is_object($entity) === false) {
 			return;
@@ -120,6 +112,23 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 			$event->stopPropagation();
 		}
 	}//end handle()
+
+	/**
+	 * The object being written: the new object on an update, the object on a create.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-002-tracks-are-one-level-deep
+	 */
+	private function changedEntity(ObjectCreatingEvent|ObjectUpdatingEvent $event): mixed {
+		if ($event instanceof ObjectUpdatingEvent) {
+			return $event->getNewObject();
+		}
+
+		return $event->getObject();
+	}//end changedEntity()
 
 	/**
 	 * Why the item may not get this parent, or null when it may.
