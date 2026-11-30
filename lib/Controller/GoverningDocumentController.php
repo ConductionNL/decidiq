@@ -70,6 +70,10 @@ class GoverningDocumentController extends Controller {
 	 * @param string $id   The governing document UUID
 	 * @param string $date The date, YYYY-MM-DD; today when empty
 	 *
+	 * @no-admin-idor-exempt the document and its versions are read through OpenRegister
+	 *   as the caller (readableDocument and versionsOf with RBAC on), so one the
+	 *   caller cannot read answers 404.
+	 *
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
@@ -109,6 +113,10 @@ class GoverningDocumentController extends Controller {
 	 * cannot see is not listed.
 	 *
 	 * @param string $id The governing document UUID
+	 *
+	 * @no-admin-idor-exempt the document and every citing decision are read through
+	 *   OpenRegister as the caller (RBAC on), so an unreadable document answers 404
+	 *   and an unreadable decision is not listed.
 	 *
 	 * @NoAdminRequired
 	 *
