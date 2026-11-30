@@ -36,11 +36,11 @@
 - Build note: the picker is scoped declaratively: `Decision.goal` carries `x-relation-filter: {status: [draft, active, at-risk]}`, which the shared form dialog and data widget both apply, and both label the picker. `goal` is in the Governance data widget (editable by name); `DecisionGoalWidget` shows it as a link to `/goals/:id`, in the full and the simple page structure. `tests/vitest/decisionGoal.spec.js`.
 
 
-### Task 4: Goal detail page per board DcDoel
+### Task 4: Goal detail page per board DcGoal
 - **spec_ref**: `#requirement-req-011-the-goal-page-lists-what-contributes-to-it`, `#requirement-req-012-goal-progress-counts-the-live-schemas-and-reads-as-counts`, `#requirement-req-014-the-goal-page-shows-subgoals-and-the-parent-goal`
 - **files**: `src/manifest.d/organisation-goals.json`, `src/components/widgets/GoalProgressWidget.vue` and `GoalContributionsWidget.vue` (only where a shared widget cannot do it), `src/components/widgets/registerDetailWidgets.js`, `l10n/` (nl and en)
 - **acceptance_criteria**:
-  - GIVEN the example goal WHEN its page opens THEN the layout matches DcDoel: stepper, tabs Overzicht and Gerelateerd n, progress card with four "x van y" lines, Doel card, Subdoelen with Subdoel toevoegen, contributions list with Alle n bekijken, Kerngegevens, Hoofddoel
+  - GIVEN the example goal WHEN its page opens THEN the layout matches DcGoal: stepper, tabs Overzicht and Gerelateerd n, progress card with four "x van y" lines, Doel card, Subdoelen with Subdoel toevoegen, contributions list with Alle n bekijken, Kerngegevens, Hoofddoel
   - GIVEN a total of zero for a line WHEN the card renders THEN that line is hidden
   - Colours through CSS variables, WCAG AA, every string through `t()`
 - [x] Implement

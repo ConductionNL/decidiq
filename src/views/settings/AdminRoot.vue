@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <template>
-	<!-- Board DcBeheerSysteem (hydra admin-settings-tabs): the library admin
+	<!-- Board DcAdminSystem (hydra admin-settings-tabs): the library admin
 	     shell draws the title and the path, then a tab strip. General holds
 	     the version card first, then the organisation, the process templates,
 	     the organisation defaults, the menu structure and the decision types;
@@ -24,7 +24,7 @@
 		tabInFragment
 		@reimported="onReimported">
 		<Settings v-if="storesReady" part="general" />
-		<!-- The menu structure is not on board DcBeheer: it follows the sections the board draws. -->
+		<!-- The menu structure is not on board DcAdmin: it follows the sections the board draws. -->
 		<MenuStructureTab />
 		<CnSettingsSection :name="t('decidiq', 'Decision types')">
 			<DecisionTypeSettings v-if="storesReady" />
@@ -128,7 +128,7 @@ export default {
 		return {
 			storesReady: false,
 			/*
-			 * Board DcBeheer: the path under the title, "Beheerinstellingen /
+			 * Board DcAdmin: the path under the title, "Beheerinstellingen /
 			 * Decidiq / Beheer". The first crumb goes back to the server's
 			 * administration settings.
 			 */

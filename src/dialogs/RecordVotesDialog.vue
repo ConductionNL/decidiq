@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- Enter a named vote taken on paper (board DcStemmenInvoeren, "Hoofdelijke
+ Enter a named vote taken on paper (board DcEnterVotes, "Hoofdelijke
  stemming op papier invoeren"): for, against or abstain per member, saved
  in one go. The server casts each ballot as the member's own vote, so a
  member who does not sit in the meeting or is recused is refused and named.

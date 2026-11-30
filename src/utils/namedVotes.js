@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The entry sheet of a roll call round (board DcStemmenInvoeren): the chair or
+ * The entry sheet of a roll call round (board DcEnterVotes): the chair or
  * the secretary records each member's choice by name. The server stores one
  * vote per member, marked as recorded, and refuses the whole list when any
  * entry is wrong, naming the members concerned.

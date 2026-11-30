@@ -4,7 +4,7 @@ Read at decidiq development `d49a5ef2` (8 Oct 2026).
 
 ## Screen
 
-Board **DcDoel** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcDoel.dc.html`): "Een doel met voortgang die vanzelf meetelt".
+Board **DcGoal** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcGoal.dc.html`): "Een doel met voortgang die vanzelf meetelt".
 
 | Where on the board | What it shows | Where it comes from |
 |---|---|---|

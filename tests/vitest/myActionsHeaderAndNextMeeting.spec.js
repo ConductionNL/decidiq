@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * My actions (board DcMijnActies): a page header with "New action item", and
+ * My actions (board DcMyActions): a page header with "New action item", and
  * beside the work cards the next meeting with a link to its agenda, then the
  * meetings after that. "After that" skips the first meeting with the record
  * list's `offset` (nextcloud-vue feat/record-list-offset).

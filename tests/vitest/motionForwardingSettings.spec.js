@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin section Forward motions (board DcBeheer, Moties doorsturen): the
+ * The admin section Forward motions (board DcAdmin, Moties doorsturen): the
  * switch that makes a forwarded motion wait for the chair of the receiving
  * body, read from and written to the app settings.
  */

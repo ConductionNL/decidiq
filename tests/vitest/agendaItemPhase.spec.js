@@ -4,7 +4,7 @@
  *
  * agenda-item-phase-is-declared: the phase of an agenda item is the declared
  * `phase` (a legacy `status` is read as a fallback), and the agenda item page
- * shows it as a stage line, as DcAgendapunt draws it. This repo's vitest
+ * shows it as a stage line, as DcAgendaItem draws it. This repo's vitest
  * cannot mount a `.vue` file, so the wiring is asserted against the sources.
  *
  * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md

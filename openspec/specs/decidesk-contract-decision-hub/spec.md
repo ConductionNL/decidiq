@@ -296,7 +296,7 @@ it has one and who drafted it when, a status pill and "Open in decidiq". Its `de
 step bar in route order: a decided or skipped stage done (with when and by whom), the active one current (with whom it
 waits on), the rest to come (with their note).
 
-#### Scenario: DqZaakBesluiten
+#### Scenario: DqCaseDecisions
 
 - **GIVEN** a draft Woo decision whose route has Drafted done, Team lead initials active and two stages to come
 - **WHEN** the case's Decisions tab opens
@@ -323,7 +323,7 @@ The decisions leaf SHALL name a decision's drafter by its `proposer` when it has
 owner's account, read once per account from Nextcloud's user directory, else by the account id when the name cannot be
 read. The row's initials SHALL follow that name.
 
-#### Scenario: DqZaakBesluiten
+#### Scenario: DqCaseDecisions
 
 - **GIVEN** a decision without a proposer, owned by `pieter`, whose display name is Pieter Jansen
 - **WHEN** the card shows it

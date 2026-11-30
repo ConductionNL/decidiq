@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The decisions leaf as the board card dossiq's DqZaakBesluiten draws: each
+ * The decisions leaf as the board card dossiq's DqCaseDecisions draws: each
  * decision as a row (initials, title, a meta line, a status pill), its route
  * as a step bar (done, current, still to come, each with its line), and the
  * mandate notice that says who may take it.

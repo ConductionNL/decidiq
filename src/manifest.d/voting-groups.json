@@ -1,6 +1,6 @@
 {
 	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
-	"_note": "Voting groups (board DcBeheer, Stemgroepen): fixed groups of members of a body, kept by the secretariat. The admin page lists them and links here, where they are made and changed. No menu entry: the board places them on the admin page, not in the navigation.",
+	"_note": "Voting groups (board DcAdmin, Stemgroepen): fixed groups of members of a body, kept by the secretariat. The admin page lists them and links here, where they are made and changed. No menu entry: the board places them on the admin page, not in the navigation.",
 	"pages": [
 		{
 			"id": "VotingGroups",

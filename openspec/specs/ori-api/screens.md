@@ -1,5 +1,5 @@
 # Screens
 
-- DcToezeggingen https://identity.conduction.nl/screens/board?id=decidiq/DcToezeggingen
-- DcPersoon https://identity.conduction.nl/screens/board?id=decidiq/DcPersoon
+- DcCommitments https://identity.conduction.nl/screens/board?id=decidiq/DcCommitments
+- DcPerson https://identity.conduction.nl/screens/board?id=decidiq/DcPerson
 - No screen: the Open Raadsinformatie API itself (pub-03)

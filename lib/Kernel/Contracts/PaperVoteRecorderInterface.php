@@ -39,7 +39,7 @@ interface PaperVoteRecorderInterface {
 
 	/**
 	 * Record a named vote taken on paper: one ballot per member, entered by
-	 * the chair or the secretary (board DcStemmenInvoeren).
+	 * the chair or the secretary (board DcEnterVotes).
 	 *
 	 * Every ballot goes through the caster a member's own vote goes through,
 	 * so the round must be open and each member must sit in the meeting, hold

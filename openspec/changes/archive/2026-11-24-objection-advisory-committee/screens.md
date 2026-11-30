@@ -1,3 +1,3 @@
 # Screens
 
-- DcBezwaar https://identity.conduction.nl/screens/board?id=decidiq/DcBezwaar
+- DcObjection https://identity.conduction.nl/screens/board?id=decidiq/DcObjection

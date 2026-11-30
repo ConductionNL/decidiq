@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 
 <!--
- AdhocMeetingPage: the Nieuw overleg page of board DcAdhocOverleg
+ AdhocMeetingPage: the Nieuw overleg page of board DcAdhocMeeting
  (meeting-ad-hoc-with-guests Task 3, pla-20). Anyone sets up a meeting
  without a governing body on one page: title, date and time, place, an
  optional Talk conversation, agenda points, papers, and colleagues and

@@ -3,7 +3,7 @@
 
 /**
  * Invite a guest from outside to an ad hoc meeting (meeting-ad-hoc-with-
- * guests, pla-20, board DcAdhocOverleg). The guest is created, listed and
+ * guests, pla-20, board DcAdhocMeeting). The guest is created, listed and
  * mailed server side (GuestInvitationController), so the organiser's
  * rights and the share of the papers are checked in one place.
  *

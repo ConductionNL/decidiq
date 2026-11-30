@@ -2,7 +2,7 @@
 
 ## Why
 
-The admin page at /settings/admin/decidiq is one long page: five sections in `Settings.vue`, the menu structure and twelve child components that each draw a bare `<h3>`, with the version card at the end. The fleet change admin-settings-tabs (hydra, ADR-004 Settings amended; decision 29 Nov 2026) makes every Conduction admin page with more than one section one `CnAdminSettingsShell` with tabs: the board look, the underline strip, the open tab in the URL fragment, only the open tab mounted, and the version card first. hydra's adoption table (row 14) gives decidiq six tabs; board DcBeheerSysteem draws them.
+The admin page at /settings/admin/decidiq is one long page: five sections in `Settings.vue`, the menu structure and twelve child components that each draw a bare `<h3>`, with the version card at the end. The fleet change admin-settings-tabs (hydra, ADR-004 Settings amended; decision 29 Nov 2026) makes every Conduction admin page with more than one section one `CnAdminSettingsShell` with tabs: the board look, the underline strip, the open tab in the URL fragment, only the open tab mounted, and the version card first. hydra's adoption table (row 14) gives decidiq six tabs; board DcAdminSystem draws them.
 
 ## What changes
 

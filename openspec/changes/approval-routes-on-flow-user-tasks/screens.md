@@ -1,4 +1,4 @@
 # Screens
 
-- DcBesluitRoute https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitRoute
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
+- DcDecisionRoute https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionRoute
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision

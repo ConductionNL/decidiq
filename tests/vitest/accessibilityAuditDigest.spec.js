@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page's Accessibility section (board DcBeheerSysteem,
+ * The admin page's Accessibility section (board DcAdminSystem,
  * Toegankelijkheid): the audit report script also writes a digest that
  * ships with the app (lib/Settings/accessibility-audit.json), and the admin
  * page shows its standard, sample, result and findings.

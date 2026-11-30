@@ -1,4 +1,4 @@
 # Screens
 
-- DcMijnInspraak https://identity.conduction.nl/screens/board?id=decidiq/DcMijnInspraak
-- DcVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstel
+- DcMyParticipation https://identity.conduction.nl/screens/board?id=decidiq/DcMyParticipation
+- DcProposal https://identity.conduction.nl/screens/board?id=decidiq/DcProposal

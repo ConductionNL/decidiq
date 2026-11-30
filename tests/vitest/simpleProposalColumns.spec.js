@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The proposals list in the simple structure (board DcVoorstellen): the
+ * The proposals list in the simple structure (board DcProposals): the
  * columns read Title, Proposer, Body, Stage and Next meeting, in the board's
  * order, before the columns the list already had. The Portfolio holder
  * column is decisionPortfolioHolder.spec.js.

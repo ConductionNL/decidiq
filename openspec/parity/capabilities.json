@@ -979,8 +979,8 @@
 		},
 		"conflict-of-interest-authorization": {
 			"board": [
-				"DcAgendapunt",
-				"DcVoorstel"
+				"DcAgendaItem",
+				"DcProposal"
 			]
 		},
 		"decidesk-decision-events": {
@@ -997,7 +997,7 @@
 		},
 		"decidiq-push-notifications": {
 			"board": [
-				"DcMijnInstellingen"
+				"DcMySettings"
 			]
 		},
 		"declarative-dialect-integrity": {
@@ -1010,12 +1010,12 @@
 		},
 		"example-set-cards": {
 			"board": [
-				"DcEersteInrichting"
+				"DcFirstSetup"
 			]
 		},
 		"first-time-setup": {
 			"board": [
-				"DcEersteInrichting"
+				"DcFirstSetup"
 			]
 		},
 		"flow-request-decision": {
@@ -1024,8 +1024,8 @@
 		},
 		"generic-body-configuration": {
 			"board": [
-				"DcOrgaan",
-				"DcBeheer"
+				"DcGovernanceBody",
+				"DcAdmin"
 			]
 		},
 		"global-search": {
@@ -1051,13 +1051,13 @@
 		},
 		"meeting-agenda": {
 			"board": [
-				"DcVergadering",
-				"DcAgendaSjabloon"
+				"DcMeeting",
+				"DcAgendaTemplate"
 			]
 		},
 		"member-onboarding-in-plain-words": {
 			"board": [
-				"DcLidmaatschap"
+				"DcMembership"
 			]
 		},
 		"migrations-that-actually-run": {
@@ -1070,50 +1070,50 @@
 		},
 		"openregister-integration": {
 			"board": [
-				"DcBeheerSysteem"
+				"DcAdminSystem"
 			]
 		},
 		"p2-minutes-and-decisions-core-t2": {
 			"board": [
-				"DcNotulen"
+				"DcMinutes"
 			]
 		},
 		"parafering-route-runtime": {
 			"board": [
-				"DcBesluitRoute",
-				"DcVoorstelOndertekenaars"
+				"DcDecisionRoute",
+				"DcProposalSignatories"
 			]
 		},
 		"participation-and-engagement-authorization": {
 			"board": [
-				"DcMijnInspraak",
-				"DcVoorstel"
+				"DcMyParticipation",
+				"DcProposal"
 			]
 		},
 		"plain-words-for-groups-and-the-installation-step": {
 			"board": [
-				"DcEersteInrichting"
+				"DcFirstSetup"
 			]
 		},
 		"portal-citizen-create-actions": {
 			"board": [
-				"DcMijnInspraak"
+				"DcMyParticipation"
 			]
 		},
 		"portal-contribution": {
 			"board": [
-				"DcMijnInspraak"
+				"DcMyParticipation"
 			]
 		},
 		"questions-as-agenda-items": {
 			"board": [
-				"DcVergadering",
-				"DcAgendapunt"
+				"DcMeeting",
+				"DcAgendaItem"
 			]
 		},
 		"quorum-schema-declaration": {
 			"board": [
-				"DcVergadering"
+				"DcMeeting"
 			]
 		},
 		"register-seed-data": {
@@ -1122,7 +1122,7 @@
 		},
 		"retire-vve-template-surfaces": {
 			"board": [
-				"DcBeheer"
+				"DcAdmin"
 			]
 		},
 		"schemas-and-data-model": {
@@ -1240,9 +1240,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrganen",
-					"DcOrgaan",
-					"DcNieuwOrgaan"
+					"DcGovernanceBodies",
+					"DcGovernanceBody",
+					"DcNewGovernanceBody"
 				]
 			}
 		},
@@ -1284,8 +1284,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrgaan",
-					"DcPersoon"
+					"DcGovernanceBody",
+					"DcPerson"
 				]
 			}
 		},
@@ -1322,7 +1322,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1361,7 +1361,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1401,7 +1401,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcPersoon"
+				"board": "DcPerson"
 			}
 		},
 		{
@@ -1439,8 +1439,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrgaan",
-					"DcPersoon"
+					"DcGovernanceBody",
+					"DcPerson"
 				]
 			}
 		},
@@ -1481,7 +1481,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1521,7 +1521,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcLidmaatschap"
+				"board": "DcMembership"
 			}
 		},
 		{
@@ -1563,8 +1563,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcPersoon",
-					"DcOrgaan"
+					"DcPerson",
+					"DcGovernanceBody"
 				]
 			}
 		},
@@ -1606,8 +1606,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorstel",
-					"DcAgendapunt"
+					"DcProposal",
+					"DcAgendaItem"
 				]
 			}
 		},
@@ -1645,7 +1645,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1682,7 +1682,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1719,7 +1719,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1761,9 +1761,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrgaan",
-					"DcNieuwOrgaan",
-					"DcBeheer"
+					"DcGovernanceBody",
+					"DcNewGovernanceBody",
+					"DcAdmin"
 				]
 			}
 		},
@@ -1801,7 +1801,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBeheer"
+				"board": "DcAdmin"
 			}
 		},
 		{
@@ -1842,8 +1842,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrgaan",
-					"DcPersoon"
+					"DcGovernanceBody",
+					"DcPerson"
 				]
 			}
 		},
@@ -1881,7 +1881,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -1921,9 +1921,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergaderingen",
-					"DcNieuweVergadering",
-					"DcVergadering"
+					"DcMeetings",
+					"DcNewMeeting",
+					"DcMeeting"
 				]
 			}
 		},
@@ -1963,7 +1963,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderkalender"
+				"board": "DcMeetingCalendar"
 			}
 		},
 		{
@@ -2000,9 +2000,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergaderkalender",
-					"DcReeksBewerken",
-					"DcVergaderingPlanning"
+					"DcMeetingCalendar",
+					"DcEditSeries",
+					"DcMeetingSchedule"
 				]
 			}
 		},
@@ -2042,7 +2042,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderkalender"
+				"board": "DcMeetingCalendar"
 			}
 		},
 		{
@@ -2079,7 +2079,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergadering"
+				"board": "DcMeeting"
 			}
 		},
 		{
@@ -2116,7 +2116,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnInstellingen"
+				"board": "DcMySettings"
 			}
 		},
 		{
@@ -2155,7 +2155,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLangetermijnagenda"
+				"board": "DcLongTermAgenda"
 			}
 		},
 		{
@@ -2192,7 +2192,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingDeelnemers"
+				"board": "DcMeetingParticipants"
 			}
 		},
 		{
@@ -2232,7 +2232,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingDeelnemers"
+				"board": "DcMeetingParticipants"
 			}
 		},
 		{
@@ -2270,8 +2270,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcLiveVergadering",
-					"DcRapportages"
+					"DcLiveMeeting",
+					"DcReports"
 				]
 			}
 		},
@@ -2310,7 +2310,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNieuweVergadering"
+				"board": "DcNewMeeting"
 			}
 		},
 		{
@@ -2347,7 +2347,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcPCcycli"
+				"board": "DcPCCycles"
 			}
 		},
 		{
@@ -2383,7 +2383,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOverleg"
+				"board": "DcConsultationLinks"
 			}
 		},
 		{
@@ -2420,7 +2420,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendaSjabloon"
+				"board": "DcAgendaTemplate"
 			}
 		},
 		{
@@ -2461,9 +2461,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergadering",
-					"DcVergaderingOpenen",
-					"DcVergaderingSluiten"
+					"DcMeeting",
+					"DcOpenMeeting",
+					"DcCloseMeeting"
 				]
 			}
 		},
@@ -2501,8 +2501,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergadering",
-					"DcAgendapunt"
+					"DcMeeting",
+					"DcAgendaItem"
 				]
 			}
 		},
@@ -2543,7 +2543,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergadering"
+				"board": "DcMeeting"
 			}
 		},
 		{
@@ -2584,8 +2584,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAgendapunt",
-					"DcAgendapuntStukken"
+					"DcAgendaItem",
+					"DcAgendaItemDocuments"
 				]
 			}
 		},
@@ -2623,7 +2623,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendaSjabloon"
+				"board": "DcAgendaTemplate"
 			}
 		},
 		{
@@ -2663,7 +2663,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergadering"
+				"board": "DcMeeting"
 			}
 		},
 		{
@@ -2733,7 +2733,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLiveVergadering"
+				"board": "DcLiveMeeting"
 			}
 		},
 		{
@@ -2770,8 +2770,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"DcAgendapunt",
-					"DcLiveVergadering"
+					"DcAgendaItem",
+					"DcLiveMeeting"
 				]
 			},
 			"source": "coverage-2026-10-30"
@@ -2812,7 +2812,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendapunt"
+				"board": "DcAgendaItem"
 			}
 		},
 		{
@@ -2848,7 +2848,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergadering"
+				"board": "DcMeeting"
 			}
 		},
 		{
@@ -2884,7 +2884,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcStuk"
+				"board": "DcDocument"
 			}
 		},
 		{
@@ -2958,7 +2958,7 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergadering",
+					"DcMeeting",
 					"DcDashboard"
 				]
 			}
@@ -3029,7 +3029,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcStuk"
+				"board": "DcDocument"
 			}
 		},
 		{
@@ -3069,7 +3069,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendapunt"
+				"board": "DcAgendaItem"
 			}
 		},
 		{
@@ -3109,7 +3109,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLiveVergadering"
+				"board": "DcLiveMeeting"
 			}
 		},
 		{
@@ -3206,7 +3206,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcZaalscherm"
+				"board": "DcRoomScreen"
 			}
 		},
 		{
@@ -3244,8 +3244,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcLiveVergadering",
-					"DcBesluitVastleggen"
+					"DcLiveMeeting",
+					"DcRecordDecision"
 				]
 			}
 		},
@@ -3286,7 +3286,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingUitzending"
+				"board": "DcMeetingBroadcast"
 			}
 		},
 		{
@@ -3354,8 +3354,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcNotulen",
-					"DcVergaderingNotulen"
+					"DcMinutes",
+					"DcMeetingMinutes"
 				]
 			}
 		},
@@ -3393,8 +3393,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcNotulen",
-					"DcVergaderingNotulen"
+					"DcMinutes",
+					"DcMeetingMinutes"
 				]
 			}
 		},
@@ -3435,7 +3435,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingUitzending"
+				"board": "DcMeetingBroadcast"
 			}
 		},
 		{
@@ -3472,7 +3472,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLiveVergadering"
+				"board": "DcLiveMeeting"
 			}
 		},
 		{
@@ -3544,8 +3544,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergaderingDeelnemers",
-					"DcOverleg"
+					"DcMeetingParticipants",
+					"DcConsultationLinks"
 				]
 			}
 		},
@@ -3583,8 +3583,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBeheer",
-					"DcOrgaan"
+					"DcAdmin",
+					"DcGovernanceBody"
 				]
 			}
 		},
@@ -3625,10 +3625,10 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorstellen",
-					"DcNieuwVoorstel",
-					"DcAgendapunt",
-					"DcAgendapuntMoties"
+					"DcProposals",
+					"DcNewProposal",
+					"DcAgendaItem",
+					"DcAgendaItemMotions"
 				]
 			}
 		},
@@ -3667,8 +3667,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorstel",
-					"DcAmendement"
+					"DcProposal",
+					"DcAmendment"
 				]
 			}
 		},
@@ -3705,7 +3705,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAmendement"
+				"board": "DcAmendment"
 			}
 		},
 		{
@@ -3801,7 +3801,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemvolgorde"
+				"board": "DcVotingOrder"
 			}
 		},
 		{
@@ -3872,10 +3872,10 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorstel",
-					"DcMotieInStemming",
-					"DcMotieAangenomen",
-					"DcMotieVerworpen"
+					"DcProposal",
+					"DcMotionToVote",
+					"DcMotionAdopted",
+					"DcMotionRejected"
 				]
 			}
 		},
@@ -4035,7 +4035,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemuitslag"
+				"board": "DcVoteResult"
 			}
 		},
 		{
@@ -4102,7 +4102,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVoorstellen"
+				"board": "DcProposals"
 			}
 		},
 		{
@@ -4138,7 +4138,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcExporterenBijlagen"
+				"board": "DcExportAttachments"
 			}
 		},
 		{
@@ -4180,9 +4180,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcStemmingOpenen",
-					"DcStemronde",
-					"DcLiveVergadering"
+					"DcOpenVote",
+					"DcVotingRound",
+					"DcLiveMeeting"
 				]
 			}
 		},
@@ -4219,7 +4219,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemUitbrengen"
+				"board": "DcCastVote"
 			}
 		},
 		{
@@ -4257,8 +4257,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcStemuitslag",
-					"DcVergaderingBesluiten"
+					"DcVoteResult",
+					"DcMeetingDecisions"
 				]
 			}
 		},
@@ -4298,7 +4298,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemronde"
+				"board": "DcVotingRound"
 			}
 		},
 		{
@@ -4338,8 +4338,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcStemronde",
-					"DcStemuitslag"
+					"DcVotingRound",
+					"DcVoteResult"
 				]
 			}
 		},
@@ -4407,8 +4407,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorkeursstemming",
-					"DcStemronde"
+					"DcPreferenceVote",
+					"DcVotingRound"
 				]
 			}
 		},
@@ -4445,7 +4445,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemronde"
+				"board": "DcVotingRound"
 			}
 		},
 		{
@@ -4579,7 +4579,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemuitslag"
+				"board": "DcVoteResult"
 			}
 		},
 		{
@@ -4708,7 +4708,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcSchriftelijkBesluit"
+				"board": "DcWrittenDecision"
 			}
 		},
 		{
@@ -4778,7 +4778,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcPersoon"
+				"board": "DcPerson"
 			}
 		},
 		{
@@ -4815,7 +4815,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -4856,8 +4856,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcNotulen",
-					"DcVergaderingNotulen"
+					"DcMinutes",
+					"DcMeetingMinutes"
 				]
 			}
 		},
@@ -4898,7 +4898,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -4934,7 +4934,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -5000,7 +5000,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -5037,7 +5037,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -5077,10 +5077,10 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluiten",
-					"DcVergadering",
-					"DcNieuwBesluit",
-					"DcVergaderingBesluiten"
+					"DcDecisions",
+					"DcMeeting",
+					"DcNewDecision",
+					"DcMeetingDecisions"
 				]
 			}
 		},
@@ -5181,8 +5181,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluit",
-					"DcBesluitGerelateerd"
+					"DcDecision",
+					"DcDecisionRelated"
 				]
 			}
 		},
@@ -5280,7 +5280,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcNotulen"
+				"board": "DcMinutes"
 			}
 		},
 		{
@@ -5320,7 +5320,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcZoeken"
+				"board": "DcSearch"
 			}
 		},
 		{
@@ -5391,10 +5391,10 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluit",
-					"DcActie",
-					"DcOverleg",
-					"DcBesluitActiepunten"
+					"DcDecision",
+					"DcAction",
+					"DcConsultationLinks",
+					"DcDecisionActionItems"
 				]
 			}
 		},
@@ -5461,7 +5461,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnActies"
+				"board": "DcMyActions"
 			}
 		},
 		{
@@ -5531,9 +5531,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcToezeggingen",
-					"DcToezegging",
-					"DcNieuweToezegging"
+					"DcCommitments",
+					"DcCommitment",
+					"DcNewCommitment"
 				]
 			}
 		},
@@ -5571,7 +5571,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcToezeggingen"
+				"board": "DcCommitments"
 			}
 		},
 		{
@@ -5641,7 +5641,7 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcMijnActies",
+					"DcMyActions",
 					"DcDashboard"
 				]
 			}
@@ -5668,7 +5668,7 @@
 			"providerHow": "read-from-code",
 			"feature": "commitments-and-follow-up",
 			"featureConfidence": "high",
-			"note": "Goals record progress from commitments, action items and subgoals, but a decision cannot name its goal and the commitment count reads the retired schema. Reopened by decision 100 (8 Oct): board DcDoel draws it, so the decided-no of 28 Sep is withdrawn and the missing part is specified in goals-linked-to-decisions.",
+			"note": "Goals record progress from commitments, action items and subgoals, but a decision cannot name its goal and the commitment count reads the retired schema. Reopened by decision 100 (8 Oct): board DcGoal draws it, so the decided-no of 28 Sep is withdrawn and the missing part is specified in goals-linked-to-decisions.",
 			"notubiz": "unknown",
 			"ibabs": "unknown",
 			"go-raadsinformatie": "unknown",
@@ -5683,7 +5683,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcDoel"
+				"board": "DcGoal"
 			}
 		},
 		{
@@ -5720,8 +5720,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcStemuitslag",
-					"DcToezegging"
+					"DcVoteResult",
+					"DcCommitment"
 				]
 			}
 		},
@@ -5767,8 +5767,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluitRoute",
-					"DcBesluit"
+					"DcDecisionRoute",
+					"DcDecision"
 				]
 			}
 		},
@@ -5866,7 +5866,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBesluitRoute"
+				"board": "DcDecisionRoute"
 			}
 		},
 		{
@@ -5905,7 +5905,7 @@
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
 					"DcRegisters",
-					"DcMandaat"
+					"DcMandate"
 				]
 			}
 		},
@@ -5932,7 +5932,7 @@
 			"providerHow": "read-from-code",
 			"feature": "decision-management",
 			"featureConfidence": "high",
-			"note": "There is a list of urgent decisions, but no way to declare one and no ratification follow-up. Build urgent-decision-procedure first, then urgent-decisions-register. Reopened by decision 100 (8 Oct): board DcSpoedbesluiten draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in urgent-decisions-register.",
+			"note": "There is a list of urgent decisions, but no way to declare one and no ratification follow-up. Build urgent-decision-procedure first, then urgent-decisions-register. Reopened by decision 100 (8 Oct): board DcUrgentDecisions draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in urgent-decisions-register.",
 			"notubiz": "unknown",
 			"ibabs": "unknown",
 			"go-raadsinformatie": "unknown",
@@ -5947,7 +5947,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcSpoedbesluiten"
+				"board": "DcUrgentDecisions"
 			}
 		},
 		{
@@ -6014,9 +6014,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcConsultaties",
-					"DcBesluit",
-					"DcBesluitConsultatie"
+					"DcConsultations",
+					"DcDecision",
+					"DcDecisionConsultation"
 				]
 			}
 		},
@@ -6058,8 +6058,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcConsultaties",
-					"DcBesluitConsultatie"
+					"DcConsultations",
+					"DcDecisionConsultation"
 				]
 			}
 		},
@@ -6096,7 +6096,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcConsultaties"
+				"board": "DcConsultations"
 			}
 		},
 		{
@@ -6133,8 +6133,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcConsultaties",
-					"DcOrgaan"
+					"DcConsultations",
+					"DcGovernanceBody"
 				]
 			}
 		},
@@ -6171,7 +6171,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcBezwaar"
+				"board": "DcObjection"
 			}
 		},
 		{
@@ -6214,7 +6214,7 @@
 			},
 			"screen": {
 				"board": null,
-				"reason": "no screen: an integration endpoint other apps call; the decision itself is on DcBesluit"
+				"reason": "no screen: an integration endpoint other apps call; the decision itself is on DcDecision"
 			}
 		},
 		{
@@ -6254,7 +6254,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBestuursdocument"
+				"board": "DcGovernanceDocument"
 			}
 		},
 		{
@@ -6326,8 +6326,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVergadering",
-					"DcVergaderkalender"
+					"DcMeeting",
+					"DcMeetingCalendar"
 				]
 			}
 		},
@@ -6368,8 +6368,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluitPubliceren",
-					"DcBesluitPublicatie"
+					"DcPublishDecision",
+					"DcDecisionPublication"
 				]
 			}
 		},
@@ -6445,7 +6445,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcStemuitslag"
+				"board": "DcVoteResult"
 			}
 		},
 		{
@@ -6502,7 +6502,7 @@
 			"providerHow": "read-from-code",
 			"feature": "confidentiality",
 			"featureConfidence": "high",
-			"note": "A restriction with a structured legal ground can be recorded on a document, agenda item or decision. The planned end date and the imposing decision the board shows are missing. Reopened by decision 100 (8 Oct): board DcGeheimhouding draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in confidentiality-term-and-lapse.",
+			"note": "A restriction with a structured legal ground can be recorded on a document, agenda item or decision. The planned end date and the imposing decision the board shows are missing. Reopened by decision 100 (8 Oct): board DcConfidentiality draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in confidentiality-term-and-lapse.",
 			"notubiz": "partial",
 			"ibabs": "yes",
 			"go-raadsinformatie": "partial",
@@ -6517,7 +6517,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcGeheimhouding"
+				"board": "DcConfidentiality"
 			}
 		},
 		{
@@ -6540,7 +6540,7 @@
 			"providerHow": "read-from-code",
 			"feature": "confidentiality",
 			"featureConfidence": "high",
-			"note": "The board draws two endings: the restriction lapses when the council does not ratify it, and lifting at the end date needs a council decision. confidentiality-term-and-lapse makes the lapse automatic (closed meeting, ratification item without ratification) and puts the lifting on the agenda when the end date nears, without lifting on the date alone; REQ-EMB-003 of embargo-geheimhouding now names the lapse as its one exception. Needs Ruben: whether that reading of the row is enough, or whether a date-only automatic lift is wanted for grounds without ratification. Reopened by decision 100 (8 Oct): board DcGeheimhouding draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in confidentiality-term-and-lapse.",
+			"note": "The board draws two endings: the restriction lapses when the council does not ratify it, and lifting at the end date needs a council decision. confidentiality-term-and-lapse makes the lapse automatic (closed meeting, ratification item without ratification) and puts the lifting on the agenda when the end date nears, without lifting on the date alone; REQ-EMB-003 of embargo-geheimhouding now names the lapse as its one exception. Needs Ruben: whether that reading of the row is enough, or whether a date-only automatic lift is wanted for grounds without ratification. Reopened by decision 100 (8 Oct): board DcConfidentiality draws it, so the decided-no of 29 Sep is withdrawn and the missing part is specified in confidentiality-term-and-lapse.",
 			"notubiz": "unknown",
 			"ibabs": "partial",
 			"go-raadsinformatie": "unknown",
@@ -6555,7 +6555,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcGeheimhouding"
+				"board": "DcConfidentiality"
 			}
 		},
 		{
@@ -6661,7 +6661,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnInstellingen"
+				"board": "DcMySettings"
 			}
 		},
 		{
@@ -6700,7 +6700,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBesluitArchiveren"
+				"board": "DcArchiveDecision"
 			}
 		},
 		{
@@ -6801,8 +6801,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcPersoon",
-					"portaliq/PtStemgedrag"
+					"DcPerson",
+					"portaliq/PtVotingRecord"
 				]
 			}
 		},
@@ -6840,7 +6840,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcBeheerSysteem"
+				"board": "DcAdminSystem"
 			}
 		},
 		{
@@ -6936,7 +6936,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcModeratie"
+				"board": "DcModeration"
 			}
 		},
 		{
@@ -6972,7 +6972,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcPubliekeConsultatie"
+				"board": "DcPublicConsultation"
 			}
 		},
 		{
@@ -7011,7 +7011,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBudgetronde"
+				"board": "DcBudgetRound"
 			}
 		},
 		{
@@ -7047,7 +7047,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcBudgetronde"
+				"board": "DcBudgetRound"
 			}
 		},
 		{
@@ -7083,7 +7083,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcOrgaan"
+				"board": "DcGovernanceBody"
 			}
 		},
 		{
@@ -7122,7 +7122,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVoorstel"
+				"board": "DcProposal"
 			}
 		},
 		{
@@ -7161,7 +7161,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcMijnInspraak"
+				"board": "DcMyParticipation"
 			}
 		},
 		{
@@ -7196,9 +7196,9 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"DcMijnInspraak",
-					"DcPubliekeConsultatie",
-					"DcModeratie"
+					"DcMyParticipation",
+					"DcPublicConsultation",
+					"DcModeration"
 				]
 			},
 			"source": "coverage-2026-10-30"
@@ -7339,7 +7339,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcRapportages"
+				"board": "DcReports"
 			}
 		},
 		{
@@ -7379,7 +7379,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcRapportages"
+				"board": "DcReports"
 			}
 		},
 		{
@@ -7479,8 +7479,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOrgaan",
-					"DcZelfevaluatie"
+					"DcGovernanceBody",
+					"DcSelfEvaluation"
 				]
 			}
 		},
@@ -7521,9 +7521,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcRapportages",
-					"DcLiveVergadering",
-					"DcVergaderingPlanning"
+					"DcReports",
+					"DcLiveMeeting",
+					"DcMeetingSchedule"
 				]
 			}
 		},
@@ -7746,7 +7746,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcAuditverklaring"
+				"board": "DcAuditStatement"
 			}
 		},
 		{
@@ -7859,7 +7859,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAmendement"
+				"board": "DcAmendment"
 			}
 		},
 		{
@@ -8076,7 +8076,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnInstellingen"
+				"board": "DcMySettings"
 			}
 		},
 		{
@@ -8155,8 +8155,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAgendapunt",
-					"DcAgendapuntStukken"
+					"DcAgendaItem",
+					"DcAgendaItemDocuments"
 				]
 			}
 		},
@@ -8197,7 +8197,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcBeheerSysteem"
+				"board": "DcAdminSystem"
 			}
 		},
 		{
@@ -8272,7 +8272,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcBeheerSysteem"
+				"board": "DcAdminSystem"
 			}
 		},
 		{
@@ -8461,8 +8461,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBeheer",
-					"DcEersteInrichting"
+					"DcAdmin",
+					"DcFirstSetup"
 				]
 			}
 		},
@@ -8509,7 +8509,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderkalender"
+				"board": "DcMeetingCalendar"
 			}
 		},
 		{
@@ -8551,7 +8551,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingPlanning"
+				"board": "DcMeetingSchedule"
 			}
 		},
 		{
@@ -8592,7 +8592,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnInstellingen"
+				"board": "DcMySettings"
 			}
 		},
 		{
@@ -8630,8 +8630,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcExporterenBijlagen",
-					"DcNieuwBesluit"
+					"DcExportAttachments",
+					"DcNewDecision"
 				]
 			}
 		},
@@ -8671,8 +8671,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAgendapunt",
-					"DcAgendapuntStukken"
+					"DcAgendaItem",
+					"DcAgendaItemDocuments"
 				]
 			}
 		},
@@ -8712,9 +8712,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAgendapunt",
-					"DcBeheer",
-					"DcAgendapuntStukken"
+					"DcAgendaItem",
+					"DcAdmin",
+					"DcAgendaItemDocuments"
 				]
 			}
 		},
@@ -8756,7 +8756,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcArchief"
+				"board": "DcArchive"
 			}
 		},
 		{
@@ -8793,7 +8793,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcArchief"
+				"board": "DcArchive"
 			}
 		},
 		{
@@ -8869,7 +8869,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcBeheerSysteem"
+				"board": "DcAdminSystem"
 			}
 		},
 		{
@@ -8911,9 +8911,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAgendapunt",
-					"DcNotulen",
-					"DcVergaderingZaaksysteem"
+					"DcAgendaItem",
+					"DcMinutes",
+					"DcMeetingCaseSystem"
 				]
 			}
 		},
@@ -8952,7 +8952,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergadering"
+				"board": "DcMeeting"
 			}
 		},
 		{
@@ -8991,9 +8991,9 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcNotulen",
-					"DcVergaderingBesluiten",
-					"DcVoorstelOndertekenaars"
+					"DcMinutes",
+					"DcMeetingDecisions",
+					"DcProposalSignatories"
 				]
 			}
 		},
@@ -9036,8 +9036,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcBesluitRoute",
-					"DcMijnInstellingen"
+					"DcDecisionRoute",
+					"DcMySettings"
 				]
 			}
 		},
@@ -9079,7 +9079,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcZoeken"
+				"board": "DcSearch"
 			}
 		},
 		{
@@ -9116,7 +9116,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLangetermijnagenda"
+				"board": "DcLongTermAgenda"
 			}
 		},
 		{
@@ -9156,7 +9156,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcLangetermijnagenda"
+				"board": "DcLongTermAgenda"
 			}
 		},
 		{
@@ -9349,7 +9349,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcVergaderingUitzending"
+				"board": "DcMeetingBroadcast"
 			}
 		},
 		{
@@ -9391,8 +9391,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcNotulen",
-					"DcVergaderingZaaksysteem"
+					"DcMinutes",
+					"DcMeetingCaseSystem"
 				]
 			}
 		},
@@ -9434,7 +9434,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcThemapagina"
+				"board": "DcThemePage"
 			}
 		},
 		{
@@ -9505,7 +9505,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcMotieIndienen"
+				"board": "DcSubmitMotion"
 			}
 		},
 		{
@@ -9598,7 +9598,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcStemmenInvoeren"
+				"board": "DcEnterVotes"
 			}
 		},
 		{
@@ -9669,8 +9669,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcVoorstel",
-					"DcAmendement"
+					"DcProposal",
+					"DcAmendment"
 				]
 			}
 		},
@@ -9708,8 +9708,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcAmendement",
-					"DcVoorstel"
+					"DcAmendment",
+					"DcProposal"
 				]
 			}
 		},
@@ -9833,7 +9833,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcLidmaatschap"
+				"board": "DcMembership"
 			}
 		},
 		{
@@ -9941,7 +9941,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcMijnInstellingen"
+				"board": "DcMySettings"
 			}
 		},
 		{
@@ -9982,7 +9982,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendapunt"
+				"board": "DcAgendaItem"
 			}
 		},
 		{
@@ -10059,7 +10059,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcStuk"
+				"board": "DcDocument"
 			}
 		},
 		{
@@ -10288,7 +10288,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "DcAdhocOverleg"
+				"board": "DcAdhocMeeting"
 			}
 		},
 		{
@@ -10329,7 +10329,7 @@
 			},
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-				"board": "DcAgendapunt"
+				"board": "DcAgendaItem"
 			}
 		},
 		{
@@ -10391,8 +10391,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcOverleg",
-					"DcBesluit"
+					"DcConsultationLinks",
+					"DcDecision"
 				]
 			}
 		},
@@ -10423,8 +10423,8 @@
 			"screen": {
 				"canvas": "QAAxpcsFKBCvDUGbQbwtCa",
 				"board": [
-					"DcStemronde",
-					"DcBeheer"
+					"DcVotingRound",
+					"DcAdmin"
 				]
 			}
 		},
@@ -10486,7 +10486,7 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"DcVergaderingUitzending"
+					"DcMeetingBroadcast"
 				]
 			},
 			"source": "coverage-2026-10-30"
@@ -10500,7 +10500,7 @@
 			"decidiq": "partial",
 			"built": {
 				"state": "building",
-				"evidence": "lib/Settings/register.d/81-integrity-disclosures-in-plain-words.json AncillaryPosition.publicationDate: a verified public position with a past publication date is anonymously readable through OpenRegister's published predicate; staff keep the register on the person page (DcPersoon, rows bod-05 and bod-09). Missing half: lib/Portal/PortalContributionProvider.php offers the portal no ancillary-positions collection, so no portal page lists them.",
+				"evidence": "lib/Settings/register.d/81-integrity-disclosures-in-plain-words.json AncillaryPosition.publicationDate: a verified public position with a past publication date is anonymously readable through OpenRegister's published predicate; staff keep the register on the person page (DcPerson, rows bod-05 and bod-09). Missing half: lib/Portal/PortalContributionProvider.php offers the portal no ancillary-positions collection, so no portal page lists them.",
 				"owner": "ConductionNL/decidiq",
 				"change": "platform-baseline-on-nextcloud",
 				"requirement": "openspec/changes/archive/2026-11-25-platform-baseline-on-nextcloud/specs/platform-baseline :: REQ-PLB-007 Residents read members' ancillary positions without an account",
@@ -10517,8 +10517,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"DcPersoon",
-					"portaliq/PtStemgedrag"
+					"DcPerson",
+					"portaliq/PtVotingRecord"
 				]
 			},
 			"source": "coverage-2026-10-30"

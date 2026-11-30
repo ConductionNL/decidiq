@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The document page (board DcStuk): a paper of a meeting or an agenda item
+ * The document page (board DcDocument): a paper of a meeting or an agenda item
  * as a page of its own, with tabs Overview (its details and its file),
  * Notes and History, and what it is linked to beside them.
  */

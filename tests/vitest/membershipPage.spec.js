@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The membership page (board DcLidmaatschap): one person's seat on one body,
+ * The membership page (board DcMembership): one person's seat on one body,
  * with tabs Overview, Onboarding, Offboarding and History, the onboarding
  * and offboarding being the traject records that name this membership. The
  * person page links each membership to it.

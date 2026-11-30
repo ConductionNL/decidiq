@@ -32,7 +32,7 @@ Prerequisite: the OpenRegister rows in proposal.md. Tasks 1 to 4 can be built ag
 - [x] Implement
 - [x] Test (red first): compiler test cases per outcome
 
-### Task 4: Route tab reads the run (board DcBesluitRoute)
+### Task 4: Route tab reads the run (board DcDecisionRoute)
 - **spec_ref**: `openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run`, `#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away`
 - **files**: `src/utils/routeFromFlowRun.js` (new), `src/components/tabs/DecisionRouteTab.vue`, `l10n/` (labels "Huidig", "besloten", "actief", "in afwachting", "Vervanger", "Nog te doen")
 - **acceptance_criteria**:

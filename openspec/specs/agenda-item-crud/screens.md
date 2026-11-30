@@ -1,4 +1,4 @@
 # Screens
 
-- DcAgendapunt https://identity.conduction.nl/screens/board?id=decidiq/DcAgendapunt
-- DcAgendapuntMoties https://identity.conduction.nl/screens/board?id=decidiq/DcAgendapuntMoties
+- DcAgendaItem https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaItem
+- DcAgendaItemMotions https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaItemMotions

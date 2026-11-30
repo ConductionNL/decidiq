@@ -223,7 +223,7 @@ describe('buildConfidentialityStages (REQ-EMB-010, REQ-EMB-023)', () => {
 	})
 })
 
-describe('the four steps of board DcGeheimhouding (confidentiality-term-and-lapse)', () => {
+describe('the four steps of board DcConfidentiality (confidentiality-term-and-lapse)', () => {
 	const NOW = new Date('2026-10-01T12:00:00Z').getTime()
 	const example = {
 		lifecycle: 'imposed',

@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for PaperVoteController: who may enter a paper vote, and what
- * reaches the recorder (board DcStemmenInvoeren).
+ * reaches the recorder (board DcEnterVotes).
  *
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Controller

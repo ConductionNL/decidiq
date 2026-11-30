@@ -1,3 +1,3 @@
 # Screens
 
-- DcAuditverklaring https://identity.conduction.nl/screens/board?id=decidiq/DcAuditverklaring
+- DcAuditStatement https://identity.conduction.nl/screens/board?id=decidiq/DcAuditStatement

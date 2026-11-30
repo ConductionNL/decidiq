@@ -1,3 +1,3 @@
 # Screens
 
-- DcAgendapuntStukken https://identity.conduction.nl/screens/board?id=decidiq/DcAgendapuntStukken
+- DcAgendaItemDocuments https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaItemDocuments

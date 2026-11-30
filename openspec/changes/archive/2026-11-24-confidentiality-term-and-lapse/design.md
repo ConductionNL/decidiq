@@ -4,7 +4,7 @@ Read at decidiq development `d49a5ef2` (8 Oct 2026).
 
 ## Screen
 
-Board **DcGeheimhouding** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcGeheimhouding.dc.html`): "Een geheimhouding van opleggen tot bekrachtigen en opheffen, met de grond en waar zij op ligt."
+Board **DcConfidentiality** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcConfidentiality.dc.html`): "Een geheimhouding van opleggen tot bekrachtigen en opheffen, met de grond en waar zij op ligt."
 
 | Where on the board | What it shows | Source field |
 |---|---|---|

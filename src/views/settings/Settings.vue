@@ -9,7 +9,7 @@
 	<!-- One wrapper around the sections: nextcloud-vue 2.83 draws sections
 	     inside a wrapping element as cards in the admin shell's board grid. -->
 	<div class="decidiq-admin-settings">
-		<!-- Board DcBeheer, section Organisatie: the kind of organisation as
+		<!-- Board DcAdmin, section Organisatie: the kind of organisation as
 		     radio cards, then the register. Each saves the one field it changed
 		     through POST /api/settings (nextcloud-vue widget `save`), so an
 		     admin page without an object id can save it.
@@ -34,7 +34,7 @@
 				@saved="settingsStore.fetchSettings()" />
 		</CnSettingsSection>
 
-		<!-- Process template management: second on board DcBeheer, full width.
+		<!-- Process template management: second on board DcAdmin, full width.
 		     @spec openspec/specs/process-configuration/spec.md -->
 		<ProcessTemplates v-if="part === 'general'" :wide="true" />
 
@@ -287,7 +287,7 @@ export default {
 	props: {
 		/**
 		 * Which tab of the admin page this instance draws (hydra
-		 * admin-settings-tabs, board DcBeheerSysteem): `general` the
+		 * admin-settings-tabs, board DcAdminSystem): `general` the
 		 * organisation, the process templates and the organisation defaults;
 		 * `meetings` email voting; `publication` the ORI endpoint and the
 		 * citizen participation defaults.

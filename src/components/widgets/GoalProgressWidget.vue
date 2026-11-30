@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- The progress card of a goal (board DcDoel): the target value and the
+ The progress card of a goal (board DcGoal): the target value and the
  commitments, action items and sub-goals that point at it, each as "x of y"
  with a bar. A line with nothing to count is left out
  (goals-linked-to-decisions REQ-012).

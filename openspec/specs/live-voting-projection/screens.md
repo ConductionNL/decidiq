@@ -1,3 +1,3 @@
 # Screens
 
-- DcZaalscherm https://identity.conduction.nl/screens/board?id=decidiq/DcZaalscherm
+- DcRoomScreen https://identity.conduction.nl/screens/board?id=decidiq/DcRoomScreen

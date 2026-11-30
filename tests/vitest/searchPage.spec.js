@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The search page (board DcZoeken): one search over meetings, decisions,
+ * The search page (board DcSearch): one search over meetings, decisions,
  * minutes and documents, the four as a Type filter, each result opening its
  * own page. The page is config over nextcloud-vue's `search` page type with
  * `sources` (feat/search-page-sources).

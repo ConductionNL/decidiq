@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The tabs of the decidiq admin page (board DcBeheerSysteem, hydra
+ * The tabs of the decidiq admin page (board DcAdminSystem, hydra
  * admin-settings-tabs). The shell keeps the open tab in the fragment
  * (`#<id>`), so these ids are also the addresses other screens and
  * lib/Settings/connections.json link to.

@@ -19,7 +19,7 @@
 - [x] Implement: `lib/Service/GuestInvitationService.php`, `lib/Controller/GuestInvitationController.php` (POST /api/meetings/{id}/guests), `src/dialogs/GuestInviteDialog.vue`, `src/utils/guestInvitation.js`, Gast uitnodigen and the Medewerker/Gast column in `src/components/tabs/MeetingParticipantsTab.vue`
 - [x] Test: `tests/Unit/Service/GuestInvitationServiceTest.php` (payloads checked against the merged participant and meeting-attendance schemas), `tests/vitest/guestInvitation.spec.js`
 
-### Task 3: The Nieuw overleg page of board DcAdhocOverleg
+### Task 3: The Nieuw overleg page of board DcAdhocMeeting
 - **spec_ref**: `openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting`
 - **acceptance_criteria**:
   - The board draws one page to set up a meeting without a body: title, date and time, place, a Talk conversation, agenda points, papers, and colleagues and guests together, then Overleg aanmaken. Today the organiser creates the meeting on the Meetings index and adds agenda, papers and guests on the meeting page.

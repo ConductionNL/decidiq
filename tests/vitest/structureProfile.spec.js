@@ -292,7 +292,7 @@ describe('the simple profile', () => {
 			)
 		}
 		// Two entries are worded for the simple menu. My actions opens the
-		// work list of board DcMijnActies (page MyActions); the action item
+		// work list of board DcMyActions (page MyActions); the action item
 		// list it opened before is the card's "All action items" link.
 		expect(main.find((entry) => entry.id === 'ActionItems')).toMatchObject({
 			label: 'My actions',
@@ -443,7 +443,7 @@ describe('the simple profile', () => {
 			'UrgentDecisions',
 			'TopicThemes',
 		])
-		// Board DcVergaderingen opens its Ga naar group with the meeting
+		// Board DcMeetings opens its Ga naar group with the meeting
 		// calendar, before the long-term agenda and the P&C cycles.
 		expect(linksOf(built.pages.find((page) => page.id === 'Meetings'))).toEqual([
 			'MeetingsCalendar',

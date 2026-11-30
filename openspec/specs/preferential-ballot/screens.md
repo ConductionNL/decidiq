@@ -1,4 +1,4 @@
 # Screens
 
-- DcStemronde https://identity.conduction.nl/screens/board?id=decidiq/DcStemronde
-- DcVoorkeursstemming https://identity.conduction.nl/screens/board?id=decidiq/DcVoorkeursstemming
+- DcVotingRound https://identity.conduction.nl/screens/board?id=decidiq/DcVotingRound
+- DcPreferenceVote https://identity.conduction.nl/screens/board?id=decidiq/DcPreferenceVote

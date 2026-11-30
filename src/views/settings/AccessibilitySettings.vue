@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- Admin settings panel: accessibility (board DcBeheerSysteem,
+ Admin settings panel: accessibility (board DcAdminSystem,
  Toegankelijkheid). Shows the last WCAG 2.1 AA audit the app ships
  (lib/Settings/accessibility-audit.json, written by
  scripts/wcag-audit-report.mjs): the standard, the sample, the result and

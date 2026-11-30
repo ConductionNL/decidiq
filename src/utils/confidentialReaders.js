@@ -111,7 +111,7 @@ export function relationId(value) {
 
 /**
  * Who may read a closed item, as the item page says it under Kerngegevens
- * (board DcAgendapunt: "Alleen voor leden van {orgaan} en wie de griffie
+ * (board DcAgendaItem: "Alleen voor leden van {orgaan} en wie de griffie
  * toevoegt"). Null while the item is public, so nothing is shown.
  *
  * @param {object} item The agenda item.

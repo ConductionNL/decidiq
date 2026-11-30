@@ -1,5 +1,5 @@
 # Screens
 
-- DcToezeggingen https://identity.conduction.nl/screens/board?id=decidiq/DcToezeggingen
-- DcToezegging https://identity.conduction.nl/screens/board?id=decidiq/DcToezegging
-- DcNieuweToezegging https://identity.conduction.nl/screens/board?id=decidiq/DcNieuweToezegging
+- DcCommitments https://identity.conduction.nl/screens/board?id=decidiq/DcCommitments
+- DcCommitment https://identity.conduction.nl/screens/board?id=decidiq/DcCommitment
+- DcNewCommitment https://identity.conduction.nl/screens/board?id=decidiq/DcNewCommitment

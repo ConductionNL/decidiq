@@ -1,5 +1,5 @@
 # Screens
 
-- DcStemuitslag https://identity.conduction.nl/screens/board?id=decidiq/DcStemuitslag
-- DcVergaderingBesluiten https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingBesluiten
-- DcStemvolgorde https://identity.conduction.nl/screens/board?id=decidiq/DcStemvolgorde
+- DcVoteResult https://identity.conduction.nl/screens/board?id=decidiq/DcVoteResult
+- DcMeetingDecisions https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingDecisions
+- DcVotingOrder https://identity.conduction.nl/screens/board?id=decidiq/DcVotingOrder

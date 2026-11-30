@@ -9,7 +9,7 @@ depends_on:
 
 ## Summary
 
-A confidentiality restriction records the decision that imposed it and the latest date by which it should be lifted, its page shows the four steps board DcGeheimhouding draws, and it ends on its own in the one case the law ends it: the ratifying body met and did not ratify. When the planned end date comes, the lifting decision is put on the agenda; the system does not lift it, because "Opheffen kan alleen met een besluit van de raad".
+A confidentiality restriction records the decision that imposed it and the latest date by which it should be lifted, its page shows the four steps board DcConfidentiality draws, and it ends on its own in the one case the law ends it: the ratifying body met and did not ratify. When the planned end date comes, the lifting decision is put on the agenda; the system does not lift it, because "Opheffen kan alleen met een besluit van de raad".
 
 ## The rows this covers
 

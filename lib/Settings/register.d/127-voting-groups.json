@@ -2,7 +2,7 @@
   "x-openregister": {
     "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
   },
-  "_comment": "ADR-037 register fragment, change voting-groups (board DcBeheer, Stemgroepen). A voting group is a fixed set of members of one body, such as the whole council, the presidium or the members of a committee, kept by the secretariat so the chair can pick it when a voting round opens.",
+  "_comment": "ADR-037 register fragment, change voting-groups (board DcAdmin, Stemgroepen). A voting group is a fixed set of members of one body, such as the whole council, the presidium or the members of a committee, kept by the secretariat so the chair can pick it when a voting round opens.",
   "components": {
     "registers": {
       "decidiq": {

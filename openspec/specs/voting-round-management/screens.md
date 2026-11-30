@@ -1,7 +1,7 @@
 # Screens
 
-- DcStemmingOpenen https://identity.conduction.nl/screens/board?id=decidiq/DcStemmingOpenen
-- DcStemronde https://identity.conduction.nl/screens/board?id=decidiq/DcStemronde
-- DcLiveVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcLiveVergadering
-- DcStemuitslag https://identity.conduction.nl/screens/board?id=decidiq/DcStemuitslag
-- DcVoorkeursstemming https://identity.conduction.nl/screens/board?id=decidiq/DcVoorkeursstemming
+- DcOpenVote https://identity.conduction.nl/screens/board?id=decidiq/DcOpenVote
+- DcVotingRound https://identity.conduction.nl/screens/board?id=decidiq/DcVotingRound
+- DcLiveMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcLiveMeeting
+- DcVoteResult https://identity.conduction.nl/screens/board?id=decidiq/DcVoteResult
+- DcPreferenceVote https://identity.conduction.nl/screens/board?id=decidiq/DcPreferenceVote

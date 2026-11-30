@@ -1,5 +1,5 @@
 /**
- * The admin page splits into the tabs of board DcBeheerSysteem (hydra
+ * The admin page splits into the tabs of board DcAdminSystem (hydra
  * admin-settings-tabs): General, Meetings and voting, People and rights,
  * Publication, Documents and Accessibility. The version card comes first,
  * every section the page had sits in the panel of its tab, each child sits

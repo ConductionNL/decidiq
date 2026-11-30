@@ -1,3 +1,3 @@
 # Screens
 
-- DcPCcycli https://identity.conduction.nl/screens/board?id=decidiq/DcPCcycli
+- DcPCCycles https://identity.conduction.nl/screens/board?id=decidiq/DcPCCycles

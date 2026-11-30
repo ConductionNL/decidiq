@@ -1,3 +1,3 @@
 # Screens
 
-- DcDoel https://identity.conduction.nl/screens/board?id=decidiq/DcDoel
+- DcGoal https://identity.conduction.nl/screens/board?id=decidiq/DcGoal

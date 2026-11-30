@@ -136,7 +136,7 @@
 	"pages": [
 		{
 			"id": "PersonDetail",
-			"_note": "The person page in the simple structure (board DcPersoon): tabs Overview, Memberships, Voting record, Other positions and Gifts. Gifts is the declared gifts and invitations this person received (declared-gift.recipient), the list the body page shows per body. The full structure keeps the manifest's stack.",
+			"_note": "The person page in the simple structure (board DcPerson): tabs Overview, Memberships, Voting record, Other positions and Gifts. Gifts is the declared gifts and invitations this person received (declared-gift.recipient), the list the body page shows per body. The full structure keeps the manifest's stack.",
 			"config": {
 				"layout": [
 					{
@@ -392,11 +392,11 @@
 					"portfolioHolder"
 				]
 			},
-			"_note": "THE COLUMNS follow board DcVoorstellen: Title, Proposer, Body (the decision's governingBody) and Stage, then Next meeting (the meeting the proposal is on, by its title), before the columns the list already had. Portfolio holder is the decision's portfolioHolder (register fragment 126), by name."
+			"_note": "THE COLUMNS follow board DcProposals: Title, Proposer, Body (the decision's governingBody) and Stage, then Next meeting (the meeting the proposal is on, by its title), before the columns the list already had. Portfolio holder is the decision's portfolioHolder (register fragment 126), by name."
 		},
 		{
 			"id": "MinutesDetail",
-			"_note": "The minutes page in the simple structure (board DcNotulen): tabs Overview (the minutes, the notes per agenda item, draft and send, approval), Signers, Documents and Publication; the key facts beside them. The board's Transcription, Versions and Action items tabs are not drawn: the minutes record has no transcription, version list or action items of its own (the transcription is on the meeting page). The full structure keeps the manifest's stack.",
+			"_note": "The minutes page in the simple structure (board DcMinutes): tabs Overview (the minutes, the notes per agenda item, draft and send, approval), Signers, Documents and Publication; the key facts beside them. The board's Transcription, Versions and Action items tabs are not drawn: the minutes record has no transcription, version list or action items of its own (the transcription is on the meeting page). The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -542,7 +542,7 @@
 		},
 		{
 			"id": "CommitmentDetail",
-			"_note": "The commitment page in the simple structure (board DcToezegging): tabs Overview, Progress, Documents, Related and History, the key facts and the publication actions beside them. The full structure keeps the manifest's stack. The progress block is named by its registry component, because a tab resolves a widget by type.",
+			"_note": "The commitment page in the simple structure (board DcCommitment): tabs Overview, Progress, Documents, Related and History, the key facts and the publication actions beside them. The full structure keeps the manifest's stack. The progress block is named by its registry component, because a tab resolves a widget by type.",
 			"config": {
 				"sideColumn": [
 					{
@@ -647,7 +647,7 @@
 		},
 		{
 			"id": "ActionItemDetail",
-			"_note": "The action item page in the simple structure (board DcActie): tabs Overview, Documents, Related and History, the key facts (status, assignee, deadline) beside them. The full structure keeps the manifest's stack.",
+			"_note": "The action item page in the simple structure (board DcAction): tabs Overview, Documents, Related and History, the key facts (status, assignee, deadline) beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -723,7 +723,7 @@
 		},
 		{
 			"id": "DecisionDetail",
-			"_note": "The decision page in the simple structure (openspec/changes/simple-decision-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`, the decision's own state. Each state has ONE primary button, the transition that leaves it, and the button posts to the same guarded endpoint the Lifecycle block uses (POST /api/decisions/{id}/transition). The server decides who may use it: a chair-only transition a member tries is refused there, and the refusal is shown. `enacted` leads to Publish, which posts to the publication endpoint the Publication block uses. NOTHING IS TAKEN AWAY: the Lifecycle block is the last entry under More, with every transition the server offers, the chair-only mark and the publish prompt of a body that asks for one. THE SIX BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component (`configPatch.widgets`), because a tab resolves a widget by type and a `custom` one only resolves through the page's slot map, which a tab does not read. THE STEP BAR is display only. QUICK ACTIONS: Archive and the discussion and integrations page. Archive is beside the primary button on a decided or enacted decision, so an enacted decision that is already public (where Publish no longer shows) still has a button for its next step and never a finished checklist with nothing to press. Adding a document or an action item stays inside its own block (Documents, More): the library has no header action that opens a block's own add dialog, and none is invented here. THE WHAT-NOW CHECKLIST IS ADVICE, NOT A GATE: an unticked item does not stop the button, because the server does not require those fields for the transition and this page adds no rule of its own. THE SIDE COLUMN is one card, Key facts. It leads with the decision type, which every decision has, so the card is never an empty box; the library cannot hide an empty side card. THE TAB STRIP FOLLOWS BOARD DcBesluit: Overview (the content and the governance), Route and voting, Documents, Consultation, Publication and History, the record history as the last tab. A WRITTEN RESOLUTION (board DcSchriftelijkBesluit, resolutionType written-resolution) is taken by the members' written responses: its Responses tab, shown on such a decision only, lists the consultation responses that name it (relatedDecision), and a member adds theirs there.",
+			"_note": "The decision page in the simple structure (openspec/changes/simple-decision-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`, the decision's own state. Each state has ONE primary button, the transition that leaves it, and the button posts to the same guarded endpoint the Lifecycle block uses (POST /api/decisions/{id}/transition). The server decides who may use it: a chair-only transition a member tries is refused there, and the refusal is shown. `enacted` leads to Publish, which posts to the publication endpoint the Publication block uses. NOTHING IS TAKEN AWAY: the Lifecycle block is the last entry under More, with every transition the server offers, the chair-only mark and the publish prompt of a body that asks for one. THE SIX BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component (`configPatch.widgets`), because a tab resolves a widget by type and a `custom` one only resolves through the page's slot map, which a tab does not read. THE STEP BAR is display only. QUICK ACTIONS: Archive and the discussion and integrations page. Archive is beside the primary button on a decided or enacted decision, so an enacted decision that is already public (where Publish no longer shows) still has a button for its next step and never a finished checklist with nothing to press. Adding a document or an action item stays inside its own block (Documents, More): the library has no header action that opens a block's own add dialog, and none is invented here. THE WHAT-NOW CHECKLIST IS ADVICE, NOT A GATE: an unticked item does not stop the button, because the server does not require those fields for the transition and this page adds no rule of its own. THE SIDE COLUMN is one card, Key facts. It leads with the decision type, which every decision has, so the card is never an empty box; the library cannot hide an empty side card. THE TAB STRIP FOLLOWS BOARD DcDecision: Overview (the content and the governance), Route and voting, Documents, Consultation, Publication and History, the record history as the last tab. A WRITTEN RESOLUTION (board DcWrittenDecision, resolutionType written-resolution) is taken by the members' written responses: its Responses tab, shown on such a decision only, lists the consultation responses that name it (relatedDecision), and a member adds theirs there.",
 			"config": {
 				"stageField": "lifecycle",
 				"primaryActionByStage": {
@@ -1353,7 +1353,7 @@
 		},
 		{
 			"id": "MotionDetail",
-			"_note": "The motion page in the simple structure (openspec/changes/simple-decision-page). A motion is a decision, and its page gets the same header: the state as a pill, ONE primary button for the step that leaves the state, and a what-now card. The buttons post to the endpoint the Stage block uses (POST /api/motions/{id}/transition), so the server decides who may take a step, as it does today. `voting` has two ways out. Recording the motion as adopted is the primary button and recording it as rejected is a quick action beside it. Withdrawing and archiving stay in the Stage block, which is unchanged and still on the page. THE BLOCKS ARE NOT REGROUPED INTO TABS HERE: that is done for the decision page only. THE TABS (boards DcVoorstel, DcVoorstelOndertekenaars, DcStemvolgorde, DcStemuitslag): Overview, Papers, Amendments, Voting and History in the strip; Signers, Voting order and Stage under More, as on the boards where they show only when they apply. Beside the tabs: the key facts, the residents' advisory vote and the conflicts of interest.",
+			"_note": "The motion page in the simple structure (openspec/changes/simple-decision-page). A motion is a decision, and its page gets the same header: the state as a pill, ONE primary button for the step that leaves the state, and a what-now card. The buttons post to the endpoint the Stage block uses (POST /api/motions/{id}/transition), so the server decides who may take a step, as it does today. `voting` has two ways out. Recording the motion as adopted is the primary button and recording it as rejected is a quick action beside it. Withdrawing and archiving stay in the Stage block, which is unchanged and still on the page. THE BLOCKS ARE NOT REGROUPED INTO TABS HERE: that is done for the decision page only. THE TABS (boards DcProposal, DcProposalSignatories, DcVotingOrder, DcVoteResult): Overview, Papers, Amendments, Voting and History in the strip; Signers, Voting order and Stage under More, as on the boards where they show only when they apply. Beside the tabs: the key facts, the residents' advisory vote and the conflicts of interest.",
 			"config": {
 				"stageField": "lifecycle",
 				"primaryActionByStage": {
@@ -1641,7 +1641,7 @@
 						"type": "detail-sections",
 						"title": "Amendments",
 						"icon": "FileSign",
-						"_note": "motion-change-recommendations (REQ-MCR-006): Recommended changes directly below Amendments, as board DcVoorstel places the card.",
+						"_note": "motion-change-recommendations (REQ-MCR-006): Recommended changes directly below Amendments, as board DcProposal places the card.",
 						"content": {
 							"sections": [
 								{
@@ -1769,7 +1769,7 @@
 		},
 		{
 			"id": "MeetingDetail",
-			"_note": "The meeting page in the simple structure (openspec/changes/simple-meeting-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`, the meeting's own state. Each state but `closed` has ONE primary button, and it posts to the guarded endpoint the Stage block uses (POST /api/meetings/{id}/lifecycle) with the action and nothing else. The server decides who may use it: the chair or the secretary of the meeting, or an administrator. A member who presses it is refused there and the refusal is shown; the step bar asks the server first and says so in words (MeetingStepBar). ONLY FOUR OF THE SIX STEPS ARE BUTTONS HERE: convene, open, resume and close. Pause and adjourn are switched off per governance domain on the server (WorkflowService), and a manifest cannot know the domain, so those two stay in the Stage block, which draws exactly the steps the server offers. Close is the primary button of a meeting in session and sits under More in the other states the server allows it from. THE STAGE BLOCK IS STILL ON THE PAGE, the last entry under More. A CLOSED MEETING has no next step and so no card: its work is in the Minutes and Decisions tabs. A paused or adjourned meeting has its button and no card, because no field of a meeting says what a break still needs. THE NINETEEN BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component (`configPatch.widgets`), because a tab resolves a widget by type and a `custom` one only resolves through the page's slot map, which a tab does not read. THE WHAT-NOW CHECKLIST IS ADVICE, with one exception: the server refuses to open a meeting without a quorum where the rules of the body ask for one, and that item says so. THE SIDE COLUMN is one card, Key facts. It leads with the date, which every meeting has, so the card is never an empty box. NO LINK TO THE LIVE SCREEN IS ADDED: that button is for the chair and the secretary only (REQ-AMP-004) and stays in the Agenda block, which asks the server who is looking. THE TAB STRIP FOLLOWS THE BOARDS (DcVergadering, DcVergaderingPlanning): Overview (the planning panel), Agenda, Participants, Papers, Decisions, Minutes and History, the record history as the last tab; Broadcast, Case system, Audit statements and Stage under More. The agenda tab carries `default`, so a library that knows the key opens a meeting on its agenda as the board does.",
+			"_note": "The meeting page in the simple structure (openspec/changes/simple-meeting-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`, the meeting's own state. Each state but `closed` has ONE primary button, and it posts to the guarded endpoint the Stage block uses (POST /api/meetings/{id}/lifecycle) with the action and nothing else. The server decides who may use it: the chair or the secretary of the meeting, or an administrator. A member who presses it is refused there and the refusal is shown; the step bar asks the server first and says so in words (MeetingStepBar). ONLY FOUR OF THE SIX STEPS ARE BUTTONS HERE: convene, open, resume and close. Pause and adjourn are switched off per governance domain on the server (WorkflowService), and a manifest cannot know the domain, so those two stay in the Stage block, which draws exactly the steps the server offers. Close is the primary button of a meeting in session and sits under More in the other states the server allows it from. THE STAGE BLOCK IS STILL ON THE PAGE, the last entry under More. A CLOSED MEETING has no next step and so no card: its work is in the Minutes and Decisions tabs. A paused or adjourned meeting has its button and no card, because no field of a meeting says what a break still needs. THE NINETEEN BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component (`configPatch.widgets`), because a tab resolves a widget by type and a `custom` one only resolves through the page's slot map, which a tab does not read. THE WHAT-NOW CHECKLIST IS ADVICE, with one exception: the server refuses to open a meeting without a quorum where the rules of the body ask for one, and that item says so. THE SIDE COLUMN is one card, Key facts. It leads with the date, which every meeting has, so the card is never an empty box. NO LINK TO THE LIVE SCREEN IS ADDED: that button is for the chair and the secretary only (REQ-AMP-004) and stays in the Agenda block, which asks the server who is looking. THE TAB STRIP FOLLOWS THE BOARDS (DcMeeting, DcMeetingSchedule): Overview (the planning panel), Agenda, Participants, Papers, Decisions, Minutes and History, the record history as the last tab; Broadcast, Case system, Audit statements and Stage under More. The agenda tab carries `default`, so a library that knows the key opens a meeting on its agenda as the board does.",
 			"config": {
 				"stageField": "lifecycle",
 				"primaryActionByStage": {
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "AmendmentDetail",
-			"_note": "The amendment page in the simple structure (openspec/changes/simple-amendment-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`. An amendment has a shorter road than a decision: draft, proposed, deliberating, voting, decided (MotionLifecycleTransitioner::AMENDMENT_TRANSITIONS). TWO STEPS ARE HEADER BUTTONS: submitting a draft and starting the debate. They post to POST /api/amendments/{id}/transition with `newState` and nothing else. That endpoint exists and is guarded on the server (the chair group, or an administrator where none is set), and until now no control on any page called it, so an amendment could not leave draft from the page at all. THE VOTE IS NOT A HEADER BUTTON, on purpose. The same endpoint would accept `voting` and `decided`, and taking those steps there skips two things the Voting round block does on the server: it holds the voting order of the amendments when a round opens, and it writes an adopted amendment into the text of its motion when the round closes. So the vote stays in the Voting round block, which is a tab of its own here, and the step bar says so. NO ENDPOINT TELLS A PAGE WHETHER THE READER MAY TAKE A STEP ON AN AMENDMENT, so the step bar says who takes the first two steps for every reader, and the server's refusal is shown to anyone else who presses. THE THREE BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component, because a tab resolves a widget by type. THE WHAT-NOW CHECKLIST IS ADVICE: the server asks for none of those fields before a step. THE SIDE COLUMN is one card, Key facts. It leads with the decision type, which every decision has, so the card is never an empty box. NO QUICK ACTION: the link to the motion is in the Parent motion block, which reads both spellings of that link (`amends` and the retired `parentMotion`); a header link could read one. THE TAB STRIP FOLLOWS BOARD DcAmendement: Overview (the amendment and its motion), Text changes, Voting round and History, the record history as the last tab. Text changes carries `default`, so a library that knows the key opens the page on it as the board does.",
+			"_note": "The amendment page in the simple structure (openspec/changes/simple-amendment-page). The full structure has no overlay, so its page is today's page. STAGE: `lifecycle`. An amendment has a shorter road than a decision: draft, proposed, deliberating, voting, decided (MotionLifecycleTransitioner::AMENDMENT_TRANSITIONS). TWO STEPS ARE HEADER BUTTONS: submitting a draft and starting the debate. They post to POST /api/amendments/{id}/transition with `newState` and nothing else. That endpoint exists and is guarded on the server (the chair group, or an administrator where none is set), and until now no control on any page called it, so an amendment could not leave draft from the page at all. THE VOTE IS NOT A HEADER BUTTON, on purpose. The same endpoint would accept `voting` and `decided`, and taking those steps there skips two things the Voting round block does on the server: it holds the voting order of the amendments when a round opens, and it writes an adopted amendment into the text of its motion when the round closes. So the vote stays in the Voting round block, which is a tab of its own here, and the step bar says so. NO ENDPOINT TELLS A PAGE WHETHER THE READER MAY TAKE A STEP ON AN AMENDMENT, so the step bar says who takes the first two steps for every reader, and the server's refusal is shown to anyone else who presses. THE THREE BLOCKS THE MANIFEST DECLARES AS `custom` are named here by their registry component, because a tab resolves a widget by type. THE WHAT-NOW CHECKLIST IS ADVICE: the server asks for none of those fields before a step. THE SIDE COLUMN is one card, Key facts. It leads with the decision type, which every decision has, so the card is never an empty box. NO QUICK ACTION: the link to the motion is in the Parent motion block, which reads both spellings of that link (`amends` and the retired `parentMotion`); a header link could read one. THE TAB STRIP FOLLOWS BOARD DcAmendment: Overview (the amendment and its motion), Text changes, Voting round and History, the record history as the last tab. Text changes carries `default`, so a library that knows the key opens the page on it as the board does.",
 			"config": {
 				"stageField": "lifecycle",
 				"primaryActionByStage": {
@@ -3126,7 +3126,7 @@
 		},
 		{
 			"id": "GovernanceBodyDetail",
-			"_note": "The body page in the simple structure (boards DcOrgaan, DcZelfevaluatie): tabs Overview, Members, Meetings, Documents and History; the key facts and the workspace beside them. The board lists the other blocks (working method, positions, composition, consultations, remuneration) in the Actions menu under Go to, so they are tabs under More here, one per block in the board's order; nextcloud-vue's board look moves More into the Actions menu. No block is dropped. The full structure keeps the manifest's stack.",
+			"_note": "The body page in the simple structure (boards DcGovernanceBody, DcSelfEvaluation): tabs Overview, Members, Meetings, Documents and History; the key facts and the workspace beside them. The board lists the other blocks (working method, positions, composition, consultations, remuneration) in the Actions menu under Go to, so they are tabs under More here, one per block in the board's order; nextcloud-vue's board look moves More into the Actions menu. No block is dropped. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3396,7 +3396,7 @@
 		},
 		{
 			"id": "AgendaItemDetail",
-			"_note": "The agenda item page in the simple structure (boards DcAgendapunt, DcAgendapuntStukken, DcAgendapuntMoties): tabs Overview (the item and its type-specific fields), Papers (documents, document details, papers as PDF), Motions and Case; the key facts, the conflicts of interest and the paper summaries beside them. The board's Speakers tab is not drawn as a tab: the item's public speakers (inspreekrecht-plenair, approved slots and pending requests) sit in the side column, and the live speaker queue stays on the live meeting screen. The full structure keeps the manifest's stack.",
+			"_note": "The agenda item page in the simple structure (boards DcAgendaItem, DcAgendaItemDocuments, DcAgendaItemMotions): tabs Overview (the item and its type-specific fields), Papers (documents, document details, papers as PDF), Motions and Case; the key facts, the conflicts of interest and the paper summaries beside them. The board's Speakers tab is not drawn as a tab: the item's public speakers (inspreekrecht-plenair, approved slots and pending requests) sit in the side column, and the live speaker queue stays on the live meeting screen. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3587,7 +3587,7 @@
 		},
 		{
 			"id": "GoalDetail",
-			"_note": "The goal page in the simple structure (board DcDoel): the step bar (Draft, Active, Achieved with their dates) over tabs Overview, Related and History, the key facts and the parent goal beside them. The full structure keeps the manifest's stack. THE OVERVIEW (board DcDoel, goals-linked-to-decisions Task 4) holds the progress card (target value, commitments settled, action items done, sub-goals reached, each \"x of y\", a line with a zero total hidden), the goal, its sub-goals (goals whose parentGoal is this one; Add sub-goal fills in the parent) and what contributes to it: every commitment, action item, planned agenda item and decision that names this goal, with the total and View all n. THE FOUR CUSTOM BLOCKS are named here by their registry component (configPatch.widgets), because a tab resolves a widget by type.",
+			"_note": "The goal page in the simple structure (board DcGoal): the step bar (Draft, Active, Achieved with their dates) over tabs Overview, Related and History, the key facts and the parent goal beside them. The full structure keeps the manifest's stack. THE OVERVIEW (board DcGoal, goals-linked-to-decisions Task 4) holds the progress card (target value, commitments settled, action items done, sub-goals reached, each \"x of y\", a line with a zero total hidden), the goal, its sub-goals (goals whose parentGoal is this one; Add sub-goal fills in the parent) and what contributes to it: every commitment, action item, planned agenda item and decision that names this goal, with the total and View all n. THE FOUR CUSTOM BLOCKS are named here by their registry component (configPatch.widgets), because a tab resolves a widget by type.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3714,7 +3714,7 @@
 		},
 		{
 			"id": "AuthorityDelegationDetail",
-			"_note": "The delegation and mandate page in the simple structure (board DcMandaat): tabs Overview (the sub-mandate chain, then the delegation), Documents, Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
+			"_note": "The delegation and mandate page in the simple structure (board DcMandate): tabs Overview (the sub-mandate chain, then the delegation), Documents, Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3814,7 +3814,7 @@
 		},
 		{
 			"id": "ConfidentialityRestrictionDetail",
-			"_note": "The confidentiality page in the simple structure (board DcGeheimhouding): the header with the status pill, the ratification line and the stepper as in the full structure; tabs Overview (the status timeline, the restriction, what it covers and its ground), Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
+			"_note": "The confidentiality page in the simple structure (board DcConfidentiality): the header with the status pill, the ratification line and the stepper as in the full structure; tabs Overview (the status timeline, the restriction, what it covers and its ground), Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3924,7 +3924,7 @@
 		},
 		{
 			"id": "AuditStatementDetail",
-			"_note": "The audit statement page in the simple structure (board DcAuditverklaring): tabs Overview, Papers and History; the key facts and the linked records beside them. The full structure keeps the manifest's stack.",
+			"_note": "The audit statement page in the simple structure (board DcAuditStatement): tabs Overview, Papers and History; the key facts and the linked records beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -3995,7 +3995,7 @@
 		},
 		{
 			"id": "BudgetRoundDetail",
-			"_note": "The budget round page in the simple structure (board DcBudgetronde): tabs Overview (the round, the budget and the proposals), Documents and History, the key facts beside them. The full structure keeps the manifest's stack.",
+			"_note": "The budget round page in the simple structure (board DcBudgetRound): tabs Overview (the round, the budget and the proposals), Documents and History, the key facts beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{
@@ -4089,7 +4089,7 @@
 		},
 		{
 			"id": "ConsultationDetail",
-			"_note": "The public consultation page in the simple structure (boards DcPubliekeConsultatie, DcModeratie): tabs Overview (the consultation and its counts), Reactions (the moderation queue, then all reactions), Documents, Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
+			"_note": "The public consultation page in the simple structure (boards DcPublicConsultation, DcModeration): tabs Overview (the consultation and its counts), Reactions (the moderation queue, then all reactions), Documents, Related and History, the key facts beside them. The full structure keeps the manifest's stack.",
 			"config": {
 				"sideColumn": [
 					{

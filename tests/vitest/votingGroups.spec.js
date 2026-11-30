@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Voting groups (board DcBeheer, Stemgroepen): fixed groups of members of a
+ * Voting groups (board DcAdmin, Stemgroepen): fixed groups of members of a
  * body, kept by the secretariat. Register fragment 127 declares the schema
  * and attaches it to the register; the admin page lists the groups and
  * links to the page where they are made and changed.

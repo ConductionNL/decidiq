@@ -1,6 +1,6 @@
 # Screens
 
-- DcAgendapunt https://identity.conduction.nl/screens/board?id=decidiq/DcAgendapunt
-- DcAgendapuntStukken https://identity.conduction.nl/screens/board?id=decidiq/DcAgendapuntStukken
-- DcNotulen https://identity.conduction.nl/screens/board?id=decidiq/DcNotulen
-- DcVergaderingZaaksysteem https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingZaaksysteem
+- DcAgendaItem https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaItem
+- DcAgendaItemDocuments https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaItemDocuments
+- DcMinutes https://identity.conduction.nl/screens/board?id=decidiq/DcMinutes
+- DcMeetingCaseSystem https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingCaseSystem

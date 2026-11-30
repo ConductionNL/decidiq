@@ -1,3 +1,3 @@
 # Screens
 
-- DcBesluitPubliceren https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitPubliceren
+- DcPublishDecision https://identity.conduction.nl/screens/board?id=decidiq/DcPublishDecision

@@ -4,7 +4,7 @@ Read at decidiq development `d49a5ef2` (8 Oct 2026).
 
 ## Screen
 
-Board **DcSpoedbesluiten** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcSpoedbesluiten.dc.html`): "Alle spoedbesluiten op één lijst zien, met wie de spoed verklaarde en welke nog bekrachtiging van de raad nodig hebben."
+Board **DcUrgentDecisions** on canvas part 2 (https://claude.ai/artifact/QAAxpcsFKBCvDUGbQbwtCa; local copy `zuiddrecht/v2/project2/DcUrgentDecisions.dc.html`): "Alle spoedbesluiten op één lijst zien, met wie de spoed verklaarde en welke nog bekrachtiging van de raad nodig hebben."
 
 | Where on the board | What it shows | Source field |
 |---|---|---|

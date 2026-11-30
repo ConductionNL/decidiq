@@ -1,3 +1,3 @@
 # Screens
 
-- DcLiveVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcLiveVergadering
+- DcLiveMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcLiveMeeting

@@ -23,7 +23,7 @@ A board secretary, an association and a supervisory board all have to know who s
 
 ## What changes
 
-1. The Leden add and edit form on the body page asks "Termijn begint" and "Termijn eindigt" (board DcOrgaan), stored on `Membership.startDate` and `endDate`.
+1. The Leden add and edit form on the body page asks "Termijn begint" and "Termijn eindigt" (board DcGovernanceBody), stored on `Membership.startDate` and `endDate`.
 2. A "Rooster van aftreden" list under Meer > Functies en integriteit on the body page: every membership and position hold of the body with an end date in the chosen window, soonest first, with term number and "Herbenoembaar" (yes, no, or last term).
 3. A declared notification (ADR-031) to the body's secretary a configurable number of days before a term ends, default 90.
 4. A membership whose end date has passed shows under "Oud-leden", as the board already has it. Nothing is written when a term ends.

@@ -1,3 +1,3 @@
 # Screens
 
-- DcMijnInspraak https://identity.conduction.nl/screens/board?id=decidiq/DcMijnInspraak
+- DcMyParticipation https://identity.conduction.nl/screens/board?id=decidiq/DcMyParticipation

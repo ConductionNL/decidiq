@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- Admin settings panel: voting groups (board DcBeheer, Stemgroepen). Lists
+ Admin settings panel: voting groups (board DcAdmin, Stemgroepen). Lists
  the groups with their member count and links to the in-app page where the
  secretariat makes and changes them.
 

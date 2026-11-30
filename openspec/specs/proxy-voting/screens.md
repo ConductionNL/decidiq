@@ -1,4 +1,4 @@
 # Screens
 
-- DcStemUitbrengen https://identity.conduction.nl/screens/board?id=decidiq/DcStemUitbrengen
-- DcVergaderingDeelnemers https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingDeelnemers
+- DcCastVote https://identity.conduction.nl/screens/board?id=decidiq/DcCastVote
+- DcMeetingParticipants https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingParticipants

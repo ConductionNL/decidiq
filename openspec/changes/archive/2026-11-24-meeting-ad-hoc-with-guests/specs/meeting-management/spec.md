@@ -17,7 +17,7 @@ The user who created a meeting SHALL be able to edit and delete it, and SHALL be
 
 Guests from outside are invited only to a meeting without a governing body. This is the security default, confirmed by Ruben on 9 Oct 2026 (decision 138): a public link to a council folder must never reach its confidential papers.
 
-The Nieuw overleg page (board DcAdhocOverleg, route `/meetings/new`, reached through New ad hoc meeting on the meeting index) SHALL set up such a meeting on one page: title, date and time with an end time, place, an optional Talk conversation, agenda points, papers, and colleagues and guests in one list (Naam, E-mail, Soort, Acties). Nothing is written until Overleg aanmaken. Then the meeting is saved first as a draft without a body, followed by its agenda items, the colleagues' attendance, the papers and the Talk conversation; guests are invited last so their mail lists the agenda. A step that fails after the meeting exists is listed on the page with a link to the meeting.
+The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached through New ad hoc meeting on the meeting index) SHALL set up such a meeting on one page: title, date and time with an end time, place, an optional Talk conversation, agenda points, papers, and colleagues and guests in one list (Naam, E-mail, Soort, Acties). Nothing is written until Overleg aanmaken. Then the meeting is saved first as a draft without a body, followed by its agenda items, the colleagues' attendance, the papers and the Talk conversation; guests are invited last so their mail lists the agenda. A step that fails after the meeting exists is listed on the page with a link to the meeting.
 
 #### Scenario: A project lead invites an outside advisor
 - GIVEN project lead Anna created meeting Kick-off windpark
@@ -40,7 +40,7 @@ The Nieuw overleg page (board DcAdhocOverleg, route `/meetings/new`, reached thr
 
 @e2e exclude covered by tests/Unit/Service/GuestInvitationServiceTest.php::testAMeetingOfAGoverningBodyTakesNoGuests
 
-#### Scenario: The participants list shows who is a guest (board DcAdhocOverleg)
+#### Scenario: The participants list shows who is a guest (board DcAdhocMeeting)
 - GIVEN an ad hoc meeting with a colleague and an invited guest
 - WHEN the organiser opens the participants
 - THEN each row reads Medewerker or Gast, and Gast uitnodigen sits next to Add participant

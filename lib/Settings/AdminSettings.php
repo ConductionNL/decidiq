@@ -106,7 +106,7 @@ class AdminSettings implements IDelegatedSettings {
 		);
 
 		// The last accessibility audit, as scripts/wcag-audit-report.mjs wrote
-		// it next to this class (board DcBeheerSysteem, Toegankelijkheid).
+		// it next to this class (board DcAdminSystem, Toegankelijkheid).
 		$this->initialState->provideInitialState('accessibilityAudit', $this->accessibilityAudit());
 
 		return new TemplateResponse(

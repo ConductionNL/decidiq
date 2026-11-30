@@ -4,7 +4,7 @@ Read at decidiq development `a13c5382`.
 
 ## Screen
 
-Board **DcOrgaan** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83). What the board has and where this change puts its parts:
+Board **DcGovernanceBody** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83). What the board has and where this change puts its parts:
 
 | Board element | This change |
 |---|---|

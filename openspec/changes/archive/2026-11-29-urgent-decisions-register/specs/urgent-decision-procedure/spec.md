@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The urgent decisions register shows who declared each urgent decision, when it was reported to the ratifying body and whether it still waits for ratification. Follows board DcSpoedbesluiten. Covers row rou-06 (decision 100) together with the change urgent-decision-procedure.
+The urgent decisions register shows who declared each urgent decision, when it was reported to the ratifying body and whether it still waits for ratification. Follows board DcUrgentDecisions. Covers row rou-06 (decision 100) together with the change urgent-decision-procedure.
 
 ## ADDED Requirements
 

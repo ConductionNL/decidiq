@@ -1,13 +1,13 @@
 # Screens
 
-- DcNotulen https://identity.conduction.nl/screens/board?id=decidiq/DcNotulen
-- DcOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcOrgaan
-- DcNieuwOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcNieuwOrgaan
-- DcBeheer https://identity.conduction.nl/screens/board?id=decidiq/DcBeheer
-- DcEersteInrichting https://identity.conduction.nl/screens/board?id=decidiq/DcEersteInrichting
-- DcAgendaSjabloon https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaSjabloon
-- DcVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstel
-- DcAmendement https://identity.conduction.nl/screens/board?id=decidiq/DcAmendement
-- DcOverleg https://identity.conduction.nl/screens/board?id=decidiq/DcOverleg
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
+- DcMinutes https://identity.conduction.nl/screens/board?id=decidiq/DcMinutes
+- DcGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcGovernanceBody
+- DcNewGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcNewGovernanceBody
+- DcAdmin https://identity.conduction.nl/screens/board?id=decidiq/DcAdmin
+- DcFirstSetup https://identity.conduction.nl/screens/board?id=decidiq/DcFirstSetup
+- DcAgendaTemplate https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaTemplate
+- DcProposal https://identity.conduction.nl/screens/board?id=decidiq/DcProposal
+- DcAmendment https://identity.conduction.nl/screens/board?id=decidiq/DcAmendment
+- DcConsultationLinks https://identity.conduction.nl/screens/board?id=decidiq/DcConsultationLinks
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision
 - No screen: plt-17 (Nextcloud's own search bar) and plt-13 (REST API)

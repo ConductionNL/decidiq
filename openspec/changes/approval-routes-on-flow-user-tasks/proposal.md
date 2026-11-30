@@ -45,8 +45,8 @@ Until a row is available, decidiq refuses to save a route that needs it, by name
 
 1. A route compiler turns an `ApprovalRoute` template into an OpenRegister flow definition: one user-task node per step, steps that share an order become parallel branches joined before the next order, and outcome edges for approve, reject and return.
 2. Sending a proposal starts a run of that flow with the decision as run subject. The decision's route fields are written by the flow, not by a decidiq service.
-3. The decision's Route and voting tab (board DcBesluitRoute) reads the run, its tasks and their audit rows.
-4. Approvers act in Mijn acties (board DcMijnActies), which lists OpenRegister tasks.
+3. The decision's Route and voting tab (board DcDecisionRoute) reads the run, its tasks and their audit rows.
+4. Approvers act in Mijn acties (board DcMyActions), which lists OpenRegister tasks.
 5. Routes that are running when this ships finish on the old engine. New routes start on flows. When no route runs on the old engine, its services, job and listener are deleted; the `ApprovalAction` rows stay readable as history.
 6. Gate 23's match on `RegisterApprovalChainLeafListener` is answered: the leaf stays (it renders the route on another app's page), and nothing behind it is an engine any more.
 

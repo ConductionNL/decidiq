@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Consultaties as one page with tabs (board DcConsultaties): the four
+ * Consultaties as one page with tabs (board DcConsultations): the four
  * consultation lists and the moderation queue each carry the same tab bar
  * (nextcloud-vue `pageTabs`, 2.114), so the reader moves between them as
  * between tabs of one page, each with its count.

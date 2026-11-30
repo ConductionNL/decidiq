@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for PaperVoteRecorder::recordVotes(): a named vote taken on paper,
- * entered by the chair or the secretary (board DcStemmenInvoeren).
+ * entered by the chair or the secretary (board DcEnterVotes).
  *
  * @category Test
  * @package  OCA\Decidiq\Tests\Unit\Service

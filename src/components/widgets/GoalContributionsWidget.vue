@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- "What contributes to this goal" (board DcDoel, goals-linked-to-decisions
+ "What contributes to this goal" (board DcGoal, goals-linked-to-decisions
  REQ-011): every commitment, action item, planned agenda item and decision
  that names the goal, with Kind, What, Term and Status, the total in the
  heading and "View all n" when there are more than the first few. Each row

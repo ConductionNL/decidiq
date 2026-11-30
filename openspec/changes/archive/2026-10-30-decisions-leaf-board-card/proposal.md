@@ -2,7 +2,7 @@
 
 ## Why
 
-dossiq's DqZaakBesluiten board draws the decisions on a case as a card: a title and a line under it, "Besluit
+dossiq's DqCaseDecisions board draws the decisions on a case as a card: a title and a line under it, "Besluit
 voorbereiden", and per decision a row with initials, title, a meta line and a status pill, "Openen in decidiq", the
 decision's route as a step bar (Opgesteld, Paraaf teamleider, Ondertekend, Bekendgemaakt) and a notice that the person
 who drafted it may take it under the mandate register. The `decidesk-decisions` leaf drew a sidebar list grouped by

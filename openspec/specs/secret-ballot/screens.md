@@ -1,3 +1,3 @@
 # Screens
 
-- DcStemronde https://identity.conduction.nl/screens/board?id=decidiq/DcStemronde
+- DcVotingRound https://identity.conduction.nl/screens/board?id=decidiq/DcVotingRound

@@ -1,7 +1,7 @@
 # Screens
 
-- DcVergaderingUitzending https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingUitzending (pen-02; the board still has to draw the camera following the speaker)
-- DcPersoon https://identity.conduction.nl/screens/board?id=decidiq/DcPersoon (pen-03: the register as staff keep it; the public page is portaliq's)
+- DcMeetingBroadcast https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingBroadcast (pen-02; the board still has to draw the camera following the speaker)
+- DcPerson https://identity.conduction.nl/screens/board?id=decidiq/DcPerson (pen-03: the register as staff keep it; the public page is portaliq's)
 - No screen: sign-in is Nextcloud's own page (plt-01)
 - No screen: phone width applies to every board rather than to one (plt-05)
 - No screen: running on your own servers is hosting, with no page (plt-06)

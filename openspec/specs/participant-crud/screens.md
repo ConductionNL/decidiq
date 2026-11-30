@@ -1,3 +1,3 @@
 # Screens
 
-- DcPersoon https://identity.conduction.nl/screens/board?id=decidiq/DcPersoon
+- DcPerson https://identity.conduction.nl/screens/board?id=decidiq/DcPerson

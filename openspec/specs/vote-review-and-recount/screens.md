@@ -1,3 +1,3 @@
 # Screens
 
-- DcStemuitslag https://identity.conduction.nl/screens/board?id=decidiq/DcStemuitslag
+- DcVoteResult https://identity.conduction.nl/screens/board?id=decidiq/DcVoteResult

@@ -1,3 +1,3 @@
 # Screens
 
-- DcThemapagina https://identity.conduction.nl/screens/board?id=decidiq/DcThemapagina
+- DcThemePage https://identity.conduction.nl/screens/board?id=decidiq/DcThemePage

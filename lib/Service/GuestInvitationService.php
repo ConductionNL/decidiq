@@ -5,7 +5,7 @@
  *
  * The organiser of an ad hoc meeting (a meeting without a governing body)
  * invites a guest from outside by email (meeting-ad-hoc-with-guests, pla-20,
- * board DcAdhocOverleg). The guest becomes a Participant with the email and
+ * board DcAdhocMeeting). The guest becomes a Participant with the email and
  * no Nextcloud account, is listed on the meeting through a meeting-attendance
  * record, and receives one email with the date, the place, the agenda and a
  * read-only link to the meeting's papers folder. Guests see nothing else.

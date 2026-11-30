@@ -3,7 +3,7 @@
 
 /**
  * Set up an ad hoc meeting on one page (meeting-ad-hoc-with-guests Task 3,
- * pla-20, board DcAdhocOverleg "Nieuw overleg"): the meeting without a body,
+ * pla-20, board DcAdhocMeeting "Nieuw overleg"): the meeting without a body,
  * its agenda points, colleagues, papers, an optional Talk conversation and
  * the guests from outside. The organiser writes every object as themselves,
  * so the register's owner rule keeps the meeting theirs to edit.

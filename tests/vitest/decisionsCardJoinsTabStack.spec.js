@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The decisions card on a host's tab (dossiq DqZaakBesluiten) is a board
+ * The decisions card on a host's tab (dossiq DqCaseDecisions) is a board
  * card the host's look styles: it carries the host contract class
  * `cn-case-widget-card`, so as the first card under the tab strip its
  * top-left corner joins the open tab; its title sits on a 1.2 line and its
@@ -56,7 +56,7 @@ describe('the decisions card on a host tab', () => {
 	})
 })
 
-describe('the decisions card as DqZaakBesluiten draws it (r31 verdicts)', () => {
+describe('the decisions card as DqCaseDecisions draws it (r31 verdicts)', () => {
 	it('draws a route step on the normal line: a 6px bar, 6px apart, the current step 700, a later one 400', () => {
 		expect(rule('.cn-decisions-tab__step')).toContain('line-height: normal')
 		expect(rule('.cn-decisions-tab__step')).toContain('gap: 6px')
@@ -88,7 +88,7 @@ describe('the decisions card as DqZaakBesluiten draws it (r31 verdicts)', () => 
 	})
 })
 
-describe('the decisions card rhythm as DqZaakBesluiten draws it (r34 card 315.7 against 308)', () => {
+describe('the decisions card rhythm as DqCaseDecisions draws it (r34 card 315.7 against 308)', () => {
 	it('sets the meta line on the normal line height, so the row text is 35.6 high', () => {
 		expect(rule('.cn-decisions-tab__meta')).toContain('line-height: normal')
 	})

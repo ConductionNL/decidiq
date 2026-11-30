@@ -33,7 +33,7 @@ Build after `confidentiality-in-plain-words` (schema names) and with or after `e
 - [x] Implement (`lib/BackgroundJob/ConfidentialityLiftBySweep.php`, `lib/BackgroundJob/ConfidentialityLiftByJob.php`; app config key `confidentiality_lift_lead_days`, default 30; the restriction gains `liftingAgendaItem` and `liftStatus` (preparing, overdue), shown in the register list with `liftBy`)
 - [x] Test
 
-### Task 4: Detail page per board DcGeheimhouding
+### Task 4: Detail page per board DcConfidentiality
 - **spec_ref**: `#requirement-req-emb-023-the-detail-page-shows-the-four-steps-of-the-board`, `#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date`
 - **files**: `src/manifest.d/embargo-geheimhouding.json`, `buildConfidentialityStages` in `src/components/widgets/registerDetailWidgets.js`, `tests/vitest/registerDetailWidgets.spec.js`, `l10n/`
 - **acceptance_criteria**:

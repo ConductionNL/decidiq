@@ -14,7 +14,7 @@ The decisions leaf SHALL name a decision's drafter by its `proposer` when it has
 owner's account, read once per account from Nextcloud's user directory, else by the account id when the name cannot be
 read. The row's initials SHALL follow that name.
 
-#### Scenario: DqZaakBesluiten
+#### Scenario: DqCaseDecisions
 
 - **GIVEN** a decision without a proposer, owned by `pieter`, whose display name is Pieter Jansen
 - **WHEN** the card shows it

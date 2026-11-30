@@ -3,7 +3,7 @@
 
 <!--
  Invite a guest from outside to an ad hoc meeting (meeting-ad-hoc-with-
- guests, pla-20, board DcAdhocOverleg "Gast uitnodigen"). The server adds
+ guests, pla-20, board DcAdhocMeeting "Gast uitnodigen"). The server adds
  the guest to the meeting and mails the invitation with the agenda and a
  link to the papers. Without a meetingId (the Nieuw overleg page, before the
  meeting exists) the dialog only hands the guest back with `staged`; the

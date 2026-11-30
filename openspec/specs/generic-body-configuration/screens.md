@@ -1,4 +1,4 @@
 # Screens
 
-- DcOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcOrgaan
-- DcBeheer https://identity.conduction.nl/screens/board?id=decidiq/DcBeheer
+- DcGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcGovernanceBody
+- DcAdmin https://identity.conduction.nl/screens/board?id=decidiq/DcAdmin

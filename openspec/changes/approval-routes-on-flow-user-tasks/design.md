@@ -8,10 +8,10 @@ The screens follow the Zuiddrecht design canvas (https://claude.ai/artifact/5NkF
 
 | Board | What this change puts there |
 |---|---|
-| DcBesluitRoute | Tab "Route en stemming" on the decision. Header "Route", subline "In beraadslaging" and "3 van 6 fasen besloten". One row per step: sequence number, decision maker ("Team Mobiliteit", "College van B&W", "Wouter Bakker"), role and method ("voorbereidend · advies", "adviserend · stemming", "voorbereidend · ondertekening"), status badge ("besloten", "actief", "in afwachting"), outcome ("geadviseerd", "aangenomen"), date and a label ("Ambtelijk advies"). The current step carries "Huidig". A substitute shows as "Vervanger: Lisa de Groot." with the line "Wouter Bakker is afwezig van 5 tot en met 16 oktober. Lisa kan deze fase namens hem ondertekenen; wie het eerst tekent, sluit de fase." Below the list: "Nog te doen: fase 4 (Wouter Bakker)". |
-| DcBesluit | The decision page header keeps "Wat nu?" and the stage bar; the route tab is reached from it. |
-| DcMijnActies | "Alles wat op u wacht": an approval step is a task in this list, opened and completed there. |
-| DcMijnInstellingen | "afwezigheid en vervanger": where a member records absence and names the substitute the route uses. |
+| DcDecisionRoute | Tab "Route en stemming" on the decision. Header "Route", subline "In beraadslaging" and "3 van 6 fasen besloten". One row per step: sequence number, decision maker ("Team Mobiliteit", "College van B&W", "Wouter Bakker"), role and method ("voorbereidend · advies", "adviserend · stemming", "voorbereidend · ondertekening"), status badge ("besloten", "actief", "in afwachting"), outcome ("geadviseerd", "aangenomen"), date and a label ("Ambtelijk advies"). The current step carries "Huidig". A substitute shows as "Vervanger: Lisa de Groot." with the line "Wouter Bakker is afwezig van 5 tot en met 16 oktober. Lisa kan deze fase namens hem ondertekenen; wie het eerst tekent, sluit de fase." Below the list: "Nog te doen: fase 4 (Wouter Bakker)". |
+| DcDecision | The decision page header keeps "Wat nu?" and the stage bar; the route tab is reached from it. |
+| DcMyActions | "Alles wat op u wacht": an approval step is a task in this list, opened and completed there. |
+| DcMySettings | "afwezigheid en vervanger": where a member records absence and names the substitute the route uses. |
 
 The labels above are the board's. The status words map to task states: `besloten` is a terminal task, `actief` is an open task, `in afwachting` is a node the run has not reached.
 
@@ -50,7 +50,7 @@ The compiler stores the flow through OpenRegister's flow API, keyed on the route
 
 ### 4. Substitute and absence
 
-The substitute is read from the absence a member records (DcMijnInstellingen). The compiler puts both the approver and the substitute in `candidateUsers` while the absence window covers the step, so the first to complete the task closes it. Outside the window only the approver is a candidate.
+The substitute is read from the absence a member records (DcMySettings). The compiler puts both the approver and the substitute in `candidateUsers` while the absence window covers the step, so the first to complete the task closes it. Outside the window only the approver is a candidate.
 
 ### 5. Migration
 

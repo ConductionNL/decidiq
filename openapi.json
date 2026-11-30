@@ -7925,8 +7925,8 @@
         "/voting-rounds/{id}/recorded-votes": {
             "post": {
                 "operationId": "paper-vote-record",
-                "summary": "Record a named vote taken on paper (board DcStemmenInvoeren)",
-                "description": "Record a named vote taken on paper (board DcStemmenInvoeren). POST /api/voting-rounds/{id}/recorded-votes Body: { \"votes\": [ { \"participant\": \"<uuid>\", \"value\": \"for\"|\"against\"|\"abstain\" } ] }. Only the chair or the secretary of the round's meeting may enter them; each ballot is then checked as a member's own vote is. Needs a signed-in Nextcloud user.",
+                "summary": "Record a named vote taken on paper (board DcEnterVotes)",
+                "description": "Record a named vote taken on paper (board DcEnterVotes). POST /api/voting-rounds/{id}/recorded-votes Body: { \"votes\": [ { \"participant\": \"<uuid>\", \"value\": \"for\"|\"against\"|\"abstain\" } ] }. Only the chair or the secretary of the round's meeting may enter them; each ballot is then checked as a member's own vote is. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "paper-vote"
                 ],

@@ -1,3 +1,3 @@
 # Screens
 
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision

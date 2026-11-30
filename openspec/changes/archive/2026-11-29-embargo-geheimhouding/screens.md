@@ -1,5 +1,5 @@
 # Screens
 
 - DcRegisters https://identity.conduction.nl/screens/board?id=decidiq/DcRegisters
-- DcBesluitPublicatie https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitPublicatie
-- DcGeheimhouding https://identity.conduction.nl/screens/board?id=decidiq/DcGeheimhouding
+- DcDecisionPublication https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionPublication
+- DcConfidentiality https://identity.conduction.nl/screens/board?id=decidiq/DcConfidentiality

@@ -1,7 +1,7 @@
 # Screens
 
-- DcLiveVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcLiveVergadering
-- DcRapportages https://identity.conduction.nl/screens/board?id=decidiq/DcRapportages
-- DcVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcVergadering
-- DcVergaderingOpenen https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingOpenen
-- DcVergaderingSluiten https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingSluiten
+- DcLiveMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcLiveMeeting
+- DcReports https://identity.conduction.nl/screens/board?id=decidiq/DcReports
+- DcMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcMeeting
+- DcOpenMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcOpenMeeting
+- DcCloseMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcCloseMeeting

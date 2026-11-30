@@ -1,5 +1,5 @@
 # Screens
 
-- DcConsultaties https://identity.conduction.nl/screens/board?id=decidiq/DcConsultaties
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
-- DcBesluitConsultatie https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitConsultatie
+- DcConsultations https://identity.conduction.nl/screens/board?id=decidiq/DcConsultations
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision
+- DcDecisionConsultation https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionConsultation

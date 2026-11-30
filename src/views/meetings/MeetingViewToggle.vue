@@ -5,7 +5,7 @@
  MeetingViewToggle — the Table / Calendar segmented control on the meeting
  index, injected through the manifest page's `actionsComponent` slot. It
  also carries New ad hoc meeting, which opens the Nieuw overleg page of
- board DcAdhocOverleg (meeting-ad-hoc-with-guests, pla-20).
+ board DcAdhocMeeting (meeting-ad-hoc-with-guests, pla-20).
 
  WHY THIS IS A LOCAL COMPONENT AND NOT A SHARED VIEW MODE
 
