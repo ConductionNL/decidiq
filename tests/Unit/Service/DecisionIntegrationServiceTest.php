@@ -428,6 +428,38 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionWritesARecordAsATakenDecision()
 
 	/**
+	 * A taken record is saved inside OpenRegister's keep-lifecycle-states scope,
+	 * so its `decided` state is not refused for not starting in `draft`; a plain
+	 * create is saved outside it and still starts in `draft`.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOnlyATakenRecordIsSavedInTheKeepLifecycleScope(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$scopes = [];
+		$savedEntity = $this->entity(data: ['id' => 'dec-s', 'uuid' => 'dec-s']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$scopes, $savedEntity) {
+				$scopes[] = [$object['lifecycle'], \OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope::isActive()];
+				return $savedEntity;
+			}
+		);
+
+		$base = ['decisionType' => 'zgw-besluit', 'title' => 'Besluit', 'decisionDate' => '2026-11-20', 'sourceApp' => 'dossiq'];
+		$this->service->createDecision(
+			decisionData: ($base + ['subjectId' => 'case-1', 'record' => ['besluittype' => 'https://ztc.example/besluittypen/1']]),
+			actorId: 'alice'
+		);
+		$this->service->createDecision(decisionData: ($base + ['subjectId' => 'case-2']), actorId: 'alice');
+
+		self::assertSame(expected: [['decided', true], ['draft', false]], actual: $scopes);
+		self::assertFalse(condition: \OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope::isActive());
+
+	}//end testOnlyATakenRecordIsSavedInTheKeepLifecycleScope()
+
+	/**
 	 * The governance body a request names is written on the decision, so the
 	 * transition guard resolves its domain instead of the restricted default.
 	 *
