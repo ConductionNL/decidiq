@@ -212,6 +212,29 @@ class DecisionContextResolver {
 	}//end resolveDomain()
 
 	/**
+	 * The sentence for a transition the domain policy refuses on this decision.
+	 *
+	 * When the decision (or its meeting) names no governance body, the
+	 * sentence says so and who has to name it (REQ-DDE-009).
+	 *
+	 * @param string                    $action   The refused transition action
+	 * @param string                    $domain   The domain the decision resolved to
+	 * @param array<string, mixed>      $decision Decision object array
+	 * @param array<string, mixed>|null $meeting  Linked meeting object array, if any
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return string The refusal sentence
+	 */
+	public function domainRefusal(string $action, string $domain, array $decision, ?array $meeting): string {
+		return (new DomainRefusalSentence())->sentence(
+			action: $action,
+			domain: $domain,
+			bodyId: $this->resolveGovernanceBodyId(decision: $decision, meeting: $meeting)
+		);
+	}//end domainRefusal()
+
+	/**
 	 * Resolve the governance body a decision belongs to (process-configuration).
 	 *
 	 * Falls back from the decision's own `governanceBody` to the linked

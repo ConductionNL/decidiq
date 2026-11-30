@@ -361,10 +361,11 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 			policyOverride: $run->policyOverride()
 		);
 		if ($isAllowed === false) {
-			return (new DomainRefusalSentence())->sentence(
+			return $this->contextResolver->domainRefusal(
 				action: $run->action,
 				domain: $run->domain(),
-				bodyId: $this->contextResolver->resolveGovernanceBodyId(decision: $decision, meeting: $meeting)
+				decision: $decision,
+				meeting: $meeting
 			);
 		}
 
