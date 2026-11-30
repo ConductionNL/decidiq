@@ -421,9 +421,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function handle(Event $event): void {]]></code>
     </MissingOverrideAttribute>
-    <UnusedVariable>
-      <code><![CDATA[$entity]]></code>
-    </UnusedVariable>
   </file>
   <file src="lib/Listener/DecisionDecidingBodyListener.php">
     <MissingOverrideAttribute>
