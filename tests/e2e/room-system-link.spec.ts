@@ -37,14 +37,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
-import {
-	cleanupAll,
-	createObject,
-	getObject,
-	newLedger,
-	objId,
-	writeHeaders,
-} from './workflows/governance-fixture.ts'
+import { cleanupAll, createObject, getObject, newLedger, objId, writeHeaders } from './workflows/governance-fixture.ts'
 
 const ledger = newLedger()
 const tag = `e2e-${ledger.runId}`
@@ -89,43 +82,30 @@ test.describe('The Room system widget on a meeting page', () => {
 
 	test.beforeAll(async ({ browser }) => {
 		const page = await browser.newPage()
-		const body = await createObject(page, ledger, 'governance-body', {
-			name: `${tag}-room-body`,
-			bodyType: 'legislative',
-		})
-		meetingId = objId(
-			await createObject(page, ledger, 'meeting', {
-				title: `${tag} Raadsvergadering zaal`,
-				meetingType: 'regular',
-				meetingMode: 'in-person',
-				scheduledDate: '2026-12-09T19:30:00Z',
-				governanceBody: objId(body),
-				lifecycle: 'scheduled',
-			}),
-		)
-		personId = objId(
-			await createObject(page, ledger, 'person', { name: `${tag} P. Jansen` }),
-		)
-		participantId = objId(
-			await createObject(page, ledger, 'participant', {
-				meeting: meetingId,
-				person: personId,
-				displayName: `${tag} P. Jansen`,
-				role: 'member',
-			}),
-		)
-		roundId = objId(
-			await createObject(page, ledger, 'voting-round', {
-				meeting: meetingId,
-				title: `${tag} Stemming motie`,
-				method: 'roll-call',
-				lifecycle: 'open',
-			}),
-		)
+		const body = await createObject(page, ledger, 'governance-body', { name: `${tag}-room-body`, bodyType: 'legislative' })
+		meetingId = objId(await createObject(page, ledger, 'meeting', {
+			title: `${tag} Raadsvergadering zaal`,
+			meetingType: 'regular',
+			meetingMode: 'in-person',
+			scheduledDate: '2026-12-09T19:30:00Z',
+			governanceBody: objId(body),
+			lifecycle: 'scheduled',
+		}))
+		personId = objId(await createObject(page, ledger, 'person', { name: `${tag} P. Jansen` }))
+		participantId = objId(await createObject(page, ledger, 'participant', {
+			meeting: meetingId,
+			person: personId,
+			displayName: `${tag} P. Jansen`,
+			role: 'member',
+		}))
+		roundId = objId(await createObject(page, ledger, 'voting-round', {
+			meeting: meetingId,
+			title: `${tag} Stemming motie`,
+			method: 'roll-call',
+			lifecycle: 'open',
+		}))
 
-		const state = await page.request.get(
-			`${APP}/api/meetings/${meetingId}/room-system`,
-		)
+		const state = await page.request.get(`${APP}/api/meetings/${meetingId}/room-system`)
 		expect(state.status(), await state.text()).toBe(200)
 		connected = (await state.json()).connected === true
 		await page.close()
@@ -141,19 +121,12 @@ test.describe('The Room system widget on a meeting page', () => {
 		test.skip(connected, 'a room system is linked on this instance')
 
 		const widget = await openRoomSystem(page)
-		await expect(
-			widget.getByTestId('meeting-room-system-not-connected'),
-		).toHaveText('No room system is connected')
+		await expect(widget.getByTestId('meeting-room-system-not-connected')).toHaveText('No room system is connected')
 		await expect(widget.getByTestId('meeting-room-system-apply')).toHaveCount(0)
 	})
 
-	test('the clerk links an unlinked seat and applies the rejected vote again', async ({
-		page,
-	}) => {
-		test.skip(
-			!connected,
-			'no room system is linked on this instance, and decidiq applies nothing without one',
-		)
+	test('the clerk links an unlinked seat and applies the rejected vote again', async ({ page }) => {
+		test.skip(!connected, 'no room system is linked on this instance, and decidiq applies nothing without one')
 
 		const message = await createObject(page, ledger, 'room-system-message', {
 			meeting: meetingId,
@@ -164,27 +137,16 @@ test.describe('The Room system widget on a meeting page', () => {
 			externalId: `${tag}-vote-1`,
 		})
 		const messageId = objId(message)
-		await expect
-			.poll(
-				async () =>
-					(await getObject(page, 'room-system-message', messageId))
-						?.status,
-			)
-			.toBe('rejected')
+		await expect.poll(async () => (await getObject(page, 'room-system-message', messageId))?.status).toBe('rejected')
 
 		const widget = await openRoomSystem(page)
-		const row = widget
-			.getByTestId('meeting-room-system-message')
-			.filter({ hasText: SEAT })
+		const row = widget.getByTestId('meeting-room-system-message').filter({ hasText: SEAT })
 		await expect(row).toContainText('rejected')
 
-		const linked = await page.request.patch(
-			`${BASE}/index.php/apps/openregister/api/objects/decidiq/participant/${participantId}`,
-			{
-				headers: await writeHeaders(page),
-				data: { roomSeat: SEAT },
-			},
-		)
+		const linked = await page.request.patch(`${BASE}/index.php/apps/openregister/api/objects/decidiq/participant/${participantId}`, {
+			headers: await writeHeaders(page),
+			data: { roomSeat: SEAT },
+		})
 		expect(linked.status(), await linked.text()).toBeLessThan(300)
 
 		await row.getByTestId('meeting-room-system-apply').click()

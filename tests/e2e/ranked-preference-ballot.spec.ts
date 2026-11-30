@@ -226,9 +226,7 @@ test.afterAll(async ({ browser }) => {
 	await page.close()
 })
 
-test('a ranked round with one option is refused and nothing is created', async ({
-	playwright,
-}) => {
+test('a ranked round with one option is refused and nothing is created', async ({ playwright }) => {
 	const chair = await as(playwright, users.chair1)
 	const resp = await chair.post(`${APP}/voting-rounds`, {
 		data: {
@@ -244,9 +242,7 @@ test('a ranked round with one option is refused and nothing is created', async (
 	await chair.dispose()
 })
 
-test('the chair opens a ranked round with three options from the dialog', async ({
-	browser,
-}) => {
+test('the chair opens a ranked round with three options from the dialog', async ({ browser }) => {
 	const page = await pageAs(browser, users.chair1)
 	const tab = await votingTab(page)
 
@@ -259,16 +255,11 @@ test('the chair opens a ranked round with three options from the dialog', async 
 	await expect(editor).toBeVisible()
 	await editor.getByTestId('ranked-option-add').click()
 	for (const [index, option] of [RENOVATE, BUILD, RENT].entries()) {
-		await editor
-			.getByTestId(`ranked-option-${index}`)
-			.locator('input')
-			.fill(option.label)
+		await editor.getByTestId(`ranked-option-${index}`).locator('input').fill(option.label)
 	}
 
 	const opened = page.waitForResponse(
-		(resp) =>
-			resp.url().endsWith('/api/voting-rounds')
-			&& resp.request().method() === 'POST',
+		(resp) => resp.url().endsWith('/api/voting-rounds') && resp.request().method() === 'POST',
 	)
 	await dialog.getByRole('button', { name: /open/i }).last().click()
 	const answer = await opened
@@ -278,55 +269,34 @@ test('the chair opens a ranked round with three options from the dialog', async 
 
 	const round = await getObject(page, 'voting-round', ids.round)
 	expect(round?.votingMethod).toBe('ranked-choice')
-	expect((round?.options ?? []).map((o: any) => o.key)).toEqual([
-		RENOVATE.key,
-		BUILD.key,
-		RENT.key,
-	])
+	expect((round?.options ?? []).map((o: any) => o.key)).toEqual([RENOVATE.key, BUILD.key, RENT.key])
 	await page.context().close()
 })
 
-test('a partial ranking is refused and no vote is stored', async ({
-	playwright,
-}) => {
-	const { status, body } = await castAs(playwright, users.chair1, [
-		RENOVATE.key,
-		BUILD.key,
-	])
+test('a partial ranking is refused and no vote is stored', async ({ playwright }) => {
+	const { status, body } = await castAs(playwright, users.chair1, [RENOVATE.key, BUILD.key])
 	expect(status, body).toBe(400)
 	expect(body).toContain('Every option must be ranked')
 })
 
-test('a member ranks with the keyboard alone and the vote is recorded in that order', async ({
-	browser,
-}) => {
+test('a member ranks with the keyboard alone and the vote is recorded in that order', async ({ browser }) => {
 	const page = await pageAs(browser, users.member1)
 	const tab = await votingTab(page)
 
 	const ballot = tab.getByTestId('ranked-ballot')
 	await expect(ballot).toBeVisible({ timeout: 20_000 })
-	await expect(ballot.getByTestId('ranked-ballot-item-0')).toContainText(
-		RENOVATE.label,
-	)
+	await expect(ballot.getByTestId('ranked-ballot-item-0')).toContainText(RENOVATE.label)
 
 	// Move "Build a new clubhouse" to the top with the keyboard only.
 	await ballot.getByRole('button', { name: `Move ${BUILD.label} up` }).focus()
 	await page.keyboard.press('Enter')
-	await expect(ballot.getByTestId('ranked-ballot-item-0')).toContainText(
-		BUILD.label,
-	)
-	await expect(ballot.getByTestId('ranked-ballot-item-1')).toContainText(
-		RENOVATE.label,
-	)
-	await expect(ballot.getByTestId('ranked-ballot-item-2')).toContainText(
-		RENT.label,
-	)
+	await expect(ballot.getByTestId('ranked-ballot-item-0')).toContainText(BUILD.label)
+	await expect(ballot.getByTestId('ranked-ballot-item-1')).toContainText(RENOVATE.label)
+	await expect(ballot.getByTestId('ranked-ballot-item-2')).toContainText(RENT.label)
 
 	await ballot.getByTestId('ranked-ballot-submit').focus()
 	await page.keyboard.press('Enter')
-	await expect(tab.getByText('Your vote has been recorded.')).toBeVisible({
-		timeout: 10_000,
-	})
+	await expect(tab.getByText('Your vote has been recorded.')).toBeVisible({ timeout: 10_000 })
 
 	const votes = await page.request.get(
 		`${OR}/vote?votingRound=${ids.round}&_limit=50`,
@@ -339,9 +309,7 @@ test('a member ranks with the keyboard alone and the vote is recorded in that or
 	await page.context().close()
 })
 
-test('closing tallies the Borda count and adopts the clear winner', async ({
-	playwright,
-}) => {
+test('closing tallies the Borda count and adopts the clear winner', async ({ playwright }) => {
 	for (const [uid, ranking] of [
 		[users.member2, [RENOVATE.key, BUILD.key, RENT.key]],
 		[users.member3, [RENOVATE.key, RENT.key, BUILD.key]],
@@ -355,9 +323,7 @@ test('closing tallies the Borda count and adopts the clear winner', async ({
 	expect(closed.status(), await closed.text()).toBeLessThan(300)
 	await chair.dispose()
 
-	const admin = await playwright.request.newContext({
-		extraHTTPHeaders: adminHeaders(),
-	})
+	const admin = await playwright.request.newContext({ extraHTTPHeaders: adminHeaders() })
 	const round = await (await admin.get(`${OR}/voting-round/${ids.round}`)).json()
 	expect(round.result).toBe('adopted')
 	expect(round.winningOption).toBe(RENOVATE.key)
@@ -372,9 +338,7 @@ test('closing tallies the Borda count and adopts the clear winner', async ({
 	await admin.dispose()
 })
 
-test('the motion page shows the ranking table with the elected option first', async ({
-	browser,
-}) => {
+test('the motion page shows the ranking table with the elected option first', async ({ browser }) => {
 	const page = await pageAs(browser, users.member2)
 	const tab = await votingTab(page)
 
@@ -384,9 +348,7 @@ test('the motion page shows the ranking table with the elected option first', as
 	await expect(rows).toHaveCount(3)
 	await expect(rows.nth(0)).toContainText(RENOVATE.label)
 	await expect(rows.nth(0)).toContainText('5')
-	await expect(
-		table.getByTestId(`ranked-results-badge-${RENOVATE.key}`),
-	).toHaveText('Elected')
+	await expect(table.getByTestId(`ranked-results-badge-${RENOVATE.key}`)).toHaveText('Elected')
 	await expect(rows.nth(1)).toContainText(BUILD.label)
 	await expect(rows.nth(1)).toContainText('3')
 	await expect(rows.nth(2)).toContainText(RENT.label)
@@ -394,9 +356,7 @@ test('the motion page shows the ranking table with the elected option first', as
 	await page.context().close()
 })
 
-test('the votes list reads a ranked ballot as its ordered options', async ({
-	browser,
-}) => {
+test('the votes list reads a ranked ballot as its ordered options', async ({ browser }) => {
 	const page = await pageAs(browser, users.chair1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
 

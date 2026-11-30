@@ -50,9 +50,7 @@ export function getNoticeDeadlineInfo(meeting, now = new Date()) {
 	return {
 		deadline: deadline.toISOString().slice(0, 10),
 		daysUntilDeadline,
-		level: isRecordedShortenedNotice(meeting)
-			? 'shortened'
-			: deadlineLevel(daysUntilDeadline),
+		level: isRecordedShortenedNotice(meeting) ? 'shortened' : deadlineLevel(daysUntilDeadline),
 	}
 }
 
@@ -67,9 +65,7 @@ export function getNoticeDeadlineInfo(meeting, now = new Date()) {
  * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/meeting-management/spec.md#requirement-shortened-notice-deviation-recording-for-emergency-convocations
  */
 export function isRecordedShortenedNotice(meeting) {
-	return (
-		meeting?.meetingType === 'extraordinary' && meeting?.shortenedNotice === true
-	)
+	return meeting?.meetingType === 'extraordinary' && meeting?.shortenedNotice === true
 }
 
 /**

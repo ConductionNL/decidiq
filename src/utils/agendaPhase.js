@@ -14,13 +14,7 @@
  */
 
 /** Every value AgendaItem.phase declares, in order. */
-export const AGENDA_PHASES = [
-	'voorstel',
-	'beeldvorming',
-	'oordeelsvorming',
-	'besluitvorming',
-	'completed',
-]
+export const AGENDA_PHASES = ['voorstel', 'beeldvorming', 'oordeelsvorming', 'besluitvorming', 'completed']
 
 /** The three stages the stage line draws; the labels are l10n keys. */
 export const AGENDA_PHASE_STAGES = [

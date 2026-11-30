@@ -17,59 +17,24 @@
 			class="urgency-banner__notice"
 			:class="{ 'urgency-banner__notice--awaiting': state.awaiting }"
 			role="status">
-			<AlertDecagramOutline
-				v-if="state.awaiting"
-				:size="20"
-				class="urgency-banner__icon" />
+			<AlertDecagramOutline v-if="state.awaiting" :size="20" class="urgency-banner__icon" />
 			<CheckDecagramOutline v-else :size="20" class="urgency-banner__icon" />
 			<div>
 				<strong v-if="state.awaiting">
-					{{
-						bodyName
-							? t(
-									'decidiq',
-									'Urgent — awaiting ratification by {body}',
-									{ body: bodyName },
-								)
-							: t('decidiq', 'Urgent — awaiting ratification')
-					}}
+					{{ bodyName ? t('decidiq', 'Urgent — awaiting ratification by {body}', { body: bodyName }) : t('decidiq', 'Urgent — awaiting ratification') }}
 				</strong>
-				<strong v-else>{{
-					t('decidiq', 'Urgent decision — ratified')
-				}}</strong>
+				<strong v-else>{{ t('decidiq', 'Urgent decision — ratified') }}</strong>
 				<p v-if="decision.urgencyReason" class="urgency-banner__reason">
 					{{ decision.urgencyReason }}
 				</p>
-				<p
-					v-if="state.placementPending"
-					class="urgency-banner__warning"
-					data-testid="urgency-placement-pending">
-					{{
-						t(
-							'decidiq',
-							'No regular meeting of the ratifying body is scheduled yet. The ratification is put on the agenda as soon as one is created.',
-						)
-					}}
+				<p v-if="state.placementPending" class="urgency-banner__warning" data-testid="urgency-placement-pending">
+					{{ t('decidiq', 'No regular meeting of the ratifying body is scheduled yet. The ratification is put on the agenda as soon as one is created.') }}
 				</p>
-				<p
-					v-else-if="state.awaiting && meetingLabel"
-					data-testid="urgency-placement">
-					{{
-						t('decidiq', 'Ratification is on the agenda of {meeting}.', {
-							meeting: meetingLabel,
-						})
-					}}
+				<p v-else-if="state.awaiting && meetingLabel" data-testid="urgency-placement">
+					{{ t('decidiq', 'Ratification is on the agenda of {meeting}.', { meeting: meetingLabel }) }}
 				</p>
-				<p
-					v-if="decision.reportedToRatifyingBodyAt"
-					data-testid="urgency-reported">
-					{{
-						t('decidiq', 'Reported to the ratifying body on {date}', {
-							date: new Date(
-								decision.reportedToRatifyingBodyAt,
-							).toLocaleDateString(),
-						})
-					}}
+				<p v-if="decision.reportedToRatifyingBodyAt" data-testid="urgency-reported">
+					{{ t('decidiq', 'Reported to the ratifying body on {date}', { date: new Date(decision.reportedToRatifyingBodyAt).toLocaleDateString() }) }}
 				</p>
 			</div>
 		</div>
@@ -131,22 +96,13 @@ import { ensureRelationType } from '../tabs/useRelationStore.js'
  * @return {string} The uuid, or ''.
  */
 function refId(value) {
-	return typeof value === 'object' && value !== null
-		? String(value.id || '')
-		: String(value || '')
+	return typeof value === 'object' && value !== null ? String(value.id || '') : String(value || '')
 }
 
 export default {
 	name: 'UrgencyBanner',
 
-	components: {
-		AlertDecagramOutline,
-		CheckDecagramOutline,
-		CnNoteCard,
-		DeclareUrgencyDialog,
-		ExpeditedRoundDialog,
-		NcButton,
-	},
+	components: { AlertDecagramOutline, CheckDecagramOutline, CnNoteCard, DeclareUrgencyDialog, ExpeditedRoundDialog, NcButton },
 
 	props: {
 		/** The decision */
@@ -202,20 +158,10 @@ export default {
 		async load() {
 			if (!this.objectId) return
 			try {
-				this.decision =
-					(await ensureRelationType('decision').fetchObject(
-						'decision',
-						this.objectId,
-					)) || {}
-				this.stages =
-					this.decision.isUrgent === true
-						? (await ensureRelationType(
-								'decision-stage',
-							).fetchCollection('decision-stage', {
-								decision: this.objectId,
-								_limit: 100,
-							})) || []
-						: []
+				this.decision = (await ensureRelationType('decision').fetchObject('decision', this.objectId)) || {}
+				this.stages = this.decision.isUrgent === true
+					? (await ensureRelationType('decision-stage').fetchCollection('decision-stage', { decision: this.objectId, _limit: 100 })) || []
+					: []
 				await this.loadPlacement()
 			} catch (e) {
 				this.error = e?.message || ''
@@ -235,25 +181,16 @@ export default {
 			if (!stage) return
 			const bodyId = refId(stage.assignedBody)
 			if (bodyId) {
-				const body = await ensureRelationType('governance-body').fetchObject(
-					'governance-body',
-					bodyId,
-				)
+				const body = await ensureRelationType('governance-body').fetchObject('governance-body', bodyId)
 				this.bodyName = body?.name || body?.title || ''
 			}
 
 			const itemId = refId(stage.agendaItem)
 			if (!itemId) return
-			const item = await ensureRelationType('agenda-item').fetchObject(
-				'agenda-item',
-				itemId,
-			)
+			const item = await ensureRelationType('agenda-item').fetchObject('agenda-item', itemId)
 			const meetingId = refId(item?.meeting)
 			if (!meetingId) return
-			const meeting = await ensureRelationType('meeting').fetchObject(
-				'meeting',
-				meetingId,
-			)
+			const meeting = await ensureRelationType('meeting').fetchObject('meeting', meetingId)
 			if (meeting) {
 				this.meetingLabel = meeting.scheduledDate
 					? `${meeting.title} (${new Date(meeting.scheduledDate).toLocaleDateString()})`
@@ -284,22 +221,10 @@ export default {
 		async loadBodies() {
 			try {
 				const meetingId = refId(this.decision.meeting)
-				const meeting = meetingId
-					? await ensureRelationType('meeting').fetchObject(
-							'meeting',
-							meetingId,
-						)
-					: null
+				const meeting = meetingId ? await ensureRelationType('meeting').fetchObject('meeting', meetingId) : null
 				this.defaultBody = refId(meeting?.governanceBody)
-				const rows =
-					(await ensureRelationType('governance-body').fetchCollection(
-						'governance-body',
-						{ _limit: 200 },
-					)) || []
-				this.bodies = rows.map((row) => ({
-					id: String(row.id || ''),
-					label: row.name || row.title || String(row.id || ''),
-				}))
+				const rows = (await ensureRelationType('governance-body').fetchCollection('governance-body', { _limit: 200 })) || []
+				this.bodies = rows.map((row) => ({ id: String(row.id || ''), label: row.name || row.title || String(row.id || '') }))
 			} catch (e) {
 				this.error = e?.message || ''
 			}
@@ -324,16 +249,10 @@ export default {
 		 */
 		successMessage(action) {
 			if (action === 'urgency') {
-				return this.t(
-					'decidiq',
-					'The decision is urgent. Its ratification has been added to the route.',
-				)
+				return this.t('decidiq', 'The decision is urgent. Its ratification has been added to the route.')
 			}
 			if (action === 'urgency/reported') {
-				return this.t(
-					'decidiq',
-					'The report to the ratifying body is recorded.',
-				)
+				return this.t('decidiq', 'The report to the ratifying body is recorded.')
 			}
 			return this.t('decidiq', 'The expedited written round is open.')
 		},
@@ -356,14 +275,9 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { ok, data } = await postUrgentAction(
-					String(this.objectId),
-					action,
-					body,
-				)
+				const { ok, data } = await postUrgentAction(String(this.objectId), action, body)
 				if (!ok) {
-					this.error =
-						data.message || this.t('decidiq', 'The request was refused.')
+					this.error = data.message || this.t('decidiq', 'The request was refused.')
 					return
 				}
 

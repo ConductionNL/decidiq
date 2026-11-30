@@ -14,12 +14,7 @@
 		@closing="$emit('close')">
 		<template #default>
 			<p>
-				{{
-					t(
-						'decidiq',
-						'A lapsed item is final and can no longer be rescheduled or realised.',
-					)
-				}}
+				{{ t('decidiq', 'A lapsed item is final and can no longer be rescheduled or realised.') }}
 			</p>
 			<NcTextArea
 				v-model="reason"

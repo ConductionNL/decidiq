@@ -10,12 +10,7 @@
  */
 
 /** The validity-window keys this filter owns in the route query. */
-export const IN_FORCE_KEYS = [
-	'status',
-	'validFrom[lte]',
-	'validTo[gte]',
-	'validTo[orNull]',
-]
+export const IN_FORCE_KEYS = ['status', 'validFrom[lte]', 'validTo[gte]', 'validTo[orNull]']
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -65,11 +60,7 @@ export function dayFromQuery(query) {
 		return ''
 	}
 	const day = isoDay(query['validFrom[lte]'])
-	if (
-		day === ''
-		|| query['validTo[gte]'] !== day
-		|| query.status !== 'effective'
-	) {
+	if (day === '' || query['validTo[gte]'] !== day || query.status !== 'effective') {
 		return ''
 	}
 	return day

@@ -55,12 +55,7 @@ export default {
 	},
 
 	watch: {
-		objectId: {
-			immediate: true,
-			handler() {
-				this.load()
-			},
-		},
+		objectId: { immediate: true, handler() { this.load() } },
 	},
 
 	methods: {
@@ -77,16 +72,10 @@ export default {
 				return
 			}
 			try {
-				const decision = await ensureRelationType('decision').fetchObject(
-					'decision',
-					String(this.objectId),
-				)
+				const decision = await ensureRelationType('decision').fetchObject('decision', String(this.objectId))
 				this.goalId = goalIdOf(decision)
 				if (this.goalId) {
-					this.goal = await ensureRelationType('goal').fetchObject(
-						'goal',
-						this.goalId,
-					)
+					this.goal = await ensureRelationType('goal').fetchObject('goal', this.goalId)
 				}
 			} catch {
 				// An unreadable decision or goal shows as no link, never an error.

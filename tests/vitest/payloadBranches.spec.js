@@ -68,17 +68,11 @@ describe('buildParticipationPayload optional fields', () => {
 				label: '   ',
 				id: '',
 			}),
-		).toEqual({
-			composite: 'b',
-			component: 'p',
-			compositionType: 'representation',
-		})
+		).toEqual({ composite: 'b', component: 'p', compositionType: 'representation' })
 	})
 
 	it('accepts the fields missing altogether', () => {
-		expect(
-			buildParticipationPayload({ composite: 'b', component: 'p' }),
-		).toEqual({
+		expect(buildParticipationPayload({ composite: 'b', component: 'p' })).toEqual({
 			composite: 'b',
 			component: 'p',
 			compositionType: 'representation',
@@ -89,16 +83,7 @@ describe('buildParticipationPayload optional fields', () => {
 describe('filterFromQuery entry rules', () => {
 	it('skips null and undefined values, reserved and underscore keys', () => {
 		const { filter, search } = filterFromQuery(
-			{
-				a: null,
-				b: undefined,
-				c: 0,
-				d: false,
-				page: '2',
-				limit: '20',
-				_x: '1',
-				e: 'y',
-			},
+			{ a: null, b: undefined, c: 0, d: false, page: '2', limit: '20', _x: '1', e: 'y' },
 			{ a: 'base', e: 'base' },
 		)
 		expect(filter).toEqual({ a: 'base', c: 0, d: false, e: 'y' })
@@ -108,10 +93,7 @@ describe('filterFromQuery entry rules', () => {
 
 	it('reads a non-string search as empty and tolerates a missing query', () => {
 		expect(filterFromQuery({ _search: 5 }).search).toBe('')
-		expect(filterFromQuery(null, { k: 1 })).toEqual({
-			filter: { k: 1 },
-			search: '',
-		})
+		expect(filterFromQuery(null, { k: 1 })).toEqual({ filter: { k: 1 }, search: '' })
 		expect(filterFromQuery()).toEqual({ filter: {}, search: '' })
 	})
 })

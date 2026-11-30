@@ -25,9 +25,7 @@ vi.mock('../../src/components/tabs/useRelationStore.js', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
-)
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
 const page = (id) => manifest.pages.find((p) => p.id === id)
 
 /**
@@ -51,58 +49,26 @@ function amendmentsOn(decisionId, items = []) {
 		},
 		deleteObject: async () => true,
 	})
-	const component = loadSfcScript(
-		path.join(ROOT, 'src/components/tabs/MotionAmendmentsTab.vue'),
-		{
-			'@conduction/nextcloud-vue': {
-				CnDataTable: {},
-				CnDeleteDialog: {},
-				CnFormDialog: {},
-				CnNoteCard: {},
-				CnRowActions: {},
-				CnStatusBadge: {},
-			},
-			'@nextcloud/vue': { NcButton: {} },
-			'vue-material-design-icons/Plus.vue': { default: {} },
-			'../../constants/decisionLifecycle.js': {
-				DECISION_LIFECYCLE_COLORS: {},
-			},
-			'./relationRows.js': relationRows,
-			'./useRelationStore.js': {
-				ensureRelationType: (type) => currentStore(type),
-			},
-		},
-	)
+	const component = loadSfcScript(path.join(ROOT, 'src/components/tabs/MotionAmendmentsTab.vue'), {
+		'@conduction/nextcloud-vue': { CnDataTable: {}, CnDeleteDialog: {}, CnFormDialog: {}, CnNoteCard: {}, CnRowActions: {}, CnStatusBadge: {} },
+		'@nextcloud/vue': { NcButton: {} },
+		'vue-material-design-icons/Plus.vue': { default: {} },
+		'../../constants/decisionLifecycle.js': { DECISION_LIFECYCLE_COLORS: {} },
+		'./relationRows.js': relationRows,
+		'./useRelationStore.js': { ensureRelationType: (type) => currentStore(type) },
+	})
 	const mixinMethods = (component.mixins || []).map((mixin) => mixin.methods || {})
-	const vm = instanceOf(
-		{
-			...component,
-			methods: Object.assign({}, ...mixinMethods, component.methods),
-		},
-		{ objectId: decisionId },
-	)
-	vm.$refs = {
-		formDialog: { setResult: () => {} },
-		deleteDialog: { setResult: () => {} },
-	}
+	const vm = instanceOf({ ...component, methods: Object.assign({}, ...mixinMethods, component.methods) }, { objectId: decisionId })
+	vm.$refs = { formDialog: { setResult: () => {} }, deleteDialog: { setResult: () => {} } }
 	return { vm, calls }
 }
 
 describe('amendments on a proposal', () => {
 	it('sit on the decision page, as on the motion page', () => {
-		for (const [pageId, widgetId] of [
-			['DecisionDetail', 'decision-amendments'],
-			['MotionDetail', 'motion-amendments'],
-		]) {
+		for (const [pageId, widgetId] of [['DecisionDetail', 'decision-amendments'], ['MotionDetail', 'motion-amendments']]) {
 			const detail = page(pageId)
 			const widget = detail.config.widgets.find((w) => w.id === widgetId)
-			expect(widget).toEqual({
-				id: widgetId,
-				type: 'custom',
-				component: 'MotionAmendmentsTab',
-				title: 'Amendments',
-				icon: 'FileSign',
-			})
+			expect(widget).toEqual({ id: widgetId, type: 'custom', component: 'MotionAmendmentsTab', title: 'Amendments', icon: 'FileSign' })
 			expect(detail.slots['widget-' + widgetId]).toBe('MotionAmendmentsTab')
 			const cell = detail.config.layout.find((l) => l.widgetId === widgetId)
 			expect(cell.gridWidth).toBe(12)
@@ -112,34 +78,22 @@ describe('amendments on a proposal', () => {
 	})
 
 	it('lists the amendments that name the proposal', async () => {
-		const { vm, calls } = amendmentsOn('parking-2027', [
-			{ id: 'am-1', title: 'Paragraph 3', amends: 'parking-2027' },
-		])
+		const { vm, calls } = amendmentsOn('parking-2027', [{ id: 'am-1', title: 'Paragraph 3', amends: 'parking-2027' }])
 
 		await vm.refresh()
 
 		const listing = calls.find((c) => c.fn === 'fetchCollection')
 		expect(listing.schema).toBe('amendment')
-		expect(listing.params).toMatchObject({
-			decisionType: 'amendment',
-			amends: 'parking-2027',
-		})
+		expect(listing.params).toMatchObject({ decisionType: 'amendment', amends: 'parking-2027' })
 	})
 
 	it('stores a new amendment with a reference to the proposal', async () => {
 		const { vm, calls } = amendmentsOn('parking-2027')
 
-		await vm.onConfirm({
-			title: 'Paragraph 3',
-			proposedText: 'Parking is free on Sundays.',
-		})
+		await vm.onConfirm({ title: 'Paragraph 3', proposedText: 'Parking is free on Sundays.' })
 
 		const save = calls.find((c) => c.fn === 'saveObject')
-		expect(save.object).toMatchObject({
-			title: 'Paragraph 3',
-			decisionType: 'amendment',
-			amends: 'parking-2027',
-		})
+		expect(save.object).toMatchObject({ title: 'Paragraph 3', decisionType: 'amendment', amends: 'parking-2027' })
 		expect(save.object.parentMotion).toBeUndefined()
 	})
 })

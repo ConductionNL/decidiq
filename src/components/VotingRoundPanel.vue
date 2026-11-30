@@ -356,12 +356,7 @@
 				class="decidiq-roll-call-notice"
 				role="status"
 				data-testid="roll-call-notice">
-				{{
-					t(
-						'decidiq',
-						'A roll call is in progress. The chair or the secretary records each vote by name.',
-					)
-				}}
+				{{ t('decidiq', 'A roll call is in progress. The chair or the secretary records each vote by name.') }}
 			</p>
 			<NcButton
 				v-if="isRoundOpen && isRollCallRound && permissions.canEnterTally"
@@ -677,11 +672,7 @@ import {
 	readProxies,
 } from '../utils/proxyVoting.js'
 import { pickPerson, rankedOptionsFrom } from '../utils/rankedBallot.js'
-import {
-	excludedMemberNames,
-	meetingBodyId,
-	votingGroupChoices,
-} from '../utils/votingGroups.js'
+import { excludedMemberNames, meetingBodyId, votingGroupChoices } from '../utils/votingGroups.js'
 import {
 	allowedVotingMethods,
 	startingVotingMethod,
@@ -863,10 +854,7 @@ export default {
 				'show-of-hands': this.t('decidiq', 'Show of hands'),
 				weighted: this.t('decidiq', 'Weighted vote'),
 				'roll-call': this.t('decidiq', 'Roll call, recorded by name'),
-				'ranked-choice': this.t(
-					'decidiq',
-					'Ranked preference (Borda count)',
-				),
+				'ranked-choice': this.t('decidiq', 'Ranked preference (Borda count)'),
 			}
 		},
 
@@ -1137,23 +1125,14 @@ export default {
 				return
 			}
 			try {
-				const meeting = await this.objectStore.fetchObject(
-					'meeting',
-					this.meetingId,
-				)
+				const meeting = await this.objectStore.fetchObject('meeting', this.meetingId)
 				const bodyId = meetingBodyId(meeting)
 				if (!bodyId) {
 					return
 				}
-				const body = await ensureRelationType('governance-body').fetchObject(
-					'governance-body',
-					bodyId,
-				)
+				const body = await ensureRelationType('governance-body').fetchObject('governance-body', bodyId)
 				this.allowedMethods = allowedVotingMethods(body)
-				this.newRound.votingMethod = startingVotingMethod(
-					this.newRound.votingMethod,
-					this.allowedMethods,
-				)
+				this.newRound.votingMethod = startingVotingMethod(this.newRound.votingMethod, this.allowedMethods)
 			} catch {
 				this.allowedMethods = [...VOTING_METHODS]
 			}
@@ -1419,26 +1398,19 @@ export default {
 				return null
 			}
 			const resp = await fetch(
-				generateUrl('/apps/openregister/api/objects/decidiq/meeting/{id}', {
-					id: this.meetingId,
-				}),
+				generateUrl('/apps/openregister/api/objects/decidiq/meeting/{id}', { id: this.meetingId }),
 				{ headers: { Accept: 'application/json' } },
 			)
 			const bodyId = meetingBodyId(resp.ok ? await resp.json() : null)
 			if (!bodyId) {
 				return []
 			}
-			const participants = await this.objectStore.fetchCollection(
-				'participant',
-				{
-					governanceBody: bodyId,
-					_limit: 500,
-				},
-			)
+			const participants = await this.objectStore.fetchCollection('participant', {
+				governanceBody: bodyId,
+				_limit: 500,
+			})
 			// A participant names its body the way a meeting does.
-			return (participants || []).filter(
-				(participant) => meetingBodyId(participant) === bodyId,
-			)
+			return (participants || []).filter((participant) => meetingBodyId(participant) === bodyId)
 		},
 
 		/**
@@ -1456,27 +1428,16 @@ export default {
 			}
 			try {
 				const read = async (url) => {
-					const resp = await fetch(url, {
-						headers: { Accept: 'application/json' },
-					})
+					const resp = await fetch(url, { headers: { Accept: 'application/json' } })
 					return resp.ok ? resp.json() : null
 				}
 				const bodyId = meetingBodyId(
-					await read(
-						generateUrl(
-							'/apps/openregister/api/objects/decidiq/meeting/{id}',
-							{ id: this.meetingId },
-						),
-					),
+					await read(generateUrl('/apps/openregister/api/objects/decidiq/meeting/{id}', { id: this.meetingId })),
 				)
 				if (!bodyId) {
 					return
 				}
-				const groups = await read(
-					generateUrl(
-						'/apps/openregister/api/objects/decidiq/voting-group',
-					) + '?_limit=100',
-				)
+				const groups = await read(generateUrl('/apps/openregister/api/objects/decidiq/voting-group') + '?_limit=100')
 				this.votingGroupChoices = votingGroupChoices(groups?.results, bodyId)
 			} catch {
 				this.votingGroupChoices = []
@@ -1502,15 +1463,11 @@ export default {
 						...chosenRules(this.newRound),
 						revoteOfRound: this.revoteOfRoundId || null,
 						options: this.rankedOptions(),
-						votingGroup: this.revoteOfRoundId
-							? null
-							: this.newRound.votingGroup || null,
+						votingGroup: this.revoteOfRoundId ? null : (this.newRound.votingGroup || null),
 					}),
 				)
 				if (resp.ok) {
-					this.leftOutNames = excludedMemberNames(
-						await resp.json().catch(() => null),
-					)
+					this.leftOutNames = excludedMemberNames(await resp.json().catch(() => null))
 					this.showOpenRoundDialog = false
 					this.revoteOfRoundId = null
 					this.voteCast = false

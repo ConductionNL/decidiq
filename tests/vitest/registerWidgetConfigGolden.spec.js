@@ -23,10 +23,7 @@ const MODULES = {
 	'@nextcloud/vue': { NcButton: {} },
 	'@nextcloud/axios': { default: { get: async () => ({ data: {} }) } },
 	'@nextcloud/router': { generateUrl: (path) => path },
-	'../../utils/governingDocumentCitations.js': {
-		inForcePath: () => '',
-		isCalendarDate: () => false,
-	},
+	'../../utils/governingDocumentCitations.js': { inForcePath: () => '', isCalendarDate: () => false },
 	'@conduction/nextcloud-vue': {
 		CnIcon: {},
 		CnNoteCard: {},

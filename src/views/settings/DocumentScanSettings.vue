@@ -84,24 +84,9 @@ export default {
 		/** The modes with their labels. */
 		modeOptions() {
 			return [
-				{
-					value: 'off',
-					label: this.t('decidiq', 'Publish without checking'),
-				},
-				{
-					value: 'warn',
-					label: this.t(
-						'decidiq',
-						'Warn, and publish once the publisher confirms',
-					),
-				},
-				{
-					value: 'block',
-					label: this.t(
-						'decidiq',
-						'Hold the publication back unless a reason is given',
-					),
-				},
+				{ value: 'off', label: this.t('decidiq', 'Publish without checking') },
+				{ value: 'warn', label: this.t('decidiq', 'Warn, and publish once the publisher confirms') },
+				{ value: 'block', label: this.t('decidiq', 'Hold the publication back unless a reason is given') },
 			]
 		},
 	},

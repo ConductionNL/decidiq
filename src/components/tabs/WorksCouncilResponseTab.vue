@@ -33,23 +33,17 @@
 				data-testid="works-council-record-decision"
 				:disabled="busy"
 				@click="deciding = true">
-				{{ t('decidiq', "Record the director's decision") }}
+				{{ t('decidiq', 'Record the director\'s decision') }}
 			</NcButton>
 		</div>
 		<ul class="decidiq-wor__links">
 			<li v-if="steps.constituencyConsultation">
-				<router-link
-					:to="{
-						path: `/governance-consultations/${steps.constituencyConsultation}`,
-					}"
-					data-testid="works-council-constituency-link">
+				<router-link :to="{ path: `/governance-consultations/${steps.constituencyConsultation}` }" data-testid="works-council-constituency-link">
 					{{ t('decidiq', 'Open the constituency consultation') }}
 				</router-link>
 			</li>
 			<li v-if="steps.relatedDecision">
-				<router-link
-					:to="{ path: `/decisions/${steps.relatedDecision}` }"
-					data-testid="works-council-decision-link">
+				<router-link :to="{ path: `/decisions/${steps.relatedDecision}` }" data-testid="works-council-decision-link">
 					{{ t('decidiq', 'Open the decision and its advisory stage') }}
 				</router-link>
 			</li>
@@ -73,11 +67,7 @@
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import RecordDirectorDecisionDialog from '../../dialogs/RecordDirectorDecisionDialog.vue'
-import {
-	decisionPayload,
-	nextSteps,
-	responseDocumentPath,
-} from '../../utils/worksCouncilResponse.js'
+import { decisionPayload, nextSteps, responseDocumentPath } from '../../utils/worksCouncilResponse.js'
 import { objectIdLoader } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
@@ -109,12 +99,7 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-006-bestuurder-decision-recording-and-art-25-lid-6-opschortingstermijn */
 		hasAny() {
 			const s = this.steps
-			return (
-				s.writeDocument
-				|| s.recordDecision
-				|| Boolean(s.constituencyConsultation)
-				|| Boolean(s.relatedDecision)
-			)
+			return s.writeDocument || s.recordDecision || Boolean(s.constituencyConsultation) || Boolean(s.relatedDecision)
 		},
 	},
 
@@ -128,10 +113,7 @@ export default {
 			this.traject = null
 			if (!this.objectId) return
 			try {
-				this.traject = await ensureRelationType(TYPE).fetchObject(
-					TYPE,
-					String(this.objectId),
-				)
+				this.traject = await ensureRelationType(TYPE).fetchObject(TYPE, String(this.objectId))
 			} catch {
 				this.traject = null
 			}
@@ -149,22 +131,16 @@ export default {
 			this.busy = true
 			try {
 				const store = ensureRelationType(TYPE)
-				const saved = await store.saveObject(TYPE, {
-					...decisionPayload(this.traject, decision),
-					id: String(this.objectId),
-				})
+				const saved = await store.saveObject(TYPE, { ...decisionPayload(this.traject, decision), id: String(this.objectId) })
 				if (!saved) {
-					this.error =
-						store.errors?.[TYPE]?.message
-						|| this.t('decidiq', 'The decision was not recorded.')
+					this.error = store.errors?.[TYPE]?.message || this.t('decidiq', 'The decision was not recorded.')
 					return
 				}
 				this.deciding = false
 				this.message = this.t('decidiq', 'The decision is recorded.')
 				await this.load()
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'The decision was not recorded.')
+				this.error = e?.message || this.t('decidiq', 'The decision was not recorded.')
 			} finally {
 				this.busy = false
 			}
@@ -180,39 +156,20 @@ export default {
 			this.message = ''
 			this.busy = true
 			try {
-				const response = await fetch(
-					generateUrl(responseDocumentPath(String(this.objectId))),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							Accept: 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ format: 'pdf' }),
-					},
-				)
+				const response = await fetch(generateUrl(responseDocumentPath(String(this.objectId))), {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json', Accept: 'application/json', requesttoken: OC.requestToken },
+					body: JSON.stringify({ format: 'pdf' }),
+				})
 				const payload = await response.json().catch(() => ({}))
 				if (!response.ok) {
-					this.error =
-						payload?.message
-						|| this.t(
-							'decidiq',
-							'The response document was not written.',
-						)
+					this.error = payload?.message || this.t('decidiq', 'The response document was not written.')
 					return
 				}
-				this.message =
-					payload.note
-					|| this.t(
-						'decidiq',
-						'The response document is stored with this consultation.',
-					)
+				this.message = payload.note || this.t('decidiq', 'The response document is stored with this consultation.')
 				await this.load()
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'The response document was not written.')
+				this.error = e?.message || this.t('decidiq', 'The response document was not written.')
 			} finally {
 				this.busy = false
 			}

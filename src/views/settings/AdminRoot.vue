@@ -63,8 +63,7 @@
 		</template>
 
 		<template #tab-documents>
-			<CnSettingsSection
-				:name="t('decidiq', 'Confidential papers on the portal')">
+			<CnSettingsSection :name="t('decidiq', 'Confidential papers on the portal')">
 				<ConfidentialPapersSettings v-if="storesReady" />
 			</CnSettingsSection>
 			<CnSettingsSection :name="t('decidiq', 'Document accessibility check')">

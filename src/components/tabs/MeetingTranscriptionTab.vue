@@ -178,14 +178,8 @@
 					:id="segmentAnchor(seg.startTime)"
 					:key="i"
 					class="decidiq-transcription__segment"
-					:class="{
-						'decidiq-transcription__segment--linked':
-							linkedStart !== null
-							&& linkedStart === segmentStart(seg.startTime),
-					}">
-					<span class="decidiq-transcription__time">{{
-						formatOffset(seg.startTime)
-					}}</span>
+					:class="{ 'decidiq-transcription__segment--linked': linkedStart !== null && linkedStart === segmentStart(seg.startTime) }">
+					<span class="decidiq-transcription__time">{{ formatOffset(seg.startTime) }}</span>
 					<strong>{{ seg.speakerLabel }}:</strong> {{ seg.text }}
 				</p>
 			</div>
@@ -336,12 +330,7 @@ import {
 } from '../../utils/minutesDraft.js'
 import { isVideoRecording, itemStartTimes } from '../../utils/recordingJump.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
-import {
-	formatOffset,
-	segmentAnchor,
-	segmentStart,
-	startFromHash,
-} from '../../utils/transcriptSegments.js'
+import { formatOffset, segmentAnchor, segmentStart, startFromHash } from '../../utils/transcriptSegments.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -612,9 +601,7 @@ export default {
 			this.linkedStart = startFromHash(this.$route?.hash)
 			if (this.linkedStart === null || !this.transcript) return
 			this.$nextTick(() => {
-				const segment = document.getElementById(
-					segmentAnchor(this.linkedStart),
-				)
+				const segment = document.getElementById(segmentAnchor(this.linkedStart))
 				if (!segment) return
 				segment.scrollIntoView?.({ block: 'center' })
 				this.playFrom(this.linkedStart)
@@ -810,11 +797,7 @@ export default {
 			}
 			const target =
 				minutes || newMinutesFor(meetingId, this.t('decidiq', 'Minutes'))
-			await saveOrThrow(
-				store,
-				'minutes',
-				minutesFromAiDraft(target, this.draft),
-			)
+			await saveOrThrow(store, 'minutes', minutesFromAiDraft(target, this.draft))
 			this.usedNotice = this.t(
 				'decidiq',
 				'The kept sections are in the minutes. Open the minutes to review them.',

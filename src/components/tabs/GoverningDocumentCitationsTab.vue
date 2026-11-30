@@ -30,10 +30,7 @@
 					data-testid="governing-document-citation">
 					<span class="gd-citations__text">
 						<router-link
-							:to="{
-								name: 'GoverningDocumentDetail',
-								params: { id: citation.document },
-							}"
+							:to="{ name: 'GoverningDocumentDetail', params: { id: citation.document } }"
 							class="gd-citations__link">
 							{{ labelOf(citation.document) }}
 						</router-link>
@@ -47,11 +44,7 @@
 					<NcButton
 						variant="tertiary"
 						:disabled="saving"
-						:aria-label="
-							t('decidiq', 'Remove the citation of {name}', {
-								name: labelOf(citation.document),
-							})
-						"
+						:aria-label="t('decidiq', 'Remove the citation of {name}', { name: labelOf(citation.document) })"
 						data-testid="governing-document-citation-remove"
 						@click="remove(index)">
 						{{ t('decidiq', 'Remove') }}
@@ -152,24 +145,13 @@ export default {
 			this.error = ''
 			try {
 				const [decision, documents] = await Promise.all([
-					ensureRelationType('decision').fetchObject(
-						'decision',
-						this.objectId,
-					),
-					ensureRelationType('governing-document').fetchCollection(
-						'governing-document',
-						{ _limit: 200 },
-					),
+					ensureRelationType('decision').fetchObject('decision', this.objectId),
+					ensureRelationType('governing-document').fetchCollection('governing-document', { _limit: 200 }),
 				])
 				this.decision = decision || null
 				this.documents = documents || []
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t(
-						'decidiq',
-						'The citations of this decision could not be read.',
-					)
+				this.error = e?.message || this.t('decidiq', 'The citations of this decision could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -183,11 +165,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-005-governing-document-reference-shape-and-decision-citations
 		 */
 		labelOf(id) {
-			return documentLabel(
-				this.documents.find((document) => referenceId(document) === id) || {
-					id,
-				},
-			)
+			return documentLabel(this.documents.find((document) => referenceId(document) === id) || { id })
 		},
 
 		/**
@@ -197,12 +175,7 @@ export default {
 		 */
 		async add() {
 			if (!this.chosen) return
-			const saved = await this.store(
-				withCitation(this.citations, {
-					document: this.chosen.id,
-					article: this.article,
-				}),
-			)
+			const saved = await this.store(withCitation(this.citations, { document: this.chosen.id, article: this.article }))
 			if (saved) {
 				this.chosen = null
 				this.article = ''
@@ -230,23 +203,14 @@ export default {
 			this.saving = true
 			this.saveError = ''
 			try {
-				const saved = await saveOrThrow(
-					ensureRelationType('decision'),
-					'decision',
-					{
-						...this.decision,
-						citesGoverningDocuments: citations,
-					},
-				)
-				this.decision = saved || {
+				const saved = await saveOrThrow(ensureRelationType('decision'), 'decision', {
 					...this.decision,
 					citesGoverningDocuments: citations,
-				}
+				})
+				this.decision = saved || { ...this.decision, citesGoverningDocuments: citations }
 				return true
 			} catch (e) {
-				this.saveError =
-					e?.message
-					|| this.t('decidiq', 'The citation could not be saved.')
+				this.saveError = e?.message || this.t('decidiq', 'The citation could not be saved.')
 				return false
 			} finally {
 				this.saving = false

@@ -38,9 +38,7 @@ function resolveValue(value, workspace) {
 	if (found === undefined || found === null || found === '') {
 		// An optional token with no value drops its clause (show all); a
 		// required one keeps the clause unmatched, so nothing is counted.
-		return match[2] === '?'
-			? { keep: false, value: null }
-			: { keep: true, value }
+		return match[2] === '?' ? { keep: false, value: null } : { keep: true, value }
 	}
 	return { keep: true, value: found }
 }
@@ -55,9 +53,7 @@ function resolveValue(value, workspace) {
 export function resolveWorkspaceFilter(filter, workspace) {
 	const out = {}
 	for (const [field, value] of Object.entries(filter || {})) {
-		const r = isOperatorMap(value)
-			? resolveOperators(value, workspace)
-			: resolveValue(value, workspace)
+		const r = isOperatorMap(value) ? resolveOperators(value, workspace) : resolveValue(value, workspace)
 		if (r.keep) {
 			out[field] = r.value
 		}
@@ -134,10 +130,7 @@ export function shareOf(count, total) {
  * @return {Array<{status: string, count: number, share: (number|null)}>}
  */
 export function reportRows(counts) {
-	const total = STATUSES.reduce(
-		(sum, status) => sum + (Number(counts?.[status]) || 0),
-		0,
-	)
+	const total = STATUSES.reduce((sum, status) => sum + (Number(counts?.[status]) || 0), 0)
 	return STATUSES.map((status) => {
 		const count = Number(counts?.[status]) || 0
 		return { status, count, share: shareOf(count, total) }
@@ -179,19 +172,12 @@ export function reportCsv(report) {
 		lines.push([label, value])
 	}
 	lines.push([])
-	lines.push([
-		report.headers.result,
-		report.headers.documents,
-		report.headers.share,
-	])
+	lines.push([report.headers.result, report.headers.documents, report.headers.share])
 	for (const row of report.rows || []) {
 		lines.push([row.label, row.count, row.share === null ? '' : `${row.share}%`])
 	}
 	lines.push([])
-	lines.push([
-		report.overrides.label,
-		report.overrides.count === null ? '' : report.overrides.count,
-	])
+	lines.push([report.overrides.label, report.overrides.count === null ? '' : report.overrides.count])
 	lines.push([])
 	lines.push([report.disclaimer])
 	return lines.map((cells) => cells.map(csvCell).join(',')).join('\r\n') + '\r\n'
@@ -207,10 +193,7 @@ export function reportCsv(report) {
  */
 export async function countOf(register, schema, filter) {
 	const { data } = await axios.get(
-		generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
-			register,
-			schema,
-		}),
+		generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register, schema }),
 		{ params: listParams(filter) },
 	)
 	return typeof data?.total === 'number' ? data.total : null
@@ -228,16 +211,11 @@ export async function readFigures(content, workspace) {
 	const base = resolveWorkspaceFilter(content.filter, workspace)
 	const counts = {}
 	for (const status of STATUSES) {
-		counts[status] =
-			(await countOf(register, content.schema, { ...base, status })) || 0
+		counts[status] = (await countOf(register, content.schema, { ...base, status })) || 0
 	}
 	let overrides = null
 	if (content.overrides && content.overrides.schema) {
-		overrides = await countOf(
-			register,
-			content.overrides.schema,
-			resolveWorkspaceFilter(content.overrides.filter, workspace),
-		)
+		overrides = await countOf(register, content.overrides.schema, resolveWorkspaceFilter(content.overrides.filter, workspace))
 	}
 	return { counts, overrides }
 }

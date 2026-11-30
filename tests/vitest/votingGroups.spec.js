@@ -59,14 +59,10 @@ describe('voting groups', () => {
 	it('bump the app version so the register is read in again', () => {
 		// At least the version that brought this change: a later bump by
 		// another change must not turn this red.
-		const version = read('appinfo', 'info.xml').match(
-			/<version>([^<]+)<\/version>/,
-		)[1]
+		const version = read('appinfo', 'info.xml').match(/<version>([^<]+)<\/version>/)[1]
 		const parts = (value) => value.match(/\d+/g).map(Number)
 		const [have, need] = [parts(version), parts('1.2.6-unstable.20261020200000')]
-		const order =
-			need.map((n, i) => Math.sign((have[i] ?? 0) - n)).find((d) => d !== 0)
-			?? 0
+		const order = need.map((n, i) => Math.sign((have[i] ?? 0) - n)).find((d) => d !== 0) ?? 0
 		expect(order, version).toBeGreaterThanOrEqual(0)
 	})
 
@@ -104,32 +100,10 @@ describe('voting groups', () => {
 
 describe('voting groups when a round opens (REQ-VGP-002, REQ-VGP-005)', () => {
 	const GROUPS = [
-		{
-			id: 'g-az',
-			name: 'Commissie AZ',
-			governanceBody: 'raad',
-			members: ['a', 'b', 'c'],
-			active: true,
-		},
-		{
-			id: 'g-old',
-			name: 'Oude commissie',
-			governanceBody: 'raad',
-			members: ['a'],
-			active: false,
-		},
-		{
-			id: 'g-other',
-			name: 'Presidium',
-			governanceBody: 'another-body',
-			members: ['a'],
-		},
-		{
-			id: 'g-all',
-			name: 'Voltallige raad',
-			governanceBody: { id: 'raad' },
-			members: ['a', 'b', 'c', 'd'],
-		},
+		{ id: 'g-az', name: 'Commissie AZ', governanceBody: 'raad', members: ['a', 'b', 'c'], active: true },
+		{ id: 'g-old', name: 'Oude commissie', governanceBody: 'raad', members: ['a'], active: false },
+		{ id: 'g-other', name: 'Presidium', governanceBody: 'another-body', members: ['a'] },
+		{ id: 'g-all', name: 'Voltallige raad', governanceBody: { id: 'raad' }, members: ['a', 'b', 'c', 'd'] },
 	]
 
 	it('offers the active groups of the meeting body, by name, with their member counts', () => {
@@ -147,30 +121,20 @@ describe('voting groups when a round opens (REQ-VGP-002, REQ-VGP-005)', () => {
 	it('reads the meeting body from the field or the flat relation', () => {
 		expect(meetingBodyId({ governanceBody: 'raad' })).toBe('raad')
 		expect(meetingBodyId({ governanceBody: { id: 'raad' } })).toBe('raad')
-		expect(
-			meetingBodyId({ '@self': { relations: { governanceBody: 'raad' } } }),
-		).toBe('raad')
+		expect(meetingBodyId({ '@self': { relations: { governanceBody: 'raad' } } })).toBe('raad')
 		expect(meetingBodyId(null)).toBe('')
 	})
 
 	it('names the members the group left out, and nobody when it left none out', () => {
-		expect(
-			excludedMemberNames({
-				excludedGroupMembers: [
-					{ id: 'p-10', name: 'Anna Jansen' },
-					{ id: 'p-11', name: '' },
-				],
-			}),
-		).toEqual(['Anna Jansen', 'p-11'])
+		expect(excludedMemberNames({ excludedGroupMembers: [{ id: 'p-10', name: 'Anna Jansen' }, { id: 'p-11', name: '' }] }))
+			.toEqual(['Anna Jansen', 'p-11'])
 		expect(excludedMemberNames({ id: 'round-1' })).toEqual([])
 		expect(excludedMemberNames(null)).toEqual([])
 	})
 
 	it('the open-round panel sends the chosen group and shows who was left out', () => {
 		const panel = read('src', 'components', 'VotingRoundPanel.vue')
-		expect(panel).toMatch(
-			/votingGroup: this\.revoteOfRoundId\s*\?\s*null\s*:\s*\(?this\.newRound\.votingGroup \|\| null\)?/,
-		)
+		expect(panel).toContain("votingGroup: this.revoteOfRoundId ? null : (this.newRound.votingGroup || null)")
 		expect(panel).toContain('data-testid="voting-group-choice"')
 		expect(panel).toContain('data-testid="voting-group-left-out"')
 	})

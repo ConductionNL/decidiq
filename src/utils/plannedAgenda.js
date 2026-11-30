@@ -158,9 +158,7 @@ export function nextPeriod(period) {
 	if (!parsed) return null
 	if (parsed.quarter) {
 		const quarter = parsed.month / 3
-		return quarter === 4
-			? `${parsed.year + 1}-Q1`
-			: `${parsed.year}-Q${quarter + 1}`
+		return quarter === 4 ? `${parsed.year + 1}-Q1` : `${parsed.year}-Q${quarter + 1}`
 	}
 	return parsed.month === 12
 		? `${parsed.year + 1}-01`
@@ -232,12 +230,9 @@ export function groupByPeriod(items, columns) {
  * @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-004-every-reschedule-records-a-mandatory-reason-and-preserves-full-shift-history
  */
 export function buildReschedule(item, { toPeriod, reason, user, now }) {
-	if (isTerminal(item))
-		throw new Error('A realised or lapsed item cannot be rescheduled.')
-	if (!isValidPeriod(toPeriod))
-		throw new Error('Choose a period such as 2027-Q1 or 2027-03.')
-	if (toPeriod === item.plannedPeriod)
-		throw new Error('Choose a different period.')
+	if (isTerminal(item)) throw new Error('A realised or lapsed item cannot be rescheduled.')
+	if (!isValidPeriod(toPeriod)) throw new Error('Choose a period such as 2027-Q1 or 2027-03.')
+	if (toPeriod === item.plannedPeriod) throw new Error('Choose a different period.')
 	const why = String(reason ?? '').trim()
 	if (!why) throw new Error('A reason is required.')
 	const history = Array.isArray(item.shiftHistory) ? item.shiftHistory : []
@@ -290,8 +285,7 @@ export function buildLapse(item, reason) {
  */
 export function buildRealise(item, { agendaItem, decision } = {}) {
 	if (isTerminal(item)) throw new Error('This item is already settled.')
-	if (!agendaItem && !decision)
-		throw new Error('Link the agenda item or decision that realised it.')
+	if (!agendaItem && !decision) throw new Error('Link the agenda item or decision that realised it.')
 	return {
 		...item,
 		lifecycle: 'realised',

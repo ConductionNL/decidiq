@@ -53,10 +53,7 @@ async function api(
 				method,
 				headers: {
 					'Content-Type': 'application/json',
-					requesttoken:
-						document
-							.querySelector('head[data-requesttoken]')
-							?.getAttribute('data-requesttoken') ?? '',
+					requesttoken: document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
@@ -81,16 +78,9 @@ async function api(
  * @param object The object.
  * @return The id.
  */
-async function seed(
-	page: Page,
-	schema: string,
-	object: Record<string, unknown>,
-): Promise<string> {
+async function seed(page: Page, schema: string, object: Record<string, unknown>): Promise<string> {
 	const res = await api(page, 'POST', `${OBJECTS}/${schema}`, object)
-	expect(
-		res.status,
-		`could not seed a ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`,
-	).toBeLessThan(400)
+	expect(res.status, `could not seed a ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(400)
 	const self = (res.body['@self'] ?? {}) as Record<string, unknown>
 	return String(res.body.id ?? self.id ?? '')
 }
@@ -132,36 +122,18 @@ test.describe('the decisions report cut by period and body', () => {
 	test.afterAll(async ({ browser }) => {
 		if (created.length === 0) return
 		const page = await browser.newPage()
-		await page.goto('/index.php/apps/decidiq/', {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto('/index.php/apps/decidiq/', { waitUntil: 'domcontentloaded' })
 		for (const row of created.reverse()) {
 			await api(page, 'DELETE', `${OBJECTS}/${row.schema}/${row.id}`)
 		}
 		await page.close()
 	})
 
-	test('the Adopted tile follows the body and the period picked', async ({
-		page,
-	}) => {
-		await page.goto('/index.php/apps/decidiq/', {
-			waitUntil: 'domcontentloaded',
-			timeout: 45_000,
-		})
-		const x = await seed(page, 'governance-body', {
-			name: bodyX,
-			bodyType: 'legislative',
-			domain: 'municipal',
-		})
-		const y = await seed(page, 'governance-body', {
-			name: bodyY,
-			bodyType: 'operational',
-			domain: 'municipal',
-		})
-		created.push(
-			{ schema: 'governance-body', id: x },
-			{ schema: 'governance-body', id: y },
-		)
+	test('the Adopted tile follows the body and the period picked', async ({ page }) => {
+		await page.goto('/index.php/apps/decidiq/', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+		const x = await seed(page, 'governance-body', { name: bodyX, bodyType: 'legislative', domain: 'municipal' })
+		const y = await seed(page, 'governance-body', { name: bodyY, bodyType: 'operational', domain: 'municipal' })
+		created.push({ schema: 'governance-body', id: x }, { schema: 'governance-body', id: y })
 
 		const decisions: Array<[string, string]> = [
 			[x, `${YEAR}-01-15`],
@@ -184,16 +156,12 @@ test.describe('the decisions report cut by period and body', () => {
 		}
 
 		await page.goto(REPORT, { waitUntil: 'domcontentloaded', timeout: 45_000 })
-		await expect(page.getByTestId('cn-date-range-picker')).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByTestId('cn-date-range-picker')).toBeVisible({ timeout: 30_000 })
 		await pick(page, 'cn-date-range-picker-preset', 'This year')
 
 		// No body: the run's decisions are among everything counted.
 		await expect(adoptedTile(page)).not.toHaveText('—', { timeout: 20_000 })
-		const before = Number(
-			(await adoptedTile(page).textContent())?.replace(/\D/g, '') ?? 'NaN',
-		)
+		const before = Number((await adoptedTile(page).textContent())?.replace(/\D/g, '') ?? 'NaN')
 		expect(before).toBeGreaterThanOrEqual(3)
 
 		await pick(page, 'cn-page-filter-decidingBody', bodyX)
@@ -207,40 +175,27 @@ test.describe('the decisions report cut by period and body', () => {
 		await expect(adoptedTile(page)).toHaveText('1', { timeout: 20_000 })
 
 		// The By body chart counts all periods and names both bodies.
-		const byBody = page
-			.locator('section, article, div')
-			.filter({ has: page.getByText('By body, all periods', { exact: true }) })
-			.last()
+		const byBody = page.locator('section, article, div').filter({ has: page.getByText('By body, all periods', { exact: true }) }).last()
 		await expect(byBody).toBeVisible()
 	})
 
-	test('Show these decisions opens the list with the same body and dates', async ({
-		page,
-	}) => {
+	test('Show these decisions opens the list with the same body and dates', async ({ page }) => {
 		await page.goto(REPORT, { waitUntil: 'domcontentloaded', timeout: 45_000 })
-		await expect(page.getByTestId('cn-date-range-picker')).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByTestId('cn-date-range-picker')).toBeVisible({ timeout: 30_000 })
 		await pick(page, 'cn-date-range-picker-preset', 'This year')
 		await pick(page, 'cn-page-filter-decidingBody', bodyX)
 		await expect(adoptedTile(page)).toHaveText('2', { timeout: 20_000 })
 
-		await page
-			.getByTestId('cn-dashboard-page-header-actions')
-			.getByRole('button', { name: 'Show these decisions' })
+		await page.getByTestId('cn-dashboard-page-header-actions').getByRole('button', { name: 'Show these decisions' })
 			.or(page.getByRole('link', { name: 'Show these decisions' }))
 			.first()
 			.click()
 
-		await expect
-			.poll(() => decodeURIComponent(page.url()), { timeout: 20_000 })
-			.toContain('/decisions?')
+		await expect.poll(() => decodeURIComponent(page.url()), { timeout: 20_000 }).toContain('/decisions?')
 		const url = new URL(page.url())
 		const x = created.find((c) => c.schema === 'governance-body')?.id
 		expect(url.searchParams.get('decidingBody')).toBe(x)
-		expect(url.searchParams.get('decisionDate[gte]') ?? '').toContain(
-			`${YEAR}-01-01`,
-		)
+		expect(url.searchParams.get('decisionDate[gte]') ?? '').toContain(`${YEAR}-01-01`)
 		expect(url.searchParams.get('decisionDate[lte]') ?? '').toContain(`${YEAR}-`)
 
 		const rows = page.getByRole('row').filter({ hasText: STAMP })

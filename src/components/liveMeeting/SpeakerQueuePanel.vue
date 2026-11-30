@@ -256,11 +256,7 @@ import {
 	startSpeaker,
 	stopSpeaker,
 } from '../../utils/speakerQueue.js'
-import {
-	entryLimitSeconds,
-	isPublicSpeaker,
-	preloadSpeakers,
-} from '../../utils/speakingRequests.js'
+import { entryLimitSeconds, isPublicSpeaker, preloadSpeakers } from '../../utils/speakingRequests.js'
 
 /**
  * @spec openspec/specs/meeting-efficiency/spec.md
@@ -384,8 +380,7 @@ export default {
 		 */
 		applyPreload() {
 			const preload = this.preload
-			if (!preload || !preload.itemId || preload.itemId !== this.currentItemId)
-				return
+			if (!preload || !preload.itemId || preload.itemId !== this.currentItemId) return
 			if (this.preloadedFor === preload.itemId) return
 			this.preloadedFor = preload.itemId
 			this.queue = preloadSpeakers(this.queue, preload.entries)
@@ -408,9 +403,7 @@ export default {
 				await this.markOutcome(entry.requestId, outcome)
 				this.queue = removeSpeaker(this.queue, entry.participantId)
 			} catch (e) {
-				this.outcomeError =
-					e?.response?.data?.message
-					|| this.t('decidiq', 'The outcome could not be saved.')
+				this.outcomeError = e?.response?.data?.message || this.t('decidiq', 'The outcome could not be saved.')
 			} finally {
 				this.outcomeBusy = null
 			}
@@ -486,10 +479,7 @@ export default {
 				})
 			} catch (e) {
 				// eslint-disable-next-line no-console
-				console.warn(
-					'decidiq: the room system was not told who has the floor',
-					e,
-				)
+				console.warn('decidiq: the room system was not told who has the floor', e)
 			}
 		},
 
@@ -513,11 +503,7 @@ export default {
 		 * @spec openspec/specs/meeting-efficiency/spec.md
 		 */
 		overLimit(entry) {
-			return isOverLimit(
-				entry,
-				entryLimitSeconds(entry, this.limitSeconds),
-				this.now,
-			)
+			return isOverLimit(entry, entryLimitSeconds(entry, this.limitSeconds), this.now)
 		},
 
 		/**

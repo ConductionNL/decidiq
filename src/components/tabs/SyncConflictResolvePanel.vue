@@ -33,12 +33,7 @@
 				</dd>
 			</dl>
 			<p v-if="!open" data-testid="sync-conflict-resolved" role="status">
-				{{
-					t('decidiq', 'Resolved by {user} on {date}.', {
-						user: conflict.resolvedBy || '?',
-						date: conflict.resolvedAt || '?',
-					})
-				}}
+				{{ t('decidiq', 'Resolved by {user} on {date}.', { user: conflict.resolvedBy || '?', date: conflict.resolvedAt || '?' }) }}
 			</p>
 			<template v-else>
 				<NcTextField
@@ -82,12 +77,7 @@
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcTextField } from '@nextcloud/vue'
-import {
-	isOpen,
-	resolveBody,
-	resolveUrl,
-	shownValue,
-} from '../../utils/syncConflictResolve.js'
+import { isOpen, resolveBody, resolveUrl, shownValue } from '../../utils/syncConflictResolve.js'
 
 export default {
 	name: 'SyncConflictResolvePanel',
@@ -147,9 +137,7 @@ export default {
 			try {
 				this.conflict = await this.call(
 					'GET',
-					generateUrl(
-						`/apps/openregister/api/objects/decidiq/sync-conflict/${encodeURIComponent(String(this.objectId))}`,
-					),
+					generateUrl(`/apps/openregister/api/objects/decidiq/sync-conflict/${encodeURIComponent(String(this.objectId))}`),
 				)
 			} catch (e) {
 				this.error = e.message
@@ -174,11 +162,7 @@ export default {
 			this.busy = true
 			this.notice = ''
 			try {
-				this.conflict = await this.call(
-					'POST',
-					generateUrl(resolveUrl(String(this.objectId))),
-					body,
-				)
+				this.conflict = await this.call('POST', generateUrl(resolveUrl(String(this.objectId))), body)
 				this.notice = this.t('decidiq', 'The conflict is resolved.')
 			} catch (e) {
 				this.notice = e.message
@@ -207,13 +191,7 @@ export default {
 			})
 			const answer = await response.json().catch(() => ({}))
 			if (!response.ok) {
-				throw new Error(
-					answer.message
-						|| this.t(
-							'decidiq',
-							'The sync conflict could not be saved.',
-						),
-				)
+				throw new Error(answer.message || this.t('decidiq', 'The sync conflict could not be saved.'))
 			}
 			return answer
 		},
@@ -225,8 +203,7 @@ export default {
 .decidiq-sync-conflict__values {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: calc(var(--default-grid-baseline) * 1)
-		calc(var(--default-grid-baseline) * 4);
+	gap: calc(var(--default-grid-baseline) * 1) calc(var(--default-grid-baseline) * 4);
 }
 
 .decidiq-sync-conflict__values dt {

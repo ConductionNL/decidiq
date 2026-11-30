@@ -87,11 +87,7 @@ describe('adding a participating municipality (REQ-SGBP-001)', () => {
 			votingWeight: '',
 			accessionDate: '',
 		})
-		expect(payload).toEqual({
-			composite: REGIO,
-			component: OSS,
-			compositionType: 'representation',
-		})
+		expect(payload).toEqual({ composite: REGIO, component: OSS, compositionType: 'representation' })
 		expect(validatorFor('governance-body-composition')(payload)).toBe(true)
 	})
 

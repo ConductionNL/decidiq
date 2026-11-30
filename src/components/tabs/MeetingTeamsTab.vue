@@ -42,7 +42,7 @@
 				{{
 					t(
 						'decidiq',
-						"Create a Teams meeting with the title, start and end of this meeting in the organisation's Microsoft 365.",
+						'Create a Teams meeting with the title, start and end of this meeting in the organisation\'s Microsoft 365.',
 					)
 				}}
 			</p>

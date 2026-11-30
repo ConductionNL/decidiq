@@ -87,21 +87,14 @@ describe('withDecisionTypeVocabulary edges', () => {
 	it('offers the fallback for a non-array vocabulary and keeps the property fields', () => {
 		const schema = {
 			title: 'Decision',
-			properties: {
-				name: { type: 'string' },
-				decisionType: { type: 'string' },
-			},
+			properties: { name: { type: 'string' }, decisionType: { type: 'string' } },
 		}
 		const enriched = withDecisionTypeVocabulary(schema, 'motion')
 		expect(enriched).not.toBe(schema)
 		expect(enriched.title).toBe('Decision')
 		expect(enriched.properties.name).toBe(schema.properties.name)
 		expect(enriched.properties.decisionType.type).toBe('string')
-		expect(enriched.properties.decisionType.enum).toEqual(
-			FALLBACK_DECISION_TYPES,
-		)
-		expect(
-			Object.keys(enriched.properties.decisionType.enumLabels).length,
-		).toBeGreaterThan(0)
+		expect(enriched.properties.decisionType.enum).toEqual(FALLBACK_DECISION_TYPES)
+		expect(Object.keys(enriched.properties.decisionType.enumLabels).length).toBeGreaterThan(0)
 	})
 })

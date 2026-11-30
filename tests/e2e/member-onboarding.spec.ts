@@ -820,38 +820,19 @@ test('offboarding: the personal-data step links to the own-annotations export', 
 		endReason: 'end-of-council-membership',
 		lifecycle: 'started',
 		steps: [
-			{
-				stepType: 'personal-data-note',
-				title: 'Personal data note',
-				status: 'open',
-			},
-			{
-				stepType: 'exit-confirmation',
-				title: 'Confirm the exit',
-				status: 'open',
-			},
+			{ stepType: 'personal-data-note', title: 'Personal data note', status: 'open' },
+			{ stepType: 'exit-confirmation', title: 'Confirm the exit', status: 'open' },
 		],
 	})
 
 	const checklist = await openChecklist(page, OFFBOARDING, uuidOf(offboarding))
-	const link = stepRow(checklist, 'Personal data note').getByTestId(
-		'onboarding-checklist-annotations-export',
-	)
+	const link = stepRow(checklist, 'Personal data note').getByTestId('onboarding-checklist-annotations-export')
 	await expect(link).toBeVisible()
-	await expect(link).toHaveAttribute(
-		'href',
-		/\/apps\/decidiq\/api\/annotations\/export\?format=csv$/,
-	)
-	await expect(
-		stepRow(checklist, 'Confirm the exit').getByTestId(
-			'onboarding-checklist-annotations-export',
-		),
-	).toHaveCount(0)
+	await expect(link).toHaveAttribute('href', /\/apps\/decidiq\/api\/annotations\/export\?format=csv$/)
+	await expect(stepRow(checklist, 'Confirm the exit').getByTestId('onboarding-checklist-annotations-export')).toHaveCount(0)
 
 	// No offboarding-owned export exists: the step points at the document-annotations one.
-	const own = await admin.ctx.get(
-		`${APP}/api/onboarding/offboarding/${uuidOf(offboarding)}/export`,
-	)
+	const own = await admin.ctx.get(`${APP}/api/onboarding/offboarding/${uuidOf(offboarding)}/export`)
 	expect(own.status()).toBe(404)
 })
 
@@ -865,24 +846,14 @@ test('onboarding: a plain member cannot tick a step', async ({ playwright }) => 
 		targetRole: 'member',
 		trigger: 'new-member',
 		lifecycle: 'started',
-		steps: [
-			{
-				stepType: 'custom',
-				title: 'Sign the code of conduct',
-				status: 'open',
-				mandatory: true,
-			},
-		],
+		steps: [{ stepType: 'custom', title: 'Sign the code of conduct', status: 'open', mandatory: true }],
 	})
 	const id = uuidOf(onboarding)
 	const kees = await seedAccount(playwright, 'kees')
 
-	const answer = await kees.ctx.put(
-		`${APP_API}/onboarding/onboarding/${id}/steps/0`,
-		{
-			data: { status: 'completed' },
-		},
-	)
+	const answer = await kees.ctx.put(`${APP_API}/onboarding/onboarding/${id}/steps/0`, {
+		data: { status: 'completed' },
+	})
 	expect(answer.status()).toBe(403)
 	const stored = await reread(ONBOARDING, id)
 	expect(stored.steps[0].status).toBe('open')

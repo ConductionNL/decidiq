@@ -133,8 +133,7 @@ export function endedPosition(position, endDate) {
  * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-002-nevenfunctie-disclosure-lifecycle-is-declarative
  */
 export function endDateIsValid(position, endDate) {
-	if (typeof endDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(endDate))
-		return false
+	if (typeof endDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return false
 	const start = String(position?.startDate || '')
 	return start === '' || endDate >= start.slice(0, 10)
 }
@@ -159,13 +158,11 @@ function filled(value) {
  * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-001-nevenfunctie-schema-on-openregister
  */
 export function positionFormIsValid(form) {
-	return (
-		Boolean(form)
+	return Boolean(form)
 		&& refId(form.governanceBody) !== ''
 		&& filled(form.organisation)
 		&& filled(form.role)
 		&& /^\d{4}-\d{2}-\d{2}$/.test(String(form.startDate || ''))
-	)
 }
 
 /**
@@ -189,8 +186,7 @@ export function newPosition(form, personId, now = new Date()) {
 		declaredAt: dayOf(now),
 		lifecycle: REPORTED,
 	}
-	if (filled(form.hoursIndication))
-		position.hoursIndication = form.hoursIndication.trim()
+	if (filled(form.hoursIndication)) position.hoursIndication = form.hoursIndication.trim()
 	return position
 }
 
@@ -203,15 +199,13 @@ export function newPosition(form, personId, now = new Date()) {
  */
 export function giftFormIsValid(form) {
 	if (!form) return false
-	return (
-		refId(form.governanceBody) !== ''
+	return refId(form.governanceBody) !== ''
 		&& GIFT_TYPES.includes(form.type)
 		&& GIFT_DECISIONS.includes(form.decision)
 		&& filled(form.giver)
 		&& filled(form.description)
 		&& valueIsValid(form.estimatedValue)
 		&& /^\d{4}-\d{2}-\d{2}$/.test(String(form.receivedOn || ''))
-	)
 }
 
 /**
@@ -268,26 +262,9 @@ export function emptyForm(kind, bodies = [], now = new Date()) {
 	if (kind === 'end') return { endDate: dayOf(now) }
 	const governanceBody = bodies.length === 1 ? bodies[0].id : ''
 	if (kind === 'gift') {
-		return {
-			governanceBody,
-			type: 'gift',
-			giver: '',
-			description: '',
-			estimatedValue: '',
-			receivedOn: '',
-			decision: 'accepted',
-			notes: '',
-		}
+		return { governanceBody, type: 'gift', giver: '', description: '', estimatedValue: '', receivedOn: '', decision: 'accepted', notes: '' }
 	}
-	return {
-		governanceBody,
-		organisation: '',
-		role: '',
-		hoursIndication: '',
-		startDate: '',
-		remunerated: false,
-		qualitateQua: false,
-	}
+	return { governanceBody, organisation: '', role: '', hoursIndication: '', startDate: '', remunerated: false, qualitateQua: false }
 }
 
 /**

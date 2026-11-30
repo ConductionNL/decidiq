@@ -162,8 +162,7 @@
 								v-if="stage.substitute"
 								class="decidiq-route__substitute"
 								:data-testid="'route-substitute-' + stage.sequence">
-								{{ t('decidiq', 'Substitute') }}:
-								{{ stage.substitute }}
+								{{ t('decidiq', 'Substitute') }}: {{ stage.substitute }}
 							</p>
 							<ul
 								v-if="stage.history && stage.history.length"
@@ -172,12 +171,8 @@
 									v-for="(entry, h) in stage.history"
 									:key="stage.id + '-history-' + h">
 									{{ outcomeLabel(entry.outcome) }}
-									<span v-if="entry.decidedAt">{{
-										formatDate(entry.decidedAt)
-									}}</span>
-									<span v-if="entry.comment"
-										>· {{ entry.comment }}</span
-									>
+									<span v-if="entry.decidedAt">{{ formatDate(entry.decidedAt) }}</span>
+									<span v-if="entry.comment">· {{ entry.comment }}</span>
 								</li>
 							</ul>
 						</div>
@@ -570,18 +565,11 @@ export default {
 				this.objectId,
 			)
 			this.lifecycle = decision?.lifecycle || ''
-			if (
-				decision?.approvalEngine === 'flow'
-				&& decision?.approvalRun
-				&& decision?.approvalRoute
-			) {
+			if (decision?.approvalEngine === 'flow' && decision?.approvalRun && decision?.approvalRoute) {
 				// A route sent as an OpenRegister flow has no stage rows: its
 				// steps are the run's tasks (approval-routes-on-flow-user-tasks).
 				const [route, tasks] = await Promise.all([
-					ensureRelationType('approval-route').fetchObject(
-						'approval-route',
-						decision.approvalRoute,
-					),
+					ensureRelationType('approval-route').fetchObject('approval-route', decision.approvalRoute),
 					fetchRunTasks(decision.approvalRun),
 				])
 				const read = routeFromFlowRun(route, tasks)

@@ -91,9 +91,7 @@ describe('the goal overview', () => {
 	})
 
 	it('lists the four kinds that name the goal, read off real fields', () => {
-		expect(widgets.get('goal-contributions').type).toBe(
-			'GoalContributionsWidget',
-		)
+		expect(widgets.get('goal-contributions').type).toBe('GoalContributionsWidget')
 		const pageIds = simple.pages.map((page) => page.id)
 		expect(CONTRIBUTION_KINDS.map((kind) => kind.schema)).toEqual([
 			'governance-commitment',

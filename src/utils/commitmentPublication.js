@@ -129,15 +129,12 @@ export function settlementNoteIsValid(note) {
  */
 export function settled(commitment, settlement) {
 	if (!canSettle(commitment)) {
-		throw new Error(
-			`A commitment is settled from ${SETTLE_FROM}, not from ${commitment?.lifecycle}`,
-		)
+		throw new Error(`A commitment is settled from ${SETTLE_FROM}, not from ${commitment?.lifecycle}`)
 	}
 	if (!settlementNoteIsValid(settlement?.note)) {
 		throw new Error('A settlement needs a note')
 	}
-	const evidence =
-		typeof settlement.evidence === 'string' ? settlement.evidence.trim() : ''
+	const evidence = typeof settlement.evidence === 'string' ? settlement.evidence.trim() : ''
 	return {
 		...commitment,
 		lifecycle: SETTLED,

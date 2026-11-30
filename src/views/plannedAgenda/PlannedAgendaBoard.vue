@@ -29,9 +29,7 @@
 			{{ error }}
 		</p>
 		<p v-if="!body" class="decidiq-planned-board__muted">
-			{{
-				t('decidiq', 'Choose a governance body to see its long-term agenda.')
-			}}
+			{{ t('decidiq', 'Choose a governance body to see its long-term agenda.') }}
 		</p>
 		<p v-else-if="loading" class="decidiq-planned-board__muted">
 			{{ t('decidiq', 'Loading…') }}
@@ -41,9 +39,7 @@
 				v-for="period in columns"
 				:key="period"
 				class="decidiq-planned-board__column"
-				:class="{
-					'decidiq-planned-board__column--target': dropTarget === period,
-				}"
+				:class="{ 'decidiq-planned-board__column--target': dropTarget === period }"
 				data-testid="planned-agenda-board-column"
 				:data-period="period"
 				:aria-label="t('decidiq', 'Period {period}', { period })"
@@ -56,28 +52,17 @@
 						v-for="item in groups[period]"
 						:key="item.id"
 						class="decidiq-planned-board__card"
-						:class="{
-							'decidiq-planned-board__card--overdue': overdue(item),
-						}"
+						:class="{ 'decidiq-planned-board__card--overdue': overdue(item) }"
 						data-testid="planned-agenda-board-card"
 						:draggable="!settled(item)"
 						@dragstart="dragged = item">
-						<router-link
-							:to="{
-								name: 'PlannedAgendaDetail',
-								params: { id: item.id },
-							}">
+						<router-link :to="{ name: 'PlannedAgendaDetail', params: { id: item.id } }">
 							{{ item.subject }}
 						</router-link>
 						<span class="decidiq-planned-board__meta">
 							{{ item.expectedType }} · {{ item.lifecycle }}
 							<template v-if="shiftCount(item)">
-								·
-								{{
-									t('decidiq', 'Shifts: {count}', {
-										count: shiftCount(item),
-									})
-								}}
+								· {{ t('decidiq', 'Shifts: {count}', { count: shiftCount(item) }) }}
 							</template>
 						</span>
 						<NcButton
@@ -171,14 +156,10 @@ export default {
 	 */
 	async mounted() {
 		try {
-			this.bodies = await ensureRelationType(
-				'governance-body',
-			).fetchCollection('governance-body', {})
+			this.bodies = await ensureRelationType('governance-body').fetchCollection('governance-body', {})
 			if (this.bodies.length === 1) this.body = this.bodies[0]
 		} catch (e) {
-			this.error =
-				e?.message
-				|| this.t('decidiq', 'The governance bodies could not be loaded.')
+			this.error = e?.message || this.t('decidiq', 'The governance bodies could not be loaded.')
 		}
 	},
 
@@ -224,15 +205,12 @@ export default {
 			if (!this.body?.id) return
 			this.loading = true
 			try {
-				this.items = await ensureRelationType(
+				this.items = await ensureRelationType(PLANNED_AGENDA_SCHEMA).fetchCollection(
 					PLANNED_AGENDA_SCHEMA,
-				).fetchCollection(PLANNED_AGENDA_SCHEMA, {
-					governanceBody: this.body.id,
-				})
+					{ governanceBody: this.body.id },
+				)
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'The long-term agenda could not be loaded.')
+				this.error = e?.message || this.t('decidiq', 'The long-term agenda could not be loaded.')
 			} finally {
 				this.loading = false
 			}
@@ -281,18 +259,11 @@ export default {
 					user: getCurrentUser()?.uid || '',
 					now: Date.now(),
 				})
-				const saved = await saveOrThrow(
-					ensureRelationType(PLANNED_AGENDA_SCHEMA),
-					PLANNED_AGENDA_SCHEMA,
-					next,
-				)
-				this.items = this.items.map((candidate) =>
-					candidate.id === item.id ? saved || next : candidate,
-				)
+				const saved = await saveOrThrow(ensureRelationType(PLANNED_AGENDA_SCHEMA), PLANNED_AGENDA_SCHEMA, next)
+				this.items = this.items.map((candidate) => (candidate.id === item.id ? (saved || next) : candidate))
 				this.pending = null
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'The item was not saved.')
+				this.error = e?.message || this.t('decidiq', 'The item was not saved.')
 				this.pending = null
 			}
 		},

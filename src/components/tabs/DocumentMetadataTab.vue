@@ -30,17 +30,9 @@
 					}}</span>
 					<span
 						class="document-details__badge"
-						:class="{
-							'document-details__badge--closed': !isPaperPublic(
-								row.record,
-							),
-						}"
+						:class="{ 'document-details__badge--closed': !isPaperPublic(row.record) }"
 						data-testid="document-details-public">
-						{{
-							isPaperPublic(row.record)
-								? t('decidiq', 'Public')
-								: t('decidiq', 'Closed to the public')
-						}}
+						{{ isPaperPublic(row.record) ? t('decidiq', 'Public') : t('decidiq', 'Closed to the public') }}
 					</span>
 					<span class="document-details__meta">
 						{{

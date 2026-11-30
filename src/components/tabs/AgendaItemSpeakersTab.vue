@@ -13,10 +13,7 @@
 		<p v-if="error" class="agenda-speakers__error" role="alert">
 			{{ error }}
 		</p>
-		<SpeakingSlotsBlock
-			v-else-if="meetingId"
-			:meetingId="meetingId"
-			:place="String(objectId)" />
+		<SpeakingSlotsBlock v-else-if="meetingId" :meetingId="meetingId" :place="String(objectId)" />
 	</div>
 </template>
 
@@ -46,23 +43,11 @@ export default {
 			if (!this.objectId) return
 			try {
 				const { data } = await axios.get(
-					generateUrl(
-						'/apps/openregister/api/objects/{register}/{schema}/{id}',
-						{
-							register: 'decidiq',
-							schema: 'agenda-item',
-							id: String(this.objectId),
-						},
-					),
+					generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', { register: 'decidiq', schema: 'agenda-item', id: String(this.objectId) }),
 				)
-				this.meetingId =
-					typeof data?.meeting === 'string'
-						? data.meeting
-						: data?.meeting?.id || ''
+				this.meetingId = typeof data?.meeting === 'string' ? data.meeting : (data?.meeting?.id || '')
 			} catch (e) {
-				this.error =
-					e.response?.data?.message
-					|| this.t('decidiq', 'The public speakers could not be read.')
+				this.error = e.response?.data?.message || this.t('decidiq', 'The public speakers could not be read.')
 			}
 		},
 	},

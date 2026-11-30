@@ -9,10 +9,7 @@
  @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-007-approved-insprekers-render-as-speaking-slots-on-the-agenda
 -->
 <template>
-	<SpeakingSlotsBlock
-		data-testid="meeting-speakers"
-		:meetingId="String(objectId || '')"
-		place="" />
+	<SpeakingSlotsBlock data-testid="meeting-speakers" :meetingId="String(objectId || '')" place="" />
 </template>
 
 <script>

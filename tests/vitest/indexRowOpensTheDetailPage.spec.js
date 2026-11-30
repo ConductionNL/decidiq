@@ -15,9 +15,7 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-function readJson(...parts) {
-	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-}
+const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))

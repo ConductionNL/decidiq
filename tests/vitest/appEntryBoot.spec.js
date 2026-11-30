@@ -22,8 +22,7 @@ const fragmentContext = vi.hoisted(() => ({ current: null }))
 const originalCreateRequire = nodeModule.createRequire
 nodeModule.createRequire = (...args) => {
 	const scopedRequire = originalCreateRequire(...args)
-	scopedRequire.context = (...contextArgs) =>
-		fragmentContext.current(...contextArgs)
+	scopedRequire.context = (...contextArgs) => fragmentContext.current(...contextArgs)
 	return scopedRequire
 }
 nodeModule.syncBuiltinESMExports()
@@ -34,11 +33,7 @@ afterAll(() => {
 })
 
 const lib = vi.hoisted(() => ({
-	buildManifest: vi.fn((base, fragments, layout) => ({
-		...base,
-		fragments,
-		layout,
-	})),
+	buildManifest: vi.fn((base, fragments, layout) => ({ ...base, fragments, layout })),
 	CnPageRenderer: { name: 'CnPageRenderer' },
 	defaultPageTypes: { index: 'IndexType' },
 	installIntegrationRegistry: vi.fn(),
@@ -56,17 +51,12 @@ const boot = vi.hoisted(() => ({
 	registerApprovalChainLeaf: vi.fn(),
 }))
 const vueApp = vi.hoisted(() => ({ created: [] }))
-const routing = vi.hoisted(() => ({
-	router: null,
-	createRouter: vi.fn(),
-	createWebHistory: vi.fn((base) => ({ base })),
-}))
+const routing = vi.hoisted(() => ({ router: null, createRouter: vi.fn(), createWebHistory: vi.fn((base) => ({ base })) }))
 
 vi.mock('@conduction/nextcloud-vue', () => lib)
 vi.mock('@nextcloud/capabilities', () => ({ getCapabilities: () => ({}) }))
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (_app, key, fallback) =>
-		key in state.values ? state.values[key] : fallback,
+	loadState: (_app, key, fallback) => (key in state.values ? state.values[key] : fallback),
 }))
 vi.mock('@nextcloud/l10n', () => ({
 	loadTranslations: l10n.loadTranslations,
@@ -91,9 +81,7 @@ vi.mock('vue-router', () => ({
 	createRouter: routing.createRouter,
 	createWebHistory: routing.createWebHistory,
 }))
-vi.mock('../../src/store/store.js', () => ({
-	initializeStores: boot.initializeStores,
-}))
+vi.mock('../../src/store/store.js', () => ({ initializeStores: boot.initializeStores }))
 vi.mock('../../src/components/widgets/registerDetailWidgets.js', () => ({
 	registerDetailWidgets: boot.registerDetailWidgets,
 }))
@@ -132,13 +120,9 @@ beforeEach(() => {
 	vueApp.created = []
 	state.values = {}
 	fragmentKeys = ['./b.json', './a.json']
-	const context = Object.assign((key) => ({ fragment: key }), {
-		keys: () => fragmentKeys,
-	})
+	const context = Object.assign((key) => ({ fragment: key }), { keys: () => fragmentKeys })
 	fragmentContext.current = vi.fn(() => context)
-	globalThis.window = {
-		location: { pathname: '/index.php/apps/decidiq/meetings/12' },
-	}
+	globalThis.window = { location: { pathname: '/index.php/apps/decidiq/meetings/12' } }
 	globalThis.fetch = vi.fn(() => new Promise(() => {}))
 	routing.router = {
 		beforeEach: vi.fn(),
@@ -167,10 +151,7 @@ describe('src/main.js boot', () => {
 		expect(boot.registerDecisionsLeaf).toHaveBeenCalledTimes(1)
 		expect(lib.registerIcons).toHaveBeenCalledWith(expect.any(Object))
 		expect(lib.registerTranslations).toHaveBeenCalledTimes(1)
-		expect(l10n.loadTranslations).toHaveBeenCalledWith(
-			'decidiq',
-			expect.any(Function),
-		)
+		expect(l10n.loadTranslations).toHaveBeenCalledWith('decidiq', expect.any(Function))
 		expect(boot.initializeStores).toHaveBeenCalledTimes(1)
 		expect(boot.registerDetailWidgets).toHaveBeenCalledTimes(1)
 		expect(app.mount).toHaveBeenCalledWith('#content')
@@ -180,25 +161,13 @@ describe('src/main.js boot', () => {
 		state.values.isAdmin = true
 		const app = await bootMain()
 
-		expect(app.props.registry.LiveMeetingView).toEqual({
-			kind: 'page',
-			component: expect.any(Object),
-		})
+		expect(app.props.registry.LiveMeetingView).toEqual({ kind: 'page', component: expect.any(Object) })
 		expect(app.props.pageTypes).toEqual({ index: 'IndexType' })
 		expect(app.props.permissions).toHaveLength(2)
-		expect(app.props.manifest.fragments).toEqual([
-			{ fragment: './a.json' },
-			{ fragment: './b.json' },
-		])
-		expect(fragmentContext.current).toHaveBeenCalledWith(
-			'./manifest.d/',
-			false,
-			/\.json$/,
-		)
+		expect(app.props.manifest.fragments).toEqual([{ fragment: './a.json' }, { fragment: './b.json' }])
+		expect(fragmentContext.current).toHaveBeenCalledWith('./manifest.d/', false, /\.json$/)
 		expect(app.config.globalProperties.t('decidiq', 'Hi')).toBe('Hi')
-		expect(app.config.globalProperties.n('decidiq', 'item', 'items', 2)).toBe(
-			'items',
-		)
+		expect(app.config.globalProperties.n('decidiq', 'item', 'items', 2)).toBe('items')
 		expect(app.use).toHaveBeenCalledTimes(2)
 		expect(app.use).toHaveBeenCalledWith(routing.router)
 	})
@@ -210,16 +179,12 @@ describe('src/main.js boot', () => {
 
 	it('builds the router under the app base found in the URL, else the generated one', async () => {
 		await bootMain()
-		expect(routing.createWebHistory).toHaveBeenLastCalledWith(
-			'/index.php/apps/decidiq',
-		)
+		expect(routing.createWebHistory).toHaveBeenLastCalledWith('/index.php/apps/decidiq')
 
 		vi.resetModules()
 		globalThis.window = { location: { pathname: '/somewhere/else' } }
 		await bootMain()
-		expect(routing.createWebHistory).toHaveBeenLastCalledWith(
-			'/index.php/apps/decidiq',
-		)
+		expect(routing.createWebHistory).toHaveBeenLastCalledWith('/index.php/apps/decidiq')
 
 		vi.resetModules()
 		globalThis.window = { location: { pathname: '/apps/decidiq' } }
@@ -262,10 +227,7 @@ describe('src/main.js boot', () => {
 			'Boot: initializeStores() failed; mounting anyway',
 			expect.any(Error),
 		)
-		expect(console.error).toHaveBeenCalledWith(
-			'Boot: registerDetailWidgets() failed',
-			expect.any(Error),
-		)
+		expect(console.error).toHaveBeenCalledWith('Boot: registerDetailWidgets() failed', expect.any(Error))
 	})
 
 	it('falls back to English when the catalogue cannot register', async () => {
@@ -297,10 +259,7 @@ describe('src/main.js boot', () => {
 
 		app.config.errorHandler(failure, null, 'render function')
 
-		expect(console.error).toHaveBeenCalledWith(
-			'[decidiq] Vue error (render function):',
-			failure,
-		)
+		expect(console.error).toHaveBeenCalledWith('[decidiq] Vue error (render function):', failure)
 	})
 })
 
@@ -344,12 +303,7 @@ describe('src/main.js default view', () => {
 
 	it('does not redirect when the user navigated away before the answer', async () => {
 		let answer
-		globalThis.fetch = vi.fn(
-			() =>
-				new Promise((resolve) => {
-					answer = resolve
-				}),
-		)
+		globalThis.fetch = vi.fn(() => new Promise((resolve) => { answer = resolve }))
 		await bootMain()
 
 		routing.router.currentRoute.value.path = '/meetings/3'
@@ -397,9 +351,7 @@ describe('the other entries', () => {
 
 		const admin = vueApp.created[0]
 		expect(admin.config.globalProperties.t('decidiq', 'Save')).toBe('Save')
-		expect(admin.config.globalProperties.n('decidiq', 'one', 'many', 1)).toBe(
-			'one',
-		)
+		expect(admin.config.globalProperties.n('decidiq', 'one', 'many', 1)).toBe('one')
 		expect(admin.use).toHaveBeenCalledTimes(1)
 		expect(admin.mount).toHaveBeenCalledWith('#decidiq-settings')
 	})
@@ -420,10 +372,7 @@ describe('the other entries', () => {
 	it('src/registry.js gives widgets their sizes and slots and pages their kind', async () => {
 		const registry = (await import('../../src/registry.js')).default
 
-		expect(registry.MeetingAgendaTab).toEqual({
-			kind: 'page',
-			component: expect.any(Object),
-		})
+		expect(registry.MeetingAgendaTab).toEqual({ kind: 'page', component: expect.any(Object) })
 		expect(registry.PendingVotesKpiWidget).toEqual({
 			kind: 'widget',
 			component: expect.any(Object),
@@ -437,10 +386,7 @@ describe('the other entries', () => {
 		expect(registry.SpeakingRequestRejectDialog).toEqual({
 			kind: 'modal',
 			component: expect.any(Object),
-			propsSchema: {
-				object: { type: 'object' },
-				objectId: { type: 'string' },
-			},
+			propsSchema: { object: { type: 'object' }, objectId: { type: 'string' } },
 		})
 		for (const entry of Object.values(registry)) {
 			expect(['page', 'widget', 'modal']).toContain(entry.kind)

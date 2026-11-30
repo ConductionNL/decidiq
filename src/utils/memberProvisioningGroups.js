@@ -16,14 +16,7 @@
  */
 export function provisioningGroups(settings) {
 	const raw = String(settings?.member_provisioning_groups ?? '')
-	return [
-		...new Set(
-			raw
-				.split(',')
-				.map((name) => name.trim())
-				.filter((name) => name !== ''),
-		),
-	]
+	return [...new Set(raw.split(',').map((name) => name.trim()).filter((name) => name !== ''))]
 }
 
 /**
@@ -34,9 +27,5 @@ export function provisioningGroups(settings) {
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-006-griffie-confirmed-account-linkage-and-role-based-provisioning
  */
 export function provisioningGroupsPayload(groups) {
-	return {
-		member_provisioning_groups: provisioningGroups({
-			member_provisioning_groups: (groups || []).join(','),
-		}).join(','),
-	}
+	return { member_provisioning_groups: provisioningGroups({ member_provisioning_groups: (groups || []).join(',') }).join(',') }
 }

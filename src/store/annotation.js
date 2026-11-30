@@ -85,13 +85,7 @@ export const useAnnotationStore = defineStore('annotation', {
 				this.versionLabel = String(data.versionLabel || '')
 				this.name = String(data.name || '')
 				this.path = String(data.path || '')
-				this.paper =
-					data.paper?.schema && data.paper?.objectId
-						? {
-								schema: String(data.paper.schema),
-								objectId: String(data.paper.objectId),
-							}
-						: null
+				this.paper = data.paper?.schema && data.paper?.objectId ? { schema: String(data.paper.schema), objectId: String(data.paper.objectId) } : null
 				this.canShareWithFaction = data.canShareWithFaction === true
 			} catch (error) {
 				this.annotations = []

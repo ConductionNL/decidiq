@@ -22,9 +22,7 @@
 			type="number"
 			min="1"
 			data-testid="speaking-request-approve-minutes"
-			:label="
-				t('decidiq', 'Speaking time in minutes (empty: the body default)')
-			" />
+			:label="t('decidiq', 'Speaking time in minutes (empty: the body default)')" />
 		<NcTextField
 			v-model="position"
 			type="number"
@@ -52,11 +50,7 @@
 <script>
 import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
 import { approveSpeakingRequest } from '../services/speakingRequestApi.js'
-import {
-	optionalPositiveInt,
-	runModeration,
-	speakerNameOf,
-} from './speakingRequestModeration.js'
+import { optionalPositiveInt, runModeration, speakerNameOf } from './speakingRequestModeration.js'
 
 export default {
 	name: 'SpeakingRequestApproveDialog',
@@ -83,11 +77,10 @@ export default {
 		async confirm() {
 			this.working = true
 			this.error = await runModeration(
-				() =>
-					approveSpeakingRequest(String(this.objectId), {
-						allottedMinutes: optionalPositiveInt(this.minutes),
-						position: optionalPositiveInt(this.position),
-					}),
+				() => approveSpeakingRequest(String(this.objectId), {
+					allottedMinutes: optionalPositiveInt(this.minutes),
+					position: optionalPositiveInt(this.position),
+				}),
 				this.t('decidiq', 'The speaking request could not be approved.'),
 			)
 			this.working = false

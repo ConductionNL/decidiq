@@ -43,9 +43,7 @@ export const COLORS = {
  * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 export function annotationsUrl(fileId, context = {}) {
-	const url = generateUrl(
-		`/apps/decidiq/api/documents/${Number(fileId)}/annotations`,
-	)
+	const url = generateUrl(`/apps/decidiq/api/documents/${Number(fileId)}/annotations`)
 	const query = new URLSearchParams()
 	for (const key of ['agendaItem', 'meeting']) {
 		if (context?.[key]) query.set(key, String(context[key]))

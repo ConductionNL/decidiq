@@ -161,8 +161,7 @@ export function buildConfidentialityStages(record, now = Date.now()) {
 export function buildConfidentialityStepper(record) {
 	const r = record || {}
 	const lapsed = r.lifecycle === 'lapsed'
-	const reached =
-		{ imposed: 0, ratified: 1, lapsed: 1, dissolved: 2 }[r.lifecycle] ?? 0
+	const reached = { imposed: 0, ratified: 1, lapsed: 1, dissolved: 2 }[r.lifecycle] ?? 0
 	const stateOf = (index) => {
 		if (index < reached) return 'done'
 		return index === reached ? 'current' : 'planned'
@@ -463,9 +462,7 @@ export async function registerDetailWidgets() {
 		// Only the one export: a bare import() of the index keeps every library
 		// export in the first bundle, because webpack cannot see which names the
 		// Promise.all destructuring reads.
-		import(
-			/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'
-		),
+		import(/* webpackExports: ["registerDashboardWidget"] */ '@conduction/nextcloud-vue'),
 		import('./ConfidentialityStatusTimelineWidget.vue'),
 		import('./DelegationChainWidget.vue'),
 		import('./RegisterVersionTimelineWidget.vue'),

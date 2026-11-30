@@ -96,12 +96,7 @@ function dateFromToday(days: number): string {
  * @param position The position type's key in `ids`.
  * @return Resolves once the hold exists.
  */
-async function holder(
-	key: string,
-	name: string,
-	role: string,
-	position: string,
-): Promise<void> {
+async function holder(key: string, name: string, role: string, position: string): Promise<void> {
 	ids[`${key}Person`] = uuidOf(
 		await createObject(admin, ledger, 'person', { name: `${tag} ${name}` }),
 	)
@@ -132,11 +127,7 @@ async function holder(
  * @param data The record's own fields.
  * @return Resolves once it is saved.
  */
-async function remuneration(
-	key: string,
-	hold: string,
-	data: Record<string, unknown>,
-): Promise<void> {
+async function remuneration(key: string, hold: string, data: Record<string, unknown>): Promise<void> {
 	ids[key] = uuidOf(
 		await createObject(admin, ledger, SCHEMA, {
 			positionHold: ids[hold],
@@ -157,14 +148,8 @@ async function remuneration(
  * @param password Its password.
  * @return The page.
  */
-async function signIn(
-	browser: Browser,
-	uid: string,
-	password: string,
-): Promise<Page> {
-	const context = await browser.newContext({
-		storageState: { cookies: [], origins: [] },
-	})
+async function signIn(browser: Browser, uid: string, password: string): Promise<Page> {
+	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
 	const page = await context.newPage()
 	await page.goto(`${BASE}/index.php/login`)
 	await page.locator('input[name="user"]').fill(uid)
@@ -183,10 +168,7 @@ async function signIn(
  */
 function widget(page: Page, title: string): Locator {
 	const heading = page.getByRole('heading', { name: title, exact: true })
-	return page
-		.locator('.grid-stack-item, section, article')
-		.filter({ has: heading })
-		.last()
+	return page.locator('.grid-stack-item, section, article').filter({ has: heading }).last()
 }
 
 test.beforeAll(async ({ playwright }) => {
@@ -195,12 +177,9 @@ test.beforeAll(async ({ playwright }) => {
 
 	// Created here rather than through provisionAccount so the browser can
 	// sign in with the same password the API actor uses.
-	const created = await admin.ctx.post(
-		`${BASE}/ocs/v2.php/cloud/users?format=json`,
-		{
-			data: { password: memberPassword, userid: memberUid },
-		},
-	)
+	const created = await admin.ctx.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
+		data: { password: memberPassword, userid: memberUid },
+	})
 	expect(created.ok(), await describe(created)).toBe(true)
 	member = await actorFor(playwright, memberUid, memberPassword)
 
@@ -270,7 +249,7 @@ test.afterAll(async () => {
 	await disposeActors(admin, anon, member)
 })
 
-test("the secretary records the chair's fee, linked to the decision that set it", async () => {
+test('the secretary records the chair\'s fee, linked to the decision that set it', async () => {
 	const resp = await readObject(admin, SCHEMA, ids.chairThisYear)
 	expect(resp.status(), await describe(resp)).toBe(200)
 	const record = await resp.json()
@@ -280,10 +259,8 @@ test("the secretary records the chair's fee, linked to the decision that set it"
 	expect(record.setByDecision).toBe(ids.decision)
 })
 
-test("a member cannot read a colleague's pay that is not disclosed", async () => {
-	const { status, results } = await listObjects(member, SCHEMA, {
-		governanceBody: ids.board,
-	})
+test('a member cannot read a colleague\'s pay that is not disclosed', async () => {
+	const { status, results } = await listObjects(member, SCHEMA, { governanceBody: ids.board })
 	expect(status).toBe(200)
 	const found = results.map(uuidOf)
 	expect(found).not.toContain(ids.chairThisYear)
@@ -294,9 +271,7 @@ test("a member cannot read a colleague's pay that is not disclosed", async () =>
 })
 
 test('disclosed pay whose publication date has passed is public', async () => {
-	const { status, results } = await listObjects(anon, SCHEMA, {
-		governanceBody: ids.board,
-	})
+	const { status, results } = await listObjects(anon, SCHEMA, { governanceBody: ids.board })
 	expect(status).toBe(200)
 	const found = results.map(uuidOf)
 	expect(found).toContain(ids.colleagueThisYear)
@@ -306,23 +281,14 @@ test('disclosed pay whose publication date has passed is public', async () => {
 })
 
 test('the secretariat lists every record of the board', async () => {
-	const { status, results } = await listObjects(admin, SCHEMA, {
-		governanceBody: ids.board,
-	})
+	const { status, results } = await listObjects(admin, SCHEMA, { governanceBody: ids.board })
 	expect(status).toBe(200)
 	expect(results.map(uuidOf).sort()).toEqual(
-		[
-			ids.chairLastYear,
-			ids.chairThisYear,
-			ids.colleagueThisYear,
-			ids.colleagueFuture,
-		].sort(),
+		[ids.chairLastYear, ids.chairThisYear, ids.colleagueThisYear, ids.colleagueFuture].sort(),
 	)
 })
 
-test("the secretary sees this year's two records and a total of 56000 on the body page", async ({
-	page,
-}) => {
+test('the secretary sees this year\'s two records and a total of 56000 on the body page', async ({ page }) => {
 	await page.goto(`${APP}/governance-bodies/${ids.board}`)
 
 	const list = widget(page, 'Remuneration this year')
@@ -334,14 +300,10 @@ test("the secretary sees this year's two records and a total of 56000 on the bod
 	await expect(list.getByText(/25[.,\s]?000/)).toHaveCount(0)
 
 	const total = widget(page, 'Remuneration total')
-	await expect(total.getByText(/56[.,\s]?000/).first()).toBeVisible({
-		timeout: 20_000,
-	})
+	await expect(total.getByText(/56[.,\s]?000/).first()).toBeVisible({ timeout: 20_000 })
 })
 
-test('a member without the secretariat group does not see the undisclosed fee on the body page', async ({
-	browser,
-}) => {
+test('a member without the secretariat group does not see the undisclosed fee on the body page', async ({ browser }) => {
 	const page = await signIn(browser, memberUid, memberPassword)
 	await page.goto(`${APP}/governance-bodies/${ids.board}`)
 
@@ -351,7 +313,7 @@ test('a member without the secretariat group does not see the undisclosed fee on
 	await page.context().close()
 })
 
-test("the chair's hold lists this year above last year", async ({ page }) => {
+test('the chair\'s hold lists this year above last year', async ({ page }) => {
 	await page.goto(`${APP}/position-holds/${ids.chair}`)
 
 	const list = widget(page, 'Remuneration')

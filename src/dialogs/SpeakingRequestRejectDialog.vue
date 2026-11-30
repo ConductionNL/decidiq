@@ -69,8 +69,7 @@ export default {
 		async confirm() {
 			this.working = true
 			this.error = await runModeration(
-				() =>
-					rejectSpeakingRequest(String(this.objectId), this.reason.trim()),
+				() => rejectSpeakingRequest(String(this.objectId), this.reason.trim()),
 				this.t('decidiq', 'The speaking request could not be rejected.'),
 			)
 			this.working = false

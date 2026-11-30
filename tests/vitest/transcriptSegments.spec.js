@@ -7,13 +7,7 @@
  * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-006-written-bijdrage-and-transcript-segment-linkage
  */
 import { describe, expect, it } from 'vitest'
-import {
-	formatOffset,
-	segmentAnchor,
-	segmentStart,
-	startFromHash,
-	transcriptRoute,
-} from '../../src/utils/transcriptSegments.js'
+import { formatOffset, segmentAnchor, segmentStart, startFromHash, transcriptRoute } from '../../src/utils/transcriptSegments.js'
 
 describe('addressing a transcript segment', () => {
 	it('reads a start in seconds or as the transcript shows it', () => {
@@ -26,17 +20,7 @@ describe('addressing a transcript segment', () => {
 	})
 
 	it('names no moment for anything else', () => {
-		for (const value of [
-			null,
-			undefined,
-			'',
-			'Voorbeeld Transcriptsegment 1',
-			'12:75',
-			'1:61:00',
-			-3,
-			Number.NaN,
-			'12:3',
-		]) {
+		for (const value of [null, undefined, '', 'Voorbeeld Transcriptsegment 1', '12:75', '1:61:00', -3, Number.NaN, '12:3']) {
 			expect(segmentStart(value), String(value)).toBeNull()
 		}
 	})
@@ -57,8 +41,7 @@ describe('addressing a transcript segment', () => {
 })
 
 describe('the speaker slot on the agenda', () => {
-	const link = (slot, meetingId = 'meeting-1') =>
-		transcriptRoute(meetingId, slot.transcriptSegment)
+	const link = (slot, meetingId = 'meeting-1') => transcriptRoute(meetingId, slot.transcriptSegment)
 
 	it('links a speaker with a linked segment to that moment on the meeting page', () => {
 		expect(link({ transcriptSegment: '12:34' })).toEqual({

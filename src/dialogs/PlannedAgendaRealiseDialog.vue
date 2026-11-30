@@ -20,18 +20,9 @@
 			</p>
 			<template v-else>
 				<fieldset class="decidiq-realise__group">
-					<legend>
-						{{ t('decidiq', 'Agenda item that realised it') }}
-					</legend>
-					<p
-						v-if="agendaItems.length === 0"
-						class="decidiq-realise__empty">
-						{{
-							t(
-								'decidiq',
-								'No agenda items of this governance body were found.',
-							)
-						}}
+					<legend>{{ t('decidiq', 'Agenda item that realised it') }}</legend>
+					<p v-if="agendaItems.length === 0" class="decidiq-realise__empty">
+						{{ t('decidiq', 'No agenda items of this governance body were found.') }}
 					</p>
 					<NcCheckboxRadioSwitch
 						v-for="candidate in agendaItems"
@@ -47,12 +38,7 @@
 				<fieldset class="decidiq-realise__group">
 					<legend>{{ t('decidiq', 'Decision that realised it') }}</legend>
 					<p v-if="decisions.length === 0" class="decidiq-realise__empty">
-						{{
-							t(
-								'decidiq',
-								'No decisions of this governance body were found.',
-							)
-						}}
+						{{ t('decidiq', 'No decisions of this governance body were found.') }}
 					</p>
 					<NcCheckboxRadioSwitch
 						v-for="candidate in decisions"

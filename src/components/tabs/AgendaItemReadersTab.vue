@@ -30,15 +30,8 @@
 				data-testid="confidential-readers-audience">
 				{{
 					audience.bodyName
-						? t(
-								'decidiq',
-								'Only for members of {body} and the people the clerk adds.',
-								{ body: audience.bodyName },
-							)
-						: t(
-								'decidiq',
-								"Only for members of the meeting's body and the people the clerk adds.",
-							)
+						? t('decidiq', 'Only for members of {body} and the people the clerk adds.', { body: audience.bodyName })
+						: t('decidiq', 'Only for members of the meeting\'s body and the people the clerk adds.')
 				}}
 			</p>
 			<p
@@ -57,9 +50,7 @@
 					<NcButton
 						variant="tertiary"
 						:disabled="busy"
-						:aria-label="
-							t('decidiq', 'Remove {name}', { name: reader.name })
-						"
+						:aria-label="t('decidiq', 'Remove {name}', { name: reader.name })"
 						data-testid="confidential-readers-remove"
 						@click="remove(reader.id)">
 						{{ t('decidiq', 'Remove') }}
@@ -101,16 +92,13 @@
 				</div>
 				<NcTextField
 					v-model="number"
-					:label="
-						identityType === 'kvk'
-							? t('decidiq', 'KvK number')
-							: t('decidiq', 'BSN')
-					"
+					:label="identityType === 'kvk' ? t('decidiq', 'KvK number') : t('decidiq', 'BSN')"
 					autocomplete="off"
 					inputmode="numeric"
 					:disabled="busy"
 					data-testid="confidential-readers-number" />
-				<p class="confidential-readers__hint">
+				<p
+					class="confidential-readers__hint">
 					{{
 						t(
 							'decidiq',
@@ -237,9 +225,7 @@ export default {
 			this.error = ''
 			try {
 				const [item, persons] = await Promise.all([
-					axios.get(
-						`${OBJECTS}/agenda-item/${encodeURIComponent(this.objectId)}`,
-					),
+					axios.get(`${OBJECTS}/agenda-item/${encodeURIComponent(this.objectId)}`),
 					axios.get(`${OBJECTS}/person`, { params: { _limit: 500 } }),
 				])
 				this.item = item.data || null
@@ -263,14 +249,10 @@ export default {
 			const meetingId = relationId(this.item?.meeting)
 			if (!readersOpen(this.item) || !meetingId) return
 			try {
-				const meeting = await axios.get(
-					`${OBJECTS}/meeting/${encodeURIComponent(meetingId)}`,
-				)
+				const meeting = await axios.get(`${OBJECTS}/meeting/${encodeURIComponent(meetingId)}`)
 				const bodyId = relationId(meeting.data?.governanceBody)
 				if (!bodyId) return
-				const body = await axios.get(
-					`${OBJECTS}/governance-body/${encodeURIComponent(bodyId)}`,
-				)
+				const body = await axios.get(`${OBJECTS}/governance-body/${encodeURIComponent(bodyId)}`)
 				this.body = body.data || null
 			} catch {
 				this.body = null

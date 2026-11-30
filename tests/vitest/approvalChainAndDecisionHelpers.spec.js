@@ -44,11 +44,7 @@ describe('liveStage', () => {
 	})
 
 	it('is the first pending stage when none is active', () => {
-		const stages = [
-			{ step: 1, status: 'completed' },
-			{ step: 2, status: 'pending' },
-			{ step: 3, status: 'pending' },
-		]
+		const stages = [{ step: 1, status: 'completed' }, { step: 2, status: 'pending' }, { step: 3, status: 'pending' }]
 
 		expect(liveStage(stages)).toBe(stages[1])
 	})
@@ -96,11 +92,6 @@ describe('decisionBucket', () => {
 	})
 
 	it('prefers the top-level type over the one under data', () => {
-		expect(
-			decisionBucket({
-				decisionType: 'motion',
-				data: { decisionType: 'advice' },
-			}),
-		).toBe('proposals')
+		expect(decisionBucket({ decisionType: 'motion', data: { decisionType: 'advice' } })).toBe('proposals')
 	})
 })

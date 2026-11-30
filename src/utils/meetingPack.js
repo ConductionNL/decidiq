@@ -18,9 +18,7 @@ export const IN_FLIGHT = ['queued', 'running']
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function compileUrl(meetingId) {
-	return generateUrl(
-		`/apps/decidiq/api/meetings/${encodeURIComponent(meetingId)}/board-book`,
-	)
+	return generateUrl(`/apps/decidiq/api/meetings/${encodeURIComponent(meetingId)}/board-book`)
 }
 
 /**
@@ -59,9 +57,7 @@ export function packsUrl(meetingId) {
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-008-pack-section-on-the-meeting-detail-page
  */
 export function downloadUrl(filePath, uid) {
-	const name = String(filePath || '')
-		.split('/')
-		.pop()
+	const name = String(filePath || '').split('/').pop()
 	if (!name || !uid) return ''
 	return `${generateRemoteUrl('dav')}/files/${encodeURIComponent(uid)}/${encodeURIComponent(name)}`
 }
@@ -76,12 +72,7 @@ export function downloadUrl(filePath, uid) {
  */
 export function versionsOf(rows, meetingId) {
 	return (Array.isArray(rows) ? rows : [])
-		.filter(
-			(row) =>
-				row
-				&& String(row.meeting?.id ?? row.meeting ?? '')
-					=== String(meetingId),
-		)
+		.filter((row) => row && String(row.meeting?.id ?? row.meeting ?? '') === String(meetingId))
 		.sort((a, b) => Number(b.version || 0) - Number(a.version || 0))
 }
 
@@ -115,9 +106,7 @@ export function needsChangeNote(versions) {
  * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-004-pack-outdated-indicator
  */
 export function isOutdated(status) {
-	return Boolean(
-		status && Number(status.latestVersion || 0) > 0 && status.outdated === true,
-	)
+	return Boolean(status && Number(status.latestVersion || 0) > 0 && status.outdated === true)
 }
 
 /**

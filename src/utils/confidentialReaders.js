@@ -43,9 +43,7 @@ function idsOf(row) {
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function readerRows(item, persons) {
-	const readers = Array.isArray(item?.authorisedPersons)
-		? item.authorisedPersons
-		: []
+	const readers = Array.isArray(item?.authorisedPersons) ? item.authorisedPersons : []
 	return readers
 		.filter((id) => typeof id === 'string' && id !== '')
 		.map((id) => {
@@ -63,19 +61,10 @@ export function readerRows(item, persons) {
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-002-the-griffie-names-a-reader-without-a-nextcloud-account-on-a-confidential-item
  */
 export function personOptions(item, persons) {
-	const readers = Array.isArray(item?.authorisedPersons)
-		? item.authorisedPersons
-		: []
+	const readers = Array.isArray(item?.authorisedPersons) ? item.authorisedPersons : []
 	return (persons || [])
-		.filter(
-			(row) =>
-				idsOf(row).length > 0
-				&& !idsOf(row).some((id) => readers.includes(id)),
-		)
-		.map((row) => ({
-			id: idsOf(row)[0],
-			label: String(row.name || idsOf(row)[0]),
-		}))
+		.filter((row) => idsOf(row).length > 0 && !idsOf(row).some((id) => readers.includes(id)))
+		.map((row) => ({ id: idsOf(row)[0], label: String(row.name || idsOf(row)[0]) }))
 		.sort((a, b) => a.label.localeCompare(b.label))
 }
 

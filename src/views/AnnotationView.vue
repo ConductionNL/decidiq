@@ -485,14 +485,9 @@ export default {
 				path: this.store.path,
 				version: this.viewingOtherVersion ? this.shownVersion : '',
 			})
-			const unavailable = this.t(
-				'decidiq',
-				'This version of the document is no longer available.',
-			)
+			const unavailable = this.t('decidiq', 'This version of the document is no longer available.')
 			if (url === '') throw new Error(unavailable)
-			const response = await fetch(url, {
-				headers: { requesttoken: getRequestToken() },
-			})
+			const response = await fetch(url, { headers: { requesttoken: getRequestToken() } })
 			if (!response.ok) {
 				const refusal = await response.json().catch(() => null)
 				throw new Error(refusal?.message || unavailable)
@@ -650,11 +645,7 @@ export default {
 		 */
 		async activate(annotation) {
 			this.activeId = annotation.id
-			const version = versionToOpen(
-				annotation,
-				this.shownVersion,
-				this.store.paper,
-			)
+			const version = versionToOpen(annotation, this.shownVersion, this.store.paper)
 			if (version !== '') {
 				this.showVersion(version)
 				return

@@ -21,13 +21,7 @@ import type { PlaywrightWorkerArgs } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
 import { BASE_URL as BASE } from './base-url.ts'
-import {
-	cleanupAll,
-	createObject,
-	newLedger,
-	objId,
-	writeHeaders,
-} from './workflows/governance-fixture.ts'
+import { cleanupAll, createObject, newLedger, objId, writeHeaders } from './workflows/governance-fixture.ts'
 
 const ADMIN_USER = process.env.NEXTCLOUD_USER || 'admin'
 const ADMIN_PASS = process.env.NEXTCLOUD_PASS || 'admin'
@@ -60,31 +54,15 @@ function basic(user: string, pass: string): Record<string, string> {
  * @param playwright The Playwright object.
  * @param user       The account.
  */
-async function reads(
-	playwright: PlaywrightWorkerArgs['playwright'],
-	user: string,
-): Promise<{ item: number; paper: number; listed: boolean }> {
-	const request = await playwright.request.newContext({
-		storageState: { cookies: [], origins: [] },
-	})
+async function reads(playwright: PlaywrightWorkerArgs['playwright'], user: string): Promise<{ item: number, paper: number, listed: boolean }> {
+	const request = await playwright.request.newContext({ storageState: { cookies: [], origins: [] } })
 	const headers = basic(user, password)
 	const item = await request.get(`${OR}/agenda-item/${ids.item}`, { headers })
-	const paper = await request.get(`${OR}/digital-document/${ids.paper}`, {
-		headers,
-	})
-	const list = await request.get(
-		`${OR}/agenda-item?_limit=200&meeting=${ids.meeting}`,
-		{ headers },
-	)
+	const paper = await request.get(`${OR}/digital-document/${ids.paper}`, { headers })
+	const list = await request.get(`${OR}/agenda-item?_limit=200&meeting=${ids.meeting}`, { headers })
 	expect(list.status(), await list.text()).toBe(200)
-	const rows = ((await list.json()).results ?? []) as Array<
-		Record<string, unknown>
-	>
-	const seen = {
-		item: item.status(),
-		paper: paper.status(),
-		listed: rows.some((row) => objId(row) === ids.item),
-	}
+	const rows = ((await list.json()).results ?? []) as Array<Record<string, unknown>>
+	const seen = { item: item.status(), paper: paper.status(), listed: rows.some((row) => objId(row) === ids.item) }
 	await request.dispose()
 	return seen
 }
@@ -94,24 +72,14 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ browser }) => {
 	const page = await browser.newPage()
 	for (const user of [member, other, outsider]) {
-		const created = await page.request.post(
-			`${BASE}/ocs/v2.php/cloud/users?format=json`,
-			{
-				headers: basic(ADMIN_USER, ADMIN_PASS),
-				data: { userid: user, password },
-			},
-		)
+		const created = await page.request.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
+			headers: basic(ADMIN_USER, ADMIN_PASS),
+			data: { userid: user, password },
+		})
 		expect(created.ok(), await created.text()).toBe(true)
 	}
-	for (const [key, user] of [
-		['raad', member],
-		['rekenkamer', other],
-	]) {
-		const body = await createObject(page, ledger, 'governance-body', {
-			name: `${tag}-${key}`,
-			bodyType: 'legislative',
-			domain: 'municipality',
-		})
+	for (const [key, user] of [['raad', member], ['rekenkamer', other]]) {
+		const body = await createObject(page, ledger, 'governance-body', { name: `${tag}-${key}`, bodyType: 'legislative', domain: 'municipality' })
 		ids[key] = objId(body)
 		await createObject(page, ledger, 'participant', {
 			displayName: `${tag}-${user}`,
@@ -151,71 +119,35 @@ test.afterAll(async ({ browser }) => {
 	await cleanupAll(page, ledger)
 	for (const user of [member, other, outsider]) {
 		await page.request
-			.delete(
-				`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(user)}?format=json`,
-				{ headers: basic(ADMIN_USER, ADMIN_PASS) },
-			)
+			.delete(`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(user)}?format=json`, { headers: basic(ADMIN_USER, ADMIN_PASS) })
 			.catch(() => undefined)
 	}
 	await page.close()
 })
 
 // @e2e agenda-item-confidentiality::a-member-of-the-body-reads-the-paper
-test('a member of the body reads the closed item and its paper', async ({
-	playwright,
-}) => {
-	expect(await reads(playwright, member)).toEqual({
-		item: 200,
-		paper: 200,
-		listed: true,
-	})
+test('a member of the body reads the closed item and its paper', async ({ playwright }) => {
+	expect(await reads(playwright, member)).toEqual({ item: 200, paper: 200, listed: true })
 })
 
 // @e2e agenda-item-confidentiality::a-user-outside-the-body-cannot
-test('a member of another body gets no item and no paper', async ({
-	playwright,
-}) => {
-	expect(await reads(playwright, other)).toEqual({
-		item: 404,
-		paper: 404,
-		listed: false,
-	})
+test('a member of another body gets no item and no paper', async ({ playwright }) => {
+	expect(await reads(playwright, other)).toEqual({ item: 404, paper: 404, listed: false })
 })
 
 // @e2e agenda-item-confidentiality::the-griffier-adds-a-reader
-test('a reader the secretariat adds reads the item and its papers, nobody else outside the body does', async ({
-	page,
-	playwright,
-}) => {
-	expect(await reads(playwright, outsider)).toEqual({
-		item: 404,
-		paper: 404,
-		listed: false,
-	})
+test('a reader the secretariat adds reads the item and its papers, nobody else outside the body does', async ({ page, playwright }) => {
+	expect(await reads(playwright, outsider)).toEqual({ item: 404, paper: 404, listed: false })
 
 	const headers = await writeHeaders(page)
-	const current = await (
-		await page.request.get(`${OR}/agenda-item/${ids.item}`, { headers })
-	).json()
-	const body = Object.fromEntries(
-		Object.entries(current).filter(
-			([key]) => !key.startsWith('@') && key !== 'id',
-		),
-	)
+	const current = await (await page.request.get(`${OR}/agenda-item/${ids.item}`, { headers })).json()
+	const body = Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith('@') && key !== 'id'))
 	const saved = await page.request.put(`${OR}/agenda-item/${ids.item}`, {
 		headers,
 		data: { ...body, authorisedReaders: [outsider] },
 	})
 	expect(saved.ok(), await saved.text()).toBe(true)
 
-	expect(await reads(playwright, outsider)).toEqual({
-		item: 200,
-		paper: 200,
-		listed: true,
-	})
-	expect(await reads(playwright, other)).toEqual({
-		item: 404,
-		paper: 404,
-		listed: false,
-	})
+	expect(await reads(playwright, outsider)).toEqual({ item: 200, paper: 200, listed: true })
+	expect(await reads(playwright, other)).toEqual({ item: 404, paper: 404, listed: false })
 })

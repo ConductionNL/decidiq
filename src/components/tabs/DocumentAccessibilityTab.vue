@@ -20,10 +20,7 @@
 			}}
 		</p>
 		<NcLoadingIcon v-if="loading" :size="24" />
-		<p
-			v-else-if="error"
-			class="decidiq-document-accessibility__error"
-			role="alert">
+		<p v-else-if="error" class="decidiq-document-accessibility__error" role="alert">
 			{{ error }}
 		</p>
 		<p v-else-if="rows.length === 0">
@@ -36,9 +33,7 @@
 				class="decidiq-document-accessibility__row"
 				data-testid="document-accessibility-row">
 				<div class="decidiq-document-accessibility__head">
-					<span class="decidiq-document-accessibility__name">{{
-						row.name
-					}}</span>
+					<span class="decidiq-document-accessibility__name">{{ row.name }}</span>
 					<AccessibilityBadge
 						:status="row.status"
 						:expanded="open === row.fileId"
@@ -47,9 +42,7 @@
 						v-if="row.status === 'not-scanned'"
 						variant="secondary"
 						:disabled="scanning === row.fileId"
-						:aria-label="
-							t('decidiq', 'Check {name} now', { name: row.name })
-						"
+						:aria-label="t('decidiq', 'Check {name} now', { name: row.name })"
 						data-testid="document-accessibility-scan"
 						@click="scan(row)">
 						{{ t('decidiq', 'Check now') }}
@@ -65,14 +58,8 @@
 					<ul v-else>
 						<li v-for="finding in row.findings" :key="finding.code">
 							<strong>{{ finding.guidance || finding.code }}</strong>
-							<span
-								v-if="finding.evidence"
-								class="decidiq-document-accessibility__evidence">
-								{{
-									t('decidiq', 'Seen: {evidence}', {
-										evidence: finding.evidence,
-									})
-								}}
+							<span v-if="finding.evidence" class="decidiq-document-accessibility__evidence">
+								{{ t('decidiq', 'Seen: {evidence}', { evidence: finding.evidence }) }}
 							</span>
 						</li>
 					</ul>
@@ -171,10 +158,7 @@ export default {
 				this.files = resultList(files)
 				this.reports = resultList(reports)
 			} catch {
-				this.error = this.t(
-					'decidiq',
-					'The files of this page could not be read.',
-				)
+				this.error = this.t('decidiq', 'The files of this page could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -198,14 +182,10 @@ export default {
 			this.scanning = row.fileId
 			this.notice = ''
 			try {
-				const { data } = await axios.post(
-					scanUrl(),
-					{
-						sourceObject: this.objectId,
-						fileId: row.fileId,
-					},
-					{ validateStatus: (status) => status === 200 || status === 413 },
-				)
+				const { data } = await axios.post(scanUrl(), {
+					sourceObject: this.objectId,
+					fileId: row.fileId,
+				}, { validateStatus: (status) => status === 200 || status === 413 })
 				this.reports = [...this.reports, data]
 				this.open = row.fileId
 			} catch {

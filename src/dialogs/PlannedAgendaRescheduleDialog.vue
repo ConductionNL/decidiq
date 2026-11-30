@@ -16,25 +16,14 @@
 		@closing="$emit('close')">
 		<template #default>
 			<p>
-				{{
-					t('decidiq', 'Currently planned for {period}.', {
-						period: item.plannedPeriod || '—',
-					})
-				}}
+				{{ t('decidiq', 'Currently planned for {period}.', { period: item.plannedPeriod || '—' }) }}
 			</p>
 			<NcTextField
 				v-model="period"
 				data-testid="planned-agenda-reschedule-period"
 				:label="t('decidiq', 'New period (for example 2027-Q1 or 2027-03)')"
 				:error="periodTouched && !periodOk"
-				:helperText="
-					periodTouched && !periodOk
-						? t(
-								'decidiq',
-								'Choose a different period, as YYYY-Qn or YYYY-MM.',
-							)
-						: ''
-				"
+				:helperText="periodTouched && !periodOk ? t('decidiq', 'Choose a different period, as YYYY-Qn or YYYY-MM.') : ''"
 				@blur="periodTouched = true" />
 			<NcTextArea
 				v-model="reason"
@@ -47,17 +36,10 @@
 				variant="primary"
 				data-testid="planned-agenda-reschedule-confirm"
 				:disabled="!canConfirm"
-				@click="
-					$emit('confirm', {
-						toPeriod: period.trim(),
-						reason: reason.trim(),
-					})
-				">
+				@click="$emit('confirm', { toPeriod: period.trim(), reason: reason.trim() })">
 				{{ t('decidiq', 'Reschedule') }}
 			</NcButton>
-			<NcButton
-				data-testid="planned-agenda-reschedule-cancel"
-				@click="$emit('close')">
+			<NcButton data-testid="planned-agenda-reschedule-cancel" @click="$emit('close')">
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>

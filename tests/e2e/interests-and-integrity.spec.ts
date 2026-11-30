@@ -80,20 +80,14 @@ test('AncillaryPositions: the lenses narrow the register and the list exports', 
 	await chooseLens(page, 'All')
 	// Export is in the index's Actions menu; the dialog offers Excel first, CSV second.
 	await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
-	await page
-		.getByRole('menuitem', { name: /Export/ })
-		.first()
-		.click()
+	await page.getByRole('menuitem', { name: /Export/ }).first().click()
 	const dialog = page.getByRole('dialog').last()
 	// The format select does not open on a click inside the dialog; typing filters it, Enter picks.
 	await dialog.locator('#cn-mass-export-format').focus()
 	await page.keyboard.type('CSV')
 	await page.keyboard.press('Enter')
 	const download = page.waitForEvent('download')
-	await dialog
-		.getByRole('button', { name: /^Export$/ })
-		.last()
-		.click()
+	await dialog.getByRole('button', { name: /^Export$/ }).last().click()
 	expect((await download).suggestedFilename()).toMatch(/\.csv$/)
 })
 
@@ -142,9 +136,7 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/decidiq'
  * @return {import('@playwright/test').Locator} The input.
  */
 function textInput(scope, testId: string) {
-	return scope
-		.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`)
-		.first()
+	return scope.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`).first()
 }
 const JSON_HEADERS = { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
 
@@ -157,10 +149,7 @@ const JSON_HEADERS = { 'OCS-APIRequest': 'true', 'Content-Type': 'application/js
  * @return {Promise<string>} The new record's id.
  */
 async function create(api, slug: string, data: object): Promise<string> {
-	const response = await api.post(`${BASE}${OBJECTS}/${slug}`, {
-		headers: JSON_HEADERS,
-		data,
-	})
+	const response = await api.post(`${BASE}${OBJECTS}/${slug}`, { headers: JSON_HEADERS, data })
 	expect(response.ok()).toBe(true)
 	const body = await response.json()
 	return String(body.id ?? body['@self']?.id ?? body.uuid)
@@ -172,14 +161,9 @@ test('MyDeclarations: the member sees only their own declarations, declares, reg
 	page,
 }) => {
 	const api = page.request
-	const bodies = await api.get(`${BASE}${OBJECTS}/governance-body?_limit=1`, {
-		headers: JSON_HEADERS,
-	})
+	const bodies = await api.get(`${BASE}${OBJECTS}/governance-body?_limit=1`, { headers: JSON_HEADERS })
 	const body = String((await bodies.json()).results[0].id)
-	const person = await create(api, 'person', {
-		name: 'E2E Declaring Member',
-		nextcloudUserId: 'admin',
-	})
+	const person = await create(api, 'person', { name: 'E2E Declaring Member', nextcloudUserId: 'admin' })
 	const position = await create(api, 'ancillary-position', {
 		person,
 		governanceBody: body,
@@ -192,10 +176,7 @@ test('MyDeclarations: the member sees only their own declarations, declares, reg
 		lifecycle: 'reported',
 	})
 	// Staff publish it (reported -> public), so the member can end a public position below.
-	const published = await api.patch(
-		`${BASE}${OBJECTS}/ancillary-position/${position}`,
-		{ headers: JSON_HEADERS, data: { lifecycle: 'public' } },
-	)
+	const published = await api.patch(`${BASE}${OBJECTS}/ancillary-position/${position}`, { headers: JSON_HEADERS, data: { lifecycle: 'public' } })
 	expect(published.ok()).toBe(true)
 	try {
 		await page.goto(`${BASE}/index.php/apps/decidiq/my-declarations`)
@@ -211,11 +192,7 @@ test('MyDeclarations: the member sees only their own declarations, declares, reg
 		// Confirm the annual review: reviewedAt becomes today and the badge goes.
 		await panel.getByTestId('my-declarations-confirm').click()
 		await expect(panel.getByTestId('my-declarations-review-due')).toHaveCount(0)
-		const confirmed = await (
-			await api.get(`${BASE}${OBJECTS}/ancillary-position/${position}`, {
-				headers: JSON_HEADERS,
-			})
-		).json()
+		const confirmed = await (await api.get(`${BASE}${OBJECTS}/ancillary-position/${position}`, { headers: JSON_HEADERS })).json()
 		expect(confirmed.reviewedAt).toBe(new Date().toISOString().slice(0, 10))
 		expect(confirmed.organisation).toBe('E2E Stichting')
 
@@ -241,57 +218,34 @@ test('MyDeclarations: the member sees only their own declarations, declares, reg
 		await expect(panel.getByTestId('my-declarations-gift')).toHaveCount(1)
 
 		// End the public position.
-		await rows
-			.filter({ hasText: 'E2E Stichting' })
-			.getByTestId('my-declarations-end')
-			.click()
+		await rows.filter({ hasText: 'E2E Stichting' }).getByTestId('my-declarations-end').click()
 		await page.getByTestId('declaration-end-confirm').click()
 		// The dialog saves after it closes; read until the write has landed.
-		const read = async () =>
-			(
-				await api.get(`${BASE}${OBJECTS}/ancillary-position/${position}`, {
-					headers: JSON_HEADERS,
-				})
-			).json()
-		await expect
-			.poll(async () => (await read()).lifecycle, { timeout: 15_000 })
-			.toBe('ended')
+		const read = async () => (await api.get(`${BASE}${OBJECTS}/ancillary-position/${position}`, { headers: JSON_HEADERS })).json()
+		await expect.poll(async () => (await read()).lifecycle, { timeout: 15_000 }).toBe('ended')
 		const ended = await read()
 		expect(ended.endDate).toBeTruthy()
 	} finally {
 		const own = async (slug: string, field: string) => {
-			const list = await (
-				await api.get(
-					`${BASE}${OBJECTS}/${slug}?${field}=${person}&_limit=50`,
-					{ headers: JSON_HEADERS },
-				)
-			).json()
+			const list = await (await api.get(`${BASE}${OBJECTS}/${slug}?${field}=${person}&_limit=50`, { headers: JSON_HEADERS })).json()
 			for (const row of list.results ?? []) {
-				await api.delete(`${BASE}${OBJECTS}/${slug}/${row.id}`, {
-					headers: JSON_HEADERS,
-				})
+				await api.delete(`${BASE}${OBJECTS}/${slug}/${row.id}`, { headers: JSON_HEADERS })
 			}
 		}
 		await own('ancillary-position', 'person')
 		await own('declared-gift', 'recipient')
-		await api.delete(`${BASE}${OBJECTS}/person/${person}`, {
-			headers: JSON_HEADERS,
-		})
+		await api.delete(`${BASE}${OBJECTS}/person/${person}`, { headers: JSON_HEADERS })
 	}
 })
 
-test('Detail pages: staff publish and withdraw a position from the header', async ({
-	page,
-}) => {
+test('Detail pages: staff publish and withdraw a position from the header', async ({ page }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/ancillary-positions`)
 	await openRow(page, 'Afvalschap')
 	// The detail header shows a few actions and puts the rest under More.
 	const named = /^(Publish|Withdraw from the public register)$/
 	const inHeader = page.getByRole('button', { name: named })
-	if ((await inHeader.count()) === 0) {
+	if (await inHeader.count() === 0) {
 		await page.getByRole('button', { name: 'More', exact: true }).first().click()
 	}
-	await expect(
-		inHeader.or(page.getByRole('menuitem', { name: named })).first(),
-	).toBeVisible()
+	await expect(inHeader.or(page.getByRole('menuitem', { name: named })).first()).toBeVisible()
 })

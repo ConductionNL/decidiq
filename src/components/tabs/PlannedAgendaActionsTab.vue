@@ -20,35 +20,17 @@
 			<p data-testid="planned-agenda-actions-state">
 				{{ stateText }}
 			</p>
-			<p
-				v-if="ownerWarning"
-				class="decidiq-planned-actions__warning"
-				role="status">
-				{{
-					t(
-						'decidiq',
-						'A portfolio holder as owner needs the person who holds the portfolio.',
-					)
-				}}
+			<p v-if="ownerWarning" class="decidiq-planned-actions__warning" role="status">
+				{{ t('decidiq', 'A portfolio holder as owner needs the person who holds the portfolio.') }}
 			</p>
 			<div v-if="!settled" class="decidiq-planned-actions__buttons">
-				<NcButton
-					data-testid="planned-agenda-action-reschedule"
-					:disabled="busy"
-					@click="open = 'reschedule'">
+				<NcButton data-testid="planned-agenda-action-reschedule" :disabled="busy" @click="open = 'reschedule'">
 					{{ t('decidiq', 'Reschedule…') }}
 				</NcButton>
-				<NcButton
-					data-testid="planned-agenda-action-realise"
-					:disabled="busy"
-					@click="openRealise">
+				<NcButton data-testid="planned-agenda-action-realise" :disabled="busy" @click="openRealise">
 					{{ t('decidiq', 'Mark as realised…') }}
 				</NcButton>
-				<NcButton
-					variant="tertiary"
-					data-testid="planned-agenda-action-lapse"
-					:disabled="busy"
-					@click="open = 'lapse'">
+				<NcButton variant="tertiary" data-testid="planned-agenda-action-lapse" :disabled="busy" @click="open = 'lapse'">
 					{{ t('decidiq', 'Mark as lapsed…') }}
 				</NcButton>
 			</div>
@@ -143,16 +125,11 @@ export default {
 		 */
 		stateText() {
 			const lifecycle = this.item?.lifecycle
-			if (lifecycle === 'realised')
-				return this.t('decidiq', 'This item has been realised.')
+			if (lifecycle === 'realised') return this.t('decidiq', 'This item has been realised.')
 			if (lifecycle === 'lapsed') {
-				return this.t('decidiq', 'This item lapsed: {reason}', {
-					reason: this.item.reasonExpired || '—',
-				})
+				return this.t('decidiq', 'This item lapsed: {reason}', { reason: this.item.reasonExpired || '—' })
 			}
-			return this.t('decidiq', 'Planned for {period}.', {
-				period: this.item?.plannedPeriod || '—',
-			})
+			return this.t('decidiq', 'Planned for {period}.', { period: this.item?.plannedPeriod || '—' })
 		},
 	},
 
@@ -167,12 +144,12 @@ export default {
 			this.error = ''
 			if (!this.objectId) return
 			try {
-				this.item = await ensureRelationType(
+				this.item = await ensureRelationType(PLANNED_AGENDA_SCHEMA).fetchObject(
 					PLANNED_AGENDA_SCHEMA,
-				).fetchObject(PLANNED_AGENDA_SCHEMA, String(this.objectId))
+					String(this.objectId),
+				)
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'The item could not be loaded.')
+				this.error = e?.message || this.t('decidiq', 'The item could not be loaded.')
 			}
 		},
 
@@ -186,8 +163,7 @@ export default {
 			this.open = 'realise'
 			this.suggestions = { agendaItems: [], decisions: [], loading: true }
 			const { agendaItems, decisions } = await realisationCandidates(
-				(type, params) =>
-					ensureRelationType(type).fetchCollection(type, params),
+				(type, params) => ensureRelationType(type).fetchCollection(type, params),
 				this.item?.governanceBody,
 			)
 			this.suggestions = {
@@ -209,16 +185,11 @@ export default {
 			this.busy = true
 			try {
 				const next = build(this.item)
-				const saved = await saveOrThrow(
-					ensureRelationType(PLANNED_AGENDA_SCHEMA),
-					PLANNED_AGENDA_SCHEMA,
-					next,
-				)
+				const saved = await saveOrThrow(ensureRelationType(PLANNED_AGENDA_SCHEMA), PLANNED_AGENDA_SCHEMA, next)
 				this.item = saved || next
 				this.open = ''
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'The item was not saved.')
+				this.error = e?.message || this.t('decidiq', 'The item was not saved.')
 			} finally {
 				this.busy = false
 			}
@@ -229,14 +200,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-004-every-reschedule-records-a-mandatory-reason-and-preserves-full-shift-history
 		 */
 		reschedule({ toPeriod, reason }) {
-			return this.save((item) =>
-				buildReschedule(item, {
-					toPeriod,
-					reason,
-					user: getCurrentUser()?.uid || '',
-					now: Date.now(),
-				}),
-			)
+			return this.save((item) => buildReschedule(item, {
+				toPeriod,
+				reason,
+				user: getCurrentUser()?.uid || '',
+				now: Date.now(),
+			}))
 		},
 
 		/**

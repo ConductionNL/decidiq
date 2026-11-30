@@ -33,12 +33,7 @@ const OR = `${BASE}/index.php/apps/openregister/api/objects/decidiq`
 const API = `${BASE}/index.php/apps/decidiq/api`
 const run = newRunId()
 const tag = `e2e-gdr-${run}`
-const ledger = new ObjectLedger([
-	'governing-document-versie',
-	'governing-document',
-	'decision',
-	'governance-body',
-])
+const ledger = new ObjectLedger(['governing-document-versie', 'governing-document', 'decision', 'governance-body'])
 const ids: Record<string, string> = {}
 
 let admin: Actor
@@ -49,38 +44,26 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ playwright }) => {
 	admin = await adminActor(playwright)
 	anonymous = await anonymousActor(playwright)
-	ids.body = uuidOf(
-		await createObject(admin, ledger, 'governance-body', {
-			name: `${tag} ledenvergadering`,
-			bodyType: 'association',
-			domain: 'association',
-		}),
-	)
-	ids.decision = uuidOf(
-		await createObject(admin, ledger, 'decision', {
-			title: `${tag} statutenwijziging`,
-			text: 'De ledenvergadering besluit de statuten te wijzigen.',
-			decisionType: 'motion',
-		}),
-	)
-	ids.statuten = uuidOf(
-		await createObject(admin, ledger, 'governing-document', {
-			type: 'articles-of-association',
-			citationTitle: `${tag} Statuten VNG`,
-			governingBody: ids.body,
-			status: 'in-force',
-			isPublic: true,
-		}),
-	)
-	ids.internal = uuidOf(
-		await createObject(admin, ledger, 'governing-document', {
-			type: 'rules-of-procedure',
-			citationTitle: `${tag} Reglement van orde`,
-			governingBody: ids.body,
-			status: 'in-force',
-			isPublic: false,
-		}),
-	)
+	ids.body = uuidOf(await createObject(admin, ledger, 'governance-body', { name: `${tag} ledenvergadering`, bodyType: 'association', domain: 'association' }))
+	ids.decision = uuidOf(await createObject(admin, ledger, 'decision', {
+		title: `${tag} statutenwijziging`,
+		text: 'De ledenvergadering besluit de statuten te wijzigen.',
+		decisionType: 'motion',
+	}))
+	ids.statuten = uuidOf(await createObject(admin, ledger, 'governing-document', {
+		type: 'articles-of-association',
+		citationTitle: `${tag} Statuten VNG`,
+		governingBody: ids.body,
+		status: 'in-force',
+		isPublic: true,
+	}))
+	ids.internal = uuidOf(await createObject(admin, ledger, 'governing-document', {
+		type: 'rules-of-procedure',
+		citationTitle: `${tag} Reglement van orde`,
+		governingBody: ids.body,
+		status: 'in-force',
+		isPublic: false,
+	}))
 })
 
 test.afterAll(async () => {
@@ -92,23 +75,19 @@ test.afterAll(async () => {
 
 // @e2e governing-documents-register::citeertitel-and-governing-body-are-required
 test('a document without its citation title or governing body is refused', async () => {
-	const resp = await admin.ctx.post(`${OR}/governing-document`, {
-		data: { type: 'articles-of-association', status: 'in-force' },
-	})
+	const resp = await admin.ctx.post(`${OR}/governing-document`, { data: { type: 'articles-of-association', status: 'in-force' } })
 	expect(resp.status(), await describeResponse(resp)).toBeGreaterThanOrEqual(400)
 	expect(resp.status()).toBeLessThan(500)
 })
 
 // @e2e governing-documents-register::constitutive-first-version-may-omit-the-decision-link
 test('the constitutive first version needs no enacting decision', async () => {
-	ids.v1 = uuidOf(
-		await createObject(admin, ledger, 'governing-document-versie', {
-			document: ids.statuten,
-			versionNumber: 1,
-			status: 'draft',
-			notes: `${tag} oprichtingsakte`,
-		}),
-	)
+	ids.v1 = uuidOf(await createObject(admin, ledger, 'governing-document-versie', {
+		document: ids.statuten,
+		versionNumber: 1,
+		status: 'draft',
+		notes: `${tag} oprichtingsakte`,
+	}))
 	expect(ids.v1).toBeTruthy()
 })
 
@@ -116,41 +95,27 @@ test('the first version takes effect', async () => {
 	for (const status of ['adopted', 'in-effect']) {
 		const read = await admin.ctx.get(`${OR}/governing-document-versie/${ids.v1}`)
 		const current = await read.json()
-		const resp = await replaceObject(
-			admin,
-			'governing-document-versie',
-			ids.v1,
-			{
-				document: ids.statuten,
-				versionNumber: 1,
-				notes: current.notes,
-				status,
-				effectiveDate: '2024-01-01',
-			},
-		)
+		const resp = await replaceObject(admin, 'governing-document-versie', ids.v1, {
+			document: ids.statuten,
+			versionNumber: 1,
+			notes: current.notes,
+			status,
+			effectiveDate: '2024-01-01',
+		})
 		expect(resp.ok(), `${status}: ${resp.status()}`).toBeTruthy()
 	}
 })
 
 // @e2e governing-documents-register::amendment-version-without-enacting-decision-refused
 test('an amendment version without its enacting decision is refused', async () => {
-	const resp = await admin.ctx.post(`${OR}/governing-document-versie`, {
-		data: { document: ids.statuten, versionNumber: 2, status: 'draft' },
-	})
+	const resp = await admin.ctx.post(`${OR}/governing-document-versie`, { data: { document: ids.statuten, versionNumber: 2, status: 'draft' } })
 	expect(resp.status()).toBeGreaterThanOrEqual(400)
 	expect(resp.status()).toBeLessThan(500)
 })
 
 // @e2e governing-documents-register::version-numbers-are-unique-per-document
 test('a second version with the same number is refused', async () => {
-	const resp = await admin.ctx.post(`${OR}/governing-document-versie`, {
-		data: {
-			document: ids.statuten,
-			versionNumber: 1,
-			status: 'draft',
-			determinedBy: ids.decision,
-		},
-	})
+	const resp = await admin.ctx.post(`${OR}/governing-document-versie`, { data: { document: ids.statuten, versionNumber: 1, status: 'draft', determinedBy: ids.decision } })
 	expect(resp.status()).toBeGreaterThanOrEqual(400)
 	expect(resp.status()).toBeLessThan(500)
 })
@@ -166,29 +131,18 @@ test('a version in effect cannot be edited', async () => {
 	})
 	expect(resp.status()).toBeGreaterThanOrEqual(400)
 	expect(resp.status()).toBeLessThan(500)
-	const stored = await (
-		await admin.ctx.get(`${OR}/governing-document-versie/${ids.v1}`)
-	).json()
+	const stored = await (await admin.ctx.get(`${OR}/governing-document-versie/${ids.v1}`)).json()
 	expect(String(stored.effectiveDate)).toContain('2024-01-01')
 })
 
 // @e2e governing-documents-register::resolve-the-version-in-force-on-a-historical-date
 test('the version in force on a date is resolved', async () => {
-	const now = await admin.ctx.get(
-		`${API}/governing-documents/${ids.statuten}/in-force`,
-	)
+	const now = await admin.ctx.get(`${API}/governing-documents/${ids.statuten}/in-force`)
 	expect(now.ok()).toBeTruthy()
-	expect((await now.json()).version).toMatchObject({
-		id: ids.v1,
-		versionNumber: 1,
-		status: 'in-effect',
-	})
+	expect((await now.json()).version).toMatchObject({ id: ids.v1, versionNumber: 1, status: 'in-effect' })
 
 	// No version is in force before the first one took effect.
-	const before = await admin.ctx.get(
-		`${API}/governing-documents/${ids.statuten}/in-force`,
-		{ params: { date: '2023-06-01' } },
-	)
+	const before = await admin.ctx.get(`${API}/governing-documents/${ids.statuten}/in-force`, { params: { date: '2023-06-01' } })
 	expect(before.ok()).toBeTruthy()
 	expect((await before.json()).version).toBeNull()
 })
@@ -201,27 +155,18 @@ test('a decision citing the document is listed as citing it', async () => {
 		decisionType: 'motion',
 		citesGoverningDocuments: [{ document: ids.statuten, article: '12' }],
 	})
-	const resp = await admin.ctx.get(
-		`${API}/governing-documents/${ids.statuten}/cited-by`,
-	)
+	const resp = await admin.ctx.get(`${API}/governing-documents/${ids.statuten}/cited-by`)
 	const body = await resp.json()
 	expect(resp.ok()).toBeTruthy()
-	expect((body.results ?? []).map((row: any) => uuidOf(row))).toContain(
-		uuidOf(citing),
-	)
+	expect((body.results ?? []).map((row: any) => uuidOf(row))).toContain(uuidOf(citing))
 })
 
 // @e2e governing-documents-register::vereniging-publishes-its-statuten
 test('the public view shows a public document and none of its internal fields', async () => {
-	const resp = await anonymous.ctx.get(
-		`${API}/public/governing-documents/${ids.statuten}`,
-	)
+	const resp = await anonymous.ctx.get(`${API}/public/governing-documents/${ids.statuten}`)
 	expect(resp.ok()).toBeTruthy()
 	const view = await resp.json()
-	expect(view).toMatchObject({
-		citationTitle: `${tag} Statuten VNG`,
-		type: 'articles-of-association',
-	})
+	expect(view).toMatchObject({ citationTitle: `${tag} Statuten VNG`, type: 'articles-of-association' })
 	expect(view.currentVersion).toMatchObject({ versionNumber: 1 })
 	// The notes, the notary and draft versions are not part of the public view.
 	expect(JSON.stringify(view)).not.toContain(`${tag} oprichtingsakte`)
@@ -231,16 +176,12 @@ test('the public view shows a public document and none of its internal fields', 
 
 // @e2e governing-documents-register::internal-document-stays-internal
 test('an internal document is not shown publicly', async () => {
-	const resp = await anonymous.ctx.get(
-		`${API}/public/governing-documents/${ids.internal}`,
-	)
+	const resp = await anonymous.ctx.get(`${API}/public/governing-documents/${ids.internal}`)
 	expect(resp.status()).toBe(404)
 })
 
 // @e2e governing-documents-register::browse-and-filter-the-register
 test('the register lists the document', async ({ page }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/governing-documents`)
-	await expect(page.getByText(`${tag} Statuten VNG`).first()).toBeVisible({
-		timeout: 20_000,
-	})
+	await expect(page.getByText(`${tag} Statuten VNG`).first()).toBeVisible({ timeout: 20_000 })
 })

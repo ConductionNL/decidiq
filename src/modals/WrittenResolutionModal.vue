@@ -111,28 +111,16 @@ export default {
 		ruleOptions() {
 			return [
 				{ id: 'unanimous', label: this.t('decidiq', 'Every member agrees') },
-				{
-					id: 'threshold',
-					label: this.t('decidiq', 'A threshold of the whole body'),
-				},
+				{ id: 'threshold', label: this.t('decidiq', 'A threshold of the whole body') },
 			]
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-003-the-result-is-counted-against-the-whole-electorate */
 		thresholdOptions() {
 			return [
-				{
-					id: 'simple-majority',
-					label: this.t('decidiq', 'Simple majority'),
-				},
-				{
-					id: 'qualified-majority-two-thirds',
-					label: this.t('decidiq', 'Two thirds'),
-				},
-				{
-					id: 'qualified-majority-three-quarters',
-					label: this.t('decidiq', 'Three quarters'),
-				},
+				{ id: 'simple-majority', label: this.t('decidiq', 'Simple majority') },
+				{ id: 'qualified-majority-two-thirds', label: this.t('decidiq', 'Two thirds') },
+				{ id: 'qualified-majority-three-quarters', label: this.t('decidiq', 'Three quarters') },
 			]
 		},
 	},
@@ -162,10 +150,7 @@ export default {
 				})
 				this.$emit('saved', round)
 			} catch (e) {
-				this.error = refusalOf(
-					e,
-					this.t('decidiq', 'The decision could not be put in writing.'),
-				)
+				this.error = refusalOf(e, this.t('decidiq', 'The decision could not be put in writing.'))
 			} finally {
 				this.saving = false
 			}

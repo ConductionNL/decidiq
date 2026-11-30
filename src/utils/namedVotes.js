@@ -107,7 +107,9 @@ export function namedVoteEntries(choices, members) {
  * @spec openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-003-the-recorded-list-is-refused-as-a-whole-when-any-entry-is-wrong
  */
 export function refusedNames(refusal, members) {
-	const ids = Array.isArray(refusal?.participantIds) ? refusal.participantIds : []
+	const ids = Array.isArray(refusal?.participantIds)
+		? refusal.participantIds
+		: []
 	return ids.map(
 		(id) =>
 			(members || []).find((member) => member.id === id)?.displayName

@@ -176,10 +176,7 @@
 			<template #column-orderNumber="{ row, value }">
 				<span
 					class="decidiq-tab__order"
-					:class="{
-						'decidiq-tab__order--draggable':
-							canManage && !isClosedPlaceholder(row),
-					}"
+					:class="{ 'decidiq-tab__order--draggable': canManage && !isClosedPlaceholder(row) }"
 					:draggable="canManage && !isClosedPlaceholder(row)"
 					:data-testid="`agenda-drag-${row.id}`"
 					@click.stop
@@ -421,9 +418,7 @@ async function fetchMeetingAgenda(meetingId) {
  * @throws {Error} With the server's message when it refused.
  */
 async function assembledPackage(meetingId) {
-	const response = await postJson(
-		`/apps/decidiq/api/meetings/${meetingId}/package`,
-	)
+	const response = await postJson(`/apps/decidiq/api/meetings/${meetingId}/package`)
 	const payload = await response.json()
 	if (!response.ok || payload?.success === false) {
 		throw new Error(payload?.message || '')
@@ -730,15 +725,8 @@ export default {
 		async fetchClosedItems() {
 			try {
 				const response = await fetch(
-					generateUrl(
-						`/apps/decidiq/api/meetings/${this.objectId}/closed-items`,
-					),
-					{
-						headers: {
-							requesttoken: OC.requestToken,
-							Accept: 'application/json',
-						},
-					},
+					generateUrl(`/apps/decidiq/api/meetings/${this.objectId}/closed-items`),
+					{ headers: { requesttoken: OC.requestToken, Accept: 'application/json' } },
 				)
 				if (!response.ok) return []
 				const payload = await response.json()
@@ -775,9 +763,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-005-annotation-counts-on-agenda-item-rows
 		 */
 		async loadAnnotationCounts() {
-			this.annotationCounts = {
-				...(await useAnnotationStore().loadCounts(this.objectId)),
-			}
+			this.annotationCounts = { ...(await useAnnotationStore().loadCounts(this.objectId)) }
 		},
 
 		/**
@@ -1065,10 +1051,7 @@ export default {
 			this.publishError = ''
 			this.publishing = true
 			try {
-				const response = await postJson(
-					publishAgendaPath(this.objectId),
-					answer,
-				)
+				const response = await postJson(publishAgendaPath(this.objectId), answer)
 				if (response.status === 409) {
 					const data = await response.json().catch(() => ({}))
 					const refusal = gateRefusal(409, data)
@@ -1111,11 +1094,7 @@ export default {
 		 */
 		moveItem(row, delta) {
 			if (isClosedPlaceholder(row)) return
-			const ids = moveAgendaItem(
-				buildAgendaTree(this.orderableRows()),
-				row.id,
-				delta,
-			)
+			const ids = moveAgendaItem(buildAgendaTree(this.orderableRows()), row.id, delta)
 			if (ids) this.persistOrder(ids)
 		},
 
@@ -1142,11 +1121,7 @@ export default {
 			this.dragId = null
 			if (!this.canManage || !dragId) return
 			if (isClosedPlaceholder(row)) return
-			const ids = dropAgendaItem(
-				buildAgendaTree(this.orderableRows()),
-				dragId,
-				row.id,
-			)
+			const ids = dropAgendaItem(buildAgendaTree(this.orderableRows()), dragId, row.id)
 			if (ids) this.persistOrder(ids)
 		},
 
@@ -1177,9 +1152,7 @@ export default {
 			this.reorderError = ''
 			try {
 				await acceptedOrThrow(
-					await putJson(formalityUrl(this.objectId, row.id), {
-						isFormality,
-					}),
+					await putJson(formalityUrl(this.objectId, row.id), { isFormality }),
 				)
 				await this.refresh()
 			} catch (e) {
@@ -1200,12 +1173,9 @@ export default {
 			this.reorderError = ''
 			try {
 				await acceptedOrThrow(
-					await putJson(
-						`/apps/decidiq/api/agendas/${this.objectId}/reorder`,
-						{
-							ids,
-						},
-					),
+					await putJson(`/apps/decidiq/api/agendas/${this.objectId}/reorder`, {
+						ids,
+					}),
 				)
 				await this.refresh()
 			} catch (e) {

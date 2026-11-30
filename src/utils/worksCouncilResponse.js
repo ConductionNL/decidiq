@@ -80,8 +80,7 @@ export function nextSteps(traject) {
 	const lifecycle = traject?.lifecycle
 	return {
 		recordDecision: lifecycle === 'sent',
-		writeDocument:
-			ADOPTED.includes(lifecycle) && Boolean(traject?.responseOutcome),
+		writeDocument: ADOPTED.includes(lifecycle) && Boolean(traject?.responseOutcome),
 		constituencyConsultation: traject?.constituencyConsultation || null,
 		relatedDecision: traject?.relatedDecision || null,
 	}
@@ -118,8 +117,5 @@ export function decisionPayload(traject, decision) {
  * @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-006-bestuurder-decision-recording-and-art-25-lid-6-opschortingstermijn
  */
 export function decisionIsComplete(type, decision) {
-	return (
-		decisionOutcomes(type).includes(decision?.outcome)
-		&& /^\d{4}-\d{2}-\d{2}$/.test(String(decision?.date ?? ''))
-	)
+	return decisionOutcomes(type).includes(decision?.outcome) && /^\d{4}-\d{2}-\d{2}$/.test(String(decision?.date ?? ''))
 }

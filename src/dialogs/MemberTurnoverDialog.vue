@@ -21,29 +21,18 @@
 		@closing="$emit('close')">
 		<template #default>
 			<p>
-				{{
-					t(
-						'decidiq',
-						'Upload the incoming roster as a CSV file with the columns: name, email, role. Nothing is created until you confirm.',
-					)
-				}}
+				{{ t('decidiq', 'Upload the incoming roster as a CSV file with the columns: name, email, role. Nothing is created until you confirm.') }}
 			</p>
 			<input
 				type="file"
 				accept=".csv,text/csv"
 				:aria-label="t('decidiq', 'CSV file')"
 				data-testid="member-turnover-file"
-				@change="onFile" />
+				@change="onFile">
 
 			<div v-if="suggestions" class="member-turnover__lists">
 				<fieldset data-testid="member-turnover-joining">
-					<legend>
-						{{
-							t('decidiq', 'Joining ({count})', {
-								count: suggestions.joining.length,
-							})
-						}}
-					</legend>
+					<legend>{{ t('decidiq', 'Joining ({count})', { count: suggestions.joining.length }) }}</legend>
 					<p v-if="suggestions.joining.length === 0">
 						{{ t('decidiq', 'Nobody joins.') }}
 					</p>
@@ -56,13 +45,7 @@
 					</NcCheckboxRadioSwitch>
 				</fieldset>
 				<fieldset data-testid="member-turnover-leaving">
-					<legend>
-						{{
-							t('decidiq', 'Leaving ({count})', {
-								count: suggestions.leaving.length,
-							})
-						}}
-					</legend>
+					<legend>{{ t('decidiq', 'Leaving ({count})', { count: suggestions.leaving.length }) }}</legend>
 					<p v-if="suggestions.leaving.length === 0">
 						{{ t('decidiq', 'Nobody leaves.') }}
 					</p>
@@ -70,20 +53,12 @@
 						v-for="row in suggestions.leaving"
 						:key="row.membershipId"
 						:modelValue="selection.leaving.includes(row.membershipId)"
-						@update:modelValue="
-							toggle('leaving', row.membershipId, $event)
-						">
+						@update:modelValue="toggle('leaving', row.membershipId, $event)">
 						{{ row.name || t('decidiq', 'Unknown person') }}
 					</NcCheckboxRadioSwitch>
 				</fieldset>
 				<p v-if="suggestions.ignored.length" class="member-turnover__note">
-					{{
-						t(
-							'decidiq',
-							'{count} rows without an email were left out.',
-							{ count: suggestions.ignored.length },
-						)
-					}}
+					{{ t('decidiq', '{count} rows without an email were left out.', { count: suggestions.ignored.length }) }}
 				</p>
 				<NcTextField
 					v-model="batch"
@@ -98,17 +73,10 @@
 					data-testid="member-turnover-end-date" />
 			</div>
 
-			<p
-				v-if="error"
-				class="member-turnover__error"
-				role="alert"
-				data-testid="member-turnover-error">
+			<p v-if="error" class="member-turnover__error" role="alert" data-testid="member-turnover-error">
 				{{ error }}
 			</p>
-			<p
-				v-if="doneMessage"
-				class="member-turnover__done"
-				data-testid="member-turnover-done">
+			<p v-if="doneMessage" class="member-turnover__done" data-testid="member-turnover-done">
 				{{ doneMessage }}
 			</p>
 		</template>
@@ -118,11 +86,7 @@
 				:disabled="busy || !ready"
 				data-testid="member-turnover-confirm"
 				@click="confirm">
-				{{
-					t('decidiq', 'Create {count} onboardings and offboardings', {
-						count: selectedCount,
-					})
-				}}
+				{{ t('decidiq', 'Create {count} onboardings and offboardings', { count: selectedCount }) }}
 			</NcButton>
 			<NcButton data-testid="member-turnover-cancel" @click="$emit('close')">
 				{{ t('decidiq', 'Close') }}
@@ -132,32 +96,13 @@
 </template>
 
 <script>
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcDateTimePickerNative,
-	NcDialog,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcDateTimePickerNative, NcDialog, NcTextField } from '@nextcloud/vue'
 import { parseMemberCsv } from '../utils/memberImport.js'
-import {
-	canConfirm,
-	confirmPayload,
-	postTurnover,
-	rosterRows,
-	selectAll,
-} from '../utils/rosterTurnover.js'
+import { canConfirm, confirmPayload, postTurnover, rosterRows, selectAll } from '../utils/rosterTurnover.js'
 
 export default {
 	name: 'MemberTurnoverDialog',
-	components: {
-		NcButton,
-		NcCheckboxRadioSwitch,
-		NcDateTimePickerNative,
-		NcDialog,
-		NcTextField,
-	},
-
+	components: { NcButton, NcCheckboxRadioSwitch, NcDateTimePickerNative, NcDialog, NcTextField },
 	props: {
 		/** OR object id of the governance body. */
 		bodyId: { type: [String, Number], required: true },
@@ -195,13 +140,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import */
 		ready() {
-			return (
-				this.suggestions !== null
-				&& canConfirm(this.selection, {
-					batch: this.batch,
-					endDate: this.endDate,
-				})
-			)
+			return this.suggestions !== null && canConfirm(this.selection, { batch: this.batch, endDate: this.endDate })
 		},
 	},
 
@@ -222,20 +161,13 @@ export default {
 			}
 			const parsed = parseMemberCsv(await file.text())
 			if (parsed.error) {
-				this.error = this.t(
-					'decidiq',
-					'The file could not be read as a member list (name, email, role).',
-				)
+				this.error = this.t('decidiq', 'The file could not be read as a member list (name, email, role).')
 				return
 			}
 			this.rows = rosterRows(parsed.rows)
 			this.busy = true
 			try {
-				this.suggestions = await postTurnover(
-					String(this.bodyId),
-					'suggestions',
-					{ rows: this.rows },
-				)
+				this.suggestions = await postTurnover(String(this.bodyId), 'suggestions', { rows: this.rows })
 				this.selection = selectAll(this.suggestions)
 			} catch (e) {
 				this.error = e.message
@@ -254,10 +186,7 @@ export default {
 		 */
 		toggle(list, key, selected) {
 			const without = this.selection[list].filter((k) => k !== key)
-			this.selection = {
-				...this.selection,
-				[list]: selected ? [...without, key] : without,
-			}
+			this.selection = { ...this.selection, [list]: selected ? [...without, key] : without }
 		},
 
 		/**
@@ -272,20 +201,13 @@ export default {
 				const result = await postTurnover(
 					String(this.bodyId),
 					'confirm',
-					confirmPayload(this.rows, this.selection, {
-						batch: this.batch,
-						endDate: this.endDate,
-					}),
+					confirmPayload(this.rows, this.selection, { batch: this.batch, endDate: this.endDate }),
 				)
-				this.doneMessage = this.t(
-					'decidiq',
-					'{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.',
-					{
-						onboardings: result.onboardings.length,
-						offboardings: result.offboardings.length,
-						rejected: result.rejected.length,
-					},
-				)
+				this.doneMessage = this.t('decidiq', '{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.', {
+					onboardings: result.onboardings.length,
+					offboardings: result.offboardings.length,
+					rejected: result.rejected.length,
+				})
 				this.suggestions = null
 				this.selection = { joining: [], leaving: [] }
 				this.$emit('confirmed', result)

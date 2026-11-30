@@ -21,13 +21,9 @@
 				:class="'goal-steps__step--' + step.status"
 				:aria-current="step.status === 'current' ? 'step' : undefined"
 				:data-testid="'goal-step-' + step.key">
-				<span class="goal-steps__number" aria-hidden="true">{{
-					index + 1
-				}}</span>
+				<span class="goal-steps__number" aria-hidden="true">{{ index + 1 }}</span>
 				<span class="goal-steps__label">{{ t('decidiq', step.label) }}</span>
-				<span v-if="step.date" class="goal-steps__date">{{
-					shortDate(step.date)
-				}}</span>
+				<span v-if="step.date" class="goal-steps__date">{{ shortDate(step.date) }}</span>
 				<span class="goal-steps__state">{{ stateWord(step.status) }}</span>
 			</li>
 		</ol>

@@ -10,29 +10,15 @@
 -->
 <template>
 	<NcDialog
-		:name="
-			withdraw
-				? t('decidiq', 'Withdraw commitment')
-				: t('decidiq', 'Publish commitment')
-		"
+		:name="withdraw ? t('decidiq', 'Withdraw commitment') : t('decidiq', 'Publish commitment')"
 		data-testid="commitment-publication-dialog"
 		@closing="$emit('close')">
 		<template #default>
 			<p v-if="withdraw">
-				{{
-					t(
-						'decidiq',
-						'The commitment leaves the public list now. Its history stays on the record.',
-					)
-				}}
+				{{ t('decidiq', 'The commitment leaves the public list now. Its history stays on the record.') }}
 			</p>
 			<p v-else>
-				{{
-					t(
-						'decidiq',
-						'The commitment appears on the public list now, with its text, who made it, its deadline and its status. Later status changes show there without publishing again.',
-					)
-				}}
+				{{ t('decidiq', 'The commitment appears on the public list now, with its text, who made it, its deadline and its status. Later status changes show there without publishing again.') }}
 			</p>
 		</template>
 		<template #actions>

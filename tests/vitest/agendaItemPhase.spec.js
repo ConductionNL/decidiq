@@ -32,9 +32,7 @@ function readJson(path) {
 
 describe('the phase of an agenda item', () => {
 	it('is the declared phase, over a legacy status', () => {
-		expect(phaseOf({ phase: 'oordeelsvorming', status: 'beeldvorming' })).toBe(
-			'oordeelsvorming',
-		)
+		expect(phaseOf({ phase: 'oordeelsvorming', status: 'beeldvorming' })).toBe('oordeelsvorming')
 	})
 
 	it('falls back to a phase still held in status, from before the upgrade', () => {
@@ -48,9 +46,7 @@ describe('the phase of an agenda item', () => {
 	})
 
 	it('names the five values AgendaItem declares, matching the register fragment', () => {
-		const fragment = readJson(
-			'../../lib/Settings/register.d/129-agenda-item-phase.json',
-		)
+		const fragment = readJson('../../lib/Settings/register.d/129-agenda-item-phase.json')
 		const phase = fragment.components.schemas.AgendaItem.properties.phase
 		expect(phase.enum).toEqual(AGENDA_PHASES)
 		expect(phase.facetable).toBe(true)
@@ -59,23 +55,13 @@ describe('the phase of an agenda item', () => {
 
 describe('the stage line', () => {
 	it('draws forming a picture, forming an opinion and deciding', () => {
-		expect(AGENDA_PHASE_STAGES.map((stage) => stage.id)).toEqual([
-			'beeldvorming',
-			'oordeelsvorming',
-			'besluitvorming',
-		])
+		expect(AGENDA_PHASE_STAGES.map((stage) => stage.id)).toEqual(['beeldvorming', 'oordeelsvorming', 'besluitvorming'])
 	})
 
-	it("marks the item's phase as current", () => {
-		expect(
-			phaseStageIndex({ itemType: 'decision', phase: 'beeldvorming' }),
-		).toBe(0)
-		expect(
-			phaseStageIndex({ itemType: 'decision', phase: 'oordeelsvorming' }),
-		).toBe(1)
-		expect(
-			phaseStageIndex({ itemType: 'decision', phase: 'besluitvorming' }),
-		).toBe(2)
+	it('marks the item\'s phase as current', () => {
+		expect(phaseStageIndex({ itemType: 'decision', phase: 'beeldvorming' })).toBe(0)
+		expect(phaseStageIndex({ itemType: 'decision', phase: 'oordeelsvorming' })).toBe(1)
+		expect(phaseStageIndex({ itemType: 'decision', phase: 'besluitvorming' })).toBe(2)
 	})
 
 	it('puts a proposal before the first stage and a completed item past the last', () => {
@@ -91,39 +77,26 @@ describe('the stage line', () => {
 	})
 
 	it('lets the chair advance until the item is completed', () => {
-		expect(
-			canAdvancePhase({ itemType: 'decision', phase: 'besluitvorming' }),
-		).toBe(true)
-		expect(canAdvancePhase({ itemType: 'decision', phase: 'completed' })).toBe(
-			false,
-		)
+		expect(canAdvancePhase({ itemType: 'decision', phase: 'besluitvorming' })).toBe(true)
+		expect(canAdvancePhase({ itemType: 'decision', phase: 'completed' })).toBe(false)
 		expect(canAdvancePhase({ itemType: 'informational' })).toBe(false)
 	})
 })
 
 describe('the wiring', () => {
 	it('puts the stage line at the top of the agenda item page', () => {
-		const page = readJson('../../src/manifest.json').pages.find(
-			(p) => p.id === 'AgendaItemDetail',
-		)
+		const page = readJson('../../src/manifest.json').pages.find((p) => p.id === 'AgendaItemDetail')
 		const widget = page.config.widgets.find((w) => w.id === 'agenda-phase')
-		expect(widget).toMatchObject({
-			type: 'custom',
-			component: 'AgendaItemPhaseTab',
-		})
+		expect(widget).toMatchObject({ type: 'custom', component: 'AgendaItemPhaseTab' })
 		const slot = page.config.layout.find((l) => l.widgetId === 'agenda-phase')
 		expect(slot).toMatchObject({ gridX: 0, gridY: 0, gridWidth: 12 })
-		for (const other of page.config.layout.filter(
-			(l) => l.widgetId !== 'agenda-phase',
-		)) {
+		for (const other of page.config.layout.filter((l) => l.widgetId !== 'agenda-phase')) {
 			expect(other.gridY).toBeGreaterThanOrEqual(slot.gridY + slot.gridHeight)
 		}
 	})
 
 	it('registers the tab and draws it with the shared stages', () => {
-		expect(read('../../src/registry.js')).toContain(
-			'AgendaItemPhaseTab: page(AgendaItemPhaseTab)',
-		)
+		expect(read('../../src/registry.js')).toContain('AgendaItemPhaseTab: page(AgendaItemPhaseTab)')
 		const tab = read('../../src/components/tabs/AgendaItemPhaseTab.vue')
 		expect(tab).toContain('<CnTimelineStages')
 		expect(tab).toContain('v-if="showsPhase"')

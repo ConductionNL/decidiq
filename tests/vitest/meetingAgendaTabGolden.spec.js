@@ -200,10 +200,10 @@ function answers(overrides = {}) {
 	}
 }
 
-function failing(message) {
-	return () => {
-		throw new Error(message)
-	}
+function failing (message) {
+  return () => {
+	throw new Error(message)
+}
 }
 
 afterEach(() => {
@@ -247,22 +247,10 @@ describe('MeetingAgendaTab golden runs', () => {
 	it('openCopy', async () => {
 		const out = []
 		for (const [label, a, meeting] of [
-			[
-				'same body with type',
-				answers(),
-				{ governanceBody: 'gb-1', type: 'mty-1' },
-			],
+			['same body with type', answers(), { governanceBody: 'gb-1', type: 'mty-1' }],
 			['no body, no type', answers(), null],
-			[
-				'type without default',
-				answers({ object: () => null }),
-				{ type: { id: 'mty-2' } },
-			],
-			[
-				'nothing listed',
-				answers({ collection: () => null }),
-				{ governanceBody: 'gb-1' },
-			],
+			['type without default', answers({ object: () => null }), { type: { id: 'mty-2' } }],
+			['nothing listed', answers({ collection: () => null }), { governanceBody: 'gb-1' }],
 			['fails', answers({ collection: failing('down') }), null],
 			['fails silently', answers({ object: failing('') }), { type: 'mty-1' }],
 		]) {
@@ -301,10 +289,7 @@ describe('MeetingAgendaTab golden runs', () => {
 		['refused bare', () => response(false, {})],
 		['refused unreadable', () => response(false, new Error('bad json'))],
 		['accepted unreadable', () => response(true, new Error('bad json'))],
-		[
-			'ok but unsuccessful',
-			() => response(true, { success: false, message: 'Empty' }),
-		],
+		['ok but unsuccessful', () => response(true, { success: false, message: 'Empty' })],
 		['ok but unsuccessful bare', () => response(true, { success: false })],
 		['throws', failing('offline')],
 		['throws silently', failing('')],

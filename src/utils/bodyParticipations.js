@@ -16,6 +16,7 @@
  * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 
+
 /**
  * The schema a participation is stored in.
  *

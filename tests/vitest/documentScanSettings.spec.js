@@ -25,39 +25,24 @@ const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 describe('the document accessibility settings', () => {
 	it('warn and scan-on-upload until an administrator says otherwise', () => {
 		expect(documentScanSetting({})).toEqual({ mode: 'warn', scanOnUpload: true })
-		expect(documentScanSetting(undefined)).toEqual({
-			mode: 'warn',
-			scanOnUpload: true,
-		})
+		expect(documentScanSetting(undefined)).toEqual({ mode: 'warn', scanOnUpload: true })
 		expect(DEFAULT_MODE).toBe('warn')
 	})
 
 	it('reads each mode, and an unknown mode as the default', () => {
 		for (const mode of ENFORCEMENT_MODES) {
-			expect(
-				documentScanSetting({ accessibility_enforcement_mode: mode }).mode,
-			).toBe(mode)
+			expect(documentScanSetting({ accessibility_enforcement_mode: mode }).mode).toBe(mode)
 		}
-		expect(
-			documentScanSetting({ accessibility_enforcement_mode: ' BLOCK ' }).mode,
-		).toBe('block')
-		expect(
-			documentScanSetting({ accessibility_enforcement_mode: 'strict' }).mode,
-		).toBe('warn')
+		expect(documentScanSetting({ accessibility_enforcement_mode: ' BLOCK ' }).mode).toBe('block')
+		expect(documentScanSetting({ accessibility_enforcement_mode: 'strict' }).mode).toBe('warn')
 	})
 
 	it('reads scan-on-upload as off only on an explicit off, as the server does', () => {
 		for (const off of ['false', '0', 'no', 'off', 'FALSE']) {
-			expect(
-				documentScanSetting({ accessibility_scan_on_upload: off })
-					.scanOnUpload,
-			).toBe(false)
+			expect(documentScanSetting({ accessibility_scan_on_upload: off }).scanOnUpload).toBe(false)
 		}
 		for (const on of ['true', '1', 'yes', '']) {
-			expect(
-				documentScanSetting({ accessibility_scan_on_upload: on })
-					.scanOnUpload,
-			).toBe(true)
+			expect(documentScanSetting({ accessibility_scan_on_upload: on }).scanOnUpload).toBe(true)
 		}
 	})
 
@@ -66,9 +51,7 @@ describe('the document accessibility settings', () => {
 			accessibility_enforcement_mode: 'block',
 			accessibility_scan_on_upload: 'false',
 		})
-		expect(
-			documentScanPayload({ mode: 'nonsense', scanOnUpload: true }),
-		).toEqual({
+		expect(documentScanPayload({ mode: 'nonsense', scanOnUpload: true })).toEqual({
 			accessibility_enforcement_mode: 'warn',
 			accessibility_scan_on_upload: 'true',
 		})

@@ -33,8 +33,7 @@ const TABS = [
 ]
 
 const INLINE_PROP = /\t\tobjectId: \{ type: \[String, Number\], default: '' \},\n/
-const INLINE_WATCH =
-	/\twatch: \{\n\t\tobjectId: \{\n\t\t\timmediate: true,\n(?:\t\t\t\/\*\*.*\*\/\n)?\t\t\thandler\(\) \{\n\t\t\t\tthis\.load\(\)\n\t\t\t\},\n\t\t\},\n\t\},\n/
+const INLINE_WATCH = /\twatch: \{\n\t\tobjectId: \{\n\t\t\timmediate: true,\n(?:\t\t\t\/\*\*.*\*\/\n)?\t\t\thandler\(\) \{\n\t\t\t\tthis\.load\(\)\n\t\t\t\},\n\t\t\},\n\t\},\n/
 const MIXIN = /\tmixins: \[objectIdLoader\],\n/
 const MIXIN_IMPORT = "import { objectIdLoader } from './objectIdLoader.js'"
 
@@ -43,11 +42,8 @@ describe('detail tabs load their object by objectId', () => {
 		it(`${tab} declares the objectId prop and reloads on change`, () => {
 			const source = read(`src/components/tabs/${tab}.vue`)
 			const inline = INLINE_PROP.test(source) && INLINE_WATCH.test(source)
-			const shared =
-				MIXIN.test(source)
-				&& source.includes(MIXIN_IMPORT)
-				&& !INLINE_PROP.test(source)
-				&& !/\twatch: \{\n\t\tobjectId:/.test(source)
+			const shared = MIXIN.test(source) && source.includes(MIXIN_IMPORT)
+				&& !INLINE_PROP.test(source) && !/\twatch: \{\n\t\tobjectId:/.test(source)
 			expect(inline || shared).toBe(true)
 			expect(source).toMatch(/\n\t\tasync load\(\)|\n\t\tload\(\)/)
 		})
@@ -55,24 +51,17 @@ describe('detail tabs load their object by objectId', () => {
 })
 
 describe('objectIdLoader', async () => {
-	const { objectIdLoader } =
-		await import('../../src/components/tabs/objectIdLoader.js')
+	const { objectIdLoader } = await import('../../src/components/tabs/objectIdLoader.js')
 
 	it('declares objectId as a String or Number, empty by default', () => {
-		expect(objectIdLoader.props).toEqual({
-			objectId: { type: [String, Number], default: '' },
-		})
+		expect(objectIdLoader.props).toEqual({ objectId: { type: [String, Number], default: '' } })
 	})
 
 	it('calls load() immediately and on every change', () => {
 		const watcher = objectIdLoader.watch.objectId
 		expect(watcher.immediate).toBe(true)
 		let calls = 0
-		watcher.handler.call({
-			load: () => {
-				calls++
-			},
-		})
+		watcher.handler.call({ load: () => { calls++ } })
 		expect(calls).toBe(1)
 	})
 })

@@ -16,7 +16,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as voteBreakdown from '../../src/utils/voteBreakdown.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
-const FILE = path.resolve(__dirname, '../../src/components/tabs/MeetingVotesTab.vue')
+const FILE = path.resolve(
+	__dirname,
+	'../../src/components/tabs/MeetingVotesTab.vue',
+)
 
 /**
  * Build the tab.
@@ -61,10 +64,7 @@ describe('MeetingVotesTab golden runs', () => {
 		const out = []
 		for (const [label, answer] of [
 			['open', { ok: true, body: BREAKDOWN }],
-			[
-				'secret',
-				{ ok: true, body: { secret: true, factions: BREAKDOWN.factions } },
-			],
+			['secret', { ok: true, body: { secret: true, factions: BREAKDOWN.factions } }],
 			['no factions', { ok: true, body: { factions: [] } }],
 			['refused', { ok: false, body: BREAKDOWN }],
 			['null body', { ok: true, body: null }],
@@ -94,29 +94,9 @@ describe('MeetingVotesTab golden runs', () => {
 		vm.factionSummary = async (roundId) => `factions of ${roundId}`
 		const out = []
 		for (const [motion, round] of [
-			[
-				{ id: 'm1', title: 'Motion A', motionType: 'motie' },
-				{
-					id: 'r1',
-					votesFor: 5,
-					votesAgainst: 0,
-					votesAbstain: 2,
-					result: 'adopted',
-					closedAt: 'c',
-					openedAt: 'o',
-				},
-			],
+			[{ id: 'm1', title: 'Motion A', motionType: 'motie' }, { id: 'r1', votesFor: 5, votesAgainst: 0, votesAbstain: 2, result: 'adopted', closedAt: 'c', openedAt: 'o' }],
 			[{ uuid: 'm2' }, { uuid: 'r2', openedAt: 'o' }],
-			[
-				{},
-				{
-					id: 'r3',
-					votesFor: null,
-					votesAgainst: undefined,
-					result: '',
-					closedAt: '',
-				},
-			],
+			[{}, { id: 'r3', votesFor: null, votesAgainst: undefined, result: '', closedAt: '' }],
 		]) {
 			out.push(await vm.roundRow(motion, round))
 		}

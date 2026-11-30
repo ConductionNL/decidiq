@@ -334,14 +334,7 @@ function buildCardBody(item, uid, target) {
  * @param {(uid: string, cardId: number) => Promise<unknown>} params.writeBack Persists the card id onto the VTODO.
  * @return {Promise<object|null>} An `{uid, error}` entry, or null on success.
  */
-async function projectOneItem({
-	item,
-	uid,
-	target,
-	objectPath,
-	linkedCardIds,
-	writeBack,
-}) {
+async function projectOneItem({ item, uid, target, objectPath, linkedCardIds, writeBack }) {
 	try {
 		const { data } = await axios.post(
 			generateUrl(`${objectPath}/new`),

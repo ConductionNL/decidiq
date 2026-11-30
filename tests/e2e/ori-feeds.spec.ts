@@ -20,12 +20,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
-import {
-	cleanupAll,
-	createObject,
-	newLedger,
-	objId,
-} from './workflows/governance-fixture.ts'
+import { cleanupAll, createObject, newLedger, objId } from './workflows/governance-fixture.ts'
 
 const ledger = newLedger()
 const tag = `e2e-${ledger.runId}`
@@ -37,13 +32,8 @@ const ids: Record<string, string> = {}
  * @param anonymous A request context with an empty storage state.
  * @param feed      The feed's file name.
  */
-async function readFeed(
-	anonymous: APIRequestContext,
-	feed: string,
-): Promise<string> {
-	const resp = await anonymous.get(
-		`${BASE}/index.php/apps/decidiq/feed/ori/${feed}`,
-	)
+async function readFeed(anonymous: APIRequestContext, feed: string): Promise<string> {
+	const resp = await anonymous.get(`${BASE}/index.php/apps/decidiq/feed/ori/${feed}`)
 	expect(resp.status(), await resp.text()).toBe(200)
 	expect(resp.headers()['content-type']).toContain('application/rss+xml')
 	const xml = await resp.text()
@@ -89,9 +79,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e ori-adoption::public-feeds-serve-without-a-session
-test('the three ORI feeds serve anonymously and list only public objects', async ({
-	playwright,
-}) => {
+test('the three ORI feeds serve anonymously and list only public objects', async ({ playwright }) => {
 	const anonymous = await playwright.request.newContext({
 		storageState: { cookies: [], origins: [] },
 	})

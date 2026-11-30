@@ -132,10 +132,7 @@ async function signIn(browser: Browser, user: string): Promise<Page> {
 			window.localStorage.setItem('cn-walkthrough-seen:decidiq', '9999.0.0')
 			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(
-					`cn-setup-wizard-dismissed:decidiq:${v}`,
-					'1',
-				)
+				window.localStorage.setItem(`cn-setup-wizard-dismissed:decidiq:${v}`, '1')
 			}
 		} catch {
 			// Non-fatal: no storage.
@@ -322,17 +319,11 @@ async function openPack(page: Page, meetingId: string) {
  */
 async function revealPack(page: Page) {
 	const papers = page.getByRole('tab', { name: 'Papers' })
-	await page
-		.getByRole('group', { name: 'meeting-panels' })
-		.or(page.getByRole('group', { name: 'meeting-pack' }))
-		.first()
-		.waitFor()
-	if ((await papers.count()) > 0) {
+	await page.getByRole('group', { name: 'meeting-panels' }).or(page.getByRole('group', { name: 'meeting-pack' })).first().waitFor()
+	if (await papers.count() > 0) {
 		await papers.click()
 	} else {
-		await page
-			.getByRole('group', { name: 'meeting-pack' })
-			.scrollIntoViewIfNeeded()
+		await page.getByRole('group', { name: 'meeting-pack' }).scrollIntoViewIfNeeded()
 	}
 
 	const widget = page.getByTestId('meeting-pack')

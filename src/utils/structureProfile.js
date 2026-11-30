@@ -424,7 +424,10 @@ function withProfileMenu(base, menu) {
 		...base,
 		// Copies, because buildManifest merges into the entries it is
 		// given and the profile file is a shared module object.
-		menu: [...profileMenu.map((entry) => ({ ...entry })), ...(base.menu || [])],
+		menu: [
+			...profileMenu.map((entry) => ({ ...entry })),
+			...(base.menu || []),
+		],
 	}
 }
 

@@ -14,10 +14,7 @@ import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => `/index.php${p}` }))
 
-const FILE = path.resolve(
-	__dirname,
-	'../../src/components/tabs/AgendaItemReadersTab.vue',
-)
+const FILE = path.resolve(__dirname, '../../src/components/tabs/AgendaItemReadersTab.vue')
 
 /**
  * Build the widget over a recording axios.
@@ -31,21 +28,14 @@ function widget(answers) {
 		get: vi.fn(async (url) => {
 			calls.push(url)
 			const answer = answers[url]
-			if (answer instanceof Error || answer === undefined)
-				throw answer || new Error(`unexpected ${url}`)
+			if (answer instanceof Error || answer === undefined) throw answer || new Error(`unexpected ${url}`)
 			return { data: answer }
 		}),
 	}
 	const vm = instanceOf(
 		loadSfcScript(FILE, {
 			'@nextcloud/axios': { default: axios },
-			'@nextcloud/vue': {
-				NcButton: {},
-				NcCheckboxRadioSwitch: {},
-				NcLoadingIcon: {},
-				NcSelect: {},
-				NcTextField: {},
-			},
+			'@nextcloud/vue': { NcButton: {}, NcCheckboxRadioSwitch: {}, NcLoadingIcon: {}, NcSelect: {}, NcTextField: {} },
 			'../../utils/confidentialReaders.js': readers,
 			'./objectIdLoader.js': { objectIdLoader: {} },
 		}),
@@ -56,27 +46,16 @@ function widget(answers) {
 
 const OBJECTS = '/apps/openregister/api/objects/decidiq'
 
-describe("the closed item names its meeting's body", () => {
+describe('the closed item names its meeting\'s body', () => {
 	it('reads the meeting and its body for a closed item', async () => {
 		const { vm, calls } = widget({
-			[`${OBJECTS}/meeting/m-1`]: {
-				id: 'm-1',
-				governanceBody: { id: 'gb-1' },
-			},
-			[`${OBJECTS}/governance-body/gb-1`]: {
-				id: 'gb-1',
-				name: 'Gemeenteraad',
-			},
+			[`${OBJECTS}/meeting/m-1`]: { id: 'm-1', governanceBody: { id: 'gb-1' } },
+			[`${OBJECTS}/governance-body/gb-1`]: { id: 'gb-1', name: 'Gemeenteraad' },
 		})
 		vm.item = { public: false, meeting: 'm-1' }
 		await vm.loadBody()
-		expect(calls).toEqual([
-			`${OBJECTS}/meeting/m-1`,
-			`${OBJECTS}/governance-body/gb-1`,
-		])
-		expect(readers.closedItemAudience(vm.item, vm.body)).toEqual({
-			bodyName: 'Gemeenteraad',
-		})
+		expect(calls).toEqual([`${OBJECTS}/meeting/m-1`, `${OBJECTS}/governance-body/gb-1`])
+		expect(readers.closedItemAudience(vm.item, vm.body)).toEqual({ bodyName: 'Gemeenteraad' })
 	})
 
 	it('reads nothing for a public item or an item without a meeting', async () => {
@@ -106,8 +85,6 @@ describe("the closed item names its meeting's body", () => {
 		vm.body = { name: 'stale' }
 		await vm.loadBody()
 		expect(vm.body).toBeNull()
-		expect(readers.closedItemAudience(vm.item, vm.body)).toEqual({
-			bodyName: '',
-		})
+		expect(readers.closedItemAudience(vm.item, vm.body)).toEqual({ bodyName: '' })
 	})
 })

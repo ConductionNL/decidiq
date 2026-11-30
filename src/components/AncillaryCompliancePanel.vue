@@ -18,12 +18,7 @@
 			{{ t('decidiq', 'Declaration status per member') }}
 		</h3>
 		<p class="ancillary-compliance__note">
-			{{
-				t(
-					'decidiq',
-					'For guidance only: computed from the memberships and other positions registered for the chosen body.',
-				)
-			}}
+			{{ t('decidiq', 'For guidance only: computed from the memberships and other positions registered for the chosen body.') }}
 		</p>
 		<NcSelect
 			v-model="body"
@@ -45,9 +40,7 @@
 			</p>
 			<table v-else class="ancillary-compliance__table">
 				<caption class="hidden-visually">
-					{{
-						t('decidiq', 'Declaration status per member')
-					}}
+					{{ t('decidiq', 'Declaration status per member') }}
 				</caption>
 				<thead>
 					<tr>
@@ -129,12 +122,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010-self-service-register-pages-compliance-view-and-dashboard-kpi
 		 */
 		rows() {
-			return complianceRows(
-				this.memberships,
-				this.positions,
-				Date.now(),
-				this.names,
-			)
+			return complianceRows(this.memberships, this.positions, Date.now(), this.names)
 		},
 	},
 
@@ -157,8 +145,7 @@ export default {
 		 * @return {string} The label.
 		 */
 		statusLabel(row) {
-			if (row.status === STATUS_NONE)
-				return this.t('decidiq', 'No declaration registered')
+			if (row.status === STATUS_NONE) return this.t('decidiq', 'No declaration registered')
 			if (row.status === STATUS_CURRENT) return this.t('decidiq', 'Up to date')
 			return this.t('decidiq', 'Review older than 12 months')
 		},
@@ -171,17 +158,11 @@ export default {
 		async loadBodies() {
 			this.loadingBodies = true
 			try {
-				this.bodies =
-					(await ensureRelationType('governance-body').fetchCollection(
-						'governance-body',
-						{ _limit: 200 },
-					)) || []
+				this.bodies = await ensureRelationType('governance-body')
+					.fetchCollection('governance-body', { _limit: 200 }) || []
 			} catch {
 				this.bodies = []
-				this.error = this.t(
-					'decidiq',
-					'The governance bodies could not be loaded.',
-				)
+				this.error = this.t('decidiq', 'The governance bodies could not be loaded.')
 			} finally {
 				this.loadingBodies = false
 			}
@@ -206,22 +187,16 @@ export default {
 						governanceBody: bodyId,
 						_limit: LIST_LIMIT,
 					}),
-					ensureRelationType('ancillary-position').fetchCollection(
-						'ancillary-position',
-						{
-							governanceBody: bodyId,
-							_limit: LIST_LIMIT,
-						},
-					),
+					ensureRelationType('ancillary-position').fetchCollection('ancillary-position', {
+						governanceBody: bodyId,
+						_limit: LIST_LIMIT,
+					}),
 				])
 				if (this.body?.id !== bodyId) return
 				this.memberships = memberships || []
 				this.positions = positions || []
 			} catch {
-				this.error = this.t(
-					'decidiq',
-					'The declaration status could not be loaded.',
-				)
+				this.error = this.t('decidiq', 'The declaration status could not be loaded.')
 			} finally {
 				this.loading = false
 			}
@@ -235,10 +210,8 @@ export default {
 		 */
 		async loadNames() {
 			try {
-				const people =
-					(await ensureRelationType('person').fetchCollection('person', {
-						_limit: LIST_LIMIT,
-					})) || []
+				const people = await ensureRelationType('person')
+					.fetchCollection('person', { _limit: LIST_LIMIT }) || []
 				const names = {}
 				for (const person of people) {
 					if (person?.name) names[refId(person)] = person.name

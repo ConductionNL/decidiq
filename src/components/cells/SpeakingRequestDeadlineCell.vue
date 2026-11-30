@@ -21,10 +21,7 @@
 </template>
 
 <script>
-import {
-	deadlineHoursOf,
-	meetingStartOf,
-} from '../../services/speakingRequestApi.js'
+import { deadlineHoursOf, meetingStartOf } from '../../services/speakingRequestApi.js'
 import { deadlineState } from '../../utils/speakingRequests.js'
 
 export default {
@@ -42,21 +39,14 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-010-griffie-inspraak-overview-with-deadline-warnings-and-notifications */
 		label() {
 			if (this.state === 'open') return this.t('decidiq', 'Registration open')
-			if (this.state === 'closing')
-				return this.t('decidiq', 'Registration closes soon')
-			if (this.state === 'closed')
-				return this.t('decidiq', 'Registration closed')
+			if (this.state === 'closing') return this.t('decidiq', 'Registration closes soon')
+			if (this.state === 'closed') return this.t('decidiq', 'Registration closed')
 			return ''
 		},
 	},
 
 	watch: {
-		row: {
-			immediate: true,
-			handler() {
-				this.load()
-			},
-		},
+		row: { immediate: true, handler() { this.load() } },
 	},
 
 	methods: {
@@ -64,17 +54,8 @@ export default {
 		async load() {
 			this.state = 'unknown'
 			const row = this.row
-			if (
-				!row
-				|| row.lifecycle !== 'registered'
-				|| !row.meeting
-				|| !row.governanceBody
-			)
-				return
-			const [start, hours] = await Promise.all([
-				meetingStartOf(row.meeting),
-				deadlineHoursOf(row.governanceBody),
-			])
+			if (!row || row.lifecycle !== 'registered' || !row.meeting || !row.governanceBody) return
+			const [start, hours] = await Promise.all([meetingStartOf(row.meeting), deadlineHoursOf(row.governanceBody)])
 			if (row !== this.row) return
 			this.state = deadlineState(start, hours, Date.now()).state
 		},

@@ -77,15 +77,7 @@ export default {
 	emits: ['close'],
 
 	data() {
-		return {
-			ground: null,
-			organ: 'body',
-			body: null,
-			grounds: [],
-			bodies: [],
-			working: false,
-			error: '',
-		}
+		return { ground: null, organ: 'body', body: null, grounds: [], bodies: [], working: false, error: '' }
 	},
 
 	computed: {
@@ -94,10 +86,7 @@ export default {
 			return [
 				{ id: 'body', label: this.t('decidiq', 'Body') },
 				{ id: 'chair', label: this.t('decidiq', 'Chair') },
-				{
-					id: 'executive-board',
-					label: this.t('decidiq', 'Executive board'),
-				},
+				{ id: 'executive-board', label: this.t('decidiq', 'Executive board') },
 			]
 		},
 
@@ -125,10 +114,7 @@ export default {
 			const preset = defaultBodyOf(this.object, this.defaultBody)
 			this.body = this.bodies.find((option) => option.id === preset) || null
 		} catch (e) {
-			this.error = refusalOf(
-				e,
-				this.t('decidiq', 'The confidentiality could not be imposed.'),
-			)
+			this.error = refusalOf(e, this.t('decidiq', 'The confidentiality could not be imposed.'))
 		}
 	},
 

@@ -25,17 +25,12 @@
 			<li
 				v-for="item in messages"
 				:key="item.id"
-				class="room-system__message"
-				:class="[`room-system__message--${item.status}`]"
+				class="room-system__message" :class="[`room-system__message--${item.status}`]"
 				data-testid="meeting-room-system-message">
 				<strong>{{ kindLabel(item.kind) }}</strong>
-				<span>{{
-					t('decidiq', 'Seat {seat}', { seat: item.seat || '?' })
-				}}</span>
+				<span>{{ t('decidiq', 'Seat {seat}', { seat: item.seat || '?' }) }}</span>
 				<span>{{ statusLabel(item.status) }}</span>
-				<span v-if="item.rejectReason" class="room-system__reason">{{
-					item.rejectReason
-				}}</span>
+				<span v-if="item.rejectReason" class="room-system__reason">{{ item.rejectReason }}</span>
 				<NcButton
 					v-if="item.status === 'rejected'"
 					:disabled="working === item.id"
@@ -66,13 +61,7 @@ export default {
 	mixins: [objectIdLoader],
 
 	data() {
-		return {
-			loading: false,
-			connected: true,
-			working: '',
-			messages: [],
-			notice: '',
-		}
+		return { loading: false, connected: true, working: '', messages: [], notice: '' }
 	},
 
 	methods: {
@@ -85,17 +74,12 @@ export default {
 			if (!this.objectId) return
 			this.loading = true
 			try {
-				const response = await axios.get(
-					apiUrl(`/meetings/${this.objectId}/room-system`),
-				)
+				const response = await axios.get(apiUrl(`/meetings/${this.objectId}/room-system`))
 				this.connected = response.data?.connected !== false
 				this.messages = response.data?.results || []
 			} catch {
 				this.messages = []
-				this.notice = this.t(
-					'decidiq',
-					'The room system messages could not be read.',
-				)
+				this.notice = this.t('decidiq', 'The room system messages could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -144,19 +128,14 @@ export default {
 			this.working = item.id
 			this.notice = ''
 			try {
-				const response = await axios.post(
-					apiUrl(`/room-system-messages/${item.id}/apply`),
-				)
+				const response = await axios.post(apiUrl(`/room-system-messages/${item.id}/apply`))
 				const stored = response.data || {}
-				this.notice =
-					stored.status === 'applied'
-						? this.t('decidiq', 'The message is applied.')
-						: stored.rejectReason
-							|| this.t('decidiq', 'The message could not be applied.')
+				this.notice = stored.status === 'applied'
+					? this.t('decidiq', 'The message is applied.')
+					: (stored.rejectReason || this.t('decidiq', 'The message could not be applied.'))
 				await this.load()
 			} catch (e) {
-				this.notice =
-					e.response?.data?.message
+				this.notice = e.response?.data?.message
 					|| this.t('decidiq', 'The message could not be applied.')
 			} finally {
 				this.working = ''

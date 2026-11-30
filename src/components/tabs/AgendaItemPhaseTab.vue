@@ -86,11 +86,9 @@ export default {
 			this.error = ''
 			try {
 				const store = ensureRelationType('agenda-item')
-				this.item =
-					(await store.fetchObject('agenda-item', this.objectId)) || null
+				this.item = (await store.fetchObject('agenda-item', this.objectId)) || null
 			} catch (e) {
-				this.error =
-					e?.message || this.t('decidiq', 'Could not load the phase')
+				this.error = e?.message || this.t('decidiq', 'Could not load the phase')
 			} finally {
 				this.loading = false
 			}

@@ -264,8 +264,7 @@ export default {
 				{
 					method: 'POST',
 					body: JSON.stringify({
-						roomName:
-							this.meeting?.title || this.t('decidiq', 'Meeting'),
+						roomName: this.meeting?.title || this.t('decidiq', 'Meeting'),
 						roomType: 2,
 					}),
 				},
@@ -303,10 +302,7 @@ export default {
 					generateOcsUrl(`apps/spreed/api/v4/room/${token}/participants`),
 					{
 						method: 'POST',
-						body: JSON.stringify({
-							newParticipant: uid,
-							source: 'users',
-						}),
+						body: JSON.stringify({ newParticipant: uid, source: 'users' }),
 					},
 				)
 			} catch {

@@ -25,16 +25,8 @@ describe('process templates store: list and getters', () => {
 	})
 
 	it('fetchTemplates GETs the list and keeps its results', async () => {
-		const results = [
-			{ id: 'a', builtIn: true },
-			{ id: 'b' },
-			{ id: 'c', builtIn: false },
-		]
-		globalThis.fetch = vi.fn().mockResolvedValueOnce({
-			ok: true,
-			status: 200,
-			json: async () => ({ results }),
-		})
+		const results = [{ id: 'a', builtIn: true }, { id: 'b' }, { id: 'c', builtIn: false }]
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ results }) })
 		store.error = 'stale'
 
 		await expect(store.fetchTemplates()).resolves.toEqual(results)
@@ -51,11 +43,7 @@ describe('process templates store: list and getters', () => {
 	})
 
 	it('fetchTemplates keeps an empty list when the body has no results array', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValueOnce({
-			ok: true,
-			status: 200,
-			json: async () => ({ results: 'x' }),
-		})
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ results: 'x' }) })
 		store.templates = [{ id: 'old' }]
 
 		await expect(store.fetchTemplates()).resolves.toEqual([])
@@ -115,9 +103,7 @@ describe('process templates store: writes', () => {
 		const fetchMock = answer(true, 201, async () => ({ id: 'new' }))
 		store.error = 'stale'
 
-		await expect(store.createTemplate({ name: 'Raad' })).resolves.toEqual({
-			id: 'new',
-		})
+		await expect(store.createTemplate({ name: 'Raad' })).resolves.toEqual({ id: 'new' })
 
 		const [url, options] = fetchMock.mock.calls[0]
 		expect(url).toMatch(/\/apps\/decidiq\/api\/process-templates$/)
@@ -132,9 +118,7 @@ describe('process templates store: writes', () => {
 	it('updateTemplate PUTs to the encoded id', async () => {
 		const fetchMock = answer(true, 200, async () => ({ id: 'a/b' }))
 
-		await expect(store.updateTemplate('a/b', { name: 'X' })).resolves.toEqual({
-			id: 'a/b',
-		})
+		await expect(store.updateTemplate('a/b', { name: 'X' })).resolves.toEqual({ id: 'a/b' })
 
 		const [url, options] = fetchMock.mock.calls[0]
 		expect(url).toMatch(/\/apps\/decidiq\/api\/process-templates\/a%2Fb$/)
@@ -145,14 +129,10 @@ describe('process templates store: writes', () => {
 	it('duplicateTemplate POSTs the new name to the duplicate route', async () => {
 		const fetchMock = answer(true, 201, async () => ({ id: 'copy' }))
 
-		await expect(store.duplicateTemplate('t 1', 'Kopie')).resolves.toEqual({
-			id: 'copy',
-		})
+		await expect(store.duplicateTemplate('t 1', 'Kopie')).resolves.toEqual({ id: 'copy' })
 
 		const [url, options] = fetchMock.mock.calls[0]
-		expect(url).toMatch(
-			/\/apps\/decidiq\/api\/process-templates\/t%201\/duplicate$/,
-		)
+		expect(url).toMatch(/\/apps\/decidiq\/api\/process-templates\/t%201\/duplicate$/)
 		expect(options.method).toBe('POST')
 		expect(JSON.parse(options.body)).toEqual({ name: 'Kopie' })
 	})

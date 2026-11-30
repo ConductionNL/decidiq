@@ -144,15 +144,9 @@ test('configuration: a position holder seeded over the API appears on Position h
 	})
 	const objects = '/index.php/apps/openregister/api/objects/decidiq'
 	const created: Array<{ schema: string; id: string }> = []
-	const seed = async (
-		schema: string,
-		data: Record<string, unknown>,
-	): Promise<string> => {
+	const seed = async (schema: string, data: Record<string, unknown>): Promise<string> => {
 		const res = await api.post(`${objects}/${schema}`, { data })
-		expect(
-			res.ok(),
-			`could not seed ${schema}: HTTP ${res.status()} ${(await res.text()).slice(0, 200)}`,
-		).toBe(true)
+		expect(res.ok(), `could not seed ${schema}: HTTP ${res.status()} ${(await res.text()).slice(0, 200)}`).toBe(true)
 		const body = await res.json()
 		const id = String(body?.id ?? body?.['@self']?.id ?? '')
 		expect(id, `seeded ${schema} has an id`).not.toBe('')
@@ -162,21 +156,14 @@ test('configuration: a position holder seeded over the API appears on Position h
 
 	try {
 		const stamp = `e2e-hold-${Date.now()}`
-		const body = await seed('governance-body', {
-			name: `E2E body ${stamp}`,
-			bodyType: 'legislative',
-			domain: 'municipal',
-		})
+		const body = await seed('governance-body', { name: `E2E body ${stamp}`, bodyType: 'legislative', domain: 'municipal' })
 		const position = await seed('position-type', {
 			name: `E2E position ${stamp}`,
 			governanceBody: body,
 			allowedHoldTypes: [stamp],
 			termDurationMonths: 12,
 		})
-		const membership = await seed('membership', {
-			role: 'member',
-			governanceBody: body,
-		})
+		const membership = await seed('membership', { role: 'member', governanceBody: body })
 		const later = await seed('position-hold', {
 			membership,
 			position,

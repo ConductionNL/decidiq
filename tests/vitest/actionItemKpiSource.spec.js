@@ -17,19 +17,12 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8')
 
 describe('the open action items tile', () => {
 	it('reads the action-item collection and nothing else', () => {
-		const widget = read(
-			'src/views/dashboard/widgets/OverdueActionsKpiWidget.vue',
-		)
-		expect(widget).toContain(
-			"import { getActionItems } from '../../../services/dashboardData.js'",
-		)
+		const widget = read('src/views/dashboard/widgets/OverdueActionsKpiWidget.vue')
+		expect(widget).toContain("import { getActionItems } from '../../../services/dashboardData.js'")
 		expect(widget).not.toMatch(/governance-commitment|commitment/i)
 
 		const data = read('src/services/dashboardData.js')
-		const fn = data.slice(
-			data.indexOf('export function getActionItems'),
-			data.indexOf('export function getMotions'),
-		)
+		const fn = data.slice(data.indexOf('export function getActionItems'), data.indexOf('export function getMotions'))
 		expect(fn).toContain("fetchCollection('action-item', params)")
 		expect(fn).not.toContain('commitment')
 	})

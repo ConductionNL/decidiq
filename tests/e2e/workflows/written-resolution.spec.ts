@@ -140,12 +140,9 @@ test.beforeAll(async ({ playwright }) => {
 	admin = await adminActor(playwright)
 
 	for (const account of accounts) {
-		const resp = await admin.ctx.post(
-			`${BASE}/ocs/v2.php/cloud/users?format=json`,
-			{
-				data: { password: account.password, userid: account.uid },
-			},
-		)
+		const resp = await admin.ctx.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
+			data: { password: account.password, userid: account.uid },
+		})
 		expect(resp.ok(), await describe(resp)).toBe(true)
 	}
 
@@ -194,56 +191,40 @@ test.beforeAll(async ({ playwright }) => {
 
 test.afterAll(async () => {
 	for (const page of pages) {
-		await page
-			.context()
-			.close()
-			.catch(() => undefined)
+		await page.context().close().catch(() => undefined)
 	}
 	await ledger.cleanup(admin)
 	const round = await writtenRound().catch(() => undefined)
 	if (round) {
 		await admin.ctx
-			.delete(
-				`${BASE}/index.php/apps/openregister/api/objects/decidiq/voting-round/${uuidOf(round)}`,
-			)
+			.delete(`${BASE}/index.php/apps/openregister/api/objects/decidiq/voting-round/${uuidOf(round)}`)
 			.catch(() => undefined)
 	}
-	await removeAccounts(
-		admin,
-		accounts.map((a) => a.uid),
-	)
+	await removeAccounts(admin, accounts.map((a) => a.uid))
 	await disposeActors(admin)
 })
 
-test('a member who is not in the presiding roles is not offered "Decide in writing"', async ({
-	browser,
-}) => {
+test('a member who is not in the presiding roles is not offered "Decide in writing"', async ({ browser }) => {
 	const page = await decisionPageAs(browser, accounts[1])
 	await expect(page.getByTestId('written-resolution-none')).toBeVisible()
 	await expect(page.getByTestId('written-resolution-open')).toHaveCount(0)
 })
 
-test('the secretary puts the decision to the body in writing', async ({
-	browser,
-}) => {
+test('the secretary puts the decision to the body in writing', async ({ browser }) => {
 	const page = await decisionPageAs(browser, accounts[0])
 	await page.getByTestId('written-resolution-open').click()
 
 	const modal = page.getByTestId('written-resolution-modal')
 	await expect(modal).toBeVisible()
 	const deadline = new Date(Date.now() + 3 * 86_400_000)
-	const local = new Date(
-		deadline.getTime() - deadline.getTimezoneOffset() * 60_000,
-	)
+	const local = new Date(deadline.getTime() - deadline.getTimezoneOffset() * 60_000)
 		.toISOString()
 		.slice(0, 16)
 	await page.locator('#decidiq-written-deadline').fill(local)
 	await page.getByTestId('written-resolution-confirm').click()
 	await expect(modal).toBeHidden({ timeout: 20_000 })
 
-	await expect(page.getByTestId('written-resolution-progress')).toContainText(
-		'0 of 3',
-	)
+	await expect(page.getByTestId('written-resolution-progress')).toContainText('0 of 3')
 
 	const round = await writtenRound()
 	expect(round, 'a written round exists for the decision').toBeTruthy()
@@ -253,9 +234,7 @@ test('the secretary puts the decision to the body in writing', async ({
 	ids.round = uuidOf(round)
 })
 
-test('every entitled member is notified with a link to the decision', async ({
-	playwright,
-}) => {
+test('every entitled member is notified with a link to the decision', async ({ playwright }) => {
 	for (const account of accounts) {
 		const member = await actorFor(playwright, account.uid, account.password)
 		const resp = await member.ctx.get(
@@ -264,29 +243,23 @@ test('every entitled member is notified with a link to the decision', async ({
 		expect(resp.ok(), await describe(resp)).toBe(true)
 		const notifications = (await resp.json()).ocs?.data ?? []
 		const forDecision = notifications.filter(
-			(n: any) =>
-				n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
+			(n: any) => n.app === 'decidiq' && String(n.link ?? '').includes(ids.decision),
 		)
-		expect(
-			forDecision,
-			`${account.uid} has a notification for the decision`,
-		).toHaveLength(1)
+		expect(forDecision, `${account.uid} has a notification for the decision`).toHaveLength(1)
 		await disposeActors(member)
 	}
 })
 
-test('the three members answer for and the round is adopted at once', async ({
-	browser,
-}) => {
+test('the three members answer for and the round is adopted at once', async ({ browser }) => {
 	for (const [i, account] of accounts.entries()) {
 		const page = await decisionPageAs(browser, account)
 		const answers = page.getByTestId('written-resolution-answers')
 		await expect(answers).toBeVisible()
 		await answers.getByTestId('written-answer-for').click()
 		if (i < accounts.length - 1) {
-			await expect(
-				page.getByTestId('written-resolution-progress'),
-			).toContainText(`${i + 1} of 3`)
+			await expect(page.getByTestId('written-resolution-progress')).toContainText(
+				`${i + 1} of 3`,
+			)
 		}
 	}
 
@@ -299,13 +272,9 @@ test('the three members answer for and the round is adopted at once', async ({
 	expect(decision.lifecycle).toBe('decided')
 })
 
-test('the decision page keeps the record of every answer and the close reason', async ({
-	browser,
-}) => {
+test('the decision page keeps the record of every answer and the close reason', async ({ browser }) => {
 	const page = await decisionPageAs(browser, accounts[1])
-	await expect(page.getByTestId('written-resolution-result')).toContainText(
-		/adopted/i,
-	)
+	await expect(page.getByTestId('written-resolution-result')).toContainText(/adopted/i)
 	await expect(page.getByTestId('written-resolution-answers')).toHaveCount(0)
 	const tab = page.getByTestId('written-resolution-tab')
 	for (const account of accounts) {

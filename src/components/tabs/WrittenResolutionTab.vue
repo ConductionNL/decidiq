@@ -37,9 +37,7 @@
 			v-if="!loading && !error && !round"
 			class="decidiq-tab__none"
 			data-testid="written-resolution-none">
-			{{
-				t('decidiq', 'This decision has not been put to a body in writing.')
-			}}
+			{{ t('decidiq', 'This decision has not been put to a body in writing.') }}
 		</p>
 
 		<template v-if="round">
@@ -52,10 +50,10 @@
 					})
 				}}
 			</p>
-			<p
-				class="decidiq-tab__progress"
-				data-testid="written-resolution-progress">
-				{{ t('decidiq', '{answered} of {total} answered', progress) }}
+			<p class="decidiq-tab__progress" data-testid="written-resolution-progress">
+				{{
+					t('decidiq', '{answered} of {total} answered', progress)
+				}}
 			</p>
 			<CnNoteCard
 				v-if="waiting"
@@ -143,14 +141,7 @@ import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'WrittenResolutionTab',
-	components: {
-		CnDataTable,
-		CnNoteCard,
-		CnStatusBadge,
-		NcButton,
-		WrittenResolutionModal,
-	},
-
+	components: { CnDataTable, CnNoteCard, CnStatusBadge, NcButton, WrittenResolutionModal },
 	props: {
 		objectId: { type: [String, Number], default: '' },
 	},
@@ -174,8 +165,7 @@ export default {
 	computed: {
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		title() {
-			if (this.round && !this.open)
-				return this.t('decidiq', 'Decided in writing')
+			if (this.round && !this.open) return this.t('decidiq', 'Decided in writing')
 			return this.t('decidiq', 'Written resolution')
 		},
 
@@ -206,9 +196,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
 		canAnswer() {
-			return (
-				this.open && (this.round.electorateUserIds || []).includes(this.uid)
-			)
+			return this.open && (this.round.electorateUserIds || []).includes(this.uid)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
@@ -218,11 +206,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing */
 		canOpen() {
-			return (
-				this.bodies.length > 0
-				&& canPutInWriting(this.decision)
-				&& !this.open
-			)
+			return this.bodies.length > 0 && canPutInWriting(this.decision) && !this.open
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page */
@@ -231,10 +215,7 @@ export default {
 				{ id: 'for', label: this.t('decidiq', 'For') },
 				{ id: 'against', label: this.t('decidiq', 'Against') },
 				{ id: 'abstain', label: this.t('decidiq', 'Abstain') },
-				{
-					id: 'objection',
-					label: this.t('decidiq', 'Discuss this in a meeting'),
-				},
+				{ id: 'objection', label: this.t('decidiq', 'Discuss this in a meeting') },
 			]
 		},
 
@@ -250,40 +231,24 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		ruleLabel() {
 			if (this.round?.writtenRule === 'threshold') {
-				return this.t('decidiq', 'threshold {threshold} of the whole body', {
-					threshold: this.round.voteThreshold || 'simple-majority',
-				})
+				return this.t('decidiq', 'threshold {threshold} of the whole body', { threshold: this.round.voteThreshold || 'simple-majority' })
 			}
 			return this.t('decidiq', 'unanimous')
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		reasonLabel() {
-			return (
-				{
-					'all-answered': this.t('decidiq', 'All answered'),
-					'outcome-settled': this.t(
-						'decidiq',
-						'The outcome could no longer change',
-					),
-
-					objection: this.t(
-						'decidiq',
-						'A member asked to discuss it in a meeting',
-					),
-
-					deadline: this.t('decidiq', 'The deadline passed'),
-				}[this.round?.closedReason] || ''
-			)
+			return {
+				'all-answered': this.t('decidiq', 'All answered'),
+				'outcome-settled': this.t('decidiq', 'The outcome could no longer change'),
+				objection: this.t('decidiq', 'A member asked to discuss it in a meeting'),
+				deadline: this.t('decidiq', 'The deadline passed'),
+			}[this.round?.closedReason] || ''
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		answerColors() {
-			return {
-				[this.answerLabel('for')]: 'success',
-				[this.answerLabel('against')]: 'error',
-				[this.answerLabel('objection')]: 'warning',
-			}
+			return { [this.answerLabel('for')]: 'success', [this.answerLabel('against')]: 'error', [this.answerLabel('objection')]: 'warning' }
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
@@ -309,15 +274,10 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				this.decision = await ensureRelationType('decision').fetchObject(
-					'decision',
-					this.objectId,
-				)
+				this.decision = await ensureRelationType('decision').fetchObject('decision', this.objectId)
 				await Promise.all([this.loadRound(), this.loadBodies()])
 			} catch (e) {
-				this.error =
-					e?.message
-					|| this.t('decidiq', 'Failed to load the written procedure.')
+				this.error = e?.message || this.t('decidiq', 'Failed to load the written procedure.')
 			} finally {
 				this.loading = false
 			}
@@ -329,20 +289,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure
 		 */
 		async loadRound() {
-			const rounds = await ensureRelationType('voting-round').fetchCollection(
-				'voting-round',
-				{
-					decision: String(this.objectId),
-					_limit: 20,
-				},
-			)
+			const rounds = await ensureRelationType('voting-round').fetchCollection('voting-round', {
+				decision: String(this.objectId),
+				_limit: 20,
+			})
 			this.round = latestWrittenRound(rounds)
 			if (!this.round) return
 			const [votes] = await Promise.all([
-				ensureRelationType('vote').fetchCollection('vote', {
-					votingRound: this.round.id,
-					_limit: 500,
-				}),
+				ensureRelationType('vote').fetchCollection('vote', { votingRound: this.round.id, _limit: 500 }),
 				this.loadNames(),
 			])
 			this.votes = Array.isArray(votes) ? votes : []
@@ -358,9 +312,7 @@ export default {
 			const names = {}
 			for (const member of this.round.electorate || []) {
 				if (!member.person || names[member.person]) continue
-				const person = await personStore
-					.fetchObject('person', member.person)
-					.catch(() => null)
+				const person = await personStore.fetchObject('person', member.person).catch(() => null)
 				if (person?.name) names[member.person] = person.name
 			}
 			this.names = names
@@ -378,24 +330,15 @@ export default {
 		async loadBodies() {
 			this.bodies = []
 			if (!this.uid || !canPutInWriting(this.decision)) return
-			const persons = await ensureRelationType('person').fetchCollection(
-				'person',
-				{ nextcloudUserId: this.uid, _limit: 5 },
-			)
-			const person = (persons || []).find(
-				(p) => p.nextcloudUserId === this.uid,
-			)
+			const persons = await ensureRelationType('person').fetchCollection('person', { nextcloudUserId: this.uid, _limit: 5 })
+			const person = (persons || []).find((p) => p.nextcloudUserId === this.uid)
 			if (!person) return
-			const memberships = await ensureRelationType(
-				'membership',
-			).fetchCollection('membership', { person: person.id, _limit: 100 })
+			const memberships = await ensureRelationType('membership').fetchCollection('membership', { person: person.id, _limit: 100 })
 			const today = new Date().toISOString().slice(0, 10)
 			const bodyStore = ensureRelationType('governance-body')
 			const bodies = []
 			for (const id of presidingBodyIds(memberships, today)) {
-				const body = await bodyStore
-					.fetchObject('governance-body', id)
-					.catch(() => null)
+				const body = await bodyStore.fetchObject('governance-body', id).catch(() => null)
 				bodies.push({ id, label: body?.name || id })
 			}
 			this.bodies = bodies
@@ -414,10 +357,7 @@ export default {
 				await answerWrittenRound(this.round.id, value)
 				await this.refresh()
 			} catch (e) {
-				this.answerError = refusalOf(
-					e,
-					this.t('decidiq', 'Your answer could not be saved.'),
-				)
+				this.answerError = refusalOf(e, this.t('decidiq', 'Your answer could not be saved.'))
 			} finally {
 				this.saving = false
 			}
@@ -451,9 +391,7 @@ export default {
 		 */
 		formatDate(value) {
 			const date = new Date(value)
-			return Number.isNaN(date.getTime())
-				? String(value || '')
-				: date.toLocaleString()
+			return Number.isNaN(date.getTime()) ? String(value || '') : date.toLocaleString()
 		},
 	},
 }

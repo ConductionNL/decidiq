@@ -15,17 +15,11 @@
 		<NcLoadingIcon v-if="loading" :size="20" />
 		<template v-else>
 			<ul v-if="holding.length > 0" class="decidiq-theme-links__list">
-				<li
-					v-for="theme in holding"
-					:key="idOf(theme)"
-					data-testid="theme-links-entry">
+				<li v-for="theme in holding" :key="idOf(theme)" data-testid="theme-links-entry">
 					{{ theme.title }}
 				</li>
 			</ul>
-			<p
-				v-else
-				class="decidiq-theme-links__empty"
-				data-testid="theme-links-empty">
+			<p v-else class="decidiq-theme-links__empty" data-testid="theme-links-empty">
 				{{ t('decidiq', 'Not part of a theme.') }}
 			</p>
 			<CnNoteCard
@@ -126,10 +120,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await fetch(themeUrl(), {
-					headers: {
-						Accept: 'application/json',
-						requesttoken: window.OC?.requestToken,
-					},
+					headers: { Accept: 'application/json', requesttoken: window.OC?.requestToken },
 				})
 				const data = await response.json().catch(() => ({}))
 				if (!response.ok) {
@@ -138,8 +129,7 @@ export default {
 				this.themes = Array.isArray(data.results) ? data.results : []
 			} catch (e) {
 				this.themes = []
-				this.error =
-					e.message || this.t('decidiq', 'The themes could not be read.')
+				this.error = e.message || this.t('decidiq', 'The themes could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -161,16 +151,11 @@ export default {
 						Accept: 'application/json',
 						requesttoken: window.OC?.requestToken,
 					},
-					body: JSON.stringify(
-						withLink(theme, this.kind, String(this.objectId)),
-					),
+					body: JSON.stringify(withLink(theme, this.kind, String(this.objectId))),
 				})
 				const data = await response.json().catch(() => ({}))
 				if (!response.ok) {
-					throw new Error(
-						data.message
-							|| this.t('decidiq', 'The theme was not changed.'),
-					)
+					throw new Error(data.message || this.t('decidiq', 'The theme was not changed.'))
 				}
 				this.open = false
 				await this.load()

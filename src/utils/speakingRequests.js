@@ -39,10 +39,7 @@ export const CLOSING_SOON_HOURS = 24
  */
 export function slotsFor(agenda, place) {
 	const key = place || MEETING_PLACE
-	const entry =
-		agenda && !Array.isArray(agenda) && typeof agenda === 'object'
-			? agenda[key]
-			: null
+	const entry = agenda && !Array.isArray(agenda) && typeof agenda === 'object' ? agenda[key] : null
 	return {
 		slots: Array.isArray(entry?.slots) ? entry.slots : [],
 		pending: Array.isArray(entry?.pending) ? entry.pending : [],
@@ -64,26 +61,19 @@ export function slotsFor(agenda, place) {
 export function toQueueEntries(rows, now, fallbackName = '') {
 	if (!Array.isArray(rows)) return []
 	return rows
-		.filter(
-			(row) =>
-				row && typeof row.requestId === 'string' && row.requestId !== '',
-		)
+		.filter((row) => row && typeof row.requestId === 'string' && row.requestId !== '')
 		.map((row) => {
 			const minutes = Number(row.minutes)
 			return {
 				participantId: PUBLIC_SPEAKER_PREFIX + row.requestId,
-				displayName:
-					typeof row.name === 'string' && row.name.trim() !== ''
-						? row.name.trim()
-						: fallbackName,
+				displayName: (typeof row.name === 'string' && row.name.trim() !== '') ? row.name.trim() : fallbackName,
 				requestedAt: now,
 				startedAt: null,
 				spokenMs: 0,
 				speaking: false,
 				requestId: row.requestId,
 				publicSpeaker: true,
-				limitSeconds:
-					Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : null,
+				limitSeconds: Number.isFinite(minutes) && minutes > 0 ? minutes * 60 : null,
 			}
 		})
 }
@@ -97,11 +87,8 @@ export function toQueueEntries(rows, now, fallbackName = '') {
  * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
  */
 export function isPublicSpeaker(entry) {
-	return (
-		entry?.publicSpeaker === true
-		|| (typeof entry?.participantId === 'string'
-			&& entry.participantId.startsWith(PUBLIC_SPEAKER_PREFIX))
-	)
+	return entry?.publicSpeaker === true
+		|| (typeof entry?.participantId === 'string' && entry.participantId.startsWith(PUBLIC_SPEAKER_PREFIX))
 }
 
 /**
@@ -117,9 +104,7 @@ export function isPublicSpeaker(entry) {
  */
 export function preloadSpeakers(queue, entries) {
 	const queued = new Set(queue.map((e) => e.participantId))
-	const added = (Array.isArray(entries) ? entries : []).filter(
-		(e) => !queued.has(e.participantId),
-	)
+	const added = (Array.isArray(entries) ? entries : []).filter((e) => !queued.has(e.participantId))
 	if (added.length === 0) return queue
 	const publicOnes = queue.filter((e) => isPublicSpeaker(e))
 	const others = queue.filter((e) => !isPublicSpeaker(e))
@@ -156,23 +141,13 @@ export function entryLimitSeconds(entry, panelLimitSeconds) {
  * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-010-griffie-inspraak-overview-with-deadline-warnings-and-notifications
  */
 export function deadlineState(meetingStart, deadlineHours, now) {
-	const start =
-		meetingStart instanceof Date
-			? meetingStart.getTime()
-			: Date.parse(meetingStart ?? '')
+	const start = meetingStart instanceof Date ? meetingStart.getTime() : Date.parse(meetingStart ?? '')
 	const hours = Number(deadlineHours)
-	if (
-		!Number.isFinite(start)
-		|| deadlineHours === null
-		|| deadlineHours === ''
-		|| !Number.isFinite(hours)
-		|| hours < 0
-	) {
+	if (!Number.isFinite(start) || deadlineHours === null || deadlineHours === '' || !Number.isFinite(hours) || hours < 0) {
 		return { state: 'unknown', deadline: null }
 	}
 	const deadline = start - hours * 3600 * 1000
 	if (now >= deadline) return { state: 'closed', deadline }
-	if (deadline - now <= CLOSING_SOON_HOURS * 3600 * 1000)
-		return { state: 'closing', deadline }
+	if (deadline - now <= CLOSING_SOON_HOURS * 3600 * 1000) return { state: 'closing', deadline }
 	return { state: 'open', deadline }
 }

@@ -20,27 +20,13 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}`
 
 describe('restricted paper views', () => {
 	it('reads the views route of the restriction', () => {
-		expect(viewsUrl('r 1')).toBe(
-			'/index.php/apps/decidiq/api/confidentiality/restrictions/r%201/views',
-		)
+		expect(viewsUrl('r 1')).toBe('/index.php/apps/decidiq/api/confidentiality/restrictions/r%201/views')
 	})
 
 	it('lists the openings newest first, naming the document or the file', () => {
 		const rows = viewRows([
-			{
-				actor: 'j.jansen',
-				at: '2026-11-20T09:00:00+00:00',
-				document: 'doc-1',
-				agendaItem: 'item-1',
-				fileId: 12,
-			},
-			{
-				actor: 'p.bos',
-				at: '2026-11-21T10:00:00+00:00',
-				document: '',
-				agendaItem: 'item-1',
-				fileId: 34,
-			},
+			{ actor: 'j.jansen', at: '2026-11-20T09:00:00+00:00', document: 'doc-1', agendaItem: 'item-1', fileId: 12 },
+			{ actor: 'p.bos', at: '2026-11-21T10:00:00+00:00', document: '', agendaItem: 'item-1', fileId: 34 },
 		])
 
 		expect(rows.map((row) => row.reader)).toEqual(['p.bos', 'j.jansen'])
@@ -51,13 +37,7 @@ describe('restricted paper views', () => {
 	})
 
 	it('leaves out entries that name no reader or no time, and answers nothing for no list', () => {
-		expect(
-			viewRows([
-				{ actor: '', at: '2026-11-21T10:00:00Z' },
-				{ actor: 'x', at: '' },
-				null,
-			]),
-		).toEqual([])
+		expect(viewRows([{ actor: '', at: '2026-11-21T10:00:00Z' }, { actor: 'x', at: '' }, null])).toEqual([])
 		expect(viewRows(undefined)).toEqual([])
 		expect(viewRows({ views: [] })).toEqual([])
 	})
@@ -68,49 +48,21 @@ describe('restricted paper views', () => {
 	})
 
 	it('shows the server refusal, else the fallback', () => {
-		const refused = {
-			response: {
-				status: 403,
-				data: { message: 'Only the chair may see who opened these papers.' },
-			},
-		}
-		expect(viewsRefusal(refused, 'fallback')).toBe(
-			'Only the chair may see who opened these papers.',
-		)
-		expect(
-			viewsRefusal({ response: { status: 503, data: {} } }, 'fallback'),
-		).toBe('fallback')
+		const refused = { response: { status: 403, data: { message: 'Only the chair may see who opened these papers.' } } }
+		expect(viewsRefusal(refused, 'fallback')).toBe('Only the chair may see who opened these papers.')
+		expect(viewsRefusal({ response: { status: 503, data: {} } }, 'fallback')).toBe('fallback')
 		expect(viewsRefusal(new Error('network'), 'fallback')).toBe('fallback')
 	})
 
 	it('is placed on the confidentiality page and registered for the manifest', () => {
-		const manifest = JSON.parse(
-			readFileSync(
-				resolve(
-					__dirname,
-					'../../src/manifest.d/embargo-geheimhouding.json',
-				),
-				'utf8',
-			),
-		)
-		const page = manifest.pages.find(
-			(one) => one.id === 'ConfidentialityRestrictionDetail',
-		)
-		const widget = page.config.widgets.find(
-			(one) => one.component === 'RestrictedPaperViewsTab',
-		)
+		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.d/embargo-geheimhouding.json'), 'utf8'))
+		const page = manifest.pages.find((one) => one.id === 'ConfidentialityRestrictionDetail')
+		const widget = page.config.widgets.find((one) => one.component === 'RestrictedPaperViewsTab')
 		expect(widget).toBeDefined()
 		expect(widget.type).toBe('custom')
-		expect(page.config.layout.some((cell) => cell.widgetId === widget.id)).toBe(
-			true,
-		)
+		expect(page.config.layout.some((cell) => cell.widgetId === widget.id)).toBe(true)
 
-		const registry = readFileSync(
-			resolve(__dirname, '../../src/registry.js'),
-			'utf8',
-		)
-		expect(registry).toMatch(
-			/RestrictedPaperViewsTab: page\(RestrictedPaperViewsTab\)/,
-		)
+		const registry = readFileSync(resolve(__dirname, '../../src/registry.js'), 'utf8')
+		expect(registry).toMatch(/RestrictedPaperViewsTab: page\(RestrictedPaperViewsTab\)/)
 	})
 })
