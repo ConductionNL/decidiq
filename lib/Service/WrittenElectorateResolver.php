@@ -92,7 +92,7 @@ class WrittenElectorateResolver {
 	private function entitledMemberships(string $bodyId, DateTimeImmutable $day): array {
 		$entitled = [];
 		foreach ($this->store->findAll(schema: 'membership', filters: ['governanceBody' => $bodyId]) as $membership) {
-			$membershipId = WrittenRoundStore::idOf(value: ($membership['id'] ?? null));
+			$membershipId = $this->store->idOf(value: ($membership['id'] ?? null));
 			if ($membershipId === null || isset($entitled[$membershipId]) === true || self::isEntitled(membership: $membership, day: $day) === false) {
 				continue;
 			}
@@ -112,7 +112,7 @@ class WrittenElectorateResolver {
 	 * @return array{membership: string, person: string, userId: string, votingWeight: float, name: string}
 	 */
 	private function memberOf(array $membership, string $membershipId): array {
-		$personId = (WrittenRoundStore::idOf(value: ($membership['person'] ?? null)) ?? '');
+		$personId = ($this->store->idOf(value: ($membership['person'] ?? null)) ?? '');
 		$person   = $this->person(personId: $personId);
 
 		return [

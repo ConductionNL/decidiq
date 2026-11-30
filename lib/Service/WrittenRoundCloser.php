@@ -66,7 +66,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	public function answersOf(string $roundId): array {
 		$answers = [];
 		foreach ($this->store->findAll(schema: 'vote', filters: ['votingRound' => $roundId]) as $vote) {
-			$membership = WrittenRoundStore::idOf(value: ($vote['membership'] ?? null));
+			$membership = $this->store->idOf(value: ($vote['membership'] ?? null));
 			if ($membership === null) {
 				continue;
 			}
@@ -92,7 +92,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
 	public function settle(array $round): array {
-		if (self::isOpen(round: $round) === false) {
+		if ($this->isOpen(round: $round) === false) {
 			return $round;
 		}
 
@@ -117,7 +117,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
 	public function closeAtDeadline(array $round, DateTimeImmutable $now): bool {
-		if (self::isOpen(round: $round) === false) {
+		if ($this->isOpen(round: $round) === false) {
 			return false;
 		}
 
@@ -147,10 +147,10 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-004-the-round-closes-as-soon-as-its-outcome-is-known-and-at-the-latest-at-its-deadline
 	 */
-	public static function isOpen(array $round): bool {
+	public function isOpen(array $round): bool {
 		return ($round['procedure'] ?? 'in-meeting') === 'written'
 			&& in_array(($round['closedAt'] ?? null), [null, ''], true) === true
-			&& WrittenRoundStore::idOf(value: ($round['id'] ?? null)) !== null;
+			&& $this->store->idOf(value: ($round['id'] ?? null)) !== null;
 	}//end isOpen()
 
 	/**
@@ -194,7 +194,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 * @return void
 	 */
 	private function decide(array $round, array $outcome): void {
-		$decisionId = WrittenRoundStore::idOf(value: ($round['decision'] ?? null));
+		$decisionId = $this->store->idOf(value: ($round['decision'] ?? null));
 		if ($decisionId === null) {
 			return;
 		}
@@ -242,7 +242,7 @@ class WrittenRoundCloser implements WrittenRoundCloserInterface {
 	 * @return void
 	 */
 	private function resolveStage(array $round, string $result): void {
-		$stageId = WrittenRoundStore::idOf(value: ($round['decisionStage'] ?? null));
+		$stageId = $this->store->idOf(value: ($round['decisionStage'] ?? null));
 		if ($stageId === null) {
 			return;
 		}

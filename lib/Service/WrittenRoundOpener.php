@@ -238,7 +238,7 @@ class WrittenRoundOpener {
 			throw new InvalidArgumentException('The decision does not exist.');
 		}
 
-		if (WrittenRoundStore::idOf(value: ($decision['meeting'] ?? null)) !== null) {
+		if ($this->store->idOf(value: ($decision['meeting'] ?? null)) !== null) {
 			throw new InvalidArgumentException('This decision belongs to a meeting; vote on it in the meeting.');
 		}
 
@@ -246,7 +246,7 @@ class WrittenRoundOpener {
 			throw new InvalidArgumentException('Only a proposed or deliberating decision can be put to the body in writing.');
 		}
 
-		$decision['id'] = (WrittenRoundStore::idOf(value: ($decision['id'] ?? null)) ?? $decisionId);
+		$decision['id'] = ($this->store->idOf(value: ($decision['id'] ?? null)) ?? $decisionId);
 
 		return $decision;
 	}//end decision()
@@ -262,7 +262,7 @@ class WrittenRoundOpener {
 	private function activeVoteStage(array $decision, string $bodyId): ?string {
 		foreach ($this->store->findAll(schema: 'decision-stage', filters: ['decision' => (string)$decision['id']]) as $stage) {
 			if ($this->isActiveVoteStageOf(stage: $stage, bodyId: $bodyId) === true) {
-				return WrittenRoundStore::idOf(value: ($stage['id'] ?? null));
+				return $this->store->idOf(value: ($stage['id'] ?? null));
 			}
 		}
 
@@ -280,7 +280,7 @@ class WrittenRoundOpener {
 	private function isActiveVoteStageOf(array $stage, string $bodyId): bool {
 		return (string)($stage['status'] ?? '') === 'active'
 			&& (string)($stage['method'] ?? '') === 'vote'
-			&& WrittenRoundStore::idOf(value: ($stage['assignedBody'] ?? null)) === $bodyId;
+			&& $this->store->idOf(value: ($stage['assignedBody'] ?? null)) === $bodyId;
 	}//end isActiveVoteStageOf()
 
 	/**
