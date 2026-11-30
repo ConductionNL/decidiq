@@ -61,6 +61,13 @@ class DecisionRequestedListener implements IEventListener {
 	private const BODY_FIELDS = ['title', 'text', 'decisionDate', 'outcome'];
 
 	/**
+	 * OpenRegister's scope in which a create keeps the lifecycle state it carries.
+	 *
+	 * @var string
+	 */
+	private const KEEP_STATES_SCOPE = 'OCA\\OpenRegister\\Service\\Lifecycle\\KeepLifecycleStatesScope';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DecisionIntegrationServiceInterface $integrationService The reused create-decision service
@@ -87,10 +94,7 @@ class DecisionRequestedListener implements IEventListener {
 		}
 
 		try {
-			$result = $this->integrationService->createDecision(
-				$this->buildDecisionData(event: $event),
-				$event->getActorId()
-			);
+			$result = $this->createdDecision(decisionData: $this->buildDecisionData(event: $event), actorId: $event->getActorId());
 			if ($result['success'] === true) {
 				$this->answer(event: $event, result: $result);
 				return;
@@ -111,6 +115,34 @@ class DecisionRequestedListener implements IEventListener {
 		}//end try
 
 	}//end handle()
+
+	/**
+	 * Create the decision; a record of a decision already taken keeps its own lifecycle state.
+	 *
+	 * OpenRegister starts every new object in its schema's initial lifecycle state
+	 * and refuses a create in another one. A record (dossiq's BRC sends a ZGW
+	 * besluit) describes a decision taken elsewhere, so TakenDecisionRecord writes
+	 * it as `decided`; that create runs inside OpenRegister's KeepLifecycleStatesScope,
+	 * which exempts the initial-state check and nothing else (permissions, guards
+	 * and validation still apply). Only this in-process path does so: a record sent
+	 * to the HTTP integration endpoint is still refused by OpenRegister.
+	 *
+	 * @param array<string, mixed> $decisionData The decision data built from the event
+	 * @param string               $actorId      The acting user
+	 *
+	 * @return array<string, mixed> The service result
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 */
+	private function createdDecision(array $decisionData, string $actorId): array {
+		$create = fn (): array => $this->integrationService->createDecision($decisionData, $actorId);
+		if (is_array($decisionData['record'] ?? null) === false || class_exists(self::KEEP_STATES_SCOPE) === false) {
+			return $create();
+		}
+
+		$scope = self::KEEP_STATES_SCOPE;
+		return $scope::run($create);
+	}//end createdDecision()
 
 	/**
 	 * Write the created decision's id on the command, mark it handled and log it.

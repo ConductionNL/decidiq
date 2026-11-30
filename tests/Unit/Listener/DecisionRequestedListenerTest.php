@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
 use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCA\Decidiq\Listener\DecisionRequestedListener;
 use OCA\Decidiq\Service\DecisionIntegrationService;
+use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -226,6 +227,85 @@ class DecisionRequestedListenerTest extends TestCase {
 		self::assertArrayNotHasKey('context', $captured);
 
 	}//end testHandleWithoutContextForwardsNone()
+
+	/**
+	 * A record of a decision already taken is created inside OpenRegister's
+	 * KeepLifecycleStatesScope, so its `decided` state is not refused as a
+	 * non-initial start; a request without a record is created outside it.
+	 * Observed live: every ZGW besluit dossiq's BRC raised answered 503.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOnlyARecordIsCreatedInsideTheKeepStatesScope(): void {
+		$scopes = [];
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration->method('createDecision')->willReturnCallback(
+			function () use (&$scopes): array {
+				$scopes[] = KeepLifecycleStatesScope::isActive();
+				return ['success' => true, 'decisionId' => 'dec-5', 'created' => true];
+			}
+		);
+		$listener = new DecisionRequestedListener(
+			integrationService: $integration,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$payloads = [
+			['title' => 'Vergunning verleend', 'decisionDate' => '2026-11-20', 'record' => ['besluittype' => 'https://ztc.example/besluittypen/1']],
+			['title' => 'Kan de vergunning worden verleend?'],
+		];
+		foreach ($payloads as $payload) {
+			$event = new DecisionRequestedEvent(
+				sourceApp: 'dossiq',
+				subjectRegister: 'dossiq',
+				subjectSchema: 'case',
+				subjectId: 'case-9',
+				decisionType: 'zgw-besluit',
+				actorId: 'alice',
+				payload: $payload,
+				externalReference: 'besluit-1',
+			);
+			$listener->handle($event);
+			self::assertSame(expected: 'dec-5', actual: $event->getDecisionId());
+		}
+
+		self::assertSame(expected: [true, false], actual: $scopes);
+		self::assertFalse(condition: KeepLifecycleStatesScope::isActive(), message: 'The scope must end with the create');
+
+	}//end testOnlyARecordIsCreatedInsideTheKeepStatesScope()
+
+	/**
+	 * A refused record create still ends the scope and leaves the event unhandled.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusedRecordCreateEndsTheScopeUnhandled(): void {
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration->method('createDecision')->willThrowException(new \RuntimeException('refused'));
+		$event = new DecisionRequestedEvent(
+			sourceApp: 'dossiq',
+			subjectRegister: 'dossiq',
+			subjectSchema: 'case',
+			subjectId: 'case-9',
+			decisionType: 'zgw-besluit',
+			actorId: 'alice',
+			payload: ['title' => 'Vergunning verleend', 'record' => ['besluittype' => 'https://ztc.example/besluittypen/1']],
+			externalReference: 'besluit-1',
+		);
+
+		(new DecisionRequestedListener(
+			integrationService: $integration,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		))->handle($event);
+
+		self::assertFalse(condition: $event->isHandled());
+		self::assertFalse(condition: KeepLifecycleStatesScope::isActive());
+
+	}//end testARefusedRecordCreateEndsTheScopeUnhandled()
 
 	/**
 	 * Any other event is ignored: nothing is created and nothing is logged.
