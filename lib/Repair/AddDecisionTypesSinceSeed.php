@@ -28,6 +28,7 @@ use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Adds each type in TYPES to a stored vocabulary exactly once.
@@ -75,6 +76,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Add decision types the shipped seed gained since this instance was seeded';
 	}//end getName()
@@ -88,6 +90,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$stored = $this->appConfig->getValueArray(
 			Application::APP_ID,

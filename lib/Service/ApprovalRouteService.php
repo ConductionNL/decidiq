@@ -103,8 +103,6 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
-	 *
 	 * @param RegisterObjectStore $store Reads and writes the objects a route is made of.
 	 * @param ApprovalStageGuard $guard The fail-closed gate every action passes through.
 	 * @param ApprovalRouteStepMapper $mapper Pure shaping of steps into stage fields.
@@ -129,6 +127,8 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *        does not run is the state this parameter exists to end. It defaults
 	 *        to a real instance because the policy is a pure value object with
 	 *        no dependencies of its own, so there is nothing to inject.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,

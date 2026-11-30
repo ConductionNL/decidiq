@@ -41,6 +41,7 @@ use OCP\Files\Folder;
 use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The file write path's check against the owning object's sealed state.
@@ -107,6 +108,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#scenario-editing-a-sealed-version-refused
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$files = new FileWriteEvent();
 		foreach ($files->nodesOf(event: $event) as $node) {
@@ -157,7 +159,7 @@ class SealedObjectFileWriteListener implements IEventListener {
 			return null;
 		}
 
-		$row = (array)$found->getObject();
+		$row = $found->getObject();
 		return self::sealedRefusal(slug: $this->schemaResolver->schemaSlug(entity: $found, row: $row), row: $row);
 	}//end refusalFor()
 

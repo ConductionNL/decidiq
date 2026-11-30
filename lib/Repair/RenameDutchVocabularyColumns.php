@@ -334,9 +334,12 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 
 			// When the mapper already added an empty English column: back-fill and
 			// leave the Dutch one, so this stays reversible.
-			$outcomes[] = in_array($new, $columns, true) === false
-				? $this->renameColumn(qTable: $qTable, pair: $pair)
-				: $this->backFillColumn(qTable: $qTable, pair: $pair);
+			if (in_array($new, $columns, true) === true) {
+				$outcomes[] = $this->backFillColumn(qTable: $qTable, pair: $pair);
+				continue;
+			}
+
+			$outcomes[] = $this->renameColumn(qTable: $qTable, pair: $pair);
 		}
 
 		return $outcomes;

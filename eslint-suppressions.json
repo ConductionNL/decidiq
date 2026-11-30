@@ -64,11 +64,6 @@
       "count": 1
     }
   },
-  "src/components/tabs/AgendaMotionsTab.vue": {
-    "jsdoc/require-param-type": {
-      "count": 2
-    }
-  },
   "src/components/tabs/ConsultationReactionsTab.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 3
@@ -76,7 +71,7 @@
   },
   "src/components/tabs/DecisionActionItemsTab.vue": {
     "jsdoc/require-param-type": {
-      "count": 2
+      "count": 1
     }
   },
   "src/components/tabs/DecisionLifecycleTab.vue": {
@@ -139,11 +134,6 @@
   "src/components/tabs/MotionAmendmentOrderTab.vue": {
     "jsdoc/require-param-type": {
       "count": 3
-    }
-  },
-  "src/components/tabs/MotionAmendmentsTab.vue": {
-    "jsdoc/require-param-type": {
-      "count": 2
     }
   },
   "src/components/tabs/RelatedDecisionsTab.vue": {

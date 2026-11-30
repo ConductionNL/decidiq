@@ -228,94 +228,6 @@
       <code><![CDATA[public function load(): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Event/ApprovalActionRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$completed]]></code>
-      <code><![CDATA[$handled]]></code>
-      <code><![CDATA[$recorded]]></code>
-      <code><![CDATA[$refusal]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/ApprovalRouteConcludedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$actions]]></code>
-      <code><![CDATA[$actor]]></code>
-      <code><![CDATA[$clearance]]></code>
-      <code><![CDATA[$correlationId]]></code>
-      <code><![CDATA[$externalReference]]></code>
-      <code><![CDATA[$outcome]]></code>
-      <code><![CDATA[$sourceApp]]></code>
-      <code><![CDATA[$subject]]></code>
-      <code><![CDATA[$subjectSchema]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/ApprovalRouteRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$actorId]]></code>
-      <code><![CDATA[$correlationId]]></code>
-      <code><![CDATA[$created]]></code>
-      <code><![CDATA[$handled]]></code>
-      <code><![CDATA[$routeId]]></code>
-      <code><![CDATA[$stageCount]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/DecisionConcludedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$correlationId]]></code>
-      <code><![CDATA[$decidedAt]]></code>
-      <code><![CDATA[$decisionType]]></code>
-      <code><![CDATA[$outcome]]></code>
-      <code><![CDATA[$signed]]></code>
-      <code><![CDATA[$signers]]></code>
-      <code><![CDATA[$signingReference]]></code>
-      <code><![CDATA[$subjectRegister]]></code>
-      <code><![CDATA[$subjectSchema]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/DecisionRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$correlationId]]></code>
-      <code><![CDATA[$decisionId]]></code>
-      <code><![CDATA[$handled]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/DecisionStateRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$envelope]]></code>
-      <code><![CDATA[$found]]></code>
-      <code><![CDATA[$handled]]></code>
-      <code><![CDATA[$permitted]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/GovernanceBodyCreatedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$correlationId]]></code>
-      <code><![CDATA[$created]]></code>
-      <code><![CDATA[$externalReference]]></code>
-      <code><![CDATA[$governanceBodyId]]></code>
-      <code><![CDATA[$sourceApp]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/GovernanceBodyRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$actorId]]></code>
-      <code><![CDATA[$created]]></code>
-      <code><![CDATA[$governanceBodyId]]></code>
-      <code><![CDATA[$handled]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/GovernanceBodyStateRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$governanceBody]]></code>
-      <code><![CDATA[$handled]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Event/MeetingRequestedEvent.php">
-    <UnusedProperty>
-      <code><![CDATA[$actorId]]></code>
-      <code><![CDATA[$answer]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Exception/BroadcastRefusedException.php">
     <UnusedProperty>
       <code><![CDATA[$status]]></code>
@@ -1693,6 +1605,22 @@
       <code><![CDATA[$param]]></code>
     </PossiblyUnusedProperty>
   </file>
+  <file src="lib/Service/ClosedAgendaItemNumbers.php">
+    <UnusedMethod>
+      <code><![CDATA[hiddenClosedEntry]]></code>
+      <code><![CDATA[idOf]]></code>
+      <code><![CDATA[isHiddenClosed]]></code>
+      <code><![CDATA[itemIds]]></code>
+      <code><![CDATA[items]]></code>
+      <code><![CDATA[onMeeting]]></code>
+      <code><![CDATA[refId]]></code>
+      <code><![CDATA[rowData]]></code>
+      <code><![CDATA[scalarString]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Service/ClosedPaperReads.php">
     <UnusedProperty>
       <code><![CDATA[$auditLog]]></code>
@@ -2136,11 +2064,9 @@
       <code><![CDATA[public function validateCertificateChain(string $certThumbprint): array {]]></code>
       <code><![CDATA[public function verifySignature(string $requestId, string $signature): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[decideStage]]></code>
-      <code><![CDATA[toObjectArray]]></code>
-      <code><![CDATA[updateMinutesRow]]></code>
-    </UnusedMethod>
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[int]]></code>
+    </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/EffectiveVoteRules.php">
     <PossiblyUnusedProperty>
