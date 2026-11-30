@@ -752,6 +752,56 @@ class DecisionLifecycleServiceTest extends TestCase {
 	}//end testUnresolvableBodyFallsBackToRestrictedPolicy()
 
 	/**
+	 * Deciding a decision that names no governance body is refused in the
+	 * restricted domain, and the sentence says the body is missing.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDecideWithoutGovernanceBodyNamesTheMissingBody(): void {
+		$this->wireFind(
+			decision: [
+				'id' => 'dec-1',
+				'lifecycle' => 'deliberating',
+				'outcome' => 'adopted',
+				'decisionDate' => '2026-04-10T21:00:00Z',
+			],
+		);
+		$saved = $this->captureSaves();
+
+		$decide = $this->service->transition(decisionId: 'dec-1', action: 'decide', currentUserId: 'alice');
+
+		self::assertFalse(condition: $decide['success']);
+		self::assertStringContainsString(needle: "'restricted' domain", haystack: $decide['message']);
+		self::assertStringContainsString(needle: 'names no governance body', haystack: $decide['message']);
+		self::assertNull(actual: $saved->value);
+
+	}//end testDecideWithoutGovernanceBodyNamesTheMissingBody()
+
+	/**
+	 * A refusal in a declared domain keeps its plain sentence: the body is
+	 * named, so nothing is missing.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRefusalWithAGovernanceBodyDoesNotClaimItMissing(): void {
+		$this->wireFind(
+			decision: ['id' => 'dec-1', 'lifecycle' => 'deliberating', 'outcome' => 'adopted', 'decisionDate' => '2026-04-10T21:00:00Z', 'meeting' => 'meet-1'],
+			meeting: ['id' => 'meet-1', 'quorumWith' => true, 'governanceBody' => 'ledenraad'],
+			body: ['id' => 'ledenraad', 'domain' => 'association'],
+		);
+
+		$decide = $this->service->transition(decisionId: 'dec-1', action: 'decide', currentUserId: 'alice');
+
+		self::assertFalse(condition: $decide['success']);
+		self::assertStringNotContainsString(needle: 'names no governance body', haystack: (string)$decide['message']);
+
+	}//end testRefusalWithAGovernanceBodyDoesNotClaimItMissing()
+
+	/**
 	 * getAvailableTransitions reports not-found for unreadable decisions.
 	 *
 	 * @spec openspec/specs/decision-management/spec.md

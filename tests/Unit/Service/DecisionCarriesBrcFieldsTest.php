@@ -186,4 +186,23 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 
 	}//end testTheExistingDateFieldsSurvive()
 
+	/**
+	 * The merged Decision names the governance body that decides it, as a
+	 * reference to a governance-body (a uuid), which the context resolver reads
+	 * to resolve the decision's domain.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheMergedDecisionNamesItsGovernanceBody(): void {
+		$properties = $this->mergedRegister()['components']['schemas']['Decision']['properties'];
+
+		$this->assertArrayHasKey('governanceBody', $properties);
+		$this->assertSame('string', $properties['governanceBody']['type']);
+		$this->assertSame('uuid', $properties['governanceBody']['format']);
+		$this->assertSame('governance-body', $properties['governanceBody']['$ref']);
+
+	}//end testTheMergedDecisionNamesItsGovernanceBody()
+
 }//end class

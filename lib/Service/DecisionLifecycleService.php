@@ -361,7 +361,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 			policyOverride: $run->policyOverride()
 		);
 		if ($isAllowed === false) {
-			return "Transition '{$run->action}' is not permitted in the '{$run->domain()}' domain.";
+			return $this->notPermittedMessage(run: $run, decision: $decision, meeting: $meeting);
 		}
 
 		$chairRejection = $this->resolveChairRejection(run: $run);
@@ -372,6 +372,33 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		return $this->resolveStateGateRejection(decision: $decision, run: $run);
 
 	}//end resolveRejection()
+
+	/**
+	 * The sentence for a transition the domain policy refuses.
+	 *
+	 * A decision that names no governance body (on itself or its meeting) sits
+	 * in the fail-closed restricted domain; the sentence then says the body is
+	 * missing and who has to name it, so the refusal can be acted on instead
+	 * of read as a policy of its own (REQ-DDE-009).
+	 *
+	 * @param DecisionTransitionRun     $run      The transition being evaluated
+	 * @param array<string, mixed>      $decision The decision
+	 * @param array<string, mixed>|null $meeting  The linked meeting, if any
+	 *
+	 * @return string The refusal sentence
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 */
+	private function notPermittedMessage(DecisionTransitionRun $run, array $decision, ?array $meeting): string {
+		$message = "Transition '{$run->action}' is not permitted in the '{$run->domain()}' domain.";
+		if ($run->domain() === DecisionContextResolver::UNRESOLVED_DOMAIN
+			&& $this->contextResolver->resolveGovernanceBodyId(decision: $decision, meeting: $meeting) === null
+		) {
+			$message .= ' The decision names no governance body; the app that raised it has to name the governance body that decides it.';
+		}
+
+		return $message;
+	}//end notPermittedMessage()
 
 	/**
 	 * Enforce the chair-only gate for a decision entering a lifecycle state

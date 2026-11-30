@@ -53,11 +53,12 @@ use Psr\Log\LoggerInterface;
 class DecisionRequestedListener implements IEventListener {
 
 	/**
-	 * Body payload keys forwarded onto the decision-data array.
+	 * Body payload keys forwarded onto the decision-data array. A raise names
+	 * the governance body that decides it in `governanceBody` (REQ-DDE-009).
 	 *
 	 * @var list<string>
 	 */
-	private const BODY_FIELDS = ['title', 'text', 'decisionDate', 'outcome'];
+	private const BODY_FIELDS = ['title', 'text', 'decisionDate', 'outcome', 'governanceBody'];
 
 	/**
 	 * Constructor.
@@ -164,6 +165,7 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -179,7 +181,7 @@ class DecisionRequestedListener implements IEventListener {
 		];
 
 		// Forward recognised body fields from the request payload (title/text/
-		// decisionDate/outcome); the service applies its own defaults for any
+		// decisionDate/outcome/governanceBody); the service applies its own defaults for any
 		// absent value.
 		$payload = $event->getPayload();
 		foreach (self::BODY_FIELDS as $field) {

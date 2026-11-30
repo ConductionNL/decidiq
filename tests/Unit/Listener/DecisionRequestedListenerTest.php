@@ -145,6 +145,45 @@ class DecisionRequestedListenerTest extends TestCase {
 	}//end testHandleForwardsTheRecordBlock()
 
 	/**
+	 * The governance body a raise names reaches createDecision(), so the
+	 * decision's domain resolves from it instead of the restricted fallback.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHandleForwardsTheGovernanceBody(): void {
+		$event = new DecisionRequestedEvent(
+			sourceApp: 'dossiq',
+			subjectRegister: 'dossiq',
+			subjectSchema: 'case',
+			subjectId: 'case-7',
+			decisionType: 'besluit-approval',
+			actorId: 'alice',
+			payload: ['governanceBody' => 'b-ops', 'context' => ['act' => 'besluit']],
+			externalReference: 'case-7',
+		);
+
+		$captured = null;
+		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
+		$integration->method('createDecision')->willReturnCallback(
+			function (array $decisionData) use (&$captured): array {
+				$captured = $decisionData;
+				return ['success' => true, 'decisionId' => 'dec-7', 'created' => true];
+			}
+		);
+
+		(new DecisionRequestedListener(
+			integrationService: $integration,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		))->handle($event);
+
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'b-ops', actual: $captured['governanceBody'] ?? null);
+
+	}//end testHandleForwardsTheGovernanceBody()
+
+	/**
 	 * A payload without a context array forwards no context key at all — the
 	 * service falls back to its documented source-naming sentence.
 	 *

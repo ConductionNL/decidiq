@@ -501,6 +501,73 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionKeepsUnknownRecordKeysOut()
 
 	/**
+	 * A raise that names its governance body writes it onto the decision, so
+	 * the decision's domain resolves from that body.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWritesTheGovernanceBody(): void {
+		$captured = $this->capturedCreate(extra: ['governanceBody' => ' b-ops ']);
+
+		self::assertSame(expected: 'b-ops', actual: $captured['governanceBody'] ?? null);
+		self::assertSame(expected: 'draft', actual: $captured['lifecycle']);
+
+	}//end testCreateDecisionWritesTheGovernanceBody()
+
+	/**
+	 * An empty or non-string governance body is left out: a uuid field cannot
+	 * hold an empty string, and the decision then keeps the restricted domain.
+	 *
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionLeavesAnEmptyGovernanceBodyOut(): void {
+		foreach (['', '   ', ['id' => 'b-ops'], null] as $value) {
+			$captured = $this->capturedCreate(extra: ['governanceBody' => $value]);
+			self::assertArrayNotHasKey(key: 'governanceBody', array: $captured);
+		}
+
+	}//end testCreateDecisionLeavesAnEmptyGovernanceBodyOut()
+
+	/**
+	 * The object createDecision() saves for a gate approval raise plus $extra.
+	 *
+	 * @param array<string, mixed> $extra Extra decision data
+	 *
+	 * @return array<string, mixed> The saved object
+	 */
+	private function capturedCreate(array $extra): array {
+		$this->setUp();
+		$this->objectService->method('findAll')->willReturn([]);
+		$captured = null;
+		$savedEntity = $this->entity(data: ['id' => 'dec-g', 'uuid' => 'dec-g']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $savedEntity) {
+				$captured = $object;
+				return $savedEntity;
+			}
+		);
+
+		$this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'advice',
+				'title' => 'Besluit goedkeuren',
+				'sourceApp' => 'dossiq',
+				'subjectId' => 'case-7',
+			] + $extra,
+			actorId: 'alice'
+		);
+
+		self::assertIsArray(actual: $captured);
+
+		return $captured;
+
+	}//end capturedCreate()
+
+	/**
 	 * A flow-raised decision without a `text` derives it from the delegation
 	 * context (the ask's question), so the created object carries the full
 	 * schema-required triple (title, text, decisionType) from birth. An empty
