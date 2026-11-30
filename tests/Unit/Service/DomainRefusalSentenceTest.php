@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+ * @spec openspec/specs/decidesk-decision-events/spec.md
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The refusal sentence names a missing governance body only when one is missing.
  *
- * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+ * @spec openspec/specs/decidesk-decision-events/spec.md
  */
 final class DomainRefusalSentenceTest extends TestCase {
 

@@ -755,7 +755,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * Deciding a decision that names no governance body is refused in the
 	 * restricted domain, and the sentence says the body is missing.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -783,7 +783,7 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 * A refusal in a declared domain keeps its plain sentence: the body is
 	 * named, so nothing is missing.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
