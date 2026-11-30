@@ -72,7 +72,7 @@ final class IntakeVerdictRecorder {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
-	public static function isIntakeStage(array $stage): bool {
+	public function isIntakeStage(array $stage): bool {
 		return (string)($stage['stepKind'] ?? '') === AdmissibilityVerdictService::STEP_KIND_INTAKE;
 	}//end isIntakeStage()
 

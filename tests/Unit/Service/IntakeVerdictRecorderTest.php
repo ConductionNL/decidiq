@@ -82,9 +82,9 @@ class IntakeVerdictRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAnIntakeKindIsAnIntakeStage(): void {
-		$this->assertTrue(IntakeVerdictRecorder::isIntakeStage(stage: ['stepKind' => 'intake']));
-		$this->assertFalse(IntakeVerdictRecorder::isIntakeStage(stage: ['stepKind' => 'approval']));
-		$this->assertFalse(IntakeVerdictRecorder::isIntakeStage(stage: []));
+		$this->assertTrue(condition: $this->recorder()->isIntakeStage(stage: ['stepKind' => 'intake']));
+		$this->assertFalse(condition: $this->recorder()->isIntakeStage(stage: ['stepKind' => 'approval']));
+		$this->assertFalse(condition: $this->recorder()->isIntakeStage(stage: []));
 	}
 
 	/**
