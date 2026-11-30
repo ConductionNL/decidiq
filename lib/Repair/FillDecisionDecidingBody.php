@@ -97,8 +97,9 @@ class FillDecisionDecidingBody implements IRepairStep {
 				$filled += $this->fill(decision: $decision, bodies: $bodies);
 			}
 
-			$offset += self::PAGE;
-		} while (count($page) === self::PAGE);
+			$offset   += self::PAGE;
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
 
 		$output->info(sprintf('FillDecisionDecidingBody: %d decision(s) got their deciding body.', $filled));
 	}//end run()

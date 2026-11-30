@@ -118,8 +118,9 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 				}
 			}
 
-			$offset += self::PAGE;
-		} while (count($page) === self::PAGE);
+			$offset   += self::PAGE;
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
 
 		return $rows;
 	}//end findAll()

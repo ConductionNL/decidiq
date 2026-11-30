@@ -79,15 +79,18 @@ class PlannedAgendaItemRulesGuardListener implements IEventListener {
 			return;
 		}
 
-		$old = [];
+		$old    = [];
+		$entity = null;
+		if ($event instanceof ObjectCreatingEvent) {
+			$entity = $event->getObject();
+		}
+
 		if ($event instanceof ObjectUpdatingEvent) {
 			$entity = $event->getNewObject();
 			$before = $event->getOldObject();
 			if (is_object($before) === true) {
 				$old = (new EntityPayloadReader())->payloadOf(entity: $before);
 			}
-		} else {
-			$entity = $event->getObject();
 		}
 
 		if (is_object($entity) === false) {

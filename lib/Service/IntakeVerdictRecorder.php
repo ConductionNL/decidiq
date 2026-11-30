@@ -95,7 +95,9 @@ final class IntakeVerdictRecorder {
 
 		if ($verdict['advances'] === true) {
 			$this->advancer->completeWithOutcome(stages: $stages, active: $active, outcome: $verdict['verdict']);
-		} else {
+		}
+
+		if ($verdict['advances'] !== true) {
 			$this->advancer->concludeWithOutcome(stages: $stages, active: $active, outcome: (string)$verdict['routeOutcome']);
 		}
 
