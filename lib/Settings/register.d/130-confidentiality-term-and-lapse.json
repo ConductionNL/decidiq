@@ -87,6 +87,8 @@
             "x-notes": "REQ-EMB-022. Written by ConfidentialityLiftByJob."
           },
           "lifecycle": {
+            "title": "Lifecycle",
+            "description": "Where the restriction stands (declared in x-openregister-lifecycle, ADR-031): imposed, ratified or lifted, and lapsed when the ratifying body met and did not ratify.",
             "enum": [
               "lapsed"
             ],

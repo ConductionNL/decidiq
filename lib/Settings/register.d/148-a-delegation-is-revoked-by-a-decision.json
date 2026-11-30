@@ -12,7 +12,7 @@
 							"nl": "Intrekken"
 						},
 						"description": "Withdraw this delegation or mandate under the decision that revokes it.",
-						"icon": "CancelOutline",
+						"icon": "CloseCircleOutline",
 						"surfaces": [
 							"header"
 						],
