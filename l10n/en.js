@@ -79,7 +79,10 @@ OC.L10N.register(
         "Zoek op motietitel…": "Search by motion title…",
         "_in %n open vote_::_in %n open votes_": ["in %n open vote","in %n open votes"],
         "_{count} note deleted._::_{count} notes deleted._": ["{count} note deleted.","{count} notes deleted."],
-        "_{count} note_::_{count} notes_": ["{count} note","{count} notes"]
+        "_{count} note_::_{count} notes_": ["{count} note","{count} notes"],
+        "Besluittype": "Decision type",
+        "De verwijzing naar het besluittype in de zaaktypecatalogus (ZTC) van een ZGW-besluit. Alleen gevuld bij een besluit dat via de Besluiten API is vastgelegd; het soort besluit staat dan als `zgw-besluit` in `decisionType`. BRC `besluittype`.": "The reference to the decision type in the case type catalogue (ZTC) of a ZGW decision. Only filled for a decision recorded through the Decisions API; the kind of decision is then `zgw-besluit` in `decisionType`. BRC `besluittype`.",
+        "Het bestuursorgaan dat over dit besluit beslist. Het domein van het besluit (en daarmee wie het mag nemen) volgt uit dit orgaan; zonder orgaan geldt het afgeschermde domein.": "The governing body that decides on this decision. The decision's domain (and so who may take it) follows from this body; without a body the restricted domain applies."
     },
     "nplurals=2; plural=(n != 1);"
 )
