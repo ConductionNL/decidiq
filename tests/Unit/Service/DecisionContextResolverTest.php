@@ -342,13 +342,13 @@ class DecisionContextResolverTest extends TestCase {
 		$this->objectService->expects($this->once())->method('find')
 			->with(
 				'd-1',
-				$this->callback(static fn (ObjectFindOptions $options): bool => $options->register === 'decidiq' && $options->schema === 'decision'),
+				$this->callback(callback: static fn (ObjectFindOptions $options): bool => $options->register === 'decidiq' && $options->schema === 'decision'),
 				true,
 				true
 			)
 			->willReturn($this->entity(data: ['id' => 'd-1']));
 
-		self::assertSame(['id' => 'd-1'], $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-1'));
+		self::assertSame(expected: ['id' => 'd-1'], actual: $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-1'));
 
 	}//end testTheDecisionIsReadWithTheCallersRights()
 
@@ -362,7 +362,7 @@ class DecisionContextResolverTest extends TestCase {
 	public function testADecisionTheCallerCannotReadIsNull(): void {
 		$this->objectService->method('find')->willThrowException(new DoesNotExistException('not permitted'));
 
-		self::assertNull($this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-x'));
+		self::assertNull(actual: $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-x'));
 
 	}//end testADecisionTheCallerCannotReadIsNull()
 }//end class
