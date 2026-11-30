@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -268,4 +269,57 @@ class DashboardControllerTest extends TestCase {
 
 	}//end testNoSessionDenies()
 
+	/**
+	 * The page carries the two walkthrough preferences lazily, as the preferences endpoint keeps them.
+	 *
+	 * @return void
+	 */
+	public function testThePageCarriesTheWalkthroughPreferences(): void {
+		$lazy = [];
+		$this->initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('griffier');
+		$this->userSession->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['griffier', 'decidiq', 'pref_walkthroughcompletedversion', '', '0.5.1'],
+				['griffier', 'decidiq', 'pref_walkthroughcompletedversion-progress', '', ''],
+			]
+		);
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$this->initialState,
+			$this->userSession,
+			$this->groupManager,
+			$this->appConfigThatNeverSetAnything(),
+			$config,
+		);
+
+		$controller->page();
+
+		$this->assertSame(['seen' => '0.5.1', 'progress' => null], $lazy['walkthrough_preferences']());
+	}//end testThePageCarriesTheWalkthroughPreferences()
+
+	/**
+	 * Without the config the page carries nothing, so the shell asks the endpoint as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheConfigThePageCarriesNoPreferences(): void {
+		$lazy = [];
+		$this->initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+
+		$this->controller->page();
+
+		$this->assertSame([], $lazy['walkthrough_preferences']());
+	}//end testWithoutTheConfigThePageCarriesNoPreferences()
 }//end class
