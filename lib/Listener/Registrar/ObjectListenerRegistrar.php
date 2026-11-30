@@ -104,85 +104,9 @@ class ObjectListenerRegistrar {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function register(IEventDispatcher $dispatcher): void {
-		// Declares its schema interest at subscription time instead of
-		// re-deriving it on every dispatch: the handler's first guard is
-		// `resolveSchemaSlug(...) !== MeetingFolderListener::SCHEMA_MEETING`
-		// (= the `meeting` schema slug). Registered globally it was
-		// constructed and invoked on every object create on the instance —
-		// a larpingapp character create reached `handle()` and bailed at that
-		// guard. No register is declared: schema-only is exactly the guard
-		// the handler already applies, and stays correct if a Decidiq
-		// deployment ever splits meetings across registers.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: MeetingFolderListener::class,
-			registers: null,
-			schemas: ['meeting']
-		);
-
-		// Same narrowing as MeetingFolderListener above. The declared slug lists
-		// are the listener's own constants (a deletion also for a body, whose
-		// scope groups go with it), so the declaration cannot be narrower than
-		// the guard it fronts.
-		foreach ([
-			ObjectCreatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
-			ObjectUpdatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
-			ObjectDeletedEvent::class => GovernanceRoleProjectionListener::DELETE_SCHEMAS,
-		] as $rosterEvent => $rosterSchemas) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $rosterEvent,
-				listener: GovernanceRoleProjectionListener::class,
-				registers: null,
-				schemas: $rosterSchemas
-			);
-		}
-
-		// Technical questions (motions-technical-questions-to-officials, mot-17):
-		// assigning tells the official, answering tells the member who asked.
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $questionEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $questionEvent,
-				listener: TechnicalQuestionListener::class,
-				registers: null,
-				schemas: [TechnicalQuestionListener::SCHEMA_AGENDA_ITEM]
-			);
-		}
-
+		$this->subscribeMeetingsAndQuestions(dispatcher: $dispatcher);
 		$this->subscribeRoomSystem(dispatcher: $dispatcher);
-
-		// A planning cycle made from a template gets its steps
-		// (planning-cycle-generate-from-template, pla-12). Declared interest is
-		// the handler's own schema guard.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: PlanningCycleCreatedListener::class,
-			registers: null,
-			schemas: [PlanningCycleCreatedListener::SCHEMA_PLANNING_CYCLE]
-		);
-
-		// Pending ratifications (urgent-decision-procedure, REQ-004): a new
-		// regular meeting of the ratifying body takes them on its agenda.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: RatificationPlacementListener::class,
-			registers: null,
-			schemas: [RatificationPlacementListener::SCHEMA_MEETING]
-		);
-
-		// Implementation progress (followup-implementation-progress,
-		// REQ-FUP-002): the newest update sets the decision's status.
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectCreatedEvent::class,
-			listener: ImplementationUpdateListener::class,
-			registers: null,
-			schemas: [ImplementationUpdateListener::SCHEMA_UPDATE]
-		);
+		$this->subscribeCreatedWork(dispatcher: $dispatcher);
 
 		$this->registerGoverningDocuments(dispatcher: $dispatcher);
 
@@ -229,6 +153,108 @@ class ObjectListenerRegistrar {
 		}
 
 	}//end register()
+
+	/**
+	 * Meeting folders, the governance role projection and technical questions,
+	 * in the order register() has always subscribed them.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscribeMeetingsAndQuestions(IEventDispatcher $dispatcher): void {
+		// Declares its schema interest at subscription time instead of
+		// re-deriving it on every dispatch: the handler's first guard is
+		// `resolveSchemaSlug(...) !== MeetingFolderListener::SCHEMA_MEETING`
+		// (= the `meeting` schema slug). Registered globally it was
+		// constructed and invoked on every object create on the instance —
+		// a larpingapp character create reached `handle()` and bailed at that
+		// guard. No register is declared: schema-only is exactly the guard
+		// the handler already applies, and stays correct if a Decidiq
+		// deployment ever splits meetings across registers.
+		$this->subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: MeetingFolderListener::class,
+			registers: null,
+			schemas: ['meeting']
+		);
+
+		// Same narrowing as MeetingFolderListener above. The declared slug lists
+		// are the listener's own constants (a deletion also for a body, whose
+		// scope groups go with it), so the declaration cannot be narrower than
+		// the guard it fronts.
+		foreach ([
+			ObjectCreatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
+			ObjectUpdatedEvent::class => GovernanceRoleProjectionListener::ROSTER_SCHEMAS,
+			ObjectDeletedEvent::class => GovernanceRoleProjectionListener::DELETE_SCHEMAS,
+		] as $rosterEvent => $rosterSchemas) {
+			$this->subscribe(
+				dispatcher: $dispatcher,
+				event: $rosterEvent,
+				listener: GovernanceRoleProjectionListener::class,
+				registers: null,
+				schemas: $rosterSchemas
+			);
+		}
+
+		// Technical questions (motions-technical-questions-to-officials, mot-17):
+		// assigning tells the official, answering tells the member who asked.
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $questionEvent) {
+			$this->subscribe(
+				dispatcher: $dispatcher,
+				event: $questionEvent,
+				listener: TechnicalQuestionListener::class,
+				registers: null,
+				schemas: [TechnicalQuestionListener::SCHEMA_AGENDA_ITEM]
+			);
+		}
+	}//end subscribeMeetingsAndQuestions()
+
+	/**
+	 * Planning cycles from a template, pending ratifications and implementation
+	 * progress: work that starts when an object is created.
+	 *
+	 * @param IEventDispatcher $dispatcher The event dispatcher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 */
+	private function subscribeCreatedWork(IEventDispatcher $dispatcher): void {
+		// A planning cycle made from a template gets its steps
+		// (planning-cycle-generate-from-template, pla-12). Declared interest is
+		// the handler's own schema guard.
+		$this->subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: PlanningCycleCreatedListener::class,
+			registers: null,
+			schemas: [PlanningCycleCreatedListener::SCHEMA_PLANNING_CYCLE]
+		);
+
+		// Pending ratifications (urgent-decision-procedure, REQ-004): a new
+		// regular meeting of the ratifying body takes them on its agenda.
+		$this->subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: RatificationPlacementListener::class,
+			registers: null,
+			schemas: [RatificationPlacementListener::SCHEMA_MEETING]
+		);
+
+		// Implementation progress (followup-implementation-progress,
+		// REQ-FUP-002): the newest update sets the decision's status.
+		$this->subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: ImplementationUpdateListener::class,
+			registers: null,
+			schemas: [ImplementationUpdateListener::SCHEMA_UPDATE]
+		);
+	}//end subscribeCreatedWork()
 
 	/**
 	 * Governing documents (governing-documents-register, REQ-GDR-006): a

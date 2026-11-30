@@ -619,7 +619,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 			return $recorded;
 		}
 
-		if (IntakeVerdictRecorder::isIntakeStage(stage: $active) === true) {
+		if ($this->intake->isIntakeStage(stage: $active) === true) {
 			return $this->recordVerdict(action: $action, stages: $stages, active: $active);
 		}
 
