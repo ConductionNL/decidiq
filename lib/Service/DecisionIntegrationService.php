@@ -33,6 +33,7 @@ use OCA\Decidiq\Support\FleetAppId;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -214,7 +215,8 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			objectService: $objectService,
 			object: ($object + $provenance),
 			actorId: $actorId,
-			auditPayload: ['sourceApp' => $sourceApp, 'subjectId' => $subjectId, 'decisionType' => $decisionType]
+			auditPayload: ['sourceApp' => $sourceApp, 'subjectId' => $subjectId, 'decisionType' => $decisionType],
+			keepLifecycle: is_array($decisionData['record'] ?? null)
 		);
 
 	}//end createDecision()
@@ -288,17 +290,26 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @param array<string, mixed> $object The Decision payload to save
 	 * @param string $actorId Nextcloud UID of the creating user
 	 * @param array<string, mixed> $auditPayload Audit-log context for the create
+	 * @param bool $keepLifecycle Whether the decision is a taken record that keeps its `decided` lifecycle
 	 *
 	 * @return array{success: bool, decisionId?: string, created?: bool, message?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 */
-	private function persistDecision(mixed $objectService, array $object, string $actorId, array $auditPayload): array {
+	private function persistDecision(
+		mixed $objectService,
+		array $object,
+		string $actorId,
+		array $auditPayload,
+		bool $keepLifecycle=false
+	): array {
 		try {
-			$saved = $objectService->saveObject(
+			$save = static fn (): mixed => $objectService->saveObject(
 				object: $object,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
 			);
+			$saved = $this->saveInScope(save: $save, keepLifecycle: $keepLifecycle);
 
 			$savedArr = $this->toArray(value: $saved);
 			$decisionId = (string)($savedArr['id'] ?? ($savedArr['uuid'] ?? ''));
@@ -320,6 +331,33 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		}//end try
 
 	}//end persistDecision()
+
+	/**
+	 * Run the save, inside OpenRegister's keep-lifecycle-states scope for a taken record.
+	 *
+	 * The decision schema starts every create in `draft`, and OpenRegister refuses
+	 * a create that carries another state. A taken record (a ZGW besluit raised by
+	 * dossiq's BRC) is recorded after the fact and carries `decided`, so only that
+	 * save runs inside KeepLifecycleStatesScope. The scope waives the initial-state
+	 * check alone: permissions, guards and validation still apply, and a REST
+	 * client creating a decision still starts in `draft`.
+	 *
+	 * @param callable $save          The save to run
+	 * @param bool     $keepLifecycle Whether the decision is a taken record
+	 *
+	 * @return mixed Whatever the save returns
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is a static scope holder.
+	 *
+	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 */
+	private function saveInScope(callable $save, bool $keepLifecycle): mixed {
+		if ($keepLifecycle === false || class_exists(KeepLifecycleStatesScope::class) === false) {
+			return $save();
+		}
+
+		return KeepLifecycleStatesScope::run($save);
+	}//end saveInScope()
 
 	/**
 	 * Normalise an OpenRegister result entry to a plain property array.
