@@ -54,9 +54,17 @@ function deepMerge(base, patch) {
 	if (Array.isArray(base) && Array.isArray(patch)) {
 		return [...new Set([...base, ...patch])]
 	}
-	if (base && patch && typeof base === 'object' && typeof patch === 'object' && !Array.isArray(base) && !Array.isArray(patch)) {
+	if (
+		base
+		&& patch
+		&& typeof base === 'object'
+		&& typeof patch === 'object'
+		&& !Array.isArray(base)
+		&& !Array.isArray(patch)
+	) {
 		const out = { ...base }
-		for (const [k, v] of Object.entries(patch)) out[k] = k in out ? deepMerge(out[k], v) : v
+		for (const [k, v] of Object.entries(patch))
+			out[k] = k in out ? deepMerge(out[k], v) : v
 		return out
 	}
 	return patch

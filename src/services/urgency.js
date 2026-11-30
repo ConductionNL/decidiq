@@ -30,10 +30,12 @@ const TERMINAL_STAGE_STATES = ['decided', 'skipped']
 export function urgencyState(decision, stages = []) {
 	const urgent = decision?.isUrgent === true
 	const stage = (stages || []).find((s) => s?.stageType === 'ratifying') || null
-	const open = stage !== null && !TERMINAL_STAGE_STATES.includes(stage.status || 'pending')
-	const awaiting = typeof decision?.awaitingRatification === 'boolean'
-		? urgent && decision.awaitingRatification
-		: urgent && open
+	const open =
+		stage !== null && !TERMINAL_STAGE_STATES.includes(stage.status || 'pending')
+	const awaiting =
+		typeof decision?.awaitingRatification === 'boolean'
+			? urgent && decision.awaitingRatification
+			: urgent && open
 	return {
 		urgent,
 		awaiting,
@@ -53,7 +55,9 @@ export function urgencyState(decision, stages = []) {
  */
 export async function postUrgentAction(decisionId, action, body) {
 	const res = await fetch(
-		generateUrl(`/apps/decidiq/api/decisions/${encodeURIComponent(decisionId)}/${action}`),
+		generateUrl(
+			`/apps/decidiq/api/decisions/${encodeURIComponent(decisionId)}/${action}`,
+		),
 		{
 			method: 'POST',
 			headers: {
@@ -82,7 +86,10 @@ export async function postUrgentAction(decisionId, action, body) {
  * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
  */
 export function declarationBody(form = {}) {
-	const body = typeof form.body === 'object' && form.body !== null ? form.body.id : form.body
+	const body =
+		typeof form.body === 'object' && form.body !== null
+			? form.body.id
+			: form.body
 	const office = String(form.office || '').trim()
 	return {
 		reason: String(form.reason || '').trim(),
@@ -113,5 +120,8 @@ export function canDeclare(form = {}) {
  * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
  */
 export function canReport(decision, state) {
-	return state?.awaiting === true && String(decision?.reportedToRatifyingBodyAt || '') === ''
+	return (
+		state?.awaiting === true
+		&& String(decision?.reportedToRatifyingBodyAt || '') === ''
+	)
 }

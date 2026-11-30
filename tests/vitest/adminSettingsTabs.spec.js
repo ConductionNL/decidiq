@@ -32,12 +32,18 @@ const t = (app, text) => `${app}:${text}`
  */
 function panel(id) {
 	if (id === 'general') {
-		return TEMPLATE.slice(TEMPLATE.indexOf('@reimported'), TEMPLATE.indexOf('<template #tab-'))
+		return TEMPLATE.slice(
+			TEMPLATE.indexOf('@reimported'),
+			TEMPLATE.indexOf('<template #tab-'),
+		)
 	}
 	const open = `<template #tab-${id}>`
 	const start = TEMPLATE.indexOf(open)
 	expect(start, `slot tab-${id}`).toBeGreaterThan(-1)
-	return TEMPLATE.slice(start + open.length, TEMPLATE.indexOf('\n\t\t</template>', start))
+	return TEMPLATE.slice(
+		start + open.length,
+		TEMPLATE.indexOf('\n\t\t</template>', start),
+	)
 }
 
 /**
@@ -48,7 +54,11 @@ function panel(id) {
  */
 function components(source) {
 	return [...source.matchAll(/<([A-Z][A-Za-z]+)(?![A-Za-z])([^>]*)>/g)]
-		.map(([, name, attrs]) => (name === 'Settings' ? `Settings:${attrs.match(/part="([a-z]+)"/)[1]}` : name))
+		.map(([, name, attrs]) =>
+			name === 'Settings'
+				? `Settings:${attrs.match(/part="([a-z]+)"/)[1]}`
+				: name,
+		)
 		.filter((name) => name !== 'CnSettingsSection')
 }
 
@@ -66,7 +76,10 @@ describe('the decidiq admin tabs', () => {
 	})
 
 	it('draws the strip underlined in the board look, version card first, only the open tab mounted, the tab in the fragment', () => {
-		const shell = TEMPLATE.slice(TEMPLATE.indexOf('<CnAdminSettingsShell'), TEMPLATE.indexOf('@reimported'))
+		const shell = TEMPLATE.slice(
+			TEMPLATE.indexOf('<CnAdminSettingsShell'),
+			TEMPLATE.indexOf('@reimported'),
+		)
 		expect(shell).toContain('look="board"')
 		expect(shell).toContain(':tabs="adminTabs"')
 		expect(shell).toContain('tabsVariant="underline"')
@@ -76,21 +89,47 @@ describe('the decidiq admin tabs', () => {
 	})
 
 	it('puts every part of the page in the panel of its tab', () => {
-		expect(components(panel('general'))).toEqual(['Settings:general', 'MenuStructureTab', 'DecisionTypeSettings'])
-		expect(components(panel('meetings'))).toEqual(['Settings:meetings', 'VotingGroupsSettings', 'MotionForwardingSettings', 'OfficePaperSettings'])
-		expect(components(panel('people'))).toEqual(['MemberProvisioningSettings', 'RoleRightsSettings'])
-		expect(components(panel('publication'))).toEqual(['PublicationSettings', 'Settings:publication', 'FullExportSettings'])
-		expect(components(panel('documents'))).toEqual(['ConfidentialPapersSettings', 'DocumentScanSettings', 'CaseSystemSettings'])
+		expect(components(panel('general'))).toEqual([
+			'Settings:general',
+			'MenuStructureTab',
+			'DecisionTypeSettings',
+		])
+		expect(components(panel('meetings'))).toEqual([
+			'Settings:meetings',
+			'VotingGroupsSettings',
+			'MotionForwardingSettings',
+			'OfficePaperSettings',
+		])
+		expect(components(panel('people'))).toEqual([
+			'MemberProvisioningSettings',
+			'RoleRightsSettings',
+		])
+		expect(components(panel('publication'))).toEqual([
+			'PublicationSettings',
+			'Settings:publication',
+			'FullExportSettings',
+		])
+		expect(components(panel('documents'))).toEqual([
+			'ConfidentialPapersSettings',
+			'DocumentScanSettings',
+			'CaseSystemSettings',
+		])
 		expect(components(panel('accessibility'))).toEqual(['AccessibilitySettings'])
 	})
 
 	it('has no slot for a tab the strip does not draw', () => {
-		const slots = [...TEMPLATE.matchAll(/<template #tab-([a-z-]+)>/g)].map((match) => match[1])
+		const slots = [...TEMPLATE.matchAll(/<template #tab-([a-z-]+)>/g)].map(
+			(match) => match[1],
+		)
 		expect(slots).toEqual(ADMIN_TAB_IDS.slice(1))
 	})
 
 	it('wraps each child of a tab in a named settings section', () => {
-		const wrapped = [...TEMPLATE.matchAll(/<CnSettingsSection :name="t\('decidiq', '([^']+)'\)">\s*<([A-Za-z]+)/g)].map((m) => m[2])
+		const wrapped = [
+			...TEMPLATE.matchAll(
+				/<CnSettingsSection\s+:name="t\('decidiq', '([^']+)'\)">\s*<([A-Za-z]+)/g,
+			),
+		].map((m) => m[2])
 		expect(wrapped).toHaveLength(12)
 		expect(wrapped).not.toContain('Settings')
 		expect(wrapped).not.toContain('MenuStructureTab')
@@ -108,7 +147,9 @@ describe('the sections of Settings.vue per tab', () => {
 		const at = SETTINGS.indexOf(`:name="t('decidiq', '${name}')"`)
 		expect(at, name).toBeGreaterThan(-1)
 		const before = SETTINGS.slice(0, at)
-		return before.slice(before.lastIndexOf('<CnSettingsSection')).match(/v-if="part === '([a-z]+)'"/)[1]
+		return before
+			.slice(before.lastIndexOf('<CnSettingsSection'))
+			.match(/v-if="part === '([a-z]+)'"/)[1]
 	}
 
 	it('draws the organisation and its defaults on General, email voting on Meetings, the ORI endpoint and participation on Publication', () => {
@@ -122,7 +163,9 @@ describe('the sections of Settings.vue per tab', () => {
 
 	it('links the ORI connection to the Publication tab', () => {
 		const connections = JSON.parse(read('lib/Settings/connections.json'))
-		const ori = connections.connections.find((connection) => connection.key === 'ori')
+		const ori = connections.connections.find(
+			(connection) => connection.key === 'ori',
+		)
 		expect(ori.settingsUrl).toBe('/settings/admin/decidiq#publication')
 	})
 })

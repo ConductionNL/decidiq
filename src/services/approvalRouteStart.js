@@ -47,7 +47,8 @@ export async function activeRoutesFor(subjectType) {
 	)
 	return sortRoutes(
 		rowsOf(res && res.data).filter(
-			(route) => route && route.subjectType === subjectType && route.active === true,
+			(route) =>
+				route && route.subjectType === subjectType && route.active === true,
 		),
 	)
 }
@@ -92,6 +93,7 @@ export async function sendAlongRoute(route, decisionId) {
  * @return {string} The sentence.
  */
 export function failureMessage(error, fallback) {
-	const message = error && error.response && error.response.data && error.response.data.message
+	const message =
+		error && error.response && error.response.data && error.response.data.message
 	return typeof message === 'string' && message !== '' ? message : fallback
 }

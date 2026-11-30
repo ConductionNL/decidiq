@@ -119,7 +119,8 @@ export const approvalChainLeafDescriptor = {
  */
 export function registerApprovalChainLeaf(globalRef) {
 	registerLeaf(globalRef, {
-		register: (integrations) => integrations.register(approvalChainLeafDescriptor),
+		register: (integrations) =>
+			integrations.register(approvalChainLeafDescriptor),
 		name: 'approval chain',
 	})
 }

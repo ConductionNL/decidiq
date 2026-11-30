@@ -40,12 +40,17 @@
 					data-testid="calendar-subscription-url" />
 				<p class="user-settings-section__hint">
 					{{
-						t('decidiq', 'In Outlook, choose Add calendar, then Subscribe from web')
+						t(
+							'decidiq',
+							'In Outlook, choose Add calendar, then Subscribe from web',
+						)
 					}}
 				</p>
 				<p class="user-settings-section__hint">
 					{{
-						t('decidiq', 'Made on {date}', { date: formatDate(feed.createdAt) })
+						t('decidiq', 'Made on {date}', {
+							date: formatDate(feed.createdAt),
+						})
 					}}
 				</p>
 				<div class="calendar-feeds__actions">
@@ -155,7 +160,10 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const response = await axios.post(feedsUrl(), mintBody(this.schemaId))
+				const response = await axios.post(
+					feedsUrl(),
+					mintBody(this.schemaId),
+				)
 				this.feeds = [response.data, ...this.feeds]
 			} catch {
 				this.error = this.t(

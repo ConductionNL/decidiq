@@ -95,11 +95,14 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				this.positions = await ensureRelationType('ancillary-position')
-					.fetchCollection('ancillary-position', {
-						lifecycle: [...OPEN_STATES],
-						_limit: 500,
-					}) || []
+				this.positions =
+					(await ensureRelationType('ancillary-position').fetchCollection(
+						'ancillary-position',
+						{
+							lifecycle: [...OPEN_STATES],
+							_limit: 500,
+						},
+					)) || []
 			} catch (e) {
 				this.error = e
 				this.positions = []

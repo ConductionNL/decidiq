@@ -36,7 +36,9 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e public-publication::a-theme-for-the-swimming-pool
-test('the griffier adds a decision to a theme from the decision page and the theme lists it', async ({ page }) => {
+test('the griffier adds a decision to a theme from the decision page and the theme lists it', async ({
+	page,
+}) => {
 	const theme = await createObject(page, ledger, 'governance-theme', {
 		title: `${tag}-Nieuw zwembad De Hoge Dijk`,
 		introduction: 'The council decides on a new swimming pool.',
@@ -56,18 +58,28 @@ test('the griffier adds a decision to a theme from the decision page and the the
 	const dialog = page.getByTestId('add-to-theme-modal')
 	await expect(dialog).toBeVisible()
 	await dialog.getByTestId('add-to-theme-select').click()
-	await page.getByRole('option', { name: `${tag}-Nieuw zwembad De Hoge Dijk` }).click()
+	await page
+		.getByRole('option', { name: `${tag}-Nieuw zwembad De Hoge Dijk` })
+		.click()
 	await dialog.getByTestId('add-to-theme-confirm').click()
 	await expect(dialog).toHaveCount(0)
 
-	await expect(page.getByTestId('theme-links-entry')).toContainText(`${tag}-Nieuw zwembad De Hoge Dijk`)
+	await expect(page.getByTestId('theme-links-entry')).toContainText(
+		`${tag}-Nieuw zwembad De Hoge Dijk`,
+	)
 
 	await page.goto(`${APP}/topic-themes/${idOf(theme)}`)
-	await expect(page.getByTestId('theme-timeline-entry').filter({ hasText: `${tag}-Motie duurzaam zwembad` })).toBeVisible()
+	await expect(
+		page
+			.getByTestId('theme-timeline-entry')
+			.filter({ hasText: `${tag}-Motie duurzaam zwembad` }),
+	).toBeVisible()
 })
 
 // @e2e public-publication::the-story-of-the-pool
-test('the staff timeline runs oldest first and marks what is not published', async ({ page }) => {
+test('the staff timeline runs oldest first and marks what is not published', async ({
+	page,
+}) => {
 	const meeting = await createObject(page, ledger, 'meeting', {
 		title: `${tag}-Raadsvergadering maart`,
 		scheduledDate: '2026-03-12T19:30:00+01:00',
@@ -96,7 +108,9 @@ test('the staff timeline runs oldest first and marks what is not published', asy
 })
 
 // @e2e public-publication::residents-read-the-theme
-test('a theme that is not public is refused when published, and nothing reaches the public', async ({ page }) => {
+test('a theme that is not public is refused when published, and nothing reaches the public', async ({
+	page,
+}) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag}-Bouwbesluit zwembad`,
 		decisionType: 'resolution',
@@ -122,9 +136,11 @@ test('a theme that is not public is refused when published, and nothing reaches 
 	const tab = page.getByTestId('publication-actions-tab')
 	await expect(tab).toBeVisible()
 	const publish = tab.getByTestId('publication-publish')
-	if (await publish.count() > 0) {
+	if ((await publish.count()) > 0) {
 		await publish.click()
 		await expect(tab.getByText(/publication error/i)).toBeVisible()
 	}
-	await expect(tab.getByTestId('publication-status')).not.toContainText(/published as/i)
+	await expect(tab.getByTestId('publication-status')).not.toContainText(
+		/published as/i,
+	)
 })

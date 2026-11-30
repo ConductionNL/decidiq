@@ -128,7 +128,9 @@ describe('seatRows edges, pinned before the row builder was split', () => {
 				{ id: 'a', displayName: 'Ann', role: 'secretary' },
 				{ id: 'o', displayName: 'Out', role: 'member', seatNumber: 9 },
 			],
-			substitutions: [{ id: 's', outgoingParticipant: 'o', incomingParticipant: 'ghost' }],
+			substitutions: [
+				{ id: 's', outgoingParticipant: 'o', incomingParticipant: 'ghost' },
+			],
 		})
 		expect(rows).toEqual([
 			{
@@ -137,7 +139,11 @@ describe('seatRows edges, pinned before the row builder was split', () => {
 				name: '',
 				party: '',
 				role: 'member',
-				substitution: { id: 's', outgoingParticipant: 'o', incomingParticipant: 'ghost' },
+				substitution: {
+					id: 's',
+					outgoingParticipant: 'o',
+					incomingParticipant: 'ghost',
+				},
 				substituteFor: 'Out',
 				canSwap: false,
 			},

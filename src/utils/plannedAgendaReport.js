@@ -68,7 +68,13 @@ export function refusalMessage(error) {
  * @return {{downloadPlannedAgendaReport: function(): Promise<void>}} The handler, keyed by its manifest name.
  * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-004-the-filtered-list-downloads-as-a-formatted-report
  */
-export function createPlannedAgendaReportHandlers({ post, generateUrl, open, query, notify }) {
+export function createPlannedAgendaReportHandlers({
+	post,
+	generateUrl,
+	open,
+	query,
+	notify,
+}) {
 	return {
 		/**
 		 * Make the report for the list as filtered and open it.
@@ -79,16 +85,28 @@ export function createPlannedAgendaReportHandlers({ post, generateUrl, open, que
 		async downloadPlannedAgendaReport() {
 			let data
 			try {
-				;({ data } = await post(generateUrl(REPORT_PATH), reportRequest(query() || {})))
+				;({ data } = await post(
+					generateUrl(REPORT_PATH),
+					reportRequest(query() || {}),
+				))
 			} catch (error) {
 				notify('error', refusalMessage(error))
 				return
 			}
 
 			if (data?.format === 'html') {
-				notify('warning', t('decidiq', 'filinq is not installed, so the report was saved as HTML'))
+				notify(
+					'warning',
+					t(
+						'decidiq',
+						'filinq is not installed, so the report was saved as HTML',
+					),
+				)
 			} else {
-				notify('success', t('decidiq', 'The report was saved in your Files.'))
+				notify(
+					'success',
+					t('decidiq', 'The report was saved in your Files.'),
+				)
 			}
 
 			if (data?.fileId) {

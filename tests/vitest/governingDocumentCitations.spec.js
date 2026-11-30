@@ -32,7 +32,11 @@ describe('the citations a decision carries', () => {
 	})
 
 	it('drops entries without a document and reads a decision without citations as none', () => {
-		expect(citationsOf({ citesGoverningDocuments: [null, 'x', { article: 'art. 1' }] })).toEqual([])
+		expect(
+			citationsOf({
+				citesGoverningDocuments: [null, 'x', { article: 'art. 1' }],
+			}),
+		).toEqual([])
 		expect(citationsOf({})).toEqual([])
 		expect(citationsOf(null)).toEqual([])
 		expect(citationsOf({ citesGoverningDocuments: 'statuten-vng' })).toEqual([])
@@ -43,25 +47,33 @@ describe('adding and removing a citation', () => {
 	const current = [{ document: 'statuten-vng', version: '', article: 'art. 20' }]
 
 	it('stores only the fields that are given', () => {
-		expect(storedCitation({ document: 'd', version: '', article: '  ' })).toEqual({ document: 'd' })
-		expect(storedCitation({ document: 'd', version: 'v', article: 'art. 2' })).toEqual({ document: 'd', version: 'v', article: 'art. 2' })
+		expect(
+			storedCitation({ document: 'd', version: '', article: '  ' }),
+		).toEqual({ document: 'd' })
+		expect(
+			storedCitation({ document: 'd', version: 'v', article: 'art. 2' }),
+		).toEqual({ document: 'd', version: 'v', article: 'art. 2' })
 	})
 
 	it('adds a citation after the ones already there', () => {
-		expect(withCitation(current, { document: 'rvo', article: 'art. 5' })).toEqual([
+		expect(
+			withCitation(current, { document: 'rvo', article: 'art. 5' }),
+		).toEqual([
 			{ document: 'statuten-vng', article: 'art. 20' },
 			{ document: 'rvo', article: 'art. 5' },
 		])
 	})
 
 	it('does not add the same citation twice', () => {
-		expect(withCitation(current, { document: 'statuten-vng', article: 'ART. 20' })).toEqual([
-			{ document: 'statuten-vng', article: 'art. 20' },
-		])
+		expect(
+			withCitation(current, { document: 'statuten-vng', article: 'ART. 20' }),
+		).toEqual([{ document: 'statuten-vng', article: 'art. 20' }])
 	})
 
 	it('refuses a citation without a document', () => {
-		expect(() => withCitation(current, { document: '', article: 'art. 1' })).toThrow('A citation needs a governing document.')
+		expect(() =>
+			withCitation(current, { document: '', article: 'art. 1' }),
+		).toThrow('A citation needs a governing document.')
 	})
 
 	it('removes the citation at an index and keeps the others', () => {
@@ -73,12 +85,18 @@ describe('adding and removing a citation', () => {
 
 describe('the governing-document endpoints and dates', () => {
 	it('builds the in-force path, with a date only when one is asked', () => {
-		expect(inForcePath('doc 1')).toBe('/apps/decidiq/api/governing-documents/doc%201/in-force')
-		expect(inForcePath('doc', '2021-06-15')).toBe('/apps/decidiq/api/governing-documents/doc/in-force?date=2021-06-15')
+		expect(inForcePath('doc 1')).toBe(
+			'/apps/decidiq/api/governing-documents/doc%201/in-force',
+		)
+		expect(inForcePath('doc', '2021-06-15')).toBe(
+			'/apps/decidiq/api/governing-documents/doc/in-force?date=2021-06-15',
+		)
 	})
 
 	it('builds the cited-by path', () => {
-		expect(citedByPath('doc')).toBe('/apps/decidiq/api/governing-documents/doc/cited-by')
+		expect(citedByPath('doc')).toBe(
+			'/apps/decidiq/api/governing-documents/doc/cited-by',
+		)
 	})
 
 	it('accepts only real calendar dates', () => {
@@ -90,7 +108,9 @@ describe('the governing-document endpoints and dates', () => {
 	})
 
 	it('names a document by its citation title', () => {
-		expect(documentLabel({ id: 'd', citationTitle: 'Statuten VNG' })).toBe('Statuten VNG')
+		expect(documentLabel({ id: 'd', citationTitle: 'Statuten VNG' })).toBe(
+			'Statuten VNG',
+		)
 		expect(documentLabel({ id: 'd' })).toBe('d')
 		expect(documentLabel(null)).toBe('')
 		expect(referenceId(7)).toBe('7')

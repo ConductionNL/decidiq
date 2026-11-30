@@ -29,10 +29,13 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => url.replace(/\{(\w+)\}/g, (match, key) => params[key]),
+	generateUrl: (url, params = {}) =>
+		url.replace(/\{(\w+)\}/g, (match, key) => params[key]),
 }))
 
-const read = (relative) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
+function read(relative) {
+	return readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
+}
 
 describe('send for approval', () => {
 	beforeEach(() => {
@@ -44,11 +47,37 @@ describe('send for approval', () => {
 		axios.get.mockResolvedValue({
 			data: {
 				results: [
-					{ id: 'r3', name: 'Zonder secretaris', subjectType: 'decision', active: true },
-					{ id: 'r1', name: 'Wethouder dan Secretaris', subjectType: 'decision', active: true, isDefault: true },
-					{ id: 'r2', name: 'Uit gebruik', subjectType: 'decision', active: false },
-					{ id: 'r4', name: 'Voor documenten', subjectType: 'document', active: true },
-					{ id: 'r5', name: 'Alfabetisch eerst', subjectType: 'decision', active: true },
+					{
+						id: 'r3',
+						name: 'Zonder secretaris',
+						subjectType: 'decision',
+						active: true,
+					},
+					{
+						id: 'r1',
+						name: 'Wethouder dan Secretaris',
+						subjectType: 'decision',
+						active: true,
+						isDefault: true,
+					},
+					{
+						id: 'r2',
+						name: 'Uit gebruik',
+						subjectType: 'decision',
+						active: false,
+					},
+					{
+						id: 'r4',
+						name: 'Voor documenten',
+						subjectType: 'document',
+						active: true,
+					},
+					{
+						id: 'r5',
+						name: 'Alfabetisch eerst',
+						subjectType: 'decision',
+						active: true,
+					},
 				],
 			},
 		})
@@ -63,8 +92,12 @@ describe('send for approval', () => {
 	})
 
 	it('reads a plain list answer too, and an empty one as none', async () => {
-		axios.get.mockResolvedValueOnce({ data: [{ id: 'r1', name: 'A', subjectType: 'decision', active: true }] })
-		expect((await activeRoutesFor('decision')).map((route) => route.id)).toEqual(['r1'])
+		axios.get.mockResolvedValueOnce({
+			data: [{ id: 'r1', name: 'A', subjectType: 'decision', active: true }],
+		})
+		expect((await activeRoutesFor('decision')).map((route) => route.id)).toEqual(
+			['r1'],
+		)
 
 		axios.get.mockResolvedValueOnce({ data: null })
 		expect(await activeRoutesFor('decision')).toEqual([])
@@ -77,8 +110,14 @@ describe('send for approval', () => {
 	})
 
 	it("starts the chosen route on the decision through decidiq's controller", async () => {
-		const route = { id: 'r1', name: 'Wethouder dan Secretaris', steps: [{ order: 1 }, { order: 2 }] }
-		axios.post.mockResolvedValue({ data: { stages: [{ id: 's1', status: 'active' }] } })
+		const route = {
+			id: 'r1',
+			name: 'Wethouder dan Secretaris',
+			steps: [{ order: 1 }, { order: 2 }],
+		}
+		axios.post.mockResolvedValue({
+			data: { stages: [{ id: 's1', status: 'active' }] },
+		})
 
 		const stages = await sendAlongRoute(route, 'dec-1')
 
@@ -96,23 +135,43 @@ describe('send for approval', () => {
 	})
 
 	it("shows the engine's refusal, or the fallback sentence without one", () => {
-		const refused = { response: { data: { message: 'You may not start a route on this decision' } } }
-		expect(failureMessage(refused, 'Fallback')).toBe('You may not start a route on this decision')
+		const refused = {
+			response: {
+				data: { message: 'You may not start a route on this decision' },
+			},
+		}
+		expect(failureMessage(refused, 'Fallback')).toBe(
+			'You may not start a route on this decision',
+		)
 		expect(failureMessage(new Error('network'), 'Fallback')).toBe('Fallback')
-		expect(failureMessage({ response: { data: { message: '' } } }, 'Fallback')).toBe('Fallback')
+		expect(
+			failureMessage({ response: { data: { message: '' } } }, 'Fallback'),
+		).toBe('Fallback')
 	})
 
 	it('puts the approval widget on the decision page, wired to a registered component', () => {
 		const manifest = JSON.parse(read('../../src/manifest.json'))
-		const page = manifest.pages.find((candidate) => candidate.id === 'DecisionDetail')
-		const widget = page.config.widgets.find((candidate) => candidate.id === 'decision-approval')
+		const page = manifest.pages.find(
+			(candidate) => candidate.id === 'DecisionDetail',
+		)
+		const widget = page.config.widgets.find(
+			(candidate) => candidate.id === 'decision-approval',
+		)
 
-		expect(widget).toMatchObject({ type: 'custom', component: 'DecisionApprovalTab', title: 'Approval route' })
+		expect(widget).toMatchObject({
+			type: 'custom',
+			component: 'DecisionApprovalTab',
+			title: 'Approval route',
+		})
 		expect(page.slots['widget-decision-approval']).toBe('DecisionApprovalTab')
-		expect(page.config.layout.some((row) => row.widgetId === 'decision-approval')).toBe(true)
+		expect(
+			page.config.layout.some((row) => row.widgetId === 'decision-approval'),
+		).toBe(true)
 		const ids = page.config.layout.map((row) => row.id)
 		expect(new Set(ids).size).toBe(ids.length)
-		expect(read('../../src/registry.js')).toContain('DecisionApprovalTab: page(DecisionApprovalTab)')
+		expect(read('../../src/registry.js')).toContain(
+			'DecisionApprovalTab: page(DecisionApprovalTab)',
+		)
 	})
 
 	it('has its strings in English and Dutch', () => {

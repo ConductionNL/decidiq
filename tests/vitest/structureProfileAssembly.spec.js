@@ -15,7 +15,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
-const echo = () => vi.fn((base, fragments, layout) => ({ ...base, fragments, layout }))
+function echo() {
+	return vi.fn((base, fragments, layout) => ({ ...base, fragments, layout }))
+}
 
 describe('buildProfiledManifest assembly', () => {
 	it('forwards only the layout keys buildManifest reads', () => {
@@ -58,7 +60,12 @@ describe('buildProfiledManifest assembly', () => {
 		})
 		const profileEntry = { id: 'simple' }
 		const file = { menu: [profileEntry] }
-		const out = buildProfiledManifest(build, { menu: [{ id: 'full' }], pages: [] }, [], file)
+		const out = buildProfiledManifest(
+			build,
+			{ menu: [{ id: 'full' }], pages: [] },
+			[],
+			file,
+		)
 
 		expect(out.menu.map((entry) => entry.id)).toEqual(['simple', 'full'])
 		expect(profileEntry).toEqual({ id: 'simple' })
@@ -66,14 +73,18 @@ describe('buildProfiledManifest assembly', () => {
 
 	it('copes with a base that has no menu', () => {
 		const build = echo()
-		const out = buildProfiledManifest(build, { pages: [] }, [], { menu: [{ id: 's' }] })
+		const out = buildProfiledManifest(build, { pages: [] }, [], {
+			menu: [{ id: 's' }],
+		})
 
 		expect(out.menu).toEqual([{ id: 's' }])
 	})
 
 	it('merges the profile nav over the built nav, dropping notes', () => {
 		const build = vi.fn(() => ({ nav: { brand: 'old', keep: 1 }, pages: [] }))
-		const file = { nav: { brand: 'new', _note: 'for the reader', extra: { a: 'b' } } }
+		const file = {
+			nav: { brand: 'new', _note: 'for the reader', extra: { a: 'b' } },
+		}
 		const out = buildProfiledManifest(build, {}, [], file)
 
 		expect(out.nav).toEqual({ brand: 'new', keep: 1, extra: { a: 'b' } })

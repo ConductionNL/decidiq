@@ -23,7 +23,9 @@ import { validatorFor } from './helpers/registerSchema.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (path) => readFileSync(resolve(here, '../../', path), 'utf8')
-const schema = JSON.parse(read('lib/Settings/register.d/47-works-council-consultation.json')).components.schemas.ConsultationRequest
+const schema = JSON.parse(
+	read('lib/Settings/register.d/47-works-council-consultation.json'),
+).components.schemas.ConsultationRequest
 
 const SENT = {
 	type: 'adviceRequest',
@@ -40,61 +42,151 @@ const SENT = {
 
 describe('the director decision (REQ-WCC-006)', () => {
 	it('offers the outcomes the schema has for each request type', () => {
-		const all = [...decisionOutcomes('adviceRequest'), ...decisionOutcomes('consent-request')]
-		for (const outcome of all) expect(schema.properties.decisionOutcome.enum).toContain(outcome)
-		expect(decisionOutcomes('consent-request')).not.toContain('contrary-to-advice')
+		const all = [
+			...decisionOutcomes('adviceRequest'),
+			...decisionOutcomes('consent-request'),
+		]
+		for (const outcome of all)
+			expect(schema.properties.decisionOutcome.enum).toContain(outcome)
+		expect(decisionOutcomes('consent-request')).not.toContain(
+			'contrary-to-advice',
+		)
 		expect(decisionOutcomes('unknown')).toEqual([])
 	})
 
 	it('shows the same suspension end the register derives: one month, contrary advice only', () => {
-		expect(suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-03-10')).toBe('2026-04-10')
-		expect(suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-01-31')).toBe('2026-02-28')
-		expect(suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-12-15')).toBe('2027-01-15')
-		expect(suspensionUntil('adviceRequest', 'in-line-with-advice', '2026-03-10')).toBeNull()
-		expect(suspensionUntil('consent-request', 'contrary-to-advice', '2026-03-10')).toBeNull()
+		expect(
+			suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-03-10'),
+		).toBe('2026-04-10')
+		expect(
+			suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-01-31'),
+		).toBe('2026-02-28')
+		expect(
+			suspensionUntil('adviceRequest', 'contrary-to-advice', '2026-12-15'),
+		).toBe('2027-01-15')
+		expect(
+			suspensionUntil('adviceRequest', 'in-line-with-advice', '2026-03-10'),
+		).toBeNull()
+		expect(
+			suspensionUntil('consent-request', 'contrary-to-advice', '2026-03-10'),
+		).toBeNull()
 		const rule = schema['x-openregister-calculations'].suspensionTo.expression.if
-		expect(rule[0].and).toEqual([{ eq: [{ prop: 'type' }, 'adviceRequest'] }, { eq: [{ prop: 'decisionOutcome' }, 'contrary-to-advice'] }])
-		expect(rule[1].dateAdd).toEqual({ date: { prop: 'decisionDate' }, amount: 1, unit: 'months' })
+		expect(rule[0].and).toEqual([
+			{ eq: [{ prop: 'type' }, 'adviceRequest'] },
+			{ eq: [{ prop: 'decisionOutcome' }, 'contrary-to-advice'] },
+		])
+		expect(rule[1].dateAdd).toEqual({
+			date: { prop: 'decisionDate' },
+			amount: 1,
+			unit: 'months',
+		})
 	})
 
 	it('saves the decision with every field kept and the move the lifecycle allows', () => {
-		const payload = decisionPayload({ ...SENT, '@self': { id: 'x' }, suspensionTo: '2020-01-01' }, { outcome: 'contrary-to-advice', text: '  Uitbesteding zonder evaluatie. ', date: '2026-03-10' })
+		const payload = decisionPayload(
+			{ ...SENT, '@self': { id: 'x' }, suspensionTo: '2020-01-01' },
+			{
+				outcome: 'contrary-to-advice',
+				text: '  Uitbesteding zonder evaluatie. ',
+				date: '2026-03-10',
+			},
+		)
 
-		expect(payload).toEqual({ ...SENT, decisionOutcome: 'contrary-to-advice', decisionText: 'Uitbesteding zonder evaluatie.', decisionDate: '2026-03-10', lifecycle: 'decision-received' })
-		expect(schema['x-openregister-lifecycle'].transitions).toContainEqual({ from: 'sent', to: 'decision-received' })
+		expect(payload).toEqual({
+			...SENT,
+			decisionOutcome: 'contrary-to-advice',
+			decisionText: 'Uitbesteding zonder evaluatie.',
+			decisionDate: '2026-03-10',
+			lifecycle: 'decision-received',
+		})
+		expect(schema['x-openregister-lifecycle'].transitions).toContainEqual({
+			from: 'sent',
+			to: 'decision-received',
+		})
 		const valid = validatorFor('consultation-request')
 		expect(valid(payload), JSON.stringify(valid.errors)).toBe(true)
 	})
 
 	it('needs an outcome the type allows and a date', () => {
-		expect(decisionIsComplete('adviceRequest', { outcome: 'contrary-to-advice', date: '2026-03-10' })).toBe(true)
-		expect(decisionIsComplete('consent-request', { outcome: 'contrary-to-advice', date: '2026-03-10' })).toBe(false)
-		expect(decisionIsComplete('adviceRequest', { outcome: 'not-pursued', date: '' })).toBe(false)
+		expect(
+			decisionIsComplete('adviceRequest', {
+				outcome: 'contrary-to-advice',
+				date: '2026-03-10',
+			}),
+		).toBe(true)
+		expect(
+			decisionIsComplete('consent-request', {
+				outcome: 'contrary-to-advice',
+				date: '2026-03-10',
+			}),
+		).toBe(false)
+		expect(
+			decisionIsComplete('adviceRequest', {
+				outcome: 'not-pursued',
+				date: '',
+			}),
+		).toBe(false)
 	})
 })
 
 describe('what the traject page offers (REQ-WCC-003, REQ-WCC-005)', () => {
 	it('records the decision once the response is sent, and writes the document once it is adopted', () => {
-		expect(nextSteps(SENT)).toEqual({ recordDecision: true, writeDocument: true, constituencyConsultation: null, relatedDecision: null })
-		expect(nextSteps({ ...SENT, lifecycle: 'consultationMeeting' })).toMatchObject({ recordDecision: false, writeDocument: false })
-		expect(nextSteps({ ...SENT, lifecycle: 'adopted', responseOutcome: null })).toMatchObject({ writeDocument: false })
-		expect(nextSteps(null)).toEqual({ recordDecision: false, writeDocument: false, constituencyConsultation: null, relatedDecision: null })
+		expect(nextSteps(SENT)).toEqual({
+			recordDecision: true,
+			writeDocument: true,
+			constituencyConsultation: null,
+			relatedDecision: null,
+		})
+		expect(
+			nextSteps({ ...SENT, lifecycle: 'consultationMeeting' }),
+		).toMatchObject({ recordDecision: false, writeDocument: false })
+		expect(
+			nextSteps({ ...SENT, lifecycle: 'adopted', responseOutcome: null }),
+		).toMatchObject({ writeDocument: false })
+		expect(nextSteps(null)).toEqual({
+			recordDecision: false,
+			writeDocument: false,
+			constituencyConsultation: null,
+			relatedDecision: null,
+		})
 	})
 
 	it('links the constituency consultation and the related decision when they are set', () => {
-		expect(nextSteps({ ...SENT, constituencyConsultation: 'c-1', relatedDecision: 'd-1' })).toMatchObject({ constituencyConsultation: 'c-1', relatedDecision: 'd-1' })
+		expect(
+			nextSteps({
+				...SENT,
+				constituencyConsultation: 'c-1',
+				relatedDecision: 'd-1',
+			}),
+		).toMatchObject({ constituencyConsultation: 'c-1', relatedDecision: 'd-1' })
 	})
 
 	it('writes the document through its route', () => {
-		expect(responseDocumentPath('t 1')).toBe('/apps/decidiq/api/works-council-consultations/t%201/response-document')
-		expect(read('appinfo/routes.php')).toContain("'url' => '/api/works-council-consultations/{id}/response-document', 'verb' => 'POST'")
+		expect(responseDocumentPath('t 1')).toBe(
+			'/apps/decidiq/api/works-council-consultations/t%201/response-document',
+		)
+		expect(read('appinfo/routes.php')).toContain(
+			"'url' => '/api/works-council-consultations/{id}/response-document', 'verb' => 'POST'",
+		)
 	})
 	it('sits on the traject page as its next-step widget', () => {
-		const fragment = JSON.parse(read('src/manifest.d/works-council-consultation.json'))
-		const page = fragment.pages.find((p) => p.id === 'WorksCouncilConsultationDetail')
-		expect(page.config.widgets.find((w) => w.id === 'wor-traject-next-step')).toMatchObject({ type: 'custom', component: 'WorksCouncilResponseTab' })
-		expect(page.slots['widget-wor-traject-next-step']).toBe('WorksCouncilResponseTab')
-		expect(page.config.layout.some((l) => l.widgetId === 'wor-traject-next-step')).toBe(true)
-		expect(read('src/registry.js')).toMatch(/WorksCouncilResponseTab: page\(WorksCouncilResponseTab\)/)
+		const fragment = JSON.parse(
+			read('src/manifest.d/works-council-consultation.json'),
+		)
+		const page = fragment.pages.find(
+			(p) => p.id === 'WorksCouncilConsultationDetail',
+		)
+		expect(
+			page.config.widgets.find((w) => w.id === 'wor-traject-next-step'),
+		).toMatchObject({ type: 'custom', component: 'WorksCouncilResponseTab' })
+		expect(page.slots['widget-wor-traject-next-step']).toBe(
+			'WorksCouncilResponseTab',
+		)
+		expect(
+			page.config.layout.some((l) => l.widgetId === 'wor-traject-next-step'),
+		).toBe(true)
+		expect(read('src/registry.js')).toMatch(
+			/WorksCouncilResponseTab: page\(WorksCouncilResponseTab\)/,
+		)
 	})
 })

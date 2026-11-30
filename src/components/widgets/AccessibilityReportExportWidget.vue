@@ -13,7 +13,9 @@
  @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period
 -->
 <template>
-	<div class="accessibility-report-export" data-testid="accessibility-report-export">
+	<div
+		class="accessibility-report-export"
+		data-testid="accessibility-report-export">
 		<p class="accessibility-report-export__disclaimer">
 			{{ disclaimer }}
 		</p>
@@ -37,7 +39,11 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import { readFigures, reportCsv, reportRows } from '../../utils/accessibilityReport.js'
+import {
+	readFigures,
+	reportCsv,
+	reportRows,
+} from '../../utils/accessibilityReport.js'
 
 export default {
 	name: 'AccessibilityReportExportWidget',
@@ -62,13 +68,19 @@ export default {
 		/** @return {object} The page's workspace values. */
 		workspace() {
 			const context = this.cnWorkspaceContext
-			const value = context && typeof context === 'object' && 'value' in context ? context.value : context
+			const value =
+				context && typeof context === 'object' && 'value' in context
+					? context.value
+					: context
 			return value && typeof value === 'object' ? value : {}
 		},
 
 		/** @return {string} */
 		disclaimer() {
-			return this.t('decidiq', 'These figures come from a heuristic check of the documents, not from a certified PDF/UA or EN 301 549 audit.')
+			return this.t(
+				'decidiq',
+				'These figures come from a heuristic check of the documents, not from a certified PDF/UA or EN 301 549 audit.',
+			)
 		},
 	},
 
@@ -78,14 +90,17 @@ export default {
 		 *
 		 * @param {string} status The status.
 		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period
 		 */
 		statusLabel(status) {
-			return {
-				pass: this.t('decidiq', 'Passed'),
-				warnings: this.t('decidiq', 'With warnings'),
-				fail: this.t('decidiq', 'Failed'),
-				'not-scanned': this.t('decidiq', 'Not checked'),
-			}[status] || status
+			return (
+				{
+					pass: this.t('decidiq', 'Passed'),
+					warnings: this.t('decidiq', 'With warnings'),
+					fail: this.t('decidiq', 'Failed'),
+					'not-scanned': this.t('decidiq', 'Not checked'),
+				}[status] || status
+			)
 		},
 
 		/**
@@ -113,11 +128,14 @@ export default {
 		 * @return {string} The URL.
 		 */
 		bodyUrl(id) {
-			return generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', {
-				register: this.content.register || 'decidiq',
-				schema: this.content.bodySchema || 'governance-body',
-				id,
-			})
+			return generateUrl(
+				'/apps/openregister/api/objects/{register}/{schema}/{id}',
+				{
+					register: this.content.register || 'decidiq',
+					schema: this.content.bodySchema || 'governance-body',
+					id,
+				},
+			)
 		},
 
 		/** @return {string} The period the page is set to. */
@@ -143,7 +161,10 @@ export default {
 				const csv = reportCsv({
 					title: this.t('decidiq', 'Document accessibility'),
 					scope: [
-						[this.t('decidiq', 'Governance body'), await this.bodyName()],
+						[
+							this.t('decidiq', 'Governance body'),
+							await this.bodyName(),
+						],
 						[this.t('decidiq', 'Period'), this.periodLabel()],
 					],
 					headers: {
@@ -151,8 +172,14 @@ export default {
 						documents: this.t('decidiq', 'Documents'),
 						share: this.t('decidiq', 'Share'),
 					},
-					rows: reportRows(figures.counts).map((row) => ({ ...row, label: this.statusLabel(row.status) })),
-					overrides: { label: this.t('decidiq', 'Published past the check'), count: figures.overrides },
+					rows: reportRows(figures.counts).map((row) => ({
+						...row,
+						label: this.statusLabel(row.status),
+					})),
+					overrides: {
+						label: this.t('decidiq', 'Published past the check'),
+						count: figures.overrides,
+					},
 					disclaimer: this.disclaimer,
 				})
 				this.download(csv)

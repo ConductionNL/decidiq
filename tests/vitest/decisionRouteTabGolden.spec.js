@@ -87,9 +87,22 @@ describe('DecisionRouteTab golden runs', () => {
 			[
 				'loads',
 				{
-					decision: { id: 'd-1', lifecycle: 'decided', currentStage: 's2' },
-					'decision-stage': [{ id: 's2', sequence: 2 }, { id: 's0' }, { id: 's1', sequence: 1 }],
-					'action-item': [{ status: 'open' }, { status: 'done' }, { status: 'completed' }, {}],
+					decision: {
+						id: 'd-1',
+						lifecycle: 'decided',
+						currentStage: 's2',
+					},
+					'decision-stage': [
+						{ id: 's2', sequence: 2 },
+						{ id: 's0' },
+						{ id: 's1', sequence: 1 },
+					],
+					'action-item': [
+						{ status: 'open' },
+						{ status: 'done' },
+						{ status: 'completed' },
+						{},
+					],
 				},
 			],
 			['no decision', { 'decision-stage': null }],
@@ -110,15 +123,49 @@ describe('DecisionRouteTab golden runs', () => {
 	// is read from the run's tasks, not from stage rows.
 	it('reads a route sent as a flow from its run', async () => {
 		const { vm, log } = tab({
-			decision: { id: 'd-1', lifecycle: 'proposed', approvalEngine: 'flow', approvalRun: 'run-1', approvalRoute: 'route-1' },
-			route: { id: 'route-1', steps: [{ order: 1, actorType: 'person', actor: 'wouter', label: 'Ondertekening' }, { order: 2, actorType: 'body', actor: 'raad' }] },
-			runTasks: [{ uuid: 't1', state: 'completed', outcome: 'approved', completedBy: 'lisa', metadata: { flowNode: 'step-1-1' } }],
+			decision: {
+				id: 'd-1',
+				lifecycle: 'proposed',
+				approvalEngine: 'flow',
+				approvalRun: 'run-1',
+				approvalRoute: 'route-1',
+			},
+			route: {
+				id: 'route-1',
+				steps: [
+					{
+						order: 1,
+						actorType: 'person',
+						actor: 'wouter',
+						label: 'Ondertekening',
+					},
+					{ order: 2, actorType: 'body', actor: 'raad' },
+				],
+			},
+			runTasks: [
+				{
+					uuid: 't1',
+					state: 'completed',
+					outcome: 'approved',
+					completedBy: 'lisa',
+					metadata: { flowNode: 'step-1-1' },
+				},
+			],
 		})
 
 		await vm.refresh()
 
-		expect(log).toContainEqual(['get', '/apps/openregister/api/flow-tasks', { runUuid: 'run-1', limit: 200 }])
-		expect(log).toContainEqual(['fetchObject', 'approval-route', 'approval-route', 'route-1'])
+		expect(log).toContainEqual([
+			'get',
+			'/apps/openregister/api/flow-tasks',
+			{ runUuid: 'run-1', limit: 200 },
+		])
+		expect(log).toContainEqual([
+			'fetchObject',
+			'approval-route',
+			'approval-route',
+			'route-1',
+		])
 		expect(log.some((entry) => entry[2] === 'decision-stage')).toBe(false)
 		expect(vm.stages.map((s) => s.status)).toEqual(['decided', 'pending'])
 		expect(vm.stages[0].substitute).toBe('lisa')
@@ -156,7 +203,11 @@ describe('DecisionRouteTab golden runs', () => {
 		const names = [
 			{ decisionMakerType: 'person', assignedPerson: { name: 'Ann' } },
 			{ decisionMakerType: 'person', assignedPerson: { displayName: 'Bob' } },
-			{ decisionMakerType: 'person', assignedPerson: {}, assignedBody: { name: 'x' } },
+			{
+				decisionMakerType: 'person',
+				assignedPerson: {},
+				assignedBody: { name: 'x' },
+			},
 			{ decisionMakerType: 'person' },
 			{ assignedBody: { title: 'Board' } },
 			{ assignedBody: 'b-1' },

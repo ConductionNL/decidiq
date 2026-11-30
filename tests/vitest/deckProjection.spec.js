@@ -211,8 +211,9 @@ describe('projectActionItems', () => {
 	it('skips items without a uid, sends duedate and the default title, and writes no id when none is returned', async () => {
 		wireLeaf()
 		post.mockReset()
-		post.mockImplementationOnce(() => Promise.resolve({ data: {} }))
-			.mockImplementation(() => Promise.resolve({ data: { cardId: 300 } }))
+		post.mockImplementationOnce(() =>
+			Promise.resolve({ data: {} }),
+		).mockImplementation(() => Promise.resolve({ data: { cardId: 300 } }))
 		const persistCardId = vi.fn().mockResolvedValue({})
 		const items = [
 			{ title: 'No uid', taskStatus: 'open' },
@@ -232,7 +233,9 @@ describe('projectActionItems', () => {
 			errors: [{ uid: 'u1', error: 'No card id returned' }],
 		})
 		expect(post).toHaveBeenCalledTimes(2)
-		expect(post.mock.calls[0][0]).toContain('/objects/decidiq/decision/obj%201/deck/new')
+		expect(post.mock.calls[0][0]).toContain(
+			'/objects/decidiq/decision/obj%201/deck/new',
+		)
 		expect(post.mock.calls[0][1]).toEqual({
 			boardId: 5,
 			stackId: 11,

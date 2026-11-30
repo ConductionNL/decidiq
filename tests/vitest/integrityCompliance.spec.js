@@ -39,14 +39,18 @@ function monthsAgo(n) {
 
 describe('reviewCutoff and lastReviewTime', () => {
 	it('puts the cut-off twelve calendar months back', () => {
-		expect(new Date(reviewCutoff(NOW)).toISOString()).toBe('2025-11-14T12:00:00.000Z')
+		expect(new Date(reviewCutoff(NOW)).toISOString()).toBe(
+			'2025-11-14T12:00:00.000Z',
+		)
 	})
 
 	it('uses the review date, else the declaration date, else nothing', () => {
-		expect(lastReviewTime({ reviewedAt: '2026-01-01', declaredAt: '2020-01-01' }))
-			.toBe(new Date('2026-01-01').getTime())
-		expect(lastReviewTime({ reviewedAt: '', declaredAt: '2020-01-01' }))
-			.toBe(new Date('2020-01-01').getTime())
+		expect(
+			lastReviewTime({ reviewedAt: '2026-01-01', declaredAt: '2020-01-01' }),
+		).toBe(new Date('2026-01-01').getTime())
+		expect(lastReviewTime({ reviewedAt: '', declaredAt: '2020-01-01' })).toBe(
+			new Date('2020-01-01').getTime(),
+		)
 		expect(lastReviewTime({})).toBeNaN()
 		expect(lastReviewTime(null)).toBeNaN()
 	})
@@ -54,16 +58,30 @@ describe('reviewCutoff and lastReviewTime', () => {
 
 describe('isReviewOverdue', () => {
 	it('flags a position reviewed 13 months ago', () => {
-		expect(isReviewOverdue({ lifecycle: 'public', reviewedAt: monthsAgo(13) }, NOW)).toBe(true)
+		expect(
+			isReviewOverdue({ lifecycle: 'public', reviewedAt: monthsAgo(13) }, NOW),
+		).toBe(true)
 	})
 
 	it('keeps a position reviewed 2 months ago current', () => {
-		expect(isReviewOverdue({ lifecycle: 'public', reviewedAt: monthsAgo(2) }, NOW)).toBe(false)
+		expect(
+			isReviewOverdue({ lifecycle: 'public', reviewedAt: monthsAgo(2) }, NOW),
+		).toBe(false)
 	})
 
 	it('falls back to the declaration date when never reviewed', () => {
-		expect(isReviewOverdue({ lifecycle: 'reported', declaredAt: monthsAgo(14) }, NOW)).toBe(true)
-		expect(isReviewOverdue({ lifecycle: 'reported', declaredAt: monthsAgo(1) }, NOW)).toBe(false)
+		expect(
+			isReviewOverdue(
+				{ lifecycle: 'reported', declaredAt: monthsAgo(14) },
+				NOW,
+			),
+		).toBe(true)
+		expect(
+			isReviewOverdue(
+				{ lifecycle: 'reported', declaredAt: monthsAgo(1) },
+				NOW,
+			),
+		).toBe(false)
 	})
 
 	it('flags a position with neither date', () => {
@@ -71,15 +89,23 @@ describe('isReviewOverdue', () => {
 	})
 
 	it('never flags an ended position or nothing', () => {
-		expect(isReviewOverdue({ lifecycle: 'ended', reviewedAt: monthsAgo(30) }, NOW)).toBe(false)
+		expect(
+			isReviewOverdue({ lifecycle: 'ended', reviewedAt: monthsAgo(30) }, NOW),
+		).toBe(false)
 		expect(isReviewOverdue(null, NOW)).toBe(false)
 	})
 
 	it('a recent review wins over an old declaration', () => {
-		expect(isReviewOverdue(
-			{ lifecycle: 'public', declaredAt: monthsAgo(40), reviewedAt: monthsAgo(3) },
-			NOW,
-		)).toBe(false)
+		expect(
+			isReviewOverdue(
+				{
+					lifecycle: 'public',
+					declaredAt: monthsAgo(40),
+					reviewedAt: monthsAgo(3),
+				},
+				NOW,
+			),
+		).toBe(false)
 	})
 })
 
@@ -111,7 +137,11 @@ describe('overdueReviews (dashboard KPI)', () => {
 
 	it('returns a fresh lifecycle list each time', () => {
 		overdueReviewsRoute().query.lifecycle.push('ended')
-		expect(overdueReviewsRoute().query.lifecycle).toEqual(['reported', 'public', 'internal'])
+		expect(overdueReviewsRoute().query.lifecycle).toEqual([
+			'reported',
+			'public',
+			'internal',
+		])
 	})
 })
 
@@ -131,7 +161,12 @@ describe('refId and isActiveMembership', () => {
 		expect(isActiveMembership({ startDate: monthsAgo(5) }, NOW)).toBe(true)
 		expect(isActiveMembership({ startDate: monthsAgo(-1) }, NOW)).toBe(false)
 		expect(isActiveMembership({ endDate: monthsAgo(1) }, NOW)).toBe(false)
-		expect(isActiveMembership({ startDate: monthsAgo(5), endDate: monthsAgo(-5) }, NOW)).toBe(true)
+		expect(
+			isActiveMembership(
+				{ startDate: monthsAgo(5), endDate: monthsAgo(-5) },
+				NOW,
+			),
+		).toBe(true)
 		expect(isActiveMembership(null, NOW)).toBe(false)
 	})
 })
@@ -162,7 +197,9 @@ describe('complianceRows (compliance panel)', () => {
 
 	it('falls back to the person id when the name is unknown', () => {
 		const rows = complianceRows([{ person: 'p-x' }], [], NOW)
-		expect(rows).toEqual([{ person: 'p-x', name: 'p-x', status: 'none', positions: 0 }])
+		expect(rows).toEqual([
+			{ person: 'p-x', name: 'p-x', status: 'none', positions: 0 },
+		])
 	})
 
 	it('does not count an ended position as a declaration', () => {
@@ -179,11 +216,17 @@ describe('complianceRows (compliance panel)', () => {
 			[{ person: 'p1' }],
 			[
 				{ person: 'p1', lifecycle: 'public', reviewedAt: monthsAgo(20) },
-				{ person: { id: 'p1' }, lifecycle: 'internal', reviewedAt: monthsAgo(1) },
+				{
+					person: { id: 'p1' },
+					lifecycle: 'internal',
+					reviewedAt: monthsAgo(1),
+				},
 			],
 			NOW,
 		)
-		expect(rows).toEqual([{ person: 'p1', name: 'p1', status: 'current', positions: 2 }])
+		expect(rows).toEqual([
+			{ person: 'p1', name: 'p1', status: 'current', positions: 2 },
+		])
 	})
 
 	it('skips ended memberships, memberships without a person, and duplicates', () => {
@@ -217,7 +260,10 @@ describe('complianceRows (compliance panel)', () => {
 })
 
 describe('OverdueReviewsKpiWidget', () => {
-	const FILE = resolve(ROOT, 'src/views/dashboard/widgets/OverdueReviewsKpiWidget.vue')
+	const FILE = resolve(
+		ROOT,
+		'src/views/dashboard/widgets/OverdueReviewsKpiWidget.vue',
+	)
 
 	function load(answer) {
 		const stores = recordingStores(answer)
@@ -239,12 +285,17 @@ describe('OverdueReviewsKpiWidget', () => {
 	it('fetches the positions that have not ended in one list query', async () => {
 		const { vm, calls } = load(() => [{ id: 'x' }])
 		await vm.load()
-		expect(calls).toEqual([{
-			fn: 'fetchCollection',
-			type: 'ancillary-position',
-			schema: 'ancillary-position',
-			params: { lifecycle: ['reported', 'public', 'internal'], _limit: 500 },
-		}])
+		expect(calls).toEqual([
+			{
+				fn: 'fetchCollection',
+				type: 'ancillary-position',
+				schema: 'ancillary-position',
+				params: {
+					lifecycle: ['reported', 'public', 'internal'],
+					_limit: 500,
+				},
+			},
+		])
 		expect(vm.positions).toEqual([{ id: 'x' }])
 		expect(vm.loading).toBe(false)
 	})
@@ -280,21 +331,35 @@ describe('AncillaryCompliancePanel', () => {
 		const stores = recordingStores(answer)
 		const component = loadSfcScript(FILE, {
 			'@nextcloud/vue': { NcSelect: {} },
-			'./tabs/useRelationStore.js': { ensureRelationType: stores.ensureRelationType },
+			'./tabs/useRelationStore.js': {
+				ensureRelationType: stores.ensureRelationType,
+			},
 			'../utils/integrityCompliance.js': compliance,
 		})
 		return { component, vm: instanceOf(component, {}), calls: stores.calls }
 	}
 
 	it('loads one body with exactly two list queries', async () => {
-		const { vm, calls } = load((call) => (call.schema === 'membership'
-			? [{ person: 'p1' }]
-			: [{ person: 'p1', lifecycle: 'public' }]))
+		const { vm, calls } = load((call) =>
+			call.schema === 'membership'
+				? [{ person: 'p1' }]
+				: [{ person: 'p1', lifecycle: 'public' }],
+		)
 		vm.body = { id: 'raad', label: 'Raad' }
 		await vm.loadBody('raad')
 		expect(calls).toEqual([
-			{ fn: 'fetchCollection', type: 'membership', schema: 'membership', params: { governanceBody: 'raad', _limit: 500 } },
-			{ fn: 'fetchCollection', type: 'ancillary-position', schema: 'ancillary-position', params: { governanceBody: 'raad', _limit: 500 } },
+			{
+				fn: 'fetchCollection',
+				type: 'membership',
+				schema: 'membership',
+				params: { governanceBody: 'raad', _limit: 500 },
+			},
+			{
+				fn: 'fetchCollection',
+				type: 'ancillary-position',
+				schema: 'ancillary-position',
+				params: { governanceBody: 'raad', _limit: 500 },
+			},
 		])
 		expect(vm.memberships).toEqual([{ person: 'p1' }])
 		expect(vm.positions).toEqual([{ person: 'p1', lifecycle: 'public' }])
@@ -329,9 +394,20 @@ describe('AncillaryCompliancePanel', () => {
 	})
 
 	it('maps every person to a name once, and survives a failed name load', async () => {
-		const { vm, calls } = load(() => [{ id: 'p1', name: 'Anna' }, { uuid: 'p2', name: 'Bram' }, { id: 'p3' }])
+		const { vm, calls } = load(() => [
+			{ id: 'p1', name: 'Anna' },
+			{ uuid: 'p2', name: 'Bram' },
+			{ id: 'p3' },
+		])
 		await vm.loadNames()
-		expect(calls).toEqual([{ fn: 'fetchCollection', type: 'person', schema: 'person', params: { _limit: 500 } }])
+		expect(calls).toEqual([
+			{
+				fn: 'fetchCollection',
+				type: 'person',
+				schema: 'person',
+				params: { _limit: 500 },
+			},
+		])
 		expect(vm.names).toEqual({ p1: 'Anna', p2: 'Bram' })
 
 		const failing = load(() => {
@@ -343,7 +419,10 @@ describe('AncillaryCompliancePanel', () => {
 	})
 
 	it('loads the governance bodies for the selector', async () => {
-		const { component, vm, calls } = load(() => [{ id: 'raad', name: 'Gemeenteraad' }, { id: 'rvc' }])
+		const { component, vm, calls } = load(() => [
+			{ id: 'raad', name: 'Gemeenteraad' },
+			{ id: 'rvc' },
+		])
 		await vm.loadBodies()
 		expect(calls[0].params).toEqual({ _limit: 200 })
 		expect(component.computed.bodyOptions.call(vm)).toEqual([
@@ -362,7 +441,9 @@ describe('AncillaryCompliancePanel', () => {
 	it('labels each status in words, not colour alone', () => {
 		const { vm } = load(() => [])
 		expect(vm.statusLabel({ status: 'none' })).toBe('No declaration registered')
-		expect(vm.statusLabel({ status: 'stale' })).toBe('Review older than 12 months')
+		expect(vm.statusLabel({ status: 'stale' })).toBe(
+			'Review older than 12 months',
+		)
 		expect(vm.statusLabel({ status: 'current' })).toBe('Up to date')
 	})
 })
@@ -374,20 +455,34 @@ describe('manifest wiring', () => {
 
 	it('puts the KPI on the dashboard as a self-fetching custom widget', () => {
 		const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
-		const widget = dashboard.config.widgets.find((w) => w.id === 'overdue-reviews-kpi')
+		const widget = dashboard.config.widgets.find(
+			(w) => w.id === 'overdue-reviews-kpi',
+		)
 		expect(widget.type).toBe('custom')
-		expect(dashboard.config.layout.some((l) => l.widgetId === 'overdue-reviews-kpi')).toBe(true)
-		expect(dashboard.slots['widget-overdue-reviews-kpi']).toBe('OverdueReviewsKpiWidget')
-		expect(registry).toMatch(/OverdueReviewsKpiWidget: widget\(OverdueReviewsKpiWidget/)
+		expect(
+			dashboard.config.layout.some(
+				(l) => l.widgetId === 'overdue-reviews-kpi',
+			),
+		).toBe(true)
+		expect(dashboard.slots['widget-overdue-reviews-kpi']).toBe(
+			'OverdueReviewsKpiWidget',
+		)
+		expect(registry).toMatch(
+			/OverdueReviewsKpiWidget: widget\(OverdueReviewsKpiWidget/,
+		)
 	})
 
 	it('mounts the compliance panel above the ancillary-positions index', () => {
 		const index = fragment.pages.find((p) => p.id === 'AncillaryPositions')
 		expect(index.slots).toEqual({ 'below-header': 'AncillaryCompliancePanel' })
-		expect(registry).toMatch(/AncillaryCompliancePanel: page\(AncillaryCompliancePanel\)/)
+		expect(registry).toMatch(
+			/AncillaryCompliancePanel: page\(AncillaryCompliancePanel\)/,
+		)
 	})
 
 	it('the KPI deep-link names an existing page', () => {
-		expect(fragment.pages.some((p) => p.id === overdueReviewsRoute().name)).toBe(true)
+		expect(fragment.pages.some((p) => p.id === overdueReviewsRoute().name)).toBe(
+			true,
+		)
 	})
 })

@@ -16,13 +16,17 @@ import * as path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { loadSfcScript } from './helpers/sfcScript.js'
 
-const GOLDEN = path.resolve(__dirname, '../fixtures/decisions-leaf-shared-golden.json')
+const GOLDEN = path.resolve(
+	__dirname,
+	'../fixtures/decisions-leaf-shared-golden.json',
+)
 const INTEGRATIONS = path.resolve(__dirname, '../../src/integrations')
 
 const rec = vi.hoisted(() => ({ calls: [], hostDecisions: [], failure: null }))
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (_app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text),
+	translate: (_app, text, vars) =>
+		vars ? `${text} ${JSON.stringify(vars)}` : text,
 	translatePlural: (_app, a) => a,
 }))
 vi.mock('@nextcloud/axios', () => ({
@@ -73,7 +77,14 @@ vi.mock('../../src/integrations/decisionCard.js', async (importOriginal) => ({
  */
 async function siblings() {
 	const out = {}
-	for (const file of ['decisionCard.js', 'decisionLink.js', 'hostDecisions.js', 'hostProposalCreate.js', 'hostWording.js', 'leafReport.js']) {
+	for (const file of [
+		'decisionCard.js',
+		'decisionLink.js',
+		'hostDecisions.js',
+		'hostProposalCreate.js',
+		'hostWording.js',
+		'leafReport.js',
+	]) {
 		if (fs.existsSync(path.join(INTEGRATIONS, file))) {
 			out['./' + file] = await import(path.join(INTEGRATIONS, file))
 		}
@@ -90,12 +101,20 @@ async function siblings() {
  */
 function merged(file, real) {
 	const full = path.join(INTEGRATIONS, file)
-	const stub = new Proxy({}, { get: (_t, key) => (key === 'default' ? {} : () => ({})) })
+	const stub = new Proxy(
+		{},
+		{ get: (_t, key) => (key === 'default' ? {} : () => ({})) },
+	)
 	const modules = {
-		'@nextcloud/l10n': { translate: (_app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text) },
+		'@nextcloud/l10n': {
+			translate: (_app, text, vars) =>
+				vars ? `${text} ${JSON.stringify(vars)}` : text,
+		},
 		'@nextcloud/router': { generateUrl: (u) => `/index.php${u}` },
 	}
-	for (const [, spec] of fs.readFileSync(full, 'utf8').matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
+	for (const [, spec] of fs
+		.readFileSync(full, 'utf8')
+		.matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
 		modules[spec] = modules[spec] || real[spec] || stub
 	}
 	const component = loadSfcScript(full, modules)
@@ -120,11 +139,17 @@ function merged(file, real) {
 function instance(options, props = {}) {
 	const vm = {}
 	for (const [name, prop] of Object.entries(options.props)) {
-		vm[name] = typeof prop.default === 'function' && prop.type !== Function ? prop.default() : prop.default
+		vm[name] =
+			typeof prop.default === 'function' && prop.type !== Function
+				? prop.default()
+				: prop.default
 	}
 	Object.assign(vm, options.data(), props)
 	for (const [name, getter] of Object.entries(options.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), enumerable: false })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			enumerable: false,
+		})
 	}
 	for (const [name, method] of Object.entries(options.methods)) {
 		vm[name] = method.bind(vm)
@@ -135,7 +160,10 @@ function instance(options, props = {}) {
 
 const DECISIONS = [
 	{ id: 'd-1', title: '  Budget  ', lifecycle: 'draft' },
-	{ '@self': { id: 'd-2', owner: 'alice' }, data: { title: 'Plan', lifecycle: 'enacted' } },
+	{
+		'@self': { id: 'd-2', owner: 'alice' },
+		data: { title: 'Plan', lifecycle: 'enacted' },
+	},
 	{ id: 'd-3', decisionType: 'proposal', proposer: 'bob' },
 	{ uuid: 'd-4', lifecycle: 'withdrawn', title: '' },
 	{ id: 'd-5', lifecycle: 'archived' },
@@ -156,15 +184,35 @@ async function record(file, real) {
 	const out = {
 		props: Object.keys(options.props).sort(),
 		data: options.data(),
-		watch: Object.fromEntries(Object.entries(options.watch).map(([k, w]) => [k, Boolean(w.immediate)])),
+		watch: Object.fromEntries(
+			Object.entries(options.watch).map(([k, w]) => [k, Boolean(w.immediate)]),
+		),
 		created: options.created.length,
 	}
-	const vm = instance(options, { integrationContext: { objectId: 'ctx-1', register: 'ctx-reg', schema: 'ctx-schema' } })
+	const vm = instance(options, {
+		integrationContext: {
+			objectId: 'ctx-1',
+			register: 'ctx-reg',
+			schema: 'ctx-schema',
+		},
+	})
 	out.fromContext = [vm.hostObjectId, vm.hostRegister, vm.hostSchema]
 	const own = instance(options, { objectId: 7, register: 'reg', schema: 'case' })
-	out.fromProps = [own.hostObjectId, own.hostRegister, own.hostSchema, own.appUrl, own.openInDecidiqLabel]
+	out.fromProps = [
+		own.hostObjectId,
+		own.hostRegister,
+		own.hostSchema,
+		own.appUrl,
+		own.openInDecidiqLabel,
+	]
 	out.createSchemaIsObject = typeof own.createSchema === 'object'
-	out.rows = DECISIONS.map((d) => [own.rowKey(d) ?? null, own.rowTitle(d), own.lifecycleLabel(d), own.lifecycleVariant(d), own.decisionUrl(d)])
+	out.rows = DECISIONS.map((d) => [
+		own.rowKey(d) ?? null,
+		own.rowTitle(d),
+		own.lifecycleLabel(d),
+		own.lifecycleVariant(d),
+		own.decisionUrl(d),
+	])
 
 	own.openCreate()
 	const blank = instance(options)
@@ -182,19 +230,31 @@ async function record(file, real) {
 	for (const [name, setup] of Object.entries({
 		'no host': () => [instance(options, { decisions: ['stale'] }), null],
 		loaded: () => [instance(options, { objectId: 'h-1' }), null],
-		'failed with message': () => [instance(options, { objectId: 'h-1' }), new Error('server said no')],
+		'failed with message': () => [
+			instance(options, { objectId: 'h-1' }),
+			new Error('server said no'),
+		],
 		'failed without message': () => [instance(options, { objectId: 'h-1' }), {}],
 	})) {
 		const [target, failure] = setup()
 		rec.calls.length = 0
 		rec.failure = failure
-		rec.hostDecisions = [{ id: 'a' }, { id: 'b', '@self': { owner: 'o' } }, { id: 'c', proposer: 'p' }]
+		rec.hostDecisions = [
+			{ id: 'a' },
+			{ id: 'b', '@self': { owner: 'o' } },
+			{ id: 'c', proposer: 'p' },
+		]
 		const loading = []
 		const pending = target.refresh()
 		loading.push(target.loading)
 		await pending
 		loading.push(target.loading)
-		runs[name] = { calls: rec.calls.slice(), loading, error: target.error, decisions: target.decisions.length }
+		runs[name] = {
+			calls: rec.calls.slice(),
+			loading,
+			error: target.error,
+			decisions: target.decisions.length,
+		}
 	}
 	rec.failure = null
 	out.refresh = runs
@@ -211,6 +271,8 @@ describe('what the decisions leaves share', () => {
 		if (process.env.RECORD_DECISIONS_LEAF_GOLDEN === '1') {
 			fs.writeFileSync(GOLDEN, JSON.stringify(actual, null, 2) + '\n')
 		}
-		expect(JSON.parse(JSON.stringify(actual))).toEqual(JSON.parse(fs.readFileSync(GOLDEN, 'utf8')))
+		expect(JSON.parse(JSON.stringify(actual))).toEqual(
+			JSON.parse(fs.readFileSync(GOLDEN, 'utf8')),
+		)
 	})
 })

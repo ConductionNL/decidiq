@@ -59,9 +59,14 @@ vi.mock('../../src/components/tabs/useRelationStore.js', () => relationStore)
  */
 async function methodsOf(file) {
 	const full = path.join(MODALS, file)
-	const stub = new Proxy({}, { get: (_t, key) => (key === 'default' ? {} : () => ({})) })
+	const stub = new Proxy(
+		{},
+		{ get: (_t, key) => (key === 'default' ? {} : () => ({})) },
+	)
 	const modules = {}
-	for (const [, spec] of fs.readFileSync(full, 'utf8').matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
+	for (const [, spec] of fs
+		.readFileSync(full, 'utf8')
+		.matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
 		if (spec === '../components/tabs/useRelationStore.js') {
 			modules[spec] = relationStore
 		} else if (spec.startsWith('.')) {
@@ -71,15 +76,41 @@ async function methodsOf(file) {
 		}
 	}
 	const component = loadSfcScript(full, modules)
-	return Object.assign({}, ...[...(component.mixins || []), component].map((part) => part.methods || {}))
+	return Object.assign(
+		{},
+		...[...(component.mixins || []), component].map(
+			(part) => part.methods || {},
+		),
+	)
 }
 
 const PREVIEWS = {
 	'MemberCsvImportDialog.vue': [
-		{ line: 2, name: 'Anne', email: 'a@x.nl', role: 'chair', status: 'ok', matchedUid: 'anne' },
-		{ line: 3, name: 'Bob', email: 'b@x.nl', role: 'member', status: 'duplicate', matchedUid: '' },
+		{
+			line: 2,
+			name: 'Anne',
+			email: 'a@x.nl',
+			role: 'chair',
+			status: 'ok',
+			matchedUid: 'anne',
+		},
+		{
+			line: 3,
+			name: 'Bob',
+			email: 'b@x.nl',
+			role: 'member',
+			status: 'duplicate',
+			matchedUid: '',
+		},
 		{ line: 4, name: 'Nobody', email: 'n@x.nl', role: 'member', status: 'ok' },
-		{ line: 5, name: 'Cas', email: 'c@x.nl', role: 'secretary', status: 'ok', matchedUid: '' },
+		{
+			line: 5,
+			name: 'Cas',
+			email: 'c@x.nl',
+			role: 'secretary',
+			status: 'ok',
+			matchedUid: '',
+		},
 		{ line: 6, name: '', email: 'bad', role: '', status: 'invalid' },
 	],
 	'MemberGroupImportDialog.vue': [
@@ -116,7 +147,15 @@ async function run(methods, preview, failAt) {
 	const pending = vm.runImport()
 	const during = [vm.importing, vm.error]
 	await pending
-	return { calls: [...calls], during, importing: vm.importing, error: vm.error, doneMessage: vm.doneMessage, emitted, preview: vm.preview }
+	return {
+		calls: [...calls],
+		during,
+		importing: vm.importing,
+		error: vm.error,
+		doneMessage: vm.doneMessage,
+		emitted,
+		preview: vm.preview,
+	}
 }
 
 describe('the member-import dialogs import', () => {
@@ -125,12 +164,18 @@ describe('the member-import dialogs import', () => {
 		for (const [file, preview] of Object.entries(PREVIEWS)) {
 			const methods = await methodsOf(file)
 			for (const failAt of [null, 'person', 'membership']) {
-				actual[`${file} ${failAt ?? 'success'}`] = await run(methods, preview, failAt)
+				actual[`${file} ${failAt ?? 'success'}`] = await run(
+					methods,
+					preview,
+					failAt,
+				)
 			}
 		}
 		if (process.env.RECORD_MEMBER_IMPORT_GOLDEN === '1') {
 			fs.writeFileSync(GOLDEN, JSON.stringify(actual, null, 2) + '\n')
 		}
-		expect(JSON.parse(JSON.stringify(actual))).toEqual(JSON.parse(fs.readFileSync(GOLDEN, 'utf8')))
+		expect(JSON.parse(JSON.stringify(actual))).toEqual(
+			JSON.parse(fs.readFileSync(GOLDEN, 'utf8')),
+		)
 	})
 })

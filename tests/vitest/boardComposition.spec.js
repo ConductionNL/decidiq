@@ -371,7 +371,10 @@ describe('the matrix and figure edges, pinned before the helpers were split out'
 			d: { gender: null },
 			e: {},
 		}
-		const seatsFor = Object.keys(people).map((p) => ({ id: `m-${p}`, person: p }))
+		const seatsFor = Object.keys(people).map((p) => ({
+			id: `m-${p}`,
+			person: p,
+		}))
 		const figures = compositionFigures(seatsFor, people, new Date(2026, 0, 1))
 		expect(figures.gender).toEqual({
 			total: 5,

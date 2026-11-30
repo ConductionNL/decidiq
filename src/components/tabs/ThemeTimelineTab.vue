@@ -19,7 +19,10 @@
 			:title="t('decidiq', 'Could not load the timeline')">
 			{{ error }}
 		</CnNoteCard>
-		<p v-else-if="rows.length === 0" class="decidiq-theme-timeline__empty" data-testid="theme-timeline-empty">
+		<p
+			v-else-if="rows.length === 0"
+			class="decidiq-theme-timeline__empty"
+			data-testid="theme-timeline-empty">
 			{{ t('decidiq', 'Nothing is linked to this theme yet.') }}
 		</p>
 		<ol v-else class="decidiq-theme-timeline__list">
@@ -28,8 +31,12 @@
 				:key="row.key"
 				class="decidiq-theme-timeline__entry"
 				data-testid="theme-timeline-entry">
-				<span class="decidiq-theme-timeline__date">{{ row.date || t('decidiq', 'No date') }}</span>
-				<span class="decidiq-theme-timeline__kind">{{ kindLabel(row.kind) }}</span>
+				<span class="decidiq-theme-timeline__date">{{
+					row.date || t('decidiq', 'No date')
+				}}</span>
+				<span class="decidiq-theme-timeline__kind">{{
+					kindLabel(row.kind)
+				}}</span>
 				<span class="decidiq-theme-timeline__title">{{ row.title }}</span>
 				<CnStatusBadge
 					v-if="!row.published"
@@ -85,7 +92,10 @@ export default {
 			this.error = ''
 			try {
 				const response = await fetch(timelineUrl(String(this.objectId)), {
-					headers: { Accept: 'application/json', requesttoken: window.OC?.requestToken },
+					headers: {
+						Accept: 'application/json',
+						requesttoken: window.OC?.requestToken,
+					},
 				})
 				const data = await response.json().catch(() => ({}))
 				if (!response.ok) {
@@ -94,7 +104,8 @@ export default {
 				this.rows = timelineRows(data.entries)
 			} catch (e) {
 				this.rows = []
-				this.error = e.message || this.t('decidiq', 'The timeline could not be read.')
+				this.error =
+					e.message || this.t('decidiq', 'The timeline could not be read.')
 			} finally {
 				this.loading = false
 			}
@@ -110,12 +121,18 @@ export default {
 		 */
 		kindLabel(kind) {
 			switch (kind) {
-			case 'meeting': return this.t('decidiq', 'Meeting')
-			case 'agendaItem': return this.t('decidiq', 'Agenda item')
-			case 'decision': return this.t('decidiq', 'Decision')
-			case 'commitment': return this.t('decidiq', 'Commitment')
-			case 'plannedAgendaItem': return this.t('decidiq', 'Long-term agenda item')
-			default: return kind
+				case 'meeting':
+					return this.t('decidiq', 'Meeting')
+				case 'agendaItem':
+					return this.t('decidiq', 'Agenda item')
+				case 'decision':
+					return this.t('decidiq', 'Decision')
+				case 'commitment':
+					return this.t('decidiq', 'Commitment')
+				case 'plannedAgendaItem':
+					return this.t('decidiq', 'Long-term agenda item')
+				default:
+					return kind
 			}
 		},
 	},

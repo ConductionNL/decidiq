@@ -81,7 +81,9 @@ export function lifecycleVariantOf(decision) {
 		return 'info'
 	}
 	const lifecycle = lifecycleOf(decision, '')
-	return Object.hasOwn(LIFECYCLE_VARIANTS, lifecycle) ? LIFECYCLE_VARIANTS[lifecycle] : 'default'
+	return Object.hasOwn(LIFECYCLE_VARIANTS, lifecycle)
+		? LIFECYCLE_VARIANTS[lifecycle]
+		: 'default'
 }
 
 export const hostDecisionsMixin = {

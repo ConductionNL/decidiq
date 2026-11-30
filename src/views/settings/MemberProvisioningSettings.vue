@@ -11,9 +11,16 @@
  in-app router.
 -->
 <template>
-	<div class="decidiq-member-provisioning" data-testid="member-provisioning-settings">
+	<div
+		class="decidiq-member-provisioning"
+		data-testid="member-provisioning-settings">
 		<p>
-			{{ t('decidiq', 'The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.') }}
+			{{
+				t(
+					'decidiq',
+					'The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.',
+				)
+			}}
 		</p>
 
 		<CnNoteCard

@@ -16,14 +16,20 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const sources = [
 	['src/manifest.json', readJson('src', 'manifest.json')],
-	...fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+	...fs
+		.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 		.filter((name) => name.endsWith('.json'))
 		.sort()
-		.map((name) => [`src/manifest.d/${name}`, readJson('src', 'manifest.d', name)]),
+		.map((name) => [
+			`src/manifest.d/${name}`,
+			readJson('src', 'manifest.d', name),
+		]),
 ]
 
 /**
@@ -39,7 +45,12 @@ function filtersOf(node, where = '', out = []) {
 		node.forEach((child, i) => filtersOf(child, `${where}[${i}]`, out))
 	} else if (node && typeof node === 'object') {
 		const filter = node.content?.filter
-		if (node.type === 'object-list' && filter && typeof filter === 'object' && !Array.isArray(filter)) {
+		if (
+			node.type === 'object-list'
+			&& filter
+			&& typeof filter === 'object'
+			&& !Array.isArray(filter)
+		) {
 			out.push({ where: `${where} ${node.id}`, filter })
 		}
 		for (const [key, value] of Object.entries(node)) {
@@ -51,9 +62,11 @@ function filtersOf(node, where = '', out = []) {
 
 describe('list widgets that read one object by its identifier', () => {
 	it('never filter on a plain id', () => {
-		const onId = sources.flatMap(([file, tree]) => filtersOf(tree)
-			.filter(({ filter }) => Object.hasOwn(filter, 'id'))
-			.map(({ where }) => `${file} ${where}`))
+		const onId = sources.flatMap(([file, tree]) =>
+			filtersOf(tree)
+				.filter(({ filter }) => Object.hasOwn(filter, 'id'))
+				.map(({ where }) => `${file} ${where}`),
+		)
 		expect(onId).toEqual([])
 	})
 

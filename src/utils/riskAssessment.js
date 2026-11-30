@@ -16,7 +16,12 @@
  * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-008-a-risk-score-is-computed-before-approval
  */
 function asNumber(value) {
-	if (value === null || value === undefined || value === '' || typeof value === 'boolean') {
+	if (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| typeof value === 'boolean'
+	) {
 		return null
 	}
 	const number = Number(value)
@@ -37,10 +42,19 @@ export function riskBasisRows(basis) {
 		return []
 	}
 	return basis
-		.filter((row) => row && typeof row === 'object' && typeof row.property === 'string' && row.property !== '')
+		.filter(
+			(row) =>
+				row
+				&& typeof row === 'object'
+				&& typeof row.property === 'string'
+				&& row.property !== '',
+		)
 		.map((row) => ({
 			property: row.property,
-			value: row.value === null || row.value === undefined ? '' : String(row.value),
+			value:
+				row.value === null || row.value === undefined
+					? ''
+					: String(row.value),
 			points: asNumber(row.points) ?? 0,
 		}))
 }

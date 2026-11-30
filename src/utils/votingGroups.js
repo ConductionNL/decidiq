@@ -40,7 +40,9 @@ function refOf(value) {
  * @return {string} The body id, or '' when the meeting names none.
  */
 export function meetingBodyId(meeting) {
-	return refOf(meeting?.governanceBody ?? meeting?.['@self']?.relations?.governanceBody)
+	return refOf(
+		meeting?.governanceBody ?? meeting?.['@self']?.relations?.governanceBody,
+	)
 }
 
 /**
@@ -57,7 +59,10 @@ export function votingGroupChoices(groups, bodyId) {
 		return []
 	}
 	return (Array.isArray(groups) ? groups : [])
-		.filter((group) => group?.active !== false && refOf(group?.governanceBody) === bodyId)
+		.filter(
+			(group) =>
+				group?.active !== false && refOf(group?.governanceBody) === bodyId,
+		)
 		.map((group) => votingGroupRows([group])[0])
 		.filter((row) => row.id !== '')
 		.sort((a, b) => a.name.localeCompare(b.name))
@@ -71,6 +76,10 @@ export function votingGroupChoices(groups, bodyId) {
  * @return {Array<string>} The names.
  */
 export function excludedMemberNames(round) {
-	const members = Array.isArray(round?.excludedGroupMembers) ? round.excludedGroupMembers : []
-	return members.map((member) => String(member?.name || member?.id || '')).filter((name) => name !== '')
+	const members = Array.isArray(round?.excludedGroupMembers)
+		? round.excludedGroupMembers
+		: []
+	return members
+		.map((member) => String(member?.name || member?.id || ''))
+		.filter((name) => name !== '')
 }

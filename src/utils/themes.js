@@ -37,7 +37,9 @@ export const KIND_LABELS = {
  * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-002-a-theme-shows-a-timeline-of-what-belongs-to-it
  */
 export function timelineUrl(themeId) {
-	return generateUrl(`/apps/decidiq/api/themes/${encodeURIComponent(themeId)}/timeline`)
+	return generateUrl(
+		`/apps/decidiq/api/themes/${encodeURIComponent(themeId)}/timeline`,
+	)
 }
 
 /**
@@ -65,7 +67,9 @@ export function themeUrl(themeId = '') {
 export function idsOf(value) {
 	if (!Array.isArray(value)) return []
 	return value
-		.map((item) => (item && typeof item === 'object' ? (item.id || item.uuid || '') : item))
+		.map((item) =>
+			item && typeof item === 'object' ? item.id || item.uuid || '' : item,
+		)
 		.filter((id) => typeof id === 'string' && id !== '')
 }
 

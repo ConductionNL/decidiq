@@ -29,14 +29,26 @@ export const TERMINAL_TASK_STATES = ['completed', 'terminated', 'disabled']
  * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 export function compiledSteps(route) {
-	const steps = Array.isArray(route?.steps) ? route.steps.filter((s) => s && typeof s === 'object') : []
-	const withOrder = steps.map((step, index) => ({ step, order: Number(step.order) > 0 ? Number(step.order) : index + 1 }))
+	const steps = Array.isArray(route?.steps)
+		? route.steps.filter((s) => s && typeof s === 'object')
+		: []
+	const withOrder = steps.map((step, index) => ({
+		step,
+		order: Number(step.order) > 0 ? Number(step.order) : index + 1,
+	}))
 	const orders = [...new Set(withOrder.map((s) => s.order))].sort((a, b) => a - b)
 	const out = []
 	for (const order of orders) {
-		withOrder.filter((s) => s.order === order).forEach((s, i) => {
-			out.push({ ...s.step, order, slot: i + 1, node: `step-${order}-${i + 1}` })
-		})
+		withOrder
+			.filter((s) => s.order === order)
+			.forEach((s, i) => {
+				out.push({
+					...s.step,
+					order,
+					slot: i + 1,
+					node: `step-${order}-${i + 1}`,
+				})
+			})
 	}
 	return out
 }
@@ -69,7 +81,12 @@ function createdOf(task) {
  * @return {boolean} True for a lapse.
  */
 function lapsed(task) {
-	return task?.metadata?.timedOut === true || (!!task?.onTimeout && !task?.completedBy && TERMINAL_TASK_STATES.includes(task?.state))
+	return (
+		task?.metadata?.timedOut === true
+		|| (!!task?.onTimeout
+			&& !task?.completedBy
+			&& TERMINAL_TASK_STATES.includes(task?.state))
+	)
 }
 
 /**
@@ -140,7 +157,11 @@ function stageStatus(latest, done) {
  */
 function outcomeFields(latest, done) {
 	if (!done) return { outcome: '', decidedAt: '', lapsed: false }
-	return { outcome: latest.outcome || '', decidedAt: latest.completedAt || '', lapsed: lapsed(latest) }
+	return {
+		outcome: latest.outcome || '',
+		decidedAt: latest.completedAt || '',
+		lapsed: lapsed(latest),
+	}
 }
 
 /**
@@ -165,7 +186,9 @@ function substituteOf(step, latest, done) {
  * @return {object} The row.
  */
 function stageRow(step, all) {
-	const own = all.filter((t) => nodeOf(t) === step.node).sort((a, b) => createdOf(a) - createdOf(b))
+	const own = all
+		.filter((t) => nodeOf(t) === step.node)
+		.sort((a, b) => createdOf(a) - createdOf(b))
 	const latest = own.length ? own[own.length - 1] : null
 	const done = latest !== null && TERMINAL_TASK_STATES.includes(latest.state)
 	return {
@@ -173,7 +196,10 @@ function stageRow(step, all) {
 		status: stageStatus(latest, done),
 		...outcomeFields(latest, done),
 		substitute: substituteOf(step, latest, done),
-		history: own.slice(0, -1).filter((t) => TERMINAL_TASK_STATES.includes(t.state)).map(entryOf),
+		history: own
+			.slice(0, -1)
+			.filter((t) => TERMINAL_TASK_STATES.includes(t.state))
+			.map(entryOf),
 		task: latest ? latest.uuid || latest.id || null : null,
 	}
 }

@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -107,7 +106,10 @@ async function attach(page: Page, name: string, content: string): Promise<number
  * @param page     A page with the administrator's session.
  * @param settings The settings to save.
  */
-async function saveSettings(page: Page, settings: Record<string, string>): Promise<void> {
+async function saveSettings(
+	page: Page,
+	settings: Record<string, string>,
+): Promise<void> {
 	const resp = await page.request.put(`${APP}/api/settings`, {
 		headers: await writeHeaders(page),
 		data: settings,
@@ -159,8 +161,12 @@ test.beforeAll(async ({ browser }) => {
 		const data = await current.json()
 		const values = data?.config ?? data ?? {}
 		savedSettings = {
-			accessibility_enforcement_mode: String(values.accessibility_enforcement_mode ?? 'warn'),
-			accessibility_scan_on_upload: String(values.accessibility_scan_on_upload ?? 'true'),
+			accessibility_enforcement_mode: String(
+				values.accessibility_enforcement_mode ?? 'warn',
+			),
+			accessibility_scan_on_upload: String(
+				values.accessibility_scan_on_upload ?? 'true',
+			),
 		}
 	}
 	// No background scan races the on-demand ones below.
@@ -169,10 +175,13 @@ test.beforeAll(async ({ browser }) => {
 		accessibility_scan_on_upload: 'false',
 	})
 
-	const created = await page.request.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
-		headers: basic(ADMIN_USER, ADMIN_PASS),
-		data: { userid: outsider, password },
-	})
+	const created = await page.request.post(
+		`${BASE}/ocs/v2.php/cloud/users?format=json`,
+		{
+			headers: basic(ADMIN_USER, ADMIN_PASS),
+			data: { userid: outsider, password },
+		},
+	)
 	expect(created.ok(), await created.text()).toBe(true)
 
 	const body = await createObject(page, ledger, 'governance-body', {
@@ -236,7 +245,9 @@ test('the scan endpoint reports the tagged PDF as passing and the scanned image 
 })
 
 // @e2e document-accessibility-check::req-001-the-caller-must-be-able-to-read-the-source
-test('a user who may not read the agenda item cannot scan its papers', async ({ playwright }) => {
+test('a user who may not read the agenda item cannot scan its papers', async ({
+	playwright,
+}) => {
 	const stranger = await playwright.request.newContext({
 		extraHTTPHeaders: basic(outsider, password),
 		storageState: { cookies: [], origins: [] },
@@ -248,7 +259,9 @@ test('a user who may not read the agenda item cannot scan its papers', async ({ 
 
 // @e2e document-accessibility-check::req-002-each-attachment-shows-its-badge
 // @e2e document-accessibility-check::req-004-remediation-guidance-per-finding
-test('each paper shows its badge, and the failing one explains how to fix it', async ({ page }) => {
+test('each paper shows its badge, and the failing one explains how to fix it', async ({
+	page,
+}) => {
 	const block = await openAccessibility(page)
 	await expect(block).toContainText('heuristic')
 	await expect(block.getByTestId('accessibility-badge-pass')).toBeVisible()
@@ -268,25 +281,34 @@ test('a paper added while scan-on-upload is off shows Not checked, and Check now
 }) => {
 	fileIds[LATE] = await attach(page, LATE, fixture(TAGGED))
 	const block = await openAccessibility(page)
-	const row = block.getByTestId('document-accessibility-row').filter({ hasText: LATE })
+	const row = block
+		.getByTestId('document-accessibility-row')
+		.filter({ hasText: LATE })
 	await expect(row.getByTestId('accessibility-badge-not-scanned')).toBeVisible()
 
 	await row.getByTestId('document-accessibility-scan').click()
-	await expect(row.getByTestId('accessibility-badge-pass')).toBeVisible({ timeout: 15_000 })
+	await expect(row.getByTestId('accessibility-badge-pass')).toBeVisible({
+		timeout: 15_000,
+	})
 	await expect(row.getByTestId('document-accessibility-scan')).toHaveCount(0)
 })
 
 // @e2e document-accessibility-check::req-003-block-mode-needs-a-reason
-test('publishing past a failing paper in block mode asks for a reason first', async ({ page }) => {
+test('publishing past a failing paper in block mode asks for a reason first', async ({
+	page,
+}) => {
 	await saveSettings(page, {
 		accessibility_enforcement_mode: 'block',
 		accessibility_scan_on_upload: 'false',
 	})
 
 	// Without the UI: the server holds the publication back on its own.
-	const direct = await page.request.post(`${APP}/api/agendas/${meetingId}/publish`, {
-		headers: await writeHeaders(page),
-	})
+	const direct = await page.request.post(
+		`${APP}/api/agendas/${meetingId}/publish`,
+		{
+			headers: await writeHeaders(page),
+		},
+	)
 	expect(direct.status()).toBe(409)
 	const refusal = await direct.json()
 	expect(refusal.error).toBe('accessibility-gate')
@@ -303,18 +325,23 @@ test('publishing past a failing paper in block mode asks for a reason first', as
 	const dialog = page.getByTestId('accessibility-gate-dialog')
 	await expect(dialog).toBeVisible()
 	await expect(
-		dialog.getByTestId('accessibility-gate-document').filter({ hasText: SCANNED }),
+		dialog
+			.getByTestId('accessibility-gate-document')
+			.filter({ hasText: SCANNED }),
 	).toBeVisible()
 	const confirm = dialog.getByTestId('accessibility-gate-confirm')
 	await expect(confirm).toBeDisabled()
 
-	await dialog.getByTestId('accessibility-gate-reason').locator('textarea').fill(
-		'Wettelijke termijn; toegankelijke versie volgt binnen een week',
-	)
+	await dialog
+		.getByTestId('accessibility-gate-reason')
+		.locator('textarea')
+		.fill('Wettelijke termijn; toegankelijke versie volgt binnen een week')
 	await expect(confirm).toBeEnabled()
 	await confirm.click()
 	await expect(dialog).toHaveCount(0)
-	await expect(page.getByTestId('agenda-published-on')).toBeVisible({ timeout: 15_000 })
+	await expect(page.getByTestId('agenda-published-on')).toBeVisible({
+		timeout: 15_000,
+	})
 })
 
 // @e2e document-accessibility-check::req-003-the-dialog-is-keyboard-operable
@@ -360,7 +387,9 @@ test('the gate dialog closes with Escape without publishing', async ({ page }) =
 })
 
 // @e2e document-accessibility-check::req-005-aggregate-report-per-body-and-period
-test('the accessibility report shows the counts and exports them as CSV', async ({ page }) => {
+test('the accessibility report shows the counts and exports them as CSV', async ({
+	page,
+}) => {
 	await page.goto(`${APP}/reports/accessibility`)
 	await expect(page.getByText('Passed').first()).toBeVisible()
 	await expect(page.getByText('Failed').first()).toBeVisible()

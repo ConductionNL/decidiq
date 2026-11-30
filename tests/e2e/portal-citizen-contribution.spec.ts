@@ -73,11 +73,17 @@ test.afterAll(async () => {
  * @param subjectRef The resident this session speaks for.
  * @return The bearer token.
  */
-async function residentToken(request: APIRequestContext, subjectRef: string): Promise<string> {
+async function residentToken(
+	request: APIRequestContext,
+	subjectRef: string,
+): Promise<string> {
 	const resp = await request.post(`${PORTAL}/session/dev-login`, {
 		data: { audience: 'citizen', subjectRef },
 	})
-	expect(resp.ok(), 'portaliq dev-login needs portaliq dev_login_enabled = yes and the dev-org organisation (a 503 is its rate limit)').toBeTruthy()
+	expect(
+		resp.ok(),
+		'portaliq dev-login needs portaliq dev_login_enabled = yes and the dev-org organisation (a 503 is its rate limit)',
+	).toBeTruthy()
 	const token = (await resp.json()).token as string
 	expect(token, 'dev-login returned no token').toBeTruthy()
 	return token
@@ -109,8 +115,13 @@ async function consultation(status: 'open' | 'closed'): Promise<string> {
  * @param token   The resident's bearer token.
  * @return The reactions.
  */
-async function myReactions(request: APIRequestContext, token: string): Promise<any[]> {
-	const resp = await request.get(REACTIONS, { headers: { Authorization: `Bearer ${token}` } })
+async function myReactions(
+	request: APIRequestContext,
+	token: string,
+): Promise<any[]> {
+	const resp = await request.get(REACTIONS, {
+		headers: { Authorization: `Bearer ${token}` },
+	})
 	expect(resp.ok(), `GET ${REACTIONS}: ${resp.status()}`).toBeTruthy()
 	const body = await resp.json()
 	return body.results ?? body.objects ?? body.items ?? []
@@ -118,7 +129,9 @@ async function myReactions(request: APIRequestContext, token: string): Promise<a
 
 // @e2e portal-citizen-create-actions::a-citizen-reacts-to-an-open-consultation
 // @e2e portal-citizen-create-actions::a-resident-reacts-and-the-griffie-approves
-test('a resident reacts on the portal, the griffie approves, and Mijn inspraak follows', async ({ request }) => {
+test('a resident reacts on the portal, the griffie approves, and Mijn inspraak follows', async ({
+	request,
+}) => {
 	const consultationId = await consultation('open')
 	const token = await residentToken(request, `${TAG}-jan-willem`)
 	const text = `${TAG} Meer bomen op het plein, graag.`
@@ -132,27 +145,38 @@ test('a resident reacts on the portal, the griffie approves, and Mijn inspraak f
 	ledger.track('consultation-reaction', reactionId)
 
 	// The griffie sees it on the consultation's moderation list, pending.
-	const pending = await listObjects(admin, 'consultation-reaction', { _search: text })
+	const pending = await listObjects(admin, 'consultation-reaction', {
+		_search: text,
+	})
 	const onTheList = pending.results.filter((row) => row?.body === text)
 	expect(onTheList, 'the reaction reached decidiq once').toHaveLength(1)
 	expect(onTheList[0].moderationStatus).toBe('pending')
 	expect(onTheList[0].consultation).toBe(consultationId)
 
 	// Mijn inspraak lists it as in behandeling (pending).
-	const before = (await myReactions(request, token)).filter((row) => row?.body === text)
+	const before = (await myReactions(request, token)).filter(
+		(row) => row?.body === text,
+	)
 	expect(before).toHaveLength(1)
 	expect(before[0].moderationStatus).toBe('pending')
 
 	// The griffie approves it; Mijn inspraak shows it approved.
-	const approved = await appPost(admin, `/participation/reactions/${reactionId}/approve`)
+	const approved = await appPost(
+		admin,
+		`/participation/reactions/${reactionId}/approve`,
+	)
 	expect(approved.ok(), await describeResponse(approved)).toBeTruthy()
-	const after = (await myReactions(request, token)).filter((row) => row?.body === text)
+	const after = (await myReactions(request, token)).filter(
+		(row) => row?.body === text,
+	)
 	expect(after).toHaveLength(1)
 	expect(after[0].moderationStatus).toBe('approved')
 })
 
 // @e2e portal-citizen-create-actions::a-reaction-on-a-closed-consultation-is-refused-end-to-end
-test('a reaction on a closed consultation is refused and nothing is created', async ({ request }) => {
+test('a reaction on a closed consultation is refused and nothing is created', async ({
+	request,
+}) => {
 	const consultationId = await consultation('closed')
 	const token = await residentToken(request, `${TAG}-closed`)
 	const text = `${TAG} Te laat.`
@@ -163,10 +187,20 @@ test('a reaction on a closed consultation is refused and nothing is created', as
 	})
 	// 409 `refused`: the site reads it as "Dit kan voor dit item niet meer."
 	// (portaliq site-forms REQ-ORR-001), not as a failure of the store.
-	expect(submitted.status(), 'the portal refuses the reaction as no longer possible').toBe(409)
+	expect(
+		submitted.status(),
+		'the portal refuses the reaction as no longer possible',
+	).toBe(409)
 	expect(await submitted.json()).toEqual({ error: 'refused' })
 
-	const { results } = await listObjects(admin, 'consultation-reaction', { _search: text })
-	expect(results.filter((row) => row?.body === text), 'no reaction was created in decidiq').toHaveLength(0)
-	expect((await myReactions(request, token)).filter((row) => row?.body === text)).toHaveLength(0)
+	const { results } = await listObjects(admin, 'consultation-reaction', {
+		_search: text,
+	})
+	expect(
+		results.filter((row) => row?.body === text),
+		'no reaction was created in decidiq',
+	).toHaveLength(0)
+	expect(
+		(await myReactions(request, token)).filter((row) => row?.body === text),
+	).toHaveLength(0)
 })

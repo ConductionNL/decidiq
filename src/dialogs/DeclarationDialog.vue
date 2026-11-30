@@ -16,7 +16,12 @@
 		@closing="$emit('close')">
 		<div class="decidiq-declaration">
 			<p v-if="position">
-				{{ t('decidiq', '{role} at {organisation}', { role: position.role || '', organisation: position.organisation || '' }) }}
+				{{
+					t('decidiq', '{role} at {organisation}', {
+						role: position.role || '',
+						organisation: position.organisation || '',
+					})
+				}}
 			</p>
 			<template v-for="field in fields" :key="field.key">
 				<NcSelect
@@ -26,7 +31,9 @@
 					:options="field.options"
 					label="label"
 					:data-testid="`declaration-${field.key}`"
-					@update:modelValue="(option) => (form[field.key] = option ? option.id : '')" />
+					@update:modelValue="
+						(option) => (form[field.key] = option ? option.id : '')
+					" />
 				<NcCheckboxRadioSwitch
 					v-else-if="field.kind === 'switch'"
 					v-model="form[field.key]"
@@ -40,7 +47,7 @@
 					<input
 						v-model="form[field.key]"
 						type="date"
-						:data-testid="`declaration-${field.key}`">
+						:data-testid="`declaration-${field.key}`" />
 				</label>
 				<NcTextField
 					v-else
@@ -69,8 +76,19 @@
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
-import { DIALOG_KINDS, emptyForm, formIsValid, MAX_TEXT_LENGTH } from '../utils/ownDeclarations.js'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcDialog,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
+import {
+	DIALOG_KINDS,
+	emptyForm,
+	formIsValid,
+	MAX_TEXT_LENGTH,
+} from '../utils/ownDeclarations.js'
 
 export default {
 	name: 'DeclarationDialog',
@@ -79,7 +97,12 @@ export default {
 
 	props: {
 		/** Which form: position, gift or end */
-		kind: { type: String, required: true, validator: (kind) => DIALOG_KINDS.includes(kind) },
+		kind: {
+			type: String,
+			required: true,
+			validator: (kind) => DIALOG_KINDS.includes(kind),
+		},
+
 		/** The governance bodies to choose from, as `{ id, label }` options */
 		bodies: { type: Array, default: () => [] },
 		/** The position being ended, for `end` */
@@ -123,8 +146,18 @@ export default {
 			if (this.kind === 'end') confirm = this.t('decidiq', 'End position')
 			else if (this.kind === 'gift') confirm = this.t('decidiq', 'Save')
 			return [
-				{ id: 'confirm', label: confirm, variant: 'primary', disabled: this.saving || !this.valid },
-				{ id: 'cancel', label: this.t('decidiq', 'Cancel'), variant: 'secondary', disabled: false },
+				{
+					id: 'confirm',
+					label: confirm,
+					variant: 'primary',
+					disabled: this.saving || !this.valid,
+				},
+				{
+					id: 'cancel',
+					label: this.t('decidiq', 'Cancel'),
+					variant: 'secondary',
+					disabled: false,
+				},
 			]
 		},
 
@@ -136,17 +169,41 @@ export default {
 		 */
 		fields() {
 			const t = (text) => this.t('decidiq', text)
-			if (this.kind === 'end') return [{ key: 'endDate', kind: 'date', label: t('End date') }]
-			const body = { key: 'governanceBody', label: t('Governance body'), options: this.bodies }
+			if (this.kind === 'end')
+				return [{ key: 'endDate', kind: 'date', label: t('End date') }]
+			const body = {
+				key: 'governanceBody',
+				label: t('Governance body'),
+				options: this.bodies,
+			}
 			if (this.kind === 'gift') {
 				return [
 					body,
-					{ key: 'type', label: t('Type'), options: [{ id: 'gift', label: t('Gift') }, { id: 'invitation', label: t('Invitation') }] },
+					{
+						key: 'type',
+						label: t('Type'),
+						options: [
+							{ id: 'gift', label: t('Gift') },
+							{ id: 'invitation', label: t('Invitation') },
+						],
+					},
 					{ key: 'giver', label: t('Giver') },
 					{ key: 'description', label: t('Description') },
-					{ key: 'estimatedValue', kind: 'number', label: t('Value (EUR)') },
+					{
+						key: 'estimatedValue',
+						kind: 'number',
+						label: t('Value (EUR)'),
+					},
 					{ key: 'receivedOn', kind: 'date', label: t('Received on') },
-					{ key: 'decision', label: t('Decision'), options: [{ id: 'accepted', label: t('Accepted') }, { id: 'refused', label: t('Refused') }, { id: 'transferred', label: t('Handed over') }] },
+					{
+						key: 'decision',
+						label: t('Decision'),
+						options: [
+							{ id: 'accepted', label: t('Accepted') },
+							{ id: 'refused', label: t('Refused') },
+							{ id: 'transferred', label: t('Handed over') },
+						],
+					},
 					{ key: 'notes', label: t('Note (optional)') },
 				]
 			}
@@ -176,7 +233,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010-self-service-register-pages-compliance-view-and-dashboard-kpi
 		 */
 		selected(field) {
-			return field.options.find((option) => option.id === this.form[field.key]) || null
+			return (
+				field.options.find((option) => option.id === this.form[field.key])
+				|| null
+			)
 		},
 
 		/**

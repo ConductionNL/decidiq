@@ -49,7 +49,11 @@
 					v-for="member in members"
 					:key="member.id"
 					class="recorded-votes__member"
-					:class="{ 'recorded-votes__member--refused': refusedIds.includes(member.id) }"
+					:class="{
+						'recorded-votes__member--refused': refusedIds.includes(
+							member.id,
+						),
+					}"
 					:data-testid="`recorded-votes-member-${member.id}`">
 					<legend class="recorded-votes__name">
 						{{ member.displayName || member.id }}
@@ -218,7 +222,8 @@ export default {
 					})
 				} else {
 					this.message =
-						refusal.message || this.t('decidiq', 'Try again in a moment.')
+						refusal.message
+						|| this.t('decidiq', 'Try again in a moment.')
 				}
 			} finally {
 				this.saving = false

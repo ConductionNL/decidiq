@@ -61,7 +61,12 @@
 <script>
 import axios from '@nextcloud/axios'
 import { NcLoadingIcon } from '@nextcloud/vue'
-import { viewRows, viewsRefusal, viewsUrl, viewTime } from '../../utils/restrictedPaperViews.js'
+import {
+	viewRows,
+	viewsRefusal,
+	viewsUrl,
+	viewTime,
+} from '../../utils/restrictedPaperViews.js'
 import { objectIdLoader } from './objectIdLoader.js'
 
 export default {
@@ -91,7 +96,10 @@ export default {
 				this.rows = viewRows(response.data?.views)
 			} catch (e) {
 				this.rows = []
-				this.error = viewsRefusal(e, this.t('decidiq', 'The openings could not be read.'))
+				this.error = viewsRefusal(
+					e,
+					this.t('decidiq', 'The openings could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}

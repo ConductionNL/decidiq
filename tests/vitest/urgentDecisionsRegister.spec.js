@@ -10,17 +10,35 @@
  * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
  */
 import { describe, expect, it } from 'vitest'
-import { canDeclare, canReport, declarationBody } from '../../src/services/urgency.js'
+import {
+	canDeclare,
+	canReport,
+	declarationBody,
+} from '../../src/services/urgency.js'
 
 describe('declarationBody', () => {
 	it('posts the reason, the declaring body and the office, trimmed', () => {
-		expect(declarationBody({ reason: '  Dreigende wanordelijkheden ', body: { id: 'body-college', label: 'College' }, office: ' Burgemeester ' }))
-			.toEqual({ reason: 'Dreigende wanordelijkheden', urgencyDeclaredByBody: 'body-college', urgencyDeclaredInOffice: 'Burgemeester' })
+		expect(
+			declarationBody({
+				reason: '  Dreigende wanordelijkheden ',
+				body: { id: 'body-college', label: 'College' },
+				office: ' Burgemeester ',
+			}),
+		).toEqual({
+			reason: 'Dreigende wanordelijkheden',
+			urgencyDeclaredByBody: 'body-college',
+			urgencyDeclaredInOffice: 'Burgemeester',
+		})
 	})
 
 	it('accepts the body as an id and leaves an empty office out', () => {
-		expect(declarationBody({ reason: 'Brand', body: 'body-college', office: '  ' }))
-			.toEqual({ reason: 'Brand', urgencyDeclaredByBody: 'body-college', urgencyDeclaredInOffice: null })
+		expect(
+			declarationBody({ reason: 'Brand', body: 'body-college', office: '  ' }),
+		).toEqual({
+			reason: 'Brand',
+			urgencyDeclaredByBody: 'body-college',
+			urgencyDeclaredInOffice: null,
+		})
 	})
 
 	it('sends an empty body when none is picked, so the server names the field', () => {
@@ -31,7 +49,9 @@ describe('declarationBody', () => {
 
 describe('canDeclare', () => {
 	it('needs a reason and a declaring body', () => {
-		expect(canDeclare({ reason: 'Brand', body: { id: 'body-college' } })).toBe(true)
+		expect(canDeclare({ reason: 'Brand', body: { id: 'body-college' } })).toBe(
+			true,
+		)
 		expect(canDeclare({ reason: 'Brand', body: null })).toBe(false)
 		expect(canDeclare({ reason: '   ', body: 'body-college' })).toBe(false)
 	})
@@ -43,7 +63,12 @@ describe('canReport', () => {
 	})
 
 	it('hides it once a report date is set, or when nothing waits', () => {
-		expect(canReport({ isUrgent: true, reportedToRatifyingBodyAt: '2026-10-06' }, { awaiting: true })).toBe(false)
+		expect(
+			canReport(
+				{ isUrgent: true, reportedToRatifyingBodyAt: '2026-10-06' },
+				{ awaiting: true },
+			),
+		).toBe(false)
 		expect(canReport({ isUrgent: true }, { awaiting: false })).toBe(false)
 		expect(canReport(null, null)).toBe(false)
 	})

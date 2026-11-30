@@ -27,7 +27,12 @@
 					</span>
 				</span>
 				<span v-if="row.annotationsExport" class="decidiq-checklist__note">
-					{{ t('decidiq', 'The member downloads their own annotations themselves:') }}
+					{{
+						t(
+							'decidiq',
+							'The member downloads their own annotations themselves:',
+						)
+					}}
 					<a
 						:href="annotationsExportUrl"
 						data-testid="onboarding-checklist-annotations-export"
@@ -35,7 +40,9 @@
 						{{ t('decidiq', 'Own-annotations export') }}
 					</a>
 				</span>
-				<span class="decidiq-checklist__status">{{ statusLabel(row.status) }}</span>
+				<span class="decidiq-checklist__status">{{
+					statusLabel(row.status)
+				}}</span>
 				<span class="decidiq-checklist__actions">
 					<NcButton
 						v-if="row.canComplete"
@@ -150,7 +157,10 @@ export default {
 			this.busy = true
 			try {
 				const response = await acceptedOrThrow(
-					await putJson(stepPath(this.kind, String(this.objectId), index), { status }),
+					await putJson(
+						stepPath(this.kind, String(this.objectId), index),
+						{ status },
+					),
 				)
 				this.record = await response.json().catch(() => ({}))
 			} catch (e) {

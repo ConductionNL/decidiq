@@ -40,7 +40,8 @@ export async function runModeration(call, fallback) {
  * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
  */
 export function optionalPositiveInt(value) {
-	if (value === null || value === undefined || String(value).trim() === '') return null
+	if (value === null || value === undefined || String(value).trim() === '')
+		return null
 	const number = Number(value)
 	return Number.isInteger(number) && number > 0 ? number : null
 }
@@ -84,7 +85,10 @@ export async function meetingOptions(bodyId, currentMeetingId, now = Date.now())
 	let rows
 	try {
 		const { data } = await axios.get(
-			generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: 'decidiq', schema: 'meeting' }),
+			generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
+				register: 'decidiq',
+				schema: 'meeting',
+			}),
 			{ params },
 		)
 		rows = rowsOf(data)
@@ -94,10 +98,19 @@ export async function meetingOptions(bodyId, currentMeetingId, now = Date.now())
 	return rows
 		.filter((row) => row?.id && row.id !== currentMeetingId)
 		.filter((row) => !(Date.parse(row.scheduledDate ?? '') < now))
-		.sort((a, b) => String(a.scheduledDate ?? '').localeCompare(String(b.scheduledDate ?? '')))
+		.sort((a, b) =>
+			String(a.scheduledDate ?? '').localeCompare(
+				String(b.scheduledDate ?? ''),
+			),
+		)
 		.map((row) => ({
 			id: row.id,
-			label: [row.title || row.id, row.scheduledDate ? String(row.scheduledDate).slice(0, 10) : ''].filter(Boolean).join(' · '),
+			label: [
+				row.title || row.id,
+				row.scheduledDate ? String(row.scheduledDate).slice(0, 10) : '',
+			]
+				.filter(Boolean)
+				.join(' · '),
 		}))
 }
 
@@ -113,7 +126,10 @@ export async function agendaItemOptions(meetingId) {
 	let rows
 	try {
 		const { data } = await axios.get(
-			generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: 'decidiq', schema: 'agenda-item' }),
+			generateUrl('/apps/openregister/api/objects/{register}/{schema}', {
+				register: 'decidiq',
+				schema: 'agenda-item',
+			}),
 			{ params: { meeting: meetingId, _limit: 200 } },
 		)
 		rows = rowsOf(data)
@@ -123,5 +139,10 @@ export async function agendaItemOptions(meetingId) {
 	return rows
 		.filter((row) => row?.id && row.meeting === meetingId)
 		.sort((a, b) => (Number(a.orderNumber) || 0) - (Number(b.orderNumber) || 0))
-		.map((row) => ({ id: row.id, label: [row.orderNumber, row.title || row.id].filter((v) => v !== undefined && v !== null && v !== '').join('. ') }))
+		.map((row) => ({
+			id: row.id,
+			label: [row.orderNumber, row.title || row.id]
+				.filter((v) => v !== undefined && v !== null && v !== '')
+				.join('. '),
+		}))
 }

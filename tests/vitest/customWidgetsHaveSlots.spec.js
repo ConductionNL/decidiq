@@ -20,7 +20,9 @@ import registry from '../../src/registry.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -29,8 +31,20 @@ const fragments = fs
 	.map((name) => readJson('src', 'manifest.d', name))
 
 const STRUCTURES = {
-	full: () => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', 'menu-layout.json')),
-	simple: () => buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', 'menu-layout.simple.json')),
+	full: () =>
+		buildProfiledManifest(
+			buildManifest,
+			readJson('src', 'manifest.json'),
+			fragments,
+			readJson('src', 'menu-layout.json'),
+		),
+	simple: () =>
+		buildProfiledManifest(
+			buildManifest,
+			readJson('src', 'manifest.json'),
+			fragments,
+			readJson('src', 'menu-layout.simple.json'),
+		),
 }
 
 /**
@@ -57,15 +71,19 @@ describe.each(Object.keys(STRUCTURES))('the %s structure', (structure) => {
 
 	it('gives every custom widget its slot', () => {
 		const missing = customWidgetsWithoutSlot(manifest)
-		if (missing.length) console.log(structure, 'MISSING', JSON.stringify(missing))
+		if (missing.length)
+			console.log(structure, 'MISSING', JSON.stringify(missing))
 		expect(missing).toEqual([])
 	})
 
 	it('names only registered components in its slots', () => {
-		const unknown = (manifest.pages ?? []).flatMap((page) => Object.entries(page.slots ?? {})
-			.filter(([, component]) => !registry[component])
-			.map(([slot, component]) => `${page.id} ${slot} ${component}`))
-		if (unknown.length) console.log(structure, 'UNKNOWN', JSON.stringify(unknown))
+		const unknown = (manifest.pages ?? []).flatMap((page) =>
+			Object.entries(page.slots ?? {})
+				.filter(([, component]) => !registry[component])
+				.map(([slot, component]) => `${page.id} ${slot} ${component}`),
+		)
+		if (unknown.length)
+			console.log(structure, 'UNKNOWN', JSON.stringify(unknown))
 		expect(unknown).toEqual([])
 	})
 })

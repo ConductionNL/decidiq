@@ -14,7 +14,9 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const read = (path) => JSON.parse(readFileSync(resolve(here, '../../', path), 'utf8'))
+function read(path) {
+	return JSON.parse(readFileSync(resolve(here, '../../', path), 'utf8'))
+}
 
 const fragment = read('src/manifest.d/records-management.json')
 const dashboard = fragment.pages.find((p) => p.id === 'ArchiveDashboard')
@@ -46,8 +48,15 @@ describe('the archive retention counters (REQ-RMA-007)', () => {
 	it('both sit on the archive dashboard and count through the list endpoint', () => {
 		for (const w of [overdue, unresolved]) {
 			expect(w.type).toBe('stat')
-			expect(w.content.source).toMatchObject({ register: 'decidiq', schema: 'archival-dossier', metric: 'count', via: 'list' })
-			expect(dashboard.config.layout.some((l) => l.widgetId === w.id)).toBe(true)
+			expect(w.content.source).toMatchObject({
+				register: 'decidiq',
+				schema: 'archival-dossier',
+				metric: 'count',
+				via: 'list',
+			})
+			expect(dashboard.config.layout.some((l) => l.widgetId === w.id)).toBe(
+				true,
+			)
 			expect(w.content.route.name).toBe('ArchivalDossiers')
 		}
 	})
@@ -58,7 +67,9 @@ describe('the archive retention counters (REQ-RMA-007)', () => {
 			for (let x = l.gridX; x < l.gridX + l.gridWidth; x++) {
 				for (let y = l.gridY; y < l.gridY + l.gridHeight; y++) {
 					const key = `${x},${y}`
-					expect(cells.has(key), `${l.widgetId} overlaps at ${key}`).toBe(false)
+					expect(cells.has(key), `${l.widgetId} overlaps at ${key}`).toBe(
+						false,
+					)
 					cells.add(key)
 				}
 			}
@@ -67,24 +78,36 @@ describe('the archive retention counters (REQ-RMA-007)', () => {
 
 	it('overdue means closed, routed to transfer, and the resolved archive action date before today', async () => {
 		const filter = overdue.content.source.filter
-		expect(filter).toEqual({ lifecycle: 'closed', disposition: 'transfer', '@self.retention.archiefactiedatum': { lt: '@today' } })
+		expect(filter).toEqual({
+			lifecycle: 'closed',
+			disposition: 'transfer',
+			'@self.retention.archiefactiedatum': { lt: '@today' },
+		})
 		const params = await sentParams(filter)
 		expect(params.get('lifecycle')).toBe('closed')
 		expect(params.get('disposition')).toBe('transfer')
 		// The date is read where OpenRegister writes it, never computed here.
-		expect(params.get('@self.retention.archiefactiedatum[lt]')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+		expect(params.get('@self.retention.archiefactiedatum[lt]')).toMatch(
+			/^\d{4}-\d{2}-\d{2}$/,
+		)
 	})
 
 	it('unresolved means OpenRegister resolved no archive nomination', async () => {
 		const params = await sentParams(unresolved.content.source.filter)
 		expect(params.get('@self.retention.archiefnominatie[isnull]')).toBe('true')
-		expect([...params.keys()].filter((k) => k !== '_limit')).toEqual(['@self.retention.archiefnominatie[isnull]'])
+		expect([...params.keys()].filter((k) => k !== '_limit')).toEqual([
+			'@self.retention.archiefnominatie[isnull]',
+		])
 	})
 
 	it('the index offers the same two sets as quick filters', () => {
-		const byLabel = Object.fromEntries(index.config.quickFilters.map((q) => [q.label, q.filter]))
+		const byLabel = Object.fromEntries(
+			index.config.quickFilters.map((q) => [q.label, q.filter]),
+		)
 		expect(byLabel['Transfer overdue']).toEqual(overdue.content.source.filter)
-		expect(byLabel['Retention not resolved']).toEqual(unresolved.content.source.filter)
+		expect(byLabel['Retention not resolved']).toEqual(
+			unresolved.content.source.filter,
+		)
 	})
 })
 
@@ -95,16 +118,37 @@ describe('the meetings-without-dossier counter (REQ-RMA-007)', () => {
 
 	it('sits on the archive dashboard and counts closed meetings through the list endpoint', () => {
 		expect(gap.type).toBe('stat')
-		expect(gap.content.source).toMatchObject({ register: 'decidiq', schema: 'meeting', metric: 'count', via: 'list' })
+		expect(gap.content.source).toMatchObject({
+			register: 'decidiq',
+			schema: 'meeting',
+			metric: 'count',
+			via: 'list',
+		})
 		expect(dashboard.config.layout.some((l) => l.widgetId === gap.id)).toBe(true)
-		expect(gap.content.route).toEqual({ name: 'Meetings', query: { lifecycle: 'closed', 'archivalDossier[isnull]': 'true' } })
+		expect(gap.content.route).toEqual({
+			name: 'Meetings',
+			query: { lifecycle: 'closed', 'archivalDossier[isnull]': 'true' },
+		})
 	})
 
 	it('is one isnull filter on the meeting, not an anti-join across schemas', async () => {
-		expect(gap.content.source.filter).toEqual({ lifecycle: 'closed', archivalDossier: { isnull: true } })
-		const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ total: 2 }) }))
+		expect(gap.content.source.filter).toEqual({
+			lifecycle: 'closed',
+			archivalDossier: { isnull: true },
+		})
+		const fetch = vi.fn(async () => ({
+			ok: true,
+			json: async () => ({ total: 2 }),
+		}))
 		vi.stubGlobal('fetch', fetch)
-		expect(await fetchListTotal('decidiq', 'meeting', gap.content.source.filter, {})).toBe(2)
+		expect(
+			await fetchListTotal(
+				'decidiq',
+				'meeting',
+				gap.content.source.filter,
+				{},
+			),
+		).toBe(2)
 		const url = String(fetch.mock.calls[0][0])
 		expect(url).toContain('/apps/openregister/api/objects/decidiq/meeting?')
 		const params = new URLSearchParams(url.split('?')[1])
@@ -113,9 +157,17 @@ describe('the meetings-without-dossier counter (REQ-RMA-007)', () => {
 	})
 
 	it('reads a property the register declares on the meeting', () => {
-		const fragment144 = read('lib/Settings/register.d/144-a-meeting-names-its-archival-dossier.json')
-		const property = fragment144.components.schemas.Meeting.properties.archivalDossier
+		const fragment144 = read(
+			'lib/Settings/register.d/144-a-meeting-names-its-archival-dossier.json',
+		)
+		const property =
+			fragment144.components.schemas.Meeting.properties.archivalDossier
 		expect(fragment144.components.schemas.Meeting.slug).toBe('meeting')
-		expect(property).toMatchObject({ type: 'string', format: 'uuid', $ref: 'archival-dossier', nullable: true })
+		expect(property).toMatchObject({
+			type: 'string',
+			format: 'uuid',
+			$ref: 'archival-dossier',
+			nullable: true,
+		})
 	})
 })

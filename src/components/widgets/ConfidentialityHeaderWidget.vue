@@ -31,8 +31,12 @@
 				:class="'cn-confidentiality-header__step--' + step.state"
 				:aria-current="step.state === 'current' ? 'step' : undefined"
 				:data-testid="`confidentiality-step-${step.key}`">
-				<span class="cn-confidentiality-header__label">{{ stepLabel(step.key) }}</span>
-				<span class="cn-confidentiality-header__state">{{ stateLabel(step.state) }}</span>
+				<span class="cn-confidentiality-header__label">{{
+					stepLabel(step.key)
+				}}</span>
+				<span class="cn-confidentiality-header__state">{{
+					stateLabel(step.state)
+				}}</span>
 			</li>
 		</ol>
 	</div>
@@ -98,7 +102,10 @@ export default {
 		headerText() {
 			const date = this.formatDate(this.headerLine?.deadline)
 			if (this.bodyLabel) {
-				return t('decidiq', 'Ratification by {body} no later than {date}', { body: this.bodyLabel, date })
+				return t('decidiq', 'Ratification by {body} no later than {date}', {
+					body: this.bodyLabel,
+					date,
+				})
 			}
 			return t('decidiq', 'Ratification no later than {date}', { date })
 		},
@@ -143,7 +150,11 @@ export default {
 			const d = new Date(value)
 			return Number.isNaN(d.getTime())
 				? String(value)
-				: d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+				: d.toLocaleDateString(undefined, {
+						day: 'numeric',
+						month: 'long',
+						year: 'numeric',
+					})
 		},
 
 		/**
@@ -171,7 +182,8 @@ export default {
 				id,
 				labelField: 'name',
 			}).catch(() => '')
-			if (id === this.headerLine?.bodyId && label !== id) this.bodyLabel = label || ''
+			if (id === this.headerLine?.bodyId && label !== id)
+				this.bodyLabel = label || ''
 		},
 	},
 }

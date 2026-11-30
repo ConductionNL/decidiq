@@ -28,13 +28,23 @@
 						data-testid="accessibility-gate-document">
 						<div class="decidiq-accessibility-gate__head">
 							<strong>{{ document.fileName }}</strong>
-							<AccessibilityBadge :status="document.status" :interactive="false" />
+							<AccessibilityBadge
+								:status="document.status"
+								:interactive="false" />
 						</div>
 						<ul v-if="document.findings.length > 0">
-							<li v-for="finding in document.findings" :key="finding.code">
+							<li
+								v-for="finding in document.findings"
+								:key="finding.code">
 								{{ finding.guidance || finding.code }}
-								<span v-if="finding.evidence" class="decidiq-accessibility-gate__evidence">
-									{{ t('decidiq', 'Seen: {evidence}', { evidence: finding.evidence }) }}
+								<span
+									v-if="finding.evidence"
+									class="decidiq-accessibility-gate__evidence">
+									{{
+										t('decidiq', 'Seen: {evidence}', {
+											evidence: finding.evidence,
+										})
+									}}
 								</span>
 							</li>
 						</ul>
@@ -45,7 +55,9 @@
 					v-model="reason"
 					data-testid="accessibility-gate-reason"
 					:label="t('decidiq', 'Why publish anyway')"
-					:helperText="t('decidiq', 'The reason is kept with the publication.')"
+					:helperText="
+						t('decidiq', 'The reason is kept with the publication.')
+					"
 					resize="vertical" />
 			</div>
 		</template>
@@ -95,9 +107,15 @@ export default {
 		/** What the dialog asks, by mode. */
 		intro() {
 			if (this.mode === 'block') {
-				return this.t('decidiq', 'These documents did not pass the accessibility check. Fix them in the source document and upload them again, or give a reason to publish anyway.')
+				return this.t(
+					'decidiq',
+					'These documents did not pass the accessibility check. Fix them in the source document and upload them again, or give a reason to publish anyway.',
+				)
 			}
-			return this.t('decidiq', 'These documents did not pass the accessibility check or were not checked. Fix them in the source document, or confirm to publish anyway.')
+			return this.t(
+				'decidiq',
+				'These documents did not pass the accessibility check or were not checked. Fix them in the source document, or confirm to publish anyway.',
+			)
 		},
 
 		/** The documents with their findings in the reader's language. */

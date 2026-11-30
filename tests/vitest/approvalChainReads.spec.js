@@ -44,7 +44,13 @@ describe('listStages', () => {
 
 	it('filters on the decision back-reference and sorts by sequence', async () => {
 		axios.get.mockResolvedValue({
-			data: { results: [{ id: 'b', sequence: 2 }, { id: 'x' }, { id: 'a', sequence: '1' }] },
+			data: {
+				results: [
+					{ id: 'b', sequence: 2 },
+					{ id: 'x' },
+					{ id: 'a', sequence: '1' },
+				],
+			},
 		})
 		const rows = await listStages('s1', 5)
 		expect(axios.get.mock.calls[0][1]).toEqual({
@@ -103,7 +109,9 @@ describe('listMandates', () => {
 
 	it('answers [] when the register answers nothing usable', async () => {
 		axios.get.mockResolvedValue({ data: null })
-		expect(await listMandates('bob', new Date('2026-09-27T12:00:00Z'))).toEqual([])
+		expect(await listMandates('bob', new Date('2026-09-27T12:00:00Z'))).toEqual(
+			[],
+		)
 		expect(axios.get.mock.calls[0][1]).toEqual({
 			params: { delegatePerson: 'bob', status: 'effective', _limit: 50 },
 		})
@@ -115,7 +123,9 @@ describe('isOverdue', () => {
 
 	it('is false for no stage, a non-active stage, no due date or a bad date', () => {
 		expect(isOverdue(null, now)).toBe(false)
-		expect(isOverdue({ status: 'pending', dueAt: '2026-01-01' }, now)).toBe(false)
+		expect(isOverdue({ status: 'pending', dueAt: '2026-01-01' }, now)).toBe(
+			false,
+		)
 		expect(isOverdue({ status: 'active' }, now)).toBe(false)
 		expect(isOverdue({ status: 'active', dueAt: 'soon' }, now)).toBe(false)
 	})

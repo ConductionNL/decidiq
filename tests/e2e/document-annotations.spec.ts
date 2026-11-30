@@ -29,7 +29,7 @@ const FILES = `${BASE}/index.php/apps/openregister/api/objects/decidiq/agenda-it
 const PAPER = 'tagged-paper.pdf'
 
 /** The paper this run attached, to remove afterwards; null when the item had one. */
-let attached: { itemId: string, fileId: number } | null = null
+let attached: { itemId: string; fileId: number } | null = null
 
 /** The agenda item's id, once looked up. */
 let itemId = ''
@@ -43,19 +43,38 @@ async function ensurePdfPaper(page: Page): Promise<void> {
 	if (itemId !== '') {
 		return
 	}
-	const list = await page.request.get(`${FILES}?_search=${encodeURIComponent(ITEM)}&_limit=20`)
+	const list = await page.request.get(
+		`${FILES}?_search=${encodeURIComponent(ITEM)}&_limit=20`,
+	)
 	expect(list.ok(), `list agenda items: ${list.status()}`).toBeTruthy()
-	const item = ((await list.json()).results ?? []).find((row: any) => row?.title === ITEM)
-	expect(item, `the agenda item "${ITEM}" exists (municipality example set)`).toBeTruthy()
+	const item = ((await list.json()).results ?? []).find(
+		(row: any) => row?.title === ITEM,
+	)
+	expect(
+		item,
+		`the agenda item "${ITEM}" exists (municipality example set)`,
+	).toBeTruthy()
 	itemId = String(item.id ?? item['@self']?.id)
 	const files = await page.request.get(`${FILES}/${itemId}/files`)
 	const existing = files.ok() ? ((await files.json()).results ?? []) : []
-	if (existing.some((file: any) => String(file?.mimetype ?? file?.mimeType ?? file?.type ?? '').includes('pdf'))) {
+	if (
+		existing.some((file: any) =>
+			String(file?.mimetype ?? file?.mimeType ?? file?.type ?? '').includes(
+				'pdf',
+			),
+		)
+	) {
 		return
 	}
 	const resp = await page.request.post(`${FILES}/${itemId}/files`, {
 		headers: await writeHeaders(page),
-		data: { name: PAPER, content: readFileSync(path.resolve(__dirname, 'fixtures', PAPER), 'latin1') },
+		data: {
+			name: PAPER,
+			content: readFileSync(
+				path.resolve(__dirname, 'fixtures', PAPER),
+				'latin1',
+			),
+		},
 	})
 	expect(resp.status(), await resp.text()).toBeLessThan(300)
 	const body = await resp.json()
@@ -70,10 +89,13 @@ async function ensurePdfPaper(page: Page): Promise<void> {
  */
 async function showAnnotateWidget(page: Page): Promise<void> {
 	const papersTab = page.getByRole('tab', { name: 'Papers' })
-	if (await papersTab.count() > 0) {
+	if ((await papersTab.count()) > 0) {
 		await papersTab.first().click()
 	}
-	await page.getByTestId('document-annotations-row').first().scrollIntoViewIfNeeded()
+	await page
+		.getByTestId('document-annotations-row')
+		.first()
+		.scrollIntoViewIfNeeded()
 }
 
 /**
@@ -102,7 +124,10 @@ test.afterAll(async ({ browser }) => {
 	}
 	const page = await browser.newPage()
 	await page.goto(`${BASE}/index.php/apps/decidiq/`)
-	await page.request.delete(`${FILES}/${attached.itemId}/files/${attached.fileId}`, { headers: await writeHeaders(page) })
+	await page.request.delete(
+		`${FILES}/${attached.itemId}/files/${attached.fileId}`,
+		{ headers: await writeHeaders(page) },
+	)
 	await page.close()
 })
 

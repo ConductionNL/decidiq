@@ -106,7 +106,10 @@ export default {
 		async save() {
 			const term = pickedTerm(this.startDate, this.endDate)
 			if (!term.valid) {
-				this.error = this.t('decidiq', 'The term cannot end before it begins.')
+				this.error = this.t(
+					'decidiq',
+					'The term cannot end before it begins.',
+				)
 				return
 			}
 			this.saving = true

@@ -24,14 +24,20 @@ export async function chooseLens(page: Page, label: string): Promise<void> {
 	const select = page.locator('.cn-quick-filter-bar__select').first()
 	// The select is `multiple`: each chosen lens is a tag with its own remove button.
 	const chosen = select.locator('.vs__deselect')
-	while (await chosen.count() > 0) {
+	while ((await chosen.count()) > 0) {
 		await chosen.first().click()
 	}
 
 	if (label !== 'All') {
 		await select.locator('.vs__search').click()
-		const pattern = label.split('').map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\u00AD\\s]*')
-		await page.getByRole('option', { name: new RegExp(`^${pattern}`) }).first().click()
+		const pattern = label
+			.split('')
+			.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+			.join('[\\u00AD\\s]*')
+		await page
+			.getByRole('option', { name: new RegExp(`^${pattern}`) })
+			.first()
+			.click()
 	}
 
 	await page.keyboard.press('Escape')
@@ -49,11 +55,13 @@ export async function chooseLens(page: Page, label: string): Promise<void> {
  * @param {Locator} input The select's input (the combobox).
  * @return {Promise<void>}
  */
-export async function pickFirstOptionByKeyboard(page: Page, input: Locator): Promise<void> {
+export async function pickFirstOptionByKeyboard(
+	page: Page,
+	input: Locator,
+): Promise<void> {
 	await input.focus()
 	await page.keyboard.type('a')
 	await page.keyboard.press('Backspace')
 	await page.getByRole('option').first().waitFor()
 	await page.keyboard.press('Enter')
 }
-

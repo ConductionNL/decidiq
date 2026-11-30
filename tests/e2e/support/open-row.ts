@@ -18,7 +18,14 @@ import type { Page } from '@playwright/test'
  * @param text The text the row shows.
  * @param exact Match the text exactly.
  */
-export async function openRow(page: Page, text: string, exact = false): Promise<void> {
-	const row = page.locator('tr').filter({ has: page.getByText(text, { exact }) }).first()
+export async function openRow(
+	page: Page,
+	text: string,
+	exact = false,
+): Promise<void> {
+	const row = page
+		.locator('tr')
+		.filter({ has: page.getByText(text, { exact }) })
+		.first()
 	await row.getByTestId('cn-row-link').first().click()
 }

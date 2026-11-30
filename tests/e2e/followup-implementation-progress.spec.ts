@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +41,10 @@ const APP = `${BASE}/index.php/apps/decidiq`
  * @param title The motion's title.
  * @return The stored motion.
  */
-async function adoptedMotion(page: Page, title: string): Promise<Record<string, any>> {
+async function adoptedMotion(
+	page: Page,
+	title: string,
+): Promise<Record<string, any>> {
 	return createObject(page, ledger, 'decision', {
 		title,
 		decisionType: 'motion',
@@ -61,7 +63,9 @@ test.afterAll(async ({ browser }) => {
 
 // @e2e decision-management::the-griffier-reports-progress-on-a-motion
 // @e2e decision-management::the-status-follows-the-newest-update
-test('the griffier adds an update on the motion page and the status follows it', async ({ page }) => {
+test('the griffier adds an update on the motion page and the status follows it', async ({
+	page,
+}) => {
 	const motion = await adoptedMotion(page, `${tag}-Motie meer groen in de wijk`)
 	await createObject(page, ledger, 'implementation-update', {
 		decision: idOf(motion),
@@ -71,25 +75,50 @@ test('the griffier adds an update on the motion page and the status follows it',
 	})
 
 	await page.goto(`${APP}/motions/${idOf(motion)}`)
-	const widget = page.locator('section, div').filter({ has: page.getByRole('heading', { name: 'Implementation' }) }).last()
-	await expect(widget.getByText(`${tag}-Plan van aanpak vastgesteld`)).toBeVisible()
+	const widget = page
+		.locator('section, div')
+		.filter({ has: page.getByRole('heading', { name: 'Implementation' }) })
+		.last()
+	await expect(
+		widget.getByText(`${tag}-Plan van aanpak vastgesteld`),
+	).toBeVisible()
 
 	await widget.getByRole('button', { name: /add/i }).first().click()
 	const dialog = page.getByRole('dialog')
 	await dialog.getByLabel(/date/i).first().fill('2026-06-15')
-	await dialog.getByLabel(/status/i).first().click()
+	await dialog
+		.getByLabel(/status/i)
+		.first()
+		.click()
 	await page.getByRole('option', { name: /delayed/i }).click()
-	await dialog.getByLabel(/percent/i).first().fill('45')
-	await dialog.getByLabel(/progress|text/i).first().fill(`${tag}-Aanbesteding uitgesteld tot na de zomer`)
-	await dialog.getByRole('button', { name: /save|create|add/i }).last().click()
+	await dialog
+		.getByLabel(/percent/i)
+		.first()
+		.fill('45')
+	await dialog
+		.getByLabel(/progress|text/i)
+		.first()
+		.fill(`${tag}-Aanbesteding uitgesteld tot na de zomer`)
+	await dialog
+		.getByRole('button', { name: /save|create|add/i })
+		.last()
+		.click()
 	await expect(dialog).toHaveCount(0)
 
 	// Newest first: the June update sits above the March one.
 	const rows = widget.getByRole('row').filter({ hasText: tag })
-	await expect(rows.nth(0)).toContainText(`${tag}-Aanbesteding uitgesteld tot na de zomer`)
+	await expect(rows.nth(0)).toContainText(
+		`${tag}-Aanbesteding uitgesteld tot na de zomer`,
+	)
 	await expect(rows.nth(1)).toContainText(`${tag}-Plan van aanpak vastgesteld`)
 
-	await expect.poll(async () => (await getObject(page, 'decision', idOf(motion)))?.implementationStatus).toBe('delayed')
+	await expect
+		.poll(
+			async () =>
+				(await getObject(page, 'decision', idOf(motion)))
+					?.implementationStatus,
+		)
+		.toBe('delayed')
 	const stored = await getObject(page, 'decision', idOf(motion))
 	expect(String(stored?.implementationStatusDate ?? '')).toContain('2026-06-15')
 })

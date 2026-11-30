@@ -42,7 +42,12 @@ const MEMBERS = [
 	{ id: 'p-1', displayName: 'Doornbos', party: 'GroenLinks', leftAt: '' },
 	{ id: 'p-2', displayName: 'Bakker', party: 'VVD', leftAt: '' },
 	{ id: 'p-3', displayName: 'Yilmaz', party: 'GroenLinks', leftAt: '' },
-	{ id: 'p-4', displayName: 'De Wit', party: 'VVD', leftAt: '2026-03-01T10:00:00Z' },
+	{
+		id: 'p-4',
+		displayName: 'De Wit',
+		party: 'VVD',
+		leftAt: '2026-03-01T10:00:00Z',
+	},
 	{ id: 'p-5', displayName: 'Jansen', party: '' },
 ]
 
@@ -89,7 +94,12 @@ describe('the entry sheet', () => {
 	it('clears a party when its choice is not a vote value', () => {
 		const members = activeMembers(MEMBERS)
 		expect(
-			applyPartyChoice({ 'p-1': 'for', 'p-3': 'for' }, members, 'GroenLinks', 'maybe'),
+			applyPartyChoice(
+				{ 'p-1': 'for', 'p-3': 'for' },
+				members,
+				'GroenLinks',
+				'maybe',
+			),
 		).toEqual({ 'p-1': '', 'p-3': '' })
 	})
 
@@ -103,7 +113,13 @@ describe('the entry sheet', () => {
 		const members = activeMembers(MEMBERS)
 		expect(
 			namedVoteEntries(
-				{ 'p-3': 'against', 'p-1': 'for', 'p-2': '', 'p-5': 'maybe', 'p-4': 'for' },
+				{
+					'p-3': 'against',
+					'p-1': 'for',
+					'p-2': '',
+					'p-5': 'maybe',
+					'p-4': 'for',
+				},
 				members,
 			),
 		).toEqual([
@@ -155,7 +171,9 @@ describe('the voting round panel', () => {
 	it('offers roll call when a round is opened', () => {
 		// The select lists the body's allowed methods; roll call is one of them, with its own label.
 		expect(read('src', 'utils', 'votingMethods.js')).toContain("'roll-call',")
-		expect(panel).toContain("'roll-call': this.t('decidiq', 'Roll call, recorded by name')")
+		expect(panel).toContain(
+			"'roll-call': this.t('decidiq', 'Roll call, recorded by name')",
+		)
 	})
 
 	it('hides the cast buttons on a roll call and shows a notice instead', () => {
@@ -164,7 +182,9 @@ describe('the voting round panel', () => {
 			panel.indexOf('class="decidiq-vote-buttons"'),
 		)
 		expect(buttons).toContain('!isRollCallRound')
-		expect(panel).toMatch(/v-if="isRoundOpen && isRollCallRound"\s+class="decidiq-roll-call-notice"/)
+		expect(panel).toMatch(
+			/v-if="isRoundOpen && isRollCallRound"\s+class="decidiq-roll-call-notice"/,
+		)
 	})
 
 	it('opens the entry sheet in a modal of its own for those who may enter a tally', () => {

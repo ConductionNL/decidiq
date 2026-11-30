@@ -41,10 +41,16 @@
 				<NcButton
 					variant="primary"
 					type="submit"
-					:disabled="compiling || working || (noteNeeded && changeNote.trim() === '')">
-					{{ versions.length === 0
-						? t('decidiq', 'Compile the meeting pack')
-						: t('decidiq', 'Compile a new version') }}
+					:disabled="
+						compiling
+						|| working
+						|| (noteNeeded && changeNote.trim() === '')
+					">
+					{{
+						versions.length === 0
+							? t('decidiq', 'Compile the meeting pack')
+							: t('decidiq', 'Compile a new version')
+					}}
 				</NcButton>
 			</form>
 
@@ -70,12 +76,17 @@
 							{{ t('decidiq', 'Pages') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('decidiq', 'Download') }}</span>
+							<span class="hidden-visually">{{
+								t('decidiq', 'Download')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="pack in versions" :key="pack.id || pack.version" data-testid="meeting-pack-version">
+					<tr
+						v-for="pack in versions"
+						:key="pack.id || pack.version"
+						data-testid="meeting-pack-version">
 						<td>{{ pack.version }}</td>
 						<td>{{ formatDate(pack.generatedAt) }}</td>
 						<td>{{ pack.generatedBy }}</td>
@@ -86,7 +97,11 @@
 								v-if="download(pack)"
 								class="button"
 								:href="download(pack)"
-								:aria-label="t('decidiq', 'Download version {version}', { version: pack.version })">
+								:aria-label="
+									t('decidiq', 'Download version {version}', {
+										version: pack.version,
+									})
+								">
 								{{ t('decidiq', 'Download') }}
 							</a>
 						</td>
@@ -94,15 +109,27 @@
 				</tbody>
 			</table>
 
-			<NcNoteCard v-if="skipped.length > 0" type="warning" data-testid="meeting-pack-skipped">
-				<p>{{ t('decidiq', 'Not included in the latest pack; available separately per agenda item:') }}</p>
+			<NcNoteCard
+				v-if="skipped.length > 0"
+				type="warning"
+				data-testid="meeting-pack-skipped">
+				<p>
+					{{
+						t(
+							'decidiq',
+							'Not included in the latest pack; available separately per agenda item:',
+						)
+					}}
+				</p>
 				<ul>
 					<li v-for="line in skipped" :key="line">
 						{{ line }}
 					</li>
 				</ul>
 			</NcNoteCard>
-			<NcNoteCard v-if="mayCompile && deliveryFailures.length > 0" type="warning">
+			<NcNoteCard
+				v-if="mayCompile && deliveryFailures.length > 0"
+				type="warning">
 				<p>{{ t('decidiq', 'The latest pack did not reach:') }}</p>
 				<ul>
 					<li v-for="line in deliveryFailures" :key="line">
@@ -202,11 +229,17 @@ export default {
 				const [packs, status, roles] = await Promise.allSettled([
 					axios.get(packsUrl(id)),
 					axios.get(statusUrl(id)),
-					axios.get(generateUrl(`/apps/decidiq/api/meetings/${id}/my-roles`)),
+					axios.get(
+						generateUrl(`/apps/decidiq/api/meetings/${id}/my-roles`),
+					),
 				])
-				const rows = packs.status === 'fulfilled' ? (packs.value.data?.results ?? packs.value.data ?? []) : []
+				const rows =
+					packs.status === 'fulfilled'
+						? (packs.value.data?.results ?? packs.value.data ?? [])
+						: []
 				this.versions = versionsOf(rows, id)
-				this.status = status.status === 'fulfilled' ? status.value.data : null
+				this.status =
+					status.status === 'fulfilled' ? status.value.data : null
 				// Fail closed: without an answer no compile action shows.
 				this.roles = roles.status === 'fulfilled' ? roles.value.data : null
 			} finally {
@@ -223,12 +256,19 @@ export default {
 			this.working = true
 			this.message = ''
 			try {
-				await axios.post(compileUrl(String(this.objectId)), { changeNote: this.changeNote.trim() })
+				await axios.post(compileUrl(String(this.objectId)), {
+					changeNote: this.changeNote.trim(),
+				})
 				this.changeNote = ''
-				this.message = this.t('decidiq', 'The meeting pack is being compiled. It appears here when it is ready.')
+				this.message = this.t(
+					'decidiq',
+					'The meeting pack is being compiled. It appears here when it is ready.',
+				)
 				this.status = { ...(this.status || {}), state: 'queued' }
 			} catch (e) {
-				this.message = e.response?.data?.message || this.t('decidiq', 'The meeting pack could not be compiled.')
+				this.message =
+					e.response?.data?.message
+					|| this.t('decidiq', 'The meeting pack could not be compiled.')
 			} finally {
 				this.working = false
 			}
@@ -254,7 +294,9 @@ export default {
 		 */
 		formatDate(value) {
 			const date = new Date(value)
-			return Number.isNaN(date.getTime()) ? String(value || '') : date.toLocaleString()
+			return Number.isNaN(date.getTime())
+				? String(value || '')
+				: date.toLocaleString()
 		},
 	},
 }

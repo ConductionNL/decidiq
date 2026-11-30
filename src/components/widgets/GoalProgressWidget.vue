@@ -28,9 +28,16 @@
 				:key="line.key"
 				class="goal-progress__line"
 				:data-testid="'goal-progress-' + line.key">
-				<span class="goal-progress__label">{{ t('decidiq', line.label) }}</span>
+				<span class="goal-progress__label">{{
+					t('decidiq', line.label)
+				}}</span>
 				<span class="goal-progress__value">
-					{{ t('decidiq', '{current} of {total}', { current: line.current, total: line.total }) }}
+					{{
+						t('decidiq', '{current} of {total}', {
+							current: line.current,
+							total: line.total,
+						})
+					}}
 					<template v-if="line.unit">{{ line.unit }}</template>
 				</span>
 				<span
@@ -40,7 +47,9 @@
 					aria-valuemin="0"
 					:aria-valuemax="line.total"
 					:aria-valuenow="line.current">
-					<span class="goal-progress__fill" :style="{ width: percent(line) + '%' }" />
+					<span
+						class="goal-progress__fill"
+						:style="{ width: percent(line) + '%' }" />
 				</span>
 			</li>
 		</ul>
@@ -48,7 +57,10 @@
 </template>
 
 <script>
-import { fetchContributions, fetchSubgoals } from '../../services/goalContributions.js'
+import {
+	fetchContributions,
+	fetchSubgoals,
+} from '../../services/goalContributions.js'
 import { linePercent, objectIdOf, progressLines } from '../../utils/goalPage.js'
 
 export default {
@@ -90,7 +102,12 @@ export default {
 	},
 
 	watch: {
-		goalId: { immediate: true, handler() { this.load() } },
+		goalId: {
+			immediate: true,
+			handler() {
+				this.load()
+			},
+		},
 	},
 
 	methods: {

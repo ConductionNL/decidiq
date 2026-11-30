@@ -28,7 +28,10 @@ import {
 import { validatorFor } from './helpers/registerSchema.js'
 
 function source(path) {
-	return readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
+	return readFileSync(
+		fileURLToPath(new URL(`../../${path}`, import.meta.url)),
+		'utf8',
+	)
 }
 
 const pool = {
@@ -42,11 +45,20 @@ const pool = {
 	agendaItems: ['00000000-0000-4000-8000-000000000002'],
 	decisions: [],
 }
-const library = { id: 'th-lib', title: 'Bibliotheek', introduction: 'x', decisions: [{ id: '00000000-0000-4000-8000-000000000009' }] }
+const library = {
+	id: 'th-lib',
+	title: 'Bibliotheek',
+	introduction: 'x',
+	decisions: [{ id: '00000000-0000-4000-8000-000000000009' }],
+}
 
 describe('adding to a theme', () => {
 	it('appends the object to the link array of its kind and keeps every other field', () => {
-		const body = withLink(pool, 'decision', '00000000-0000-4000-8000-000000000003')
+		const body = withLink(
+			pool,
+			'decision',
+			'00000000-0000-4000-8000-000000000003',
+		)
 
 		expect(body.decisions).toEqual(['00000000-0000-4000-8000-000000000003'])
 		expect(body.agendaItems).toEqual(pool.agendaItems)
@@ -57,24 +69,39 @@ describe('adding to a theme', () => {
 	})
 
 	it('does not add the same object twice', () => {
-		const body = withLink(pool, 'agendaItem', '00000000-0000-4000-8000-000000000002')
+		const body = withLink(
+			pool,
+			'agendaItem',
+			'00000000-0000-4000-8000-000000000002',
+		)
 
 		expect(body.agendaItems).toEqual(['00000000-0000-4000-8000-000000000002'])
 	})
 
 	it('reads resolved link objects as their ids', () => {
-		expect(idsOf(library.decisions)).toEqual(['00000000-0000-4000-8000-000000000009'])
-		expect(withLink(library, 'decision', 'd-2').decisions).toEqual(['00000000-0000-4000-8000-000000000009', 'd-2'])
+		expect(idsOf(library.decisions)).toEqual([
+			'00000000-0000-4000-8000-000000000009',
+		])
+		expect(withLink(library, 'decision', 'd-2').decisions).toEqual([
+			'00000000-0000-4000-8000-000000000009',
+			'd-2',
+		])
 		expect(idsOf(undefined)).toEqual([])
 	})
 
 	it('refuses a kind a theme does not link', () => {
-		expect(() => withLink(pool, 'minutes', 'x')).toThrow('A theme does not link minutes')
+		expect(() => withLink(pool, 'minutes', 'x')).toThrow(
+			'A theme does not link minutes',
+		)
 	})
 
 	it('stores a theme the register schema accepts', () => {
 		const validate = validatorFor('governance-theme')
-		const body = withLink(pool, 'agendaItem', '00000000-0000-4000-8000-000000000004')
+		const body = withLink(
+			pool,
+			'agendaItem',
+			'00000000-0000-4000-8000-000000000004',
+		)
 		delete body.id
 
 		expect(validate(body), JSON.stringify(validate.errors)).toBe(true)
@@ -83,25 +110,62 @@ describe('adding to a theme', () => {
 	it('names every link array the theme schema declares', () => {
 		const validate = validatorFor('governance-theme')
 		for (const property of Object.values(LINK_PROPERTIES)) {
-			const body = { title: 't', introduction: 'i', [property]: ['00000000-0000-4000-8000-000000000005'] }
-			expect(validate(body), `${property}: ${JSON.stringify(validate.errors)}`).toBe(true)
+			const body = {
+				title: 't',
+				introduction: 'i',
+				[property]: ['00000000-0000-4000-8000-000000000005'],
+			}
+			expect(
+				validate(body),
+				`${property}: ${JSON.stringify(validate.errors)}`,
+			).toBe(true)
 		}
 	})
 
 	it('finds the themes holding an object', () => {
-		expect(isLinked(pool, 'agendaItem', '00000000-0000-4000-8000-000000000002')).toBe(true)
-		expect(isLinked(pool, 'decision', '00000000-0000-4000-8000-000000000002')).toBe(false)
+		expect(
+			isLinked(pool, 'agendaItem', '00000000-0000-4000-8000-000000000002'),
+		).toBe(true)
+		expect(
+			isLinked(pool, 'decision', '00000000-0000-4000-8000-000000000002'),
+		).toBe(false)
 		expect(isLinked(pool, 'nonsense', 'x')).toBe(false)
-		expect(themesHolding([pool, library], 'decision', '00000000-0000-4000-8000-000000000009')).toEqual([library])
+		expect(
+			themesHolding(
+				[pool, library],
+				'decision',
+				'00000000-0000-4000-8000-000000000009',
+			),
+		).toEqual([library])
 	})
 })
 
 describe('the staff timeline', () => {
 	it('keeps the endpoint order and marks what is not published', () => {
 		const rows = timelineRows([
-			{ date: '2026-10-14', kind: 'meeting', title: 'Raad 14 oktober', objectId: 'm1', published: true, publication: 'p1' },
-			{ date: '2026-12-01', kind: 'commitment', title: 'Toezegging energie', objectId: 'c1', published: false, publication: null },
-			{ date: '2027-Q1', kind: 'plannedAgendaItem', title: 'Bouwbesluit', objectId: 'pa1', published: true },
+			{
+				date: '2026-10-14',
+				kind: 'meeting',
+				title: 'Raad 14 oktober',
+				objectId: 'm1',
+				published: true,
+				publication: 'p1',
+			},
+			{
+				date: '2026-12-01',
+				kind: 'commitment',
+				title: 'Toezegging energie',
+				objectId: 'c1',
+				published: false,
+				publication: null,
+			},
+			{
+				date: '2027-Q1',
+				kind: 'plannedAgendaItem',
+				title: 'Bouwbesluit',
+				objectId: 'pa1',
+				published: true,
+			},
 		])
 
 		expect(rows.map((row) => row.objectId)).toEqual(['m1', 'c1', 'pa1'])
@@ -112,16 +176,27 @@ describe('the staff timeline', () => {
 	})
 
 	it('reads the timeline from decidiq and the themes from the object API', () => {
-		expect(timelineUrl('th 1')).toContain('/apps/decidiq/api/themes/th%201/timeline')
-		expect(themeUrl()).toContain('/apps/openregister/api/objects/decidiq/governance-theme?_limit=200')
-		expect(themeUrl('th-pool')).toContain('/apps/openregister/api/objects/decidiq/governance-theme/th-pool')
+		expect(timelineUrl('th 1')).toContain(
+			'/apps/decidiq/api/themes/th%201/timeline',
+		)
+		expect(themeUrl()).toContain(
+			'/apps/openregister/api/objects/decidiq/governance-theme?_limit=200',
+		)
+		expect(themeUrl('th-pool')).toContain(
+			'/apps/openregister/api/objects/decidiq/governance-theme/th-pool',
+		)
 	})
 })
 
 describe('the wiring', () => {
 	it('registers the four widgets', () => {
 		const registry = source('src/registry.js')
-		for (const name of ['ThemeTimelineTab', 'ThemePublicationTab', 'AgendaItemThemesTab', 'DecisionThemesTab']) {
+		for (const name of [
+			'ThemeTimelineTab',
+			'ThemePublicationTab',
+			'AgendaItemThemesTab',
+			'DecisionThemesTab',
+		]) {
 			expect(registry).toContain(`${name}: page(${name})`)
 		}
 	})
@@ -130,17 +205,26 @@ describe('the wiring', () => {
 		const fragment = JSON.parse(source('src/manifest.d/theme-pages.json'))
 		const detail = fragment.pages.find((page) => page.id === 'TopicThemeDetail')
 
-		expect(fragment.pages.find((page) => page.id === 'TopicThemes').config.schema).toBe('governance-theme')
+		expect(
+			fragment.pages.find((page) => page.id === 'TopicThemes').config.schema,
+		).toBe('governance-theme')
 		expect(detail.config.schema).toBe('governance-theme')
-		expect(detail.config.widgets.map((widget) => widget.component).filter(Boolean)).toEqual(['ThemeTimelineTab', 'ThemePublicationTab'])
+		expect(
+			detail.config.widgets.map((widget) => widget.component).filter(Boolean),
+		).toEqual(['ThemeTimelineTab', 'ThemePublicationTab'])
 		for (const item of detail.config.layout) {
-			expect(detail.config.widgets.map((widget) => widget.id)).toContain(item.widgetId)
+			expect(detail.config.widgets.map((widget) => widget.id)).toContain(
+				item.widgetId,
+			)
 		}
 	})
 
 	it('puts Add to theme on the agenda item and decision pages', () => {
 		const manifest = JSON.parse(source('src/manifest.json'))
-		for (const [page, component] of [['AgendaItemDetail', 'AgendaItemThemesTab'], ['DecisionDetail', 'DecisionThemesTab']]) {
+		for (const [page, component] of [
+			['AgendaItemDetail', 'AgendaItemThemesTab'],
+			['DecisionDetail', 'DecisionThemesTab'],
+		]) {
 			const config = manifest.pages.find((p) => p.id === page).config
 			const widget = config.widgets.find((w) => w.component === component)
 			expect(widget, page).toBeTruthy()
@@ -151,17 +235,25 @@ describe('the wiring', () => {
 	it('keeps the dialog in its own file and stores the link with a PUT through the object API', () => {
 		const tab = source('src/components/tabs/ThemeLinkTab.vue')
 
-		expect(tab).toContain("import AddToThemeModal from '../../modals/AddToThemeModal.vue'")
+		expect(tab).toContain(
+			"import AddToThemeModal from '../../modals/AddToThemeModal.vue'",
+		)
 		expect(tab).toContain("method: 'PUT'")
 		expect(tab).toContain('withLink(theme, this.kind, String(this.objectId))')
 		expect(source('src/modals/AddToThemeModal.vue')).toContain('<NcDialog')
 		expect(tab).not.toContain('<NcDialog')
-		expect(source('src/components/tabs/DecisionThemesTab.vue')).toContain('kind="decision"')
-		expect(source('src/components/tabs/AgendaItemThemesTab.vue')).toContain('kind="agendaItem"')
+		expect(source('src/components/tabs/DecisionThemesTab.vue')).toContain(
+			'kind="decision"',
+		)
+		expect(source('src/components/tabs/AgendaItemThemesTab.vue')).toContain(
+			'kind="agendaItem"',
+		)
 	})
 
 	it('publishes a theme as source type theme and shows unpublished entries marked', () => {
-		expect(source('src/components/tabs/ThemePublicationTab.vue')).toContain('sourceType="theme"')
+		expect(source('src/components/tabs/ThemePublicationTab.vue')).toContain(
+			'sourceType="theme"',
+		)
 		const timeline = source('src/components/tabs/ThemeTimelineTab.vue')
 		expect(timeline).toContain('timelineUrl(String(this.objectId))')
 		expect(timeline).toContain('v-if="!row.published"')

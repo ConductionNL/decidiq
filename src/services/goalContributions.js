@@ -31,7 +31,9 @@ export const READ_LIMIT = 500
  */
 export async function fetchObjects(register, schema, filter) {
 	const { data } = await axios.get(
-		generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}`),
+		generateUrl(
+			`/apps/openregister/api/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}`,
+		),
 		// `_limit` is the page size; a bare `limit` is a property filter.
 		{ params: { ...filter, _limit: READ_LIMIT } },
 	)
@@ -48,13 +50,15 @@ export async function fetchObjects(register, schema, filter) {
  * @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-011-the-goal-page-lists-what-contributes-to-it
  */
 export async function fetchContributions(goalId, register = 'decidiq') {
-	const lists = await Promise.all(CONTRIBUTION_KINDS.map(async (kind) => {
-		try {
-			return await fetchObjects(register, kind.schema, { goal: goalId })
-		} catch {
-			return []
-		}
-	}))
+	const lists = await Promise.all(
+		CONTRIBUTION_KINDS.map(async (kind) => {
+			try {
+				return await fetchObjects(register, kind.schema, { goal: goalId })
+			} catch {
+				return []
+			}
+		}),
+	)
 	const byKind = {}
 	CONTRIBUTION_KINDS.forEach((kind, index) => {
 		byKind[kind.kind] = lists[index]
@@ -89,7 +93,9 @@ export async function fetchSubgoals(goalId, register = 'decidiq') {
 export async function fetchGoal(goalId, register = 'decidiq') {
 	try {
 		const { data } = await axios.get(
-			generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(register)}/goal/${encodeURIComponent(goalId)}`),
+			generateUrl(
+				`/apps/openregister/api/objects/${encodeURIComponent(register)}/goal/${encodeURIComponent(goalId)}`,
+			),
 		)
 		return data && typeof data === 'object' ? data : null
 	} catch {

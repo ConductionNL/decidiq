@@ -36,8 +36,12 @@ async function openLocationConflict(page) {
 test('the open conflict shows both values', async ({ page }) => {
 	await openLocationConflict(page)
 	const panel = page.getByTestId('sync-conflict-resolve')
-	await expect(panel.getByTestId('sync-conflict-local')).toHaveText('Stadhuis Amsterdam, Raadzaal')
-	await expect(panel.getByTestId('sync-conflict-external')).toHaveText('Stadhuis Amsterdam, Burgerzaal')
+	await expect(panel.getByTestId('sync-conflict-local')).toHaveText(
+		'Stadhuis Amsterdam, Raadzaal',
+	)
+	await expect(panel.getByTestId('sync-conflict-external')).toHaveText(
+		'Stadhuis Amsterdam, Burgerzaal',
+	)
 })
 
 // @e2e notubiz-ibabs-griffie-koppeling::merged-resolution-needs-a-value
@@ -51,7 +55,9 @@ test('a merge needs a value', async ({ page }) => {
 test('the griffier takes the external value', async ({ page }) => {
 	await openLocationConflict(page)
 	const panel = page.getByTestId('sync-conflict-resolve')
-	await panel.getByRole('textbox', { name: 'Why (optional)' }).fill('De griffie had de zaal al omgeboekt')
+	await panel
+		.getByRole('textbox', { name: 'Why (optional)' })
+		.fill('De griffie had de zaal al omgeboekt')
 	await panel.getByTestId('sync-conflict-take-external').click()
 	await expect(panel.getByTestId('sync-conflict-resolved')).toBeVisible()
 	await expect(panel.getByTestId('sync-conflict-take-external')).toHaveCount(0)
@@ -72,14 +78,24 @@ test('a repeated report updates the open conflict', async ({ request }) => {
 	)
 	expect(lookup.ok()).toBeTruthy()
 	const binding = (await lookup.json()).results[0]
-	const report = { externalIdentifier: binding.id, field: 'title', externalValue: 'Kadernota 2026 (concept)' }
+	const report = {
+		externalIdentifier: binding.id,
+		field: 'title',
+		externalValue: 'Kadernota 2026 (concept)',
+	}
 
-	const first = await request.post(`${BASE}/index.php/apps/decidiq/api/sync-conflicts`, { headers, data: report })
+	const first = await request.post(
+		`${BASE}/index.php/apps/decidiq/api/sync-conflicts`,
+		{ headers, data: report },
+	)
 	expect(first.status()).toBe(201)
-	const again = await request.post(`${BASE}/index.php/apps/decidiq/api/sync-conflicts`, {
-		headers,
-		data: { ...report, externalValue: 'Kadernota 2026 (definitief)' },
-	})
+	const again = await request.post(
+		`${BASE}/index.php/apps/decidiq/api/sync-conflicts`,
+		{
+			headers,
+			data: { ...report, externalValue: 'Kadernota 2026 (definitief)' },
+		},
+	)
 	expect(again.status()).toBe(200)
 	const conflict = await again.json()
 	expect(conflict.id).toBe((await first.json()).id)

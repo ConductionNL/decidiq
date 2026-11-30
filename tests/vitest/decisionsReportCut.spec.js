@@ -20,16 +20,21 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(
-	fileURLToPath(new URL('../../src/manifest.json', import.meta.url)),
-	'utf8',
-))
+const manifest = JSON.parse(
+	readFileSync(
+		fileURLToPath(new URL('../../src/manifest.json', import.meta.url)),
+		'utf8',
+	),
+)
 const page = manifest.pages.find((p) => p.id === 'DecisionsReport')
 const widgets = page.config.widgets
 const byId = (id) => widgets.find((w) => w.id === id)
 
 const college = '7f1e2d3c-0000-4000-8000-00000000c011'
-const lastYear = { dateFrom: '2025-01-01T00:00:00.000Z', dateTo: '2025-12-31T23:59:59.999Z' }
+const lastYear = {
+	dateFrom: '2025-01-01T00:00:00.000Z',
+	dateTo: '2025-12-31T23:59:59.999Z',
+}
 
 /**
  * Resolve a filter the way the stat and table widgets do.
@@ -46,7 +51,12 @@ describe('DecisionsReport period picker', () => {
 	it('starts on this year and offers this year, this quarter, all and a custom range', () => {
 		expect(page.config.dateRange.enabled).toBe(true)
 		expect(page.config.dateRange.default).toEqual({ preset: 'this-year' })
-		expect(page.config.dateRange.presets.map((p) => p.id)).toEqual(['this-year', 'this-quarter', 'all', 'custom'])
+		expect(page.config.dateRange.presets.map((p) => p.id)).toEqual([
+			'this-year',
+			'this-quarter',
+			'all',
+			'custom',
+		])
 	})
 
 	it('makes this year and this quarter calendar periods, and all an open range', () => {
@@ -59,70 +69,116 @@ describe('DecisionsReport period picker', () => {
 
 	it('counts every stat on decisionDate within the chosen period', () => {
 		const stats = widgets.filter((w) => w.type === 'stat')
-		expect(stats.map((w) => w.id)).toEqual(['dec-adopted', 'dec-rejected', 'dec-public'])
+		expect(stats.map((w) => w.id)).toEqual([
+			'dec-adopted',
+			'dec-rejected',
+			'dec-public',
+		])
 		expect(sent(byId('dec-adopted').content.source.filter, lastYear)).toEqual({
 			outcome: 'adopted',
 			decisionDate: { gte: lastYear.dateFrom, lte: lastYear.dateTo },
 		})
 		for (const w of stats) {
-			expect(sent(w.content.source.filter, lastYear).decisionDate).toEqual({ gte: lastYear.dateFrom, lte: lastYear.dateTo })
+			expect(sent(w.content.source.filter, lastYear).decisionDate).toEqual({
+				gte: lastYear.dateFrom,
+				lte: lastYear.dateTo,
+			})
 		}
 	})
 
 	it('drops an open bound instead of sending the token', () => {
-		expect(sent(byId('dec-rejected').content.source.filter, { dateFrom: '', dateTo: '' })).toEqual({ outcome: 'rejected' })
-		expect(sent(byId('dec-public').content.source.filter, { dateFrom: lastYear.dateFrom })).toEqual({
+		expect(
+			sent(byId('dec-rejected').content.source.filter, {
+				dateFrom: '',
+				dateTo: '',
+			}),
+		).toEqual({ outcome: 'rejected' })
+		expect(
+			sent(byId('dec-public').content.source.filter, {
+				dateFrom: lastYear.dateFrom,
+			}),
+		).toEqual({
 			isPublished: 'public',
 			decisionDate: { gte: lastYear.dateFrom },
 		})
 	})
 
 	it('cuts the outcome, type and stage donuts through the grouped aggregation with the same bounds', () => {
-		for (const [id, groupBy] of [['dec-by-outcome', 'outcome'], ['dec-by-type', 'decisionType'], ['dec-by-lifecycle', 'lifecycle']]) {
+		for (const [id, groupBy] of [
+			['dec-by-outcome', 'outcome'],
+			['dec-by-type', 'decisionType'],
+			['dec-by-lifecycle', 'lifecycle'],
+		]) {
 			const src = byId(id).content.endpointSource
-			expect(src.url).toBe('/apps/openregister/api/objects/aggregations/decidiq/decision/grouped')
+			expect(src.url).toBe(
+				'/apps/openregister/api/objects/aggregations/decidiq/decision/grouped',
+			)
 			expect(src.responsePath).toBe('groups')
-			expect(sent(src.params, { ...lastYear, decidingBody: college })).toEqual({
-				groupBy,
-				metric: 'count',
-				'filter[decisionDate][gte]': lastYear.dateFrom,
-				'filter[decisionDate][lte]': lastYear.dateTo,
-				'filter[decidingBody]': college,
-			})
+			expect(sent(src.params, { ...lastYear, decidingBody: college })).toEqual(
+				{
+					groupBy,
+					metric: 'count',
+					'filter[decisionDate][gte]': lastYear.dateFrom,
+					'filter[decisionDate][lte]': lastYear.dateTo,
+					'filter[decidingBody]': college,
+				},
+			)
 		}
 	})
 })
 
 describe('DecisionsReport body picker', () => {
-	it('lists the installation\'s governance bodies and can be cleared to all bodies', () => {
-		expect(page.config.pageFilters).toEqual([{
-			key: 'decidingBody',
-			label: 'Body',
-			optionsFrom: { register: 'decidiq', schema: 'governance-body', labelField: 'name' },
-			clearable: true,
-			placeholder: 'All bodies',
-		}])
+	it("lists the installation's governance bodies and can be cleared to all bodies", () => {
+		expect(page.config.pageFilters).toEqual([
+			{
+				key: 'decidingBody',
+				label: 'Body',
+				optionsFrom: {
+					register: 'decidiq',
+					schema: 'governance-body',
+					labelField: 'name',
+				},
+				clearable: true,
+				placeholder: 'All bodies',
+			},
+		])
 	})
 
-	it('counts only the picked body\'s decisions', () => {
-		expect(sent(byId('dec-adopted').content.source.filter, { decidingBody: college })).toEqual({
+	it("counts only the picked body's decisions", () => {
+		expect(
+			sent(byId('dec-adopted').content.source.filter, {
+				decidingBody: college,
+			}),
+		).toEqual({
 			outcome: 'adopted',
 			decidingBody: college,
 		})
-		expect(sent(byId('dec-recent').content.filter, { decidingBody: college })).toEqual({ decidingBody: college })
+		expect(
+			sent(byId('dec-recent').content.filter, { decidingBody: college }),
+		).toEqual({ decidingBody: college })
 	})
 
 	it('counts every body when none is picked, and the By body chart groups on decidingBody', () => {
-		expect(sent(byId('dec-adopted').content.source.filter, { decidingBody: null })).toEqual({ outcome: 'adopted' })
+		expect(
+			sent(byId('dec-adopted').content.source.filter, { decidingBody: null }),
+		).toEqual({ outcome: 'adopted' })
 		const byBody = byId('dec-by-body').content.dataSource
 		expect(byBody.aggregate.groupBy).toBe('decidingBody')
-		expect(byBody.aggregate.labelResolve).toEqual({ register: 'decidiq', schema: 'governance-body', labelField: 'name' })
-		expect(page.config.layout.some((l) => l.widgetId === 'dec-by-body')).toBe(true)
+		expect(byBody.aggregate.labelResolve).toEqual({
+			register: 'decidiq',
+			schema: 'governance-body',
+			labelField: 'name',
+		})
+		expect(page.config.layout.some((l) => l.widgetId === 'dec-by-body')).toBe(
+			true,
+		)
 	})
 })
 
 describe('DecisionsReport opens its decisions as a list', () => {
-	const action = page.config.headerActions.find((a) => a.id === 'dec-report-show-list')
+	const action = page.config.headerActions.find(
+		(a) => a.id === 'dec-report-show-list',
+	)
 
 	it('is a Show these decisions link to the Decisions list', () => {
 		expect(action.type).toBe('navigate')
@@ -132,7 +188,9 @@ describe('DecisionsReport opens its decisions as a list', () => {
 	})
 
 	it('carries the picked body and period into the list query', () => {
-		const target = interpolateUrlTokens(action.target, { workspace: { ...lastYear, decidingBody: college } })
+		const target = interpolateUrlTokens(action.target, {
+			workspace: { ...lastYear, decidingBody: college },
+		})
 		const query = new URLSearchParams(target.split('?')[1])
 		expect(query.get('decidingBody')).toBe(college)
 		expect(query.get('decisionDate[gte]')).toBe(lastYear.dateFrom)
@@ -141,6 +199,8 @@ describe('DecisionsReport opens its decisions as a list', () => {
 
 	it('leaves an unpicked body and an open period empty, which the list ignores', () => {
 		const target = interpolateUrlTokens(action.target, { workspace: {} })
-		expect(target).toBe('/decisions?decidingBody=&decisionDate[gte]=&decisionDate[lte]=')
+		expect(target).toBe(
+			'/decisions?decidingBody=&decisionDate[gte]=&decisionDate[lte]=',
+		)
 	})
 })

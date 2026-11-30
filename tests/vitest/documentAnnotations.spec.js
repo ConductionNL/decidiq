@@ -217,7 +217,9 @@ describe('the annotate entry and the agenda counts', () => {
 		expect(versionUrl('anna', 42, '1750000000')).toBe(
 			'http://localhost/remote.php/dav/versions/anna/versions/42/1750000000',
 		)
-		expect(annotationsUrl(42, { agendaItem: 'i1', meeting: 'm 1', other: 'x' })).toBe(
+		expect(
+			annotationsUrl(42, { agendaItem: 'i1', meeting: 'm 1', other: 'x' }),
+		).toBe(
 			'/index.php/apps/decidiq/api/documents/42/annotations?agendaItem=i1&meeting=m+1',
 		)
 		expect(paperViewUrl({ schema: 'agenda-item', objectId: 'i1' }, '77')).toBe(
@@ -227,24 +229,55 @@ describe('the annotate entry and the agenda counts', () => {
 
 	it('reads a stored paper through the paper view, own files through WebDAV', () => {
 		const paper = { schema: 'meeting', objectId: 'm1' }
-		expect(documentUrl({ paper, userId: 'anna', fileId: 77, path: '', version: '' })).toBe(
-			'/index.php/apps/decidiq/api/papers/meeting/m1/77/view',
-		)
+		expect(
+			documentUrl({
+				paper,
+				userId: 'anna',
+				fileId: 77,
+				path: '',
+				version: '',
+			}),
+		).toBe('/index.php/apps/decidiq/api/papers/meeting/m1/77/view')
 		// The paper view serves only the current version.
-		expect(documentUrl({ paper, userId: 'anna', fileId: 77, path: '', version: '1' })).toBe('')
-		expect(documentUrl({ paper: null, userId: 'anna', fileId: 42, path: '/Stuk.pdf', version: '' })).toBe(
-			'http://localhost/remote.php/dav/files/anna/Stuk.pdf',
-		)
-		expect(documentUrl({ paper: null, userId: 'anna', fileId: 42, path: '/Stuk.pdf', version: '9' })).toBe(
-			'http://localhost/remote.php/dav/versions/anna/versions/42/9',
-		)
+		expect(
+			documentUrl({
+				paper,
+				userId: 'anna',
+				fileId: 77,
+				path: '',
+				version: '1',
+			}),
+		).toBe('')
+		expect(
+			documentUrl({
+				paper: null,
+				userId: 'anna',
+				fileId: 42,
+				path: '/Stuk.pdf',
+				version: '',
+			}),
+		).toBe('http://localhost/remote.php/dav/files/anna/Stuk.pdf')
+		expect(
+			documentUrl({
+				paper: null,
+				userId: 'anna',
+				fileId: 42,
+				path: '/Stuk.pdf',
+				version: '9',
+			}),
+		).toBe('http://localhost/remote.php/dav/versions/anna/versions/42/9')
 	})
 
 	it('opens an earlier version from own files, never for a stored paper', () => {
 		const made = { id: 'a1', fileVersion: '1700000000', versionLabel: 'v1' }
 		expect(versionToOpen(made, '1800000000', null)).toBe('1700000000')
 		expect(versionToOpen(made, '1700000000', null)).toBe('')
-		expect(versionToOpen(made, '1800000000', { schema: 'agenda-item', objectId: 'i1' })).toBe('')
+		expect(
+			versionToOpen(made, '1800000000', {
+				schema: 'agenda-item',
+				objectId: 'i1',
+			}),
+		).toBe('')
 		expect(versionToOpen({ id: 'a2' }, '1800000000', null)).toBe('')
 		expect(versionToOpen(null, '1800000000', null)).toBe('')
 	})
@@ -265,18 +298,16 @@ describe('annotation store', () => {
 	}
 
 	it('loads a document and keeps what the server said about it', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce(
-				answer({
-					results: [{ id: 'a' }],
-					fileVersion: '200',
-					versionLabel: 'v2',
-					name: 'Stuk.pdf',
-					path: '/Stuk.pdf',
-					canShareWithFaction: true,
-				}),
-			)
+		globalThis.fetch = vi.fn().mockResolvedValueOnce(
+			answer({
+				results: [{ id: 'a' }],
+				fileVersion: '200',
+				versionLabel: 'v2',
+				name: 'Stuk.pdf',
+				path: '/Stuk.pdf',
+				canShareWithFaction: true,
+			}),
+		)
 		const store = useAnnotationStore()
 		await store.load('42')
 		expect(globalThis.fetch).toHaveBeenCalledWith(
@@ -293,18 +324,16 @@ describe('annotation store', () => {
 	})
 
 	it('names where a stored paper was opened from and keeps the object it is read through', async () => {
-		globalThis.fetch = vi
-			.fn()
-			.mockResolvedValueOnce(
-				answer({
-					results: [],
-					fileVersion: '300',
-					versionLabel: 'v1',
-					name: 'Raadsvoorstel.pdf',
-					path: '',
-					paper: { schema: 'agenda-item', objectId: 'i1' },
-				}),
-			)
+		globalThis.fetch = vi.fn().mockResolvedValueOnce(
+			answer({
+				results: [],
+				fileVersion: '300',
+				versionLabel: 'v1',
+				name: 'Raadsvoorstel.pdf',
+				path: '',
+				paper: { schema: 'agenda-item', objectId: 'i1' },
+			}),
+		)
 		const store = useAnnotationStore()
 		await store.load(77, { agendaItem: 'i1' })
 		expect(globalThis.fetch).toHaveBeenCalledWith(

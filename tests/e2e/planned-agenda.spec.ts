@@ -46,7 +46,15 @@ let run: string
 
 test.beforeEach(async ({ playwright }) => {
 	admin = await adminActor(playwright)
-	ledger = new ObjectLedger([SCHEMA, 'agenda-item', 'decision', 'meeting', 'governance-commitment', 'person', 'governance-body'])
+	ledger = new ObjectLedger([
+		SCHEMA,
+		'agenda-item',
+		'decision',
+		'meeting',
+		'governance-commitment',
+		'person',
+		'governance-body',
+	])
 	run = newRunId()
 })
 
@@ -77,7 +85,10 @@ async function seedBody(name = 'gemeenteraad'): Promise<string> {
  * @param extra          Fields to add or replace.
  * @return The item.
  */
-function plannedItem(governanceBody: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
+function plannedItem(
+	governanceBody: string,
+	extra: Record<string, unknown> = {},
+): Record<string, unknown> {
 	return {
 		subject: `${run} Herziening parkeerbeleid`,
 		governanceBody,
@@ -96,7 +107,10 @@ function plannedItem(governanceBody: string, extra: Record<string, unknown> = {}
  * @param extra          Fields to add or replace.
  * @return The created item.
  */
-function seedItem(governanceBody: string, extra: Record<string, unknown> = {}): Promise<any> {
+function seedItem(
+	governanceBody: string,
+	extra: Record<string, unknown> = {},
+): Promise<any> {
 	return createObject(admin, ledger, SCHEMA, plannedItem(governanceBody, extra))
 }
 
@@ -141,7 +155,9 @@ async function openBoard(page: Page, bodyName: string) {
 	await select.click()
 	await page.keyboard.type(bodyName)
 	await page.getByRole('option', { name: bodyName }).click()
-	await expect(board.getByTestId('planned-agenda-board-column').first()).toBeVisible()
+	await expect(
+		board.getByTestId('planned-agenda-board-column').first(),
+	).toBeVisible()
 	return board
 }
 
@@ -153,7 +169,9 @@ async function openBoard(page: Page, bodyName: string) {
  * @return The column.
  */
 function column(board, period: string) {
-	return board.locator(`[data-testid="planned-agenda-board-column"][data-period="${period}"]`)
+	return board.locator(
+		`[data-testid="planned-agenda-board-column"][data-period="${period}"]`,
+	)
 }
 
 /**
@@ -168,9 +186,15 @@ async function confirmReschedule(page: Page, period: string | null, reason: stri
 	const dialog = page.getByTestId('planned-agenda-reschedule-dialog')
 	await expect(dialog).toBeVisible()
 	if (period !== null) {
-		await dialog.getByTestId('planned-agenda-reschedule-period').locator('input').fill(period)
+		await dialog
+			.getByTestId('planned-agenda-reschedule-period')
+			.locator('input')
+			.fill(period)
 	}
-	await dialog.getByTestId('planned-agenda-reschedule-reason').locator('textarea').fill(reason)
+	await dialog
+		.getByTestId('planned-agenda-reschedule-reason')
+		.locator('textarea')
+		.fill(reason)
 	await dialog.getByTestId('planned-agenda-reschedule-confirm').click()
 	await expect(dialog).toBeHidden()
 }
@@ -184,10 +208,18 @@ test('a planned item is created linked to its body, and a missing required field
 	expect(stored.plannedPeriod).toBe('2026-Q4')
 	expect(stored.lifecycle).toBe('planned')
 
-	for (const field of ['subject', 'governanceBody', 'plannedPeriod', 'expectedType']) {
+	for (const field of [
+		'subject',
+		'governanceBody',
+		'plannedPeriod',
+		'expectedType',
+	]) {
 		const { [field]: _dropped, ...rest } = plannedItem(body)
 		const resp = await admin.ctx.post(`${OR}/${SCHEMA}`, { data: rest })
-		expect(resp.status(), `an item without ${field} is refused`).toBeGreaterThanOrEqual(400)
+		expect(
+			resp.status(),
+			`an item without ${field} is refused`,
+		).toBeGreaterThanOrEqual(400)
 		expect(resp.status()).toBeLessThan(500)
 	}
 })
@@ -201,8 +233,13 @@ test('a portfolio holder as owner needs the person who holds the portfolio', asy
 	expect(refused.status()).toBeGreaterThanOrEqual(400)
 	expect(refused.status()).toBeLessThan(500)
 
-	const person = await createObject(admin, ledger, 'person', { name: `${run} Wethouder de Boer` })
-	const item = await seedItem(body, { ownerType: 'portfolio-holder', owner: uuidOf(person) })
+	const person = await createObject(admin, ledger, 'person', {
+		name: `${run} Wethouder de Boer`,
+	})
+	const item = await seedItem(body, {
+		ownerType: 'portfolio-holder',
+		owner: uuidOf(person),
+	})
 	expect((await reread(item)).owner).toBe(uuidOf(person))
 })
 
@@ -217,15 +254,17 @@ test('the planned-agenda schema is served next to the base register schemas', as
 })
 
 // @e2e termijnagenda-register::month-and-quarter-items-sort-chronologically-together
-test('month and quarter columns stand in chronological order on the board', async ({ page }) => {
+test('month and quarter columns stand in chronological order on the board', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	for (const period of ['2027-Q1', '2026-11', '2026-Q4']) {
 		await seedItem(body, { subject: `${run} ${period}`, plannedPeriod: period })
 	}
 	const board = await openBoard(page, `${run}-gemeenteraad`)
-	const periods = await board.getByTestId('planned-agenda-board-column').evaluateAll(
-		(columns) => columns.map((c) => c.getAttribute('data-period')),
-	)
+	const periods = await board
+		.getByTestId('planned-agenda-board-column')
+		.evaluateAll((columns) => columns.map((c) => c.getAttribute('data-period')))
 	const at = (p: string) => periods.indexOf(p)
 	expect(at('2026-11')).toBeGreaterThanOrEqual(0)
 	expect(at('2026-11')).toBeLessThan(at('2026-Q4'))
@@ -243,23 +282,40 @@ test('a free-form period is refused by the schema pattern', async () => {
 })
 
 // @e2e termijnagenda-register::overdue-definition
-test('a past-period open item is marked overdue on the board, a realised one is not', async ({ page }) => {
+test('a past-period open item is marked overdue on the board, a realised one is not', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	await seedItem(body, { subject: `${run} open past`, plannedPeriod: '2024-Q4' })
-	const settled = await seedItem(body, { subject: `${run} realised past`, plannedPeriod: '2024-Q4' })
+	const settled = await seedItem(body, {
+		subject: `${run} realised past`,
+		plannedPeriod: '2024-Q4',
+	})
 	expect((await saveWith(settled, { lifecycle: 'realised' })).status()).toBe(200)
 
 	const board = await openBoard(page, `${run}-gemeenteraad`)
-	const card = (subject: string) => board.getByTestId('planned-agenda-board-card').filter({ hasText: subject })
-	await expect(card(`${run} open past`)).toHaveClass(/decidiq-planned-board__card--overdue/)
-	await expect(card(`${run} realised past`)).not.toHaveClass(/decidiq-planned-board__card--overdue/)
+	const card = (subject: string) =>
+		board.getByTestId('planned-agenda-board-card').filter({ hasText: subject })
+	await expect(card(`${run} open past`)).toHaveClass(
+		/decidiq-planned-board__card--overdue/,
+	)
+	await expect(card(`${run} realised past`)).not.toHaveClass(
+		/decidiq-planned-board__card--overdue/,
+	)
 })
 
 // @e2e termijnagenda-register::item-is-shifted-and-later-realised
 test('a planned item is postponed and later realised, ending terminal', async () => {
 	const body = await seedBody()
 	const item = await seedItem(body)
-	expect((await saveWith(item, { lifecycle: 'postponed', plannedPeriod: '2027-Q1' })).status()).toBe(200)
+	expect(
+		(
+			await saveWith(item, {
+				lifecycle: 'postponed',
+				plannedPeriod: '2027-Q1',
+			})
+		).status(),
+	).toBe(200)
 	expect((await saveWith(item, { lifecycle: 'realised' })).status()).toBe(200)
 	expect((await reread(item)).lifecycle).toBe('realised')
 })
@@ -273,7 +329,10 @@ test('a lapse without a reason is refused, with a reason it is accepted', async 
 	expect(refused.status()).toBeLessThan(500)
 	expect((await reread(item)).lifecycle).toBe('planned')
 
-	const accepted = await saveWith(item, { lifecycle: 'lapsed', reasonExpired: 'Onderwerp opgegaan in omgevingsvisie' })
+	const accepted = await saveWith(item, {
+		lifecycle: 'lapsed',
+		reasonExpired: 'Onderwerp opgegaan in omgevingsvisie',
+	})
 	expect(accepted.status()).toBe(200)
 	expect((await reread(item)).lifecycle).toBe('lapsed')
 })
@@ -291,13 +350,21 @@ test('a realised item cannot be set back to planned', async () => {
 
 // @e2e termijnagenda-register::reschedule-appends-to-history
 // @e2e termijnagenda-register::second-shift-preserves-the-first
-test('each reschedule appends to the shift history and keeps the earlier entries', async ({ page }) => {
+test('each reschedule appends to the shift history and keeps the earlier entries', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	const item = await seedItem(body)
 	const board = await openBoard(page, `${run}-gemeenteraad`)
 
-	await column(board, '2026-Q4').getByTestId('planned-agenda-board-reschedule').click()
-	await confirmReschedule(page, '2027-Q1', 'Wacht op uitkomst regionale samenwerking')
+	await column(board, '2026-Q4')
+		.getByTestId('planned-agenda-board-reschedule')
+		.click()
+	await confirmReschedule(
+		page,
+		'2027-Q1',
+		'Wacht op uitkomst regionale samenwerking',
+	)
 	const once = await reread(item)
 	expect(once.lifecycle).toBe('postponed')
 	expect(once.plannedPeriod).toBe('2027-Q1')
@@ -310,25 +377,36 @@ test('each reschedule appends to the shift history and keeps the earlier entries
 	expect(String(once.shiftHistory[0].door)).not.toBe('')
 	expect(Number.isNaN(Date.parse(once.shiftHistory[0].op))).toBe(false)
 
-	await column(board, '2027-Q1').getByTestId('planned-agenda-board-reschedule').click()
+	await column(board, '2027-Q1')
+		.getByTestId('planned-agenda-board-reschedule')
+		.click()
 	await confirmReschedule(page, '2027-Q2', 'Raadsvoorstel later aangeleverd')
 	const twice = await reread(item)
 	expect(twice.shiftHistory).toHaveLength(2)
 	expect(twice.shiftHistory[0]).toEqual(once.shiftHistory[0])
-	expect(twice.shiftHistory[1]).toMatchObject({ van: '2027-Q1', toPeriod: '2027-Q2' })
+	expect(twice.shiftHistory[1]).toMatchObject({
+		van: '2027-Q1',
+		toPeriod: '2027-Q2',
+	})
 })
 
 // @e2e termijnagenda-register::drag-to-a-later-quarter
-test('dragging a card to a later quarter and confirming the reason reschedules it', async ({ page }) => {
+test('dragging a card to a later quarter and confirming the reason reschedules it', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	const item = await seedItem(body)
 	const board = await openBoard(page, `${run}-gemeenteraad`)
-	const card = board.getByTestId('planned-agenda-board-card').filter({ hasText: `${run} Herziening parkeerbeleid` })
+	const card = board
+		.getByTestId('planned-agenda-board-card')
+		.filter({ hasText: `${run} Herziening parkeerbeleid` })
 
 	await card.dragTo(column(board, '2027-Q1'))
 	await confirmReschedule(page, null, 'Wacht op uitkomst regionale samenwerking')
 
-	await expect(column(board, '2027-Q1').getByTestId('planned-agenda-board-card')).toContainText(`${run} Herziening parkeerbeleid`)
+	await expect(
+		column(board, '2027-Q1').getByTestId('planned-agenda-board-card'),
+	).toContainText(`${run} Herziening parkeerbeleid`)
 	const stored = await reread(item)
 	expect(stored.lifecycle).toBe('postponed')
 	expect(stored.plannedPeriod).toBe('2027-Q1')
@@ -336,25 +414,34 @@ test('dragging a card to a later quarter and confirming the reason reschedules i
 })
 
 // @e2e termijnagenda-register::cancelled-drag-writes-nothing
-test('a cancelled drag leaves the card where it was and saves nothing', async ({ page }) => {
+test('a cancelled drag leaves the card where it was and saves nothing', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	const item = await seedItem(body)
 	const board = await openBoard(page, `${run}-gemeenteraad`)
 	const writes: string[] = []
 	page.on('request', (request) => {
-		if (['PUT', 'PATCH', 'POST'].includes(request.method()) && request.url().includes(`/${SCHEMA}`)) {
+		if (
+			['PUT', 'PATCH', 'POST'].includes(request.method())
+			&& request.url().includes(`/${SCHEMA}`)
+		) {
 			writes.push(`${request.method()} ${request.url()}`)
 		}
 	})
 
-	const card = board.getByTestId('planned-agenda-board-card').filter({ hasText: `${run} Herziening parkeerbeleid` })
+	const card = board
+		.getByTestId('planned-agenda-board-card')
+		.filter({ hasText: `${run} Herziening parkeerbeleid` })
 	await card.dragTo(column(board, '2027-Q1'))
 	const dialog = page.getByTestId('planned-agenda-reschedule-dialog')
 	await expect(dialog).toBeVisible()
 	await dialog.getByTestId('planned-agenda-reschedule-cancel').click()
 	await expect(dialog).toBeHidden()
 
-	await expect(column(board, '2026-Q4').getByTestId('planned-agenda-board-card')).toContainText(`${run} Herziening parkeerbeleid`)
+	await expect(
+		column(board, '2026-Q4').getByTestId('planned-agenda-board-card'),
+	).toContainText(`${run} Herziening parkeerbeleid`)
 	expect(writes).toEqual([])
 	const stored = await reread(item)
 	expect(stored.plannedPeriod).toBe('2026-Q4')
@@ -367,7 +454,9 @@ test('the keyboard reschedule action does what a drag does', async ({ page }) =>
 	const item = await seedItem(body)
 	const board = await openBoard(page, `${run}-gemeenteraad`)
 
-	await column(board, '2026-Q4').getByTestId('planned-agenda-board-reschedule').focus()
+	await column(board, '2026-Q4')
+		.getByTestId('planned-agenda-board-reschedule')
+		.focus()
 	await page.keyboard.press('Enter')
 	await confirmReschedule(page, '2027-Q1', 'Toegezegd voor het eerste kwartaal')
 
@@ -378,7 +467,9 @@ test('the keyboard reschedule action does what a drag does', async ({ page }) =>
 })
 
 // @e2e termijnagenda-register::realise-with-an-assistive-suggestion
-test('realising an item suggests the matching agenda item and links it, changing nothing else', async ({ page }) => {
+test('realising an item suggests the matching agenda item and links it, changing nothing else', async ({
+	page,
+}) => {
 	const body = await seedBody()
 	const meeting = await createObject(admin, ledger, 'meeting', {
 		title: `${run} raadsvergadering`,
@@ -392,16 +483,24 @@ test('realising an item suggests the matching agenda item and links it, changing
 		orderNumber: 1,
 		meeting: uuidOf(meeting),
 	})
-	const before = await (await readObject(admin, 'agenda-item', uuidOf(agendaItem))).json()
-	const meetingBefore = await (await readObject(admin, 'meeting', uuidOf(meeting))).json()
+	const before = await (
+		await readObject(admin, 'agenda-item', uuidOf(agendaItem))
+	).json()
+	const meetingBefore = await (
+		await readObject(admin, 'meeting', uuidOf(meeting))
+	).json()
 	const item = await seedItem(body)
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/planned-agenda/${uuidOf(item)}`)
 	await page.getByTestId('planned-agenda-action-realise').click()
 	const dialog = page.getByTestId('planned-agenda-realise-dialog')
 	await expect(dialog).toBeVisible()
-	const suggestion = dialog.getByTestId('planned-agenda-realise-agenda-item').first()
-	await expect(suggestion).toContainText(`${run} Raadsvoorstel herziening parkeerbeleid`)
+	const suggestion = dialog
+		.getByTestId('planned-agenda-realise-agenda-item')
+		.first()
+	await expect(suggestion).toContainText(
+		`${run} Raadsvoorstel herziening parkeerbeleid`,
+	)
 	await suggestion.click()
 	await dialog.getByTestId('planned-agenda-realise-confirm').click()
 	await expect(dialog).toBeHidden()
@@ -410,8 +509,12 @@ test('realising an item suggests the matching agenda item and links it, changing
 	expect(stored.lifecycle).toBe('realised')
 	expect(stored.realisedAgendaItem).toBe(uuidOf(agendaItem))
 
-	const after = await (await readObject(admin, 'agenda-item', uuidOf(agendaItem))).json()
-	const meetingAfter = await (await readObject(admin, 'meeting', uuidOf(meeting))).json()
+	const after = await (
+		await readObject(admin, 'agenda-item', uuidOf(agendaItem))
+	).json()
+	const meetingAfter = await (
+		await readObject(admin, 'meeting', uuidOf(meeting))
+	).json()
 	expect(after.title).toBe(before.title)
 	expect(after.meeting).toBe(before.meeting)
 	expect(after['@self']?.updated).toBe(before['@self']?.updated)
@@ -421,9 +524,13 @@ test('realising an item suggests the matching agenda item and links it, changing
 })
 
 // @e2e termijnagenda-register::origin-links-navigate-without-duplication
-test('the origin commitment and motion show as references on the detail page', async ({ page }) => {
+test('the origin commitment and motion show as references on the detail page', async ({
+	page,
+}) => {
 	const body = await seedBody()
-	const person = await createObject(admin, ledger, 'person', { name: `${run} Wethouder Jansen` })
+	const person = await createObject(admin, ledger, 'person', {
+		name: `${run} Wethouder Jansen`,
+	})
 	const commitment = await createObject(admin, ledger, 'governance-commitment', {
 		text: `${run} Toezegging parkeernota`,
 		madeBy: uuidOf(person),
@@ -442,8 +549,12 @@ test('the origin commitment and motion show as references on the detail page', a
 	})
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/planned-agenda/${uuidOf(item)}`)
-	await expect(page.getByText(`${run} Toezegging parkeernota`).first()).toBeVisible()
-	await expect(page.getByText(`${run} Motie betaald parkeren`).first()).toBeVisible()
+	await expect(
+		page.getByText(`${run} Toezegging parkeernota`).first(),
+	).toBeVisible()
+	await expect(
+		page.getByText(`${run} Motie betaald parkeren`).first(),
+	).toBeVisible()
 
 	// The item keeps no execution narrative of its own: it stores the two
 	// references and nothing copied from the motion.
@@ -454,17 +565,39 @@ test('the origin commitment and motion show as references on the detail page', a
 })
 
 // @e2e termijnagenda-register::filter-and-export-the-termijnagenda
-test('the index filters on body and open lifecycle, exports those rows and opens an item', async ({ page }) => {
+test('the index filters on body and open lifecycle, exports those rows and opens an item', async ({
+	page,
+}) => {
 	const raad = await seedBody('gemeenteraad')
 	const commissie = await seedBody('commissie')
 	const open = await seedItem(raad, { subject: `${run} open raad` })
 	const postponed = await seedItem(raad, { subject: `${run} verschoven raad` })
-	expect((await saveWith(postponed, { lifecycle: 'postponed', plannedPeriod: '2027-Q1', shiftHistory: [{ van: '2026-Q4', toPeriod: '2027-Q1', reason: `${run} uitgesteld`, door: 'admin', op: new Date().toISOString() }] })).status()).toBe(200)
+	expect(
+		(
+			await saveWith(postponed, {
+				lifecycle: 'postponed',
+				plannedPeriod: '2027-Q1',
+				shiftHistory: [
+					{
+						van: '2026-Q4',
+						toPeriod: '2027-Q1',
+						reason: `${run} uitgesteld`,
+						door: 'admin',
+						op: new Date().toISOString(),
+					},
+				],
+			})
+		).status(),
+	).toBe(200)
 	const realised = await seedItem(raad, { subject: `${run} gerealiseerd raad` })
 	expect((await saveWith(realised, { lifecycle: 'realised' })).status()).toBe(200)
 	await seedItem(commissie, { subject: `${run} open commissie` })
 
-	const query = new URLSearchParams([['governanceBody', raad], ['lifecycle', 'planned'], ['lifecycle', 'postponed']])
+	const query = new URLSearchParams([
+		['governanceBody', raad],
+		['lifecycle', 'planned'],
+		['lifecycle', 'postponed'],
+	])
 	await page.goto(`${BASE}/index.php/apps/decidiq/planned-agenda?${query}`)
 	const table = page.locator('table')
 	await expect(table.getByText(`${run} open raad`)).toBeVisible()
@@ -490,11 +623,29 @@ test('the index filters on body and open lifecycle, exports those rows and opens
 })
 
 // @e2e termijnagenda-register::published-item-is-anonymously-readable-and-live
-test('a published item is read anonymously, rescheduled state included, without republishing', async ({ playwright }) => {
+test('a published item is read anonymously, rescheduled state included, without republishing', async ({
+	playwright,
+}) => {
 	const body = await seedBody()
-	const item = await seedItem(body, { publicationDate: new Date(Date.now() - 86_400_000).toISOString() })
-	const entry = { van: '2026-Q4', toPeriod: '2027-Q1', reason: 'Wacht op uitkomst regionale samenwerking', door: 'admin', op: new Date().toISOString() }
-	expect((await saveWith(item, { lifecycle: 'postponed', plannedPeriod: '2027-Q1', shiftHistory: [entry] })).status()).toBe(200)
+	const item = await seedItem(body, {
+		publicationDate: new Date(Date.now() - 86_400_000).toISOString(),
+	})
+	const entry = {
+		van: '2026-Q4',
+		toPeriod: '2027-Q1',
+		reason: 'Wacht op uitkomst regionale samenwerking',
+		door: 'admin',
+		op: new Date().toISOString(),
+	}
+	expect(
+		(
+			await saveWith(item, {
+				lifecycle: 'postponed',
+				plannedPeriod: '2027-Q1',
+				shiftHistory: [entry],
+			})
+		).status(),
+	).toBe(200)
 
 	const anonymous = await anonymousActor(playwright)
 	try {
@@ -510,7 +661,9 @@ test('a published item is read anonymously, rescheduled state included, without 
 })
 
 // @e2e termijnagenda-register::unpublished-item-is-not-public
-test('an item without a publication date is not on the public surface', async ({ playwright }) => {
+test('an item without a publication date is not on the public surface', async ({
+	playwright,
+}) => {
 	const body = await seedBody()
 	const unpublished = await seedItem(body, { subject: `${run} niet gepubliceerd` })
 	const published = await seedItem(body, {
@@ -520,20 +673,28 @@ test('an item without a publication date is not on the public surface', async ({
 
 	const anonymous = await anonymousActor(playwright)
 	try {
-		const list = await anonymous.ctx.get(`${OR}/${SCHEMA}`, { params: { governanceBody: body, _limit: 50 } })
+		const list = await anonymous.ctx.get(`${OR}/${SCHEMA}`, {
+			params: { governanceBody: body, _limit: 50 },
+		})
 		expect(list.status()).toBe(200)
 		const rows = (await list.json()).results ?? []
 		const ids = rows.map((row: any) => uuidOf(row))
 		expect(ids).toContain(uuidOf(published))
 		expect(ids).not.toContain(uuidOf(unpublished))
-		expect([403, 404]).toContain((await anonymous.ctx.get(`${OR}/${SCHEMA}/${uuidOf(unpublished)}`)).status())
+		expect([403, 404]).toContain(
+			(
+				await anonymous.ctx.get(`${OR}/${SCHEMA}/${uuidOf(unpublished)}`)
+			).status(),
+		)
 	} finally {
 		await anonymous.ctx.dispose()
 	}
 })
 
 // @e2e termijnagenda-register::kpi-counts-only-overdue-open-items
-test('the dashboard KPI counts the overdue open items only and opens the filtered index', async ({ page }) => {
+test('the dashboard KPI counts the overdue open items only and opens the filtered index', async ({
+	page,
+}) => {
 	/**
 	 * The KPI's number once it has loaded.
 	 *
@@ -549,12 +710,31 @@ test('the dashboard KPI counts the overdue open items only and opens the filtere
 
 	const before = await kpiCount()
 	const body = await seedBody()
-	await seedItem(body, { subject: `${run} overdue planned`, plannedPeriod: '2024-Q4' })
-	const postponed = await seedItem(body, { subject: `${run} overdue postponed`, plannedPeriod: '2024-Q3' })
-	expect((await saveWith(postponed, { lifecycle: 'postponed', plannedPeriod: '2024-Q4' })).status()).toBe(200)
-	const realised = await seedItem(body, { subject: `${run} past realised`, plannedPeriod: '2024-Q4' })
+	await seedItem(body, {
+		subject: `${run} overdue planned`,
+		plannedPeriod: '2024-Q4',
+	})
+	const postponed = await seedItem(body, {
+		subject: `${run} overdue postponed`,
+		plannedPeriod: '2024-Q3',
+	})
+	expect(
+		(
+			await saveWith(postponed, {
+				lifecycle: 'postponed',
+				plannedPeriod: '2024-Q4',
+			})
+		).status(),
+	).toBe(200)
+	const realised = await seedItem(body, {
+		subject: `${run} past realised`,
+		plannedPeriod: '2024-Q4',
+	})
 	expect((await saveWith(realised, { lifecycle: 'realised' })).status()).toBe(200)
-	await seedItem(body, { subject: `${run} future planned`, plannedPeriod: '2099-Q1' })
+	await seedItem(body, {
+		subject: `${run} future planned`,
+		plannedPeriod: '2099-Q1',
+	})
 
 	expect(await kpiCount()).toBe(before + 2)
 	await page.getByTestId('overdue-planned-agenda-kpi').click()

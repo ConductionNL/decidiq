@@ -12,7 +12,9 @@
  in-app router.
 -->
 <template>
-	<div class="decidiq-confidential-papers" data-testid="confidential-papers-settings">
+	<div
+		class="decidiq-confidential-papers"
+		data-testid="confidential-papers-settings">
 		<p>
 			{{
 				t(
@@ -86,7 +88,10 @@ export default {
 		labelOf(level) {
 			return level === 'high'
 				? this.t('decidiq', 'High (DigiD Hoog, eHerkenning EH4)')
-				: this.t('decidiq', 'Substantial (DigiD Substantieel, eHerkenning EH3)')
+				: this.t(
+						'decidiq',
+						'Substantial (DigiD Substantieel, eHerkenning EH3)',
+					)
 		},
 
 		/**

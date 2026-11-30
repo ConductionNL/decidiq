@@ -49,7 +49,9 @@ function basic(user: string, pass: string): Record<string, string> {
  * @return {Promise<Page>} The page.
  */
 async function signInAsMember(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await page.goto(`${BASE}/index.php/login`)
 	await page.locator('input[name="user"]').fill(member)
@@ -60,7 +62,9 @@ async function signInAsMember(browser: Browser): Promise<Page> {
 }
 
 test.beforeAll(async ({ playwright }) => {
-	const admin = await playwright.request.newContext({ storageState: { cookies: [], origins: [] } })
+	const admin = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const created = await admin.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
 		headers: basic(ADMIN_USER, ADMIN_PASS),
 		data: { userid: member, password },
@@ -70,17 +74,25 @@ test.beforeAll(async ({ playwright }) => {
 })
 
 test.afterAll(async ({ playwright }) => {
-	const admin = await playwright.request.newContext({ storageState: { cookies: [], origins: [] } })
+	const admin = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	await admin
-		.delete(`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(member)}?format=json`, {
-			headers: basic(ADMIN_USER, ADMIN_PASS),
-		})
+		.delete(
+			`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(member)}?format=json`,
+			{
+				headers: basic(ADMIN_USER, ADMIN_PASS),
+			},
+		)
 		.catch(() => undefined)
 	await admin.dispose()
 })
 
 // @e2e microsoft-365-work::a-member-subscribes-from-the-personal-settings
-test('a member subscribes in Outlook, then stops the subscription', async ({ browser, playwright }) => {
+test('a member subscribes in Outlook, then stops the subscription', async ({
+	browser,
+	playwright,
+}) => {
 	const page = await signInAsMember(browser)
 	// The user settings dialog (no personal settings page since 11 Oct 2026).
 	await page.goto(`${BASE}/index.php/apps/decidiq/decisions#user-settings`)
@@ -92,13 +104,18 @@ test('a member subscribes in Outlook, then stops the subscription', async ({ bro
 
 	await section.getByTestId('calendar-subscription-add').click()
 	await expect(rows).toHaveCount(1)
-	const address = section.getByTestId('calendar-subscription-url').locator('input').first()
+	const address = section
+		.getByTestId('calendar-subscription-url')
+		.locator('input')
+		.first()
 	await expect(address).toHaveValue(/^https?:\/\/\S+$/)
 	await expect(rows.first()).toContainText(/Outlook/)
 	const url = await address.inputValue()
 
 	// The address works without a session: that is what Outlook fetches.
-	const outlook = await playwright.request.newContext({ storageState: { cookies: [], origins: [] } })
+	const outlook = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const feed = await outlook.get(url)
 	expect(feed.status()).toBe(200)
 	expect(await feed.text()).toContain('BEGIN:VCALENDAR')
@@ -111,16 +128,28 @@ test('a member subscribes in Outlook, then stops the subscription', async ({ bro
 })
 
 // @e2e microsoft-365-work::members-join-the-teams-meeting-from-decidiq
-test('the live page of a digital meeting links to its Teams meeting in a new tab', async ({ browser, playwright }) => {
-	const admin = await playwright.request.newContext({ storageState: { cookies: [], origins: [] } })
+test('the live page of a digital meeting links to its Teams meeting in a new tab', async ({
+	browser,
+	playwright,
+}) => {
+	const admin = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const list = await admin.get(
 		`${BASE}/index.php/apps/openregister/api/objects/decidiq/meeting?_limit=200&_search=${encodeURIComponent(SEEDED_DIGITAL_MEETING)}`,
 		{ headers: basic(ADMIN_USER, ADMIN_PASS) },
 	)
-	const meetings: Array<Record<string, any>> = list.ok() ? ((await list.json()).results ?? []) : []
+	const meetings: Array<Record<string, any>> = list.ok()
+		? ((await list.json()).results ?? [])
+		: []
 	await admin.dispose()
-	const meeting = meetings.find((row) => row.title === SEEDED_DIGITAL_MEETING && row.teamsMeeting?.joinUrl)
-	test.skip(!meeting, `the instance has no seeded "${SEEDED_DIGITAL_MEETING}" with a Teams meeting`)
+	const meeting = meetings.find(
+		(row) => row.title === SEEDED_DIGITAL_MEETING && row.teamsMeeting?.joinUrl,
+	)
+	test.skip(
+		!meeting,
+		`the instance has no seeded "${SEEDED_DIGITAL_MEETING}" with a Teams meeting`,
+	)
 
 	const id = meeting!.id ?? meeting!['@self']?.id ?? meeting!.uuid
 	const page = await signInAsMember(browser)

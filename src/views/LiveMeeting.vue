@@ -294,9 +294,16 @@ import SpeakerQueuePanel from '../components/liveMeeting/SpeakerQueuePanel.vue'
 import MinutesPanel from '../components/minutesEditor/MinutesPanel.vue'
 import AdoptConsentAgendaDialog from '../dialogs/AdoptConsentAgendaDialog.vue'
 import LiveDecisionDialog from '../dialogs/LiveDecisionDialog.vue'
-import { markSpeakingOutcome, queuePreloadFor } from '../services/speakingRequestApi.js'
+import {
+	markSpeakingOutcome,
+	queuePreloadFor,
+} from '../services/speakingRequestApi.js'
 import { useObjectStore } from '../store/store.js'
-import { AGENDA_PHASE_STAGES, canAdvancePhase, phaseOf } from '../utils/agendaPhase.js'
+import {
+	AGENDA_PHASE_STAGES,
+	canAdvancePhase,
+	phaseOf,
+} from '../utils/agendaPhase.js'
 import {
 	formalityUrl,
 	isPendingFormality,
@@ -605,7 +612,12 @@ export default {
 		 */
 		async loadPublicSpeakers() {
 			const itemId = this.activeItemId
-			const preload = await queuePreloadFor({ ...this.meeting, id: this.id }, itemId, this.t('decidiq', 'Public speaker'), Date.now())
+			const preload = await queuePreloadFor(
+				{ ...this.meeting, id: this.id },
+				itemId,
+				this.t('decidiq', 'Public speaker'),
+				Date.now(),
+			)
 			if (itemId === this.activeItemId) this.publicSpeakers = preload
 		},
 
