@@ -43,8 +43,8 @@ class SystemObjectStoreTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects(self::never())->method('find');
 
-		self::assertNull((new SystemObjectStore())->read(objectService: $objects, schema: 'meeting', id: ''));
-		self::assertNull((new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: ''));
+		self::assertNull(actual: (new SystemObjectStore())->read(objectService: $objects, schema: 'meeting', id: ''));
+		self::assertNull(actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: ''));
 	}//end testAnEmptyIdIsNull()
 
 	/**
@@ -80,8 +80,9 @@ class SystemObjectStoreTest extends TestCase {
 			fn (string $id): ?ObjectEntity => $id === 'm-1' ? $this->entity(data: ['id' => 'm-1', '@self' => [], 'title' => 'Raad']) : null
 		);
 
-		self::assertSame(['title' => 'Raad'], (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'm-1'));
-		self::assertNull((new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'gone'));
+		self::assertSame(expected: ['title' => 'Raad'],
+			actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'm-1'));
+		self::assertNull(actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'gone'));
 	}//end testReadDataDropsIdAndSelf()
 
 	/**

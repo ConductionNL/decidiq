@@ -76,7 +76,12 @@ class SystemObjectRowsTest extends TestCase {
 
 		self::assertSame(
 			[['id' => 'a'], ['id' => 'b']],
-			(new SystemObjectRows())->read(objectService: $objects, logger: $this->createMock(LoggerInterface::class), filters: [], warning: 'w')
+			(new SystemObjectRows())->read(
+				objectService: $objects,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				filters: [],
+				warning: 'w'
+			)
 		);
 	}//end testAPlainListIsReadAsTheRows()
 
@@ -96,7 +101,8 @@ class SystemObjectRowsTest extends TestCase {
 
 		self::assertSame(
 			[],
-			(new SystemObjectRows())->read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting'], warning: 'Decidiq: objects could not be read')
+			(new SystemObjectRows())->read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting'],
+				warning: 'Decidiq: objects could not be read')
 		);
 	}//end testAFailedReadGivesNoRowsAndWarns()
 }//end class

@@ -81,7 +81,8 @@ final class OnboardingStepRulesTest extends TestCase {
 			['title' => 'Oath or affirmation', 'type' => 'installation', 'status' => 'open'],
 			(new OnboardingStepRules())->openStep(record: $this->record(), index: 0)
 		);
-		self::assertSame('Integrity briefing', (new OnboardingStepRules())->openStep(record: ['steps' => [['title' => 'Integrity briefing']]], index: 0)['title']);
+		self::assertSame(expected: 'Integrity briefing',
+			actual: (new OnboardingStepRules())->openStep(record: ['steps' => [['title' => 'Integrity briefing']]], index: 0)['title']);
 	}//end testAnOpenStepIsReturned()
 
 	/**
