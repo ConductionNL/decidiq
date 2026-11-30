@@ -86,11 +86,10 @@ class DocumentEmbargoSweep {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectRows::read is the shared stateless system read the other sweeps use.
 	 */
 	public function sweep(DateTimeImmutable $now): array {
 		$result = ['released' => 0, 'failed' => 0];
-		$rows   = SystemObjectRows::read(
+		$rows   = (new SystemObjectRows())->read(
 			objectService: $this->objectService,
 			logger: $this->logger,
 			filters: ['schema' => self::SCHEMA, 'embargoActive' => 'true'],

@@ -321,12 +321,12 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 			$segments[] = 'Evaluations';
 			$segments[] = $this->sanitize(name: (string)($evaluation['cycleLabel'] ?? 'cycle'));
 
-			$path = MeetingFileTree::createPath(fileService: $this->fileService, segments: $segments);
+			$path = (new MeetingFileTree())->createPath(fileService: $this->fileService, segments: $segments);
 
 			$folderNode = $this->fileService->createFolder($path);
 			$safeName = $this->sanitize(name: $fileName);
 
-			MeetingFileTree::putFile(folderNode: $folderNode, name: $safeName, content: $content);
+			(new MeetingFileTree())->putFile(folderNode: $folderNode, name: $safeName, content: $content);
 
 			return $path . '/' . $safeName;
 		} catch (\Throwable $e) {
@@ -349,7 +349,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 */
 	private function resolveBodyName(array $evaluation, object $objectService): string {
 		$bodyId = $evaluation['governanceBody'] ?? ($evaluation['relations']['governanceBody'][0] ?? null);
-		return MeetingFileTree::bodyName(objectService: $objectService, bodyId: $bodyId);
+		return (new MeetingFileTree())->bodyName(objectService: $objectService, bodyId: $bodyId);
 	}//end resolveBodyName()
 
 	/**

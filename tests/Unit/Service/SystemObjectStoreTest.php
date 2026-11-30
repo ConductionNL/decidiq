@@ -43,8 +43,8 @@ class SystemObjectStoreTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects(self::never())->method('find');
 
-		self::assertNull(SystemObjectStore::read(objectService: $objects, schema: 'meeting', id: ''));
-		self::assertNull(SystemObjectStore::readData(objectService: $objects, schema: 'meeting', id: ''));
+		self::assertNull((new SystemObjectStore())->read(objectService: $objects, schema: 'meeting', id: ''));
+		self::assertNull((new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: ''));
 	}//end testAnEmptyIdIsNull()
 
 	/**
@@ -65,7 +65,7 @@ class SystemObjectStoreTest extends TestCase {
 
 		self::assertSame(
 			['id' => 'm-1', '@self' => ['x' => 1], 'title' => 'Raad'],
-			SystemObjectStore::read(objectService: $objects, schema: 'meeting', id: 'm-1')
+			(new SystemObjectStore())->read(objectService: $objects, schema: 'meeting', id: 'm-1')
 		);
 	}//end testReadReturnsTheSerialisedObjectInSystemContext()
 
@@ -80,8 +80,8 @@ class SystemObjectStoreTest extends TestCase {
 			fn (string $id): ?ObjectEntity => $id === 'm-1' ? $this->entity(data: ['id' => 'm-1', '@self' => [], 'title' => 'Raad']) : null
 		);
 
-		self::assertSame(['title' => 'Raad'], SystemObjectStore::readData(objectService: $objects, schema: 'meeting', id: 'm-1'));
-		self::assertNull(SystemObjectStore::readData(objectService: $objects, schema: 'meeting', id: 'gone'));
+		self::assertSame(['title' => 'Raad'], (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'm-1'));
+		self::assertNull((new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'gone'));
 	}//end testReadDataDropsIdAndSelf()
 
 	/**
@@ -106,7 +106,7 @@ class SystemObjectStoreTest extends TestCase {
 
 		self::assertSame(
 			['id' => 'd-9', 'title' => 'Dossier'],
-			SystemObjectStore::write(objectService: $objects, schema: 'archival-dossier', object: ['title' => 'Dossier'], uuid: 'd-9')
+			(new SystemObjectStore())->write(objectService: $objects, schema: 'archival-dossier', object: ['title' => 'Dossier'], uuid: 'd-9')
 		);
 	}//end testWriteReturnsTheStoredObjectWithItsUuid()
 

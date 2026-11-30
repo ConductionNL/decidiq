@@ -134,13 +134,13 @@ class OnboardingChecklistService {
 		}
 
 		$record = $this->record(kind: $kind, id: $id);
-		$step = OnboardingStepRules::openStep(record: $record, index: $index);
-		if ($outcome === 'skipped' && OnboardingStepRules::isMandatory(kind: $kind, step: $step) === true) {
+		$step = (new OnboardingStepRules())->openStep(record: $record, index: $index);
+		if ($outcome === 'skipped' && (new OnboardingStepRules())->isMandatory(kind: $kind, step: $step) === true) {
 			throw new OnboardingStepRefusedException(message: 'A mandatory step cannot be skipped.');
 		}
 
 		if ($outcome === 'completed') {
-			$record = $this->effects->apply(record: $record, effect: $kind . ':' . OnboardingStepRules::stepTypeOf(step: $step));
+			$record = $this->effects->apply(record: $record, effect: $kind . ':' . (new OnboardingStepRules())->stepTypeOf(step: $step));
 		}
 
 		$record['steps'][$index]['status'] = $outcome;
@@ -164,7 +164,7 @@ class OnboardingChecklistService {
 			$this->effects->persist(object: $record, schema: self::SCHEMAS[$kind], uuid: $id);
 		}
 
-		if (OnboardingStepRules::noStepOpen(kind: $kind, steps: $record['steps']) === true) {
+		if ((new OnboardingStepRules())->noStepOpen(kind: $kind, steps: $record['steps']) === true) {
 			$record['lifecycle'] = 'completed';
 		}
 

@@ -418,6 +418,6 @@ class DossierDisposition implements DossierDispositionInterface {
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
 	private function write(array $dossier, string $uuid): array {
-		return SystemObjectStore::write(objectService: $this->objectService, schema: self::SCHEMA, object: $dossier, uuid: $uuid);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: self::SCHEMA, object: $dossier, uuid: $uuid);
 	}//end write()
 }//end class

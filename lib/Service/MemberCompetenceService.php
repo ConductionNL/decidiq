@@ -280,7 +280,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function read(string $schema, string $id): ?array {
-		return SystemObjectStore::readData(objectService: $this->objectService, schema: $schema, id: $id);
+		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
 	}//end read()
 
 	/**
@@ -295,6 +295,6 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
 	private function write(string $schema, array $object, ?string $id): array {
-		return SystemObjectStore::write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $id);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $id);
 	}//end write()
 }//end class

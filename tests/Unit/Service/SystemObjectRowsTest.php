@@ -61,7 +61,7 @@ class SystemObjectRowsTest extends TestCase {
 
 		self::assertSame(
 			[['id' => 'm-1'], ['id' => 'm-2']],
-			SystemObjectRows::read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting', 'body' => 'b-1'], warning: 'w')
+			(new SystemObjectRows())->read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting', 'body' => 'b-1'], warning: 'w')
 		);
 	}//end testMatchingObjectsAreReadAsArrays()
 
@@ -76,7 +76,7 @@ class SystemObjectRowsTest extends TestCase {
 
 		self::assertSame(
 			[['id' => 'a'], ['id' => 'b']],
-			SystemObjectRows::read(objectService: $objects, logger: $this->createMock(LoggerInterface::class), filters: [], warning: 'w')
+			(new SystemObjectRows())->read(objectService: $objects, logger: $this->createMock(LoggerInterface::class), filters: [], warning: 'w')
 		);
 	}//end testAPlainListIsReadAsTheRows()
 
@@ -96,7 +96,7 @@ class SystemObjectRowsTest extends TestCase {
 
 		self::assertSame(
 			[],
-			SystemObjectRows::read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting'], warning: 'Decidiq: objects could not be read')
+			(new SystemObjectRows())->read(objectService: $objects, logger: $logger, filters: ['schema' => 'meeting'], warning: 'Decidiq: objects could not be read')
 		);
 	}//end testAFailedReadGivesNoRowsAndWarns()
 }//end class

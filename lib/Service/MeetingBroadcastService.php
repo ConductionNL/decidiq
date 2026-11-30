@@ -489,7 +489,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		return SystemObjectStore::readData(objectService: $this->objectService, schema: $schema, id: $id);
+		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
 	}//end read()
 
 	/**
@@ -508,6 +508,6 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 		}
 
 		unset($broadcast['id'], $broadcast['@self']);
-		return SystemObjectStore::write(objectService: $this->objectService, schema: self::SCHEMA, object: $broadcast, uuid: $uuid);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: self::SCHEMA, object: $broadcast, uuid: $uuid);
 	}//end write()
 }//end class

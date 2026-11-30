@@ -105,7 +105,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
 
-			$path = MeetingFileTree::createPath(fileService: $fileService, segments: $segments);
+			$path = (new MeetingFileTree())->createPath(fileService: $fileService, segments: $segments);
 
 			foreach (self::SUBFOLDERS as $subfolder) {
 				$fileService->createFolder($path . '/' . $subfolder);
@@ -182,7 +182,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 			// CreateFolder is idempotent and returns the (existing or new) Folder node.
 			$folderNode = $fileService->createFolder($folderPath);
 
-			MeetingFileTree::putFile(folderNode: $folderNode, name: $safeName, content: $content);
+			(new MeetingFileTree())->putFile(folderNode: $folderNode, name: $safeName, content: $content);
 
 			$filePath = $folderPath . '/' . $safeName;
 			$this->logger->info('Decidiq: meeting file written', ['path' => $filePath]);
@@ -310,7 +310,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 			return '';
 		}
 
-		return MeetingFileTree::bodyName(objectService: $objectService, bodyId: $bodyId);
+		return (new MeetingFileTree())->bodyName(objectService: $objectService, bodyId: $bodyId);
 	}//end resolveBodyName()
 
 	/**

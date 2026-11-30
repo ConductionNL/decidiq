@@ -343,6 +343,6 @@ class RoomSystemFeed {
 			_multitenancy: false
 		);
 
-		return ObjectRows::of(found: $found);
+		return (new ObjectRows())->of(found: $found);
 	}//end rows()
 }//end class
