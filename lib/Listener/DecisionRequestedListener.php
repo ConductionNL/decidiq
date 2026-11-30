@@ -53,7 +53,8 @@ use Psr\Log\LoggerInterface;
 class DecisionRequestedListener implements IEventListener {
 
 	/**
-	 * Body payload keys forwarded onto the decision-data array.
+	 * Body payload keys forwarded onto the decision-data array. The governance
+	 * body is forwarded on its own, trimmed and only when non-blank (REQ-DDE-009).
 	 *
 	 * @var list<string>
 	 */
@@ -164,6 +165,7 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */

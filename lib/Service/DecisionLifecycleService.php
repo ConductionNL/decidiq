@@ -361,7 +361,12 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 			policyOverride: $run->policyOverride()
 		);
 		if ($isAllowed === false) {
-			return "Transition '{$run->action}' is not permitted in the '{$run->domain()}' domain.";
+			return $this->contextResolver->domainRefusal(
+				action: $run->action,
+				domain: $run->domain(),
+				decision: $decision,
+				meeting: $meeting
+			);
 		}
 
 		$chairRejection = $this->resolveChairRejection(run: $run);
