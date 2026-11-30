@@ -191,7 +191,7 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 	 * reference to a governance-body (a uuid), which the context resolver reads
 	 * to resolve the decision's domain.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */

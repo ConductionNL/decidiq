@@ -540,7 +540,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * A raise that names its governance body writes it onto the decision, so
 	 * the decision's domain resolves from that body.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -556,7 +556,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * An empty or non-string governance body is left out: a uuid field cannot
 	 * hold an empty string, and the decision then keeps the restricted domain.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */

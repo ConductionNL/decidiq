@@ -165,7 +165,6 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */

@@ -136,7 +136,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
 	public function createDecision(array $decisionData, string $actorId): array {
 		try {
@@ -233,7 +233,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 *
 	 * @return array<string, mixed> The decision with the supplied optional fields
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
 	private function withOptionalFields(array $object, array $decisionData): array {
 		foreach (['decisionDate', 'governanceBody'] as $field) {

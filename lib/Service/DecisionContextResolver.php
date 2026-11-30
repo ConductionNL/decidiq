@@ -222,7 +222,7 @@ class DecisionContextResolver {
 	 * @param array<string, mixed>      $decision Decision object array
 	 * @param array<string, mixed>|null $meeting  Linked meeting object array, if any
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return string The refusal sentence
 	 */

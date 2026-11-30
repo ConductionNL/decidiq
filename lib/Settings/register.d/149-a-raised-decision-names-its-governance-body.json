@@ -1,6 +1,6 @@
 {
 	"_note": "a-raised-decision-names-its-governance-body: the governance body that decides a raised decision. DecisionContextResolver already resolves a decision's domain from decision.governanceBody; the schema never declared it, so a raise had nowhere to put it (FINISH-ORDER DECISIONS 30 Nov 2026 03:50Z, option (a)).",
-	"_spec": "openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md",
+	"_spec": "openspec/specs/decidesk-decision-events/spec.md",
 	"components": {
 		"schemas": {
 			"Decision": {

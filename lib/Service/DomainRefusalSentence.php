@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+ * @spec openspec/specs/decidesk-decision-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Decidiq\Service;
  * to name it, so the refusal can be acted on instead of read as a policy of
  * its own (REQ-DDE-009). Holds no state.
  *
- * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+ * @spec openspec/specs/decidesk-decision-events/spec.md
  */
 final class DomainRefusalSentence {
 
@@ -46,7 +46,7 @@ final class DomainRefusalSentence {
 	 *
 	 * @return string The sentence
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
 	public function sentence(string $action, string $domain, ?string $bodyId): string {
 		$sentence = "Transition '{$action}' is not permitted in the '{$domain}' domain.";
