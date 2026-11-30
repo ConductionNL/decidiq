@@ -70,24 +70,9 @@ class OndermandaatGuardListener implements IEventListener {
 			return;
 		}
 
-		$entity = null;
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		} else {
-			$entity = $event->getObject();
-		}
-
-		if (is_object($entity) === false) {
+		$row = $this->rowOf(event: $event);
+		if ($row === null) {
 			return;
-		}
-
-		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
-		if ($this->isAnotherSchema(row: $row) === true) {
-			return;
-		}
-
-		if (isset($row['id']) === false && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
-			$row['id'] = $entity->getUuid();
 		}
 
 		$missing = $this->missingParts(row: $row, event: $event);
@@ -96,6 +81,47 @@ class OndermandaatGuardListener implements IEventListener {
 			return;
 		}
 
+		$this->checkChain(event: $event, row: $row);
+	}//end handle()
+
+	/**
+	 * The toedeling about to be saved, with its id, or null when the save is not one.
+	 *
+	 * @param Event $event The before-save event.
+	 *
+	 * @return array<string, mixed>|null The row, or null for another schema or no entity.
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+	 */
+	private function rowOf(Event $event): ?array {
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
+		if (is_object($entity) === false) {
+			return null;
+		}
+
+		$row = (new EntityPayloadReader())->payloadOf(entity: $entity);
+		if ($this->isAnotherSchema(row: $row) === true) {
+			return null;
+		}
+
+		if (isset($row['id']) === false && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
+			$row['id'] = $entity->getUuid();
+		}
+
+		return $row;
+	}//end rowOf()
+
+	/**
+	 * Refuse the save when the ondermandaat chain is not allowed or cannot be checked.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
+	 * @param array<string, mixed>                    $row   The toedeling being saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
+	 */
+	private function checkChain(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $row): void {
 		try {
 			$this->guard->assertAllowed(toedeling: $row);
 		} catch (OndermandaatRefusedException $e) {
@@ -104,7 +130,7 @@ class OndermandaatGuardListener implements IEventListener {
 			$this->logger->warning(message: 'Decidiq: the ondermandaat chain could not be checked', context: ['error' => $e->getMessage()]);
 			$this->refuse(event: $event, message: 'The toedeling was not saved: its ondermandaat chain could not be checked. Try again in a moment.');
 		}
-	}//end handle()
+	}//end checkChain()
 
 	/**
 	 * Why the save lacks something it must carry, or null when it is complete.

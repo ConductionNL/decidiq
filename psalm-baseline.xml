@@ -550,15 +550,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function handle(Event $event): void {]]></code>
     </MissingOverrideAttribute>
-    <RedundantCondition>
-      <code><![CDATA[is_string($entity->getUuid())]]></code>
-    </RedundantCondition>
-    <TypeDoesNotContainType>
-      <code><![CDATA[isset($row['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
-    </TypeDoesNotContainType>
-    <UnusedVariable>
-      <code><![CDATA[$entity]]></code>
-    </UnusedVariable>
   </file>
   <file src="lib/Listener/PaperSummaryTaskListener.php">
     <MissingOverrideAttribute>
@@ -579,15 +570,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function handle(Event $event): void {]]></code>
     </MissingOverrideAttribute>
-    <NoValue>
-      <code><![CDATA[$ownId]]></code>
-    </NoValue>
-    <RedundantCondition>
-      <code><![CDATA[is_string($entity->getUuid())]]></code>
-    </RedundantCondition>
-    <TypeDoesNotContainType>
-      <code><![CDATA[$ownId === '' && method_exists($entity, 'getUuid') === true]]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="lib/Listener/PlanningCycleCreatedListener.php">
     <MissingOverrideAttribute>

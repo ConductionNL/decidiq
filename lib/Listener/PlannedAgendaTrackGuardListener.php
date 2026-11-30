@@ -86,12 +86,7 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 		}
 
 		// The new object on an update, the object on a create.
-		if ($event instanceof ObjectUpdatingEvent) {
-			$entity = $event->getNewObject();
-		} else {
-			$entity = $event->getObject();
-		}
-
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if (is_object($entity) === false) {
 			return;
 		}
@@ -106,17 +101,31 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 			return;
 		}
 
-		$ownId = self::reference(value: ($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? null))));
-		if ($ownId === '' && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
-			$ownId = $entity->getUuid();
-		}
-
-		$refusal = $this->refusal(row: $row, ownId: $ownId, parentId: $parentId);
+		$refusal = $this->refusal(row: $row, ownId: $this->ownId(row: $row, entity: $entity), parentId: $parentId);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
 	}//end handle()
+
+	/**
+	 * The item's own id: from the row, else the entity's uuid, else ''.
+	 *
+	 * @param array<string, mixed> $row    The item being saved.
+	 * @param object               $entity The entity being saved.
+	 *
+	 * @return string The id, '' on a create without one.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-planning-long-term-agenda-tracks-and-report/specs/termijnagenda-register/spec.md#requirement-req-ltat-002-tracks-are-one-level-deep
+	 */
+	private function ownId(array $row, object $entity): string {
+		$ownId = self::reference(value: ($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? null))));
+		if ($ownId === '' && method_exists($entity, 'getUuid') === true && is_string($entity->getUuid()) === true) {
+			return $entity->getUuid();
+		}
+
+		return $ownId;
+	}//end ownId()
 
 	/**
 	 * Why the item may not get this parent, or null when it may.

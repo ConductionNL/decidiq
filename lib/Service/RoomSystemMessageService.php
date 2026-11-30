@@ -394,6 +394,6 @@ class RoomSystemMessageService {
 			_multitenancy: false
 		);
 
-		return (new ObjectRows())->of(found: $found);
+		return (new ObjectRows())->rowsOf(found: $found);
 	}//end rows()
 }//end class

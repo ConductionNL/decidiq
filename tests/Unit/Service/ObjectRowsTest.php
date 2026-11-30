@@ -40,7 +40,7 @@ final class ObjectRowsTest extends TestCase {
 	 */
 	public function testAPagedAnswerYieldsItsResultsWithTheirId(): void {
 		$found = ['results' => [$this->entity(id: 'a', data: ['title' => 'One']), $this->entity(id: 'b', data: ['title' => 'Two'])], 'total' => 2];
-		$rows = (new ObjectRows())->of(found: $found);
+		$rows = (new ObjectRows())->rowsOf(found: $found);
 
 		self::assertSame([['id' => 'a', 'title' => 'One'], ['id' => 'b', 'title' => 'Two']], $rows);
 	}//end testAPagedAnswerYieldsItsResultsWithTheirId()
@@ -52,7 +52,7 @@ final class ObjectRowsTest extends TestCase {
 	 */
 	public function testABareListIsReadAsTheResults(): void {
 		self::assertSame(expected: [['id' => 'c', 'status' => 'open']],
-			actual: (new ObjectRows())->of(found: [$this->entity(id: 'c', data: ['status' => 'open'])]));
+			actual: (new ObjectRows())->rowsOf(found: [$this->entity(id: 'c', data: ['status' => 'open'])]));
 	}//end testABareListIsReadAsTheResults()
 
 	/**
@@ -61,7 +61,7 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUuidWinsAndNonEntitiesAreLeftOut(): void {
-		$rows = (new ObjectRows())->of(found: ['results' => [['id' => 'raw'], 'text', $this->entity(id: 'uuid-1', data: ['id' => 'stale', 'n' => 1])]]);
+		$rows = (new ObjectRows())->rowsOf(found: ['results' => [['id' => 'raw'], 'text', $this->entity(id: 'uuid-1', data: ['id' => 'stale', 'n' => 1])]]);
 
 		self::assertSame([['id' => 'uuid-1', 'n' => 1]], $rows);
 	}//end testTheUuidWinsAndNonEntitiesAreLeftOut()
@@ -72,8 +72,8 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyAnswerGivesNoRows(): void {
-		self::assertSame(expected: [], actual: (new ObjectRows())->of(found: ['results' => []]));
-		self::assertSame(expected: [], actual: (new ObjectRows())->of(found: []));
+		self::assertSame(expected: [], actual: (new ObjectRows())->rowsOf(found: ['results' => []]));
+		self::assertSame(expected: [], actual: (new ObjectRows())->rowsOf(found: []));
 	}//end testAnEmptyAnswerGivesNoRows()
 
 	/**
