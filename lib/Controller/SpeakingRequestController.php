@@ -61,7 +61,10 @@ class SpeakingRequestController extends Controller {
 	/**
 	 * Register to speak. Registering past the deadline (override) is for the meeting's staff.
 	 *
-	 * @no-admin-idor-exempt Creates a new request and reads no existing object by a caller-supplied id beyond the meeting the policy checks; registering is open to every signed-in user by design (REQ-INS-004), and the late override is guarded on the meeting.
+	 * @no-admin-idor-exempt Creates a new request and reads no existing object by a
+	 *   caller-supplied id beyond the meeting the policy checks; registering is open
+	 *   to every signed-in user by design (REQ-INS-004), and the late override is
+	 *   guarded on the meeting.
 	 *
 	 * @return JSONResponse
 	 *

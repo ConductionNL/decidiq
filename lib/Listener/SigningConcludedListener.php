@@ -37,6 +37,7 @@ use OCA\Decidiq\Support\FleetAppId;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Hands filinq's signing outcome for a request decidiq raised to SigningConclusion.
@@ -77,6 +78,7 @@ class SigningConcludedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (FleetAppId::isInstanceOf(value: $event, canonical: 'filinq', relative: self::EVENT) === false
 			|| $this->read(event: $event, getter: 'getSourceApp') !== EIDASSignatureService::SOURCE_APP
