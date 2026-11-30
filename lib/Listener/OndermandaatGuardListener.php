@@ -87,13 +87,13 @@ class OndermandaatGuardListener implements IEventListener {
 	/**
 	 * The toedeling about to be saved, with its id, or null when the save is not one.
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The before-save event.
+	 * @param Event $event The before-save event.
 	 *
 	 * @return array<string, mixed>|null The row, or null for another schema or no entity.
 	 *
 	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
 	 */
-	private function rowOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
+	private function rowOf(Event $event): ?array {
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if (is_object($entity) === false) {
 			return null;
