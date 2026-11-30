@@ -289,6 +289,6 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
 	private function read(string $schema, string $id): ?array {
-		return SystemObjectStore::readData(objectService: $this->objectService, schema: $schema, id: $id);
+		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
 	}//end read()
 }//end class

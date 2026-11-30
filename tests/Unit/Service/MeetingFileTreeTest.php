@@ -63,7 +63,8 @@ class MeetingFileTreeTest extends TestCase {
 			}
 		};
 
-		self::assertSame('Raad/2026-11-16 Vergadering', MeetingFileTree::createPath(fileService: $files, segments: ['Raad', '2026-11-16 Vergadering']));
+		self::assertSame(expected: 'Raad/2026-11-16 Vergadering',
+			actual: (new MeetingFileTree())->createPath(fileService: $files, segments: ['Raad', '2026-11-16 Vergadering']));
 		self::assertSame(['Raad', 'Raad/2026-11-16 Vergadering'], $files->created);
 	}//end testCreatePathCreatesEveryFolderOutermostFirst()
 
@@ -79,7 +80,7 @@ class MeetingFileTreeTest extends TestCase {
 		$folder->method('get')->with('notulen.pdf')->willReturn($file);
 		$folder->expects(self::never())->method('newFile');
 
-		MeetingFileTree::putFile(folderNode: $folder, name: 'notulen.pdf', content: 'new');
+		(new MeetingFileTree())->putFile(folderNode: $folder, name: 'notulen.pdf', content: 'new');
 	}//end testPutFileReplacesAnExistingFile()
 
 	/**
@@ -92,7 +93,7 @@ class MeetingFileTreeTest extends TestCase {
 		$folder->method('get')->willThrowException(new NotFoundException());
 		$folder->expects(self::once())->method('newFile')->with('notulen.pdf', 'new');
 
-		MeetingFileTree::putFile(folderNode: $folder, name: 'notulen.pdf', content: 'new');
+		(new MeetingFileTree())->putFile(folderNode: $folder, name: 'notulen.pdf', content: 'new');
 	}//end testPutFileCreatesAMissingFile()
 
 	/**
@@ -117,8 +118,8 @@ class MeetingFileTreeTest extends TestCase {
 			}
 		);
 
-		self::assertSame('Gemeenteraad', MeetingFileTree::bodyName(objectService: $objects, bodyId: 'b-1'));
-		self::assertSame('Commissie', MeetingFileTree::bodyName(objectService: $objects, bodyId: ['id' => 'b-2']));
+		self::assertSame(expected: 'Gemeenteraad', actual: (new MeetingFileTree())->bodyName(objectService: $objects, bodyId: 'b-1'));
+		self::assertSame(expected: 'Commissie', actual: (new MeetingFileTree())->bodyName(objectService: $objects, bodyId: ['id' => 'b-2']));
 	}//end testBodyNameReadsTheNameElseTheTitle()
 
 	/**
@@ -129,16 +130,16 @@ class MeetingFileTreeTest extends TestCase {
 	public function testBodyNameIsEmptyWhenTheBodyCannotBeRead(): void {
 		$none = $this->createMock(ObjectServiceInterface::class);
 		$none->expects(self::never())->method('find');
-		self::assertSame('', MeetingFileTree::bodyName(objectService: $none, bodyId: null));
-		self::assertSame('', MeetingFileTree::bodyName(objectService: $none, bodyId: ''));
-		self::assertSame('', MeetingFileTree::bodyName(objectService: $none, bodyId: ['name' => 'no id']));
+		self::assertSame(expected: '', actual: (new MeetingFileTree())->bodyName(objectService: $none, bodyId: null));
+		self::assertSame(expected: '', actual: (new MeetingFileTree())->bodyName(objectService: $none, bodyId: ''));
+		self::assertSame(expected: '', actual: (new MeetingFileTree())->bodyName(objectService: $none, bodyId: ['name' => 'no id']));
 
 		$missing = $this->createMock(ObjectServiceInterface::class);
 		$missing->method('find')->willReturn(null);
-		self::assertSame('', MeetingFileTree::bodyName(objectService: $missing, bodyId: 'gone'));
+		self::assertSame(expected: '', actual: (new MeetingFileTree())->bodyName(objectService: $missing, bodyId: 'gone'));
 
 		$failing = $this->createMock(ObjectServiceInterface::class);
 		$failing->method('find')->willThrowException(new RuntimeException('down'));
-		self::assertSame('', MeetingFileTree::bodyName(objectService: $failing, bodyId: 'b-1'));
+		self::assertSame(expected: '', actual: (new MeetingFileTree())->bodyName(objectService: $failing, bodyId: 'b-1'));
 	}//end testBodyNameIsEmptyWhenTheBodyCannotBeRead()
 }//end class

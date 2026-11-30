@@ -76,10 +76,9 @@ class GoverningDocumentSuccession {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectRows::read is the shared stateless system read the other sweeps use.
 	 */
 	public function settle(DateTimeImmutable $today): array {
-		$versions = SystemObjectRows::read(
+		$versions = (new SystemObjectRows())->read(
 			objectService: $this->objectService,
 			logger: $this->logger,
 			filters: ['schema' => GoverningDocumentConsolidationService::VERSION_SCHEMA, 'status' => self::IN_EFFECT],

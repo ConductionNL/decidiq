@@ -386,7 +386,7 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
-		return SystemObjectStore::readData(objectService: $this->objectService, schema: $schema, id: $id);
+		return (new SystemObjectStore())->readData(objectService: $this->objectService, schema: $schema, id: $id);
 	}//end read()
 
 	/**
@@ -401,6 +401,6 @@ class BroadcastCaptionService implements BroadcastCaptionServiceInterface {
 	private function write(array $broadcast): array {
 		$uuid = (string)$broadcast['id'];
 		unset($broadcast['id'], $broadcast['@self']);
-		return SystemObjectStore::write(objectService: $this->objectService, schema: 'meeting-broadcast', object: $broadcast, uuid: $uuid);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: 'meeting-broadcast', object: $broadcast, uuid: $uuid);
 	}//end write()
 }//end class

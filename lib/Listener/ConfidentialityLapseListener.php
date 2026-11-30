@@ -321,7 +321,7 @@ class ConfidentialityLapseListener implements IEventListener {
 	 * @return list<array<string, mixed>>
 	 */
 	private function rows(array $filters): array {
-		return SystemObjectRows::read(
+		return (new SystemObjectRows())->read(
 			objectService: $this->objectService,
 			logger: $this->logger,
 			filters: $filters,

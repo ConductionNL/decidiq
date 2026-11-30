@@ -63,7 +63,7 @@ final class OnboardingStepRulesTest extends TestCase {
 	 */
 	private function refusal(array $record, int $index): OnboardingStepRefusedException {
 		try {
-			OnboardingStepRules::openStep(record: $record, index: $index);
+			(new OnboardingStepRules())->openStep(record: $record, index: $index);
 		} catch (OnboardingStepRefusedException $e) {
 			return $e;
 		}
@@ -79,9 +79,10 @@ final class OnboardingStepRulesTest extends TestCase {
 	public function testAnOpenStepIsReturned(): void {
 		self::assertSame(
 			['title' => 'Oath or affirmation', 'type' => 'installation', 'status' => 'open'],
-			OnboardingStepRules::openStep(record: $this->record(), index: 0)
+			(new OnboardingStepRules())->openStep(record: $this->record(), index: 0)
 		);
-		self::assertSame('Integrity briefing', OnboardingStepRules::openStep(record: ['steps' => [['title' => 'Integrity briefing']]], index: 0)['title']);
+		self::assertSame(expected: 'Integrity briefing',
+			actual: (new OnboardingStepRules())->openStep(record: ['steps' => [['title' => 'Integrity briefing']]], index: 0)['title']);
 	}//end testAnOpenStepIsReturned()
 
 	/**

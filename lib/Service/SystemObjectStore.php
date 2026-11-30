@@ -54,7 +54,7 @@ final class SystemObjectStore {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	public static function read(ObjectServiceInterface $objectService, string $schema, string $id): ?array {
+	public function read(ObjectServiceInterface $objectService, string $schema, string $id): ?array {
 		if ($id === '') {
 			return null;
 		}
@@ -73,7 +73,7 @@ final class SystemObjectStore {
 	}//end read()
 
 	/**
-	 * The object's own data, without its `id` and `@self` keys, or null as {@see self::read()}.
+	 * The object's own data, without its `id` and `@self` keys, or null as {@see read()}.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object facade
 	 * @param string                 $schema        The schema slug
@@ -83,8 +83,8 @@ final class SystemObjectStore {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	public static function readData(ObjectServiceInterface $objectService, string $schema, string $id): ?array {
-		$data = self::read(objectService: $objectService, schema: $schema, id: $id);
+	public function readData(ObjectServiceInterface $objectService, string $schema, string $id): ?array {
+		$data = $this->read(objectService: $objectService, schema: $schema, id: $id);
 		if ($data === null) {
 			return null;
 		}
@@ -106,7 +106,7 @@ final class SystemObjectStore {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	public static function write(ObjectServiceInterface $objectService, string $schema, array $object, ?string $uuid): array {
+	public function write(ObjectServiceInterface $objectService, string $schema, array $object, ?string $uuid): array {
 		$saved = $objectService->saveObject(
 			object: $object,
 			options: new ObjectSaveOptions(

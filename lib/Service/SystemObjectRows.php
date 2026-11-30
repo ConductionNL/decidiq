@@ -53,7 +53,7 @@ final class SystemObjectRows {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
 	 */
-	public static function read(ObjectServiceInterface $objectService, LoggerInterface $logger, array $filters, string $warning): array {
+	public function read(ObjectServiceInterface $objectService, LoggerInterface $logger, array $filters, string $warning): array {
 		try {
 			$found = $objectService->findAll(
 				config: ['filters' => ['register' => self::REGISTER] + $filters],

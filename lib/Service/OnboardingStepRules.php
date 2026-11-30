@@ -51,7 +51,7 @@ final class OnboardingStepRules {
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
-	public static function openStep(array $record, int $index): array {
+	public function openStep(array $record, int $index): array {
 		if (in_array(($record['lifecycle'] ?? 'started'), self::TERMINAL, true) === true) {
 			throw new OnboardingStepRefusedException(message: 'This record is finished; its steps no longer change.');
 		}
@@ -77,7 +77,7 @@ final class OnboardingStepRules {
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
-	public static function stepTypeOf(array $step): string {
+	public function stepTypeOf(array $step): string {
 		$type = ($step['stepType'] ?? '');
 		if (is_string($type) === false) {
 			return '';
@@ -96,7 +96,7 @@ final class OnboardingStepRules {
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
-	public static function isMandatory(string $kind, array $step): bool {
+	public function isMandatory(string $kind, array $step): bool {
 		if ($kind === 'offboarding' && ($step['stepType'] ?? '') === 'revoke-groups') {
 			return true;
 		}
@@ -114,9 +114,9 @@ final class OnboardingStepRules {
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
-	public static function noStepOpen(string $kind, array $steps): bool {
+	public function noStepOpen(string $kind, array $steps): bool {
 		foreach ($steps as $step) {
-			if (self::isSettled(kind: $kind, step: $step) === false) {
+			if ($this->isSettled(kind: $kind, step: $step) === false) {
 				return false;
 			}
 		}
@@ -132,7 +132,7 @@ final class OnboardingStepRules {
 	 *
 	 * @return bool
 	 */
-	private static function isSettled(string $kind, mixed $step): bool {
+	private function isSettled(string $kind, mixed $step): bool {
 		if (is_array($step) === false) {
 			return false;
 		}
@@ -142,6 +142,6 @@ final class OnboardingStepRules {
 			return false;
 		}
 
-		return $status !== 'skipped' || self::isMandatory(kind: $kind, step: $step) === false;
+		return $status !== 'skipped' || $this->isMandatory(kind: $kind, step: $step) === false;
 	}//end isSettled()
 }//end class

@@ -43,7 +43,7 @@ final class ObjectRows {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-007-the-room-system-receives-the-agenda-the-speakers-and-the-vote-results
 	 */
-	public static function of(array $found): array {
+	public function of(array $found): array {
 		$rows = [];
 		foreach (($found['results'] ?? $found) as $row) {
 			if (is_object($row) === true && method_exists($row, 'getObject') === true) {

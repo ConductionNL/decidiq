@@ -329,6 +329,6 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
 	private function write(array $object, ?string $id): array {
-		return SystemObjectStore::write(objectService: $this->objectService, schema: SubstitutionResolver::SCHEMA, object: $object, uuid: $id);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: SubstitutionResolver::SCHEMA, object: $object, uuid: $id);
 	}//end write()
 }//end class

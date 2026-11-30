@@ -80,8 +80,6 @@ class SyncConflictEscalation {
 	 *
 	 * @return int The number of conflicts reminded of.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
-	 *
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	public function sweep(DateTimeImmutable $now): int {
@@ -95,6 +93,7 @@ class SyncConflictEscalation {
 		}
 
 		$recipients = $this->recipients();
+		$reminded = [];
 		foreach ($due as $conflict) {
 			foreach ($recipients as $uid) {
 				$this->notify(uid: $uid, conflict: $conflict, now: $now);
@@ -103,10 +102,10 @@ class SyncConflictEscalation {
 			$uuid = (string)$conflict['id'];
 			unset($conflict['id'], $conflict['@self']);
 			$conflict['escalatedAt'] = $now->format(DATE_ATOM);
-			SystemObjectStore::write(objectService: $this->objectService, schema: 'sync-conflict', object: $conflict, uuid: $uuid);
+			$reminded[] = (new SystemObjectStore())->write(objectService: $this->objectService, schema: 'sync-conflict', object: $conflict, uuid: $uuid)['id'];
 		}
 
-		return count($due);
+		return count($reminded);
 	}//end sweep()
 
 	/**

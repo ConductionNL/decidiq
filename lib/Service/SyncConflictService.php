@@ -399,13 +399,11 @@ class SyncConflictService {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
-	 *
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-011-a-decidiq-object-records-the-external-record-it-is-bound-to
 	 */
 	private function read(string $schema, string $id): ?array {
 		try {
-			return SystemObjectStore::read(objectService: $this->objectService, schema: $schema, id: $id);
+			return (new SystemObjectStore())->read(objectService: $this->objectService, schema: $schema, id: $id);
 		} catch (Throwable) {
 			return null;
 		}
@@ -420,12 +418,10 @@ class SyncConflictService {
 	 *
 	 * @return array<string, mixed> The saved object with its id.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemObjectStore is the app's stateless system-context store helper
-	 *
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
 	private function write(string $schema, array $object, ?string $uuid): array {
-		return SystemObjectStore::write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $uuid);
+		return (new SystemObjectStore())->write(objectService: $this->objectService, schema: $schema, object: $object, uuid: $uuid);
 	}//end write()
 
 	/**

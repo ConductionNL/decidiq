@@ -39,7 +39,8 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPagedAnswerYieldsItsResultsWithTheirId(): void {
-		$rows = ObjectRows::of(found: ['results' => [$this->entity(id: 'a', data: ['title' => 'One']), $this->entity(id: 'b', data: ['title' => 'Two'])], 'total' => 2]);
+		$found = ['results' => [$this->entity(id: 'a', data: ['title' => 'One']), $this->entity(id: 'b', data: ['title' => 'Two'])], 'total' => 2];
+		$rows = (new ObjectRows())->of(found: $found);
 
 		self::assertSame([['id' => 'a', 'title' => 'One'], ['id' => 'b', 'title' => 'Two']], $rows);
 	}//end testAPagedAnswerYieldsItsResultsWithTheirId()
@@ -50,7 +51,8 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABareListIsReadAsTheResults(): void {
-		self::assertSame([['id' => 'c', 'status' => 'open']], ObjectRows::of(found: [$this->entity(id: 'c', data: ['status' => 'open'])]));
+		self::assertSame(expected: [['id' => 'c', 'status' => 'open']],
+			actual: (new ObjectRows())->of(found: [$this->entity(id: 'c', data: ['status' => 'open'])]));
 	}//end testABareListIsReadAsTheResults()
 
 	/**
@@ -59,7 +61,7 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUuidWinsAndNonEntitiesAreLeftOut(): void {
-		$rows = ObjectRows::of(found: ['results' => [['id' => 'raw'], 'text', $this->entity(id: 'uuid-1', data: ['id' => 'stale', 'n' => 1])]]);
+		$rows = (new ObjectRows())->of(found: ['results' => [['id' => 'raw'], 'text', $this->entity(id: 'uuid-1', data: ['id' => 'stale', 'n' => 1])]]);
 
 		self::assertSame([['id' => 'uuid-1', 'n' => 1]], $rows);
 	}//end testTheUuidWinsAndNonEntitiesAreLeftOut()
@@ -70,8 +72,8 @@ final class ObjectRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyAnswerGivesNoRows(): void {
-		self::assertSame([], ObjectRows::of(found: ['results' => []]));
-		self::assertSame([], ObjectRows::of(found: []));
+		self::assertSame(expected: [], actual: (new ObjectRows())->of(found: ['results' => []]));
+		self::assertSame(expected: [], actual: (new ObjectRows())->of(found: []));
 	}//end testAnEmptyAnswerGivesNoRows()
 
 	/**

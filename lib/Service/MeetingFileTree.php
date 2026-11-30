@@ -46,7 +46,7 @@ final class MeetingFileTree {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	public static function createPath(object $fileService, array $segments): string {
+	public function createPath(object $fileService, array $segments): string {
 		$path = '';
 		foreach ($segments as $segment) {
 			$prefix = $path;
@@ -73,7 +73,7 @@ final class MeetingFileTree {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	public static function putFile(object $folderNode, string $name, string $content): void {
+	public function putFile(object $folderNode, string $name, string $content): void {
 		try {
 			$existing = $folderNode->get($name);
 			$existing->putContent($content);
@@ -93,7 +93,7 @@ final class MeetingFileTree {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
-	public static function bodyName(object $objectService, mixed $bodyId): string {
+	public function bodyName(object $objectService, mixed $bodyId): string {
 		if (is_array($bodyId) === true) {
 			$bodyId = ($bodyId['id'] ?? null);
 		}
