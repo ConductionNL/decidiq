@@ -142,7 +142,7 @@ final class DecisionTermCalculator {
 			return null;
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10));
+		$day = date_create_immutable_from_format(format: '!Y-m-d', datetime: substr($value, 0, 10));
 		if ($day === false || $day->format('Y-m-d') !== substr($value, 0, 10)) {
 			return null;
 		}

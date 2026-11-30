@@ -179,7 +179,7 @@ class GoverningDocumentController extends Controller {
 			return new DateTimeImmutable('today');
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$day = date_create_immutable_from_format(format: '!Y-m-d', datetime: $date);
 		if ($day === false || $day->format('Y-m-d') !== $date) {
 			return null;
 		}

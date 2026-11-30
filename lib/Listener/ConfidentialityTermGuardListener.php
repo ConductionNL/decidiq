@@ -58,7 +58,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
 	public function handle(Event $event): void {
-		$entity = SaveGuardEvent::entityOf(event: $event);
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if ($entity === null) {
 			return;
 		}
@@ -70,7 +70,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 
 		$message = $this->refusal(row: $row);
 		if ($message !== null) {
-			SaveGuardEvent::refuse(event: $event, message: $message);
+			(new SaveGuardEvent())->refuse(event: $event, message: $message);
 		}
 	}//end handle()
 
@@ -141,7 +141,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 	 * @return bool
 	 */
 	private function isRestriction(array $row): bool {
-		return SaveGuardEvent::namesSchema(row: $row, schema: self::SCHEMA)
+		return (new SaveGuardEvent())->namesSchema(row: $row, schema: self::SCHEMA)
 			?? (array_key_exists('ground', $row) === true && array_key_exists('liftBy', $row) === true);
 	}//end isRestriction()
 }//end class

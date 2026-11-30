@@ -63,7 +63,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		// The new object on an update, the object on a create, null on any other event.
-		$entity = SaveGuardEvent::entityOf(event: $event);
+		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if ($entity === null) {
 			return;
 		}
@@ -75,7 +75,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 
 		$refusal = $this->refusal(event: $event, row: self::withId(row: $row, entity: $entity));
 		if ($refusal !== null) {
-			SaveGuardEvent::refuse(event: $event, message: $refusal);
+			(new SaveGuardEvent())->refuse(event: $event, message: $refusal);
 		}
 	}//end handle()
 
