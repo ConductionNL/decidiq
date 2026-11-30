@@ -43,6 +43,8 @@ import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
 import ArrowRightCircleOutline from 'vue-material-design-icons/ArrowRightCircleOutline.vue'
 import BellCogOutline from 'vue-material-design-icons/BellCogOutline.vue'
 import BellOutline from 'vue-material-design-icons/BellOutline.vue'
+import BookOpenPageVariant from 'vue-material-design-icons/BookOpenPageVariant.vue'
+import BookOpenPageVariantOutline from 'vue-material-design-icons/BookOpenPageVariantOutline.vue'
 import BookOpenVariant from 'vue-material-design-icons/BookOpenVariant.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
 import Briefcase from 'vue-material-design-icons/Briefcase.vue'
@@ -98,6 +100,7 @@ import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import Export from 'vue-material-design-icons/Export.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import FileChartOutline from 'vue-material-design-icons/FileChartOutline.vue'
+import FileCheckOutline from 'vue-material-design-icons/FileCheckOutline.vue'
 import FileCogOutline from 'vue-material-design-icons/FileCogOutline.vue'
 import FileDocument from 'vue-material-design-icons/FileDocument.vue'
 import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentCheckOutline.vue'
@@ -139,6 +142,7 @@ import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed
 import Poll from 'vue-material-design-icons/Poll.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
 import ProgressCheck from 'vue-material-design-icons/ProgressCheck.vue'
+import ProgressClock from 'vue-material-design-icons/ProgressClock.vue'
 import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import SeatOutline from 'vue-material-design-icons/SeatOutline.vue'
@@ -199,6 +203,8 @@ export default {
 	ArrowRightCircleOutline,
 	BellCogOutline,
 	BellOutline,
+	BookOpenPageVariant,
+	BookOpenPageVariantOutline,
 	BookOpenVariant,
 	BookOpenVariantOutline,
 	Briefcase,
@@ -254,6 +260,7 @@ export default {
 	Export,
 	EyeOutline,
 	FileChartOutline,
+	FileCheckOutline,
 	FileCogOutline,
 	FileDocument,
 	FileDocumentCheckOutline,
@@ -295,6 +302,7 @@ export default {
 	Poll,
 	PowerPlugOutline,
 	ProgressCheck,
+	ProgressClock,
 	ReceiptOutline,
 	ScaleBalance,
 	SeatOutline,

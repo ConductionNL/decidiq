@@ -15,7 +15,7 @@ import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 
 // @e2e activity-calendar::a-clerk-looks-at-what-is-on-for-the-executive
-test('the calendar filters on an audience and keeps it in the address', async ({
+test('the calendar (MeetingCalendarView) filters on an audience and keeps it in the address', async ({
 	page,
 }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/calendar`)
