@@ -42,7 +42,7 @@ final class SaveGuardEvent {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
-	public static function entityOf(Event $event): ?object {
+	public function entityOf(Event $event): ?object {
 		if ($event instanceof ObjectUpdatingEvent) {
 			return $event->getNewObject();
 		}
@@ -64,7 +64,7 @@ final class SaveGuardEvent {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
-	public static function namesSchema(array $row, string $schema): ?bool {
+	public function namesSchema(array $row, string $schema): ?bool {
 		foreach (['_schemaSlug', '_schema', 'schema'] as $key) {
 			if (is_string($row[$key] ?? null) === true && $row[$key] !== '') {
 				return strtolower($row[$key]) === $schema;
@@ -84,7 +84,7 @@ final class SaveGuardEvent {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
-	public static function refuse(Event $event, string $message): void {
+	public function refuse(Event $event, string $message): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
 		}

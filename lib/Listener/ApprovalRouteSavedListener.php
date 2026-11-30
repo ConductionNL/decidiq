@@ -67,9 +67,9 @@ class ApprovalRouteSavedListener implements IEventListener {
 	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
 	 */
 	public function handle(Event $event): void {
-		$message = $this->refusalFor(entity: SaveGuardEvent::entityOf(event: $event));
+		$message = $this->refusalFor(entity: (new SaveGuardEvent())->entityOf(event: $event));
 		if ($message !== null) {
-			SaveGuardEvent::refuse(event: $event, message: $message);
+			(new SaveGuardEvent())->refuse(event: $event, message: $message);
 		}
 	}//end handle()
 
@@ -126,7 +126,7 @@ class ApprovalRouteSavedListener implements IEventListener {
 	 * @return bool True for a route.
 	 */
 	private function isRoute(array $row): bool {
-		return SaveGuardEvent::namesSchema(row: $row, schema: self::SCHEMA)
+		return (new SaveGuardEvent())->namesSchema(row: $row, schema: self::SCHEMA)
 			?? (array_key_exists('steps', $row) === true && array_key_exists('subjectType', $row) === true);
 	}//end isRoute()
 }//end class

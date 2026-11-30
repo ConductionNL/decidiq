@@ -44,9 +44,9 @@ class SaveGuardEventTest extends TestCase {
 		$old     = $this->createMock(ObjectEntity::class);
 		$new     = $this->createMock(ObjectEntity::class);
 
-		self::assertSame($created, SaveGuardEvent::entityOf(event: new ObjectCreatingEvent($created)));
-		self::assertSame($new, SaveGuardEvent::entityOf(event: new ObjectUpdatingEvent($new, $old)));
-		self::assertNull(SaveGuardEvent::entityOf(event: new Event()));
+		self::assertSame($created, (new SaveGuardEvent())->entityOf(event: new ObjectCreatingEvent($created)));
+		self::assertSame($new, (new SaveGuardEvent())->entityOf(event: new ObjectUpdatingEvent($new, $old)));
+		self::assertNull((new SaveGuardEvent())->entityOf(event: new Event()));
 	}//end testTheEntityIsTheOneAboutToBeSaved()
 
 	/**
@@ -55,10 +55,10 @@ class SaveGuardEventTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFirstSchemaKeyDecides(): void {
-		self::assertTrue(SaveGuardEvent::namesSchema(row: ['_schemaSlug' => 'Meeting'], schema: 'meeting'));
-		self::assertFalse(SaveGuardEvent::namesSchema(row: ['_schemaSlug' => 'motion', 'schema' => 'meeting'], schema: 'meeting'));
-		self::assertTrue(SaveGuardEvent::namesSchema(row: ['_schemaSlug' => '', '_schema' => 7, 'schema' => 'meeting'], schema: 'meeting'));
-		self::assertNull(SaveGuardEvent::namesSchema(row: ['title' => 'x', 'schema' => ''], schema: 'meeting'));
+		self::assertTrue((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'Meeting'], schema: 'meeting'));
+		self::assertFalse((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'motion', 'schema' => 'meeting'], schema: 'meeting'));
+		self::assertTrue((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => '', '_schema' => 7, 'schema' => 'meeting'], schema: 'meeting'));
+		self::assertNull((new SaveGuardEvent())->namesSchema(row: ['title' => 'x', 'schema' => ''], schema: 'meeting'));
 	}//end testTheFirstSchemaKeyDecides()
 
 	/**
@@ -68,13 +68,13 @@ class SaveGuardEventTest extends TestCase {
 	 */
 	public function testARefusalSetsTheMessageAndStopsPropagation(): void {
 		$event = new ObjectCreatingEvent($this->createMock(ObjectEntity::class));
-		SaveGuardEvent::refuse(event: $event, message: 'Not saved.');
+		(new SaveGuardEvent())->refuse(event: $event, message: 'Not saved.');
 
 		self::assertTrue($event->isPropagationStopped());
 		self::assertSame(['message' => 'Not saved.'], $event->getErrors());
 
 		$other = new Event();
-		SaveGuardEvent::refuse(event: $other, message: 'Not saved.');
+		(new SaveGuardEvent())->refuse(event: $other, message: 'Not saved.');
 		self::assertFalse($other->isPropagationStopped());
 	}//end testARefusalSetsTheMessageAndStopsPropagation()
 }//end class

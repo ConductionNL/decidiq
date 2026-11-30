@@ -149,7 +149,7 @@ class ApiContractMiddleware extends Middleware {
 		$this->announceSuccessor(response: $response);
 		// Only the versioned surface is new; an unversioned path keeps its error body and content type.
 		if ($response instanceof JSONResponse
-			&& ApiPathAliases::isVersioned(path: (string) $this->request->getPathInfo()) === true
+			&& (new ApiPathAliases())->isVersioned(path: (string) $this->request->getPathInfo()) === true
 		) {
 			$this->decorateError(response: $response);
 		}
@@ -190,7 +190,7 @@ class ApiContractMiddleware extends Middleware {
 	 */
 	private function announceSuccessor(Response $response): void {
 		$path      = (string) $this->request->getPathInfo();
-		$successor = ApiPathAliases::successorOf(path: $path);
+		$successor = (new ApiPathAliases())->successorOf(path: $path);
 		if ($successor === null) {
 			return;
 		}
