@@ -10,8 +10,11 @@ import {
 
 describe('memberProvisioningGroups', () => {
 	it('reads the comma-separated groups trimmed and without duplicates', () => {
-		expect(provisioningGroups({ member_provisioning_groups: ' council, readers,,council ' }))
-			.toEqual(['council', 'readers'])
+		expect(
+			provisioningGroups({
+				member_provisioning_groups: ' council, readers,,council ',
+			}),
+		).toEqual(['council', 'readers'])
 	})
 
 	it('reads no groups from missing settings', () => {
@@ -20,7 +23,11 @@ describe('memberProvisioningGroups', () => {
 	})
 
 	it('writes the groups as one comma-separated value', () => {
-		expect(provisioningGroupsPayload([' council', 'readers ', ''])).toEqual({ member_provisioning_groups: 'council,readers' })
-		expect(provisioningGroupsPayload([])).toEqual({ member_provisioning_groups: '' })
+		expect(provisioningGroupsPayload([' council', 'readers ', ''])).toEqual({
+			member_provisioning_groups: 'council,readers',
+		})
+		expect(provisioningGroupsPayload([])).toEqual({
+			member_provisioning_groups: '',
+		})
 	})
 })

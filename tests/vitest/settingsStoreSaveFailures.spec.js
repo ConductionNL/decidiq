@@ -25,7 +25,11 @@ describe('settings store: saveSettings failures', () => {
 	})
 
 	it('answers null and keeps the settings on a refusal', async () => {
-		globalThis.fetch = vi.fn().mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({ config: {} }) })
+		globalThis.fetch = vi.fn().mockResolvedValueOnce({
+			ok: false,
+			status: 403,
+			json: async () => ({ config: {} }),
+		})
 
 		await expect(store.saveSettings({ register: 'r2' })).resolves.toBeNull()
 		expect(store.settings).toEqual({ register: 'r1' })

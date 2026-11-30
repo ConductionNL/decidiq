@@ -23,7 +23,13 @@ import type { Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import { openRow } from './support/open-row.ts'
-import { cleanupAll, createObject, getObject, newLedger, writeHeaders } from './workflows/governance-fixture.ts'
+import {
+	cleanupAll,
+	createObject,
+	getObject,
+	newLedger,
+	writeHeaders,
+} from './workflows/governance-fixture.ts'
 
 const OVERDUE = 'wachtlijsten jeugdzorg'
 const OR = `${BASE}/index.php/apps/openregister/api/objects/decidiq`
@@ -44,17 +50,33 @@ test.afterAll(async ({ browser }) => {
  * @return The ids.
  */
 async function meetingWithItem(page: Page): Promise<Record<string, string>> {
-	const body = idOf(await createObject(page, ledger, 'governance-body', { name: `${tag} raad`, bodyType: 'legislative' }))
-	const alderman = idOf(await createObject(page, ledger, 'person', { name: `${tag} wethouder De Vries` }))
-	const meeting = idOf(await createObject(page, ledger, 'meeting', {
-		title: `${tag} raadsvergadering`,
-		meetingType: 'regular',
-		meetingMode: 'in-person',
-		scheduledDate: '2026-11-26T19:30:00Z',
-		governanceBody: body,
-		lifecycle: 'opened',
-	}))
-	const item = idOf(await createObject(page, ledger, 'agenda-item', { title: `${tag} kadernota`, meeting }))
+	const body = idOf(
+		await createObject(page, ledger, 'governance-body', {
+			name: `${tag} raad`,
+			bodyType: 'legislative',
+		}),
+	)
+	const alderman = idOf(
+		await createObject(page, ledger, 'person', {
+			name: `${tag} wethouder De Vries`,
+		}),
+	)
+	const meeting = idOf(
+		await createObject(page, ledger, 'meeting', {
+			title: `${tag} raadsvergadering`,
+			meetingType: 'regular',
+			meetingMode: 'in-person',
+			scheduledDate: '2026-11-26T19:30:00Z',
+			governanceBody: body,
+			lifecycle: 'opened',
+		}),
+	)
+	const item = idOf(
+		await createObject(page, ledger, 'agenda-item', {
+			title: `${tag} kadernota`,
+			meeting,
+		}),
+	)
 	return { body, alderman, meeting, item }
 }
 
@@ -167,7 +189,9 @@ test('Public read: a published commitment is readable without signing in, an unp
 })
 
 // @e2e toezeggingen-register::griffier-registers-a-commitment-made-during-a-meeting
-test('A commitment made at the meeting is stored with its meeting, item and body; one without text is refused', async ({ page }) => {
+test('A commitment made at the meeting is stored with its meeting, item and body; one without text is refused', async ({
+	page,
+}) => {
 	const at = await meetingWithItem(page)
 	const commitment = await createObject(page, ledger, 'governance-commitment', {
 		text: `${tag} Het college zegt toe de evaluatie voor de zomer te sturen.`,
@@ -186,23 +210,32 @@ test('A commitment made at the meeting is stored with its meeting, item and body
 
 	const missing = await page.request.post(`${OR}/governance-commitment`, {
 		headers: await writeHeaders(page),
-		data: { madeBy: at.alderman, meeting: at.meeting, directedTo: at.body, lifecycle: 'open' },
+		data: {
+			madeBy: at.alderman,
+			meeting: at.meeting,
+			directedTo: at.body,
+			lifecycle: 'open',
+		},
 	})
 	expect(missing.status()).toBeGreaterThanOrEqual(400)
 	expect(missing.status()).toBeLessThan(500)
 })
 
 // @e2e toezeggingen-register::commitment-stemming-from-a-college-takeover-of-a-motion
-test('A commitment from a motion the college took over shows on the motion, and adds no progress updates', async ({ page }) => {
+test('A commitment from a motion the college took over shows on the motion, and adds no progress updates', async ({
+	page,
+}) => {
 	const at = await meetingWithItem(page)
-	const motion = idOf(await createObject(page, ledger, 'decision', {
-		title: `${tag} Motie meer groen in de wijk`,
-		decisionType: 'motion',
-		proposer: 'Anna',
-		lifecycle: 'decided',
-		outcome: 'adopted',
-		decisionDate: '2026-10-01',
-	}))
+	const motion = idOf(
+		await createObject(page, ledger, 'decision', {
+			title: `${tag} Motie meer groen in de wijk`,
+			decisionType: 'motion',
+			proposer: 'Anna',
+			lifecycle: 'decided',
+			outcome: 'adopted',
+			decisionDate: '2026-10-01',
+		}),
+	)
 	const text = `${tag} Het college werkt de motie uit in een groenplan.`
 	await createObject(page, ledger, 'governance-commitment', {
 		text,
@@ -217,30 +250,43 @@ test('A commitment from a motion the college took over shows on the motion, and 
 	await page.goto(`${BASE}/index.php/apps/decidiq/decisions/${motion}`)
 	await expect(page.getByText(text).first()).toBeVisible()
 
-	const updates = await page.request.get(`${OR}/implementation-update?decision=${motion}&_limit=10`, {
-		headers: { Accept: 'application/json' },
-	})
+	const updates = await page.request.get(
+		`${OR}/implementation-update?decision=${motion}&_limit=10`,
+		{
+			headers: { Accept: 'application/json' },
+		},
+	)
 	expect(updates.ok()).toBe(true)
 	expect((await updates.json()).results ?? []).toHaveLength(0)
 })
 
 // @e2e toezeggingen-register::status-change-is-live-on-the-public-list
-test('Public read: a published commitment shows its new status at once, without republishing', async ({ page }) => {
+test('Public read: a published commitment shows its new status at once, without republishing', async ({
+	page,
+}) => {
 	const at = await meetingWithItem(page)
-	const id = idOf(await createObject(page, ledger, 'governance-commitment', {
-		text: `${tag} Het college zegt toe de raad over de aanbesteding te informeren.`,
-		madeBy: at.alderman,
-		meeting: at.meeting,
-		directedTo: at.body,
-		deadline: '2027-01-31',
-		lifecycle: 'open',
-		publicationDate: '2026-01-01T00:00:00Z',
-	}))
-	const anonymous = await request.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] } })
+	const id = idOf(
+		await createObject(page, ledger, 'governance-commitment', {
+			text: `${tag} Het college zegt toe de raad over de aanbesteding te informeren.`,
+			madeBy: at.alderman,
+			meeting: at.meeting,
+			directedTo: at.body,
+			deadline: '2027-01-31',
+			lifecycle: 'open',
+			publicationDate: '2026-01-01T00:00:00Z',
+		}),
+	)
+	const anonymous = await request.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+	})
 	const read = async (): Promise<string> => {
-		const response = await anonymous.get(`/index.php/apps/openregister/api/objects/decidiq/governance-commitment/${id}`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		const response = await anonymous.get(
+			`/index.php/apps/openregister/api/objects/decidiq/governance-commitment/${id}`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(response.ok()).toBe(true)
 		return String((await response.json()).lifecycle)
 	}
@@ -250,7 +296,14 @@ test('Public read: a published commitment shows its new status at once, without 
 		const current = await getObject(page, 'governance-commitment', id)
 		const saved = await page.request.put(`${OR}/governance-commitment/${id}`, {
 			headers: await writeHeaders(page),
-			data: { ...current, lifecycle, settlementNotes: lifecycle === 'disposed' ? 'Raad geïnformeerd per brief.' : undefined },
+			data: {
+				...current,
+				lifecycle,
+				settlementNotes:
+					lifecycle === 'disposed'
+						? 'Raad geïnformeerd per brief.'
+						: undefined,
+			},
 		})
 		expect(saved.status(), await saved.text()).toBeLessThan(300)
 	}
@@ -258,4 +311,3 @@ test('Public read: a published commitment shows its new status at once, without 
 	expect(await read()).toBe('disposed')
 	await anonymous.dispose()
 })
-

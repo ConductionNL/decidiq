@@ -52,7 +52,12 @@
 <script>
 import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
 import { referSpeakingRequest } from '../services/speakingRequestApi.js'
-import { agendaItemOptions, meetingOptions, runModeration, speakerNameOf } from './speakingRequestModeration.js'
+import {
+	agendaItemOptions,
+	meetingOptions,
+	runModeration,
+	speakerNameOf,
+} from './speakingRequestModeration.js'
 
 export default {
 	name: 'SpeakingRequestReferDialog',
@@ -85,7 +90,10 @@ export default {
 	/** @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer */
 	async mounted() {
 		this.loadingMeetings = true
-		this.meetings = await meetingOptions(this.object?.governanceBody || '', this.object?.meeting || '')
+		this.meetings = await meetingOptions(
+			this.object?.governanceBody || '',
+			this.object?.meeting || '',
+		)
 		this.loadingMeetings = false
 	},
 
@@ -100,7 +108,12 @@ export default {
 		async confirm() {
 			this.working = true
 			this.error = await runModeration(
-				() => referSpeakingRequest(String(this.objectId), this.meeting.id, this.agendaItem?.id || ''),
+				() =>
+					referSpeakingRequest(
+						String(this.objectId),
+						this.meeting.id,
+						this.agendaItem?.id || '',
+					),
 				this.t('decidiq', 'The speaking request could not be referred.'),
 			)
 			this.working = false

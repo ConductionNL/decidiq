@@ -381,7 +381,9 @@ test.describe('roll call recorded by name', () => {
 	 *
 	 * @return The motion and round ids.
 	 */
-	async function rollCall(title: string): Promise<{ motionId: string; roundId: string }> {
+	async function rollCall(
+		title: string,
+	): Promise<{ motionId: string; roundId: string }> {
 		const motionId = await seed(MOTION_SCHEMA, {
 			decisionType: 'motion',
 			title,
@@ -408,12 +410,21 @@ test.describe('roll call recorded by name', () => {
 
 	test.beforeAll(async () => {
 		api = await newApiContext()
-		const created = await api.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
-			data: { userid: memberUid, password: memberPass },
-		})
-		expect(created.ok(), `provisioning ${memberUid}: ${await created.text()}`).toBe(true)
+		const created = await api.post(
+			`${BASE}/ocs/v2.php/cloud/users?format=json`,
+			{
+				data: { userid: memberUid, password: memberPass },
+			},
+		)
+		expect(
+			created.ok(),
+			`provisioning ${memberUid}: ${await created.text()}`,
+		).toBe(true)
 
-		ids.body = await seed('governance-body', { name: `E2E NPV body ${runId}`, bodyType: 'legislative' })
+		ids.body = await seed('governance-body', {
+			name: `E2E NPV body ${runId}`,
+			bodyType: 'legislative',
+		})
 		ids.meeting = await seed('meeting', {
 			title: `E2E NPV meeting ${runId}`,
 			meetingType: 'regular',
@@ -456,7 +467,9 @@ test.describe('roll call recorded by name', () => {
 	})
 
 	// @e2e openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-001-a-chair-opens-a-roll-call-round-whose-votes-are-recorded-by-name
-	test('the chair lists every member, sets a party at once, and the saved votes are what closes', async ({ page }) => {
+	test('the chair lists every member, sets a party at once, and the saved votes are what closes', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { motionId, roundId } = await rollCall(`E2E NPV motion A ${runId}`)
 
@@ -465,7 +478,9 @@ test.describe('roll call recorded by name', () => {
 			'Voting round tab not deployed on this instance (deploy mismatch)',
 		)
 
-		await expect(page.locator('[data-testid="roll-call-notice"]')).toBeVisible({ timeout: 10_000 })
+		await expect(page.locator('[data-testid="roll-call-notice"]')).toBeVisible({
+			timeout: 10_000,
+		})
 		await page.locator('[data-testid="recorded-votes-open"]').click()
 		const sheet = page.locator('[data-testid="recorded-votes-modal"]')
 		await expect(sheet).toBeVisible({ timeout: 8_000 })
@@ -475,7 +490,9 @@ test.describe('roll call recorded by name', () => {
 			['member', 'E2E NPV Member', 'Partij Noord'],
 			['other', 'E2E NPV Other', 'Partij Zuid'],
 		]) {
-			const row = sheet.locator(`[data-testid="recorded-votes-member-${ids[key]}"]`)
+			const row = sheet.locator(
+				`[data-testid="recorded-votes-member-${ids[key]}"]`,
+			)
 			await expect(row, `${name} must be listed`).toBeVisible()
 			await expect(row).toContainText(name)
 			await expect(row).toContainText(party)
@@ -495,18 +512,26 @@ test.describe('roll call recorded by name', () => {
 		await sheet.locator('[data-testid="recorded-votes-submit"]').click()
 		await expect(sheet).toBeHidden({ timeout: 10_000 })
 
-		const closed = await api.post(`/index.php/apps/decidiq/api/voting-rounds/${roundId}/close`, {
-			data: { anonymise: false },
-		})
+		const closed = await api.post(
+			`/index.php/apps/decidiq/api/voting-rounds/${roundId}/close`,
+			{
+				data: { anonymise: false },
+			},
+		)
 		expect(closed.status(), await closed.text()).toBe(200)
 		const round = await closed.json()
-		expect(round.votesFor, 'both members of Partij Noord were recorded for').toBe(2)
+		expect(
+			round.votesFor,
+			'both members of Partij Noord were recorded for',
+		).toBe(2)
 		expect(round.votesAgainst).toBe(1)
 		expect(round.result).toBe('adopted')
 	})
 
 	// @e2e openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-003-the-recorded-list-is-refused-as-a-whole-when-any-entry-is-wrong
-	test('a refused list names the member concerned and keeps the entries', async ({ page }) => {
+	test('a refused list names the member concerned and keeps the entries', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const { motionId, roundId } = await rollCall(`E2E NPV motion B ${runId}`)
 		// The member cast their own vote: recording over it must be refused.
@@ -543,19 +568,27 @@ test.describe('roll call recorded by name', () => {
 		await expect(message).toContainText('E2E NPV Member')
 		await expect(sheet, 'the sheet stays open to be corrected').toBeVisible()
 		await expect(
-			sheet.locator(`[data-testid="recorded-votes-member-${ids.other}"]`).getByRole('radio', { name: 'For', exact: true }),
+			sheet
+				.locator(`[data-testid="recorded-votes-member-${ids.other}"]`)
+				.getByRole('radio', { name: 'For', exact: true }),
 			'the entries are kept',
 		).toBeChecked()
 	})
 
 	// @e2e openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-001-a-chair-opens-a-roll-call-round-whose-votes-are-recorded-by-name
-	test('a member sees the roll call notice and no vote buttons', async ({ browser }) => {
+	test('a member sees the roll call notice and no vote buttons', async ({
+		browser,
+	}) => {
 		test.setTimeout(120_000)
 		const { motionId } = await rollCall(`E2E NPV motion C ${runId}`)
 
 		const context = await browser.newContext({
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: memberUid, password: memberPass, send: 'always' },
+			httpCredentials: {
+				username: memberUid,
+				password: memberPass,
+				send: 'always',
+			},
 		})
 		try {
 			const page = await context.newPage()
@@ -563,10 +596,18 @@ test.describe('roll call recorded by name', () => {
 				!(await openVotingRoundTab(page, motionId)),
 				'Voting round tab not reachable for a member on this instance',
 			)
-			await expect(page.locator('[data-testid="roll-call-notice"]')).toBeVisible({ timeout: 10_000 })
-			await expect(page.getByRole('button', { name: 'Vote for' })).toHaveCount(0)
-			await expect(page.getByRole('button', { name: 'Vote against' })).toHaveCount(0)
-			await expect(page.locator('[data-testid="recorded-votes-open"]')).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="roll-call-notice"]'),
+			).toBeVisible({ timeout: 10_000 })
+			await expect(page.getByRole('button', { name: 'Vote for' })).toHaveCount(
+				0,
+			)
+			await expect(
+				page.getByRole('button', { name: 'Vote against' }),
+			).toHaveCount(0)
+			await expect(
+				page.locator('[data-testid="recorded-votes-open"]'),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

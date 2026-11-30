@@ -17,12 +17,19 @@
 	<section class="goal-contributions" data-testid="goal-contributions">
 		<h3 class="goal-contributions__heading">
 			{{ t('decidiq', 'What contributes to this goal') }}
-			<span class="goal-contributions__total" data-testid="goal-contributions-total">{{ rows.length }}</span>
+			<span
+				class="goal-contributions__total"
+				data-testid="goal-contributions-total"
+				>{{ rows.length }}</span
+			>
 		</h3>
 		<p v-if="loading" class="goal-contributions__muted">
 			{{ t('decidiq', 'Loading …') }}
 		</p>
-		<p v-else-if="rows.length === 0" class="goal-contributions__muted" data-testid="goal-contributions-empty">
+		<p
+			v-else-if="rows.length === 0"
+			class="goal-contributions__muted"
+			data-testid="goal-contributions-empty">
 			{{ t('decidiq', 'Nothing is linked to this goal yet.') }}
 		</p>
 		<template v-else>
@@ -44,10 +51,16 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in shownRows" :key="row.id" :data-testid="'goal-contribution-' + row.kind">
+					<tr
+						v-for="row in shownRows"
+						:key="row.id"
+						:data-testid="'goal-contribution-' + row.kind">
 						<td>{{ t('decidiq', row.kindLabel) }}</td>
 						<td>
-							<router-link v-if="row.location" class="goal-contributions__link" :to="row.location">
+							<router-link
+								v-if="row.location"
+								class="goal-contributions__link"
+								:to="row.location">
 								{{ row.what || t('decidiq', '(untitled)') }}
 							</router-link>
 							<span v-else>{{ row.what }}</span>
@@ -71,7 +84,12 @@
 <script>
 import { NcButton } from '@nextcloud/vue'
 import { fetchContributions } from '../../services/goalContributions.js'
-import { contributionRows, CONTRIBUTIONS_PREVIEW, objectIdOf, shortDate } from '../../utils/goalPage.js'
+import {
+	contributionRows,
+	CONTRIBUTIONS_PREVIEW,
+	objectIdOf,
+	shortDate,
+} from '../../utils/goalPage.js'
 
 export default {
 	name: 'GoalContributionsWidget',
@@ -113,7 +131,12 @@ export default {
 	},
 
 	watch: {
-		goalId: { immediate: true, handler() { this.load() } },
+		goalId: {
+			immediate: true,
+			handler() {
+				this.load()
+			},
+		},
 	},
 
 	methods: {

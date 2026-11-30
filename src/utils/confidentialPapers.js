@@ -32,5 +32,9 @@ export function confidentialTrust(settings) {
  * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
  */
 export function confidentialTrustPayload(level) {
-	return { portal_confidential_min_trust: confidentialTrust({ portal_confidential_min_trust: level }) }
+	return {
+		portal_confidential_min_trust: confidentialTrust({
+			portal_confidential_min_trust: level,
+		}),
+	}
 }

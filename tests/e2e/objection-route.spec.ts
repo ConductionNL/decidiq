@@ -64,9 +64,15 @@ function plusDays(day: string, days: number): string {
  * @param page The page.
  * @return The type and route objects.
  */
-async function objectionConfiguration(page: Page): Promise<{ type: any; route: any } | null> {
-	const type = (await listObjects(page, 'decision-template', 500)).find((row) => row.slug === 'bezwaar-decision')
-	const route = (await listObjects(page, 'approval-route', 500)).find((row) => row.slug === 'bezwaar-standaard')
+async function objectionConfiguration(
+	page: Page,
+): Promise<{ type: any; route: any } | null> {
+	const type = (await listObjects(page, 'decision-template', 500)).find(
+		(row) => row.slug === 'bezwaar-decision',
+	)
+	const route = (await listObjects(page, 'approval-route', 500)).find(
+		(row) => row.slug === 'bezwaar-standaard',
+	)
 	if (type === undefined || route === undefined) {
 		return null
 	}
@@ -100,7 +106,10 @@ test.describe('An objection runs as a decision through its configured route', ()
 	})
 
 	test('the bezwaar-decision type carries a twelve-week term and its route the five steps', async () => {
-		test.skip(config === null, 'the municipality example set (bezwaar-decision, bezwaar-standaard) is not loaded')
+		test.skip(
+			config === null,
+			'the municipality example set (bezwaar-decision, bezwaar-standaard) is not loaded',
+		)
 		expect(config!.type.termPeriod).toBe('P12W')
 		expect(config!.type.termStartsAt).toBe('objection-period-end')
 
@@ -112,11 +121,18 @@ test.describe('An objection runs as a decision through its configured route', ()
 			expect.any(String),
 			expect.any(String),
 		])
-		const adviser = (config!.route.steps ?? []).find((step: any) => step.label === 'Advies bezwaaradviescommissie')
-		expect(adviser.actorType, 'the advice is asked of a body, the advisory committee').toBe('body')
+		const adviser = (config!.route.steps ?? []).find(
+			(step: any) => step.label === 'Advies bezwaaradviescommissie',
+		)
+		expect(
+			adviser.actorType,
+			'the advice is asked of a body, the advisory committee',
+		).toBe('body')
 	})
 
-	test('a clerk records an objection, and its term is counted from the end of the objection period', async ({ page }) => {
+	test('a clerk records an objection, and its term is counted from the end of the objection period', async ({
+		page,
+	}) => {
 		test.skip(config === null, 'the municipality example set is not loaded')
 
 		const contested = await createObject(page, ledger, 'decision', {
@@ -125,11 +141,19 @@ test.describe('An objection runs as a decision through its configured route', ()
 			decisionType: 'permit',
 			decisionDate: `${PUBLISHED}T09:00:00+00:00`,
 			publishedAt: `${PUBLISHED}T09:00:00+00:00`,
-			legalRemedyClause: { kind: 'bezwaar', termDays: OBJECTION_DAYS, text: 'Binnen zes weken bezwaar.' },
+			legalRemedyClause: {
+				kind: 'bezwaar',
+				termDays: OBJECTION_DAYS,
+				text: 'Binnen zes weken bezwaar.',
+			},
 		})
 		const stored = await getObject(page, 'decision', objId(contested))
-		const termDays = Number(stored?.legalRemedyClause?.termDays ?? OBJECTION_DAYS)
-		const published = String(stored?.publishedAt ?? stored?.decisionDate ?? PUBLISHED).slice(0, 10)
+		const termDays = Number(
+			stored?.legalRemedyClause?.termDays ?? OBJECTION_DAYS,
+		)
+		const published = String(
+			stored?.publishedAt ?? stored?.decisionDate ?? PUBLISHED,
+		).slice(0, 10)
 		// Twelve weeks after the objection period ends.
 		expectedTermEnd = plusDays(plusDays(published, termDays), 84)
 
@@ -144,28 +168,46 @@ test.describe('An objection runs as a decision through its configured route', ()
 		objectionId = objId(objection)
 
 		const saved = await getObject(page, 'decision', objectionId)
-		expect(String(saved?.termEndsAt ?? '').slice(0, 10), 'the server wrote the term').toBe(expectedTermEnd)
+		expect(
+			String(saved?.termEndsAt ?? '').slice(0, 10),
+			'the server wrote the term',
+		).toBe(expectedTermEnd)
 
 		// The receipt day does not move a term counted from the objection period.
-		const moved = await page.request.patch(`${BASE}/index.php/apps/openregister/api/objects/decidiq/decision/${objectionId}`, {
-			headers: await writeHeaders(page),
-			data: { receivedAt: '2026-08-11' },
-		})
+		const moved = await page.request.patch(
+			`${BASE}/index.php/apps/openregister/api/objects/decidiq/decision/${objectionId}`,
+			{
+				headers: await writeHeaders(page),
+				data: { receivedAt: '2026-08-11' },
+			},
+		)
 		expect(moved.ok(), await moved.text()).toBe(true)
 		const again = await getObject(page, 'decision', objectionId)
 		expect(String(again?.termEndsAt ?? '').slice(0, 10)).toBe(expectedTermEnd)
 	})
 
-	test('the objection page shows the route with receipt as the current step', async ({ page }) => {
-		test.skip(config === null || objectionId === '', 'needs the objection from the previous test')
+	test('the objection page shows the route with receipt as the current step', async ({
+		page,
+	}) => {
+		test.skip(
+			config === null || objectionId === '',
+			'needs the objection from the previous test',
+		)
 
-		const instantiated = await page.request.post(`${BASE}/index.php/apps/decidiq/api/approval-routes/instantiate`, {
-			headers: await writeHeaders(page),
-			data: { route: config!.route, subject: objectionId, subjectSchema: 'decision' },
-		})
+		const instantiated = await page.request.post(
+			`${BASE}/index.php/apps/decidiq/api/approval-routes/instantiate`,
+			{
+				headers: await writeHeaders(page),
+				data: {
+					route: config!.route,
+					subject: objectionId,
+					subjectSchema: 'decision',
+				},
+			},
+		)
 		expect(instantiated.status(), await instantiated.text()).toBeLessThan(300)
 		const stages = await instantiated.json()
-		for (const stage of (Array.isArray(stages) ? stages : (stages.stages ?? []))) {
+		for (const stage of Array.isArray(stages) ? stages : (stages.stages ?? [])) {
 			;(ledger.created['decision-stage'] ??= []).push(objId(stage))
 		}
 
@@ -174,7 +216,11 @@ test.describe('An objection runs as a decision through its configured route', ()
 		await expect(route).toBeVisible({ timeout: 45_000 })
 		const timeline = route.getByTestId('route-timeline')
 		await expect(timeline).toBeVisible({ timeout: 45_000 })
-		for (const label of ['Ontvangst en ontvankelijkheid', 'Hoorzitting', 'Advies bezwaaradviescommissie']) {
+		for (const label of [
+			'Ontvangst en ontvankelijkheid',
+			'Hoorzitting',
+			'Advies bezwaaradviescommissie',
+		]) {
 			await expect(timeline).toContainText(label)
 		}
 		const first = timeline.locator('[data-testid^="route-stage-"]').first()

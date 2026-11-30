@@ -15,12 +15,26 @@
 		</p>
 		<template v-else>
 			<p>
-				<router-link class="goal-parent__link" :to="location" data-testid="goal-parent-link">
+				<router-link
+					class="goal-parent__link"
+					:to="location"
+					data-testid="goal-parent-link">
 					{{ label }}
 				</router-link>
 			</p>
-			<p v-if="summary.count > 0" class="goal-parent__summary" data-testid="goal-parent-summary">
-				{{ n('decidiq', '%n sub-goal, of which {achieved} reached', '%n sub-goals, of which {achieved} reached', summary.count, { achieved: summary.achieved }) }}
+			<p
+				v-if="summary.count > 0"
+				class="goal-parent__summary"
+				data-testid="goal-parent-summary">
+				{{
+					n(
+						'decidiq',
+						'%n sub-goal, of which {achieved} reached',
+						'%n sub-goals, of which {achieved} reached',
+						summary.count,
+						{ achieved: summary.achieved },
+					)
+				}}
 			</p>
 		</template>
 	</div>
@@ -70,7 +84,12 @@ export default {
 	},
 
 	watch: {
-		parentId: { immediate: true, handler() { this.load() } },
+		parentId: {
+			immediate: true,
+			handler() {
+				this.load()
+			},
+		},
 	},
 
 	methods: {

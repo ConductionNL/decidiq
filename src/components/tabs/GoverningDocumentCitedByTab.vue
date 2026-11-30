@@ -67,15 +67,21 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(generateUrl(citedByPath(String(this.objectId))))
+				const { data } = await axios.get(
+					generateUrl(citedByPath(String(this.objectId))),
+				)
 				const rows = Array.isArray(data?.results) ? data.results : []
-				this.decisions = rows.map((row) => ({
-					id: String(row.id || ''),
-					title: String(row.title || ''),
-					articles: Array.isArray(row.articles) ? row.articles : [],
-				})).filter((row) => row.id !== '')
+				this.decisions = rows
+					.map((row) => ({
+						id: String(row.id || ''),
+						title: String(row.title || ''),
+						articles: Array.isArray(row.articles) ? row.articles : [],
+					}))
+					.filter((row) => row.id !== '')
 			} catch (e) {
-				this.error = e?.response?.data?.message || this.t('decidiq', 'The citing decisions could not be read.')
+				this.error =
+					e?.response?.data?.message
+					|| this.t('decidiq', 'The citing decisions could not be read.')
 			} finally {
 				this.loading = false
 			}

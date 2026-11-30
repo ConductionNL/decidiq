@@ -26,11 +26,15 @@
 			class="decision-approval__risk"
 			data-testid="decision-risk-assessment">
 			<strong>
-				{{ risk.band
-					? t('decidiq', 'Risk band {band}', { band: risk.band })
-					: t('decidiq', 'No risk band') }}
+				{{
+					risk.band
+						? t('decidiq', 'Risk band {band}', { band: risk.band })
+						: t('decidiq', 'No risk band')
+				}}
 			</strong>
-			<span>{{ t('decidiq', 'Score {score}, from:', { score: risk.score }) }}</span>
+			<span>{{
+				t('decidiq', 'Score {score}, from:', { score: risk.score })
+			}}</span>
 			<ul class="decision-approval__risk-basis">
 				<li v-for="row in risk.basis" :key="row.property">
 					{{ t('decidiq', '{property}: {value} (+{points})', row) }}
@@ -100,7 +104,10 @@ export default {
 				return
 			}
 			try {
-				const decision = await ensureRelationType('decision').fetchObject('decision', this.objectId)
+				const decision = await ensureRelationType('decision').fetchObject(
+					'decision',
+					this.objectId,
+				)
 				this.risk = riskSummary(decision)
 			} catch {
 				this.risk = null

@@ -16,22 +16,43 @@
 		<p v-else-if="error" class="speaking-slots__error" role="alert">
 			{{ error }}
 		</p>
-		<p v-else-if="!slots.length && !pending.length" class="speaking-slots__empty">
+		<p
+			v-else-if="!slots.length && !pending.length"
+			class="speaking-slots__empty">
 			{{ t('decidiq', 'No public speakers have registered.') }}
 		</p>
 		<template v-else>
-			<ol v-if="slots.length" class="speaking-slots__list" data-testid="speaking-slots-approved">
-				<li v-for="slot in slots" :key="slot.id" class="speaking-slots__slot">
+			<ol
+				v-if="slots.length"
+				class="speaking-slots__list"
+				data-testid="speaking-slots-approved">
+				<li
+					v-for="slot in slots"
+					:key="slot.id"
+					class="speaking-slots__slot">
 					<router-link
 						class="speaking-slots__name"
-						:to="{ name: 'SpeakingRequestDetail', params: { id: slot.id } }">
+						:to="{
+							name: 'SpeakingRequestDetail',
+							params: { id: slot.id },
+						}">
 						{{ slot.speakerName || t('decidiq', 'Public speaker') }}
 					</router-link>
-					<span v-if="slot.organisation" class="speaking-slots__organisation">{{ slot.organisation }}</span>
+					<span
+						v-if="slot.organisation"
+						class="speaking-slots__organisation"
+						>{{ slot.organisation }}</span
+					>
 					<span class="speaking-slots__minutes">
-						{{ t('decidiq', '{minutes} min', { minutes: slot.minutes || 0 }) }}
+						{{
+							t('decidiq', '{minutes} min', {
+								minutes: slot.minutes || 0,
+							})
+						}}
 					</span>
-					<span class="speaking-slots__state">{{ stateLabel(slot.status) }}</span>
+					<span class="speaking-slots__state">{{
+						stateLabel(slot.status)
+					}}</span>
 					<span v-if="slot.hasContribution" class="speaking-slots__state">
 						{{ t('decidiq', 'Written contribution') }}
 					</span>
@@ -40,20 +61,45 @@
 						class="speaking-slots__transcript"
 						data-testid="speaking-slot-transcript"
 						:to="transcriptLink(slot)"
-						:aria-label="t('decidiq', 'Read {name} in the transcript', { name: slot.speakerName || t('decidiq', 'Public speaker') })">
-						{{ t('decidiq', 'In the transcript at {time}', { time: transcriptTime(slot) }) }}
+						:aria-label="
+							t('decidiq', 'Read {name} in the transcript', {
+								name:
+									slot.speakerName
+									|| t('decidiq', 'Public speaker'),
+							})
+						">
+						{{
+							t('decidiq', 'In the transcript at {time}', {
+								time: transcriptTime(slot),
+							})
+						}}
 					</router-link>
 				</li>
 			</ol>
-			<ul v-if="pending.length" class="speaking-slots__list speaking-slots__list--pending" data-testid="speaking-slots-pending">
-				<li v-for="request in pending" :key="request.id" class="speaking-slots__slot speaking-slots__slot--pending">
+			<ul
+				v-if="pending.length"
+				class="speaking-slots__list speaking-slots__list--pending"
+				data-testid="speaking-slots-pending">
+				<li
+					v-for="request in pending"
+					:key="request.id"
+					class="speaking-slots__slot speaking-slots__slot--pending">
 					<router-link
 						class="speaking-slots__name"
-						:to="{ name: 'SpeakingRequestDetail', params: { id: request.id } }">
+						:to="{
+							name: 'SpeakingRequestDetail',
+							params: { id: request.id },
+						}">
 						{{ request.speakerName || t('decidiq', 'Public speaker') }}
 					</router-link>
-					<span v-if="request.topicText" class="speaking-slots__organisation">{{ request.topicText }}</span>
-					<span class="speaking-slots__state">{{ t('decidiq', 'Pending approval') }}</span>
+					<span
+						v-if="request.topicText"
+						class="speaking-slots__organisation"
+						>{{ request.topicText }}</span
+					>
+					<span class="speaking-slots__state">{{
+						t('decidiq', 'Pending approval')
+					}}</span>
 				</li>
 			</ul>
 		</template>
@@ -64,7 +110,11 @@
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { fetchSpeakingSlots } from '../../services/speakingRequestApi.js'
 import { slotsFor } from '../../utils/speakingRequests.js'
-import { formatOffset, segmentStart, transcriptRoute } from '../../utils/transcriptSegments.js'
+import {
+	formatOffset,
+	segmentStart,
+	transcriptRoute,
+} from '../../utils/transcriptSegments.js'
 
 export default {
 	name: 'SpeakingSlotsBlock',
@@ -107,11 +157,16 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const place = slotsFor(await fetchSpeakingSlots(this.meetingId), this.place)
+				const place = slotsFor(
+					await fetchSpeakingSlots(this.meetingId),
+					this.place,
+				)
 				this.slots = place.slots
 				this.pending = place.pending
 			} catch (e) {
-				this.error = e.response?.data?.message || this.t('decidiq', 'The public speakers could not be read.')
+				this.error =
+					e.response?.data?.message
+					|| this.t('decidiq', 'The public speakers could not be read.')
 			} finally {
 				this.loading = false
 			}

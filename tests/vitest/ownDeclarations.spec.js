@@ -56,7 +56,7 @@ function position(extra = {}) {
 	}
 }
 
-describe('only the current user\'s own declarations are listed', () => {
+describe("only the current user's own declarations are listed", () => {
 	const people = [
 		{ id: ME, nextcloudUserId: 'jdoe' },
 		{ id: 'person-other', nextcloudUserId: 'asmith' },
@@ -69,10 +69,20 @@ describe('only the current user\'s own declarations are listed', () => {
 		expect(ownPersonIds(null, 'jdoe')).toEqual([])
 	})
 
-	it('keeps the positions and gifts of those people and nobody else\'s', () => {
-		const positions = [position({ id: 'p1' }), position({ id: 'p2', person: 'person-other' }), position({ id: 'p3', person: { id: ME } })]
-		expect(ownRecords(positions, [ME], 'person').map((p) => p.id)).toEqual(['p1', 'p3'])
-		const gifts = [{ id: 'g1', recipient: ME }, { id: 'g2', recipient: 'person-other' }]
+	it("keeps the positions and gifts of those people and nobody else's", () => {
+		const positions = [
+			position({ id: 'p1' }),
+			position({ id: 'p2', person: 'person-other' }),
+			position({ id: 'p3', person: { id: ME } }),
+		]
+		expect(ownRecords(positions, [ME], 'person').map((p) => p.id)).toEqual([
+			'p1',
+			'p3',
+		])
+		const gifts = [
+			{ id: 'g1', recipient: ME },
+			{ id: 'g2', recipient: 'person-other' },
+		]
 		expect(ownRecords(gifts, [ME], 'recipient').map((g) => g.id)).toEqual(['g1'])
 	})
 
@@ -107,7 +117,11 @@ describe('ending a position', () => {
 
 	it('records the end date and moves to ended, keeping every other field', () => {
 		const before = position({ id: 'p1' })
-		expect(endedPosition(before, '2026-11-01')).toEqual({ ...before, endDate: '2026-11-01', lifecycle: 'ended' })
+		expect(endedPosition(before, '2026-11-01')).toEqual({
+			...before,
+			endDate: '2026-11-01',
+			lifecycle: 'ended',
+		})
 	})
 
 	it('refuses an end date before the start or not a day', () => {
@@ -154,13 +168,22 @@ describe('declaring a position', () => {
 		})
 		const valid = validatorFor('ancillary-position')
 		expect(valid(record), JSON.stringify(valid.errors)).toBe(true)
-		expect(newPosition({ ...form, hoursIndication: '4 hours a week' }, ME, NOW).hoursIndication).toBe('4 hours a week')
+		expect(
+			newPosition({ ...form, hoursIndication: '4 hours a week' }, ME, NOW)
+				.hoursIndication,
+		).toBe('4 hours a week')
 	})
 
 	it('writes records the schema accepts when confirmed and ended', () => {
 		const valid = validatorFor('ancillary-position')
-		expect(valid(confirmedReview(position(), NOW)), JSON.stringify(valid.errors)).toBe(true)
-		expect(valid(endedPosition(position(), '2026-11-01')), JSON.stringify(valid.errors)).toBe(true)
+		expect(
+			valid(confirmedReview(position(), NOW)),
+			JSON.stringify(valid.errors),
+		).toBe(true)
+		expect(
+			valid(endedPosition(position(), '2026-11-01')),
+			JSON.stringify(valid.errors),
+		).toBe(true)
 	})
 })
 
@@ -190,18 +213,30 @@ describe('registering a gift', () => {
 
 	it('is registered today with the member as recipient, and is a valid record', () => {
 		const record = newGift({ ...form, notes: 'Declined the wine.' }, ME, NOW)
-		expect(record).toMatchObject({ recipient: ME, governanceBody: BODY.id, estimatedValue: 75, declaredAt: '2026-11-21', notes: 'Declined the wine.' })
+		expect(record).toMatchObject({
+			recipient: ME,
+			governanceBody: BODY.id,
+			estimatedValue: 75,
+			declaredAt: '2026-11-21',
+			notes: 'Declined the wine.',
+		})
 		const valid = validatorFor('declared-gift')
 		expect(valid(record), JSON.stringify(valid.errors)).toBe(true)
 		expect('notes' in newGift(form, ME, NOW)).toBe(false)
 	})
 })
 
-describe('the declaration dialog\'s forms', () => {
+describe("the declaration dialog's forms", () => {
 	it('starts empty, with the only body preselected', () => {
 		expect(emptyForm('position', [BODY]).governanceBody).toBe(BODY.id)
-		expect(emptyForm('position', [BODY, { id: 'other' }]).governanceBody).toBe('')
-		expect(emptyForm('gift', [])).toMatchObject({ type: 'gift', decision: 'accepted', governanceBody: '' })
+		expect(emptyForm('position', [BODY, { id: 'other' }]).governanceBody).toBe(
+			'',
+		)
+		expect(emptyForm('gift', [])).toMatchObject({
+			type: 'gift',
+			decision: 'accepted',
+			governanceBody: '',
+		})
 		expect(emptyForm('end', [], NOW)).toEqual({ endDate: '2026-11-21' })
 	})
 
@@ -210,9 +245,20 @@ describe('the declaration dialog\'s forms', () => {
 		expect(formIsValid('gift', emptyForm('gift', [BODY]))).toBe(false)
 		expect(formIsValid('end', emptyForm('end', [], NOW), position())).toBe(true)
 		expect(formIsValid('end', { endDate: '2020-01-01' }, position())).toBe(false)
-		const filledPosition = { ...emptyForm('position', [BODY]), organisation: 'Stichting', role: 'Chair', startDate: '2026-01-01' }
+		const filledPosition = {
+			...emptyForm('position', [BODY]),
+			organisation: 'Stichting',
+			role: 'Chair',
+			startDate: '2026-01-01',
+		}
 		expect(formIsValid('position', filledPosition)).toBe(true)
-		const filledGift = { ...emptyForm('gift', [BODY]), giver: 'Havenbedrijf', description: 'Book', estimatedValue: 20, receivedOn: '2026-11-01' }
+		const filledGift = {
+			...emptyForm('gift', [BODY]),
+			giver: 'Havenbedrijf',
+			description: 'Book',
+			estimatedValue: 20,
+			receivedOn: '2026-11-01',
+		}
 		expect(formIsValid('gift', filledGift)).toBe(true)
 	})
 
@@ -224,7 +270,7 @@ describe('the declaration dialog\'s forms', () => {
 	})
 })
 
-describe('a day in the schema\'s date format', () => {
+describe("a day in the schema's date format", () => {
 	it('pads month and day', () => {
 		expect(dayOf(new Date(2026, 0, 5))).toBe('2026-01-05')
 	})
@@ -234,23 +280,38 @@ describe('the pages carry the actions', () => {
 	const fragment = JSON.parse(read('src/manifest.d/interests-and-integrity.json'))
 	const page = (id) => fragment.pages.find((p) => p.id === id)
 
-	it('My declarations shows the member\'s own panel, registered as a page component', () => {
-		expect(page('MyDeclarations').slots).toEqual({ 'below-header': 'MyDeclarationsPanel' })
-		expect(read('src/registry.js')).toMatch(/MyDeclarationsPanel: page\(MyDeclarationsPanel\)/)
+	it("My declarations shows the member's own panel, registered as a page component", () => {
+		expect(page('MyDeclarations').slots).toEqual({
+			'below-header': 'MyDeclarationsPanel',
+		})
+		expect(read('src/registry.js')).toMatch(
+			/MyDeclarationsPanel: page\(MyDeclarationsPanel\)/,
+		)
 	})
 
 	it.each([
 		['AncillaryPositionDetail', 'ancillary-position'],
 		['DeclaredGiftDetail', 'declared-gift'],
-	])('%s publishes and withdraws by setting the two dates on the live object', (id, slug) => {
-		const actions = page(id).config.headerActions
-		expect(actions.map((a) => a.id)).toEqual(['publish', 'withdraw-publication'])
-		for (const action of actions) {
-			expect(action.method).toBe('PATCH')
-			expect(action.url).toBe(`/apps/openregister/api/objects/decidiq/${slug}/@objectId`)
-			expect(action.confirm).toBe(true)
-		}
-		expect(actions[0].payload).toEqual({ publicationDate: '@now', depublicationDate: null })
-		expect(actions[1].payload).toEqual({ depublicationDate: '@now' })
-	})
+	])(
+		'%s publishes and withdraws by setting the two dates on the live object',
+		(id, slug) => {
+			const actions = page(id).config.headerActions
+			expect(actions.map((a) => a.id)).toEqual([
+				'publish',
+				'withdraw-publication',
+			])
+			for (const action of actions) {
+				expect(action.method).toBe('PATCH')
+				expect(action.url).toBe(
+					`/apps/openregister/api/objects/decidiq/${slug}/@objectId`,
+				)
+				expect(action.confirm).toBe(true)
+			}
+			expect(actions[0].payload).toEqual({
+				publicationDate: '@now',
+				depublicationDate: null,
+			})
+			expect(actions[1].payload).toEqual({ depublicationDate: '@now' })
+		},
+	)
 })

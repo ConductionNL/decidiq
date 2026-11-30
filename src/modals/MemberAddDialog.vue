@@ -247,7 +247,10 @@ export default {
 				}
 				const participations = await ensureRelationType(
 					PARTICIPATION_SCHEMA,
-				).fetchCollection(PARTICIPATION_SCHEMA, participationQuery(this.bodyId))
+				).fetchCollection(
+					PARTICIPATION_SCHEMA,
+					participationQuery(this.bodyId),
+				)
 				const ids = [
 					...new Set((participations || []).map((p) => p.component)),
 				].filter(Boolean)
@@ -285,9 +288,15 @@ export default {
 			if (!trimmedName) {
 				return
 			}
-			const term = membershipTerm(startOfDay(this.startDate), startOfDay(this.endDate))
+			const term = membershipTerm(
+				startOfDay(this.startDate),
+				startOfDay(this.endDate),
+			)
 			if (!term.valid) {
-				this.error = this.t('decidiq', 'The term cannot end before it begins.')
+				this.error = this.t(
+					'decidiq',
+					'The term cannot end before it begins.',
+				)
 				return
 			}
 			this.linking = true

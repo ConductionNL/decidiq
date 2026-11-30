@@ -23,7 +23,8 @@ const root = path.resolve(__dirname, '../..')
  */
 function manifestFiles() {
 	const fragmentDir = path.join(root, 'src/manifest.d')
-	const fragments = fs.readdirSync(fragmentDir)
+	const fragments = fs
+		.readdirSync(fragmentDir)
 		.filter((name) => name.endsWith('.json'))
 		.map((name) => path.join(fragmentDir, name))
 	return [path.join(root, 'src/manifest.json'), ...fragments]
@@ -41,7 +42,11 @@ function iconNames(node, found = new Set()) {
 		node.forEach((child) => iconNames(child, found))
 	} else if (node !== null && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
-			if (key === 'icon' && typeof value === 'string' && /^[A-Z][A-Za-z0-9]+$/.test(value)) {
+			if (
+				key === 'icon'
+				&& typeof value === 'string'
+				&& /^[A-Z][A-Za-z0-9]+$/.test(value)
+			) {
 				found.add(value)
 			} else {
 				iconNames(value, found)
@@ -66,7 +71,10 @@ describe('manifest icons', () => {
 	})
 
 	it('finds icon names nested anywhere in a manifest', () => {
-		const names = iconNames({ menu: [{ icon: 'ShieldAlertOutline', children: [{ icon: 'Star' }] }], icon: 'not-pascal' })
+		const names = iconNames({
+			menu: [{ icon: 'ShieldAlertOutline', children: [{ icon: 'Star' }] }],
+			icon: 'not-pascal',
+		})
 		expect([...names].sort()).toEqual(['ShieldAlertOutline', 'Star'])
 	})
 })

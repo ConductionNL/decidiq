@@ -77,9 +77,7 @@ test('the secretary swaps seat 3 for the substitute and ends the swap', async ({
 	const modal = page.getByTestId('mandate-swap-modal')
 	await modal.getByTestId('mandate-swap-substitute').click()
 	await page.getByRole('option', { name: new RegExp(`${tag} De Wit`) }).click()
-	await modal
-		.getByLabel('Reason')
-		.fill('Mr Bos left for another appointment')
+	await modal.getByLabel('Reason').fill('Mr Bos left for another appointment')
 	await modal.getByTestId('mandate-swap-confirm').click()
 
 	await expect(seats.nth(0)).toContainText(`${tag} De Wit`)

@@ -40,7 +40,13 @@ export function viewRows(views) {
 	}
 
 	const rows = views
-		.filter((view) => typeof view?.actor === 'string' && view.actor !== '' && typeof view?.at === 'string' && view.at !== '')
+		.filter(
+			(view) =>
+				typeof view?.actor === 'string'
+				&& view.actor !== ''
+				&& typeof view?.at === 'string'
+				&& view.at !== '',
+		)
 		.map((view, index) => {
 			const fileId = Number(view.fileId) || 0
 			const document = typeof view.document === 'string' ? view.document : ''
@@ -48,8 +54,9 @@ export function viewRows(views) {
 				key: `${view.at}-${view.actor}-${fileId}-${index}`,
 				reader: view.actor,
 				at: view.at,
-				paper: document !== '' ? document : (fileId > 0 ? `#${fileId}` : ''),
-				agendaItem: typeof view.agendaItem === 'string' ? view.agendaItem : '',
+				paper: document !== '' ? document : fileId > 0 ? `#${fileId}` : '',
+				agendaItem:
+					typeof view.agendaItem === 'string' ? view.agendaItem : '',
 			}
 		})
 

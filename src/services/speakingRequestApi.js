@@ -30,9 +30,13 @@ const meetings = '/apps/decidiq/api/meetings'
  */
 export async function approveSpeakingRequest(requestId, values = {}) {
 	const body = {}
-	if (Number.isFinite(values.allottedMinutes)) body.allottedMinutes = values.allottedMinutes
+	if (Number.isFinite(values.allottedMinutes))
+		body.allottedMinutes = values.allottedMinutes
 	if (Number.isFinite(values.position)) body.position = values.position
-	const { data } = await axios.post(generateUrl(`${requests}/${encodeURIComponent(requestId)}/approve`), body)
+	const { data } = await axios.post(
+		generateUrl(`${requests}/${encodeURIComponent(requestId)}/approve`),
+		body,
+	)
 	return data
 }
 
@@ -64,7 +68,10 @@ export async function rejectSpeakingRequest(requestId, rejectionReason) {
 export async function referSpeakingRequest(requestId, meeting, agendaItem = '') {
 	const body = { meeting }
 	if (agendaItem) body.agendaItem = agendaItem
-	const { data } = await axios.post(generateUrl(`${requests}/${encodeURIComponent(requestId)}/refer`), body)
+	const { data } = await axios.post(
+		generateUrl(`${requests}/${encodeURIComponent(requestId)}/refer`),
+		body,
+	)
 	return data
 }
 
@@ -93,7 +100,9 @@ export async function markSpeakingOutcome(requestId, outcome) {
  * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-007-approved-insprekers-render-as-speaking-slots-on-the-agenda
  */
 export async function fetchSpeakingSlots(meetingId) {
-	const { data } = await axios.get(generateUrl(`${meetings}/${encodeURIComponent(meetingId)}/speaking-slots`))
+	const { data } = await axios.get(
+		generateUrl(`${meetings}/${encodeURIComponent(meetingId)}/speaking-slots`),
+	)
 	return data
 }
 
@@ -152,9 +161,18 @@ export function clearDeadlineCache() {
  */
 export function meetingStartOf(meetingId) {
 	if (!meetingStarts.has(meetingId)) {
-		meetingStarts.set(meetingId, axios.get(
-			generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', { register: 'decidiq', schema: 'meeting', id: meetingId }),
-		).then(({ data }) => data?.scheduledDate ?? null).catch(() => null))
+		meetingStarts.set(
+			meetingId,
+			axios
+				.get(
+					generateUrl(
+						'/apps/openregister/api/objects/{register}/{schema}/{id}',
+						{ register: 'decidiq', schema: 'meeting', id: meetingId },
+					),
+				)
+				.then(({ data }) => data?.scheduledDate ?? null)
+				.catch(() => null),
+		)
 	}
 	return meetingStarts.get(meetingId)
 }
@@ -169,14 +187,25 @@ export function meetingStartOf(meetingId) {
  */
 export function deadlineHoursOf(bodyId) {
 	if (!bodyDeadlines.has(bodyId)) {
-		bodyDeadlines.set(bodyId, axios.get(
-			generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: 'decidiq', schema: 'speaking-policy' }),
-			{ params: { governanceBody: bodyId, _limit: 1 } },
-		).then(({ data }) => {
-			const policy = rowsOf(data).find((row) => row?.governanceBody === bodyId)
-			const hours = Number(policy?.registrationDeadlineHours)
-			return policy && Number.isFinite(hours) ? hours : null
-		}).catch(() => null))
+		bodyDeadlines.set(
+			bodyId,
+			axios
+				.get(
+					generateUrl(
+						'/apps/openregister/api/objects/{register}/{schema}',
+						{ register: 'decidiq', schema: 'speaking-policy' },
+					),
+					{ params: { governanceBody: bodyId, _limit: 1 } },
+				)
+				.then(({ data }) => {
+					const policy = rowsOf(data).find(
+						(row) => row?.governanceBody === bodyId,
+					)
+					const hours = Number(policy?.registrationDeadlineHours)
+					return policy && Number.isFinite(hours) ? hours : null
+				})
+				.catch(() => null),
+		)
 	}
 	return bodyDeadlines.get(bodyId)
 }

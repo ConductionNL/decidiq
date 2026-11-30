@@ -42,17 +42,26 @@ const SCHEMA = 'confidentiality-restriction'
  * @param match The condition on the stored record.
  * @return The restriction, or null.
  */
-async function restriction(page: Page, match: (r: Record<string, any>) => boolean): Promise<Record<string, any> | null> {
+async function restriction(
+	page: Page,
+	match: (r: Record<string, any>) => boolean,
+): Promise<Record<string, any> | null> {
 	const rows = await listObjects(page, SCHEMA, 500)
 	return rows.find(match) ?? null
 }
 
-test.describe('the restriction page shows the board\'s steps (REQ-EMB-023)', () => {
+test.describe("the restriction page shows the board's steps (REQ-EMB-023)", () => {
 	// @e2e embargo-geheimhouding::an-imposed-restriction-before-the-council-meets
-	test('an imposed restriction before the council meets: header line, stepper and four steps', async ({ page }) => {
-		const record = await restriction(page, (r) => r.lifecycle === 'imposed'
-			&& r.ratificationDeadline === '2026-10-15'
-			&& String(r.liftingConditions ?? '').startsWith('Na gunning'))
+	test('an imposed restriction before the council meets: header line, stepper and four steps', async ({
+		page,
+	}) => {
+		const record = await restriction(
+			page,
+			(r) =>
+				r.lifecycle === 'imposed'
+				&& r.ratificationDeadline === '2026-10-15'
+				&& String(r.liftingConditions ?? '').startsWith('Na gunning'),
+		)
 		test.skip(record === null, 'the municipality example set is not loaded')
 
 		// The scenario is "before the council meets": the page reads the clock
@@ -70,33 +79,58 @@ test.describe('the restriction page shows the board\'s steps (REQ-EMB-023)', () 
 		await expect(line).toContainText('15')
 
 		// The stepper: imposed now, ratified and lifted still planned.
-		await expect(page.getByTestId('confidentiality-step-imposed')).toContainText('now')
-		await expect(page.getByTestId('confidentiality-step-ratified')).toContainText('planned')
-		await expect(page.getByTestId('confidentiality-step-dissolved')).toContainText('planned')
+		await expect(page.getByTestId('confidentiality-step-imposed')).toContainText(
+			'now',
+		)
+		await expect(
+			page.getByTestId('confidentiality-step-ratified'),
+		).toContainText('planned')
+		await expect(
+			page.getByTestId('confidentiality-step-dissolved'),
+		).toContainText('planned')
 
 		// Four steps, none left out: imposed and sent have happened, ratification
 		// and lifting are pending.
 		const list = page.getByTestId('confidentiality-timeline-list')
 		await expect(list.locator(':scope > li')).toHaveCount(4)
-		await expect(page.getByTestId('confidentiality-stage-imposed')).not.toContainText('Pending')
-		await expect(page.getByTestId('confidentiality-stage-sent')).toContainText('Sent to the body with the proposal')
-		await expect(page.getByTestId('confidentiality-stage-sent')).not.toContainText('Pending')
-		await expect(page.getByTestId('confidentiality-stage-ratification')).toContainText('Pending')
+		await expect(
+			page.getByTestId('confidentiality-stage-imposed'),
+		).not.toContainText('Pending')
+		await expect(page.getByTestId('confidentiality-stage-sent')).toContainText(
+			'Sent to the body with the proposal',
+		)
+		await expect(
+			page.getByTestId('confidentiality-stage-sent'),
+		).not.toContainText('Pending')
+		await expect(
+			page.getByTestId('confidentiality-stage-ratification'),
+		).toContainText('Pending')
 		const lifting = page.getByTestId('confidentiality-stage-dissolution')
 		await expect(lifting).toContainText('Pending')
-		await expect(lifting.getByTestId('confidentiality-lifting-conditions')).toContainText('Na gunning van de grondexploitatie')
+		await expect(
+			lifting.getByTestId('confidentiality-lifting-conditions'),
+		).toContainText('Na gunning van de grondexploitatie')
 		await expect(lifting).toContainText('2027')
 	})
 
-	test('a lapsed restriction shows Lapsed in the stepper and the timeline, and no header line', async ({ page }) => {
+	test('a lapsed restriction shows Lapsed in the stepper and the timeline, and no header line', async ({
+		page,
+	}) => {
 		const record = await restriction(page, (r) => r.lifecycle === 'lapsed')
-		test.skip(record === null, 'the municipality example set has no lapsed restriction')
+		test.skip(
+			record === null,
+			'the municipality example set has no lapsed restriction',
+		)
 
 		await page.goto(`${APP}/confidentiality-restrictions/${objId(record)}`)
 
 		await expect(page.getByTestId('confidentiality-step-lapsed')).toBeVisible()
-		await expect(page.getByTestId('confidentiality-step-ratified')).toHaveCount(0)
-		await expect(page.getByTestId('confidentiality-stage-ratification')).toContainText('Lapsed')
+		await expect(page.getByTestId('confidentiality-step-ratified')).toHaveCount(
+			0,
+		)
+		await expect(
+			page.getByTestId('confidentiality-stage-ratification'),
+		).toContainText('Lapsed')
 		await expect(page.getByTestId('confidentiality-header-line')).toHaveCount(0)
 	})
 })

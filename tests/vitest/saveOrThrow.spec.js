@@ -30,12 +30,18 @@ function store(result, error = null) {
 
 describe('saveOrThrow', () => {
 	it('returns the saved object', async () => {
-		await expect(saveOrThrow(store({ id: 'm1' }), 'meeting', {})).resolves.toEqual({ id: 'm1' })
+		await expect(
+			saveOrThrow(store({ id: 'm1' }), 'meeting', {}),
+		).resolves.toEqual({ id: 'm1' })
 	})
 
 	it('throws the server message when the save is refused', async () => {
-		const refused = store(null, { message: 'A session must fall within the evening, 18:00 to 23:00.' })
-		await expect(saveOrThrow(refused, 'meeting', {})).rejects.toThrow('18:00 to 23:00')
+		const refused = store(null, {
+			message: 'A session must fall within the evening, 18:00 to 23:00.',
+		})
+		await expect(saveOrThrow(refused, 'meeting', {})).rejects.toThrow(
+			'18:00 to 23:00',
+		)
 	})
 
 	it('throws an empty message when the refusal names no reason', async () => {
@@ -44,9 +50,16 @@ describe('saveOrThrow', () => {
 
 	it('is what the sessions widget saves a new session with', () => {
 		const source = readFileSync(
-			fileURLToPath(new URL('../../src/components/tabs/MeetingSessionsTab.vue', import.meta.url)),
+			fileURLToPath(
+				new URL(
+					'../../src/components/tabs/MeetingSessionsTab.vue',
+					import.meta.url,
+				),
+			),
 			'utf8',
 		)
-		expect(source).toMatch(/await saveOrThrow\(\s*ensureRelationType\('meeting'\),\s*'meeting',/)
+		expect(source).toMatch(
+			/await saveOrThrow\(\s*ensureRelationType\('meeting'\),\s*'meeting',/,
+		)
 	})
 })

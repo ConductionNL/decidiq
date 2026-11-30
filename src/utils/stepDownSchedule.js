@@ -240,14 +240,22 @@ export async function loadStepDownData(bodyId, storeFor) {
 		storeFor('position-type').fetchCollection('position-type', scope(200)),
 	])
 	const people = storeFor('person')
-	const ids = [...new Set((memberships || []).map((m) => m.person).filter(Boolean))]
-	const found = await Promise.all(ids.map((id) => people.fetchObject('person', id).catch(() => null)))
+	const ids = [
+		...new Set((memberships || []).map((m) => m.person).filter(Boolean)),
+	]
+	const found = await Promise.all(
+		ids.map((id) => people.fetchObject('person', id).catch(() => null)),
+	)
 	return {
 		body: body || null,
 		memberships: memberships || [],
 		holds: holds || [],
-		positionTypesById: Object.fromEntries((positionTypes || []).map((type) => [type.id, type])),
-		personsById: Object.fromEntries(ids.map((id, i) => [id, found[i]]).filter(([, person]) => person)),
+		positionTypesById: Object.fromEntries(
+			(positionTypes || []).map((type) => [type.id, type]),
+		),
+		personsById: Object.fromEntries(
+			ids.map((id, i) => [id, found[i]]).filter(([, person]) => person),
+		),
 	}
 }
 

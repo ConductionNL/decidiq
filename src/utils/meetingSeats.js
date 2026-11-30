@@ -19,7 +19,6 @@ const VOTING_ROLES = ['chair', 'vice-chair', 'secretary', 'member']
  * and the participant holding the seat.
  */
 class SeatHolding {
-
 	/**
 	 * @param {object|null} substitution The substitution in force, or null.
 	 * @param {object} holder The participant holding the seat.
@@ -28,7 +27,6 @@ class SeatHolding {
 		this.substitution = substitution
 		this.holder = holder
 	}
-
 }
 
 /**

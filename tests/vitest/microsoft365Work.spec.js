@@ -31,7 +31,8 @@ import {
 	teamsMeetingUrl,
 } from '../../src/utils/teamsMeeting.js'
 
-const JOIN = 'https://teams.microsoft.com/l/meetup-join/00000000-0000-0000-0000-000000000000'
+const JOIN =
+	'https://teams.microsoft.com/l/meetup-join/00000000-0000-0000-0000-000000000000'
 
 function source(path) {
 	return readFileSync(
@@ -43,7 +44,9 @@ function source(path) {
 describe('calendar feed helpers', () => {
 	it('addresses OpenRegister’s feed API and the register with its schemas', () => {
 		expect(feedsUrl()).toMatch(/\/apps\/openregister\/api\/calendar-feeds$/)
-		expect(feedsUrl(42)).toMatch(/\/apps\/openregister\/api\/calendar-feeds\/42$/)
+		expect(feedsUrl(42)).toMatch(
+			/\/apps\/openregister\/api\/calendar-feeds\/42$/,
+		)
 		expect(registerUrl('decidiq')).toMatch(
 			/\/apps\/openregister\/api\/registers\/decidiq\?_extend\[\]=schemas$/,
 		)
@@ -71,11 +74,42 @@ describe('calendar feed helpers', () => {
 
 	it('lists only live meeting subscriptions, newest first', () => {
 		const tokens = [
-			{ id: 1, scopeType: 'schema', scopeId: '12', live: true, createdAt: '2026-10-01T10:00:00+00:00' },
-			{ id: 2, scopeType: 'schema', scopeId: '12', live: true, createdAt: '2026-11-01T10:00:00+00:00' },
-			{ id: 3, scopeType: 'schema', scopeId: '99', live: true, createdAt: '2026-11-02T10:00:00+00:00' },
-			{ id: 4, scopeType: 'view', scopeId: '12', live: true, createdAt: '2026-11-03T10:00:00+00:00' },
-			{ id: 5, scopeType: 'schema', scopeId: '12', live: false, revokedAt: '2026-11-04T10:00:00+00:00', createdAt: '2026-11-04T09:00:00+00:00' },
+			{
+				id: 1,
+				scopeType: 'schema',
+				scopeId: '12',
+				live: true,
+				createdAt: '2026-10-01T10:00:00+00:00',
+			},
+			{
+				id: 2,
+				scopeType: 'schema',
+				scopeId: '12',
+				live: true,
+				createdAt: '2026-11-01T10:00:00+00:00',
+			},
+			{
+				id: 3,
+				scopeType: 'schema',
+				scopeId: '99',
+				live: true,
+				createdAt: '2026-11-02T10:00:00+00:00',
+			},
+			{
+				id: 4,
+				scopeType: 'view',
+				scopeId: '12',
+				live: true,
+				createdAt: '2026-11-03T10:00:00+00:00',
+			},
+			{
+				id: 5,
+				scopeType: 'schema',
+				scopeId: '12',
+				live: false,
+				revokedAt: '2026-11-04T10:00:00+00:00',
+				createdAt: '2026-11-04T09:00:00+00:00',
+			},
 		]
 		expect(meetingFeeds(tokens, '12').map((t) => t.id)).toEqual([2, 1])
 		expect(meetingFeeds(tokens, '')).toEqual([])
@@ -93,7 +127,9 @@ describe('teams meeting helpers', () => {
 
 	it('reads the join address off the meeting, ignoring a stored non-Teams one', () => {
 		expect(teamsJoinUrl({ teamsMeeting: { joinUrl: JOIN } })).toBe(JOIN)
-		expect(teamsJoinUrl({ teamsMeeting: { joinUrl: 'https://example.org/x' } })).toBe('')
+		expect(
+			teamsJoinUrl({ teamsMeeting: { joinUrl: 'https://example.org/x' } }),
+		).toBe('')
 		expect(teamsJoinUrl({})).toBe('')
 		expect(teamsJoinUrl(null)).toBe('')
 	})
@@ -109,12 +145,21 @@ describe('teams meeting helpers', () => {
 		expect(canCreateTeams(digital, { connected: true })).toBe(true)
 		expect(canCreateTeams(digital, { connected: false })).toBe(false)
 		expect(canCreateTeams(digital, null)).toBe(false)
-		expect(canCreateTeams({ meetingMode: 'in-person' }, { connected: true })).toBe(false)
-		expect(canCreateTeams({ ...digital, teamsMeeting: { joinUrl: JOIN } }, { connected: true })).toBe(false)
+		expect(
+			canCreateTeams({ meetingMode: 'in-person' }, { connected: true }),
+		).toBe(false)
+		expect(
+			canCreateTeams(
+				{ ...digital, teamsMeeting: { joinUrl: JOIN } },
+				{ connected: true },
+			),
+		).toBe(false)
 	})
 
 	it('addresses the TeamsMeetingController route', () => {
-		expect(teamsMeetingUrl('m-1')).toMatch(/\/apps\/decidiq\/api\/meetings\/m-1\/teams-meeting$/)
+		expect(teamsMeetingUrl('m-1')).toMatch(
+			/\/apps\/decidiq\/api\/meetings\/m-1\/teams-meeting$/,
+		)
 	})
 })
 
@@ -123,9 +168,13 @@ describe('wiring', () => {
 		const settings = source('src/views/settings/UserSettings.vue')
 		expect(settings).toContain('<CalendarSubscriptionSection />')
 		expect(settings).toContain("t('decidiq', 'Calendar subscription')")
-		const section = source('src/components/userSettings/CalendarSubscriptionSection.vue')
+		const section = source(
+			'src/components/userSettings/CalendarSubscriptionSection.vue',
+		)
 		expect(section).toContain("'Subscribe in Outlook or on your phone'")
-		expect(section).toContain("'In Outlook, choose Add calendar, then Subscribe from web'")
+		expect(section).toContain(
+			"'In Outlook, choose Add calendar, then Subscribe from web'",
+		)
 		expect(section).toContain("'Stop this subscription'")
 		expect(section).toContain('axios.delete(feedsUrl(feed.id))')
 	})
@@ -135,17 +184,30 @@ describe('wiring', () => {
 		const page = manifest.pages.find((p) => p.id === 'MeetingDetail')
 		const planning = page.config.widgets.find((w) => w.id === 'meeting-planning')
 		expect(planning.content.include).toContain('teamsMeeting')
-		expect(page.config.widgets.some((w) => w.id === 'meeting-teams' && w.component === 'MeetingTeamsTab')).toBe(true)
-		expect(page.config.layout.some((l) => l.widgetId === 'meeting-teams')).toBe(true)
+		expect(
+			page.config.widgets.some(
+				(w) => w.id === 'meeting-teams' && w.component === 'MeetingTeamsTab',
+			),
+		).toBe(true)
+		expect(page.config.layout.some((l) => l.widgetId === 'meeting-teams')).toBe(
+			true,
+		)
 		expect(page.slots['widget-meeting-teams']).toBe('MeetingTeamsTab')
-		expect(source('src/registry.js')).toContain('MeetingTeamsTab: page(MeetingTeamsTab)')
+		expect(source('src/registry.js')).toContain(
+			'MeetingTeamsTab: page(MeetingTeamsTab)',
+		)
 
-		for (const path of ['src/components/tabs/MeetingTeamsTab.vue', 'src/views/LiveMeeting.vue']) {
+		for (const path of [
+			'src/components/tabs/MeetingTeamsTab.vue',
+			'src/views/LiveMeeting.vue',
+		]) {
 			const vue = source(path)
 			expect(vue).toContain("t('decidiq', 'Join in Microsoft Teams')")
 			expect(vue).toContain('target="_blank"')
 			expect(vue).toContain('rel="noopener noreferrer"')
 		}
-		expect(source('src/components/tabs/MeetingTeamsTab.vue')).toContain("'Create a Teams meeting'")
+		expect(source('src/components/tabs/MeetingTeamsTab.vue')).toContain(
+			"'Create a Teams meeting'",
+		)
 	})
 })

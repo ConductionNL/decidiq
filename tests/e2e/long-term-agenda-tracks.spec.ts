@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -105,25 +104,45 @@ test.beforeAll(async ({ browser }) => {
 		name: `${tag}-A. Terpstra`,
 		familyName: 'Terpstra',
 	})
-	const topic = await createObject(page, ledger, 'planned-agenda-item', item('Energietransitie', '2026-Q4', {
-		owner: idOf(deBoer),
-		author: idOf(visser),
-	}))
+	const topic = await createObject(
+		page,
+		ledger,
+		'planned-agenda-item',
+		item('Energietransitie', '2026-Q4', {
+			owner: idOf(deBoer),
+			author: idOf(visser),
+		}),
+	)
 	topicId = idOf(topic)
-	await createObject(page, ledger, 'planned-agenda-item', item('Warmtevisie 2.0', '2026-Q4', {
-		parentItem: topicId,
-		owner: idOf(deBoer),
-		author: idOf(visser),
-	}))
-	await createObject(page, ledger, 'planned-agenda-item', item('Regionale energiestrategie 2.0', '2027-Q1', {
-		parentItem: topicId,
-		owner: idOf(deBoer),
-		author: idOf(other),
-	}))
-	await createObject(page, ledger, 'planned-agenda-item', item('Mobiliteitsplan 2027', '2027-Q2', {
-		owner: idOf(yilmaz),
-		author: idOf(other),
-	}))
+	await createObject(
+		page,
+		ledger,
+		'planned-agenda-item',
+		item('Warmtevisie 2.0', '2026-Q4', {
+			parentItem: topicId,
+			owner: idOf(deBoer),
+			author: idOf(visser),
+		}),
+	)
+	await createObject(
+		page,
+		ledger,
+		'planned-agenda-item',
+		item('Regionale energiestrategie 2.0', '2027-Q1', {
+			parentItem: topicId,
+			owner: idOf(deBoer),
+			author: idOf(other),
+		}),
+	)
+	await createObject(
+		page,
+		ledger,
+		'planned-agenda-item',
+		item('Mobiliteitsplan 2027', '2027-Q2', {
+			owner: idOf(yilmaz),
+			author: idOf(other),
+		}),
+	)
 	await page.close()
 })
 
@@ -134,35 +153,62 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e termijnagenda-register::the-clerk-splits-a-topic-into-tracks
-test('the topic page lists its two tracks and adds a third in place', async ({ page }) => {
+test('the topic page lists its two tracks and adds a third in place', async ({
+	page,
+}) => {
 	await page.goto(`${INDEX}/${topicId}`)
 	const tracks = page.locator('.cn-detail-page__catalog-card').filter({
 		has: page.getByText('Tracks', { exact: true }),
 	})
-	await expect(tracks.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie 2\\.0`) })).toContainText('2026-Q4')
-	await expect(tracks.getByRole('row', { name: new RegExp(`${tag}-Regionale energiestrategie 2\\.0`) })).toContainText('2027-Q1')
+	await expect(
+		tracks.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie 2\\.0`) }),
+	).toContainText('2026-Q4')
+	await expect(
+		tracks.getByRole('row', {
+			name: new RegExp(`${tag}-Regionale energiestrategie 2\\.0`),
+		}),
+	).toContainText('2027-Q1')
 
 	await tracks.getByRole('button', { name: /^Add/ }).first().click()
 	const dialog = page.getByRole('dialog')
-	await dialog.getByRole('textbox', { name: 'Subject' }).fill(`${tag}-Netcapaciteit`)
+	await dialog
+		.getByRole('textbox', { name: 'Subject' })
+		.fill(`${tag}-Netcapaciteit`)
 	await dialog.getByRole('textbox', { name: 'Planned period' }).fill('2027-Q2')
 	await dialog.getByRole('button', { name: /^(Save|Create)$/ }).click()
 	await expect(dialog).toBeHidden()
-	await expect(tracks.getByRole('row', { name: new RegExp(`${tag}-Netcapaciteit`) })).toContainText('2027-Q2')
+	await expect(
+		tracks.getByRole('row', { name: new RegExp(`${tag}-Netcapaciteit`) }),
+	).toContainText('2027-Q2')
 })
 
 // @e2e termijnagenda-register::the-list-can-show-topics-only
-test('the Topics only quick filter lists the topic without its tracks', async ({ page }) => {
+test('the Topics only quick filter lists the topic without its tracks', async ({
+	page,
+}) => {
 	await page.goto(INDEX)
 	await searchRun(page)
-	await page.getByRole('button', { name: /Topics only/ }).first().click()
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Energietransitie`) })).toBeVisible()
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie`) })).toHaveCount(0)
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Regionale energiestrategie`) })).toHaveCount(0)
+	await page
+		.getByRole('button', { name: /Topics only/ })
+		.first()
+		.click()
+	await expect(
+		page.getByRole('row', { name: new RegExp(`${tag}-Energietransitie`) }),
+	).toBeVisible()
+	await expect(
+		page.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie`) }),
+	).toHaveCount(0)
+	await expect(
+		page.getByRole('row', {
+			name: new RegExp(`${tag}-Regionale energiestrategie`),
+		}),
+	).toHaveCount(0)
 })
 
 // @e2e termijnagenda-register::a-councillor-asks-for-everything-of-one-portfolio-holder
-test('the Portfolio holder facet lists only De Boer\'s items, with her name', async ({ page }) => {
+test("the Portfolio holder facet lists only De Boer's items, with her name", async ({
+	page,
+}) => {
 	await page.goto(INDEX)
 	await searchRun(page)
 	await pickFacet(page, 'Portfolio holder', `${tag}-De Boer`)
@@ -171,7 +217,9 @@ test('the Portfolio holder facet lists only De Boer\'s items, with her name', as
 	for (const row of await rows.all()) {
 		await expect(row).toContainText(`${tag}-De Boer`)
 	}
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Mobiliteitsplan`) })).toHaveCount(0)
+	await expect(
+		page.getByRole('row', { name: new RegExp(`${tag}-Mobiliteitsplan`) }),
+	).toHaveCount(0)
 })
 
 // @e2e termijnagenda-register::the-clerk-finds-what-one-official-is-drafting
@@ -181,8 +229,12 @@ test('the Author facet lists the two items S. Visser drafts', async ({ page }) =
 	await pickFacet(page, 'Author', `${tag}-S. Visser`)
 	const rows = page.getByRole('row').filter({ hasText: tag })
 	await expect(rows).toHaveCount(2)
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Energietransitie`) })).toBeVisible()
-	await expect(page.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie 2\\.0`) })).toBeVisible()
+	await expect(
+		page.getByRole('row', { name: new RegExp(`${tag}-Energietransitie`) }),
+	).toBeVisible()
+	await expect(
+		page.getByRole('row', { name: new RegExp(`${tag}-Warmtevisie 2\\.0`) }),
+	).toBeVisible()
 
 	// The row opens the item it lists.
 	await openRow(page, `${tag}-Warmtevisie 2.0`)

@@ -16,7 +16,12 @@
 		@closing="$emit('close')">
 		<template #default>
 			<p>
-				{{ t('decidiq', 'An urgent decision takes effect now and is put to the ratifying body afterwards. The reason is stored with the decision and in its audit trail.') }}
+				{{
+					t(
+						'decidiq',
+						'An urgent decision takes effect now and is put to the ratifying body afterwards. The reason is stored with the decision and in its audit trail.',
+					)
+				}}
 			</p>
 			<NcTextArea
 				v-model="reason"
@@ -54,13 +59,26 @@
 
 <script>
 import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcDialog,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
 import { canDeclare, declarationBody } from '../services/urgency.js'
 
 export default {
 	name: 'DeclareUrgencyDialog',
 
-	components: { CnNoteCard, NcButton, NcDialog, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnNoteCard,
+		NcButton,
+		NcDialog,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** True while the parent saves */
@@ -78,7 +96,9 @@ export default {
 	data() {
 		return {
 			reason: '',
-			body: this.bodies.find((option) => option.id === this.defaultBody) || null,
+			body:
+				this.bodies.find((option) => option.id === this.defaultBody) || null,
+
 			office: '',
 		}
 	},
@@ -86,7 +106,11 @@ export default {
 	computed: {
 		/** @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
 		payload() {
-			return declarationBody({ reason: this.reason, body: this.body, office: this.office })
+			return declarationBody({
+				reason: this.reason,
+				body: this.body,
+				office: this.office,
+			})
 		},
 
 		/** @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office */
@@ -104,7 +128,8 @@ export default {
 		 */
 		bodies(options) {
 			if (this.body === null) {
-				this.body = options.find((option) => option.id === this.defaultBody) || null
+				this.body =
+					options.find((option) => option.id === this.defaultBody) || null
 			}
 		},
 	},

@@ -87,12 +87,19 @@ test('DecisionDetail: marking an urgent decision as reported records the date on
 	const admin = await adminActor(playwright)
 	const { results } = await listObjects(admin, 'decision', { isUrgent: 'true' })
 	await disposeActors(admin)
-	const open = results.find((d) => d.awaitingRatification === true && !d.reportedToRatifyingBodyAt)
+	const open = results.find(
+		(d) => d.awaitingRatification === true && !d.reportedToRatifyingBodyAt,
+	)
 	if (open === undefined) {
-		test.skip(true, 'every seeded urgent decision awaiting ratification is already reported')
+		test.skip(
+			true,
+			'every seeded urgent decision awaiting ratification is already reported',
+		)
 		return
 	}
-	await page.goto(`${BASE}/index.php/apps/decidiq/decisions/${String(open.id ?? open['@self']?.id)}`)
+	await page.goto(
+		`${BASE}/index.php/apps/decidiq/decisions/${String(open.id ?? open['@self']?.id)}`,
+	)
 
 	const banner = page.getByTestId('urgency-banner')
 	await banner.getByTestId('urgency-report').click()
@@ -172,6 +179,9 @@ test('UrgentDecisions: the ratified list downloads with two rows', async ({
 	}
 	const file = await download
 	expect(file.suggestedFilename()).toMatch(/\.csv$/)
-	const csv = fs.readFileSync(await file.path(), 'utf8').trim().split(/\r?\n/)
+	const csv = fs
+		.readFileSync(await file.path(), 'utf8')
+		.trim()
+		.split(/\r?\n/)
 	expect(csv).toHaveLength(3)
 })

@@ -38,7 +38,16 @@ function mulberry32(seed) {
 }
 
 const IDS = ['a', 'b', 'c', 'd', 'e']
-const FIELDS = ['label', 'icon', 'route', 'order', 'section', 'href', 'action', 'extra']
+const FIELDS = [
+	'label',
+	'icon',
+	'route',
+	'order',
+	'section',
+	'href',
+	'action',
+	'extra',
+]
 
 /**
  * One seeded menu entry.
@@ -112,7 +121,9 @@ describe('check-nav-ceiling merge, removal and settings-lift golden output', () 
 			])
 		}
 		const digest = createHash('sha256').update(JSON.stringify(out)).digest('hex')
-		expect(out.filter(([merged]) => merged.length > 0).length).toBeGreaterThan(200)
+		expect(out.filter(([merged]) => merged.length > 0).length).toBeGreaterThan(
+			200,
+		)
 		expect(digest).toBe(
 			'7c740f1bc02d191aadc2deb2a30c61ec852bc150f4830e8c4953df2f8fb5b26a',
 		)

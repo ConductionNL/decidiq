@@ -13,10 +13,7 @@ import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
-const FILE = path.resolve(
-	__dirname,
-	'../../src/integrations/CnApprovalChainTab.vue',
-)
+const FILE = path.resolve(__dirname, '../../src/integrations/CnApprovalChainTab.vue')
 
 /**
  * A literal translate double that shows its placeholders filled.
@@ -48,8 +45,24 @@ const vm = instanceOf(
 	{ subjectId: 's1' },
 )
 
-const STATUSES = [undefined, '', 'active', 'pending', 'decided', 'skipped', 'constructor']
-const OUTCOMES = [undefined, '', 'approved', 'rejected', 'returned', 'advised', 'constructor']
+const STATUSES = [
+	undefined,
+	'',
+	'active',
+	'pending',
+	'decided',
+	'skipped',
+	'constructor',
+]
+const OUTCOMES = [
+	undefined,
+	'',
+	'approved',
+	'rejected',
+	'returned',
+	'advised',
+	'constructor',
+]
 const DUE = [undefined, 'past', 'future']
 
 describe('CnApprovalChainTab labels', () => {
@@ -59,7 +72,13 @@ describe('CnApprovalChainTab labels', () => {
 			for (const outcome of OUTCOMES) {
 				for (const dueAt of DUE) {
 					const stage = { status, outcome, dueAt }
-					out.push([status, outcome, dueAt, vm.statusLabel(stage), vm.variantOf(stage)])
+					out.push([
+						status,
+						outcome,
+						dueAt,
+						vm.statusLabel(stage),
+						vm.variantOf(stage),
+					])
 				}
 			}
 		}

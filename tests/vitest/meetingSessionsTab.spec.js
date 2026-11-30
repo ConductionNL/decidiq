@@ -173,6 +173,8 @@ describe('the meeting page', () => {
 		expect(tab).toContain('meeting-sessions-evening-link')
 		expect(tab).toMatch(/v-for="sibling in siblings"/)
 		expect(tab).toMatch(/newSession\(/)
-		expect(tab).toMatch(/saveOrThrow\(\s*ensureRelationType\('meeting'\),\s*'meeting'/)
+		expect(tab).toMatch(
+			/saveOrThrow\(\s*ensureRelationType\('meeting'\),\s*'meeting'/,
+		)
 	})
 })

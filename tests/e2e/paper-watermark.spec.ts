@@ -50,7 +50,14 @@ import {
 	provisionAccount,
 	removeAccounts,
 } from './support/api-actors.ts'
-import { cleanupAll, createObject, listObjects, newLedger, objId, writeHeaders } from './workflows/governance-fixture.ts'
+import {
+	cleanupAll,
+	createObject,
+	listObjects,
+	newLedger,
+	objId,
+	writeHeaders,
+} from './workflows/governance-fixture.ts'
 
 const ledger = newLedger()
 const run = newRunId()
@@ -111,7 +118,11 @@ async function pdfText(bytes: Buffer): Promise<string> {
 	const pages: string[] = []
 	for (let n = 1; n <= pdf.numPages; n++) {
 		const content = await (await pdf.getPage(n)).getTextContent()
-		pages.push(content.items.map((item: any) => ('str' in item ? item.str : '')).join(' '))
+		pages.push(
+			content.items
+				.map((item: any) => ('str' in item ? item.str : ''))
+				.join(' '),
+		)
 	}
 
 	return pages.join('\n')
@@ -129,17 +140,22 @@ function view(ctx: APIRequestContext, itemId: string, fileId: number) {
 	return ctx.get(`${APP}/api/papers/agenda-item/${itemId}/${fileId}/view`)
 }
 
-test.describe('Papers of a closed session carry the reader\'s name', () => {
+test.describe("Papers of a closed session carry the reader's name", () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ browser, playwright }) => {
 		const page = await browser.newPage()
 		admin = await adminActor(playwright)
-		member = await provisionAccount(playwright, admin, memberUid, ['decidesk-members'])
+		member = await provisionAccount(playwright, admin, memberUid, [
+			'decidesk-members',
+		])
 		memberName = memberUid
 
-		const body = await createObject(page, ledger, 'governance-body', { name: `${tag}-wmk-body`, bodyType: 'legislative' })
+		const body = await createObject(page, ledger, 'governance-body', {
+			name: `${tag}-wmk-body`,
+			bodyType: 'legislative',
+		})
 		bodyId = objId(body)
 		const meeting = await createObject(page, ledger, 'meeting', {
 			title: `${tag} Besloten vergadering grondzaken`,
@@ -152,9 +168,14 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 			lifecycle: 'scheduled',
 		})
 		closedMeeting = objId(meeting)
-		closedItem = objId(await createObject(page, ledger, 'agenda-item', {
-			title: `${tag} Grondtransactie Noord`, itemType: 'decision', orderNumber: 1, meeting: closedMeeting,
-		}))
+		closedItem = objId(
+			await createObject(page, ledger, 'agenda-item', {
+				title: `${tag} Grondtransactie Noord`,
+				itemType: 'decision',
+				orderNumber: 1,
+				meeting: closedMeeting,
+			}),
+		)
 		closedPaper = await attach(page, closedItem)
 
 		const open = await createObject(page, ledger, 'meeting', {
@@ -168,9 +189,14 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 			lifecycle: 'scheduled',
 		})
 		publicMeeting = objId(open)
-		restrictedItem = objId(await createObject(page, ledger, 'agenda-item', {
-			title: `${tag} Grondtransactie Zuid`, itemType: 'decision', orderNumber: 1, meeting: publicMeeting,
-		}))
+		restrictedItem = objId(
+			await createObject(page, ledger, 'agenda-item', {
+				title: `${tag} Grondtransactie Zuid`,
+				itemType: 'decision',
+				orderNumber: 1,
+				meeting: publicMeeting,
+			}),
+		)
 		restrictedPaper = await attach(page, restrictedItem)
 
 		// Whether filinq's stamping service is installed decides which half runs.
@@ -189,8 +215,11 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 		await disposeActors(member, admin)
 	})
 
-	test('a closed session stamps its papers by default with the reader\'s name, the date and the text', async () => {
-		test.skip(!stamping, 'filinq\'s stamping service is not installed on this instance')
+	test("a closed session stamps its papers by default with the reader's name, the date and the text", async () => {
+		test.skip(
+			!stamping,
+			"filinq's stamping service is not installed on this instance",
+		)
 
 		const resp = await view(member!.ctx, closedItem, closedPaper)
 		expect(resp.status(), await resp.text()).toBe(200)
@@ -201,11 +230,21 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 		expect(text).toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/)
 	})
 
-	test('a meeting switched off serves the restricted item\'s paper unstamped', async ({ page }) => {
-		test.skip(!stamping, 'filinq\'s stamping service is not installed on this instance')
+	test("a meeting switched off serves the restricted item's paper unstamped", async ({
+		page,
+	}) => {
+		test.skip(
+			!stamping,
+			"filinq's stamping service is not installed on this instance",
+		)
 
-		const ground = (await listObjects(page, 'confidentiality-ground', 100)).find((row) => row.active !== false)
-		test.skip(ground === undefined, 'no confidentiality ground is configured on this instance')
+		const ground = (await listObjects(page, 'confidentiality-ground', 100)).find(
+			(row) => row.active !== false,
+		)
+		test.skip(
+			ground === undefined,
+			'no confidentiality ground is configured on this instance',
+		)
 		await createObject(page, ledger, 'confidentiality-restriction', {
 			scope: 'item',
 			targetAgendaItem: restrictedItem,
@@ -223,7 +262,10 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 	})
 
 	test('without a stamping service the paper is refused with the reason and no file is sent', async () => {
-		test.skip(stamping, 'filinq\'s stamping service is installed on this instance')
+		test.skip(
+			stamping,
+			"filinq's stamping service is installed on this instance",
+		)
 
 		const resp = await view(member!.ctx, closedItem, closedPaper)
 		expect(resp.status()).toBe(503)
@@ -231,8 +273,14 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 		expect(await resp.text()).toContain(NO_SERVICE)
 	})
 
-	test('a reader who may not read the item gets 404, not the paper', async ({ playwright }) => {
-		const outsider = await provisionAccount(playwright, admin!, `${memberUid}-out`.slice(0, 60))
+	test('a reader who may not read the item gets 404, not the paper', async ({
+		playwright,
+	}) => {
+		const outsider = await provisionAccount(
+			playwright,
+			admin!,
+			`${memberUid}-out`.slice(0, 60),
+		)
 		try {
 			const resp = await view(outsider.ctx, closedItem, closedPaper)
 			expect([403, 404]).toContain(resp.status())
@@ -243,19 +291,30 @@ test.describe('Papers of a closed session carry the reader\'s name', () => {
 	})
 
 	test('the meeting package a member takes holds papers stamped for that member', async () => {
-		test.skip(!stamping, 'filinq\'s stamping service is not installed on this instance')
+		test.skip(
+			!stamping,
+			"filinq's stamping service is not installed on this instance",
+		)
 
-		const assembled = await member!.ctx.post(`${APP}/api/meetings/${closedMeeting}/package`, { data: {} })
+		const assembled = await member!.ctx.post(
+			`${APP}/api/meetings/${closedMeeting}/package`,
+			{ data: {} },
+		)
 		expect(assembled.status(), await assembled.text()).toBe(200)
 		const result = await assembled.json()
 		expect(result.files).toBeGreaterThan(0)
 
-		const listing = await member!.ctx.fetch(`${BASE}/remote.php/dav/files/${memberUid}/${result.path}`, {
-			method: 'PROPFIND',
-			headers: { Depth: 'infinity' },
-		})
+		const listing = await member!.ctx.fetch(
+			`${BASE}/remote.php/dav/files/${memberUid}/${result.path}`,
+			{
+				method: 'PROPFIND',
+				headers: { Depth: 'infinity' },
+			},
+		)
 		expect(listing.status()).toBe(207)
-		const hrefs = [...(await listing.text()).matchAll(/<d:href>([^<]+\.pdf)<\/d:href>/g)].map((m) => m[1])
+		const hrefs = [
+			...(await listing.text()).matchAll(/<d:href>([^<]+\.pdf)<\/d:href>/g),
+		].map((m) => m[1])
 		expect(hrefs.length).toBeGreaterThan(0)
 		for (const href of hrefs) {
 			const file = await member!.ctx.get(`${BASE}${href}`)

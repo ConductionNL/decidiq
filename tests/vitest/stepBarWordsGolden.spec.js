@@ -22,14 +22,24 @@ const WIDGETS = path.resolve(__dirname, '../../src/components/widgets')
  * @return {object} The methods.
  */
 function methodsOf(file, words) {
-	const stub = new Proxy({}, { get: (_t, key) => (key === 'default' ? {} : () => ({})) })
+	const stub = new Proxy(
+		{},
+		{ get: (_t, key) => (key === 'default' ? {} : () => ({})) },
+	)
 	const full = path.join(WIDGETS, file)
 	const modules = {}
-	for (const [, spec] of fs.readFileSync(full, 'utf8').matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
+	for (const [, spec] of fs
+		.readFileSync(full, 'utf8')
+		.matchAll(/^import\s+[\s\S]*?\s+from\s+'([^']+)'/gm)) {
 		modules[spec] = spec === './stepBarWords.js' ? words : stub
 	}
 	const component = loadSfcScript(full, modules)
-	return Object.assign({}, ...[...(component.mixins || []), component].map((part) => part.methods || {}))
+	return Object.assign(
+		{},
+		...[...(component.mixins || []), component].map(
+			(part) => part.methods || {},
+		),
+	)
 }
 
 describe('the word under a step-bar tile', () => {
@@ -42,9 +52,18 @@ describe('the word under a step-bar tile', () => {
 			words = {}
 		}
 		const vm = { t: (_app, text) => `t:${text}` }
-		for (const file of ['AmendmentStepBar.vue', 'DecisionStepBar.vue', 'MeetingStepBar.vue']) {
+		for (const file of [
+			'AmendmentStepBar.vue',
+			'DecisionStepBar.vue',
+			'MeetingStepBar.vue',
+		]) {
 			const { stateWord } = methodsOf(file, words)
-			expect(['done', 'current', 'upcoming', 'anything'].map((s) => stateWord.call(vm, s)), file).toEqual(['t:Done', 't:Now', 't:Next', 't:Next'])
+			expect(
+				['done', 'current', 'upcoming', 'anything'].map((s) =>
+					stateWord.call(vm, s),
+				),
+				file,
+			).toEqual(['t:Done', 't:Now', 't:Next', 't:Next'])
 		}
 	})
 })

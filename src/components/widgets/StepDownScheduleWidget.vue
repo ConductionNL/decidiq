@@ -189,9 +189,17 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				Object.assign(this, await loadStepDownData(String(this.objectId), ensureRelationType))
+				Object.assign(
+					this,
+					await loadStepDownData(
+						String(this.objectId),
+						ensureRelationType,
+					),
+				)
 			} catch (e) {
-				this.error = e?.message || this.t('decidiq', 'Could not load the step-down schedule.')
+				this.error =
+					e?.message
+					|| this.t('decidiq', 'Could not load the step-down schedule.')
 			} finally {
 				this.loading = false
 			}

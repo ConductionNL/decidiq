@@ -20,10 +20,42 @@ export const CONTRIBUTIONS_PREVIEW = 5
  * read by. `route` is the page id of the object's own detail page.
  */
 export const CONTRIBUTION_KINDS = [
-	{ kind: 'commitment', schema: 'governance-commitment', label: 'Commitment', route: 'CommitmentDetail', what: 'text', term: 'deadline', status: 'lifecycle' },
-	{ kind: 'action-item', schema: 'action-item', label: 'Action item', route: 'ActionItemDetail', what: 'title', term: 'dueDate', status: 'taskStatus' },
-	{ kind: 'planned-agenda-item', schema: 'planned-agenda-item', label: 'Planned agenda', route: 'PlannedAgendaDetail', what: 'subject', term: 'plannedPeriod', status: 'lifecycle' },
-	{ kind: 'decision', schema: 'decision', label: 'Decision', route: 'DecisionDetail', what: 'title', term: 'decisionDate', status: 'lifecycle' },
+	{
+		kind: 'commitment',
+		schema: 'governance-commitment',
+		label: 'Commitment',
+		route: 'CommitmentDetail',
+		what: 'text',
+		term: 'deadline',
+		status: 'lifecycle',
+	},
+	{
+		kind: 'action-item',
+		schema: 'action-item',
+		label: 'Action item',
+		route: 'ActionItemDetail',
+		what: 'title',
+		term: 'dueDate',
+		status: 'taskStatus',
+	},
+	{
+		kind: 'planned-agenda-item',
+		schema: 'planned-agenda-item',
+		label: 'Planned agenda',
+		route: 'PlannedAgendaDetail',
+		what: 'subject',
+		term: 'plannedPeriod',
+		status: 'lifecycle',
+	},
+	{
+		kind: 'decision',
+		schema: 'decision',
+		label: 'Decision',
+		route: 'DecisionDetail',
+		what: 'title',
+		term: 'decisionDate',
+		status: 'lifecycle',
+	},
 ]
 
 /**
@@ -72,7 +104,8 @@ function toNumber(value) {
  * @return {number} The count.
  */
 function countWhere(list, test) {
-	return (Array.isArray(list) ? list : []).filter((item) => item && test(item)).length
+	return (Array.isArray(list) ? list : []).filter((item) => item && test(item))
+		.length
 }
 
 /**
@@ -98,14 +131,20 @@ export function progressLines(goal, lists = {}) {
 		{
 			key: 'commitments',
 			label: 'Commitments settled',
-			current: countWhere(lists.commitments, (c) => c.lifecycle === 'disposed'),
+			current: countWhere(
+				lists.commitments,
+				(c) => c.lifecycle === 'disposed',
+			),
 			total: countWhere(lists.commitments, () => true),
 			unit: '',
 		},
 		{
 			key: 'action-items',
 			label: 'Action items done',
-			current: countWhere(lists.actionItems, (a) => a.taskStatus === 'completed'),
+			current: countWhere(
+				lists.actionItems,
+				(a) => a.taskStatus === 'completed',
+			),
 			total: countWhere(lists.actionItems, () => true),
 			unit: '',
 		},
@@ -256,7 +295,10 @@ export function goalSteps(goal) {
 		{ key: 'active', label: 'Active', date: firstText(g.startDate) },
 		{ key: 'achieved', label: 'Reached', date: firstText(g.deadline) },
 	]
-	return steps.map((step, index) => ({ ...step, status: stepStatus(index, reached, g.status) }))
+	return steps.map((step, index) => ({
+		...step,
+		status: stepStatus(index, reached, g.status),
+	}))
 }
 
 /**

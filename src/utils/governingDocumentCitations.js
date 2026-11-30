@@ -105,7 +105,11 @@ export function withoutCitation(citations, index) {
  * @return {string} The key.
  */
 function citationKey(citation) {
-	return [citation.document, citation.version || '', (citation.article || '').toLowerCase()].join('|')
+	return [
+		citation.document,
+		citation.version || '',
+		(citation.article || '').toLowerCase(),
+	].join('|')
 }
 
 /**
@@ -143,7 +147,11 @@ export function isCalendarDate(value) {
 	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
 	const [y, m, d] = value.split('-').map(Number)
 	const date = new Date(Date.UTC(y, m - 1, d))
-	return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d
+	return (
+		date.getUTCFullYear() === y
+		&& date.getUTCMonth() === m - 1
+		&& date.getUTCDate() === d
+	)
 }
 
 /**
@@ -155,5 +163,10 @@ export function isCalendarDate(value) {
  */
 export function documentLabel(document) {
 	if (!document) return ''
-	return String(document.citationTitle || document.title || document.name || referenceId(document))
+	return String(
+		document.citationTitle
+			|| document.title
+			|| document.name
+			|| referenceId(document),
+	)
 }

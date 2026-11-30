@@ -36,8 +36,16 @@
 		<p v-if="loading" class="my-declarations__note">
 			{{ t('decidiq', 'Loading your declarations…') }}
 		</p>
-		<p v-else-if="!canDeclare" class="my-declarations__note" data-testid="my-declarations-no-person">
-			{{ t('decidiq', 'Your account is not linked to a person in this register, so there is nothing to declare yet.') }}
+		<p
+			v-else-if="!canDeclare"
+			class="my-declarations__note"
+			data-testid="my-declarations-no-person">
+			{{
+				t(
+					'decidiq',
+					'Your account is not linked to a person in this register, so there is nothing to declare yet.',
+				)
+			}}
 		</p>
 		<template v-else>
 			<h4 class="my-declarations__subtitle">
@@ -53,8 +61,16 @@
 					class="my-declarations__item"
 					data-testid="my-declarations-position">
 					<span>
-						{{ t('decidiq', '{role} at {organisation}', { role: position.role || '', organisation: position.organisation || '' }) }}
-						<span v-if="reviewDue(position)" class="my-declarations__due" data-testid="my-declarations-review-due">
+						{{
+							t('decidiq', '{role} at {organisation}', {
+								role: position.role || '',
+								organisation: position.organisation || '',
+							})
+						}}
+						<span
+							v-if="reviewDue(position)"
+							class="my-declarations__due"
+							data-testid="my-declarations-review-due">
 							{{ t('decidiq', 'Review due') }}
 						</span>
 					</span>
@@ -164,7 +180,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010-self-service-register-pages-compliance-view-and-dashboard-kpi
 		 */
 		bodyOptions() {
-			return this.bodies.map((body) => ({ id: refId(body), label: body.name || refId(body) }))
+			return this.bodies.map((body) => ({
+				id: refId(body),
+				label: body.name || refId(body),
+			}))
 		},
 	},
 
@@ -207,20 +226,33 @@ export default {
 			this.error = ''
 			try {
 				const uid = getCurrentUser()?.uid || ''
-				const people = await ensureRelationType('person')
-					.fetchCollection('person', { nextcloudUserId: uid, _limit: LIST_LIMIT }) || []
+				const people =
+					(await ensureRelationType('person').fetchCollection('person', {
+						nextcloudUserId: uid,
+						_limit: LIST_LIMIT,
+					})) || []
 				this.personIds = ownPersonIds(people, uid)
 				if (this.personIds.length === 0) return
 				const [positions, gifts, bodies] = await Promise.all([
-					ensureRelationType(POSITION).fetchCollection(POSITION, { _limit: LIST_LIMIT }),
-					ensureRelationType(GIFT).fetchCollection(GIFT, { _limit: LIST_LIMIT }),
-					ensureRelationType('governance-body').fetchCollection('governance-body', { _limit: 200 }),
+					ensureRelationType(POSITION).fetchCollection(POSITION, {
+						_limit: LIST_LIMIT,
+					}),
+					ensureRelationType(GIFT).fetchCollection(GIFT, {
+						_limit: LIST_LIMIT,
+					}),
+					ensureRelationType('governance-body').fetchCollection(
+						'governance-body',
+						{ _limit: 200 },
+					),
 				])
 				this.positions = ownRecords(positions, this.personIds, 'person')
 				this.gifts = ownRecords(gifts, this.personIds, 'recipient')
 				this.bodies = bodies || []
 			} catch {
-				this.error = this.t('decidiq', 'Your declarations could not be loaded.')
+				this.error = this.t(
+					'decidiq',
+					'Your declarations could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -286,7 +318,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-001-nevenfunctie-schema-on-openregister
 		 */
 		async declarePosition(form) {
-			const saved = await this.save(POSITION, newPosition(form, this.personIds[0]))
+			const saved = await this.save(
+				POSITION,
+				newPosition(form, this.personIds[0]),
+			)
 			if (!saved) return
 			this.positions = this.upsert(this.positions, saved)
 			this.closeDialog()
@@ -308,7 +343,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-002-nevenfunctie-disclosure-lifecycle-is-declarative
 		 */
 		async endPosition(endDate) {
-			const saved = await this.save(POSITION, endedPosition(this.ending, endDate))
+			const saved = await this.save(
+				POSITION,
+				endedPosition(this.ending, endDate),
+			)
 			if (!saved) return
 			this.positions = this.upsert(this.positions, saved)
 			this.closeDialog()

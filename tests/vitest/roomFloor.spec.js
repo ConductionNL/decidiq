@@ -24,11 +24,15 @@ describe('floorRequest', () => {
 	})
 
 	it('encodes the meeting id', () => {
-		expect(floorRequest('a/b', 'p').path).toBe('/apps/decidiq/api/meetings/a%2Fb/room-system/floor')
+		expect(floorRequest('a/b', 'p').path).toBe(
+			'/apps/decidiq/api/meetings/a%2Fb/room-system/floor',
+		)
 	})
 
 	it('sends nothing for a public speaker, who has no seat', () => {
-		expect(floorRequest('meeting-raad-14-okt', PUBLIC_SPEAKER_PREFIX + 'request-1')).toBeNull()
+		expect(
+			floorRequest('meeting-raad-14-okt', PUBLIC_SPEAKER_PREFIX + 'request-1'),
+		).toBeNull()
 	})
 
 	it('sends nothing without a meeting or a participant', () => {
@@ -40,18 +44,27 @@ describe('floorRequest', () => {
 
 describe('the speaker queue tells the room system when the chair gives the floor', () => {
 	const source = readFileSync(
-		resolve(dirname(fileURLToPath(import.meta.url)), '../../src/components/liveMeeting/SpeakerQueuePanel.vue'),
+		resolve(
+			dirname(fileURLToPath(import.meta.url)),
+			'../../src/components/liveMeeting/SpeakerQueuePanel.vue',
+		),
 		'utf8',
 	)
 
 	it('announces the floor right after starting the speaker', () => {
-		const giveFloor = source.slice(source.indexOf('giveFloor(participantId) {'), source.indexOf('async announceFloor('))
+		const giveFloor = source.slice(
+			source.indexOf('giveFloor(participantId) {'),
+			source.indexOf('async announceFloor('),
+		)
 		expect(giveFloor).toContain('startSpeaker(')
 		expect(giveFloor).toContain('this.announceFloor(participantId)')
 	})
 
 	it('posts the floor request and never lets a failure stop the queue', () => {
-		const announce = source.slice(source.indexOf('async announceFloor('), source.indexOf('stop() {'))
+		const announce = source.slice(
+			source.indexOf('async announceFloor('),
+			source.indexOf('stop() {'),
+		)
 		expect(announce).toContain('floorRequest(this.meetingId, participantId)')
 		expect(announce).toContain("method: 'POST'")
 		expect(announce).toContain('catch (e)')

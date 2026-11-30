@@ -92,9 +92,10 @@ import { createPlannedAgendaReportHandlers } from './utils/plannedAgendaReport.j
  *
  * @spec openspec/changes/archive/2026-05-11-decidesk-manifest-v1/tasks.md#task-7.2
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 /**
@@ -233,7 +234,12 @@ export default {
 					generateUrl,
 					open: (url) => window.open(url, '_blank', 'noopener'),
 					query: () => (this.$route ? this.$route.query : {}),
-					notify: (kind, message) => ({ success: showSuccess, warning: showWarning, error: showError })[kind](message),
+					notify: (kind, message) =>
+						({
+							success: showSuccess,
+							warning: showWarning,
+							error: showError,
+						})[kind](message),
 				}),
 			},
 

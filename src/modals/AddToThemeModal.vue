@@ -24,8 +24,16 @@
 					:options="options"
 					label="title"
 					:placeholder="t('decidiq', 'Choose a theme…')" />
-				<p v-if="options.length === 0" class="decidiq-add-to-theme__empty" data-testid="add-to-theme-none">
-					{{ t('decidiq', 'There is no theme to add this to yet. Create one under Theme pages.') }}
+				<p
+					v-if="options.length === 0"
+					class="decidiq-add-to-theme__empty"
+					data-testid="add-to-theme-none">
+					{{
+						t(
+							'decidiq',
+							'There is no theme to add this to yet. Create one under Theme pages.',
+						)
+					}}
 				</p>
 				<CnNoteCard
 					v-if="error"

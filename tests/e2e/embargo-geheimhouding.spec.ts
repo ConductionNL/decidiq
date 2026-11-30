@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +41,9 @@ const ids: Record<string, string> = {}
  * @param anonymous A request context with an empty storage state.
  */
 async function feedGuids(anonymous: APIRequestContext): Promise<string[]> {
-	const resp = await anonymous.get(`${BASE}/index.php/apps/decidiq/feed/ori/documents.rss`)
+	const resp = await anonymous.get(
+		`${BASE}/index.php/apps/decidiq/feed/ori/documents.rss`,
+	)
 	expect(resp.status(), await resp.text()).toBe(200)
 	const xml = await resp.text()
 	return [...xml.matchAll(/<guid[^>]*>([^<]+)<\/guid>/g)].map((m) => m[1].trim())
@@ -98,15 +99,20 @@ test.beforeAll(async ({ browser }) => {
 		requiresRatification: true,
 		active: true,
 	})
-	const restriction = await createObject(page, ledger, 'confidentiality-restriction', {
-		scope: 'document',
-		targetDocument: ids.restricted,
-		ground: objId(ground),
-		imposedBy: 'body',
-		imposedByBody: ids.body,
-		imposedAt: ids.imposedAt,
-		lifecycle: 'imposed',
-	})
+	const restriction = await createObject(
+		page,
+		ledger,
+		'confidentiality-restriction',
+		{
+			scope: 'document',
+			targetDocument: ids.restricted,
+			ground: objId(ground),
+			imposedBy: 'body',
+			imposedByBody: ids.body,
+			imposedAt: ids.imposedAt,
+			lifecycle: 'imposed',
+		},
+	)
 	ids.ground = objId(ground)
 	ids.restriction = objId(restriction)
 	await page.close()
@@ -153,7 +159,9 @@ test('dissolving the restriction puts its document back on the feed', async ({
 					imposedByBody: ids.body,
 					imposedAt: ids.imposedAt,
 					lifecycle,
-					...(lifecycle === 'dissolved' ? { liftingDate: new Date().toISOString().slice(0, 10) } : {}),
+					...(lifecycle === 'dissolved'
+						? { liftingDate: new Date().toISOString().slice(0, 10) }
+						: {}),
 				},
 			},
 		)
@@ -168,7 +176,11 @@ test('dissolving the restriction puts its document back on the feed', async ({
 })
 
 // @e2e embargo-geheimhouding::the-confidentiality-register-lists-a-restriction
-test('the confidentiality register opens and lists restrictions', async ({ page }) => {
+test('the confidentiality register opens and lists restrictions', async ({
+	page,
+}) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/confidentiality-restrictions`)
-	await expect(page.getByRole('heading', { name: 'Confidentiality register' })).toBeVisible()
+	await expect(
+		page.getByRole('heading', { name: 'Confidentiality register' }),
+	).toBeVisible()
 })

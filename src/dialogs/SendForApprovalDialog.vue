@@ -52,8 +52,18 @@
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog, NcNoteCard } from '@nextcloud/vue'
-import { activeRoutesFor, DECISION_SCHEMA, failureMessage, sendAlongRoute } from '../services/approvalRouteStart.js'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcDialog,
+	NcNoteCard,
+} from '@nextcloud/vue'
+import {
+	activeRoutesFor,
+	DECISION_SCHEMA,
+	failureMessage,
+	sendAlongRoute,
+} from '../services/approvalRouteStart.js'
 
 export default {
 	name: 'SendForApprovalDialog',
@@ -68,7 +78,13 @@ export default {
 	emits: ['sent', 'close'],
 
 	data() {
-		return { routes: [], chosenId: null, loading: true, sending: false, error: '' }
+		return {
+			routes: [],
+			chosenId: null,
+			loading: true,
+			sending: false,
+			error: '',
+		}
 	},
 
 	computed: {
@@ -82,7 +98,10 @@ export default {
 			this.routes = await activeRoutesFor(DECISION_SCHEMA)
 			this.chosenId = this.routes.length > 0 ? this.routes[0].id : null
 		} catch (e) {
-			this.error = failureMessage(e, this.t('decidiq', 'The approval routes could not be loaded.'))
+			this.error = failureMessage(
+				e,
+				this.t('decidiq', 'The approval routes could not be loaded.'),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -102,7 +121,13 @@ export default {
 				const stages = await sendAlongRoute(this.chosen, this.decisionId)
 				this.$emit('sent', stages)
 			} catch (e) {
-				this.error = failureMessage(e, this.t('decidiq', 'The proposal could not be sent for approval.'))
+				this.error = failureMessage(
+					e,
+					this.t(
+						'decidiq',
+						'The proposal could not be sent for approval.',
+					),
+				)
 			} finally {
 				this.sending = false
 			}

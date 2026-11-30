@@ -49,7 +49,19 @@ import {
 
 const SCHEMA = 'authority-delegation'
 // The columns task 4 asks of the CSV, as the export names the schema's properties.
-const CSV_COLUMNS = ['type', 'delegatingbody', 'delegatebody', 'delegaterole', 'subject', 'financialceiling', 'statutorybasis', 'decision', 'validfrom', 'validto', 'status']
+const CSV_COLUMNS = [
+	'type',
+	'delegatingbody',
+	'delegatebody',
+	'delegaterole',
+	'subject',
+	'financialceiling',
+	'statutorybasis',
+	'decision',
+	'validfrom',
+	'validto',
+	'status',
+]
 const APP = `${BASE}/index.php/apps/decidiq`
 
 test.describe.configure({ mode: 'serial' })
@@ -246,7 +258,9 @@ test('filtering on the delegate lists only the delegations that name it', async 
 	expect(row.decision).toBe(ids.decision)
 })
 
-test('the register index lists the run and offers the mass export', async ({ page }) => {
+test('the register index lists the run and offers the mass export', async ({
+	page,
+}) => {
 	await page.goto(`${APP}/authority-delegations`)
 	await expect(page.getByText(`${tag} subsidy applications`).first()).toBeVisible({
 		timeout: 20_000,
@@ -254,16 +268,27 @@ test('the register index lists the run and offers the mass export', async ({ pag
 	// The mass export sits in the index's Actions menu; the dialog offers
 	// Excel first, CSV second, and its format select opens by typing.
 	await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
-	await page.getByRole('menuitem', { name: /Export/ }).first().click()
+	await page
+		.getByRole('menuitem', { name: /Export/ })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog').last()
 	await dialog.locator('#cn-mass-export-format').focus()
 	await page.keyboard.type('CSV')
 	await page.keyboard.press('Enter')
 	const download = page.waitForEvent('download')
-	await dialog.getByRole('button', { name: /^Export$/ }).last().click()
+	await dialog
+		.getByRole('button', { name: /^Export$/ })
+		.last()
+		.click()
 	const file = await download
 	expect(file.suggestedFilename()).toMatch(/\.csv$/)
-	const header = (fs.readFileSync(await file.path() as string, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)[0] ?? '').toLowerCase()
+	const header = (
+		fs
+			.readFileSync((await file.path()) as string, 'utf8')
+			.replace(/^\uFEFF/, '')
+			.split(/\r?\n/)[0] ?? ''
+	).toLowerCase()
 	for (const column of CSV_COLUMNS) {
 		expect(header, `the CSV carries ${column}`).toContain(column)
 	}
@@ -273,7 +298,14 @@ test('a published delegation is readable anonymously; an unpublished one is not'
 	const { status, found } = await anonymousRegister()
 	expect(status).toBe(200)
 	expect(found).toContain(ids.inForce)
-	for (const key of ['openEnded', 'future', 'ended', 'withdrawn', 'draft', 'subMandate']) {
+	for (const key of [
+		'openEnded',
+		'future',
+		'ended',
+		'withdrawn',
+		'draft',
+		'subMandate',
+	]) {
 		expect(found, `${key} has no publication date`).not.toContain(ids[key])
 	}
 
@@ -297,7 +329,9 @@ test('an anonymous visitor cannot write to the register', async () => {
 	expect((await current(ids.inForce)).status).toBe('effective')
 })
 
-test('the delegation detail shows its sub-mandate in the chain', async ({ page }) => {
+test('the delegation detail shows its sub-mandate in the chain', async ({
+	page,
+}) => {
 	await page.goto(`${APP}/authority-delegations/${ids.inForce}`)
 	const children = page.getByTestId('delegation-chain-children')
 	await expect(children).toBeVisible({ timeout: 20_000 })
@@ -308,7 +342,9 @@ test('the delegation detail shows its sub-mandate in the chain', async ({ page }
 	await expect(child).toHaveJSProperty('tagName', 'BUTTON')
 })
 
-test('a decision taken under the mandate links to it and saves without any check', async ({ page }) => {
+test('a decision taken under the mandate links to it and saves without any check', async ({
+	page,
+}) => {
 	const decision = await createObject(admin, ledger, 'decision', {
 		title: `${tag} grant to the sports club`,
 		text: 'The town clerk grants the subsidy.',
@@ -333,7 +369,9 @@ test('a decision taken under the mandate links to it and saves without any check
 	})
 
 	await page.goto(`${APP}/authority-delegations/${ids.inForce}`)
-	await expect(page.getByText(`${tag} grant to the sports club`).first()).toBeVisible({
+	await expect(
+		page.getByText(`${tag} grant to the sports club`).first(),
+	).toBeVisible({
 		timeout: 20_000,
 	})
 })
@@ -349,7 +387,9 @@ test('withdrawing a published delegation shows on the next anonymous read', asyn
 })
 
 test('depublishing takes it off the public register', async () => {
-	await update(ids.inForce, { depublicationDate: new Date(Date.now() - 60_000).toISOString() })
+	await update(ids.inForce, {
+		depublicationDate: new Date(Date.now() - 60_000).toISOString(),
+	})
 	const { found } = await anonymousRegister()
 	expect(found).not.toContain(ids.inForce)
 })

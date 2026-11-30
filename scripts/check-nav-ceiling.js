@@ -335,9 +335,7 @@ function isEmptiedGroup(n, children) {
  * @return {Array<object>} The entries kept.
  */
 function pruneNodes(nodes, drop) {
-	return nodes
-		.map((n) => prunedNode(n, drop))
-		.filter((n) => n !== null)
+	return nodes.map((n) => prunedNode(n, drop)).filter((n) => n !== null)
 }
 
 /**
@@ -361,7 +359,6 @@ function prunedNode(n, drop) {
  * in the order they were met. Never leaves this module.
  */
 class SettingsLift {
-
 	/**
 	 * @param {Array<string>} settingsIds Entry ids to move to the foldout.
 	 */
@@ -408,7 +405,6 @@ class SettingsLift {
 		delete leaf.children
 		this.lifted.push({ ...leaf, section: 'settings' })
 	}
-
 }
 
 /**

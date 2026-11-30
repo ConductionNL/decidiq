@@ -16,7 +16,10 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 function source(path) {
-	return readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
+	return readFileSync(
+		fileURLToPath(new URL(`../../${path}`, import.meta.url)),
+		'utf8',
+	)
 }
 
 const manifest = JSON.parse(source('src/manifest.json'))
@@ -25,31 +28,49 @@ const tab = source('src/components/tabs/MeetingRoomSystemTab.vue')
 
 describe('the Room system widget', () => {
 	it('is mounted on the meeting page, laid out and slotted', () => {
-		expect(detail.config.widgets.find((w) => w.id === 'meeting-room-system')).toMatchObject({
+		expect(
+			detail.config.widgets.find((w) => w.id === 'meeting-room-system'),
+		).toMatchObject({
 			type: 'custom',
 			component: 'MeetingRoomSystemTab',
 			title: 'Room system',
 		})
-		expect(detail.config.layout.some((l) => l.widgetId === 'meeting-room-system')).toBe(true)
-		expect(detail.slots['widget-meeting-room-system']).toBe('MeetingRoomSystemTab')
-		expect(source('src/registry.js')).toMatch(/MeetingRoomSystemTab: page\(MeetingRoomSystemTab\)/)
+		expect(
+			detail.config.layout.some((l) => l.widgetId === 'meeting-room-system'),
+		).toBe(true)
+		expect(detail.slots['widget-meeting-room-system']).toBe(
+			'MeetingRoomSystemTab',
+		)
+		expect(source('src/registry.js')).toMatch(
+			/MeetingRoomSystemTab: page\(MeetingRoomSystemTab\)/,
+		)
 	})
 
 	it('reads the meeting through the room-system route and posts Apply again to the message', () => {
 		expect(tab).toContain('apiUrl(`/meetings/${this.objectId}/room-system`)')
 		expect(tab).toContain('apiUrl(`/room-system-messages/${item.id}/apply`)')
-		expect(source('appinfo/routes.php')).toMatch(/'roomSystem#meeting',\s+'url' => '\/api\/meetings\/\{id\}\/room-system',\s+'verb' => 'GET'/)
-		expect(source('appinfo/routes.php')).toMatch(/'roomSystem#apply',\s+'url' => '\/api\/room-system-messages\/\{id\}\/apply',\s+'verb' => 'POST'/)
+		expect(source('appinfo/routes.php')).toMatch(
+			/'roomSystem#meeting',\s+'url' => '\/api\/meetings\/\{id\}\/room-system',\s+'verb' => 'GET'/,
+		)
+		expect(source('appinfo/routes.php')).toMatch(
+			/'roomSystem#apply',\s+'url' => '\/api\/room-system-messages\/\{id\}\/apply',\s+'verb' => 'POST'/,
+		)
 	})
 
 	it('says No room system is connected, and offers Apply again on a rejected message only', () => {
-		expect(tab).toMatch(/v-else-if="!connected"[\s\S]*?t\('decidiq', 'No room system is connected'\)/)
-		expect(tab).toMatch(/v-if="item\.status === 'rejected'"[\s\S]*?t\('decidiq', 'Apply again'\)/)
+		expect(tab).toMatch(
+			/v-else-if="!connected"[\s\S]*?t\('decidiq', 'No room system is connected'\)/,
+		)
+		expect(tab).toMatch(
+			/v-if="item\.status === 'rejected'"[\s\S]*?t\('decidiq', 'Apply again'\)/,
+		)
 	})
 
 	it('has Dutch words for what it shows', () => {
 		const nl = JSON.parse(source('l10n/nl.json')).translations
-		expect(nl['No room system is connected']).toBe('Er is geen zaalsysteem gekoppeld')
+		expect(nl['No room system is connected']).toBe(
+			'Er is geen zaalsysteem gekoppeld',
+		)
 		expect(nl['Apply again']).toBe('Opnieuw verwerken')
 		expect(nl['Seat {seat}']).toBe('Zetel {seat}')
 	})

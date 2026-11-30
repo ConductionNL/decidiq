@@ -232,8 +232,7 @@
 						:key="row.itemType"
 						class="efficiency-accuracy__row"
 						role="listitem">
-						<strong>{{ row.itemType }}</strong
-						>:
+						<strong>{{ row.itemType }}</strong>:
 						{{
 							t(
 								'decidiq',

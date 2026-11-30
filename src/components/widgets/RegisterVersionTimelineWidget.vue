@@ -42,7 +42,9 @@
 				class="cn-version-timeline__in-force"
 				data-testid="version-timeline-in-force"
 				@submit.prevent="resolveInForce">
-				<label :for="inForceInputId" class="cn-version-timeline__in-force-label">
+				<label
+					:for="inForceInputId"
+					class="cn-version-timeline__in-force-label">
 					{{ t('decidiq', 'In force on') }}
 				</label>
 				<input
@@ -50,7 +52,7 @@
 					v-model="inForceDate"
 					type="date"
 					class="cn-version-timeline__in-force-input"
-					data-testid="version-timeline-in-force-date">
+					data-testid="version-timeline-in-force-date" />
 				<NcButton
 					type="submit"
 					variant="secondary"
@@ -100,8 +102,15 @@
 					v-for="row in rows"
 					:key="row.id"
 					class="cn-version-timeline__item"
-					:class="{ 'cn-version-timeline__item--in-force': inForceVersionId && row.id === inForceVersionId }"
-					:aria-current="inForceVersionId && row.id === inForceVersionId ? 'true' : null"
+					:class="{
+						'cn-version-timeline__item--in-force':
+							inForceVersionId && row.id === inForceVersionId,
+					}"
+					:aria-current="
+						inForceVersionId && row.id === inForceVersionId
+							? 'true'
+							: null
+					"
 					data-testid="version-timeline-item">
 					<span class="cn-version-timeline__marker" aria-hidden="true" />
 					<div class="cn-version-timeline__body">
@@ -412,21 +421,24 @@ export default {
 			this.inForceLoading = true
 			try {
 				const { data } = await axios.get(
-					generateUrl(inForcePath(String(this.resolvedObjectId), this.inForceDate)),
+					generateUrl(
+						inForcePath(String(this.resolvedObjectId), this.inForceDate),
+					),
 				)
 				const version = data?.version || null
 				this.inForceVersionId = version?.id || null
 				this.inForceMessage = version
 					? t('decidiq', 'Version {n} was in force on {date}.', {
-						n: version.versionNumber,
-						date: this.formatDate(this.inForceDate),
-					})
+							n: version.versionNumber,
+							date: this.formatDate(this.inForceDate),
+						})
 					: t('decidiq', 'No version was in force on {date}.', {
-						date: this.formatDate(this.inForceDate),
-					})
+							date: this.formatDate(this.inForceDate),
+						})
 			} catch (e) {
 				this.inForceVersionId = null
-				this.inForceMessage = e?.response?.data?.message
+				this.inForceMessage =
+					e?.response?.data?.message
 					|| t('decidiq', 'The version in force could not be read.')
 			} finally {
 				this.inForceLoading = false

@@ -870,8 +870,20 @@ test('the secretariat links the transcript segment and the agenda slot opens the
 		meeting: meeting.id,
 		status: 'done',
 		segments: [
-			{ startTime: 600, endTime: 754, speakerLabel: 'Speaker 1', agendaItem: item.id, text: 'Ik geef het woord aan de inspreker.' },
-			{ startTime: 754.4, endTime: 1054, speakerLabel: 'Speaker 2', agendaItem: item.id, text: 'Houd het dorpsplein autovrij op marktdagen.' },
+			{
+				startTime: 600,
+				endTime: 754,
+				speakerLabel: 'Speaker 1',
+				agendaItem: item.id,
+				text: 'Ik geef het woord aan de inspreker.',
+			},
+			{
+				startTime: 754.4,
+				endTime: 1054,
+				speakerLabel: 'Speaker 2',
+				agendaItem: item.id,
+				text: 'Houd het dorpsplein autovrij op marktdagen.',
+			},
 		],
 	})
 
@@ -883,7 +895,9 @@ test('the secretariat links the transcript segment and the agenda slot opens the
 	await dialog.getByLabel('Transcript segment').fill('12:34')
 	await dialog.getByRole('button', { name: /Save|Update/ }).click()
 	await expect(dialog).toBeHidden()
-	expect((await getObject(page, 'speaking-request', id))?.transcriptSegment).toBe('12:34')
+	expect((await getObject(page, 'speaking-request', id))?.transcriptSegment).toBe(
+		'12:34',
+	)
 
 	// The agenda item's speaker entry offers the deeplink.
 	await page.goto(`${APP}/agenda-items/${item.id}`)
@@ -894,20 +908,28 @@ test('the secretariat links the transcript segment and the agenda slot opens the
 		.filter({ hasText: 'Mw. Jansen' })
 		.getByTestId('speaking-slot-transcript')
 	await expect(link).toHaveText(/12:34/)
-	await expect(link).toHaveAttribute('href', new RegExp(`/meetings/${meeting.id}#transcript-segment-754$`))
+	await expect(link).toHaveAttribute(
+		'href',
+		new RegExp(`/meetings/${meeting.id}#transcript-segment-754$`),
+	)
 
 	// Following it lands on that segment in the meeting's transcript.
 	await link.click()
 	await expect(page).toHaveURL(/#transcript-segment-754$/)
 	const segment = page.locator('#transcript-segment-754')
 	await expect(segment).toBeVisible()
-	await expect(segment).toContainText('Houd het dorpsplein autovrij op marktdagen.')
+	await expect(segment).toContainText(
+		'Houd het dorpsplein autovrij op marktdagen.',
+	)
 	await expect(segment).toContainText('12:34')
 
 	// No contact details appear in the public rendering.
-	const publicSlots = await page.request.get(`${APP}/api/meetings/${meeting.id}/speaking-slots/public`, {
-		headers: { Accept: 'application/json' },
-	})
+	const publicSlots = await page.request.get(
+		`${APP}/api/meetings/${meeting.id}/speaking-slots/public`,
+		{
+			headers: { Accept: 'application/json' },
+		},
+	)
 	expect(publicSlots.ok()).toBe(true)
 	const raw = await publicSlots.text()
 	expect(raw).not.toContain('example.org')

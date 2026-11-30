@@ -29,14 +29,30 @@ export const STATUSES = ['pass', 'warnings', 'fail', 'not-scanned']
  */
 export function statusBadge(status) {
 	switch (status) {
-	case 'pass':
-		return { status, label: t('decidiq', 'Accessible (heuristic check)'), color: 'var(--color-success)' }
-	case 'warnings':
-		return { status, label: t('decidiq', 'Accessible with warnings (heuristic check)'), color: 'var(--color-warning)' }
-	case 'fail':
-		return { status, label: t('decidiq', 'Not accessible (heuristic check)'), color: 'var(--color-error)' }
-	default:
-		return { status: 'not-scanned', label: t('decidiq', 'Not checked yet'), color: 'var(--color-text-maxcontrast)' }
+		case 'pass':
+			return {
+				status,
+				label: t('decidiq', 'Accessible (heuristic check)'),
+				color: 'var(--color-success)',
+			}
+		case 'warnings':
+			return {
+				status,
+				label: t('decidiq', 'Accessible with warnings (heuristic check)'),
+				color: 'var(--color-warning)',
+			}
+		case 'fail':
+			return {
+				status,
+				label: t('decidiq', 'Not accessible (heuristic check)'),
+				color: 'var(--color-error)',
+			}
+		default:
+			return {
+				status: 'not-scanned',
+				label: t('decidiq', 'Not checked yet'),
+				color: 'var(--color-text-maxcontrast)',
+			}
 	}
 }
 
@@ -50,15 +66,42 @@ export function statusBadge(status) {
  */
 export function guidanceFor(code) {
 	const guidance = {
-		'not-tagged': t('decidiq', 'The PDF has no structure tags, so screen readers cannot follow headings, lists and tables. Export it again from the source document with "tagged PDF" or "accessibility" switched on.'),
-		'no-language': t('decidiq', 'The PDF does not state its language. Set the document language in the source document, or in the PDF properties, before exporting.'),
-		'no-title': t('decidiq', 'The PDF has no document title. Fill in the title in the document properties of the source document and export again.'),
-		'no-bookmarks': t('decidiq', 'This long document has no bookmarks. Use headings in the source document and export with bookmarks switched on.'),
-		'no-text-layer': t('decidiq', 'This looks like a scanned document without a text layer. Export it again from the source document, or run text recognition (OCR) before uploading.'),
-		'missing-alt-text': t('decidiq', 'Some images have no alternative text. Add a description to each meaningful image in the source document and export again.'),
-		'too-large': t('decidiq', 'The file is too large to scan. Split it into smaller documents or reduce the image resolution.'),
-		'parse-failure': t('decidiq', 'The file could not be read as a PDF. Export it again from the source document.'),
-		'unsupported-format': t('decidiq', 'Only PDF documents are checked. Publish a tagged PDF version of this document where possible.'),
+		'not-tagged': t(
+			'decidiq',
+			'The PDF has no structure tags, so screen readers cannot follow headings, lists and tables. Export it again from the source document with "tagged PDF" or "accessibility" switched on.',
+		),
+		'no-language': t(
+			'decidiq',
+			'The PDF does not state its language. Set the document language in the source document, or in the PDF properties, before exporting.',
+		),
+		'no-title': t(
+			'decidiq',
+			'The PDF has no document title. Fill in the title in the document properties of the source document and export again.',
+		),
+		'no-bookmarks': t(
+			'decidiq',
+			'This long document has no bookmarks. Use headings in the source document and export with bookmarks switched on.',
+		),
+		'no-text-layer': t(
+			'decidiq',
+			'This looks like a scanned document without a text layer. Export it again from the source document, or run text recognition (OCR) before uploading.',
+		),
+		'missing-alt-text': t(
+			'decidiq',
+			'Some images have no alternative text. Add a description to each meaningful image in the source document and export again.',
+		),
+		'too-large': t(
+			'decidiq',
+			'The file is too large to scan. Split it into smaller documents or reduce the image resolution.',
+		),
+		'parse-failure': t(
+			'decidiq',
+			'The file could not be read as a PDF. Export it again from the source document.',
+		),
+		'unsupported-format': t(
+			'decidiq',
+			'Only PDF documents are checked. Publish a tagged PDF version of this document where possible.',
+		),
 	}
 	return Object.hasOwn(guidance, code) ? guidance[code] : ''
 }
@@ -128,8 +171,14 @@ function isNewer(report, held) {
  * @return {string} The URL.
  */
 export function reportsUrl(sourceObject) {
-	return generateUrl('/apps/openregister/api/objects/decidiq/accessibility-scan-report')
-		+ '?sourceObject=' + encodeURIComponent(sourceObject) + '&_limit=200'
+	return (
+		generateUrl(
+			'/apps/openregister/api/objects/decidiq/accessibility-scan-report',
+		)
+		+ '?sourceObject='
+		+ encodeURIComponent(sourceObject)
+		+ '&_limit=200'
+	)
 }
 
 /** The on-demand scan endpoint. */

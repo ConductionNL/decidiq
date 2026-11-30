@@ -75,7 +75,10 @@ export function canConfirm(selection, options) {
 	if (count === 0 || (options.batch || '').trim() === '') {
 		return false
 	}
-	return selection.leaving.length === 0 || /^\d{4}-\d{2}-\d{2}$/.test(options.endDate || '')
+	return (
+		selection.leaving.length === 0
+		|| /^\d{4}-\d{2}-\d{2}$/.test(options.endDate || '')
+	)
 }
 
 /**
@@ -90,10 +93,16 @@ export function canConfirm(selection, options) {
  */
 export async function postTurnover(bodyId, action, body) {
 	const response = await fetch(
-		generateUrl('/apps/decidiq/api/governance-bodies/{bodyId}/turnover/{action}', { bodyId, action }),
+		generateUrl(
+			'/apps/decidiq/api/governance-bodies/{bodyId}/turnover/{action}',
+			{ bodyId, action },
+		),
 		{
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: getRequestToken() },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: getRequestToken(),
+			},
 			body: JSON.stringify(body),
 		},
 	)

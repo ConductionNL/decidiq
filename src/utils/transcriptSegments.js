@@ -31,7 +31,11 @@ export function segmentStart(value) {
 		return Math.floor(Number(text))
 	}
 	const clock = text.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/)
-	if (!clock || Number(clock[3]) > 59 || (clock[1] !== undefined && Number(clock[2]) > 59)) {
+	if (
+		!clock
+		|| Number(clock[3]) > 59
+		|| (clock[1] !== undefined && Number(clock[2]) > 59)
+	) {
 		return null
 	}
 	return Number(clock[1] ?? 0) * 3600 + Number(clock[2]) * 60 + Number(clock[3])
@@ -86,5 +90,9 @@ export function formatOffset(seconds) {
 export function transcriptRoute(meetingId, transcriptSegment) {
 	const start = segmentStart(transcriptSegment)
 	if (start === null || !meetingId) return null
-	return { name: 'MeetingDetail', params: { id: String(meetingId) }, hash: `#${segmentAnchor(start)}` }
+	return {
+		name: 'MeetingDetail',
+		params: { id: String(meetingId) },
+		hash: `#${segmentAnchor(start)}`,
+	}
 }

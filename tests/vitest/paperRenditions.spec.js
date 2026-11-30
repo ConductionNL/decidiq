@@ -13,8 +13,14 @@ import { validatorFor } from './helpers/registerSchema.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
-const { conversionPayload, conversionSetting, paperEntries, retryUrl, splitName, viewUrl } =
-	await import('../../src/utils/paperRenditions.js')
+const {
+	conversionPayload,
+	conversionSetting,
+	paperEntries,
+	retryUrl,
+	splitName,
+	viewUrl,
+} = await import('../../src/utils/paperRenditions.js')
 
 // The two shapes ConvertPaperToPdfJob writes (ConvertPaperToPdfJobTest).
 const converted = {
@@ -67,7 +73,7 @@ describe('a member opens the paper through the watermark (REQ-WMK-002)', () => {
 		)
 	})
 
-	it('keeps the clerk\'s original a Files link', () => {
+	it("keeps the clerk's original a Files link", () => {
 		const [entry] = paperEntries([converted], true, page)
 		expect(entry.pdfUrl).toBe(viewUrl('agenda-item', 'item-1', 4712))
 		expect(entry.originalUrl).toBe('/index.php/f/4711')

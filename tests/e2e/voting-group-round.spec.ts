@@ -41,7 +41,15 @@ import {
 } from './support/api-actors.ts'
 
 const RUN = newRunId()
-const ledger = new ObjectLedger(['voting-round', 'decision', 'voting-group', 'participant', 'person', 'meeting', 'governance-body'])
+const ledger = new ObjectLedger([
+	'voting-round',
+	'decision',
+	'voting-group',
+	'participant',
+	'person',
+	'meeting',
+	'governance-body',
+])
 
 test.describe('A round opened with a voting group', () => {
 	test.describe.configure({ mode: 'serial' })
@@ -60,22 +68,30 @@ test.describe('A round opened with a voting group', () => {
 		inGroup = await provisionAccount(playwright, admin, `dq-e2e-vg-in-${RUN}`)
 		outside = await provisionAccount(playwright, admin, `dq-e2e-vg-out-${RUN}`)
 
-		const body = uuidOf(await createObject(admin, ledger, 'governance-body', {
-			name: `e2e-${RUN} audit committee`,
-			bodyType: 'legislative',
-			domain: `e2e-${RUN} council`,
-		}))
-		meetingId = uuidOf(await createObject(admin, ledger, 'meeting', {
-			title: `e2e-${RUN} meeting`,
-			governanceBody: body,
-			meetingMode: 'in-person',
-			meetingType: 'regular',
-			lifecycle: 'opened',
-			scheduledDate: new Date().toISOString(),
-			quorumRequired: 0,
-		}))
+		const body = uuidOf(
+			await createObject(admin, ledger, 'governance-body', {
+				name: `e2e-${RUN} audit committee`,
+				bodyType: 'legislative',
+				domain: `e2e-${RUN} council`,
+			}),
+		)
+		meetingId = uuidOf(
+			await createObject(admin, ledger, 'meeting', {
+				title: `e2e-${RUN} meeting`,
+				governanceBody: body,
+				meetingMode: 'in-person',
+				meetingType: 'regular',
+				lifecycle: 'opened',
+				scheduledDate: new Date().toISOString(),
+				quorumRequired: 0,
+			}),
+		)
 
-		for (const [uid, role] of [['admin', 'chair'], [inGroup.uid, 'member'], [outside.uid, 'member']]) {
+		for (const [uid, role] of [
+			['admin', 'chair'],
+			[inGroup.uid, 'member'],
+			[outside.uid, 'member'],
+		]) {
 			await createObject(admin, ledger, 'participant', {
 				displayName: `e2e-${RUN} ${uid}`,
 				role,
@@ -85,36 +101,47 @@ test.describe('A round opened with a voting group', () => {
 			})
 		}
 
-		const member = uuidOf(await createObject(admin, ledger, 'person', {
-			name: `e2e-${RUN} group member`,
-			nextcloudUserId: inGroup.uid,
-		}))
+		const member = uuidOf(
+			await createObject(admin, ledger, 'person', {
+				name: `e2e-${RUN} group member`,
+				nextcloudUserId: inGroup.uid,
+			}),
+		)
 		// A person in the group who is not a participant of the meeting: reported, not seated.
-		const absentee = uuidOf(await createObject(admin, ledger, 'person', {
-			name: `e2e-${RUN} absent member`,
-			email: `absent-${RUN}@example.org`,
-		}))
-		groupId = uuidOf(await createObject(admin, ledger, 'voting-group', {
-			name: `e2e-${RUN} audit committee members`,
-			governanceBody: body,
-			members: [member, absentee],
-			active: true,
-		}))
+		const absentee = uuidOf(
+			await createObject(admin, ledger, 'person', {
+				name: `e2e-${RUN} absent member`,
+				email: `absent-${RUN}@example.org`,
+			}),
+		)
+		groupId = uuidOf(
+			await createObject(admin, ledger, 'voting-group', {
+				name: `e2e-${RUN} audit committee members`,
+				governanceBody: body,
+				members: [member, absentee],
+				active: true,
+			}),
+		)
 
-		motionId = uuidOf(await createObject(admin, ledger, 'decision', {
-			decisionType: 'motion',
-			title: `e2e-${RUN} motion`,
-			text: `e2e-${RUN} motion body text`,
-			motionType: 'motion',
-			proposer: `e2e-${RUN} proposer`,
-			lifecycle: 'deliberating',
-			submittedAt: new Date().toISOString(),
-		}))
+		motionId = uuidOf(
+			await createObject(admin, ledger, 'decision', {
+				decisionType: 'motion',
+				title: `e2e-${RUN} motion`,
+				text: `e2e-${RUN} motion body text`,
+				motionType: 'motion',
+				proposer: `e2e-${RUN} proposer`,
+				lifecycle: 'deliberating',
+				submittedAt: new Date().toISOString(),
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
 		await ledger.cleanup(admin)
-		await removeAccounts(admin, [inGroup?.uid, outside?.uid].filter(Boolean) as string[])
+		await removeAccounts(
+			admin,
+			[inGroup?.uid, outside?.uid].filter(Boolean) as string[],
+		)
 		await disposeActors(admin, inGroup, outside)
 	})
 
@@ -131,18 +158,26 @@ test.describe('A round opened with a voting group', () => {
 		expect(roundId, 'the round has an id').not.toBe('')
 		ledger.track('voting-round', roundId)
 
-		const excluded = (round?.excludedGroupMembers ?? round?.round?.excludedGroupMembers ?? []) as Array<{ name?: string }>
+		const excluded = (round?.excludedGroupMembers
+			?? round?.round?.excludedGroupMembers
+			?? []) as Array<{ name?: string }>
 		expect(excluded.map((row) => row.name)).toContain(`e2e-${RUN} absent member`)
 	})
 
 	test('a member of the group casts a vote', async () => {
-		const cast = await appPost(inGroup, `/voting-rounds/${roundId}/cast`, { value: 'for' })
+		const cast = await appPost(inGroup, `/voting-rounds/${roundId}/cast`, {
+			value: 'for',
+		})
 		expect(cast.status(), await describeResponse(cast)).toBeLessThan(300)
 	})
 
 	test('a participant outside the group cannot vote in it', async () => {
-		const cast = await appPost(outside, `/voting-rounds/${roundId}/cast`, { value: 'against' })
-		expect(cast.status(), await describeResponse(cast)).toBeGreaterThanOrEqual(400)
+		const cast = await appPost(outside, `/voting-rounds/${roundId}/cast`, {
+			value: 'against',
+		})
+		expect(cast.status(), await describeResponse(cast)).toBeGreaterThanOrEqual(
+			400,
+		)
 		expect(cast.status(), 'a refusal, not a server error').toBeLessThan(500)
 	})
 

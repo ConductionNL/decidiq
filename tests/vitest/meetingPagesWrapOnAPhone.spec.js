@@ -28,18 +28,32 @@ function rule(file, selector) {
 
 describe('meeting pages at phone width', () => {
 	it('lets the Table / Calendar toggle and New ad hoc meeting wrap within the page', () => {
-		const actions = rule('views/meetings/MeetingViewToggle.vue', '.meeting-view-actions')
+		const actions = rule(
+			'views/meetings/MeetingViewToggle.vue',
+			'.meeting-view-actions',
+		)
 		expect(actions).toContain('flex-wrap: wrap')
 		expect(actions).toContain('max-width: 100%')
-		expect(rule('views/meetings/MeetingViewToggle.vue', '.meeting-view-toggle')).toContain('flex-wrap: wrap')
+		expect(
+			rule('views/meetings/MeetingViewToggle.vue', '.meeting-view-toggle'),
+		).toContain('flex-wrap: wrap')
 	})
 
 	it('lets the calendar toolbar wrap, so the view actions take a line of their own', () => {
-		expect(rule('views/meetings/MeetingCalendarView.vue', '.meeting-calendar__toolbar')).toContain('flex-wrap: wrap')
+		expect(
+			rule(
+				'views/meetings/MeetingCalendarView.vue',
+				'.meeting-calendar__toolbar',
+			),
+		).toContain('flex-wrap: wrap')
 	})
 
 	it('puts the two date fields of an ad hoc meeting under each other when they do not fit', () => {
-		expect(rule('views/meetings/AdhocMeetingPage.vue', '.adhoc-meeting__when')).toContain('flex-wrap: wrap')
-		expect(rule('views/meetings/AdhocMeetingPage.vue', '.adhoc-meeting__fields')).toContain('minmax(min(260px, 100%), 1fr)')
+		expect(
+			rule('views/meetings/AdhocMeetingPage.vue', '.adhoc-meeting__when'),
+		).toContain('flex-wrap: wrap')
+		expect(
+			rule('views/meetings/AdhocMeetingPage.vue', '.adhoc-meeting__fields'),
+		).toContain('minmax(min(260px, 100%), 1fr)')
 	})
 })

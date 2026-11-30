@@ -49,7 +49,9 @@ describe('the accessibility badge', () => {
 describe('the guidance per finding', () => {
 	it('has a fix for every code the server can report, and nothing for others', () => {
 		const server = read('lib', 'Service', 'DocumentAccessibilityScanService.php')
-		const codes = [...server.matchAll(/^\t\t'([a-z-]+)' => '/gm)].map((m) => m[1])
+		const codes = [...server.matchAll(/^\t\t'([a-z-]+)' => '/gm)].map(
+			(m) => m[1],
+		)
 		expect(codes.length).toBeGreaterThanOrEqual(9)
 		for (const code of new Set(codes)) {
 			expect(guidanceFor(code), code).not.toBe('')
@@ -58,22 +60,42 @@ describe('the guidance per finding', () => {
 	})
 
 	it('uses the server text as its catalogue key, so both read the same translation', () => {
-		const server = read('lib', 'Service', 'DocumentAccessibilityScanService.php')
-			.replace(/'\s*\n\s*\.\s*'/g, '')
+		const server = read(
+			'lib',
+			'Service',
+			'DocumentAccessibilityScanService.php',
+		).replace(/'\s*\n\s*\.\s*'/g, '')
 		expect(server).toContain(guidanceFor('no-text-layer'))
 		expect(server).toContain(guidanceFor('not-tagged'))
 	})
 
 	it('shows findings with evidence and the guidance in the reader language', () => {
-		expect(findingRows({
-			findings: [
-				{ code: 'no-text-layer', severity: 'error', evidence: '0 chars/14 pages', guidance: 'stale text' },
-				{ code: 'custom-code', guidance: 'Server text' },
-				null,
-			],
-		})).toEqual([
-			{ code: 'no-text-layer', severity: 'error', evidence: '0 chars/14 pages', guidance: guidanceFor('no-text-layer') },
-			{ code: 'custom-code', severity: 'info', evidence: '', guidance: 'Server text' },
+		expect(
+			findingRows({
+				findings: [
+					{
+						code: 'no-text-layer',
+						severity: 'error',
+						evidence: '0 chars/14 pages',
+						guidance: 'stale text',
+					},
+					{ code: 'custom-code', guidance: 'Server text' },
+					null,
+				],
+			}),
+		).toEqual([
+			{
+				code: 'no-text-layer',
+				severity: 'error',
+				evidence: '0 chars/14 pages',
+				guidance: guidanceFor('no-text-layer'),
+			},
+			{
+				code: 'custom-code',
+				severity: 'info',
+				evidence: '',
+				guidance: 'Server text',
+			},
 		])
 		expect(findingRows(null)).toEqual([])
 	})
@@ -96,8 +118,16 @@ describe('the current report of a file', () => {
 describe('the publication gate', () => {
 	it('reads only the gate refusal out of a publish answer', () => {
 		const documents = [{ fileId: 11, status: 'fail' }]
-		expect(gateRefusal(409, { error: 'accessibility-gate', mode: 'block', documents })).toEqual({ mode: 'block', documents })
-		expect(gateRefusal(409, { error: 'accessibility-gate', mode: 'warn' })).toEqual({ mode: 'warn', documents: [] })
+		expect(
+			gateRefusal(409, {
+				error: 'accessibility-gate',
+				mode: 'block',
+				documents,
+			}),
+		).toEqual({ mode: 'block', documents })
+		expect(
+			gateRefusal(409, { error: 'accessibility-gate', mode: 'warn' }),
+		).toEqual({ mode: 'warn', documents: [] })
 		expect(gateRefusal(409, { message: 'Conflict' })).toBeNull()
 		expect(gateRefusal(422, { error: 'accessibility-gate' })).toBeNull()
 		expect(gateRefusal(undefined, undefined)).toBeNull()
@@ -112,16 +142,22 @@ describe('the publication gate', () => {
 
 	it('answers with the fields the server reads', () => {
 		expect(gateAnswer('warn', '')).toEqual({ accessibilityAcknowledged: true })
-		expect(gateAnswer('block', '  Termijn ')).toEqual({ accessibilityOverride: { reason: 'Termijn' } })
+		expect(gateAnswer('block', '  Termijn ')).toEqual({
+			accessibilityOverride: { reason: 'Termijn' },
+		})
 	})
 
 	it('opens from both publish flows, from a dialog in its own file', () => {
 		for (const tab of ['MeetingAgendaTab.vue', 'PublicationActionsTab.vue']) {
 			const source = read('src', 'components', 'tabs', tab)
-			expect(source, tab).toContain("import AccessibilityGateDialog from '../../dialogs/AccessibilityGateDialog.vue'")
+			expect(source, tab).toContain(
+				"import AccessibilityGateDialog from '../../dialogs/AccessibilityGateDialog.vue'",
+			)
 			expect(source, tab).toContain('@confirm="answerAccessibilityGate"')
 		}
-		expect(read('src', 'dialogs', 'AccessibilityGateDialog.vue')).toContain('<NcDialog')
+		expect(read('src', 'dialogs', 'AccessibilityGateDialog.vue')).toContain(
+			'<NcDialog',
+		)
 	})
 })
 
@@ -132,8 +168,13 @@ describe('the accessibility tab', () => {
 			.flatMap((page) => page.config?.widgets || [])
 			.filter((widget) => widget.component === 'DocumentAccessibilityTab')
 			.map((widget) => widget.id)
-		expect(widgets.sort()).toEqual(['agenda-document-accessibility', 'meeting-document-accessibility'])
-		expect(read('src', 'registry.js')).toContain('DocumentAccessibilityTab: page(DocumentAccessibilityTab),')
+		expect(widgets.sort()).toEqual([
+			'agenda-document-accessibility',
+			'meeting-document-accessibility',
+		])
+		expect(read('src', 'registry.js')).toContain(
+			'DocumentAccessibilityTab: page(DocumentAccessibilityTab),',
+		)
 		const simple = read('src', 'menu-layout.simple.json')
 		expect(simple).toContain('"widgetId": "meeting-document-accessibility"')
 		expect(simple).toContain('"widgetId": "agenda-document-accessibility"')

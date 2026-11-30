@@ -14,7 +14,9 @@
 		<p data-testid="commitment-publication-state">
 			{{ stateLabel }}
 		</p>
-		<p v-if="commitment && commitment.settlementNotes" data-testid="commitment-settlement-note-shown">
+		<p
+			v-if="commitment && commitment.settlementNotes"
+			data-testid="commitment-settlement-note-shown">
 			<strong>{{ t('decidiq', 'Settlement') }}:</strong>
 			{{ commitment.settlementNotes }}
 		</p>
@@ -79,7 +81,11 @@ const TYPE = 'governance-commitment'
 
 export default {
 	name: 'CommitmentPublicationTab',
-	components: { CommitmentPublicationDialog, CommitmentSettlementDialog, NcButton },
+	components: {
+		CommitmentPublicationDialog,
+		CommitmentSettlementDialog,
+		NcButton,
+	},
 
 	/** @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-005-public-toezeggingenlijst-via-the-or-published-predicate */
 	mixins: [objectIdLoader],
@@ -102,14 +108,14 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-005-public-toezeggingenlijst-via-the-or-published-predicate */
 		stateLabel() {
 			switch (this.state) {
-			case 'published':
-				return this.t('decidiq', 'On the public list.')
-			case 'scheduled':
-				return this.t('decidiq', 'Scheduled for the public list.')
-			case 'withdrawn':
-				return this.t('decidiq', 'Withdrawn from the public list.')
-			default:
-				return this.t('decidiq', 'Not on the public list.')
+				case 'published':
+					return this.t('decidiq', 'On the public list.')
+				case 'scheduled':
+					return this.t('decidiq', 'Scheduled for the public list.')
+				case 'withdrawn':
+					return this.t('decidiq', 'Withdrawn from the public list.')
+				default:
+					return this.t('decidiq', 'Not on the public list.')
 			}
 		},
 
@@ -157,14 +163,16 @@ export default {
 				const store = ensureRelationType(TYPE)
 				const saved = await store.saveObject(TYPE, next)
 				if (!saved) {
-					this.error = store.errors?.[TYPE]?.message
+					this.error =
+						store.errors?.[TYPE]?.message
 						|| this.t('decidiq', 'The commitment was not saved.')
 					return
 				}
 				this.commitment = saved
 				this.dialog = null
 			} catch (e) {
-				this.error = e?.message || this.t('decidiq', 'The commitment was not saved.')
+				this.error =
+					e?.message || this.t('decidiq', 'The commitment was not saved.')
 			} finally {
 				this.saving = false
 			}

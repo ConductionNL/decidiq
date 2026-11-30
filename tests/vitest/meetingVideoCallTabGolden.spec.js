@@ -84,15 +84,25 @@ describe('MeetingVideoCallTab golden runs', () => {
 		for (const [label, answer] of [
 			['ok', { body: { a: 1 } }],
 			['ok unreadable', { body: new Error('x') }],
-			['refused with message', { ok: false, body: { message: 'm', error: 'e' } }],
+			[
+				'refused with message',
+				{ ok: false, body: { message: 'm', error: 'e' } },
+			],
 			['refused with error', { ok: false, body: { error: 'e' } }],
 			['refused bare', { ok: false, body: {}, statusText: 'Forbidden' }],
-			['refused unreadable', { ok: false, body: new Error('x'), statusText: '' }],
+			[
+				'refused unreadable',
+				{ ok: false, body: new Error('x'), statusText: '' },
+			],
 		]) {
 			const { vm, log } = tab({ server: { '/x': answer } })
 			let result
 			try {
-				result = await vm.request('/x', { method: 'PUT', headers: { a: 'b' }, body: '1' })
+				result = await vm.request('/x', {
+					method: 'PUT',
+					headers: { a: 'b' },
+					body: '1',
+				})
 			} catch (e) {
 				result = `threw: ${e.message}`
 			}
@@ -107,12 +117,43 @@ describe('MeetingVideoCallTab golden runs', () => {
 	it('createRoom and inviteMembers', async () => {
 		const out = []
 		for (const [label, meeting, server, participants] of [
-			['creates and invites', { title: 'Raad', governanceBody: { id: 'gb-1' } }, { '/new': { body: { link: { token: 'tk1' } } }, participants: { body: {} } }, MEMBERS],
-			['untitled, body by id, one invite fails', { governanceBody: 'gb-1' }, { '/new': { body: { token: 'tk2' } }, participants: { ok: false, body: {} } }, MEMBERS],
-			['no body', { title: 'T' }, { '/new': { body: { token: 'tk3' } } }, MEMBERS],
+			[
+				'creates and invites',
+				{ title: 'Raad', governanceBody: { id: 'gb-1' } },
+				{
+					'/new': { body: { link: { token: 'tk1' } } },
+					participants: { body: {} },
+				},
+				MEMBERS,
+			],
+			[
+				'untitled, body by id, one invite fails',
+				{ governanceBody: 'gb-1' },
+				{
+					'/new': { body: { token: 'tk2' } },
+					participants: { ok: false, body: {} },
+				},
+				MEMBERS,
+			],
+			[
+				'no body',
+				{ title: 'T' },
+				{ '/new': { body: { token: 'tk3' } } },
+				MEMBERS,
+			],
 			['no token', null, { '/new': { body: {} } }, MEMBERS],
-			['refused', { title: 'T' }, { '/new': { ok: false, body: { message: 'No Talk' } } }, MEMBERS],
-			['refused bare', { title: 'T' }, { '/new': { ok: false, body: {}, statusText: '' } }, MEMBERS],
+			[
+				'refused',
+				{ title: 'T' },
+				{ '/new': { ok: false, body: { message: 'No Talk' } } },
+				MEMBERS,
+			],
+			[
+				'refused bare',
+				{ title: 'T' },
+				{ '/new': { ok: false, body: {}, statusText: '' } },
+				MEMBERS,
+			],
 			['throws', { title: 'T' }, { '/new': new Error('offline') }, MEMBERS],
 		]) {
 			const { vm, log } = tab({ server, participants })

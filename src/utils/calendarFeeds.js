@@ -97,5 +97,7 @@ export function meetingFeeds(tokens, schemaId) {
 				&& token.live !== false
 				&& !token.revokedAt,
 		)
-		.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+		.sort((a, b) =>
+			String(b.createdAt || '').localeCompare(String(a.createdAt || '')),
+		)
 }

@@ -38,7 +38,9 @@ export function restrictionUrl(action, restrictionId = '') {
 		return generateUrl(`${base}/impose`)
 	}
 
-	return generateUrl(`${base}/${encodeURIComponent(String(restrictionId))}/${action}`)
+	return generateUrl(
+		`${base}/${encodeURIComponent(String(restrictionId))}/${action}`,
+	)
 }
 
 /**
@@ -78,12 +80,23 @@ function idOf(row) {
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function objectOptions(data, schema) {
-	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
+	const rows = Array.isArray(data)
+		? data
+		: Array.isArray(data?.results)
+			? data.results
+			: []
 	return rows
-		.filter((row) => idOf(row) !== '' && !(schema === 'confidentiality-ground' && row.active === false))
+		.filter(
+			(row) =>
+				idOf(row) !== ''
+				&& !(schema === 'confidentiality-ground' && row.active === false),
+		)
 		.map((row) => {
 			const name = String(row.name || row.title || idOf(row))
-			const label = schema === 'confidentiality-ground' && row.citation ? `${name} (${row.citation})` : name
+			const label =
+				schema === 'confidentiality-ground' && row.citation
+					? `${name} (${row.citation})`
+					: name
 			return { id: idOf(row), label }
 		})
 		.sort((one, two) => one.label.localeCompare(two.label))
@@ -100,9 +113,17 @@ export function objectOptions(data, schema) {
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 export function defaultBodyOf(object, preset = '') {
-	for (const value of [preset, object?.decidingBody, object?.governanceBody, object?.body, object?.imposedByBody]) {
-		if (typeof value === 'string' && value !== '' && !value.startsWith('@')) return value
-		if (value && typeof value === 'object' && idOf(value) !== '') return idOf(value)
+	for (const value of [
+		preset,
+		object?.decidingBody,
+		object?.governanceBody,
+		object?.body,
+		object?.imposedByBody,
+	]) {
+		if (typeof value === 'string' && value !== '' && !value.startsWith('@'))
+			return value
+		if (value && typeof value === 'object' && idOf(value) !== '')
+			return idOf(value)
 	}
 	return ''
 }
@@ -141,7 +162,11 @@ export function imposePayload({ schema, target, ground, organ, body }) {
 	}
 
 	if (!scope || !IMPOSING_ORGANS.includes(organ)) return null
-	return Object.values(payload).every((value) => typeof value === 'string' && value !== '') ? payload : null
+	return Object.values(payload).every(
+		(value) => typeof value === 'string' && value !== '',
+	)
+		? payload
+		: null
 }
 
 /**
@@ -169,7 +194,9 @@ export function liftPayload(decision, conditions = '') {
 	const id = chosen(decision)
 	if (id === '') return null
 	const text = typeof conditions === 'string' ? conditions.trim() : ''
-	return text === '' ? { dissolutionDecision: id } : { dissolutionDecision: id, liftingConditions: text }
+	return text === ''
+		? { dissolutionDecision: id }
+		: { dissolutionDecision: id, liftingConditions: text }
 }
 
 /**
@@ -182,7 +209,9 @@ export function liftPayload(decision, conditions = '') {
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-003-bekrachtiging-workflow-with-fail-visible-overdue-flag
  */
 export function decisionPayload(action, decision, conditions = '') {
-	return action === 'lift' ? liftPayload(decision, conditions) : ratifyPayload(decision)
+	return action === 'lift'
+		? liftPayload(decision, conditions)
+		: ratifyPayload(decision)
 }
 
 /**

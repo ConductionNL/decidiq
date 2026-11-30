@@ -73,7 +73,11 @@ export function presidingBodyIds(memberships, today) {
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
 export function canPutInWriting(decision) {
-	return Boolean(decision) && refId(decision.meeting) === '' && OPEN_FROM.includes(decision.lifecycle)
+	return (
+		Boolean(decision)
+		&& refId(decision.meeting) === ''
+		&& OPEN_FROM.includes(decision.lifecycle)
+	)
 }
 
 /**
@@ -84,7 +88,9 @@ export function canPutInWriting(decision) {
  */
 export function latestWrittenRound(rounds) {
 	const written = (rounds || []).filter((r) => r?.procedure === 'written')
-	written.sort((a, b) => String(b.openedAt || '').localeCompare(String(a.openedAt || '')))
+	written.sort((a, b) =>
+		String(b.openedAt || '').localeCompare(String(a.openedAt || '')),
+	)
 	return written[0] || null
 }
 
@@ -152,7 +158,9 @@ export function recordRows(round, votes, names) {
  */
 export function progressOf(rows) {
 	return {
-		answered: (rows || []).filter((row) => row.value !== null && row.value !== undefined).length,
+		answered: (rows || []).filter(
+			(row) => row.value !== null && row.value !== undefined,
+		).length,
 		total: (rows || []).length,
 	}
 }
@@ -165,10 +173,13 @@ export function progressOf(rows) {
  * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
  */
 export async function openWrittenRound(request) {
-	const { data } = await axios.post(generateUrl('/apps/decidiq/api/voting-rounds'), {
-		...request,
-		procedure: 'written',
-	})
+	const { data } = await axios.post(
+		generateUrl('/apps/decidiq/api/voting-rounds'),
+		{
+			...request,
+			procedure: 'written',
+		},
+	)
 	return data
 }
 

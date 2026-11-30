@@ -15,7 +15,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { riskBasisRows, riskSummary } from '../../src/utils/riskAssessment.js'
 
-const read = (relative) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
+function read(relative) {
+	return readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
+}
 
 const STRINGS = [
 	'Risk band {band}',
@@ -48,10 +50,14 @@ describe('risk assessment for the approver', () => {
 	})
 
 	it('keeps a score below every band, with an empty band', () => {
-		expect(riskSummary({ riskAssessment: { score: 5, band: '', basis: [] } }))
-			.toEqual({ band: '', score: 5, basis: [] })
-		expect(riskSummary({ riskAssessment: { score: '5' } }))
-			.toEqual({ band: '', score: 5, basis: [] })
+		expect(
+			riskSummary({ riskAssessment: { score: 5, band: '', basis: [] } }),
+		).toEqual({ band: '', score: 5, basis: [] })
+		expect(riskSummary({ riskAssessment: { score: '5' } })).toEqual({
+			band: '',
+			score: 5,
+			basis: [],
+		})
 	})
 
 	it('shows nothing for a decision without a score', () => {
@@ -60,19 +66,23 @@ describe('risk assessment for the approver', () => {
 		expect(riskSummary({ riskAssessment: null })).toBeNull()
 		expect(riskSummary({ riskAssessment: [] })).toBeNull()
 		expect(riskSummary({ riskAssessment: { band: 'high' } })).toBeNull()
-		expect(riskSummary({ riskAssessment: { score: 'many', band: 'high' } })).toBeNull()
+		expect(
+			riskSummary({ riskAssessment: { score: 'many', band: 'high' } }),
+		).toBeNull()
 		expect(riskSummary({ riskAssessment: { score: true } })).toBeNull()
 	})
 
 	it('drops basis rows without a property and reads missing values as text', () => {
-		expect(riskBasisRows([
-			{ property: 'amount', value: 10, points: '3' },
-			{ property: 'owner.kind' },
-			{ property: '', value: 'x', points: 1 },
-			{ value: 'y', points: 1 },
-			null,
-			'amount',
-		])).toEqual([
+		expect(
+			riskBasisRows([
+				{ property: 'amount', value: 10, points: '3' },
+				{ property: 'owner.kind' },
+				{ property: '', value: 'x', points: 1 },
+				{ value: 'y', points: 1 },
+				null,
+				'amount',
+			]),
+		).toEqual([
 			{ property: 'amount', value: '10', points: 3 },
 			{ property: 'owner.kind', value: '', points: 0 },
 		])
@@ -83,8 +93,10 @@ describe('risk assessment for the approver', () => {
 	it('reads the assessment on the approval tab of the decision page', () => {
 		const tab = read('../../src/components/tabs/DecisionApprovalTab.vue')
 
-		expect(tab).toContain("import { riskSummary } from '../../utils/riskAssessment.js'")
-		expect(tab).toContain("fetchObject('decision', this.objectId)")
+		expect(tab).toContain(
+			"import { riskSummary } from '../../utils/riskAssessment.js'",
+		)
+		expect(tab).toMatch(/fetchObject\(\s*'decision',\s*this\.objectId,?\s*\)/)
 		expect(tab).toContain('data-testid="decision-risk-assessment"')
 		for (const text of STRINGS) {
 			expect(tab, text).toContain(`'${text}'`)

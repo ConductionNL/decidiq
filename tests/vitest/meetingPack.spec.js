@@ -22,7 +22,7 @@ import {
 } from '../../src/utils/meetingPack.js'
 
 describe('meeting pack section', () => {
-	it('lists only this meeting\'s versions, newest first', () => {
+	it("lists only this meeting's versions, newest first", () => {
 		const rows = [
 			{ id: 'a', version: 1, meeting: 'm1' },
 			{ id: 'b', version: 3, meeting: { id: 'm1' } },
@@ -37,7 +37,9 @@ describe('meeting pack section', () => {
 		expect(canCompile({ chair: true })).toBe(true)
 		expect(canCompile({ secretary: true })).toBe(true)
 		expect(canCompile({ admin: true })).toBe(true)
-		expect(canCompile({ chair: false, secretary: false, admin: false })).toBe(false)
+		expect(canCompile({ chair: false, secretary: false, admin: false })).toBe(
+			false,
+		)
 		expect(canCompile(null)).toBe(false)
 	})
 
@@ -60,10 +62,18 @@ describe('meeting pack section', () => {
 	})
 
 	it('reads the packs and the status from their endpoints, and downloads by file name', () => {
-		expect(packsUrl('m 1')).toContain('/apps/openregister/api/objects/decidiq/meeting-pack?meeting=m%201')
-		expect(statusUrl('m1')).toMatch(/\/apps\/decidiq\/api\/meetings\/m1\/board-book\/status$/)
-		expect(downloadUrl('Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad v2.pdf', 'jan'))
-			.toMatch(/\/files\/jan\/Vergaderbundel%20Raad%20v2\.pdf$/)
+		expect(packsUrl('m 1')).toContain(
+			'/apps/openregister/api/objects/decidiq/meeting-pack?meeting=m%201',
+		)
+		expect(statusUrl('m1')).toMatch(
+			/\/apps\/decidiq\/api\/meetings\/m1\/board-book\/status$/,
+		)
+		expect(
+			downloadUrl(
+				'Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad v2.pdf',
+				'jan',
+			),
+		).toMatch(/\/files\/jan\/Vergaderbundel%20Raad%20v2\.pdf$/)
 		expect(downloadUrl('', 'jan')).toBe('')
 		expect(downloadUrl('a.pdf', '')).toBe('')
 	})

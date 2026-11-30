@@ -48,7 +48,9 @@ describe('planned periods', () => {
 	})
 
 	it('sorts mixed granularity chronologically, month before its quarter on a tie', () => {
-		const sorted = ['2027-Q1', '2026-Q4', 'later', '2026-12', '2026-11'].sort(comparePeriods)
+		const sorted = ['2027-Q1', '2026-Q4', 'later', '2026-12', '2026-11'].sort(
+			comparePeriods,
+		)
 		expect(sorted).toEqual(['2026-11', '2026-12', '2026-Q4', '2027-Q1', 'later'])
 	})
 
@@ -63,17 +65,56 @@ describe('planned periods', () => {
 
 describe('overdue', () => {
 	it('is overdue when the period ended, it is open and nothing realised it', () => {
-		expect(isOverdue({ plannedPeriod: '2026-Q4', lifecycle: 'planned' }, JAN_15_2027)).toBe(true)
-		expect(isOverdue({ plannedPeriod: '2026-Q4', lifecycle: 'realised' }, JAN_15_2027)).toBe(false)
-		expect(isOverdue({ plannedPeriod: '2026-Q4', lifecycle: 'lapsed' }, JAN_15_2027)).toBe(false)
-		expect(isOverdue({ plannedPeriod: '2026-Q4', lifecycle: 'postponed', realisedAgendaItem: 'a1' }, JAN_15_2027)).toBe(false)
-		expect(isOverdue({ plannedPeriod: '2027-Q1', lifecycle: 'planned' }, JAN_15_2027)).toBe(false)
-		expect(isOverdue({ plannedPeriod: '2027-01', lifecycle: 'planned' }, JAN_15_2027)).toBe(false)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2026-Q4', lifecycle: 'planned' },
+				JAN_15_2027,
+			),
+		).toBe(true)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2026-Q4', lifecycle: 'realised' },
+				JAN_15_2027,
+			),
+		).toBe(false)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2026-Q4', lifecycle: 'lapsed' },
+				JAN_15_2027,
+			),
+		).toBe(false)
+		expect(
+			isOverdue(
+				{
+					plannedPeriod: '2026-Q4',
+					lifecycle: 'postponed',
+					realisedAgendaItem: 'a1',
+				},
+				JAN_15_2027,
+			),
+		).toBe(false)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2027-Q1', lifecycle: 'planned' },
+				JAN_15_2027,
+			),
+		).toBe(false)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2027-01', lifecycle: 'planned' },
+				JAN_15_2027,
+			),
+		).toBe(false)
 		expect(isOverdue(null, JAN_15_2027)).toBe(false)
 	})
 
 	it('is not overdue on the last day itself', () => {
-		expect(isOverdue({ plannedPeriod: '2026-12', lifecycle: 'planned' }, new Date(2026, 11, 31, 23))).toBe(false)
+		expect(
+			isOverdue(
+				{ plannedPeriod: '2026-12', lifecycle: 'planned' },
+				new Date(2026, 11, 31, 23),
+			),
+		).toBe(false)
 	})
 
 	it('counts only the overdue items', () => {
@@ -83,7 +124,10 @@ describe('overdue', () => {
 			{ id: 'c', plannedPeriod: '2027-Q4', lifecycle: 'planned' },
 			{ id: 'd', plannedPeriod: '2026-10', lifecycle: 'planned' },
 		]
-		expect(overdueItems(items, JAN_15_2027).map((item) => item.id)).toEqual(['a', 'd'])
+		expect(overdueItems(items, JAN_15_2027).map((item) => item.id)).toEqual([
+			'a',
+			'd',
+		])
 		expect(overdueItems(undefined, JAN_15_2027)).toEqual([])
 	})
 })
@@ -96,11 +140,20 @@ describe('board', () => {
 			{ plannedPeriod: '2026-Q4' },
 			{ plannedPeriod: 'bogus' },
 		]
-		expect(boardColumns(items, 2)).toEqual(['2026-11', '2026-Q4', '2027-Q1', '2027-Q2', '2027-Q3'])
+		expect(boardColumns(items, 2)).toEqual([
+			'2026-11',
+			'2026-Q4',
+			'2027-Q1',
+			'2027-Q2',
+			'2027-Q3',
+		])
 	})
 
 	it('continues in quarters after a month column', () => {
-		expect(boardColumns([{ plannedPeriod: '2026-11' }], 1)).toEqual(['2026-11', '2027-Q1'])
+		expect(boardColumns([{ plannedPeriod: '2026-11' }], 1)).toEqual([
+			'2026-11',
+			'2027-Q1',
+		])
 	})
 
 	it('starts at the current quarter when the body has no items', () => {
@@ -154,28 +207,61 @@ describe('reschedule', () => {
 	})
 
 	it('keeps the first entry unchanged on a second shift', () => {
-		const first = buildReschedule(item, { toPeriod: '2027-Q1', reason: 'a', user: 'u', now: 0 })
-		const second = buildReschedule(first, { toPeriod: '2027-Q2', reason: 'b', user: 'u', now: 1000 })
+		const first = buildReschedule(item, {
+			toPeriod: '2027-Q1',
+			reason: 'a',
+			user: 'u',
+			now: 0,
+		})
+		const second = buildReschedule(first, {
+			toPeriod: '2027-Q2',
+			reason: 'b',
+			user: 'u',
+			now: 1000,
+		})
 		expect(second.shiftHistory).toHaveLength(2)
 		expect(second.shiftHistory[0]).toEqual(first.shiftHistory[0])
-		expect(second.shiftHistory[1]).toMatchObject({ van: '2027-Q1', toPeriod: '2027-Q2', reason: 'b' })
+		expect(second.shiftHistory[1]).toMatchObject({
+			van: '2027-Q1',
+			toPeriod: '2027-Q2',
+			reason: 'b',
+		})
 	})
 
 	it('refuses without a reason, to the same or an invalid period, or when settled', () => {
-		expect(() => buildReschedule(item, { toPeriod: '2027-Q1', reason: '  ' })).toThrow('A reason is required.')
-		expect(() => buildReschedule(item, { toPeriod: '2026-Q4', reason: 'r' })).toThrow('Choose a different period.')
-		expect(() => buildReschedule(item, { toPeriod: 'next year', reason: 'r' })).toThrow('Choose a period')
-		expect(() => buildReschedule({ ...item, lifecycle: 'realised' }, { toPeriod: '2027-Q1', reason: 'r' })).toThrow('cannot be rescheduled')
+		expect(() =>
+			buildReschedule(item, { toPeriod: '2027-Q1', reason: '  ' }),
+		).toThrow('A reason is required.')
+		expect(() =>
+			buildReschedule(item, { toPeriod: '2026-Q4', reason: 'r' }),
+		).toThrow('Choose a different period.')
+		expect(() =>
+			buildReschedule(item, { toPeriod: 'next year', reason: 'r' }),
+		).toThrow('Choose a period')
+		expect(() =>
+			buildReschedule(
+				{ ...item, lifecycle: 'realised' },
+				{ toPeriod: '2027-Q1', reason: 'r' },
+			),
+		).toThrow('cannot be rescheduled')
 	})
 
 	it('starts a history when the item has none', () => {
-		const saved = buildReschedule({ ...item, shiftHistory: undefined }, { toPeriod: '2027-03', reason: 'r', user: 'u', now: 0 })
+		const saved = buildReschedule(
+			{ ...item, shiftHistory: undefined },
+			{ toPeriod: '2027-03', reason: 'r', user: 'u', now: 0 },
+		)
 		expect(saved.shiftHistory).toHaveLength(1)
 	})
 })
 
 describe('lapse and realise', () => {
-	const item = { id: 'x', subject: 'Parkeerbeleid binnenstad', plannedPeriod: '2026-Q4', lifecycle: 'postponed' }
+	const item = {
+		id: 'x',
+		subject: 'Parkeerbeleid binnenstad',
+		plannedPeriod: '2026-Q4',
+		lifecycle: 'postponed',
+	}
 
 	it('lapses with the reason and refuses without one', () => {
 		expect(buildLapse(item, ' Opgegaan in omgevingsvisie ')).toEqual({
@@ -184,7 +270,9 @@ describe('lapse and realise', () => {
 			reasonExpired: 'Opgegaan in omgevingsvisie',
 		})
 		expect(() => buildLapse(item, '')).toThrow('A reason is required.')
-		expect(() => buildLapse({ ...item, lifecycle: 'lapsed' }, 'r')).toThrow('already settled')
+		expect(() => buildLapse({ ...item, lifecycle: 'lapsed' }, 'r')).toThrow(
+			'already settled',
+		)
 	})
 
 	it('realises with a link and refuses without one', () => {
@@ -194,9 +282,16 @@ describe('lapse and realise', () => {
 			realisedAgendaItem: 'a1',
 			realisedDecision: null,
 		})
-		expect(buildRealise(item, { decision: 'd1' })).toMatchObject({ realisedAgendaItem: null, realisedDecision: 'd1' })
-		expect(() => buildRealise(item, {})).toThrow('Link the agenda item or decision')
-		expect(() => buildRealise({ ...item, lifecycle: 'realised' }, { agendaItem: 'a1' })).toThrow('already settled')
+		expect(buildRealise(item, { decision: 'd1' })).toMatchObject({
+			realisedAgendaItem: null,
+			realisedDecision: 'd1',
+		})
+		expect(() => buildRealise(item, {})).toThrow(
+			'Link the agenda item or decision',
+		)
+		expect(() =>
+			buildRealise({ ...item, lifecycle: 'realised' }, { agendaItem: 'a1' }),
+		).toThrow('already settled')
 	})
 
 	it('suggests the agenda items whose title shares the subject first', () => {
@@ -205,7 +300,11 @@ describe('lapse and realise', () => {
 			{ id: '2', title: 'Parkeerbeleid' },
 			{ id: '3', title: 'Herziening parkeerbeleid binnenstad' },
 		]
-		expect(suggestRealisations(item, agenda).map((a) => a.id)).toEqual(['3', '2', '1'])
+		expect(suggestRealisations(item, agenda).map((a) => a.id)).toEqual([
+			'3',
+			'2',
+			'1',
+		])
 		expect(suggestRealisations(item, agenda, 1).map((a) => a.id)).toEqual(['3'])
 		expect(suggestRealisations(item, null)).toEqual([])
 	})
@@ -213,20 +312,27 @@ describe('lapse and realise', () => {
 
 describe('owner rule', () => {
 	it('needs a person when a portfolio holder owns the item', () => {
-		expect(ownerProblem({ ownerType: 'portfolio-holder' })).toMatch('needs the person')
-		expect(ownerProblem({ ownerType: 'portfolio-holder', owner: 'p1' })).toBeNull()
+		expect(ownerProblem({ ownerType: 'portfolio-holder' })).toMatch(
+			'needs the person',
+		)
+		expect(
+			ownerProblem({ ownerType: 'portfolio-holder', owner: 'p1' }),
+		).toBeNull()
 		expect(ownerProblem({ ownerType: 'executive-board' })).toBeNull()
 	})
 })
 
 describe('realisation candidates', () => {
-	it('reads the body\'s meetings, then their agenda items and decisions', async () => {
+	it("reads the body's meetings, then their agenda items and decisions", async () => {
 		const fetch = vi.fn(async (type) => {
 			if (type === 'meeting') return [{ id: 'm1' }, { id: 'm2' }, {}]
 			if (type === 'agenda-item') return [{ id: 'a1' }]
 			return [{ id: 'd1' }]
 		})
-		expect(await realisationCandidates(fetch, 'b1')).toEqual({ agendaItems: [{ id: 'a1' }], decisions: [{ id: 'd1' }] })
+		expect(await realisationCandidates(fetch, 'b1')).toEqual({
+			agendaItems: [{ id: 'a1' }],
+			decisions: [{ id: 'd1' }],
+		})
 		expect(fetch.mock.calls).toEqual([
 			['meeting', { governanceBody: 'b1' }],
 			['agenda-item', { meeting: ['m1', 'm2'] }],
@@ -236,9 +342,15 @@ describe('realisation candidates', () => {
 
 	it('reads nothing without a body and stops when it has no meetings', async () => {
 		const fetch = vi.fn(async () => [])
-		expect(await realisationCandidates(fetch, '')).toEqual({ agendaItems: [], decisions: [] })
+		expect(await realisationCandidates(fetch, '')).toEqual({
+			agendaItems: [],
+			decisions: [],
+		})
 		expect(fetch).not.toHaveBeenCalled()
-		expect(await realisationCandidates(fetch, 'b1')).toEqual({ agendaItems: [], decisions: [] })
+		expect(await realisationCandidates(fetch, 'b1')).toEqual({
+			agendaItems: [],
+			decisions: [],
+		})
 		expect(fetch).toHaveBeenCalledTimes(1)
 	})
 
@@ -248,6 +360,9 @@ describe('realisation candidates', () => {
 			if (type === 'decision') throw new Error('403')
 			return 'not a list'
 		})
-		expect(await realisationCandidates(fetch, 'b1')).toEqual({ agendaItems: [], decisions: [] })
+		expect(await realisationCandidates(fetch, 'b1')).toEqual({
+			agendaItems: [],
+			decisions: [],
+		})
 	})
 })

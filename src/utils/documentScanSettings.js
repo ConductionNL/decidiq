@@ -48,6 +48,7 @@ export function documentScanPayload(state) {
 	const mode = ENFORCEMENT_MODES.includes(state?.mode) ? state.mode : DEFAULT_MODE
 	return {
 		accessibility_enforcement_mode: mode,
-		accessibility_scan_on_upload: state?.scanOnUpload === false ? 'false' : 'true',
+		accessibility_scan_on_upload:
+			state?.scanOnUpload === false ? 'false' : 'true',
 	}
 }

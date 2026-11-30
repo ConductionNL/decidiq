@@ -63,8 +63,20 @@ export default {
 		 */
 		buttons() {
 			return [
-				{ event: 'close', label: this.t('decidiq', 'Cancel'), variant: 'secondary', disabled: false, testId: `confidentiality-${this.testId}-cancel` },
-				{ event: 'confirm', label: this.name, variant: 'primary', disabled: this.disabled, testId: `confidentiality-${this.testId}-confirm` },
+				{
+					event: 'close',
+					label: this.t('decidiq', 'Cancel'),
+					variant: 'secondary',
+					disabled: false,
+					testId: `confidentiality-${this.testId}-cancel`,
+				},
+				{
+					event: 'confirm',
+					label: this.name,
+					variant: 'primary',
+					disabled: this.disabled,
+					testId: `confidentiality-${this.testId}-confirm`,
+				},
 			]
 		},
 	},

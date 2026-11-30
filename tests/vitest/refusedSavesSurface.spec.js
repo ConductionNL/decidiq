@@ -25,7 +25,11 @@ globalThis.t = (_app, text) => text
 let currentStore = null
 vi.mock('../../src/components/tabs/useRelationStore.js', () => ({
 	ensureRelationType: (type) => currentStore(type),
-	buildMembershipPayload: ({ personId, governanceBodyId, role }) => ({ person: personId, governanceBody: governanceBodyId, role }),
+	buildMembershipPayload: ({ personId, governanceBodyId, role }) => ({
+		person: personId,
+		governanceBody: governanceBodyId,
+		role,
+	}),
 	resolveOrCreatePerson: async () => ({ id: 'p1' }),
 }))
 
@@ -49,7 +53,10 @@ function refusingStore(message) {
  * @return {string} The file's text.
  */
 function source(path) {
-	return readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
+	return readFileSync(
+		fileURLToPath(new URL(`../../${path}`, import.meta.url)),
+		'utf8',
+	)
 }
 
 // Each caller and how many saves it makes through saveOrThrow.
@@ -88,9 +95,13 @@ const CALLERS = [
 describe('every caller saves through saveOrThrow', () => {
 	it.each(CALLERS)('%s surfaces a refused save', (path, saves) => {
 		const text = source(path)
-		expect(text).toMatch(/import \{ saveOrThrow \} from '[./]+\/utils\/saveOrThrow\.js'/)
+		expect(text).toMatch(
+			/import \{ saveOrThrow \} from '[./]+\/utils\/saveOrThrow\.js'/,
+		)
 		expect(text.split('saveOrThrow(').length - 1).toBe(saves)
-		expect(text).not.toMatch(/(?:await|return) (?:this\.objectStore|store|membershipStore|stores\.membershipStore|ensureRelationType\([^()]*\))\.saveObject\(/)
+		expect(text).not.toMatch(
+			/(?:await|return) (?:this\.objectStore|store|membershipStore|stores\.membershipStore|ensureRelationType\([^()]*\))\.saveObject\(/,
+		)
 	})
 })
 
@@ -104,7 +115,10 @@ describe('saveRelationRow', () => {
 		currentStore = () => store
 		const setResult = vi.fn()
 		const vm = {
-			relationListing: () => ({ type: 'membership', filter: { governanceBody: 'b1' } }),
+			relationListing: () => ({
+				type: 'membership',
+				filter: { governanceBody: 'b1' },
+			}),
 			$refs: { formDialog: { setResult } },
 			refresh: vi.fn(),
 			t: (_app, text) => text,
@@ -112,7 +126,10 @@ describe('saveRelationRow', () => {
 
 		await saveRelationRow(vm, { role: 'chair' })
 
-		expect(store.saveObject).toHaveBeenCalledWith('membership', { role: 'chair', governanceBody: 'b1' })
+		expect(store.saveObject).toHaveBeenCalledWith('membership', {
+			role: 'chair',
+			governanceBody: 'b1',
+		})
 		expect(setResult).toHaveBeenCalledWith({ error: 'Not allowed' })
 		expect(vm.refresh).not.toHaveBeenCalled()
 	})
@@ -124,11 +141,22 @@ describe('memberImportRun importPerson', () => {
 		const membershipStore = refusingStore('Duplicate membership')
 		const personStore = {}
 
-		await expect(memberImportRunMixin.methods.importPerson.call(
-			vm,
-			{ name: 'A. Jansen', email: 'a@example.org', nextcloudUserId: '', role: 'member' },
-			{ personStore, membershipStore },
-		)).rejects.toThrow('Duplicate membership')
-		expect(membershipStore.saveObject).toHaveBeenCalledWith('membership', { person: 'p1', governanceBody: 'b1', role: 'member' })
+		await expect(
+			memberImportRunMixin.methods.importPerson.call(
+				vm,
+				{
+					name: 'A. Jansen',
+					email: 'a@example.org',
+					nextcloudUserId: '',
+					role: 'member',
+				},
+				{ personStore, membershipStore },
+			),
+		).rejects.toThrow('Duplicate membership')
+		expect(membershipStore.saveObject).toHaveBeenCalledWith('membership', {
+			person: 'p1',
+			governanceBody: 'b1',
+			role: 'member',
+		})
 	})
 })

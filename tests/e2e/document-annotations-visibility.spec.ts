@@ -33,7 +33,12 @@ import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import * as path from 'node:path'
 import { BASE_URL as BASE } from './base-url.ts'
-import { cleanupAll, createObject, newLedger, writeHeaders } from './workflows/governance-fixture.ts'
+import {
+	cleanupAll,
+	createObject,
+	newLedger,
+	writeHeaders,
+} from './workflows/governance-fixture.ts'
 
 const ADMIN_USER = process.env.NC_ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.NC_ADMIN_PASS ?? 'admin'
@@ -61,7 +66,8 @@ const ids: Record<string, string> = {}
  */
 function admin(): Record<string, string> {
 	return {
-		Authorization: 'Basic ' + Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64'),
+		Authorization:
+			'Basic ' + Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64'),
 		'OCS-APIRequest': 'true',
 		Accept: 'application/json',
 	}
@@ -95,7 +101,9 @@ function context(): string {
  * @return The list answer.
  */
 async function list(who: Who, extra = ''): Promise<any> {
-	const res = await as[who]!.get(`${API}/documents/${world.fileId}/annotations?${context()}${extra}`)
+	const res = await as[who]!.get(
+		`${API}/documents/${world.fileId}/annotations?${context()}${extra}`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	return res.json()
 }
@@ -121,13 +129,18 @@ async function annotate(who: Who, data: Record<string, unknown>) {
  * @return A signed-in page.
  */
 async function signIn(browser: Browser, who: Who): Promise<Page> {
-	const browserContext = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const browserContext = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	await browserContext.addInitScript(() => {
 		try {
 			window.localStorage.setItem('cn-walkthrough-seen:decidiq', '9999.0.0')
 			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:decidiq:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:decidiq:${v}`,
+					'1',
+				)
 			}
 		} catch {
 			// No storage: the dialogs show, the tests below still find their targets.
@@ -148,7 +161,9 @@ async function signIn(browser: Browser, who: Who): Promise<Page> {
  * @param page A signed-in page.
  */
 async function openAnnotator(page: Page): Promise<void> {
-	await page.goto(`${BASE}/index.php/apps/decidiq/annotate/${world.fileId}?${context()}`)
+	await page.goto(
+		`${BASE}/index.php/apps/decidiq/annotate/${world.fileId}?${context()}`,
+	)
 	await expect(page.getByTestId('annotation-view')).toBeVisible()
 	await expect(page.getByTestId('annotation-overlay')).toHaveCount(3)
 	await expect(page.getByTestId('annotation-panel')).toBeVisible()
@@ -158,7 +173,11 @@ test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async ({ browser }) => {
 	for (const who of Object.keys(users) as Who[]) {
-		const created = await (await playwrightRequest.newContext({ storageState: { cookies: [], origins: [] } })).post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
+		const created = await (
+			await playwrightRequest.newContext({
+				storageState: { cookies: [], origins: [] },
+			})
+		).post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
 			headers: admin(),
 			data: { userid: users[who], password: PASSWORD },
 		})
@@ -166,21 +185,42 @@ test.beforeAll(async ({ browser }) => {
 		as[who] = await playwrightRequest.newContext({
 			// Empty on purpose: the suite's storageState is the administrator's session.
 			storageState: { cookies: [], origins: [] },
-			httpCredentials: { username: users[who], password: PASSWORD, send: 'always' },
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			httpCredentials: {
+				username: users[who],
+				password: PASSWORD,
+				send: 'always',
+			},
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 	}
 
 	const page = await browser.newPage()
 	await page.goto(`${BASE}/index.php/apps/decidiq/`)
-	const council = idOf(await createObject(page, ledger, 'governance-body', {
-		name: `${tag}-raad`, bodyType: 'legislative', domain: 'municipality',
-	}))
-	const faction = idOf(await createObject(page, ledger, 'governance-body', {
-		name: `${tag}-Groen Perspectief`, bodyType: 'faction', domain: 'municipality', parentBody: council,
-	}))
+	const council = idOf(
+		await createObject(page, ledger, 'governance-body', {
+			name: `${tag}-raad`,
+			bodyType: 'legislative',
+			domain: 'municipality',
+		}),
+	)
+	const faction = idOf(
+		await createObject(page, ledger, 'governance-body', {
+			name: `${tag}-Groen Perspectief`,
+			bodyType: 'faction',
+			domain: 'municipality',
+			parentBody: council,
+		}),
+	)
 	for (const who of ['a', 'b', 'c'] as Who[]) {
-		const person = idOf(await createObject(page, ledger, 'person', { name: `${tag}-${who}`, nextcloudUserId: users[who] }))
+		const person = idOf(
+			await createObject(page, ledger, 'person', {
+				name: `${tag}-${who}`,
+				nextcloudUserId: users[who],
+			}),
+		)
 		const membership = await page.request.post(`${OR}/membership`, {
 			headers: await writeHeaders(page),
 			data: {
@@ -194,26 +234,55 @@ test.beforeAll(async ({ browser }) => {
 		expect(membership.status(), await membership.text()).toBeLessThan(300)
 		memberships.push(idOf(await membership.json()))
 		await createObject(page, ledger, 'participant', {
-			displayName: `${tag}-${who}`, role: 'member', nextcloudUserId: users[who], governanceBody: council,
+			displayName: `${tag}-${who}`,
+			role: 'member',
+			nextcloudUserId: users[who],
+			governanceBody: council,
 		})
 	}
-	await createObject(page, ledger, 'person', { name: `${tag}-d`, nextcloudUserId: users.d })
-	world.meeting = idOf(await createObject(page, ledger, 'meeting', {
-		title: `${tag} Raadsvergadering`, meetingType: 'regular', meetingMode: 'in-person',
-		scheduledDate: '2026-12-09T19:30:00Z', governanceBody: council,
-	}))
-	world.item = idOf(await createObject(page, ledger, 'agenda-item', {
-		title: `${tag} Bestemmingsplan Centrum`, itemType: 'decision', orderNumber: 1, meeting: world.meeting,
-	}))
-	world.emptyItem = idOf(await createObject(page, ledger, 'agenda-item', {
-		title: `${tag} Rondvraag`, itemType: 'informational', orderNumber: 2, meeting: world.meeting,
-	}))
-	const attached = await page.request.post(`${OR}/agenda-item/${world.item}/files`, {
-		headers: await writeHeaders(page),
-		// base64: the PDF carries binary streams, which a latin1 string would
-		// store UTF-8 encoded (and filinq could then not watermark it).
-		data: { name: `${tag}-raadsvoorstel.pdf`, content: readFileSync(path.resolve(__dirname, 'fixtures', PAPER)).toString('base64') },
+	await createObject(page, ledger, 'person', {
+		name: `${tag}-d`,
+		nextcloudUserId: users.d,
 	})
+	world.meeting = idOf(
+		await createObject(page, ledger, 'meeting', {
+			title: `${tag} Raadsvergadering`,
+			meetingType: 'regular',
+			meetingMode: 'in-person',
+			scheduledDate: '2026-12-09T19:30:00Z',
+			governanceBody: council,
+		}),
+	)
+	world.item = idOf(
+		await createObject(page, ledger, 'agenda-item', {
+			title: `${tag} Bestemmingsplan Centrum`,
+			itemType: 'decision',
+			orderNumber: 1,
+			meeting: world.meeting,
+		}),
+	)
+	world.emptyItem = idOf(
+		await createObject(page, ledger, 'agenda-item', {
+			title: `${tag} Rondvraag`,
+			itemType: 'informational',
+			orderNumber: 2,
+			meeting: world.meeting,
+		}),
+	)
+	const attached = await page.request.post(
+		`${OR}/agenda-item/${world.item}/files`,
+		{
+			headers: await writeHeaders(page),
+			// base64: the PDF carries binary streams, which a latin1 string would
+			// store UTF-8 encoded (and filinq could then not watermark it).
+			data: {
+				name: `${tag}-raadsvoorstel.pdf`,
+				content: readFileSync(
+					path.resolve(__dirname, 'fixtures', PAPER),
+				).toString('base64'),
+			},
+		},
+	)
 	expect(attached.status(), await attached.text()).toBeLessThan(300)
 	world.fileId = Number((await attached.json()).id)
 	await page.close()
@@ -227,14 +296,24 @@ test.afterAll(async ({ browser }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/`)
 	const headers = await writeHeaders(page)
 	for (const id of memberships) {
-		await page.request.delete(`${OR}/membership/${id}`, { headers }).catch(() => undefined)
+		await page.request
+			.delete(`${OR}/membership/${id}`, { headers })
+			.catch(() => undefined)
 	}
 	if (world.fileId > 0) {
-		await page.request.delete(`${OR}/agenda-item/${world.item}/files/${world.fileId}`, { headers }).catch(() => undefined)
+		await page.request
+			.delete(`${OR}/agenda-item/${world.item}/files/${world.fileId}`, {
+				headers,
+			})
+			.catch(() => undefined)
 	}
 	await cleanupAll(page, ledger)
 	for (const who of Object.keys(users) as Who[]) {
-		await page.request.delete(`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(users[who])}?format=json`, { headers: admin() })
+		await page.request
+			.delete(
+				`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(users[who])}?format=json`,
+				{ headers: admin() },
+			)
 			.catch(() => undefined)
 		await as[who]?.dispose()
 	}
@@ -271,55 +350,102 @@ test.describe('annotations: storage and visibility', () => {
 		const res = await annotate('a', {
 			annotationType: 'drawing',
 			page: 3,
-			path: [[0.1, 0.2], [0.4, 0.2], [0.4, 0.5], [0.1, 0.5]],
+			path: [
+				[0.1, 0.2],
+				[0.4, 0.2],
+				[0.4, 0.5],
+				[0.1, 0.5],
+			],
 		})
 		expect(res.status(), await res.text()).toBe(201)
 		const saved = (await res.json()).annotation
 		ids.drawing = saved.id
-		expect(saved).toMatchObject({ annotationType: 'drawing', page: 3, path: [[0.1, 0.2], [0.4, 0.2], [0.4, 0.5], [0.1, 0.5]] })
+		expect(saved).toMatchObject({
+			annotationType: 'drawing',
+			page: 3,
+			path: [
+				[0.1, 0.2],
+				[0.4, 0.2],
+				[0.4, 0.5],
+				[0.1, 0.5],
+			],
+		})
 	})
 
 	// @e2e document-annotations::private-annotation-invisible-to-a-colleague
-	test("a private note never reaches a colleague of the same body, whatever the query", async () => {
+	test('a private note never reaches a colleague of the same body, whatever the query', async () => {
 		const res = await annotate('a', {
-			annotationType: 'sticky-note', page: 1, point: { x: 0.3, y: 0.4 }, bodyText: `${tag} alleen voor mij`,
+			annotationType: 'sticky-note',
+			page: 1,
+			point: { x: 0.3, y: 0.4 },
+			bodyText: `${tag} alleen voor mij`,
 		})
 		expect(res.status(), await res.text()).toBe(201)
 		ids.privateNote = (await res.json()).annotation.id
-		for (const extra of ['', `&author=${users.a}`, '&visibility=private', `&id=${ids.privateNote}`, '&_rbac=false']) {
+		for (const extra of [
+			'',
+			`&author=${users.a}`,
+			'&visibility=private',
+			`&id=${ids.privateNote}`,
+			'&_rbac=false',
+		]) {
 			const seen = await list('b', extra)
-			expect(JSON.stringify(seen), `query "${extra}"`).not.toContain(ids.privateNote)
+			expect(JSON.stringify(seen), `query "${extra}"`).not.toContain(
+				ids.privateNote,
+			)
 			expect(JSON.stringify(seen)).not.toContain('alleen voor mij')
 		}
 	})
 
 	// @e2e document-annotations::faction-shared-annotation-visible-to-faction-members-only
 	test('a faction share reaches the faction colleague, labelled with its author, and not the member outside it', async () => {
-		const res = await as.a!.put(`${API}/annotations/${ids.highlight}`, { data: { visibility: 'faction' } })
+		const res = await as.a!.put(`${API}/annotations/${ids.highlight}`, {
+			data: { visibility: 'faction' },
+		})
 		expect(res.status(), await res.text()).toBe(200)
-		const forB = (await list('b')).results.find((row: any) => row.id === ids.highlight)
+		const forB = (await list('b')).results.find(
+			(row: any) => row.id === ids.highlight,
+		)
 		expect(forB).toMatchObject({ author: users.a, visibility: 'faction' })
-		expect((await list('c')).results.map((row: any) => row.id)).not.toContain(ids.highlight)
-		expect((await list('d')).results.map((row: any) => row.id)).not.toContain(ids.highlight)
+		expect((await list('c')).results.map((row: any) => row.id)).not.toContain(
+			ids.highlight,
+		)
+		expect((await list('d')).results.map((row: any) => row.id)).not.toContain(
+			ids.highlight,
+		)
 	})
 
 	// @e2e document-annotations::body-shared-annotation-visible-to-the-whole-body
 	test('a body share reaches every participant of the body, attributed to its author', async () => {
 		const res = await annotate('a', {
-			annotationType: 'sticky-note', page: 1, point: { x: 0.6, y: 0.4 }, bodyText: `${tag} voor het hele orgaan`, visibility: 'body',
+			annotationType: 'sticky-note',
+			page: 1,
+			point: { x: 0.6, y: 0.4 },
+			bodyText: `${tag} voor het hele orgaan`,
+			visibility: 'body',
 		})
 		expect(res.status(), await res.text()).toBe(201)
 		ids.bodyNote = (await res.json()).annotation.id
 		for (const who of ['b', 'c'] as Who[]) {
-			const row = (await list(who)).results.find((r: any) => r.id === ids.bodyNote)
-			expect(row, who).toMatchObject({ author: users.a, visibility: 'body', bodyText: `${tag} voor het hele orgaan` })
+			const row = (await list(who)).results.find(
+				(r: any) => r.id === ids.bodyNote,
+			)
+			expect(row, who).toMatchObject({
+				author: users.a,
+				visibility: 'body',
+				bodyText: `${tag} voor het hele orgaan`,
+			})
 		}
-		expect((await list('d')).results.map((row: any) => row.id)).not.toContain(ids.bodyNote)
+		expect((await list('d')).results.map((row: any) => row.id)).not.toContain(
+			ids.bodyNote,
+		)
 	})
 
 	// @e2e document-annotations::non-author-cannot-modify-a-shared-annotation
 	test('only the author changes or deletes a shared annotation', async () => {
-		const update = await as.b!.put(`${API}/annotations/${ids.bodyNote}`, { data: { bodyText: 'overschreven' } })
+		const update = await as.b!.put(`${API}/annotations/${ids.bodyNote}`, {
+			data: { bodyText: 'overschreven' },
+		})
 		expect(update.status()).toBe(403)
 		const remove = await as.b!.delete(`${API}/annotations/${ids.bodyNote}`)
 		expect(remove.status()).toBe(403)
@@ -328,18 +454,26 @@ test.describe('annotations: storage and visibility', () => {
 	})
 
 	// @e2e document-annotations::faction-option-absent-without-faction-data
-	test('without a faction the selector offers Private and Whole body only, and the server refuses a faction share', async ({ browser }) => {
+	test('without a faction the selector offers Private and Whole body only, and the server refuses a faction share', async ({
+		browser,
+	}) => {
 		expect((await list('c')).canShareWithFaction).toBe(false)
 		expect((await list('a')).canShareWithFaction).toBe(true)
 		const refused = await annotate('c', {
-			annotationType: 'sticky-note', page: 1, point: { x: 0.2, y: 0.2 }, visibility: 'faction',
+			annotationType: 'sticky-note',
+			page: 1,
+			point: { x: 0.2, y: 0.2 },
+			visibility: 'faction',
 		})
 		expect(refused.status()).toBe(422)
 
 		const page = await signIn(browser, 'c')
 		await openAnnotator(page)
 		await page.getByTestId('annotation-mode-note').click()
-		await page.getByTestId('annotation-overlay').first().click({ position: { x: 120, y: 160 } })
+		await page
+			.getByTestId('annotation-overlay')
+			.first()
+			.click({ position: { x: 120, y: 160 } })
 		await page.getByTestId('annotation-composer-visibility').click()
 		const options = page.getByRole('option')
 		await expect(options).toHaveText(['Private', 'Whole body'])
@@ -349,7 +483,9 @@ test.describe('annotations: storage and visibility', () => {
 
 test.describe('annotations: panel, counts, versions, export and delete', () => {
 	// @e2e document-annotations::panel-entry-navigates-to-the-mark
-	test('a panel entry scrolls to its page and emphasises the mark', async ({ browser }) => {
+	test('a panel entry scrolls to its page and emphasises the mark', async ({
+		browser,
+	}) => {
 		const page = await signIn(browser, 'a')
 		await openAnnotator(page)
 		const mark = page.getByTestId(`annotation-mark-${ids.drawing}`)
@@ -361,14 +497,22 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 	})
 
 	// @e2e document-annotations::badge-reflects-own-and-shared-annotations
-	test('the agenda badge counts what the reader may see, and an item without any shows none', async ({ browser }) => {
+	test('the agenda badge counts what the reader may see, and an item without any shows none', async ({
+		browser,
+	}) => {
 		// B: two own private notes. Others' private notes (A's) never count.
 		for (const x of [0.2, 0.5]) {
-			const res = await annotate('b', { annotationType: 'sticky-note', page: 1, point: { x, y: 0.8 } })
+			const res = await annotate('b', {
+				annotationType: 'sticky-note',
+				page: 1,
+				point: { x, y: 0.8 },
+			})
 			expect(res.status(), await res.text()).toBe(201)
 		}
 		const counts = async (who: Who) => {
-			const res = await as[who]!.get(`${API}/meetings/${world.meeting}/annotation-counts`)
+			const res = await as[who]!.get(
+				`${API}/meetings/${world.meeting}/annotation-counts`,
+			)
 			expect(res.status()).toBe(200)
 			return (await res.json()).counts ?? {}
 		}
@@ -383,7 +527,9 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 		const badge = page.getByTestId(`agenda-annotation-count-${world.item}`)
 		await badge.scrollIntoViewIfNeeded()
 		await expect(badge).toContainText('4')
-		await expect(page.getByTestId(`agenda-annotation-count-${world.emptyItem}`)).toHaveCount(0)
+		await expect(
+			page.getByTestId(`agenda-annotation-count-${world.emptyItem}`),
+		).toHaveCount(0)
 		await page.context().close()
 	})
 
@@ -393,27 +539,41 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 		expect(res.status()).toBe(200)
 		const lines = (await res.text()).trim().split(/\r?\n/)
 		expect(lines[0]).toBe('document,page,type,text,visibility,version,date')
-		const rows = lines.slice(1).filter((line) => line.includes(`${tag}-raadsvoorstel.pdf`))
+		const rows = lines
+			.slice(1)
+			.filter((line) => line.includes(`${tag}-raadsvoorstel.pdf`))
 		// A made four: the highlight, the drawing, the private note and the body note. B's two are not A's.
 		expect(rows).toHaveLength(4)
 		expect(rows.join('\n')).toContain('maximale bouwhoogte van 12 meter')
 		expect(rows.join('\n')).toContain(`${tag} alleen voor mij`)
 		const forB = await as.b!.get(`${API}/annotations/export?format=csv`)
-		const bRows = (await forB.text()).trim().split(/\r?\n/).slice(1).filter((line) => line.includes(`${tag}-raadsvoorstel.pdf`))
+		const bRows = (await forB.text())
+			.trim()
+			.split(/\r?\n/)
+			.slice(1)
+			.filter((line) => line.includes(`${tag}-raadsvoorstel.pdf`))
 		expect(bRows).toHaveLength(2)
 	})
 
 	// @e2e document-annotations::new-upload-does-not-orphan-existing-notes
-	test('a new version of the paper keeps every annotation, labelled with its version and not drawn on the new pages', async ({ browser }) => {
+	test('a new version of the paper keeps every annotation, labelled with its version and not drawn on the new pages', async ({
+		browser,
+	}) => {
 		const before = await list('a')
 		const admin = await browser.newPage()
 		await admin.goto(`${BASE}/index.php/apps/decidiq/`)
 		// base64, as for the upload; OpenRegister's update also fails on raw bytes (its base64 check).
-		const bytes = Buffer.concat([readFileSync(path.resolve(__dirname, 'fixtures', PAPER)), Buffer.from('\n% corrected\n')])
-		const updated = await admin.request.put(`${OR}/agenda-item/${world.item}/files/${world.fileId}`, {
-			headers: await writeHeaders(admin),
-			data: { content: bytes.toString('base64') },
-		})
+		const bytes = Buffer.concat([
+			readFileSync(path.resolve(__dirname, 'fixtures', PAPER)),
+			Buffer.from('\n% corrected\n'),
+		])
+		const updated = await admin.request.put(
+			`${OR}/agenda-item/${world.item}/files/${world.fileId}`,
+			{
+				headers: await writeHeaders(admin),
+				data: { content: bytes.toString('base64') },
+			},
+		)
 		expect(updated.status(), await updated.text()).toBe(200)
 		await admin.close()
 
@@ -427,13 +587,19 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 
 		const page = await signIn(browser, 'a')
 		await openAnnotator(page)
-		await expect(page.getByTestId(`annotation-panel-entry-${ids.drawing}`)).toContainText('made on v1')
-		await expect(page.locator('[data-testid^="annotation-mark-"]')).toHaveCount(0)
+		await expect(
+			page.getByTestId(`annotation-panel-entry-${ids.drawing}`),
+		).toContainText('made on v1')
+		await expect(page.locator('[data-testid^="annotation-mark-"]')).toHaveCount(
+			0,
+		)
 		await page.context().close()
 	})
 
 	// @e2e document-annotations::a-prior-version-annotation-on-a-paper-openregister-stores-shows-its-label-only
-	test('on a stored paper a v1 annotation keeps its label and offers no view of version 1', async ({ browser }) => {
+	test('on a stored paper a v1 annotation keeps its label and offers no view of version 1', async ({
+		browser,
+	}) => {
 		const page = await signIn(browser, 'a')
 		await openAnnotator(page)
 		const entry = page.getByTestId(`annotation-panel-entry-${ids.drawing}`)
@@ -446,21 +612,25 @@ test.describe('annotations: panel, counts, versions, export and delete', () => {
 	})
 
 	// @e2e document-annotations::bulk-delete-clears-every-surface
-	test("deleting all own annotations removes them for every reader and from the counts", async () => {
+	test('deleting all own annotations removes them for every reader and from the counts', async () => {
 		const res = await as.a!.delete(`${API}/annotations/own`)
 		expect(res.status(), await res.text()).toBe(200)
 		expect((await res.json()).deleted).toBe(4)
-		expect((await list('a')).results.filter((row: any) => row.author === users.a)).toHaveLength(0)
+		expect(
+			(await list('a')).results.filter((row: any) => row.author === users.a),
+		).toHaveLength(0)
 		const forB = (await list('b')).results.map((row: any) => row.id)
 		expect(forB).not.toContain(ids.highlight)
 		expect(forB).not.toContain(ids.bodyNote)
 		expect((await list('c')).results).toHaveLength(0)
-		const counts = await as.b!.get(`${API}/meetings/${world.meeting}/annotation-counts`)
+		const counts = await as.b!.get(
+			`${API}/meetings/${world.meeting}/annotation-counts`,
+		)
 		expect((await counts.json()).counts[world.item]).toBe(2)
 	})
 })
 
-test.describe('annotations: an earlier version of a file in the user\'s own files', () => {
+test.describe("annotations: an earlier version of a file in the user's own files", () => {
 	const own = { fileId: 0, name: '' }
 
 	/**
@@ -470,28 +640,49 @@ test.describe('annotations: an earlier version of a file in the user\'s own file
 	 * @param marker Bytes that make this upload differ.
 	 */
 	async function upload(marker: string): Promise<void> {
-		const bytes = Buffer.concat([readFileSync(path.resolve(__dirname, 'fixtures', PAPER)), Buffer.from(`\n% ${marker}\n`)])
-		const res = await as.a!.put(`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`, {
-			data: bytes,
-			headers: { 'Content-Type': 'application/pdf' },
-		})
+		const bytes = Buffer.concat([
+			readFileSync(path.resolve(__dirname, 'fixtures', PAPER)),
+			Buffer.from(`\n% ${marker}\n`),
+		])
+		const res = await as.a!.put(
+			`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`,
+			{
+				data: bytes,
+				headers: { 'Content-Type': 'application/pdf' },
+			},
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
 
 	// @e2e document-annotations::viewing-a-prior-version-annotation-in-context
-	test('a v1 annotation on an own file opens version 1 with the mark in place', async ({ browser }) => {
+	test('a v1 annotation on an own file opens version 1 with the mark in place', async ({
+		browser,
+	}) => {
 		own.name = `${tag}-eigen-stuk.pdf`
 		await upload('v1')
-		const found = await as.a!.fetch(`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`, {
-			method: 'PROPFIND',
-			headers: { Depth: '0', 'Content-Type': 'application/xml' },
-			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
-		})
-		own.fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await found.text())?.[1] ?? 0)
+		const found = await as.a!.fetch(
+			`${BASE}/remote.php/dav/files/${encodeURIComponent(users.a)}/${own.name}`,
+			{
+				method: 'PROPFIND',
+				headers: { Depth: '0', 'Content-Type': 'application/xml' },
+				data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+			},
+		)
+		own.fileId = Number(
+			/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await found.text())?.[1] ?? 0,
+		)
 		expect(own.fileId).toBeGreaterThan(0)
 
 		const made = await as.a!.post(`${API}/documents/${own.fileId}/annotations`, {
-			data: { annotationType: 'drawing', page: 2, path: [[0.2, 0.2], [0.5, 0.2], [0.5, 0.4]] },
+			data: {
+				annotationType: 'drawing',
+				page: 2,
+				path: [
+					[0.2, 0.2],
+					[0.5, 0.2],
+					[0.5, 0.4],
+				],
+			},
 		})
 		expect(made.status(), await made.text()).toBe(201)
 		const note = (await made.json()).annotation
@@ -503,7 +694,10 @@ test.describe('annotations: an earlier version of a file in the user\'s own file
 		const answer = await listed.json()
 		expect(answer.fileVersion).not.toBe(note.fileVersion)
 		expect(answer.versionLabel).toBe('v2')
-		expect(answer.results.find((row: any) => row.id === note.id)).toMatchObject({ current: false, versionLabel: 'v1' })
+		expect(answer.results.find((row: any) => row.id === note.id)).toMatchObject({
+			current: false,
+			versionLabel: 'v1',
+		})
 
 		const page = await signIn(browser, 'a')
 		await page.goto(`${BASE}/index.php/apps/decidiq/annotate/${own.fileId}`)
@@ -514,10 +708,14 @@ test.describe('annotations: an earlier version of a file in the user\'s own file
 		await expect(entry).toContainText('made on v1')
 		await entry.click()
 		await expect(page.getByTestId('annotation-other-version')).toBeVisible()
-		expect(new URL(page.url()).searchParams.get('version')).toBe(String(note.fileVersion))
+		expect(new URL(page.url()).searchParams.get('version')).toBe(
+			String(note.fileVersion),
+		)
 		await expect(page.getByTestId('annotation-overlay')).toHaveCount(3)
 		await expect(page.getByTestId(`annotation-mark-${note.id}`)).toBeVisible()
-		await page.getByRole('button', { name: 'Back to the current version' }).click()
+		await page
+			.getByRole('button', { name: 'Back to the current version' })
+			.click()
 		await expect(page.getByTestId('annotation-other-version')).toHaveCount(0)
 		await expect(page.getByTestId(`annotation-mark-${note.id}`)).toHaveCount(0)
 		await page.context().close()

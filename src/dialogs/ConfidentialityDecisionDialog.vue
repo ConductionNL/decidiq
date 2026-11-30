@@ -14,7 +14,11 @@
 -->
 <template>
 	<ConfidentialityDialogShell
-		:name="lifting ? t('decidiq', 'Lift confidentiality') : t('decidiq', 'Ratify confidentiality')"
+		:name="
+			lifting
+				? t('decidiq', 'Lift confidentiality')
+				: t('decidiq', 'Ratify confidentiality')
+		"
 		:testId="lifting ? 'lift' : 'ratify'"
 		:error="error"
 		:disabled="working || payload === null"
@@ -24,7 +28,11 @@
 			v-model="decision"
 			:options="decisions"
 			label="label"
-			:inputLabel="lifting ? t('decidiq', 'Lifting decision') : t('decidiq', 'Ratifying decision')"
+			:inputLabel="
+				lifting
+					? t('decidiq', 'Lifting decision')
+					: t('decidiq', 'Ratifying decision')
+			"
 			:clearable="false"
 			data-testid="confidentiality-decision" />
 		<NcTextArea
@@ -41,7 +49,13 @@
 import axios from '@nextcloud/axios'
 import { NcSelect, NcTextArea } from '@nextcloud/vue'
 import ConfidentialityDialogShell from './ConfidentialityDialogShell.vue'
-import { decisionPayload, objectOptions, optionsUrl, refusalOf, restrictionUrl } from '../utils/confidentialityActions.js'
+import {
+	decisionPayload,
+	objectOptions,
+	optionsUrl,
+	refusalOf,
+	restrictionUrl,
+} from '../utils/confidentialityActions.js'
 import { runModeration } from './speakingRequestModeration.js'
 
 export default {
@@ -61,7 +75,13 @@ export default {
 	emits: ['close'],
 
 	data() {
-		return { decision: null, decisions: [], conditions: '', working: false, error: '' }
+		return {
+			decision: null,
+			decisions: [],
+			conditions: '',
+			working: false,
+			error: '',
+		}
 	},
 
 	computed: {
@@ -98,7 +118,14 @@ export default {
 		async confirm() {
 			this.working = true
 			this.error = await runModeration(
-				() => axios.post(restrictionUrl(this.lifting ? 'lift' : 'ratify', this.objectId || this.object?.id), this.payload),
+				() =>
+					axios.post(
+						restrictionUrl(
+							this.lifting ? 'lift' : 'ratify',
+							this.objectId || this.object?.id,
+						),
+						this.payload,
+					),
 				this.fallback,
 			)
 			this.working = false

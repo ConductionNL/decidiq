@@ -38,7 +38,9 @@ async function openMeeting(page, title: string) {
 	const body = await response.json()
 	const meeting = (body.results ?? body).find((m) => m.title === title)
 	expect(meeting, `the example set has no meeting "${title}"`).toBeTruthy()
-	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${meeting.id ?? meeting['@self']?.id}`)
+	await page.goto(
+		`${BASE}/index.php/apps/decidiq/meetings/${meeting.id ?? meeting['@self']?.id}`,
+	)
 	const widget = page.getByTestId('meeting-sessions')
 	await expect(widget).toBeVisible()
 	return widget

@@ -526,9 +526,9 @@ describe('the meeting page in the simple structure', () => {
 
 	it('draws four steps and keeps a meeting on a break on the third', () => {
 		expect(MEETING_STEPS).toEqual(['draft', 'scheduled', 'opened', 'closed'])
-		expect([...MEETING_STEPS, ...MEETING_BREAKS, ...MEETING_OFF_BAR].sort()).toEqual(
-			[...lifecycleStates].sort(),
-		)
+		expect(
+			[...MEETING_STEPS, ...MEETING_BREAKS, ...MEETING_OFF_BAR].sort(),
+		).toEqual([...lifecycleStates].sort())
 		expect(buildMeetingSteps('scheduled')).toEqual([
 			{ state: 'draft', status: 'done' },
 			{ state: 'scheduled', status: 'current' },
