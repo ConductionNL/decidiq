@@ -248,13 +248,13 @@ class WrittenRoundStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdOfResolvesEveryReferenceShape(): void {
-		$this->assertSame('u-1', WrittenRoundStore::idOf(value: 'u-1'));
-		$this->assertSame('i-1', WrittenRoundStore::idOf(value: ['id' => 'i-1', 'uuid' => 'x']));
-		$this->assertSame('u-2', WrittenRoundStore::idOf(value: ['uuid' => 'u-2']));
-		$this->assertSame('s-1', WrittenRoundStore::idOf(value: ['@self' => ['id' => 's-1']]));
-		$this->assertNull(WrittenRoundStore::idOf(value: ['title' => 'none']));
-		$this->assertNull(WrittenRoundStore::idOf(value: '   '));
-		$this->assertNull(WrittenRoundStore::idOf(value: 42));
-		$this->assertNull(WrittenRoundStore::idOf(value: null));
+		$this->assertSame(expected: 'u-1', actual: $this->store->idOf(value: 'u-1'));
+		$this->assertSame(expected: 'i-1', actual: $this->store->idOf(value: ['id' => 'i-1', 'uuid' => 'x']));
+		$this->assertSame(expected: 'u-2', actual: $this->store->idOf(value: ['uuid' => 'u-2']));
+		$this->assertSame(expected: 's-1', actual: $this->store->idOf(value: ['@self' => ['id' => 's-1']]));
+		$this->assertNull(actual: $this->store->idOf(value: ['title' => 'none']));
+		$this->assertNull(actual: $this->store->idOf(value: '   '));
+		$this->assertNull(actual: $this->store->idOf(value: 42));
+		$this->assertNull(actual: $this->store->idOf(value: null));
 	}//end testIdOfResolvesEveryReferenceShape()
 }//end class

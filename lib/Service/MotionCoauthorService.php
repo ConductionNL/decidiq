@@ -210,9 +210,12 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	private function accessibleMotion(string $motionId, ?string $callerUid): array {
 		// A checked caller gets the same refusal for a missing motion as for
 		// one they may not touch, so the answer does not reveal which exist.
+		$motion = null;
 		if ($callerUid !== null) {
 			$motion = ($this->motionOrNull(motionId: $motionId) ?? throw new InvalidArgumentException(self::ACCESS_REFUSED));
-		} else {
+		}
+
+		if ($callerUid === null) {
 			$motion = $this->findMotion(motionId: $motionId);
 		}
 

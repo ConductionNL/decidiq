@@ -84,7 +84,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 			_multitenancy: false
 		);
 
-		return self::arrayOf(row: $entity);
+		return $this->arrayOf(row: $entity);
 	}//end find()
 
 	/**
@@ -112,14 +112,15 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 			);
 			$page  = (array)($found['results'] ?? $found);
 			foreach ($page as $row) {
-				$array = self::arrayOf(row: $row);
-				if ($array !== null && self::matches(row: $array, filters: $filters) === true) {
+				$array = $this->arrayOf(row: $row);
+				if ($array !== null && $this->matches(row: $array, filters: $filters) === true) {
 					$rows[] = $array;
 				}
 			}
 
-			$offset += self::PAGE;
-		} while (count($page) === self::PAGE);
+			$offset   += self::PAGE;
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
 
 		return $rows;
 	}//end findAll()
@@ -142,7 +143,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 			_multitenancy: false
 		);
 
-		return (self::arrayOf(row: $saved) ?? $object);
+		return ($this->arrayOf(row: $saved) ?? $object);
 	}//end save()
 
 	/**
@@ -154,7 +155,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
 	 */
-	public static function idOf(mixed $value): ?string {
+	public function idOf(mixed $value): ?string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? ($value['uuid'] ?? ($value['@self']['id'] ?? null)));
 		}
@@ -173,7 +174,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function arrayOf(mixed $row): ?array {
+	private function arrayOf(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -183,7 +184,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 		}
 
 		if (isset($row['id']) === false) {
-			$id = self::idOf(value: ($row['@self'] ?? null));
+			$id = $this->idOf(value: ($row['@self'] ?? null));
 			if ($id !== null) {
 				$row['id'] = $id;
 			}
@@ -200,11 +201,11 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @return bool
 	 */
-	private static function matches(array $row, array $filters): bool {
+	private function matches(array $row, array $filters): bool {
 		foreach ($filters as $key => $expected) {
 			$actual = $row[$key] ?? null;
 			if (is_array($actual) === true) {
-				$actual = self::idOf(value: $actual);
+				$actual = $this->idOf(value: $actual);
 			}
 
 			if ($actual !== $expected) {

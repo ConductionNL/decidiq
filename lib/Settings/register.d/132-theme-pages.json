@@ -50,12 +50,14 @@
 							"properties": {
 								"heading": {
 									"type": "string",
-									"title": "Heading"
+									"title": "Heading",
+									"description": "The heading shown above the block's text."
 								},
 								"body": {
 									"type": "string",
 									"format": "markdown",
-									"title": "Text"
+									"title": "Text",
+									"description": "The block's text, in markdown."
 								}
 							}
 						}

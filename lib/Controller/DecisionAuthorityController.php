@@ -74,6 +74,11 @@ class DecisionAuthorityController extends Controller {
 	 *
 	 * @param string $decisionId UUID of the decision
 	 *
+	 * @no-admin-idor-exempt the decision is read through OpenRegister as the caller
+	 *   (DecisionContextResolver::loadDecision, find() with RBAC and multitenancy on),
+	 *   so one the caller cannot read answers 404; the covering allocation is read
+	 *   only after that, from the mandate register the decision itself names.
+	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision

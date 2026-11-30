@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Runs the sync conflict reminder sweep once a day.
@@ -73,7 +74,7 @@ class SyncConflictEscalationJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$now = new DateTimeImmutable('@' . $this->time->getTime());
 		try {

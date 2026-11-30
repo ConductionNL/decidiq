@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Lifecycle;
 /**
  * Read-only input of LifecycleActionInterface::execute().
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * OpenRegister spec: openspec/specs/object-lifecycle/spec.md
  */
 final class LifecycleActionContext {
 

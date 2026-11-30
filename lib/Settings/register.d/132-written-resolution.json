@@ -45,20 +45,24 @@
               "properties": {
                 "membership": {
                   "title": "Membership",
+                  "description": "The membership through which the member was entitled to answer.",
                   "type": "string",
                   "format": "uuid"
                 },
                 "person": {
                   "title": "Person",
+                  "description": "The person who holds that membership.",
                   "type": "string",
                   "format": "uuid"
                 },
                 "userId": {
                   "title": "Nextcloud user",
+                  "description": "The member's Nextcloud user id, the account that answers the round.",
                   "type": "string"
                 },
                 "votingWeight": {
                   "title": "Voting weight",
+                  "description": "The weight the member's answer carries in the count.",
                   "type": "number"
                 }
               }
