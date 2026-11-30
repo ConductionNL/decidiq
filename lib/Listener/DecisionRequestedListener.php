@@ -62,7 +62,7 @@ class DecisionRequestedListener implements IEventListener {
 	/**
 	 * OpenRegister's scope in which a create keeps the lifecycle state it carries.
 	 *
-	 * @var class-string
+	 * @var string
 	 */
 	private const KEEP_STATES_SCOPE = 'OCA\\OpenRegister\\Service\\Lifecycle\\KeepLifecycleStatesScope';
 
