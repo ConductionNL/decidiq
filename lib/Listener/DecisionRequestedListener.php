@@ -53,12 +53,12 @@ use Psr\Log\LoggerInterface;
 class DecisionRequestedListener implements IEventListener {
 
 	/**
-	 * Body payload keys forwarded onto the decision-data array. A raise names
-	 * the governance body that decides it in `governanceBody` (REQ-DDE-009).
+	 * Body payload keys forwarded onto the decision-data array. The governance
+	 * body is forwarded on its own, trimmed and only when non-blank (REQ-DDE-009).
 	 *
 	 * @var list<string>
 	 */
-	private const BODY_FIELDS = ['title', 'text', 'decisionDate', 'outcome', 'governanceBody'];
+	private const BODY_FIELDS = ['title', 'text', 'decisionDate', 'outcome'];
 
 	/**
 	 * Constructor.
@@ -181,7 +181,7 @@ class DecisionRequestedListener implements IEventListener {
 		];
 
 		// Forward recognised body fields from the request payload (title/text/
-		// decisionDate/outcome/governanceBody); the service applies its own defaults for any
+		// decisionDate/outcome); the service applies its own defaults for any
 		// absent value.
 		$payload = $event->getPayload();
 		foreach (self::BODY_FIELDS as $field) {
@@ -207,6 +207,15 @@ class DecisionRequestedListener implements IEventListener {
 		$record = ($payload['record'] ?? null);
 		if (is_array($record) === true) {
 			$decisionData['record'] = $record;
+		}
+
+		// The governance body the delegating app names (dossiq: the one its
+		// case type declares on the approval gate). Its domain decides which
+		// transitions the decision may take; without it the domain resolves
+		// to restricted and nothing can be decided (decision 30 Nov 2026).
+		$body = ($payload['governanceBody'] ?? null);
+		if (is_string($body) === true && trim($body) !== '') {
+			$decisionData['governanceBody'] = trim($body);
 		}
 
 		return $decisionData;

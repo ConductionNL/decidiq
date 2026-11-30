@@ -428,6 +428,42 @@ class DecisionIntegrationServiceTest extends TestCase {
 	}//end testCreateDecisionWritesARecordAsATakenDecision()
 
 	/**
+	 * The governance body a request names is written on the decision, so the
+	 * transition guard resolves its domain instead of the restricted default.
+	 *
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateDecisionWritesTheGovernanceBody(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$captured = null;
+		$savedEntity = $this->entity(data: ['id' => 'dec-gb', 'uuid' => 'dec-gb']);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured, $savedEntity) {
+				$captured = $object;
+				return $savedEntity;
+			}
+		);
+
+		$this->service->createDecision(
+			decisionData: [
+				'decisionType' => 'zgw-besluit',
+				'title' => 'Poortgoedkeuring',
+				'sourceApp' => 'dossiq',
+				'subjectId' => 'case-9',
+				'externalReference' => 'case-9',
+				'governanceBody' => 'body-ops-1',
+			],
+			actorId: 'alice'
+		);
+
+		self::assertIsArray(actual: $captured);
+		self::assertSame(expected: 'body-ops-1', actual: $captured['governanceBody'] ?? null);
+
+	}//end testCreateDecisionWritesTheGovernanceBody()
+
+	/**
 	 * A record without its decision date is refused and nothing is saved.
 	 *
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
@@ -508,13 +544,13 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testCreateDecisionWritesTheGovernanceBody(): void {
+	public function testCreateDecisionWritesTheTrimmedGovernanceBody(): void {
 		$captured = $this->capturedCreate(extra: ['governanceBody' => ' b-ops ']);
 
 		self::assertSame(expected: 'b-ops', actual: $captured['governanceBody'] ?? null);
 		self::assertSame(expected: 'draft', actual: $captured['lifecycle']);
 
-	}//end testCreateDecisionWritesTheGovernanceBody()
+	}//end testCreateDecisionWritesTheTrimmedGovernanceBody()
 
 	/**
 	 * An empty or non-string governance body is left out: a uuid field cannot

@@ -145,41 +145,44 @@ class DecisionRequestedListenerTest extends TestCase {
 	}//end testHandleForwardsTheRecordBlock()
 
 	/**
-	 * The governance body a raise names reaches createDecision(), so the
-	 * decision's domain resolves from it instead of the restricted fallback.
+	 * The governance body the delegating app names reaches createDecision(),
+	 * so its domain policy governs the decision (decision 30 Nov 2026: a gate
+	 * approval dossiq raised named none and resolved to the restricted domain).
+	 * A blank one is not forwarded.
 	 *
-	 * @spec openspec/changes/a-raised-decision-names-its-governance-body/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
 	 */
 	public function testHandleForwardsTheGovernanceBody(): void {
-		$event = new DecisionRequestedEvent(
-			sourceApp: 'dossiq',
-			subjectRegister: 'dossiq',
-			subjectSchema: 'case',
-			subjectId: 'case-7',
-			decisionType: 'besluit-approval',
-			actorId: 'alice',
-			payload: ['governanceBody' => 'b-ops', 'context' => ['act' => 'besluit']],
-			externalReference: 'case-7',
-		);
-
-		$captured = null;
+		$captured = [];
 		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
 		$integration->method('createDecision')->willReturnCallback(
 			function (array $decisionData) use (&$captured): array {
-				$captured = $decisionData;
-				return ['success' => true, 'decisionId' => 'dec-7', 'created' => true];
+				$captured[] = $decisionData;
+				return ['success' => true, 'decisionId' => 'dec-4', 'created' => true];
 			}
 		);
-
-		(new DecisionRequestedListener(
+		$listener = new DecisionRequestedListener(
 			integrationService: $integration,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-		))->handle($event);
+		);
 
-		self::assertIsArray(actual: $captured);
-		self::assertSame(expected: 'b-ops', actual: $captured['governanceBody'] ?? null);
+		foreach ([' body-ops-1 ', '  '] as $body) {
+			$listener->handle(new DecisionRequestedEvent(
+				sourceApp: 'dossiq',
+				subjectRegister: 'dossiq',
+				subjectSchema: 'case',
+				subjectId: 'case-9',
+				decisionType: 'zgw-besluit',
+				actorId: 'alice',
+				payload: ['governanceBody' => $body],
+				externalReference: 'case-9',
+			));
+		}
+
+		self::assertSame(expected: 'body-ops-1', actual: $captured[0]['governanceBody'] ?? null);
+		self::assertArrayNotHasKey(key: 'governanceBody', array: $captured[1]);
 
 	}//end testHandleForwardsTheGovernanceBody()
 
