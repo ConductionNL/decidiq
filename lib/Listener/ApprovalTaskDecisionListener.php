@@ -388,7 +388,9 @@ class ApprovalTaskDecisionListener implements IEventListener {
 	 * @return string The stringified value, or ''.
 	 */
 	private function read(object $object, string $getter): string {
-		if (method_exists($object, $getter) === false) {
+		// OpenRegister's Task serves every getter through Entity::__call, so
+		// method_exists() is false for all of them: ask whether the call works.
+		if (is_callable([$object, $getter]) === false) {
 			return '';
 		}
 
