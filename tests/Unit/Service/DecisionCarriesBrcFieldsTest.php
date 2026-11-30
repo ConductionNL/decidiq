@@ -198,10 +198,10 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 	public function testTheMergedDecisionNamesItsGovernanceBody(): void {
 		$properties = $this->mergedRegister()['components']['schemas']['Decision']['properties'];
 
-		$this->assertArrayHasKey('governanceBody', $properties);
-		$this->assertSame('string', $properties['governanceBody']['type']);
-		$this->assertSame('uuid', $properties['governanceBody']['format']);
-		$this->assertSame('governance-body', $properties['governanceBody']['$ref']);
+		$this->assertArrayHasKey(key: 'governanceBody', array: $properties);
+		$this->assertSame(expected: 'string', actual: $properties['governanceBody']['type']);
+		$this->assertSame(expected: 'uuid', actual: $properties['governanceBody']['format']);
+		$this->assertSame(expected: 'governance-body', actual: $properties['governanceBody']['$ref']);
 
 	}//end testTheMergedDecisionNamesItsGovernanceBody()
 

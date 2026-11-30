@@ -2,17 +2,17 @@
 
 ## 1. Schema
 
-- [ ] 1.1 `governanceBody` on `Decision` in `register.d/149-a-raised-decision-names-its-governance-body.json`
+- [x] 1.1 `governanceBody` on `Decision` in `register.d/149-a-raised-decision-names-its-governance-body.json`
   - Test: `tests/Unit/Service/DecisionCarriesBrcFieldsTest.php` asserts it on the merged register
 
 ## 2. The seam carries the body
 
-- [ ] 2.1 `DecisionRequestedListener` forwards the payload's `governanceBody`
+- [x] 2.1 `DecisionRequestedListener` forwards the payload's `governanceBody`
   - Test: `DecisionRequestedListenerTest::testHandleForwardsTheGovernanceBody`
-- [ ] 2.2 `createDecision()` writes a non-empty `governanceBody`
+- [x] 2.2 `createDecision()` writes a non-empty `governanceBody`
   - Test: `DecisionIntegrationServiceTest::testCreateDecisionWritesTheGovernanceBody`, `testCreateDecisionLeavesAnEmptyGovernanceBodyOut`
 
 ## 3. The refusal names the missing body
 
-- [ ] 3.1 A transition refused in the `restricted` domain on a decision without a body says the body is missing
-  - Test: `DecisionLifecycleServiceTest::testDecideWithoutGovernanceBodyNamesTheMissingBody`
+- [x] 3.1 A transition refused in the `restricted` domain on a decision without a body says the body is missing
+  - Test: `DecisionLifecycleServiceTest::testDecideWithoutGovernanceBodyNamesTheMissingBody`, `DomainRefusalSentenceTest`

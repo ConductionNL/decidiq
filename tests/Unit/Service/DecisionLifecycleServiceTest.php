@@ -789,7 +789,13 @@ class DecisionLifecycleServiceTest extends TestCase {
 	 */
 	public function testRefusalWithAGovernanceBodyDoesNotClaimItMissing(): void {
 		$this->wireFind(
-			decision: ['id' => 'dec-1', 'lifecycle' => 'deliberating', 'outcome' => 'adopted', 'decisionDate' => '2026-04-10T21:00:00Z', 'meeting' => 'meet-1'],
+			decision: [
+				'id' => 'dec-1',
+				'lifecycle' => 'deliberating',
+				'outcome' => 'adopted',
+				'decisionDate' => '2026-04-10T21:00:00Z',
+				'meeting' => 'meet-1',
+			],
 			meeting: ['id' => 'meet-1', 'quorumWith' => true, 'governanceBody' => 'ledenraad'],
 			body: ['id' => 'ledenraad', 'domain' => 'association'],
 		);
