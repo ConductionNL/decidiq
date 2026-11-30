@@ -82,7 +82,7 @@ class WrittenRoundAnswerer {
 			return null;
 		}
 
-		$round['id'] = (WrittenRoundStore::idOf(value: ($round['id'] ?? null)) ?? $roundId);
+		$round['id'] = ($this->store->idOf(value: ($round['id'] ?? null)) ?? $roundId);
 
 		return $round;
 	}//end writtenRound()
@@ -117,7 +117,7 @@ class WrittenRoundAnswerer {
 			throw new InvalidArgumentException('value must be one of: ' . implode(', ', self::ANSWERS));
 		}
 
-		if (WrittenRoundCloser::isOpen(round: $round) === false) {
+		if ($this->closer->isOpen(round: $round) === false) {
 			throw new InvalidArgumentException('This written round is closed.');
 		}
 

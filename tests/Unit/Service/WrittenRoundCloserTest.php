@@ -175,7 +175,7 @@ class WrittenRoundCloserTest extends TestCase {
 		$this->assertFalse($this->closer()->closeAtDeadline(round: $round, now: new DateTimeImmutable('2027-01-01T00:00:00Z')));
 		$this->assertSame($round, $this->closer()->settle(round: $round));
 		$this->assertSame([], $this->world->saves);
-		$this->assertFalse(WrittenRoundCloser::isOpen(round: ['closedAt' => null, 'id' => 'x']));
+		$this->assertFalse($this->closer()->isOpen(round: ['closedAt' => null, 'id' => 'x']));
 	}//end testAnInMeetingRoundIsUntouched()
 
 	/**
