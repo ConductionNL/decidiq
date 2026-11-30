@@ -328,4 +328,41 @@ class DecisionContextResolverTest extends TestCase {
 		}
 
 	}//end testFallbackAndUnknownPresetsGetTheRestrictedPolicy()
+
+	/**
+	 * The decision is read as the caller: OpenRegister's find() with RBAC and
+	 * multitenancy left on. DecisionAuthorityController::show relies on it to
+	 * answer 404 for a decision the caller may not read (gate-7 exemption).
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+	 *
+	 * @return void
+	 */
+	public function testTheDecisionIsReadWithTheCallersRights(): void {
+		$this->objectService->expects($this->once())->method('find')
+			->with(
+				'd-1',
+				$this->callback(callback: static fn (ObjectFindOptions $options): bool => $options->register === 'decidiq' && $options->schema === 'decision'),
+				true,
+				true
+			)
+			->willReturn($this->entity(data: ['id' => 'd-1']));
+
+		self::assertSame(expected: ['id' => 'd-1'], actual: $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-1'));
+
+	}//end testTheDecisionIsReadWithTheCallersRights()
+
+	/**
+	 * A decision OpenRegister will not show the caller is no decision.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
+	 *
+	 * @return void
+	 */
+	public function testADecisionTheCallerCannotReadIsNull(): void {
+		$this->objectService->method('find')->willThrowException(new DoesNotExistException('not permitted'));
+
+		self::assertNull(actual: $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-x'));
+
+	}//end testADecisionTheCallerCannotReadIsNull()
 }//end class
