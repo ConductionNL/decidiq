@@ -1,7 +1,7 @@
 # Screens
 
-- DcActie https://identity.conduction.nl/screens/board?id=decidiq/DcActie
-- DcNieuweToezegging https://identity.conduction.nl/screens/board?id=decidiq/DcNieuweToezegging
-- DcToezegging https://identity.conduction.nl/screens/board?id=decidiq/DcToezegging
+- DcAction https://identity.conduction.nl/screens/board?id=decidiq/DcAction
+- DcNewCommitment https://identity.conduction.nl/screens/board?id=decidiq/DcNewCommitment
+- DcCommitment https://identity.conduction.nl/screens/board?id=decidiq/DcCommitment
 - DcRegisters https://identity.conduction.nl/screens/board?id=decidiq/DcRegisters
-- DcDoel https://identity.conduction.nl/screens/board?id=decidiq/DcDoel
+- DcGoal https://identity.conduction.nl/screens/board?id=decidiq/DcGoal

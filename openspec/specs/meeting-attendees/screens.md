@@ -1,3 +1,3 @@
 # Screens
 
-- DcVergaderingDeelnemers https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingDeelnemers
+- DcMeetingParticipants https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingParticipants

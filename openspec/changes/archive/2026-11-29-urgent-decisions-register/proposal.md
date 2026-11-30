@@ -8,13 +8,13 @@ depends_on:
 
 ## Summary
 
-The urgent decisions list becomes the register board DcSpoedbesluiten draws: per decision who declared the urgency and when it was reported to the body that has to ratify it, whether it still waits for ratification, its lifecycle, and quick filters with counts. The declare flow, the ratification stage and the guard stay in `urgent-decision-procedure`; this change adds what the board shows on top of it.
+The urgent decisions list becomes the register board DcUrgentDecisions draws: per decision who declared the urgency and when it was reported to the body that has to ratify it, whether it still waits for ratification, its lifecycle, and quick filters with counts. The declare flow, the ratification stage and the guard stay in `urgent-decision-procedure`; this change adds what the board shows on top of it.
 
 ## The row this covers
 
 Source: decidiq `openspec/parity/capabilities.json`.
 
-- **rou-06** Take an urgent decision outside the normal meeting cycle and have it confirmed afterwards (specified, partial). Reopened by decision 100 (8 Oct 2026). It was decided no on 29 Sep (gap-decisions.json: no competitor rated yes, no demand row, outside the core area). Board DcSpoedbesluiten draws the register, so the procedure is back in scope. Building it means building `urgent-decision-procedure` first and this change after it.
+- **rou-06** Take an urgent decision outside the normal meeting cycle and have it confirmed afterwards (specified, partial). Reopened by decision 100 (8 Oct 2026). It was decided no on 29 Sep (gap-decisions.json: no competitor rated yes, no demand row, outside the core area). Board DcUrgentDecisions draws the register, so the procedure is back in scope. Building it means building `urgent-decision-procedure` first and this change after it.
 
 ## Why
 

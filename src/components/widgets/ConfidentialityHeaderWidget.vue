@@ -3,7 +3,7 @@
 
 <!--
  ConfidentialityHeaderWidget — the header row of the confidentiality page
- (board DcGeheimhouding, confidentiality-term-and-lapse REQ-EMB-023): the line
+ (board DcConfidentiality, confidentiality-term-and-lapse REQ-EMB-023): the line
  "Bekrachtiging door <body> uiterlijk <date>" while ratification is open, and
  the stepper Opgelegd, Bekrachtigd (Vervallen once lapsed), Opgeheven. Each
  step says its state in text, so the stepper does not rely on colour.

@@ -2,7 +2,7 @@
 
 /**
  * The Zuiddrecht example set carries the concept Woo decision on dossiq's
- * in-progress Lindelaan case, as DqZaakBesluiten draws it: drafted by the
+ * in-progress Lindelaan case, as DqCaseDecisions draws it: drafted by the
  * handler, the team lead's initials and the signature still to come.
  *
  * @category Test

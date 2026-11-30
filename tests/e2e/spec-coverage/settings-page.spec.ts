@@ -98,7 +98,7 @@ test('Admin settings: organisation mode saves, reaches the SPA and relabels the 
 	const section = page.getByTestId('organisation-mode-settings')
 	await expect(section).toBeVisible()
 
-	// The kind of organisation is a radio card per mode (board DcBeheer,
+	// The kind of organisation is a radio card per mode (board DcAdmin,
 	// nextcloud-vue radio-cards with `save`): choosing a card saves that one
 	// field through POST /api/settings, so there is no Save button. The card is
 	// found by its value, which does not depend on the language.

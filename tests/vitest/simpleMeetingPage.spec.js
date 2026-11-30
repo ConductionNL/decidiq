@@ -630,7 +630,7 @@ describe('the meeting page in the simple structure', () => {
 		const tabs = strip.content.tabs
 		expect(strip.content.maxVisibleTabs).toBe(7)
 		expect(strip.content.moreLabel).toBe('More')
-		// Boards DcVergadering and DcVergaderingPlanning: the planning panel is
+		// Boards DcMeeting and DcMeetingSchedule: the planning panel is
 		// the Overview, the papers tab reads Stukken, the history is a tab.
 		expect(tabs.filter((tab) => !tab.overflow).map((tab) => tab.label)).toEqual([
 			'Overview',

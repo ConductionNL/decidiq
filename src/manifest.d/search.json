@@ -1,6 +1,6 @@
 {
 	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
-	"_note": "The search page (board DcZoeken): one search over meetings, decisions, minutes and documents, the four as a Type filter, each result opening its own page. Config over nextcloud-vue's `search` page type with `sources`. No menu entry: the board draws none, and Nextcloud's own search (DecidiqSearchProvider) covers the header. Documents have no detail page yet, so a document result does not open.",
+	"_note": "The search page (board DcSearch): one search over meetings, decisions, minutes and documents, the four as a Type filter, each result opening its own page. Config over nextcloud-vue's `search` page type with `sources`. No menu entry: the board draws none, and Nextcloud's own search (DecidiqSearchProvider) covers the header. Documents have no detail page yet, so a document result does not open.",
 	"pages": [
 		{
 			"id": "Search",

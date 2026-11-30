@@ -1,4 +1,4 @@
 # Screens
 
-- DcVergaderkalender https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderkalender
-- DcBeheerSysteem https://identity.conduction.nl/screens/board?id=decidiq/DcBeheerSysteem
+- DcMeetingCalendar https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingCalendar
+- DcAdminSystem https://identity.conduction.nl/screens/board?id=decidiq/DcAdminSystem

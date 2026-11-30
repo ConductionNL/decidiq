@@ -19,7 +19,7 @@ The `AgendaItem` schema SHALL declare a `phase` property, an enum of `voorstel`,
 
 ### Requirement: REQ-LIV-011 The agenda item page shows the phase
 
-The agenda item page SHALL show the phase of a discussion or decision item as a stage line with the current phase marked, as DcAgendapunt draws it. An informational item SHALL show no phase.
+The agenda item page SHALL show the phase of a discussion or decision item as a stage line with the current phase marked, as DcAgendaItem draws it. An informational item SHALL show no phase.
 
 #### Scenario: A member opens a decision item
 

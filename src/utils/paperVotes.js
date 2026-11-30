@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A named vote taken on paper, entered by the chair or the secretary (board
- * DcStemmenInvoeren). The server casts each ballot as the member's own vote
+ * DcEnterVotes). The server casts each ballot as the member's own vote
  * and reports the ones it refused.
  */
 

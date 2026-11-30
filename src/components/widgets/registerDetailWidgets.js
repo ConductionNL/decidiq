@@ -119,7 +119,7 @@ export function findChildren(all, parentField, currentId) {
 
 /**
  * Build a `geheimhouding` record's fixed four-step timeline (board
- * DcGeheimhouding, confidentiality-term-and-lapse REQ-EMB-023): imposed →
+ * DcConfidentiality, confidentiality-term-and-lapse REQ-EMB-023): imposed →
  * sent to the body → ratification (bekrachtiging, or lapsed) → dissolution.
  * Each stage:
  * `{ key, populated, pending, overdue, date, ... }`. A stage with no
@@ -148,7 +148,7 @@ export function buildConfidentialityStages(record, now = Date.now()) {
 }
 
 /**
- * The stepper of a confidentiality restriction (board DcGeheimhouding,
+ * The stepper of a confidentiality restriction (board DcConfidentiality,
  * REQ-EMB-023): Opgelegd, Bekrachtigd (Vervallen in its place once lapsed),
  * Opgeheven. Each step is `done`, `current`, `planned` or `skipped`: a
  * restriction lifted without ratification skipped that step, and a lapsed

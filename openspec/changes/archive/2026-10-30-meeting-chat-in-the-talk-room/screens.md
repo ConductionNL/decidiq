@@ -1,4 +1,4 @@
 # Screens
 
-- DcVergaderingDeelnemers https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingDeelnemers
-- DcOverleg https://identity.conduction.nl/screens/board?id=decidiq/DcOverleg
+- DcMeetingParticipants https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingParticipants
+- DcConsultationLinks https://identity.conduction.nl/screens/board?id=decidiq/DcConsultationLinks

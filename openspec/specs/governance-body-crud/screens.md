@@ -1,5 +1,5 @@
 # Screens
 
-- DcOrganen https://identity.conduction.nl/screens/board?id=decidiq/DcOrganen
-- DcNieuwOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcNieuwOrgaan
-- DcOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcOrgaan
+- DcGovernanceBodies https://identity.conduction.nl/screens/board?id=decidiq/DcGovernanceBodies
+- DcNewGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcNewGovernanceBody
+- DcGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcGovernanceBody

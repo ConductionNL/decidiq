@@ -1,3 +1,3 @@
 # Screens
 
-- DcMijnInstellingen https://identity.conduction.nl/screens/board?id=decidiq/DcMijnInstellingen
+- DcMySettings https://identity.conduction.nl/screens/board?id=decidiq/DcMySettings

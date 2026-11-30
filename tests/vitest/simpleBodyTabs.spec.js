@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The body page in the simple structure (boards DcOrgaan, DcZelfevaluatie): the board's tabs in the
+ * The body page in the simple structure (boards DcGovernanceBody, DcSelfEvaluation): the board's tabs in the
  * board's order, and the facts beside them where the board draws them. Every name the overlay uses is checked
  * against what it names: the declared widgets, the schema, the registry and
  * the Dutch catalogue.

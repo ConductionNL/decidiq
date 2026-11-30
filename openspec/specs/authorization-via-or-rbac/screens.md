@@ -1,3 +1,3 @@
 # Screens
 
-- DcAmendement https://identity.conduction.nl/screens/board?id=decidiq/DcAmendement
+- DcAmendment https://identity.conduction.nl/screens/board?id=decidiq/DcAmendment

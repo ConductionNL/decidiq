@@ -1,3 +1,3 @@
 # Screens
 
-- DcVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstel
+- DcProposal https://identity.conduction.nl/screens/board?id=decidiq/DcProposal

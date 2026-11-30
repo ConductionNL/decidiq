@@ -3,7 +3,7 @@
 
 /**
  * meeting-ad-hoc-with-guests Task 3 (matrix row pla-20, board
- * DcAdhocOverleg): one Nieuw overleg page sets up a meeting without a body
+ * DcAdhocMeeting): one Nieuw overleg page sets up a meeting without a body
  * with its agenda, papers, colleagues and guests, then Overleg aanmaken.
  * Every object the page writes is validated against the merged register
  * schema it is written into.

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The goal page's overview (board DcDoel): the goal, its sub-goals (with
+ * The goal page's overview (board DcGoal): the goal, its sub-goals (with
  * "add sub-goal", which fills in the parent) and what contributes to it: the
  * commitments, action items, planned agenda items and decisions that name the
  * goal (goals-linked-to-decisions REQ-011).

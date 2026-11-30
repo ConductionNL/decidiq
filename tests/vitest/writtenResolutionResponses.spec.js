@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A written resolution (board DcSchriftelijkBesluit): a decision taken
+ * A written resolution (board DcWrittenDecision): a decision taken
  * outside a meeting, by the members' written responses. Its page gets a
  * Responses tab, shown on a written resolution only, listing the responses
  * that name the decision, where a member adds theirs; the decisions list

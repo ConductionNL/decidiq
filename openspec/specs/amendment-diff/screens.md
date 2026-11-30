@@ -1,4 +1,4 @@
 # Screens
 
-- DcAmendement https://identity.conduction.nl/screens/board?id=decidiq/DcAmendement
-- DcVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstel
+- DcAmendment https://identity.conduction.nl/screens/board?id=decidiq/DcAmendment
+- DcProposal https://identity.conduction.nl/screens/board?id=decidiq/DcProposal

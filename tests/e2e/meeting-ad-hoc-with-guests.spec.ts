@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 /**
- * Playwright e2e: the Nieuw overleg page of board DcAdhocOverleg
+ * Playwright e2e: the Nieuw overleg page of board DcAdhocMeeting
  * (component AdhocMeetingPage, manifest page AdhocMeetingNew)
  * (meeting-ad-hoc-with-guests Task 3, pla-20).
  *

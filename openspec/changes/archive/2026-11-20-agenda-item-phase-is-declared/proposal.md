@@ -18,7 +18,7 @@ The chair already moves a discussion or decision item through forming a picture,
 
 1. `AgendaItem.phase`: a declared, facetable enum (`voorstel`, `beeldvorming`, `oordeelsvorming`, `besluitvorming`, `completed`), with a one-time move of existing `status` values.
 2. `advanceBobPhase()` reads and writes `phase`.
-3. The agenda item page shows the phase as a stage line, as DcAgendapunt draws it.
+3. The agenda item page shows the phase as a stage line, as DcAgendaItem draws it.
 
 ### Out of scope
 

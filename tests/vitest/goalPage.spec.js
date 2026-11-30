@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The goal page (board DcDoel, goals-linked-to-decisions Task 4): the progress
+ * The goal page (board DcGoal, goals-linked-to-decisions Task 4): the progress
  * lines as "x of y" with a zero total hidden, the contributions of four kinds,
  * the parent card's counts and the three steps; and the full structure's page
  * declares the four blocks by their registry components.

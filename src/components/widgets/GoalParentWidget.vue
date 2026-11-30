@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- The parent goal card (board DcDoel, goals-linked-to-decisions REQ-014): the
+ The parent goal card (board DcGoal, goals-linked-to-decisions REQ-014): the
  parent's title as a link and how many of its sub-goals are reached ("3
  sub-goals, of which 1 reached"). A top-level goal says it has no parent.
 

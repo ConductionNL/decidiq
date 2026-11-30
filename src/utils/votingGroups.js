@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Voting groups as the admin page lists them (board DcBeheer, Stemgroepen).
+ * Voting groups as the admin page lists them (board DcAdmin, Stemgroepen).
  */
 
 /**

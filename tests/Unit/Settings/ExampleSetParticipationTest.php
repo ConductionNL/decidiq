@@ -2,7 +2,7 @@
 
 /**
  * The Zuiddrecht example set carries a live participatory budget round and a
- * live public consultation, as DcBudgetronde and DcPubliekeConsultatie draw
+ * live public consultation, as DcBudgetRound and DcPublicConsultation draw
  * them: the closed Wijkbudget 2027 with its ten proposals, and the open
  * consultation on the parking regulation with reactions waiting for moderation.
  *

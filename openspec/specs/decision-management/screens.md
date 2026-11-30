@@ -1,19 +1,19 @@
 # Screens
 
-- DcBesluiten https://identity.conduction.nl/screens/board?id=decidiq/DcBesluiten
-- DcVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcVergadering
-- DcNieuwBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcNieuwBesluit
-- DcVergaderingBesluiten https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingBesluiten
-- DcBesluitRoute https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitRoute
-- DcVoorstellen https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstellen
-- DcNieuwVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcNieuwVoorstel
-- DcExporterenBijlagen https://identity.conduction.nl/screens/board?id=decidiq/DcExporterenBijlagen
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
-- DcStemmingOpenen https://identity.conduction.nl/screens/board?id=decidiq/DcStemmingOpenen
-- DcBesluitVastleggen https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitVastleggen
-- DcBesluitPubliceren https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitPubliceren
-- DcBesluitArchiveren https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitArchiveren
-- DcSpoedbesluiten https://identity.conduction.nl/screens/board?id=decidiq/DcSpoedbesluiten
-- DcBesluitActiepunten https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitActiepunten
-- DcBesluitConsultatie https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitConsultatie
-- DcStemuitslag https://identity.conduction.nl/screens/board?id=decidiq/DcStemuitslag (the Uitvoering panel with implementation status and progress updates)
+- DcDecisions https://identity.conduction.nl/screens/board?id=decidiq/DcDecisions
+- DcMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcMeeting
+- DcNewDecision https://identity.conduction.nl/screens/board?id=decidiq/DcNewDecision
+- DcMeetingDecisions https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingDecisions
+- DcDecisionRoute https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionRoute
+- DcProposals https://identity.conduction.nl/screens/board?id=decidiq/DcProposals
+- DcNewProposal https://identity.conduction.nl/screens/board?id=decidiq/DcNewProposal
+- DcExportAttachments https://identity.conduction.nl/screens/board?id=decidiq/DcExportAttachments
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision
+- DcOpenVote https://identity.conduction.nl/screens/board?id=decidiq/DcOpenVote
+- DcRecordDecision https://identity.conduction.nl/screens/board?id=decidiq/DcRecordDecision
+- DcPublishDecision https://identity.conduction.nl/screens/board?id=decidiq/DcPublishDecision
+- DcArchiveDecision https://identity.conduction.nl/screens/board?id=decidiq/DcArchiveDecision
+- DcUrgentDecisions https://identity.conduction.nl/screens/board?id=decidiq/DcUrgentDecisions
+- DcDecisionActionItems https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionActionItems
+- DcDecisionConsultation https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionConsultation
+- DcVoteResult https://identity.conduction.nl/screens/board?id=decidiq/DcVoteResult (the Uitvoering panel with implementation status and progress updates)

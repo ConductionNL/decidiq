@@ -15,7 +15,7 @@
 - Depends on openregister#11190: OpenRegister main refuses `$memberOf` in a schema's authorization at save, and an app import then drops every conditional rule, leaving read and list to the administrators and the secretariat. Merge this only once #11190 is in the OpenRegister release decidiq runs on.
 - Note: the fields (`public`, `authorisedReaders`) are in the fragment. The read rules are not yet: the body rule needs the governance body on AgendaItem (it only has `meeting`) for a `$memberOf` rule on participant `governanceBody` matched by `nextcloudUserId`; the named-reader rule is expressible as `{"authorisedReaders":{"$contains":"$userId"}}`. Both need a test through OpenRegister's evaluator, which decidiq's unit suite does not load.
 
-### Task 2: Item page and Stukken badges (board DcAgendapunt)
+### Task 2: Item page and Stukken badges (board DcAgendaItem)
 - **spec_ref**: `openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-001-an-agenda-item-and-each-paper-say-whether-they-are-public`
 - **files**: `src/manifest.json` (AgendaItemDetail Kerngegevens field, Stukken badge, Lezers toevoegen for the secretariat), `l10n/` ("Openbaar", "Besloten", "Besloten punt", "Lezers toevoegen")
 - **acceptance_criteria**:

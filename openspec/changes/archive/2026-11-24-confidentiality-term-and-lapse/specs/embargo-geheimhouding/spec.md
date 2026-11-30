@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A confidentiality restriction carries the decision that imposed it and its planned end date, lapses when the ratifying body met and did not ratify it, and comes up for lifting when its end date nears. Follows board DcGeheimhouding. Covers rows pub-06 and pub-07 (decision 100).
+A confidentiality restriction carries the decision that imposed it and its planned end date, lapses when the ratifying body met and did not ratify it, and comes up for lifting when its end date nears. Follows board DcConfidentiality. Covers rows pub-06 and pub-07 (decision 100).
 
 ## ADDED Requirements
 

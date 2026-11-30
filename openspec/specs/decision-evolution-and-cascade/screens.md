@@ -1,4 +1,4 @@
 # Screens
 
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
-- DcBesluitGerelateerd https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitGerelateerd
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision
+- DcDecisionRelated https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionRelated

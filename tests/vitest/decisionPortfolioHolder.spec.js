@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A decision names its portfolio holder (board DcVoorstellen, column
- * Portefeuillehouder; DcVoorstel side card): the executive member
+ * A decision names its portfolio holder (board DcProposals, column
+ * Portefeuillehouder; DcProposal side card): the executive member
  * responsible, a Person, declared in register fragment 126 and shown as the
  * last of the board's columns on the proposals list.
  */

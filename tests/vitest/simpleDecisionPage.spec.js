@@ -464,7 +464,7 @@ describe('the decision page in the simple structure', () => {
 		expect(strip.type).toBe('tabs')
 		const tabs = strip.content.tabs
 		expect(strip.content.maxVisibleTabs).toBe(7)
-		// Board DcBesluit: Overzicht, Route en stemming, Documenten,
+		// Board DcDecision: Overzicht, Route en stemming, Documenten,
 		// Consultatie, Publicatie, Historie. Responses shows on a written
 		// resolution only (writtenResolutionResponses.spec.js).
 		expect(tabs.filter((tab) => !tab.overflow).map((tab) => tab.label)).toEqual([

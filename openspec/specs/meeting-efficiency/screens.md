@@ -1,5 +1,5 @@
 # Screens
 
-- DcRapportages https://identity.conduction.nl/screens/board?id=decidiq/DcRapportages
-- DcLiveVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcLiveVergadering
-- DcVergaderingPlanning https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingPlanning
+- DcReports https://identity.conduction.nl/screens/board?id=decidiq/DcReports
+- DcLiveMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcLiveMeeting
+- DcMeetingSchedule https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingSchedule

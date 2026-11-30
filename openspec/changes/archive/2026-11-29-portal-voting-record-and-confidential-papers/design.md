@@ -8,8 +8,8 @@ No board on the Zuiddrecht canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzx
 
 | Board | What this change takes from it |
 |---|---|
-| **DcPersoon**, tab Stemgedrag | The summary a voting record shows: participation as a percentage ("96%, deelname aan 86 stemmingen") and the counts Voor, Tegen, Onthouden. The public record counts public votes only, so its participation is over open rounds. Secret rounds and proxies are not public and do not appear |
-| **DcAgendapunt**, Kerngegevens "Openbaar" | Where Lezers toevoegen sits once `agenda-item-confidential-papers` builds it. This change adds the person picker beside the Nextcloud user picker |
+| **DcPerson**, tab Stemgedrag | The summary a voting record shows: participation as a percentage ("96%, deelname aan 86 stemmingen") and the counts Voor, Tegen, Onthouden. The public record counts public votes only, so its participation is over open rounds. Secret rounds and proxies are not public and do not appear |
+| **DcAgendaItem**, Kerngegevens "Openbaar" | Where Lezers toevoegen sits once `agenda-item-confidential-papers` builds it. This change adds the person picker beside the Nextcloud user picker |
 | **Inloggen** (portaliq) | The trust levels a resident meets: DigiD as a resident, eHerkenning for a company. A password account cannot reach the papers |
 
 ## What exists

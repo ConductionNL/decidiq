@@ -1,7 +1,7 @@
 # Screens
 
-- DcModeratie https://identity.conduction.nl/screens/board?id=decidiq/DcModeratie
-- DcPubliekeConsultatie https://identity.conduction.nl/screens/board?id=decidiq/DcPubliekeConsultatie
-- DcBudgetronde https://identity.conduction.nl/screens/board?id=decidiq/DcBudgetronde
-- DcConsultaties https://identity.conduction.nl/screens/board?id=decidiq/DcConsultaties
-- DcBesluitConsultatie https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitConsultatie
+- DcModeration https://identity.conduction.nl/screens/board?id=decidiq/DcModeration
+- DcPublicConsultation https://identity.conduction.nl/screens/board?id=decidiq/DcPublicConsultation
+- DcBudgetRound https://identity.conduction.nl/screens/board?id=decidiq/DcBudgetRound
+- DcConsultations https://identity.conduction.nl/screens/board?id=decidiq/DcConsultations
+- DcDecisionConsultation https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionConsultation

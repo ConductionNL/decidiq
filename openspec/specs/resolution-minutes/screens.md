@@ -1,4 +1,4 @@
 # Screens
 
-- DcNotulen https://identity.conduction.nl/screens/board?id=decidiq/DcNotulen
-- DcVergaderingNotulen https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingNotulen
+- DcMinutes https://identity.conduction.nl/screens/board?id=decidiq/DcMinutes
+- DcMeetingMinutes https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingMinutes

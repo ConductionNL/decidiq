@@ -1,3 +1,3 @@
 # Screens
 
-- DqZaakBesluiten https://identity.conduction.nl/screens/board?id=dossiq/DqZaakBesluiten
+- DqCaseDecisions https://identity.conduction.nl/screens/board?id=dossiq/DqCaseDecisions

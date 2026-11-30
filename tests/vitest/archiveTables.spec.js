@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The archive page's tables (board DcArchief): under the counters, the
+ * The archive page's tables (board DcArchive): under the counters, the
  * dossiers ready for destruction, the dossiers already destroyed or
  * transferred, and the log of what was done to the register's records.
  */

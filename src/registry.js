@@ -332,7 +332,7 @@ export default {
 	// @custom-widget-ratchet exclude no built-in index filter takes a user-chosen date into a four-key validity-window query (status, validFrom <= X, validTo >= X or empty); the widget only writes that query into the address
 	InForceOnDateFilter: page(InForceOnDateFilter),
 	DecisionGoalWidget: page(DecisionGoalWidget),
-	// The goal page (goals-linked-to-decisions Task 4, board DcDoel).
+	// The goal page (goals-linked-to-decisions Task 4, board DcGoal).
 	// @custom-widget-ratchet exclude the progress card counts objects of three schemas against their totals, which one stats tile cannot do
 	GoalProgressWidget: page(GoalProgressWidget),
 	// @custom-widget-ratchet exclude the contributions list joins four schemas (commitment, action item, planned agenda item, decision) into one list, which one object-list cannot do

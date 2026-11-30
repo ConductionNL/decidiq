@@ -121,7 +121,7 @@ final class AdminSettingsMenuStructureTest extends TestCase {
 
 	/**
 	 * The admin page gets the accessibility audit digest the app ships, so its
-	 * Accessibility section shows the last audit (board DcBeheerSysteem).
+	 * Accessibility section shows the last audit (board DcAdminSystem).
 	 *
 	 * @return void
 	 */

@@ -505,7 +505,7 @@ describe('the amendment page in the simple structure', () => {
 		expect(strip.type).toBe('tabs')
 		expect(strip.content.maxVisibleTabs).toBe(5)
 		const tabs = strip.content.tabs
-		// Board DcAmendement: Overzicht, Tekstwijzigingen, Stemronde, Historie,
+		// Board DcAmendment: Overzicht, Tekstwijzigingen, Stemronde, Historie,
 		// opened on the text changes.
 		expect(tabs.map((tab) => tab.label)).toEqual([
 			'Overview',
@@ -615,7 +615,7 @@ describe('My actions in the simple structure', () => {
 	})
 
 	it('is one link away from the work list the menu entry My actions opens', () => {
-		// Board DcMijnActies: My actions opens the work list (MyActions). Its
+		// Board DcMyActions: My actions opens the work list (MyActions). Its
 		// Action items card reads the reader's own items by `assignee` and
 		// links to this list, which keeps the views Mine and Everyone.
 		const entry = simple.menu.find((item) => item.id === 'ActionItems')

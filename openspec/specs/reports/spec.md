@@ -3,7 +3,7 @@
 ## Purpose
 A Reports page gathers decidiq's reports behind one footer entry, and two of them answer how voting went and who attended. Every report is a declarative dashboard page over decidiq's own register: OpenRegister counts and groups the objects, and decidiq ships no report controller and no report component. The reports cover all time; there is no per-member or per-period view (that is ins-02, specified separately).
 
-Built after the fact: shipped by commit ca2a0265 (3 September 2026) with no OpenSpec change; this spec, written 2026-10-07, describes what that code does. Covers matrix row ins-03. Screen: board DcRapportages on the Zuiddrecht design canvas.
+Built after the fact: shipped by commit ca2a0265 (3 September 2026) with no OpenSpec change; this spec, written 2026-10-07, describes what that code does. Covers matrix row ins-03. Screen: board DcReports on the Zuiddrecht design canvas.
 
 Code: `src/manifest.json` menu entry `ReportsMenu` and pages `Reports` (`/reports`), `VotingReport` (`/reports/voting`) and `MeetingsReport` (`/reports/meetings`); aggregation by OpenRegister's aggregation endpoint through the shared `stat`, `chart` and `object-table` widgets of nextcloud-vue.
 

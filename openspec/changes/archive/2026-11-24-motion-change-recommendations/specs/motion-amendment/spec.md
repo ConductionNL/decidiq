@@ -7,7 +7,7 @@
 
 ## Purpose
 
-The chair or secretary can propose text changes to a motion line by line as recommendations, and accept or reject each one without a vote. Covers the unbuilt half of matrix row mot-19. Screen: board DcVoorstel, with the tracked change of board DcAmendement.
+The chair or secretary can propose text changes to a motion line by line as recommendations, and accept or reject each one without a vote. Covers the unbuilt half of matrix row mot-19. Screen: board DcProposal, with the tracked change of board DcAmendment.
 
 ## ADDED Requirements
 

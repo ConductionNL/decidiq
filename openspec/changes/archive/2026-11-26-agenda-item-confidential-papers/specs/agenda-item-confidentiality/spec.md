@@ -7,7 +7,7 @@
 
 ## Purpose
 
-An agenda item that is not public keeps its papers away from everyone but the meeting's body, the griffie and named readers. Covers matrix row age-09. Screen: board DcAgendapunt on the Zuiddrecht design canvas.
+An agenda item that is not public keeps its papers away from everyone but the meeting's body, the griffie and named readers. Covers matrix row age-09. Screen: board DcAgendaItem on the Zuiddrecht design canvas.
 
 ## ADDED Requirements
 

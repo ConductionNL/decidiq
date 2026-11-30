@@ -15,7 +15,7 @@
 
 ### Task 2: Who may vote in the open-round panel
 - **spec_ref**: `openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-002-chair-can-select-a-voting-group-preset-when-opening-a-votinground` (+ REQ-VGP-005)
-- **files**: `src/components/VotingRoundPanel.vue` (a "Who may vote" choice as DcStemronde draws it, sending `votingGroup`; a notice listing `excludedPresetUuids`), `src/utils/votingGroups.js` (the body's active groups as options), `tests/vitest/votingGroups.spec.js`, `l10n/nl.json`, `l10n/en.json`
+- **files**: `src/components/VotingRoundPanel.vue` (a "Who may vote" choice as DcVotingRound draws it, sending `votingGroup`; a notice listing `excludedPresetUuids`), `src/utils/votingGroups.js` (the body's active groups as options), `tests/vitest/votingGroups.spec.js`, `l10n/nl.json`, `l10n/en.json`
 - **acceptance_criteria**:
   - GIVEN a body with two active groups WHEN the panel opens THEN the choice lists all members (default) and the two groups with their member counts
   - GIVEN the server reports one excluded member WHEN the round opens THEN the panel names her

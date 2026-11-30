@@ -95,7 +95,7 @@ class UrgentDecisionsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-5-example-data
-	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-4-list-per-board-dcspoedbesluiten
+	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/tasks.md#task-4-list-per-board-dcurgentdecisions
 	 */
 	public function testTheExampleSetHoldsFiveUrgentDecisions(): void {
 		$objects = self::objects();

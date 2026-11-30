@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaak lists what other apps hold for a case in one "Gekoppeld" side card. nextcloud-vue's `linked` card
+DqCase lists what other apps hold for a case in one "Gekoppeld" side card. nextcloud-vue's `linked` card
 (linked-integrations-card) mounts each leaf with `onSummary` and draws the rows. The decisions and approval-chain leaves
 already draw their own library card (CnDetailCard), so they need no `chrome: "card"`; they need the summary.
 

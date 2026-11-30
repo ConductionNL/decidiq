@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-The secretariat already keeps voting groups (the whole council, the presidium, a committee) on the admin page Stemgroepen, as `VotingGroup` objects per body. The server already accepts a preset list of participants when a round opens and leaves out anyone without an active membership. What is missing is the step in between: the chair cannot pick a voting group when opening a round, as DcStemronde draws it ("Wie mag stemmen ... of kies een vaste stemgroep"). This change adds that choice and amends the spec to the register-backed groups that were built.
+The secretariat already keeps voting groups (the whole council, the presidium, a committee) on the admin page Stemgroepen, as `VotingGroup` objects per body. The server already accepts a preset list of participants when a round opens and leaves out anyone without an active membership. What is missing is the step in between: the chair cannot pick a voting group when opening a round, as DcVotingRound draws it ("Wie mag stemmen ... of kies een vaste stemgroep"). This change adds that choice and amends the spec to the register-backed groups that were built.
 
 ## Motivation
 

@@ -661,7 +661,7 @@ class RegisterAuthorizationTest extends TestCase {
 			// lifecycle; members never write one.
 			// MeetingBroadcast (live-public-livestream, REQ-LSTR-001): staff of
 			// the body run the broadcast; the public only reads it.
-			// VotingGroup (voting-groups, board DcBeheer): the secretariat keeps
+			// VotingGroup (voting-groups, board DcAdmin): the secretariat keeps
 			// the groups the chair picks from; members only read them.
 			// MeetingPack (meeting-pack-board-book, REQ-003): the secretariat
 			// compiles a pack; signed-in members only read it.

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- The entry sheet of a roll call round (board DcStemmenInvoeren): the chair or
+ The entry sheet of a roll call round (board DcEnterVotes): the chair or
  the secretary records for, against, abstain or "did not vote" for each
  active member, or for a whole party at once, and saves the list in one go.
  The server refuses a wrong list as a whole; the members it names are shown

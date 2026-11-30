@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Entering a named vote taken on paper (board DcStemmenInvoeren): the chair
+ * Entering a named vote taken on paper (board DcEnterVotes): the chair
  * or the secretary picks for, against or abstain per member and saves them
  * in one request; a member without a choice is left out.
  */

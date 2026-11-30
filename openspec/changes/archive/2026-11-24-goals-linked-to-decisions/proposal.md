@@ -6,13 +6,13 @@ kind: code
 
 ## Summary
 
-A decision can name the organisation goal it serves, and the goal page shows everything that works towards it: commitments, action items, planned agenda items and decisions. Progress is counted from those objects as "7 van 12", per kind, and stays current when one of them changes. This follows board DcDoel on the design canvas.
+A decision can name the organisation goal it serves, and the goal page shows everything that works towards it: commitments, action items, planned agenda items and decisions. Progress is counted from those objects as "7 van 12", per kind, and stays current when one of them changes. This follows board DcGoal on the design canvas.
 
 ## The row this covers
 
 Source: decidiq `openspec/parity/capabilities.json`.
 
-- **fol-09** Link decisions to the organisation's goals and see progress per goal (specified, partial). Reopened by decision 100 (8 Oct 2026). It was decided no on 28 Sep (gap-decisions.json: no competitor rated yes, no demand row, outside the core area). The board DcDoel draws the goal page, so the missing half is back in scope.
+- **fol-09** Link decisions to the organisation's goals and see progress per goal (specified, partial). Reopened by decision 100 (8 Oct 2026). It was decided no on 28 Sep (gap-decisions.json: no competitor rated yes, no demand row, outside the core area). The board DcGoal draws the goal page, so the missing half is back in scope.
 
 ## Why
 

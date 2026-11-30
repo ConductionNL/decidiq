@@ -1,4 +1,4 @@
 # Screens
 
-- DcVergadering https://identity.conduction.nl/screens/board?id=decidiq/DcVergadering
-- DcAgendaSjabloon https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaSjabloon
+- DcMeeting https://identity.conduction.nl/screens/board?id=decidiq/DcMeeting
+- DcAgendaTemplate https://identity.conduction.nl/screens/board?id=decidiq/DcAgendaTemplate

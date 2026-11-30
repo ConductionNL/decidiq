@@ -4,16 +4,16 @@ Read at decidiq development `0174d8b7` (7 October 2026).
 
 ## Screen
 
-Board **DcVoorstel** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83) is the motion page; board **DcAmendement** shows how one text change reads. Neither board has a recommendation panel yet, so this change places it from what the boards already have:
+Board **DcProposal** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83) is the motion page; board **DcAmendment** shows how one text change reads. Neither board has a recommendation panel yet, so this change places it from what the boards already have:
 
 | Board element | This change |
 |---|---|
-| DcVoorstel "Het voorstel" and "Beslispunten" | a toggle "Regelnummers" above the text shows the line-numbered view; "Wijziging aanbevelen" sits next to it for the chair and secretary |
-| DcVoorstel "Amendementen" card ("Alle 2 bekijken", "Amendement indienen") | a sibling card "Aanbevolen wijzigingen" directly below it, same card style: per row the lines ("r. 4-5"), the first words, the status, and Accept / Reject |
-| DcAmendement "Tekstwijzigingen": "Huidige tekst", "Voorgestelde tekst", "Verwijderde tekst is rood en doorgestreept, toegevoegde tekst is groen en onderstreept." | each recommendation row expands to the same two-column tracked change, rendered by the existing `AmendmentDiffView` |
-| DcAmendement "Alleen de voorzitter of de secretaris kan de volgende stap zetten." | the same line under Accept and Reject for anyone else |
+| DcProposal "Het voorstel" and "Beslispunten" | a toggle "Regelnummers" above the text shows the line-numbered view; "Wijziging aanbevelen" sits next to it for the chair and secretary |
+| DcProposal "Amendementen" card ("Alle 2 bekijken", "Amendement indienen") | a sibling card "Aanbevolen wijzigingen" directly below it, same card style: per row the lines ("r. 4-5"), the first words, the status, and Accept / Reject |
+| DcAmendment "Tekstwijzigingen": "Huidige tekst", "Voorgestelde tekst", "Verwijderde tekst is rood en doorgestreept, toegevoegde tekst is groen en onderstreept." | each recommendation row expands to the same two-column tracked change, rendered by the existing `AmendmentDiffView` |
+| DcAmendment "Alleen de voorzitter of de secretaris kan de volgende stap zetten." | the same line under Accept and Reject for anyone else |
 
-The Zuiddrecht design session owns the canvas; this change asks it for the "Aanbevolen wijzigingen" card on DcVoorstel and does not edit the canvas.
+The Zuiddrecht design session owns the canvas; this change asks it for the "Aanbevolen wijzigingen" card on DcProposal and does not edit the canvas.
 
 ## What exists
 

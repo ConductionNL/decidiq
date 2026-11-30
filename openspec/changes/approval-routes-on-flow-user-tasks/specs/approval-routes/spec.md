@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Approval routes run as OpenRegister flows of user-task nodes instead of on decidiq's own engine (programme decision 64). Covers matrix rows rou-01, rou-04 and rou-16. Screens: DcBesluitRoute, DcBesluit, DcMijnActies, DcMijnInstellingen on the Zuiddrecht design canvas.
+Approval routes run as OpenRegister flows of user-task nodes instead of on decidiq's own engine (programme decision 64). Covers matrix rows rou-01, rou-04 and rou-16. Screens: DcDecisionRoute, DcDecision, DcMyActions, DcMySettings on the Zuiddrecht design canvas.
 
 ## ADDED Requirements
 

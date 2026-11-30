@@ -7,7 +7,7 @@
 
 ## Purpose
 
-A body's page shows whose term ends when and whether they can stand again, computed from memberships and position holds. Covers matrix row bod-07. Screen: board DcOrgaan on the Zuiddrecht design canvas.
+A body's page shows whose term ends when and whether they can stand again, computed from memberships and position holds. Covers matrix row bod-07. Screen: board DcGovernanceBody on the Zuiddrecht design canvas.
 
 ## ADDED Requirements
 

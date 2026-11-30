@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The motion page's tabs in the simple structure (boards DcVoorstel,
- * DcVoorstelOndertekenaars, DcStemvolgorde, DcMotieInStemming,
- * DcStemuitslag): Overview, Papers, Amendments, Voting and History in the
+ * The motion page's tabs in the simple structure (boards DcProposal,
+ * DcProposalSignatories, DcVotingOrder, DcMotionToVote,
+ * DcVoteResult): Overview, Papers, Amendments, Voting and History in the
  * strip, the facts and the two side blocks beside it. Every name the overlay
  * uses is checked against what it names: the declared widgets, the schema,
  * the registry and the Dutch catalogue.

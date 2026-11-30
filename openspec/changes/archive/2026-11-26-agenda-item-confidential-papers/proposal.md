@@ -25,7 +25,7 @@ Every compared system has this: NotuBiz marks a confidential item with a lock th
 
 ## What changes
 
-1. AgendaItem gets `public` (boolean, default true), shown as "Openbaar: Ja/Nee" in Kerngegevens on the item page (board DcAgendapunt). DigitalDocument gets the same field, shown as the "Openbaar" badge on each paper in the Stukken list. A paper of a non-public item is not public, whatever its own field says.
+1. AgendaItem gets `public` (boolean, default true), shown as "Openbaar: Ja/Nee" in Kerngegevens on the item page (board DcAgendaItem). DigitalDocument gets the same field, shown as the "Openbaar" badge on each paper in the Stukken list. A paper of a non-public item is not public, whatever its own field says.
 2. Imposing a `ConfidentialityRestriction` with scope item sets the item's `public` to false. Lifting it does not set it back: the griffier decides that, on the item page.
 3. OpenRegister read rules on AgendaItem and DigitalDocument: a non-public object is readable by the secretariat, the administrators, the members of the meeting's body and the users in the item's `authorisedReaders`. Everyone else gets no object, not an empty one.
 4. Papers of a non-public item are left out of the meeting pack folder and the public publication, and the item shows as "Besloten punt" without title text to people who may not read it.

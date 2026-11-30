@@ -1,6 +1,6 @@
 {
 	"$schema": "https://github.com/ConductionNL/nextcloud-vue/raw/main/src/schemas/app-manifest-v2.schema.json",
-	"_note": "The document page (board DcStuk): a paper of a meeting or an agenda item (digital-document) as a page of its own. Tabs Overview (its details and its file), Notes and History; what it is linked to beside them. The sections write their widget in place, because a sections panel inside a tab cannot look a sibling widget up by id. No menu entry: a document is reached from its meeting, its agenda item or the search page. Not built: the board's in-page viewer with page navigation and the accessibility check of the file, which have no source yet.",
+	"_note": "The document page (board DcDocument): a paper of a meeting or an agenda item (digital-document) as a page of its own. Tabs Overview (its details and its file), Notes and History; what it is linked to beside them. The sections write their widget in place, because a sections panel inside a tab cannot look a sibling widget up by id. No menu entry: a document is reached from its meeting, its agenda item or the search page. Not built: the board's in-page viewer with page navigation and the accessibility check of the file, which have no source yet.",
 	"pages": [
 		{
 			"id": "DocumentDetail",

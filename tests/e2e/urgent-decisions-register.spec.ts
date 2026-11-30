@@ -57,7 +57,7 @@ test('UrgentDecisions: filtering on waiting shows three rows, each with the pill
 	for (const row of await rows.all()) {
 		await expect(row.getByText('Yes', { exact: true })).toBeVisible()
 	}
-	// The count line counts the rows the selected filter shows (board DcSpoedbesluiten: "5 of 5 urgent decisions · newest first").
+	// The count line counts the rows the selected filter shows (board DcUrgentDecisions: "5 of 5 urgent decisions · newest first").
 	await expect(page.getByText(/3 of 3 urgent decisions/)).toBeVisible()
 })
 

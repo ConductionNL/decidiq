@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The action item page in the simple structure (board DcActie): the board's tabs, History
+ * The action item page in the simple structure (board DcAction): the board's tabs, History
  * last, and the facts beside them. Every name the overlay uses is checked
  * against what it names: the declared widgets, the schema, the registry and
  * the Dutch catalogue.

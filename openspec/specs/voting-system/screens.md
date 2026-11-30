@@ -1,5 +1,5 @@
 # Screens
 
-- DcStemronde https://identity.conduction.nl/screens/board?id=decidiq/DcStemronde
-- DcVoorstel https://identity.conduction.nl/screens/board?id=decidiq/DcVoorstel
-- DcVergaderingBesluiten https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingBesluiten
+- DcVotingRound https://identity.conduction.nl/screens/board?id=decidiq/DcVotingRound
+- DcProposal https://identity.conduction.nl/screens/board?id=decidiq/DcProposal
+- DcMeetingDecisions https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingDecisions

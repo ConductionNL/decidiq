@@ -3,7 +3,7 @@
 
 <!--
  The steps of a goal, Draft, Active and Achieved, with their dates, as one bar
- across the goal page (board DcDoel, goals-linked-to-decisions REQ-014).
+ across the goal page (board DcGoal, goals-linked-to-decisions REQ-014).
  Display only: it reads the goal the page already loaded.
 
  @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-014-the-goal-page-shows-subgoals-and-the-parent-goal

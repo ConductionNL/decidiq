@@ -10,7 +10,7 @@
  someone on this meeting leaves their other meetings unchanged.
 
  On a meeting without a governing body the organiser invites guests from
- outside by email (meeting-ad-hoc-with-guests, pla-20, board DcAdhocOverleg).
+ outside by email (meeting-ad-hoc-with-guests, pla-20, board DcAdhocMeeting).
 
  @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 -->

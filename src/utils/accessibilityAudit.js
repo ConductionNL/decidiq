@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The accessibility audit digest as the admin page shows it (board
- * DcBeheerSysteem, Toegankelijkheid). The digest is written by
+ * DcAdminSystem, Toegankelijkheid). The digest is written by
  * scripts/wcag-audit-report.mjs and handed over as initial state.
  */
 

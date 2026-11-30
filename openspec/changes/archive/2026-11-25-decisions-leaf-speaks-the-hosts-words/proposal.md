@@ -2,7 +2,7 @@
 
 ## Why
 
-The `decidesk-decisions` leaf speaks of its host as "this object": "Create proposal for this object", "No decision-making linked to this object yet." The page that mounts it knows the object. The board PqTicketBesluitvorming (pipelinq) draws an empty state titled "Geen besluit gekoppeld", the host's explanation under it, a primary "Voorstel maken voor dit ticket" and an "Openen in decidiq" link, and no collapse button. The leaf cannot translate the host's words, so the host must hand them over (nextcloud-vue `labels`, change leaf-labels-in-the-host-language).
+The `decidesk-decisions` leaf speaks of its host as "this object": "Create proposal for this object", "No decision-making linked to this object yet." The page that mounts it knows the object. The board PqTicketDecisions (pipelinq) draws an empty state titled "Geen besluit gekoppeld", the host's explanation under it, a primary "Voorstel maken voor dit ticket" and an "Openen in decidiq" link, and no collapse button. The leaf cannot translate the host's words, so the host must hand them over (nextcloud-vue `labels`, change leaf-labels-in-the-host-language).
 
 ## What changes
 

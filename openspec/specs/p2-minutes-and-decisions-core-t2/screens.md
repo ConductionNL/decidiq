@@ -1,3 +1,3 @@
 # Screens
 
-- DcNotulen https://identity.conduction.nl/screens/board?id=decidiq/DcNotulen
+- DcMinutes https://identity.conduction.nl/screens/board?id=decidiq/DcMinutes

@@ -5,7 +5,7 @@
  CnDecisionsTab — "Besluitvorming" sidebar tab for the
  `decidesk-decisions` integration leaf (ADR-019 / ADR-022).
 
- The card a host page shows the decidiq decisions on (dossiq DqZaakBesluiten):
+ The card a host page shows the decidiq decisions on (dossiq DqCaseDecisions):
  a title and a line under it, "Prepare decision", and per decision a row
  (initials, title, a meta line, a status pill, "Open in decidiq"), its route
  as a step bar, and a notice when the register says the drafter may take
@@ -480,7 +480,7 @@ export default {
 
 /* The route stands 28px under the row (12px here plus its 16px margin) and
    the notice 12px under the route; the last decision ends on its notice
-   (DqZaakBesluiten). */
+   (DqCaseDecisions). */
 .cn-decisions-tab__decision {
 	display: flex;
 	flex-direction: column;
@@ -552,7 +552,7 @@ export default {
 }
 
 /* A route step as the board draws it: a 6px bar, the step and its line on
-   the normal line height, 6px apart (DqZaakBesluiten, 49px a step). */
+   the normal line height, 6px apart (DqCaseDecisions, 49px a step). */
 .cn-decisions-tab__step {
 	display: flex;
 	flex-direction: column;
@@ -606,7 +606,7 @@ export default {
 	margin: 0;
 	padding: 10px 14px;
 	border-radius: 10px;
-	/* The board's light success ground (DqZaakBesluiten), the theme's
+	/* The board's light success ground (DqCaseDecisions), the theme's
 	   green-light token as the success badge reads it. */
 	background: var(--nl-color-green-light, #e7f3ea);
 	color: var(--nl-color-green-text, var(--color-success-text, #1e6b2a));

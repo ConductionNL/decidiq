@@ -1,5 +1,5 @@
 # Screens
 
-- DcBesluitRoute https://identity.conduction.nl/screens/board?id=decidiq/DcBesluitRoute
-- DcMijnInstellingen https://identity.conduction.nl/screens/board?id=decidiq/DcMijnInstellingen
-- DcBesluit https://identity.conduction.nl/screens/board?id=decidiq/DcBesluit
+- DcDecisionRoute https://identity.conduction.nl/screens/board?id=decidiq/DcDecisionRoute
+- DcMySettings https://identity.conduction.nl/screens/board?id=decidiq/DcMySettings
+- DcDecision https://identity.conduction.nl/screens/board?id=decidiq/DcDecision

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The goal page (board DcDoel): its progress lines, what contributes to it,
+ * The goal page (board DcGoal): its progress lines, what contributes to it,
  * its parent and its steps (goals-linked-to-decisions Task 4).
  *
  * Pure functions, so the widgets that draw them stay thin and Vitest can test

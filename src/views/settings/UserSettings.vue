@@ -22,7 +22,7 @@
  @spec openspec/specs/user-settings/spec.md
 -->
 <template>
-	<!-- Order and names follow board DcMijnInstellingen: Meldingen, Afwezigheid,
+	<!-- Order and names follow board DcMySettings: Meldingen, Afwezigheid,
 	     Weergave, Contact, Abonnementen; then the calendar subscription
 	     (platform-microsoft-365-calendar-and-teams, REQ-M365-003). -->
 	<NcAppSettingsSection id="decidiq-notifications" :name="t('decidiq', 'Notices')">

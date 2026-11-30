@@ -1,4 +1,4 @@
 # Screens
 
-- DcOrgaan https://identity.conduction.nl/screens/board?id=decidiq/DcOrgaan
-- DcZelfevaluatie https://identity.conduction.nl/screens/board?id=decidiq/DcZelfevaluatie
+- DcGovernanceBody https://identity.conduction.nl/screens/board?id=decidiq/DcGovernanceBody
+- DcSelfEvaluation https://identity.conduction.nl/screens/board?id=decidiq/DcSelfEvaluation

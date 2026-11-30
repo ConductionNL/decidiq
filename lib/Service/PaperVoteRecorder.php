@@ -4,7 +4,7 @@
  * Decidiq Paper Vote Recorder
  *
  * A named vote taken on paper, entered by the chair or the secretary (board
- * DcStemmenInvoeren): one ballot per member, each cast through the caster a
+ * DcEnterVotes): one ballot per member, each cast through the caster a
  * member's own vote goes through.
  *
  * @category Service
@@ -49,7 +49,7 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 
 	/**
 	 * Record a named vote taken on paper: one ballot per member, entered by
-	 * the chair or the secretary (board DcStemmenInvoeren).
+	 * the chair or the secretary (board DcEnterVotes).
 	 *
 	 * Every ballot goes through the caster a member's own vote goes through,
 	 * so the round must be open and each member must sit in the meeting, hold

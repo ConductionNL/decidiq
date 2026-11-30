@@ -470,7 +470,7 @@
 				</div>
 			</div>
 
-			<!-- A named vote taken on paper, entered by the chair or the secretary (board DcStemmenInvoeren). -->
+			<!-- A named vote taken on paper, entered by the chair or the secretary (board DcEnterVotes). -->
 			<NcButton
 				v-if="isRoundOpen && isChairOrSecretary && canEnterPaperVotes"
 				data-testid="record-votes-open"

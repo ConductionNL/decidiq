@@ -28,7 +28,7 @@
 			The user settings dialog. Every per-person preference lives here;
 			decidiq has no Nextcloud personal settings page and no
 			/user-settings page (Ruben, 11 Oct 2026). The five sections follow
-			board DcMijnInstellingen; the library draws credentials, the tour
+			board DcMySettings; the library draws credentials, the tour
 			replay and integrations after them. Its generic notifications pane
 			is hidden: the board draws one Meldingen section, decidiq's own.
 		-->

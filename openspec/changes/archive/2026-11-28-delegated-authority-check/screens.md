@@ -1,3 +1,3 @@
 # Screens
 
-- DcMandaat https://identity.conduction.nl/screens/board?id=decidiq/DcMandaat
+- DcMandate https://identity.conduction.nl/screens/board?id=decidiq/DcMandate

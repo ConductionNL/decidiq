@@ -17,13 +17,13 @@ The unit tests pin the declaration (`PortalContributionProviderTest`) and the gu
 ### In scope
 
 1. One end-to-end requirement: a contribution submitted on the portal reaches decidiq moderation and is listed back to the resident with its moderation status.
-2. A Playwright run with portaliq and decidiq on one instance, as DcMijnInspraak draws the resident's side.
+2. A Playwright run with portaliq and decidiq on one instance, as DcMyParticipation draws the resident's side.
 3. Fixes in decidiq that the run finds, if any.
 
 ### Out of scope
 
 - The portal pages themselves: they are portaliq's (portal-contribution-contract).
-- Signing up to speak at a meeting, which DcMijnInspraak also draws. No decidiq row asks for it yet.
+- Signing up to speak at a meeting, which DcMyParticipation also draws. No decidiq row asks for it yet.
 
 ## Matrix rows
 

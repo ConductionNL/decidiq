@@ -2,7 +2,7 @@
 
 ## Why
 
-On a dossiq case (COMPDIFF r25e DqZaakBesluiten, 25 Oct) the decisions card read "Prepare decision", "From decision-making in decidiq, shown here", "drafted by ... on ..." and "not yet", although l10n/nl.json translates all of them. A host page loads only its own app's translations; decidiq's leaf mounts there without decidiq's.
+On a dossiq case (COMPDIFF r25e DqCaseDecisions, 25 Oct) the decisions card read "Prepare decision", "From decision-making in decidiq, shown here", "drafted by ... on ..." and "not yet", although l10n/nl.json translates all of them. A host page loads only its own app's translations; decidiq's leaf mounts there without decidiq's.
 
 ## What changes
 

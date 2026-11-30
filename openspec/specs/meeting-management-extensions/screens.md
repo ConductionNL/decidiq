@@ -1,4 +1,4 @@
 # Screens
 
-- DcMijnActies https://identity.conduction.nl/screens/board?id=decidiq/DcMijnActies
-- DcVergaderingPlanning https://identity.conduction.nl/screens/board?id=decidiq/DcVergaderingPlanning
+- DcMyActions https://identity.conduction.nl/screens/board?id=decidiq/DcMyActions
+- DcMeetingSchedule https://identity.conduction.nl/screens/board?id=decidiq/DcMeetingSchedule

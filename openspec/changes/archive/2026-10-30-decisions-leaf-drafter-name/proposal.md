@@ -3,7 +3,7 @@
 ## Why
 
 The decisions card (decisions-leaf-board-card) named a decision's drafter by its proposer, else by the owner's account
-id ("pieter"). The DqZaakBesluiten board reads "opgesteld door Pieter Jansen" and shows "PJ".
+id ("pieter"). The DqCaseDecisions board reads "opgesteld door Pieter Jansen" and shows "PJ".
 
 ## What changes
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A decision can serve an organisation goal, and the goal page shows every object that works towards it with counts that stay current. Follows board DcDoel. Covers row fol-09 (decision 100).
+A decision can serve an organisation goal, and the goal page shows every object that works towards it with counts that stay current. Follows board DcGoal. Covers row fol-09 (decision 100).
 
 ## ADDED Requirements
 

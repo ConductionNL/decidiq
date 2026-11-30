@@ -4,7 +4,7 @@ Read at decidiq development `a13c5382`.
 
 ## Screen
 
-Board **DcAgendapunt** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83).
+Board **DcAgendaItem** on the Zuiddrecht design canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a, page dcb81aee8d83).
 
 | Board element | This change |
 |---|---|
@@ -12,7 +12,7 @@ Board **DcAgendapunt** on the Zuiddrecht design canvas (https://claude.ai/artifa
 | Stukken list: per paper the badge "Openbaar" | the badge is the paper's `public` field; on a non-public item every paper shows "Besloten" |
 | Header: "Agendapunt 7", type, phase | unchanged for authorised readers; others see "Besloten punt" and the number only |
 
-The geheimhouding itself is recorded in the Geheimhoudingen register (board DcRegisters) and shown on the decision (DcBesluit); this change links to it from the item when one exists.
+The geheimhouding itself is recorded in the Geheimhoudingen register (board DcRegisters) and shown on the decision (DcDecision); this change links to it from the item when one exists.
 
 ## What exists
 

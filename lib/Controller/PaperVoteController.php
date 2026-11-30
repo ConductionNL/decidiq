@@ -3,7 +3,7 @@
 /**
  * Decidiq Paper Vote Controller
  *
- * Takes a named vote taken on paper (board DcStemmenInvoeren). Only the
+ * Takes a named vote taken on paper (board DcEnterVotes). Only the
  * chair or the secretary of the round's meeting may enter it.
  *
  * @category Controller
@@ -62,7 +62,7 @@ class PaperVoteController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Record a named vote taken on paper (board DcStemmenInvoeren).
+	 * Record a named vote taken on paper (board DcEnterVotes).
 	 *
 	 * POST /api/voting-rounds/{id}/recorded-votes
 	 * Body: { "votes": [ { "participant": "<uuid>", "value": "for"|"against"|"abstain" } ] }

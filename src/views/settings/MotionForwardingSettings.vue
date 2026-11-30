@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- Admin settings panel: forward motions (board DcBeheer, Moties doorsturen).
+ Admin settings panel: forward motions (board DcAdmin, Moties doorsturen).
  The administrator decides whether a motion forwarded to another body waits
  for the chair of that body. MotionForwardingService reads the switch.
 

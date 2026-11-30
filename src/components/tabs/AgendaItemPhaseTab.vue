@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- Detail widget: the phase of an agenda item as a stage line, as DcAgendapunt
+ Detail widget: the phase of an agenda item as a stage line, as DcAgendaItem
  draws it (agenda-item-phase-is-declared, REQ-LIV-011). Forming a picture,
  forming an opinion, deciding, with the item's phase marked. An informational
  item has no phase and shows a short note instead. Read-only: the chair moves
