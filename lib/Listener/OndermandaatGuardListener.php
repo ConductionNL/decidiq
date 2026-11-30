@@ -70,7 +70,12 @@ class OndermandaatGuardListener implements IEventListener {
 			return;
 		}
 
-		$entity = $this->changedEntity(event: $event);
+		$entity = null;
+		if ($event instanceof ObjectUpdatingEvent) {
+			$entity = $event->getNewObject();
+		} else {
+			$entity = $event->getObject();
+		}
 
 		if (is_object($entity) === false) {
 			return;
@@ -100,23 +105,6 @@ class OndermandaatGuardListener implements IEventListener {
 			$this->refuse(event: $event, message: 'The toedeling was not saved: its ondermandaat chain could not be checked. Try again in a moment.');
 		}
 	}//end handle()
-
-	/**
-	 * The object being written: the new object on an update, the object on a create.
-	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
-	 *
-	 * @return mixed
-	 *
-	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
-	 */
-	private function changedEntity(ObjectCreatingEvent|ObjectUpdatingEvent $event): mixed {
-		if ($event instanceof ObjectUpdatingEvent) {
-			return $event->getNewObject();
-		}
-
-		return $event->getObject();
-	}//end changedEntity()
 
 	/**
 	 * Why the save lacks something it must carry, or null when it is complete.
