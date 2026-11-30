@@ -44,63 +44,42 @@ class ApprovalTaskDecisionListenerTest extends TestCase {
 	 * @return Event The event.
 	 */
 	private function terminalEvent(array $fields): Event {
-		// Explicit getters, not __call: the listener duck-types with
-		// method_exists(), which a __call fake would silently fail — the fake
-		// would test a listener that never sees a field.
+		// OpenRegister's Task declares none of these getters: Entity::__call
+		// serves them. The fake does the same, so a listener that probes with
+		// method_exists() (always false on the real Task) fails here too.
 		$task = new class ($fields) {
 			/**
-			 * @param array<string, mixed> $fields The canned values.
+			 * @param array<string, mixed> $fields The canned values, by getter name.
 			 */
 			public function __construct(private array $fields) {
 			}
 
 			/**
+			 * Serve the canned getters, as Entity::__call does.
+			 *
+			 * @param string            $name      The getter.
+			 * @param array<int, mixed> $arguments The arguments.
+			 *
 			 * @return mixed The canned value.
 			 */
-			public function getTemplateId(): mixed {
-				return ($this->fields['getTemplateId'] ?? null);
-			}
+			public function __call(string $name, array $arguments): mixed {
+				$known = [
+					'getTemplateId',
+					'getState',
+					'getObjectUuid',
+					'getCompletedBy',
+					'getOutcome',
+					'getComment',
+					'getUuid',
+					'getOnBehalfOf',
+					'getMandate',
+					'getResultText',
+				];
+				if (in_array($name, $known, true) === true) {
+					return ($this->fields[$name] ?? null);
+				}
 
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getState(): mixed {
-				return ($this->fields['getState'] ?? null);
-			}
-
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getObjectUuid(): mixed {
-				return ($this->fields['getObjectUuid'] ?? null);
-			}
-
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getCompletedBy(): mixed {
-				return ($this->fields['getCompletedBy'] ?? null);
-			}
-
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getOutcome(): mixed {
-				return ($this->fields['getOutcome'] ?? null);
-			}
-
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getComment(): mixed {
-				return ($this->fields['getComment'] ?? null);
-			}
-
-			/**
-			 * @return mixed The canned value.
-			 */
-			public function getUuid(): mixed {
-				return ($this->fields['getUuid'] ?? null);
+				throw new \BadMethodCallException($name);
 			}
 		};
 

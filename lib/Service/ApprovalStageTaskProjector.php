@@ -246,7 +246,8 @@ class ApprovalStageTaskProjector implements ApprovalStageTaskProjectorInterface 
 		$task = $tasks->import(data: $data, actor: $assignee);
 
 		$uuid = '';
-		if (is_object($task) === true && method_exists($task, 'getUuid') === true) {
+		// OpenRegister's Task serves getUuid() through Entity::__call: method_exists() is false for it.
+		if (is_object($task) === true && is_callable([$task, 'getUuid']) === true) {
 			$uuid = (string)$task->getUuid();
 		}
 

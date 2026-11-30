@@ -90,14 +90,30 @@ class ApprovalStageTaskProjectorTest extends TestCase {
 			public function import(array $data, ?string $actor): object {
 				$this->imported[] = $data;
 
+				// OpenRegister's Task serves getUuid() through Entity::__call, not as a declared method.
 				return new class {
 					/**
 					 * The uuid.
 					 *
-					 * @return string The uuid.
+					 * @var string
 					 */
-					public function getUuid(): string {
-						return 'task-1';
+					protected string $uuid = 'task-1';
+
+					/**
+					 * Serve getX() for a declared property, as Entity::__call does.
+					 *
+					 * @param string            $name      The method.
+					 * @param array<int, mixed> $arguments The arguments.
+					 *
+					 * @return mixed The property value.
+					 */
+					public function __call(string $name, array $arguments): mixed {
+						$property = lcfirst(substr($name, 3));
+						if (str_starts_with($name, 'get') === true && property_exists($this, $property) === true) {
+							return $this->$property;
+						}
+
+						throw new \BadMethodCallException($name);
 					}
 				};
 			}
