@@ -90,6 +90,7 @@ export default {
 		 *
 		 * @param {string} status The status.
 		 * @return {string}
+		 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-005-aggregate-accessibility-report-per-body-and-period
 		 */
 		statusLabel(status) {
 			return (
