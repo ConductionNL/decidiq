@@ -46,6 +46,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -56,6 +57,13 @@ use OCP\IUserSession;
  * @spec openspec/specs/apphost-adoption/spec.md
  */
 class DashboardController extends Controller {
+
+	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 *
+	 * @var string
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_completed_version';
 	/**
 	 * Constructor.
 	 *
@@ -64,6 +72,7 @@ class DashboardController extends Controller {
 	 * @param IUserSession  $userSession  The current session, for the acting user.
 	 * @param IGroupManager $groupManager Group manager, used only for the admin test.
 	 * @param IAppConfig    $appConfig    App config, read for the structure setting.
+	 * @param IConfig|null  $config       User values, read for the walkthrough preferences the page carries.
 	 *
 	 * @return void
 	 */
@@ -73,6 +82,7 @@ class DashboardController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly IAppConfig $appConfig,
+		private readonly ?IConfig $config=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -128,6 +138,8 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState('isAdmin', $isAdmin);
 		$this->initialState->provideInitialState(MenuStructure::KEY, $this->menuStructure());
 
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): array => $this->walkthroughPreferences());
+
 		return new TemplateResponse($this->appName, 'index');
 	}//end renderIndex()
 
@@ -149,4 +161,41 @@ class DashboardController extends Controller {
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructure::KEY, '')
 		);
 	}//end menuStructure()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or an empty list when they cannot be read.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them; carried here, those two requests leave
+	 * the page's boot burst (filinq#2644). Each is the user value
+	 * PreferencesController keeps: `pref_` plus the key in lower case with only
+	 * a-z, 0-9 and `-` kept. An empty list (signed out, no config) is not an
+	 * object, so the shell asks the endpoint as before.
+	 *
+	 * @return array{seen?: string|null, progress?: string|null} The preferences, or an empty list.
+	 *
+	 * @spec openspec/specs/apphost-adoption/spec.md
+	 */
+	private function walkthroughPreferences(): array {
+		$user = $this->userSession->getUser();
+		if ($this->config === null || $user === null) {
+			return [];
+		}
+
+		$read = function (string $key) use ($user): ?string {
+			$safeKey = substr((string)preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 64);
+			$value   = (string)$this->config?->getUserValue(userId: $user->getUID(), appName: AppIdentity::APP_ID, key: 'pref_'.$safeKey, default: '');
+			if ($value === '') {
+				return null;
+			}
+
+			return $value;
+		};
+
+		return [
+			'seen'     => $read(self::WALKTHROUGH_KEY),
+			'progress' => $read(self::WALKTHROUGH_KEY.'-progress'),
+		];
+	}//end walkthroughPreferences()
 }//end class
