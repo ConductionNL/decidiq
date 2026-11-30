@@ -44,9 +44,9 @@ class SaveGuardEventTest extends TestCase {
 		$old     = $this->createMock(ObjectEntity::class);
 		$new     = $this->createMock(ObjectEntity::class);
 
-		self::assertSame($created, (new SaveGuardEvent())->entityOf(event: new ObjectCreatingEvent($created)));
-		self::assertSame($new, (new SaveGuardEvent())->entityOf(event: new ObjectUpdatingEvent($new, $old)));
-		self::assertNull((new SaveGuardEvent())->entityOf(event: new Event()));
+		self::assertSame(expected: $created, actual: (new SaveGuardEvent())->entityOf(event: new ObjectCreatingEvent($created)));
+		self::assertSame(expected: $new, actual: (new SaveGuardEvent())->entityOf(event: new ObjectUpdatingEvent($new, $old)));
+		self::assertNull(actual: (new SaveGuardEvent())->entityOf(event: new Event()));
 	}//end testTheEntityIsTheOneAboutToBeSaved()
 
 	/**
@@ -55,10 +55,11 @@ class SaveGuardEventTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFirstSchemaKeyDecides(): void {
-		self::assertTrue((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'Meeting'], schema: 'meeting'));
-		self::assertFalse((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'motion', 'schema' => 'meeting'], schema: 'meeting'));
-		self::assertTrue((new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => '', '_schema' => 7, 'schema' => 'meeting'], schema: 'meeting'));
-		self::assertNull((new SaveGuardEvent())->namesSchema(row: ['title' => 'x', 'schema' => ''], schema: 'meeting'));
+		self::assertTrue(condition: (new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'Meeting'], schema: 'meeting'));
+		self::assertFalse(condition: (new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => 'motion', 'schema' => 'meeting'], schema: 'meeting'));
+		self::assertTrue(
+			condition: (new SaveGuardEvent())->namesSchema(row: ['_schemaSlug' => '', '_schema' => 7, 'schema' => 'meeting'], schema: 'meeting'));
+		self::assertNull(actual: (new SaveGuardEvent())->namesSchema(row: ['title' => 'x', 'schema' => ''], schema: 'meeting'));
 	}//end testTheFirstSchemaKeyDecides()
 
 	/**
