@@ -136,6 +136,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
 	public function createDecision(array $decisionData, string $actorId): array {
 		try {
@@ -199,19 +200,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			'lifecycle' => 'draft',
 		];
 
-		// `decisionDate` is `format: date-time`; an empty string is not a valid
-		// value for it, so it is only written when the caller supplied one.
-		$decisionDate = trim((string)($decisionData['decisionDate'] ?? ''));
-		if ($decisionDate !== '') {
-			$object['decisionDate'] = $decisionDate;
-		}
-
-		// The governance body the request named: its domain policy governs
-		// the decision's transitions (DecisionContextResolver::resolveDomain).
-		$governanceBody = trim((string)($decisionData['governanceBody'] ?? ''));
-		if ($governanceBody !== '') {
-			$object['governanceBody'] = $governanceBody;
-		}
+		$object = $this->withOptionalFields(object: $object, decisionData: $decisionData);
 
 		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
 		if ($object === null) {
@@ -229,6 +218,33 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 		);
 
 	}//end createDecision()
+
+	/**
+	 * The decision with the optional fields the caller supplied: its decision
+	 * date and the governance body that decides it.
+	 *
+	 * Both are formatted fields (`date-time`, `uuid`), and an empty string is
+	 * not a valid value for either, so each is written only when the caller
+	 * supplied a non-empty string. Without a governance body the decision's
+	 * domain resolves to the fail-closed restricted one (REQ-DDE-009).
+	 *
+	 * @param array<string, mixed> $object       The decision built so far
+	 * @param array<string, mixed> $decisionData The caller's decision data
+	 *
+	 * @return array<string, mixed> The decision with the supplied optional fields
+	 *
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 */
+	private function withOptionalFields(array $object, array $decisionData): array {
+		foreach (['decisionDate', 'governanceBody'] as $field) {
+			$value = ($decisionData[$field] ?? null);
+			if (is_string($value) === true && trim($value) !== '') {
+				$object[$field] = trim($value);
+			}
+		}
+
+		return $object;
+	}//end withOptionalFields()
 
 	/**
 	 * Look up the id of an existing Decision matching the provenance tuple.
