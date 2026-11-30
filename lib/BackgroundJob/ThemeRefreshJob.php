@@ -72,6 +72,8 @@ class ThemeRefreshJob extends TimedJob {
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The TimedJob signature.
+	 *
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
 	 */
 	protected function run(mixed $argument): void {

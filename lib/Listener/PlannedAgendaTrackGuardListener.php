@@ -86,10 +86,13 @@ class PlannedAgendaTrackGuardListener implements IEventListener {
 		}
 
 		// The new object on an update, the object on a create.
+		$entity = null;
+		if ($event instanceof ObjectCreatingEvent) {
+			$entity = $event->getObject();
+		}
+
 		if ($event instanceof ObjectUpdatingEvent) {
 			$entity = $event->getNewObject();
-		} else {
-			$entity = $event->getObject();
 		}
 
 		if (is_object($entity) === false) {

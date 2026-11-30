@@ -71,10 +71,12 @@ class OndermandaatGuardListener implements IEventListener {
 		}
 
 		$entity = null;
+		if ($event instanceof ObjectCreatingEvent) {
+			$entity = $event->getObject();
+		}
+
 		if ($event instanceof ObjectUpdatingEvent) {
 			$entity = $event->getNewObject();
-		} else {
-			$entity = $event->getObject();
 		}
 
 		if (is_object($entity) === false) {

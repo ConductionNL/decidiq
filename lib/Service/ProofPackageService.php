@@ -539,7 +539,9 @@ class ProofPackageService implements ProofPackageServiceInterface {
 			$lines[] = sprintf('%s (versie %s), vastgesteld %s', $minutes['title'], (string)($minutes['version'] ?? '-'), $minutes['approvedAt']);
 			$lines[] = '';
 			$lines[] = $minutes['content'];
-		} else {
+		}
+
+		if ($minutes['approved'] !== true) {
 			$lines[] = '_' . $minutes['note'] . '_';
 		}
 

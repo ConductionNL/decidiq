@@ -309,7 +309,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 
 		$proposals = $this->fetchValidatedProposals(budgetId: $budgetId);
 
-		usort($proposals, [self::class, 'compareProposals']);
+		usort($proposals, static fn (array $a, array $b): int => self::compareProposals(a: $a, b: $b));
 
 		$allocated = 0.0;
 		$ranked = [];

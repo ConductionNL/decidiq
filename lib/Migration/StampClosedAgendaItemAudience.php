@@ -28,6 +28,7 @@ use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Re-saves each non-public agenda item without a governance body, so the confidentiality
@@ -58,7 +59,7 @@ class StampClosedAgendaItemAudience implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Give Decidiq non-public agenda items and their papers their governance body';
 	}//end getName()
@@ -72,7 +73,7 @@ class StampClosedAgendaItemAudience implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/tasks.md#task-1-fields-and-read-rules
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — no agenda items to stamp.');
