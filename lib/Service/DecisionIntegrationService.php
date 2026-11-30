@@ -206,6 +206,13 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			$object['decisionDate'] = $decisionDate;
 		}
 
+		// The governance body the request named: its domain policy governs
+		// the decision's transitions (DecisionContextResolver::resolveDomain).
+		$governanceBody = trim((string)($decisionData['governanceBody'] ?? ''));
+		if ($governanceBody !== '') {
+			$object['governanceBody'] = $governanceBody;
+		}
+
 		$object = (new TakenDecisionRecord())->apply(object: $object, decisionData: $decisionData);
 		if ($object === null) {
 			return [

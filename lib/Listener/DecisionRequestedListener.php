@@ -207,6 +207,15 @@ class DecisionRequestedListener implements IEventListener {
 			$decisionData['record'] = $record;
 		}
 
+		// The governance body the delegating app names (dossiq: the one its
+		// case type declares on the approval gate). Its domain decides which
+		// transitions the decision may take; without it the domain resolves
+		// to restricted and nothing can be decided (decision 30 Nov 2026).
+		$body = ($payload['governanceBody'] ?? null);
+		if (is_string($body) === true && trim($body) !== '') {
+			$decisionData['governanceBody'] = trim($body);
+		}
+
 		return $decisionData;
 	}//end buildDecisionData()
 }//end class
