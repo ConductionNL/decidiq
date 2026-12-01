@@ -90,32 +90,33 @@ if (require.main === module) {
 }
 
 /**
- * Check every built chunk under js/ and exit non-zero on a finding.
+ * The dexie version package-lock.json resolves, or null when unreadable.
+ *
+ * @return {string|null} The locked version.
  */
-function main() {
-	if (!fs.existsSync(jsDir)) {
-		console.log(
-			'i dexie singleton: js/ not built yet, skipping (run npm run build first)',
-		)
-		process.exit(0)
-	}
-
-	let expected = null
+function lockedVersion() {
 	try {
 		const lock = JSON.parse(
 			fs.readFileSync(path.join(repoRoot, 'package-lock.json'), 'utf8'),
 		)
-		expected =
-			(lock.packages
-				&& lock.packages['node_modules/dexie']
-				&& lock.packages['node_modules/dexie'].version)
-			|| null
+		const entry = lock.packages && lock.packages['node_modules/dexie']
+		return (entry && entry.version) || null
 	} catch (e) {
 		console.log(
 			`i dexie singleton: could not read package-lock.json (${e.message}); checking chunk agreement only`,
 		)
+		return null
 	}
+}
 
+/**
+ * Every (chunk, version) pair under js/ that embeds Dexie. Exits non-zero on
+ * a chunk that embeds Dexie without a recognisable version marker: a guard
+ * that cannot see must say so rather than pass.
+ *
+ * @return {Array<{file: string, version: string}>} The findings.
+ */
+function scanChunks() {
 	const findings = []
 	for (const name of fs.readdirSync(jsDir).sort()) {
 		if (!name.endsWith('.js')) {
@@ -127,9 +128,6 @@ function main() {
 		}
 		const versions = versionsIn(text)
 		if (versions.size === 0) {
-			// A chunk carries Dexie's error string but no recognisable version
-			// literal. The marker contract changed, so the guard can no longer
-			// see, and a guard that cannot see must say so rather than pass.
 			console.error(
 				`x dexie singleton: js/${name} embeds Dexie (sentinel found) but no semVer literal matched; update SEMVER_RE in ${path.basename(__filename)}`,
 			)
@@ -139,6 +137,22 @@ function main() {
 			findings.push({ file: name, version: v })
 		}
 	}
+	return findings
+}
+
+/**
+ * Check every built chunk under js/ and exit non-zero on a finding.
+ */
+function main() {
+	if (!fs.existsSync(jsDir)) {
+		console.log(
+			'i dexie singleton: js/ not built yet, skipping (run npm run build first)',
+		)
+		process.exit(0)
+	}
+
+	const expected = lockedVersion()
+	const findings = scanChunks()
 
 	if (findings.length === 0) {
 		console.log('+ dexie singleton: no built chunk embeds Dexie')
