@@ -58,7 +58,7 @@
     "@vueuse/core": "^15.0.0",
     "dexie": "^4.4.6",
     "dompurify": "^3.4.15",
-    "gridstack": "^12.6.0",
+    "gridstack": "^14.1.1",
     "marked": "^18.0.14",
     "pdfjs-dist": "4.10.38",
     "pinia": "^3.0.3",
