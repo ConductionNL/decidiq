@@ -27,8 +27,13 @@
 //   Dexie's own duplicate check ships in every copy of the library, so a
 //   built chunk embeds Dexie exactly when it contains the error string
 //   "Two different versions of Dexie". Inside such a chunk the version
-//   literal survives minification as `semVer:"x.y.z"` (Dexie.semVer). Both
-//   markers were verified against the released production bundles.
+//   literal survives minification as `semVer:"x.y.z"` (Dexie.semVer) when
+//   the production wrapper is bundled (dexie <= 4.4.6). From dexie 4.4.7 the
+//   import wrapper bundles the unminified build, whose version is a variable
+//   (`var DEXIE_VERSION = '4.4.7'`, `semVer: DEXIE_VERSION`), which the
+//   minifier renames to `semVer:bn` beside `bn="4.4.7"`; the identifier is
+//   then resolved to its string literal in the same chunk. Both shapes were
+//   verified against the released bundles.
 //
 // WHEN IT RUNS
 //
@@ -50,82 +55,131 @@ const jsDir = path.join(repoRoot, 'js')
 
 const SENTINEL = 'Two different versions of Dexie'
 const SEMVER_RE = /semVer\s*[:=]\s*["']([0-9][0-9A-Za-z.+-]*)["']/g
+const SEMVER_IDENT_RE = /semVer\s*:\s*([A-Za-z_$][\w$]*)\s*[,}]/g
 
-if (!fs.existsSync(jsDir)) {
-	console.log(
-		'i dexie singleton: js/ not built yet, skipping (run npm run build first)',
-	)
-	process.exit(0)
-}
-
-let expected = null
-try {
-	const lock = JSON.parse(
-		fs.readFileSync(path.join(repoRoot, 'package-lock.json'), 'utf8'),
-	)
-	expected =
-		(lock.packages
-			&& lock.packages['node_modules/dexie']
-			&& lock.packages['node_modules/dexie'].version)
-		|| null
-} catch (e) {
-	console.log(
-		`i dexie singleton: could not read package-lock.json (${e.message}); checking chunk agreement only`,
-	)
-}
-
-const findings = []
-for (const name of fs.readdirSync(jsDir).sort()) {
-	if (!name.endsWith('.js')) {
-		continue
-	}
-	const text = fs.readFileSync(path.join(jsDir, name), 'utf8')
-	if (!text.includes(SENTINEL)) {
-		continue
-	}
+/**
+ * The Dexie versions one built chunk declares: `semVer:"x.y.z"` literals, and
+ * `semVer:<identifier>` resolved to the string literal that identifier is
+ * assigned in the same chunk.
+ *
+ * @param {string} text The chunk source.
+ * @return {Set<string>} The versions found; empty when no marker matched.
+ */
+function versionsIn(text) {
 	const versions = new Set()
 	for (const m of text.matchAll(SEMVER_RE)) {
 		versions.add(m[1])
 	}
-	if (versions.size === 0) {
-		// A chunk carries Dexie's error string but no recognisable version
-		// literal. The marker contract changed, so the guard can no longer
-		// see, and a guard that cannot see must say so rather than pass.
+	for (const m of text.matchAll(SEMVER_IDENT_RE)) {
+		const ident = m[1].replace(/\$/g, '\\$')
+		const assign = new RegExp(
+			`(?:^|[^\\w$.])${ident}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`,
+			'g',
+		)
+		for (const a of text.matchAll(assign)) {
+			versions.add(a[1])
+		}
+	}
+	return versions
+}
+
+module.exports = { versionsIn }
+
+if (require.main === module) {
+	main()
+}
+
+/**
+ * The dexie version package-lock.json resolves, or null when unreadable.
+ *
+ * @return {string|null} The locked version.
+ */
+function lockedVersion() {
+	try {
+		const lock = JSON.parse(
+			fs.readFileSync(path.join(repoRoot, 'package-lock.json'), 'utf8'),
+		)
+		const entry = lock.packages && lock.packages['node_modules/dexie']
+		return (entry && entry.version) || null
+	} catch (e) {
+		console.log(
+			`i dexie singleton: could not read package-lock.json (${e.message}); checking chunk agreement only`,
+		)
+		return null
+	}
+}
+
+/**
+ * Every (chunk, version) pair under js/ that embeds Dexie. Exits non-zero on
+ * a chunk that embeds Dexie without a recognisable version marker: a guard
+ * that cannot see must say so rather than pass.
+ *
+ * @return {Array<{file: string, version: string}>} The findings.
+ */
+function scanChunks() {
+	const findings = []
+	for (const name of fs.readdirSync(jsDir).sort()) {
+		if (!name.endsWith('.js')) {
+			continue
+		}
+		const text = fs.readFileSync(path.join(jsDir, name), 'utf8')
+		if (!text.includes(SENTINEL)) {
+			continue
+		}
+		const versions = versionsIn(text)
+		if (versions.size === 0) {
+			console.error(
+				`x dexie singleton: js/${name} embeds Dexie (sentinel found) but no semVer literal matched; update SEMVER_RE in ${path.basename(__filename)}`,
+			)
+			process.exit(1)
+		}
+		for (const v of versions) {
+			findings.push({ file: name, version: v })
+		}
+	}
+	return findings
+}
+
+/**
+ * Check every built chunk under js/ and exit non-zero on a finding.
+ */
+function main() {
+	if (!fs.existsSync(jsDir)) {
+		console.log(
+			'i dexie singleton: js/ not built yet, skipping (run npm run build first)',
+		)
+		process.exit(0)
+	}
+
+	const expected = lockedVersion()
+	const findings = scanChunks()
+
+	if (findings.length === 0) {
+		console.log('+ dexie singleton: no built chunk embeds Dexie')
+		process.exit(0)
+	}
+
+	const distinct = [...new Set(findings.map((f) => f.version))].sort()
+
+	for (const f of findings) {
+		console.log(`  js/${f.file}: dexie ${f.version}`)
+	}
+
+	if (distinct.length > 1) {
 		console.error(
-			`x dexie singleton: js/${name} embeds Dexie (sentinel found) but no semVer literal matched; update SEMVER_RE in ${path.basename(__filename)}`,
+			`x dexie singleton: ${distinct.length} different Dexie versions in one chunk set (${distinct.join(', ')}). Loading any two of these chunks in one page throws at module init and the SPA never mounts. Rebuild from a clean js/ with a single resolved dexie.`,
 		)
 		process.exit(1)
 	}
-	for (const v of versions) {
-		findings.push({ file: name, version: v })
+
+	if (expected && distinct[0] !== expected) {
+		console.error(
+			`x dexie singleton: built chunks carry dexie ${distinct[0]} but package-lock.json resolves ${expected}. A chunk is stale, or a dependency vendors its own copy. Rebuild from a clean js/.`,
+		)
+		process.exit(1)
 	}
-}
 
-if (findings.length === 0) {
-	console.log('+ dexie singleton: no built chunk embeds Dexie')
-	process.exit(0)
-}
-
-const distinct = [...new Set(findings.map((f) => f.version))].sort()
-
-for (const f of findings) {
-	console.log(`  js/${f.file}: dexie ${f.version}`)
-}
-
-if (distinct.length > 1) {
-	console.error(
-		`x dexie singleton: ${distinct.length} different Dexie versions in one chunk set (${distinct.join(', ')}). Loading any two of these chunks in one page throws at module init and the SPA never mounts. Rebuild from a clean js/ with a single resolved dexie.`,
+	console.log(
+		`+ dexie singleton: one Dexie version (${distinct[0]}) across ${findings.length} chunk(s)${expected ? ', matching the lockfile' : ''}`,
 	)
-	process.exit(1)
 }
-
-if (expected && distinct[0] !== expected) {
-	console.error(
-		`x dexie singleton: built chunks carry dexie ${distinct[0]} but package-lock.json resolves ${expected}. A chunk is stale, or a dependency vendors its own copy. Rebuild from a clean js/.`,
-	)
-	process.exit(1)
-}
-
-console.log(
-	`+ dexie singleton: one Dexie version (${distinct[0]}) across ${findings.length} chunk(s)${expected ? ', matching the lockfile' : ''}`,
-)

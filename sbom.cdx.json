@@ -2604,8 +2604,8 @@
       "type": "library",
       "name": "canvas-android-arm64",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-android-arm64@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-android-arm64@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2614,15 +2614,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-android-arm64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-android-arm64@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8638422a19ed3eff7eb787241f299dc74a6160d7155be18a411e8bcf0db313ea4e5633a99529adc7d9cd3649d38db1032dcb8b66a035cbcb9f2a0d577e07edcd"
+              "content": "0ad33ed1789ea9cf23332226eac3cb6e7bc3bade3f0664803fe1d09db6f03dcc37646f9b635361c2776da4ecc03dc35b20fc96ba24a1485f7dfc96bbbd87976f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2639,8 +2639,8 @@
       "type": "library",
       "name": "canvas-darwin-arm64",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-darwin-arm64@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-darwin-arm64@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2649,15 +2649,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-arm64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-darwin-arm64@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d8f72cc11682ecbcbae390c6b7cf3ffffcee143849c4961d280b35b94de67e4d5ab58917b9f81c80b7c1a64e939b5da709005a36dd70a726ee3d9e2a3a14e8f0"
+              "content": "0dace5696c136b5c487513a903c7bde6db54e3235e765e9bad76ea066faea6843fd56229983bb8cf06a7629e9fb4621bae332577f3a324ad79905ac33d62e811"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2674,8 +2674,8 @@
       "type": "library",
       "name": "canvas-darwin-x64",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-darwin-x64@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-darwin-x64@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2684,15 +2684,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-darwin-x64@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-darwin-x64@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "78f359b63ee9348bdafec899320f8799b7a8ce4223a94218768ca61fc1da037a8aecb7f314de1630133c1ba1d0f590be1f7f839e7e69aad897a602f291a3ce87"
+              "content": "5d4f73163791bac7de3f8f7f0e4e0236abcccf13a206dae5e90a329dda765b19342e12718225218523062c8ae2a62a5964a7ca24ea3587f93c16cc0c564d0fb8"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2709,8 +2709,8 @@
       "type": "library",
       "name": "canvas-linux-arm-gnueabihf",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm-gnueabihf@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm-gnueabihf@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2719,15 +2719,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm-gnueabihf@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm-gnueabihf/-/canvas-linux-arm-gnueabihf-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm-gnueabihf/-/canvas-linux-arm-gnueabihf-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "779703078f28585194f3f5cf854385025c9281bfd502eec3facf1f8b9e4ad4f71f83c68fa651d6a8c8226e154b53c932ecfca0fdfba254bcf835fdc9ad24ee50"
+              "content": "db8475308f197164aba94e6b0fe8517a55aca04c4c738068f2f45b20881ee1fe57f7b3f8a6facf308315d1ee6ccd2c94f72e5a17c800f82097c16591c05b6162"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2744,8 +2744,8 @@
       "type": "library",
       "name": "canvas-linux-arm64-gnu",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm64-gnu@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm64-gnu@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2754,15 +2754,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-gnu@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ac3c60c51bbaf51bc3957fdb87da36d83c4bb06afc12ab0d828b4bf7e470404d52d1bd1ca9e6adaacc3a696e399ae926d01e360c801a01a70a69843c72a4b59f"
+              "content": "da9c71025437c13631a999eea978506c4e2c4ef2c2d7f75892e3e9b9d8200a0bd05d16fa2989ba2b4d5400bda45aaa644ea166cba9077c88cb27ff3abd084e9d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2779,8 +2779,8 @@
       "type": "library",
       "name": "canvas-linux-arm64-musl",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm64-musl@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-arm64-musl@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2789,15 +2789,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-arm64-musl@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-musl/-/canvas-linux-arm64-musl-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-musl/-/canvas-linux-arm64-musl-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2b79835bae8dfb14f6fd5e37f6ed5a94500d881523744c7680b88d6270a652cbdae6364cc564e369f058c13cd82be10c14c1eb52869bb94f93d4120fe4281b61"
+              "content": "f8ab24f2295b99b038a0cbbe05f38bfd664c783634678d136e5b61a92f12b2be8aecc15787def4eced47dee25c571dc7ee99575ac0eec9c19a8b6d050513b4b2"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2814,8 +2814,8 @@
       "type": "library",
       "name": "canvas-linux-riscv64-gnu",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-riscv64-gnu@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-riscv64-gnu@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2824,15 +2824,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-riscv64-gnu@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-riscv64-gnu/-/canvas-linux-riscv64-gnu-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-riscv64-gnu/-/canvas-linux-riscv64-gnu-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9a8a2a5014c8b1c719a67a100b8360ac2d6fe82d6fa1fdfd7ad2cd327070098fa9d206a3589bc01cb190ea0fe01b24b962ba435be19e7d2378f82bdcaf4f145b"
+              "content": "07b6347258d49ff91398389227babde1ac44bd03092e82595fc1437fcf8976f024422511dad1e70e8986231b47b2f5c69b37f7504ef7e9876dbcd2c47c20e376"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2849,8 +2849,8 @@
       "type": "library",
       "name": "canvas-linux-x64-gnu",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-x64-gnu@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-x64-gnu@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2859,15 +2859,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-gnu@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d5e0af90309ace6ec5161b13ec37c639d49a1e06552b76edfdd4819791161ce5a69f3f88ee3f2d3ec789aaa0fcd4d17e307db58ca50ae304120e337499d8674e"
+              "content": "d7fef2f18c79f3d3dc404f17baf73464b47012c8c0d45a277d5f995944b8b3ea7023a01ae62f951d4840bfea51d7af7603e9888ee687e45a47f3df8214ad0d9e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2884,8 +2884,8 @@
       "type": "library",
       "name": "canvas-linux-x64-musl",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-x64-musl@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-linux-x64-musl@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2894,15 +2894,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-linux-x64-musl@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-musl/-/canvas-linux-x64-musl-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-musl/-/canvas-linux-x64-musl-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "db46ab4fa967235f52ebca8d9628bbdd34840db102360ccccf612995d0b557799916e4647ae8d791c79b464d0b4497bd484500a286222e891f315898f085fbc8"
+              "content": "7e23bdd2f15db7d2aadeffac3c749ccf36e9462d824ccc7a35075f0f7d737c915ea2e5d547c11e886c87a57b95e70c04eae8bb2102e65531eaed4cf7574c6aff"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2919,8 +2919,8 @@
       "type": "library",
       "name": "canvas-win32-arm64-msvc",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-win32-arm64-msvc@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-win32-arm64-msvc@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2929,15 +2929,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-win32-arm64-msvc@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-win32-arm64-msvc/-/canvas-win32-arm64-msvc-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-win32-arm64-msvc/-/canvas-win32-arm64-msvc-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0d91454f5c08020dfb2c9c37ef284c4457e3013777bd34338d9d58922f2edaf84ee878b9544e8155a190d5a683bbbc5be22304af3fbd10ec23a52ef173115e07"
+              "content": "08e66bcf18461a95b03fedf132da690f3dc9ef270b2ac2197c294ac40989459151e6c5668ae8f2f92867332ce642dcd3ce91489f1933437e66680c588d1f3c90"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2954,8 +2954,8 @@
       "type": "library",
       "name": "canvas-win32-x64-msvc",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-win32-x64-msvc@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas-win32-x64-msvc@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2964,15 +2964,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas-win32-x64-msvc@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3324f58f79870b6f8bbb8a418bd98ac8c261b4fe94ee4ec495d63bb23fee4b980903ae604d7b7c31e7c94172c9a3977fbd96ee5a67f1ce411435cfeead5de91c"
+              "content": "a0fccf2eb165a31fcd01ca95553f261da5c5d05b10d975d7de75b2fe5e7257f364b3105ff55fe79c27acf8ee5fcfec73cf00cd5632f910e93bfac8b3e4799f08"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2989,8 +2989,8 @@
       "type": "library",
       "name": "canvas",
       "group": "@napi-rs",
-      "version": "0.1.100",
-      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas@0.1.100",
+      "version": "1.2.1",
+      "bom-ref": "decidiq@0.1.0|@napi-rs/canvas@1.2.1",
       "scope": "optional",
       "licenses": [
         {
@@ -2999,15 +2999,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40napi-rs/canvas@0.1.100",
+      "purl": "pkg:npm/%40napi-rs/canvas@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-0.1.100.tgz",
+          "url": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c6095803aab75cee4fdc1349631559d4857b0cb563a753f2ea7c1a83cf189edad2fb7bca1f261c32a5d54b8673b499b0cf6b86bf3d455a123fe0b81b479b900c"
+              "content": "75314960a8b8784f58afd1652e2ee137f43ed795559a99c0d47aca913cc642e5a2570e4c5812f6ade2d701a5d4304366ccac6d96a602b42a75348790ab1fae10"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -11086,8 +11086,8 @@
     {
       "type": "library",
       "name": "dexie",
-      "version": "4.4.6",
-      "bom-ref": "decidiq@0.1.0|dexie@4.4.6",
+      "version": "4.4.7",
+      "bom-ref": "decidiq@0.1.0|dexie@4.4.7",
       "licenses": [
         {
           "license": {
@@ -11095,15 +11095,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/dexie@4.4.6",
+      "purl": "pkg:npm/dexie@4.4.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.6.tgz",
+          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8493ff04eea68c1fad5fa853a083b5926c582cd9ae9fdd3061b7dca00a0ba4a1320d86a5fe4df7760d1301fa147b64c3b1b6cba1523396327704dd946d1e443a"
+              "content": "c1e9858829770d30a77f3caa7a95135f5ba06d86e44ebc3768464e1bb62300e5281100798393eb132c0fce4e49a5b5ff4b1a90f48be3529c420c8123a0e5847c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -11607,43 +11607,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/es-errors"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "es-module-lexer",
-      "version": "2.3.2",
-      "bom-ref": "decidiq@0.1.0|es-module-lexer@2.3.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/es-module-lexer@2.3.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a681c6a4e4400688c926e72757d29b39abc44d6f250559e98645bbec4479fc1439173ee85d2a0235e93b207def4799d18ddb04cfddba89b1585fc2ad2d099dcb"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/es-module-lexer"
         }
       ]
     },
@@ -13335,8 +13298,8 @@
     {
       "type": "library",
       "name": "gridstack",
-      "version": "12.6.0",
-      "bom-ref": "decidiq@0.1.0|gridstack@12.6.0",
+      "version": "14.1.1",
+      "bom-ref": "decidiq@0.1.0|gridstack@14.1.1",
       "licenses": [
         {
           "license": {
@@ -13344,15 +13307,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/gridstack@12.6.0",
+      "purl": "pkg:npm/gridstack@14.1.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/gridstack/-/gridstack-12.6.0.tgz",
+          "url": "https://registry.npmjs.org/gridstack/-/gridstack-14.1.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "754aeab28ae64b26c59ffd8fe03cfc020a6b7ed283e5efc8895ed4982d172d053e1befd6b6401e16209234ba001a13c35e827f3bad57b63de096363f0ecf37c9"
+              "content": "ee8c68b2bfe1b61798d900a038db7232dfe54004b4cffdf8690a626fb5ff5440d35ac20d222250fda23bfb2540be85b5188ec18510656e8fe05e55e12ccfcb3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18051,8 +18014,8 @@
     {
       "type": "library",
       "name": "pdfjs-dist",
-      "version": "4.10.38",
-      "bom-ref": "decidiq@0.1.0|pdfjs-dist@4.10.38",
+      "version": "6.5.438",
+      "bom-ref": "decidiq@0.1.0|pdfjs-dist@6.5.438",
       "licenses": [
         {
           "license": {
@@ -18060,15 +18023,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/pdfjs-dist@4.10.38",
+      "purl": "pkg:npm/pdfjs-dist@6.5.438",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+          "url": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fd8ddf705ad7100b0c8c95de2fd27cf991bd534d4b6ee59a632a6f0d6db2716d632f6ebd2f78ecdc35418c3274529f4da75baa0d7b03ad18a11c036164e97075"
+              "content": "be0f0fc35c7e0052b2e00303be1b9697970e615f1debdf14a0400da0516173bf61a970e7650aa7397a31c371c6f74ed61ce8352583af2e13fbe7a6e875d171a4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -22427,8 +22390,8 @@
     {
       "type": "library",
       "name": "webpack-sources",
-      "version": "3.7.0",
-      "bom-ref": "decidiq@0.1.0|webpack-sources@3.7.0",
+      "version": "3.7.1",
+      "bom-ref": "decidiq@0.1.0|webpack-sources@3.7.1",
       "licenses": [
         {
           "license": {
@@ -22436,15 +22399,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/webpack-sources@3.7.0",
+      "purl": "pkg:npm/webpack-sources@3.7.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/webpack-sources/-/webpack-sources-3.7.0.tgz",
+          "url": "https://registry.npmjs.org/webpack-sources/-/webpack-sources-3.7.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3dd5216c2c9cc048224b5841fc504392c58a83f6ac84022e24aab075b3e7f3f7455605392f142206f1b48ece954512333ee8ccad2b5809ccf2c29f363f42969e"
+              "content": "99cc6cec0d8bb04770b0da906eeaea4b84073d1d826b7346a6551a927e89e463d0be7559e280f820ce0525c4f77fc0153767b612c8ee215c4a8f8ae8ac7bf2b9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -22497,8 +22460,8 @@
     {
       "type": "library",
       "name": "webpack",
-      "version": "5.112.2",
-      "bom-ref": "decidiq@0.1.0|webpack@5.112.2",
+      "version": "5.113.0",
+      "bom-ref": "decidiq@0.1.0|webpack@5.113.0",
       "licenses": [
         {
           "license": {
@@ -22506,15 +22469,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/webpack@5.112.2",
+      "purl": "pkg:npm/webpack@5.113.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/webpack/-/webpack-5.112.2.tgz",
+          "url": "https://registry.npmjs.org/webpack/-/webpack-5.113.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "076b69d4b23d0fc195a4f0eaa6b76dd76ba44e45d76a18fd333a92589ab87da48f80e50cec2759686001e87acbffc13a5306c1a5d8f8bf35836caa059d5a14ea"
+              "content": "ab9e221742cd68001d2c4b776a5f6a3170b6cc046f731ecb54a8c7a7e1318c24641b1d0cf1399ac061c05f2917c287d6cf184dccf4c087790b557bcd834125e0"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -22535,7 +22498,7 @@
           "type": "library",
           "name": "mime-db",
           "version": "1.54.0",
-          "bom-ref": "decidiq@0.1.0|webpack@5.112.2|mime-db@1.54.0",
+          "bom-ref": "decidiq@0.1.0|webpack@5.113.0|mime-db@1.54.0",
           "licenses": [
             {
               "license": {
