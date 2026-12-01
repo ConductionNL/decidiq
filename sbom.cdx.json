@@ -15615,8 +15615,8 @@
     {
       "type": "library",
       "name": "marked",
-      "version": "18.2.1",
-      "bom-ref": "decidiq@0.1.0|marked@18.2.1",
+      "version": "18.4.0",
+      "bom-ref": "decidiq@0.1.0|marked@18.4.0",
       "licenses": [
         {
           "license": {
@@ -15624,15 +15624,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/marked@18.2.1",
+      "purl": "pkg:npm/marked@18.4.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/marked/-/marked-18.2.1.tgz",
+          "url": "https://registry.npmjs.org/marked/-/marked-18.4.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8a2e1bc424c2aaac294fce9765680936cf999c021992c98b19831589603b3c321760878da35c7a703757dc93a2a7d34cfdc23aa7ccf9ec5c6588009ba13aee30"
+              "content": "7af6efa1a8813c53b6964da44a421baf08cf32e5ff1e32b279f3dd65bb7071cb09598f75c652c5fd2cc1e6146c00ec12b73b66282d3d8be206b1471360cb7ffc"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
