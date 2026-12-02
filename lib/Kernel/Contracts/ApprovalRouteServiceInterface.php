@@ -54,14 +54,16 @@ interface ApprovalRouteServiceInterface {
 	 *
 	 * @param string $subject The subject's uuid.
 	 * @param string $subjectSchema The subject's schema slug.
+	 * @param string $subjectRegister The subject's register; '' when unknown,
+	 *        and the subject is then found by uuid outside decidiq's register.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the subject cannot be reached.
 	 *
-	 * @spec openspec/specs/approval-routes/spec.md
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
-	public function assertSubjectAccessible(string $subject, string $subjectSchema): void;
+	public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void;
 
 	/**
 	 * The held-route request for an ad-hoc route as a caller sent it: the
