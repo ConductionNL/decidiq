@@ -85,6 +85,13 @@ class ApprovalRouteServiceTest extends TestCase {
 			public array $rows = ['decision-stage' => [], 'approval-action' => [], 'authority-delegation' => []];
 
 			/**
+			 * Objects of other apps' registers, keyed by uuid.
+			 *
+			 * @var array<string, array<string, mixed>>
+			 */
+			public array $foreign = [];
+
+			/**
 			 * @var int
 			 */
 			private int $counter = 0;
@@ -251,6 +258,26 @@ class ApprovalRouteServiceTest extends TestCase {
 		$this->assertSame('pending', (string)$stages[1]['status']);
 		$this->assertSame('pending', (string)$stages[2]['status']);
 	}//end testARouteIsHeldFromNamedPeopleInOrder()
+
+	/**
+	 * A route held on another app's object (a dossiq document lives in dossiq's
+	 * register, not decidiq's) reads its owner where the object lives.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	public function testARouteOnAnotherAppsObjectIsHeld(): void {
+		$this->objectService->foreign['document-9'] = ['id' => 'document-9', '@self' => ['owner' => 'd.devries']];
+
+		$stages = $this->service()->holdFor(
+			request: new HeldRouteRequest(subject: 'document-9', subjectSchema: 'informatieobject', actors: ['j.jansen', 'b.bakker'])
+		);
+
+		$this->assertCount(2, $stages);
+		$this->assertSame('active', (string)$stages[0]['status']);
+		$this->assertSame('pending', (string)$stages[1]['status']);
+	}//end testARouteOnAnotherAppsObjectIsHeld()
 
 	/**
 	 * A held route says it had no template, so a surface that finds no route row
@@ -442,7 +469,18 @@ class ApprovalRouteServiceTest extends TestCase {
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
+				// Live OpenRegister refuses a schema the named register does not
+				// carry (dossiq's document), and reads an object by uuid alone
+				// across every register.
+				if ($register === 'decidiq' && $schema === 'informatieobject') {
+					throw new \RuntimeException('Schema slug "' . $schema . '" is not carried by register "decidiq"');
+				}
+
 				$row = ($state->rows[(string)$schema][(string)$id] ?? null);
+				if ($schema === null) {
+					$row = ($state->foreign[(string)$id] ?? null);
+				}
+
 				if ($row === null) {
 					return null;
 				}
