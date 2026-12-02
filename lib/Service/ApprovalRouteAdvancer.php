@@ -200,10 +200,15 @@ final class ApprovalRouteAdvancer {
 	 *
 	 * @return string The owner, or an empty string when the subject cannot be read.
 	 *
+	 * The subject is read where it lives: a route held on another app's object
+	 * (a dossiq `informatieobject`) is not in decidiq's register, and asking
+	 * decidiq's register for it is refused by OpenRegister, which used to fail
+	 * every route on such a subject after the access check had let it through.
+	 *
 	 * @spec openspec/specs/approval-routes/spec.md
 	 */
 	public function ownerOf(string $subject, string $subjectSchema): string {
-		$object = $this->store->find(schema: $subjectSchema, uuid: $subject);
+		$object = $this->store->findSubject(uuid: $subject, schema: $subjectSchema);
 		if (is_array($object) === false) {
 			return '';
 		}
