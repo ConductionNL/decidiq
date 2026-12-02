@@ -258,15 +258,15 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
 	public function testClearancePassesTheSubjectsRegister(): void {
-		$this->session->method('getUser')->willReturn($this->user('alice'));
-		$this->params(['subject' => 'doc-1', 'subjectSchema' => 'informatieobject', 'subjectRegister' => 'dossiq']);
+		$this->session->method('getUser')->willReturn($this->user(uid: 'alice'));
+		$this->params(params: ['subject' => 'doc-1', 'subjectSchema' => 'informatieobject', 'subjectRegister' => 'dossiq']);
 		$this->service->expects($this->once())->method('assertSubjectAccessible')
 			->with('doc-1', 'informatieobject', 'dossiq')
 			->willThrowException(new \RuntimeException('Subject not found'));
 
 		$result = $this->controller()->clearance();
 
-		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $result->getStatus());
 
 	}//end testClearancePassesTheSubjectsRegister()
 

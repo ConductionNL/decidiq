@@ -52,7 +52,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(ObjectServiceInterface::class);
+		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -61,11 +61,11 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	 * @return ApprovalRouteService The service.
 	 */
 	private function service(): ApprovalRouteService {
-		$store = new RegisterObjectStore($this->objects);
+		$store = new RegisterObjectStore(objectService: $this->objects);
 
 		return new ApprovalRouteService(
 			store: $store,
-			guard: new ApprovalStageGuard(new MandateDirectory($store)),
+			guard: new ApprovalStageGuard(mandates: new MandateDirectory(store: $store)),
 			mapper: new ApprovalRouteStepMapper(),
 		);
 	}//end service()
@@ -76,7 +76,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject The row.
 	 */
 	private function row(): ObjectEntityInterface {
-		$row = $this->createMock(ObjectEntityInterface::class);
+		$row = $this->createMock(originalClassName: ObjectEntityInterface::class);
 		$row->method('jsonSerialize')->willReturn(['id' => 'doc-1']);
 
 		return $row;
@@ -102,7 +102,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 
 		$this->service()->assertSubjectAccessible(subject: 'doc-1', subjectSchema: 'informatieobject');
 
-		self::assertSame([['doc-1', 'decidiq', 'informatieobject'], ['doc-1', null, null]], $seen);
+		self::assertSame(expected: [['doc-1', 'decidiq', 'informatieobject'], ['doc-1', null, null]], actual: $seen);
 	}//end testAnotherAppsSubjectIsReadOutsideDecidiqsRegister()
 
 	/**
@@ -114,7 +114,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 		$this->objects->expects($this->once())->method('find')->with(
 			'doc-1',
 			$this->callback(
-				static fn (ObjectFindOptions $options): bool => $options->register === 'dossiq' && $options->schema === 'informatieobject'
+				callback: static fn (ObjectFindOptions $options): bool => $options->register === 'dossiq' && $options->schema === 'informatieobject'
 			)
 		)->willReturn($this->row());
 
@@ -137,8 +137,8 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 			}
 		);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('This subject cannot be reached');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'This subject cannot be reached');
 		$this->service()->assertSubjectAccessible(subject: 'doc-1', subjectSchema: 'informatieobject');
 	}//end testAForeignSubjectTheCallerCannotReachIsRefused()
 
@@ -150,7 +150,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	public function testAMissingDecidiqSubjectIsRefusedWithoutAFallback(): void {
 		$this->objects->expects($this->once())->method('find')->willReturn(null);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$this->service()->assertSubjectAccessible(subject: 'd-1', subjectSchema: 'decision');
 	}//end testAMissingDecidiqSubjectIsRefusedWithoutAFallback()
 
@@ -162,6 +162,6 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	public function testFindForeignWithoutAUuidReadsNothing(): void {
 		$this->objects->expects($this->never())->method('find');
 
-		self::assertNull((new RegisterObjectStore($this->objects))->findForeign(uuid: ' '));
+		self::assertNull(actual: (new RegisterObjectStore(objectService: $this->objects))->findForeign(uuid: ' '));
 	}//end testFindForeignWithoutAUuidReadsNothing()
 }//end class
