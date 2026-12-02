@@ -105,7 +105,11 @@ class ApprovalRouteController extends Controller {
 			// to start a sign-off route on someone else's object; this asks
 			// whether the caller can reach the subject at all, and OpenRegister's
 			// RBAC answers as the acting user.
-			$this->service->assertSubjectAccessible(subject: $subject, subjectSchema: $subjectSchema);
+			$this->service->assertSubjectAccessible(
+				subject: $subject,
+				subjectSchema: $subjectSchema,
+				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+			);
 
 			// Held or instantiated, depending on the route's origin. See
 			// stagesFor() for why an adhoc route writes no template row.
@@ -367,7 +371,11 @@ class ApprovalRouteController extends Controller {
 		}
 
 		try {
-			$this->service->assertSubjectAccessible(subject: $subject, subjectSchema: $subjectSchema);
+			$this->service->assertSubjectAccessible(
+				subject: $subject,
+				subjectSchema: $subjectSchema,
+				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+			);
 			$clearance = $this->clearanceService->clearanceFor(
 				routes: $this->service->routesWithStagesFor(subject: $subject)
 			);

@@ -174,6 +174,83 @@ class RegisterObjectStore {
 	}//end find()
 
 	/**
+	 * Read ONE object that may live OUTSIDE decidiq's register.
+	 *
+	 * A route's subject is often another app's object (a dossiq document, a
+	 * case): {@see self::find()} pins the read to decidiq's register, and
+	 * OpenRegister refuses a schema slug that register does not carry. This
+	 * reads in the register the caller names, and with no register at all it
+	 * lets OpenRegister search every table by uuid alone.
+	 *
+	 * Runs as the acting user like find(): OR's register RBAC and multitenancy
+	 * decide, and an object the caller may not reach comes back null.
+	 *
+	 * @param string $uuid The object's uuid.
+	 * @param string $register The register slug or id; '' searches every register.
+	 * @param string $schema The schema slug or id; only used with a register.
+	 *
+	 * @return array<string, mixed>|null The object, or null.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
+	 */
+	public function findForeign(string $uuid, string $register = '', string $schema = ''): ?array {
+		if (trim($uuid) === '') {
+			return null;
+		}
+
+		$options = new ObjectFindOptions();
+		if (trim($register) !== '' && trim($schema) !== '') {
+			$options = new ObjectFindOptions(register: $register, schema: $schema);
+		} else if (trim($register) !== '') {
+			$options = new ObjectFindOptions(register: $register);
+		}
+
+		$entity = $this->objectService->find(id: $uuid, options: $options);
+		if ($entity === null) {
+			return null;
+		}
+
+		return $this->normalise(row: $entity);
+	}//end findForeign()
+
+	/**
+	 * Read a route's subject in the register it lives in, as the acting user.
+	 *
+	 * A subject named with its register is read there. Without one, decidiq's
+	 * own register is asked first; when OpenRegister refuses because that
+	 * register does not carry the schema (a dossiq `informatieobject`), the
+	 * subject is read by uuid across every register instead. A schema decidiq
+	 * DOES carry whose object is absent stays null: the fallback answers
+	 * "wrong register", never "not allowed".
+	 *
+	 * @param string $uuid The subject's uuid.
+	 * @param string $schema The subject's schema slug.
+	 * @param string $register The subject's register; '' when unknown.
+	 *
+	 * @return array<string, mixed>|null The subject, or null.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
+	 */
+	public function findSubject(string $uuid, string $schema, string $register = ''): ?array {
+		if (trim($register) !== '') {
+			return $this->findForeign(uuid: $uuid, register: $register, schema: $schema);
+		}
+
+		try {
+			return $this->find(schema: $schema, uuid: $uuid);
+		} catch (\Throwable $e) {
+			// Decidiq's register does not carry this schema: the subject is
+			// another app's object, so read it by uuid wherever it lives.
+			return $this->findForeign(uuid: $uuid);
+		}
+	}//end findSubject()
+
+
+	/**
 	 * Read objects.
 	 *
 	 * @param string $schema The schema slug.

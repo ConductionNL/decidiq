@@ -378,16 +378,26 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * so OR's register RBAC and multitenancy decide. A user who cannot reach the
 	 * subject gets nothing back, and nothing back is a refusal.
 	 *
+	 * THE SUBJECT MAY BE ANOTHER APP'S OBJECT (REQ-AR-008 holds a route on a
+	 * document). A subject named with its register is read there. Without one,
+	 * decidiq's own register is asked first; when OpenRegister refuses because
+	 * that register does not carry the schema (a dossiq `informatieobject`),
+	 * the subject is read by uuid across every register instead. Both reads
+	 * still run as the acting user, so the check stays an authorisation check.
+	 * A schema decidiq DOES carry whose object is not there is still refused:
+	 * the fallback answers "wrong register", never "not allowed".
+	 *
 	 * @param string $subject The subject's uuid.
 	 * @param string $subjectSchema The subject's schema slug.
+	 * @param string $subjectRegister The subject's register; '' when unknown.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the subject cannot be reached.
 	 *
-	 * @spec openspec/specs/approval-routes/spec.md
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
-	public function assertSubjectAccessible(string $subject, string $subjectSchema): void {
+	public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void {
 		if ($subject === '' || $subjectSchema === '') {
 			throw new RuntimeException('A subject and its schema are required.');
 		}
@@ -396,7 +406,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		// applies filters to the object's own JSON properties and its identity
 		// lives in `@self`, so the filter form matches nothing and reads as
 		// "unreachable" for every subject that exists (dossiq#1686's class).
-		if ($this->store->find(schema: $subjectSchema, uuid: $subject) === null) {
+		if ($this->store->findSubject(uuid: $subject, schema: $subjectSchema, register: $subjectRegister) === null) {
 			throw new RuntimeException('This subject cannot be reached, so no route may be started on it.');
 		}
 	}//end assertSubjectAccessible()
