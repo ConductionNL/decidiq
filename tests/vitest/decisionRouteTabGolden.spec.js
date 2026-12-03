@@ -11,7 +11,7 @@
  */
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
-import { routeFromFlowRun } from '../../src/utils/routeFromFlowRun.js'
+import { makerIds, routeFromFlowRun, withMakerNames } from '../../src/utils/routeFromFlowRun.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const FILE = path.resolve(
@@ -52,7 +52,13 @@ function tab(answers = {}) {
 			},
 		},
 		'@nextcloud/router': { generateUrl: (url) => url },
-		'../../utils/routeFromFlowRun.js': { routeFromFlowRun },
+		'../../utils/routeFromFlowRun.js': { makerIds, routeFromFlowRun, withMakerNames },
+		'../../integrations/decisionCard.js': {
+			async userDisplayNames(uids) {
+				log.push(['userDisplayNames', uids])
+				return Object.fromEntries(uids.filter((uid) => uid === 'wouter').map((uid) => [uid, 'Wouter Dijkstra']))
+			},
+		},
 	})
 	const vm = instanceOf(component, { objectId: answers.objectId ?? 'd-1' })
 	return { component, vm, log }
@@ -170,6 +176,11 @@ describe('DecisionRouteTab golden runs', () => {
 		expect(vm.stages.map((s) => s.status)).toEqual(['decided', 'pending'])
 		expect(vm.stages[0].substitute).toBe('lisa')
 		expect(vm.currentStage).toBe('')
+		// The person step says who decides by display name; the body step keeps its own.
+		expect(log).toContainEqual(['userDisplayNames', ['wouter']])
+		expect(vm.stages[0].assignedPerson).toEqual({ id: 'wouter', name: 'Wouter Dijkstra' })
+		expect(vm.makerName(vm.stages[0])).toBe('Wouter Dijkstra')
+		expect(vm.stages[1].assignedPerson).toBeUndefined()
 	})
 
 	// REQ-ARF-004: a step sent back shows its return as an outcome of its own.

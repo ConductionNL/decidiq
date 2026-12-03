@@ -223,3 +223,36 @@ export function routeFromFlowRun(route, tasks) {
 		decided: stages.filter((s) => s.status === 'decided').length,
 	}
 }
+
+/**
+ * The rows with the person each person step names as its decision maker, by
+ * display name, so the route tab says who decides instead of "Unassigned". A
+ * flow-run row carries the step's actor as a user id only; a name that could
+ * not be read falls back to the id.
+ *
+ * @param {Array<object>} stages The rows routeFromFlowRun gives.
+ * @param {Object<string, string>} names Display names by user id.
+ * @return {Array<object>} The rows, each person row with `assignedPerson` set.
+ * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ */
+export function withMakerNames(stages, names) {
+	return (Array.isArray(stages) ? stages : []).map((row) => {
+		if (row.decisionMakerType !== 'person' || !row.actor || row.assignedPerson) {
+			return row
+		}
+		const name = (names && names[row.actor]) || row.actor
+		return { ...row, assignedPerson: { id: row.actor, name } }
+	})
+}
+
+/**
+ * The user ids the person rows name, for one display-name lookup.
+ *
+ * @param {Array<object>} stages The rows.
+ * @return {Array<string>} The distinct user ids.
+ */
+export function makerIds(stages) {
+	return [...new Set((Array.isArray(stages) ? stages : [])
+		.filter((row) => row.decisionMakerType === 'person' && row.actor)
+		.map((row) => String(row.actor)))]
+}
