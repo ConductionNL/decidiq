@@ -288,6 +288,22 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testTheFirstStepReturnsOnlyToTheSender()
 
 	/**
+	 * Every step's last exit, the plain return, has no condition: OpenRegister refuses a node whose exits are all
+	 * conditional, and a run with such a node fails on its first step.
+	 */
+	public function testEveryStepsPlainReturnIsItsElse(): void {
+		$flow = $this->compiler->compile(self::raadscyclus());
+		foreach (['step-1-1', 'step-3-1'] as $id) {
+			$exits = self::node($flow, $id)['exits'];
+			$last  = $exits[count($exits) - 1];
+			$this->assertSame('returned', $last['id'], $id);
+			$this->assertArrayNotHasKey('condition', $last, $id);
+			$conditioned = array_filter($exits, static fn (array $exit): bool => isset($exit['condition']) === false);
+			$this->assertCount(1, $conditioned, $id.' has exactly one else');
+		}
+	}//end testEveryStepsPlainReturnIsItsElse()
+
+	/**
 	 * Entering an order writes the decision's route fields; the write matches the run's decision.
 	 */
 	public function testEnteringAnOrderWritesTheDecisionsRouteFields(): void {
@@ -344,6 +360,10 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 		$this->assertStringStartsWith('decidiq-approval-route:route-1:', $this->compiler->flowName($route));
 		$this->assertSame($this->compiler->flowName($route), $this->compiler->compile($route)['name']);
 		$this->assertNotSame($this->compiler->flowName($route), $this->compiler->flowName($changed));
+		// The compiled shape is part of the version: a flow written by the compiler before the plain return became
+		// the else carried the steps' bare hash, and is not reused.
+		$bare = substr(hash('sha256', (string)json_encode($route['steps'])), 0, 12);
+		$this->assertStringEndsNotWith(':'.$bare, $this->compiler->flowName($route));
 	}//end testTheFlowIsKeyedOnTheRouteAndItsVersion()
 
 	/**

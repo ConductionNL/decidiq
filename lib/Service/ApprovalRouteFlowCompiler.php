@@ -85,6 +85,14 @@ class ApprovalRouteFlowCompiler {
 	public const SUBSTITUTE_KEY = 'substitute';
 
 	/**
+	 * The shape of the flow this compiler writes, part of every flow's version.
+	 *
+	 * A flow is reused by name, so a change to what the compiler writes for the same steps must change the name, or
+	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition).
+	 */
+	private const COMPILED_SHAPE = 'shape-2:';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ApprovalRouteFlowCapabilities $capabilities What the installed OpenRegister offers.
@@ -316,6 +324,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * A named return comes before the plain return, so "returned to step 1"
 	 * goes to step 1 and only a return that names no step goes to the sender.
+	 * The plain return carries no condition: it is the node's else.
 	 *
 	 * @param string    $key     The step's outcome key.
 	 * @param list<int> $earlier The orders before this one.
@@ -337,7 +346,10 @@ class ApprovalRouteFlowCompiler {
 			];
 		}
 
-		$exits[] = ['id' => self::OUTCOME_RETURNED, 'condition' => ['==' => [$outcome, self::OUTCOME_RETURNED]]];
+		// The plain return is the else: OpenRegister refuses a node whose exits are all conditional, since a token no
+		// condition takes would strand the run. Every outcome but approved, advised, rejected and a named return is a
+		// return to the sender, which is what an unknown outcome should be too.
+		$exits[] = ['id' => self::OUTCOME_RETURNED];
 
 		return $exits;
 	}//end exitsOf()
@@ -621,6 +633,6 @@ class ApprovalRouteFlowCompiler {
 	 * @return string The version.
 	 */
 	private static function versionOf(array $route): string {
-		return substr(hash('sha256', (string)json_encode($route['steps'] ?? [])), 0, 12);
+		return substr(hash('sha256', self::COMPILED_SHAPE.(string)json_encode($route['steps'] ?? [])), 0, 12);
 	}//end versionOf()
 }//end class
