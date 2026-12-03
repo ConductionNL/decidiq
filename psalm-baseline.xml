@@ -1252,7 +1252,7 @@
   </file>
   <file src="lib/Service/ApprovalRouteService.php">
     <MissingOverrideAttribute>
-      <code><![CDATA[public function assertSubjectAccessible(string $subject, string $subjectSchema): void {]]></code>
+      <code><![CDATA[public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void {]]></code>
       <code><![CDATA[public function heldRouteFrom(array $route, string $subject, string $subjectSchema): HeldRouteRequest {]]></code>
       <code><![CDATA[public function holdFor(HeldRouteRequest $request): array {]]></code>
       <code><![CDATA[public function instantiate(]]></code>
