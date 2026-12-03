@@ -213,7 +213,8 @@ import { CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
-import { routeFromFlowRun } from '../../utils/routeFromFlowRun.js'
+import { userDisplayNames } from '../../integrations/decisionCard.js'
+import { makerIds, routeFromFlowRun, withMakerNames } from '../../utils/routeFromFlowRun.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -585,7 +586,7 @@ export default {
 					fetchRunTasks(decision.approvalRun),
 				])
 				const read = routeFromFlowRun(route, tasks)
-				this.stages = read.stages
+				this.stages = withMakerNames(read.stages, await userDisplayNames(makerIds(read.stages)))
 				this.currentStage = read.current || ''
 				return decision
 			}

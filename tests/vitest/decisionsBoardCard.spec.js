@@ -215,10 +215,22 @@ describe('the drafter by name', () => {
 		expect(await userDisplayNames(['pieter', 'pieter', 'ghost', ''])).toEqual({
 			pieter: 'Pieter Jansen',
 		})
-		expect(axios.get).toHaveBeenCalledTimes(2)
+		// pieter once; ghost through the users API and then the people search.
+		expect(axios.get).toHaveBeenCalledTimes(3)
 		expect(axios.get.mock.calls[0][1].headers).toMatchObject({
 			'OCS-APIRequest': 'true',
 		})
+	})
+
+	it('reads a colleague the users API refuses from the people search, exact id only', async () => {
+		axios.get.mockReset()
+		axios.get.mockImplementation(async (url) => {
+			if (url.includes('/core/autocomplete/get')) {
+				return { data: { ocs: { data: [{ id: 'daan.mulder2', label: 'Daan Mulder (2)' }, { id: 'daan.mulder', label: 'Daan Mulder' }] } } }
+			}
+			return { data: { ocs: { meta: { statuscode: 998 }, data: [] } } }
+		})
+		expect(await userDisplayNames(['daan.mulder'])).toEqual({ 'daan.mulder': 'Daan Mulder' })
 	})
 
 	it("names the drafter by the proposer, else the owner's display name, else the account", () => {

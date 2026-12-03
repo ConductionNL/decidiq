@@ -244,11 +244,34 @@ export async function userDisplayNames(uids) {
 					},
 				)
 				const name = res?.data?.ocs?.data?.displayname
-				return typeof name === 'string' && name !== '' ? [uid, name] : null
+				if (typeof name === 'string' && name !== '') return [uid, name]
 			} catch {
-				return null
+				// Only an administrator may read another account; fall through.
 			}
+			const name = await autocompleteName(uid)
+			return name ? [uid, name] : null
 		}),
 	)
 	return Object.fromEntries(entries.filter(Boolean))
+}
+
+/**
+ * A user's display name from Nextcloud's own people search, which any signed-in
+ * user may ask, unlike the users API. Only an exact id match counts.
+ *
+ * @param {string} uid The user id.
+ * @return {Promise<string>} The display name, or '' when it cannot be read.
+ */
+export async function autocompleteName(uid) {
+	try {
+		const res = await axios.get(generateOcsUrl('core/autocomplete/get'), {
+			headers: { 'OCS-APIRequest': 'true' },
+			params: { search: uid, shareTypes: [0], limit: 10, format: 'json' },
+		})
+		const rows = res?.data?.ocs?.data
+		const hit = Array.isArray(rows) ? rows.find((row) => row && String(row.id) === uid) : null
+		return hit && typeof hit.label === 'string' ? hit.label : ''
+	} catch {
+		return ''
+	}
 }
