@@ -41,7 +41,10 @@
 				</li>
 			</ul>
 		</section>
+		<!-- A route sent on the flow engine has no stage rows for the chain to read; the Route
+			timeline below follows it, so the chain's 'no route yet' would contradict it. -->
 		<CnApprovalChainWidget
+			v-if="!onFlowRoute"
 			:key="chainKey"
 			register="decidiq"
 			schema="decision"
@@ -72,7 +75,7 @@ export default {
 	},
 
 	data() {
-		return { dialogOpen: false, chainKey: 0, risk: null }
+		return { dialogOpen: false, chainKey: 0, risk: null, onFlowRoute: false }
 	},
 
 	watch: {
@@ -109,8 +112,10 @@ export default {
 					this.objectId,
 				)
 				this.risk = riskSummary(decision)
+				this.onFlowRoute = decision?.approvalEngine === 'flow' && !!decision?.approvalRun
 			} catch {
 				this.risk = null
+				this.onFlowRoute = false
 			}
 		},
 
