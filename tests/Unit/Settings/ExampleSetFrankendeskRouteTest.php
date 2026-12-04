@@ -49,7 +49,7 @@ class ExampleSetFrankendeskRouteTest extends TestCase {
 		$steps = $route['data']['steps'];
 		$this->assertSame(['advisory', 'decisive'], array_column($steps, 'stageType'));
 		$this->assertSame(['person', 'person'], array_column($steps, 'actorType'));
-		$this->assertSame(['matteo', 'lukas'], array_column($steps, 'actor'));
+		$this->assertSame(['{{cast:matteo.uid}}', '{{cast:lukas.uid}}'], array_column($steps, 'actor'));
 		$this->assertArrayNotHasKey('slug', $route['data'], 'slug is no approval-route property and is not kept');
 	}//end testTheRouteIsAdviceThenADecisionByNamedPeople()
 
