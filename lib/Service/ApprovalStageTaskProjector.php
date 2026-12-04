@@ -221,9 +221,8 @@ class ApprovalStageTaskProjector implements ApprovalStageTaskProjectorInterface 
 			return;
 		}
 
-		$label = (string)($stage['label'] ?? '');
 		$data = [
-			'title' => trim('Sign-off: ' . $label),
+			'title' => self::titleOf(stage: $stage),
 			'description' => sprintf(
 				'Approval stage %d (%s) for subject %s.',
 				(int)($stage['sequence'] ?? 0),
@@ -262,6 +261,31 @@ class ApprovalStageTaskProjector implements ApprovalStageTaskProjectorInterface 
 
 		$this->store->patch(schema: 'decision-stage', data: ['taskUuid' => $uuid], uuid: (string)$stage['id']);
 	}//end openTask()
+
+	/**
+	 * The task's title: the step's own name, as the route names it.
+	 *
+	 * The route is configuration written in the organisation's language
+	 * ('Juridisch advies', 'Vaststelling'), and the approver reads the task
+	 * among their own tasks, on their dashboard and in Tasks, where an English
+	 * 'Sign-off:' in front of a Dutch step reads as a mistake. The step's
+	 * name alone is what the notification shows too. A step without a name
+	 * falls back to its kind, so the task never has an empty title.
+	 *
+	 * @param array<string, mixed> $stage The active stage.
+	 *
+	 * @return string The title.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-001-an-open-approval-is-a-work-item
+	 */
+	private static function titleOf(array $stage): string {
+		$label = trim((string)($stage['label'] ?? ''));
+		if ($label !== '') {
+			return $label;
+		}
+
+		return trim((string)($stage['stageType'] ?? 'approval'));
+	}//end titleOf()
 
 	/**
 	 * The stage's due date as the task surface takes it, or null.
