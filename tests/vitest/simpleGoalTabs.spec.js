@@ -89,7 +89,7 @@ const detailWidgetsSource = read(
 	'widgets',
 	'registerDetailWidgets.js',
 )
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 const properties = schemaProperties(SCHEMA)
 
 const config = pageOf(simple, PAGE).config

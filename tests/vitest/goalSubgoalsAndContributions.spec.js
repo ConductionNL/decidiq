@@ -34,7 +34,7 @@ const simple = buildProfiledManifest(
 const pageOf = (id) => simple.pages.find((page) => page.id === id)
 const config = pageOf('GoalDetail').config
 const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * A schema's properties, base register plus fragments, by slug.

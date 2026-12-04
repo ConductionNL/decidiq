@@ -36,8 +36,8 @@ describe('the Dutch parity gate (REQ-LPCG-001, REQ-LPCG-002)', () => {
 
 describe('nl.json is at full parity with en.json (REQ-LPCG-003)', () => {
 	it('every English key has a non-empty Dutch translation', () => {
-		const en = JSON.parse(read('l10n/en.json')).translations
-		const nl = JSON.parse(read('l10n/nl.json')).translations
+		const en = JSON.parse(read('l10n/source/en.json')).translations
+		const nl = JSON.parse(read('l10n/source/nl.json')).translations
 		const missing = Object.keys(en).filter((k) => !String(nl[k] ?? '').trim())
 		expect(missing).toEqual([])
 	})

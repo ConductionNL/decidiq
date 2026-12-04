@@ -175,8 +175,8 @@ describe('send for approval', () => {
 	})
 
 	it('has its strings in English and Dutch', () => {
-		const en = JSON.parse(read('../../l10n/en.json')).translations
-		const nl = JSON.parse(read('../../l10n/nl.json')).translations
+		const en = JSON.parse(read('../../l10n/source/en.json')).translations
+		const nl = JSON.parse(read('../../l10n/source/nl.json')).translations
 		for (const text of [
 			'Send for approval',
 			'Loading routes…',

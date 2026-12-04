@@ -67,7 +67,7 @@ describe('the Room system widget', () => {
 	})
 
 	it('has Dutch words for what it shows', () => {
-		const nl = JSON.parse(source('l10n/nl.json')).translations
+		const nl = JSON.parse(source('l10n/source/nl.json')).translations
 		expect(nl['No room system is connected']).toBe(
 			'Er is geen zaalsysteem gekoppeld',
 		)

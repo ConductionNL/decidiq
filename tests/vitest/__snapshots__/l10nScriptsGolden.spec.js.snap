@@ -20,30 +20,50 @@ exports[`l10n build and check scripts > l10n-js: --check when current 1`] = `
 )
 ",
     "l10n/en.json": "{
-  "translations": {
-    "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
-  }
-}",
+    "translations": {}
+}
+",
     "l10n/nl.js": "OC.L10N.register(
     "decidiq",
     {
-        "Hello": "Hallo"
+        "Hello": "Hallo",
+        "Unused": "Ongebruikt"
     },
     "nplurals=2; plural=(n > 1);"
 )
 ",
     "l10n/nl.json": "{
+    "translations": {
+        "Hello": "Hallo"
+    },
+    "pluralForm": "nplurals=2; plural=(n > 1);"
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hello",
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
+  }
+}",
+    "l10n/source/nl.json": "{
+  "translations": {
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 0,
   "stderr": "",
-  "stdout": "  ✓ l10n/en.js up to date (0 keys)
-  ✓ l10n/nl.js up to date (1 keys)
+  "stdout": "  ✓ l10n/en.json up to date (0 keys)
+  ✓ l10n/en.js up to date (0 keys)
+  ✓ l10n/nl.json up to date (1 keys)
+  ✓ l10n/nl.js up to date (2 keys)
 ",
 }
 `;
@@ -62,24 +82,108 @@ exports[`l10n build and check scripts > l10n-js: --check when stale 1`] = `
     "l10n/en.js": "old
 ",
     "l10n/en.json": "{
+    "translations": {}
+}
+",
+    "l10n/nl.json": "{
+    "translations": {
+        "Hello": "Hallo"
+    },
+    "pluralForm": "nplurals=2; plural=(n > 1);"
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
     "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
   }
 }",
-    "l10n/nl.json": "{
+    "l10n/source/nl.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 1,
   "stderr": "
-Stale browser catalogue: l10n/en.js, l10n/nl.js
-Run \`npm run l10n:build\` and commit the result.
+Stale generated catalogue: l10n/en.js, l10n/nl.js
+Edit l10n/source/<locale>.json only, then run \`npm run l10n:build\` and commit the result.
 ",
-  "stdout": "",
+  "stdout": "  ✓ l10n/en.json up to date (0 keys)
+  ✓ l10n/nl.json up to date (1 keys)
+",
+}
+`;
+
+exports[`l10n build and check scripts > l10n-js: --check with a stale server slice 1`] = `
+{
+  "files": {
+    "appinfo/info.xml": "<info>
+	<id> decidiq </id>
+</info>
+",
+    "l10n/.schema-l10n-baseline.json": "{
+  "uncovered": 3
+}",
+    "l10n/README.md": "not a catalogue",
+    "l10n/en.js": "OC.L10N.register(
+    "decidiq",
+    {
+
+    },
+    "nplurals=2; plural=(n != 1);"
+)
+",
+    "l10n/en.json": "{
+    "translations": {}
+}
+",
+    "l10n/nl.js": "OC.L10N.register(
+    "decidiq",
+    {
+        "Hello": "Hallo",
+        "Unused": "Ongebruikt"
+    },
+    "nplurals=2; plural=(n > 1);"
+)
+",
+    "l10n/nl.json": "{}
+",
+    "l10n/source/en.json": "{
+  "translations": {
+    "Hello": "Hello",
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
+  }
+}",
+    "l10n/source/nl.json": "{
+  "translations": {
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
+  },
+  "pluralForm": "nplurals=2; plural=(n > 1);"
+}",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
+  },
+  "status": 1,
+  "stderr": "
+Stale generated catalogue: l10n/nl.json
+Edit l10n/source/<locale>.json only, then run \`npm run l10n:build\` and commit the result.
+",
+  "stdout": "  ✓ l10n/en.json up to date (0 keys)
+  ✓ l10n/en.js up to date (0 keys)
+  ✓ l10n/nl.js up to date (2 keys)
+",
 }
 `;
 
@@ -97,32 +201,52 @@ exports[`l10n build and check scripts > l10n-js: --check with one stale 1`] = `
     "l10n/en.js": "old
 ",
     "l10n/en.json": "{
-  "translations": {
-    "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
-  }
-}",
+    "translations": {}
+}
+",
     "l10n/nl.js": "OC.L10N.register(
     "decidiq",
     {
-        "Hello": "Hallo"
+        "Hello": "Hallo",
+        "Unused": "Ongebruikt"
     },
     "nplurals=2; plural=(n > 1);"
 )
 ",
     "l10n/nl.json": "{
+    "translations": {
+        "Hello": "Hallo"
+    },
+    "pluralForm": "nplurals=2; plural=(n > 1);"
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hello",
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
+  }
+}",
+    "l10n/source/nl.json": "{
+  "translations": {
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 1,
   "stderr": "
-Stale browser catalogue: l10n/en.js
-Run \`npm run l10n:build\` and commit the result.
+Stale generated catalogue: l10n/en.js
+Edit l10n/source/<locale>.json only, then run \`npm run l10n:build\` and commit the result.
 ",
-  "stdout": "  ✓ l10n/nl.js up to date (1 keys)
+  "stdout": "  ✓ l10n/en.json up to date (0 keys)
+  ✓ l10n/nl.json up to date (1 keys)
+  ✓ l10n/nl.js up to date (2 keys)
 ",
 }
 `;
@@ -147,17 +271,27 @@ exports[`l10n build and check scripts > l10n-js: catalogue does not parse 1`] = 
 )
 ",
     "l10n/en.json": "{
+    "translations": {}
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
     "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
   }
 }",
-    "l10n/nl.json": "{ nope",
+    "l10n/source/nl.json": "{ nope",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 1,
-  "stderr": "l10n/nl.json does not parse: <message>
+  "stderr": "l10n/source/nl.json does not parse: <message>
 ",
-  "stdout": "  ✎ l10n/en.js written (0 keys)
+  "stdout": "  ✎ l10n/en.json written (0 keys)
+  ✎ l10n/en.js written (0 keys)
 ",
 }
 `;
@@ -182,19 +316,29 @@ exports[`l10n build and check scripts > l10n-js: catalogue without translations 
 )
 ",
     "l10n/en.json": "{
+    "translations": {}
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
     "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
   }
 }",
-    "l10n/nl.json": "{
+    "l10n/source/nl.json": "{
   "pluralForm": "x"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 1,
-  "stderr": "l10n/nl.json is missing "translations"
+  "stderr": "l10n/source/nl.json is missing "translations"
 ",
-  "stdout": "  ✎ l10n/en.js written (0 keys)
+  "stdout": "  ✎ l10n/en.json written (0 keys)
+  ✎ l10n/en.js written (0 keys)
 ",
 }
 `;
@@ -212,12 +356,17 @@ exports[`l10n build and check scripts > l10n-js: empty translations 1`] = `
 )
 ",
     "l10n/de.json": "{
+    "translations": {}
+}
+",
+    "l10n/source/de.json": "{
   "translations": {}
 }",
   },
   "status": 0,
   "stderr": "",
-  "stdout": "  ✎ l10n/de.js written (0 keys)
+  "stdout": "  ✎ l10n/de.json written (0 keys)
+  ✎ l10n/de.js written (0 keys)
 ",
 }
 `;
@@ -230,18 +379,24 @@ exports[`l10n build and check scripts > l10n-js: info.xml without an id 1`] = `
   "uncovered": 3
 }",
     "l10n/README.md": "not a catalogue",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
   }
 }",
-    "l10n/nl.json": "{
+    "l10n/source/nl.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 1,
   "stderr": "appinfo/info.xml declares no <id>
@@ -257,7 +412,7 @@ exports[`l10n build and check scripts > l10n-js: no catalogue 1`] = `
     "l10n/.schema-l10n-baseline.json": "{}",
   },
   "status": 1,
-  "stderr": "l10n/ holds no <locale>.json catalogue to generate from
+  "stderr": "l10n/source/ holds no <locale>.json catalogue to generate from
 ",
   "stdout": "",
 }
@@ -283,30 +438,50 @@ exports[`l10n build and check scripts > l10n-js: rewrites only the stale one 1`]
 )
 ",
     "l10n/en.json": "{
-  "translations": {
-    "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
-  }
-}",
+    "translations": {}
+}
+",
     "l10n/nl.js": "OC.L10N.register(
     "decidiq",
     {
-        "Hello": "Hallo"
+        "Hello": "Hallo",
+        "Unused": "Ongebruikt"
     },
     "nplurals=2; plural=(n > 1);"
 )
 ",
     "l10n/nl.json": "{
+    "translations": {
+        "Hello": "Hallo"
+    },
+    "pluralForm": "nplurals=2; plural=(n > 1);"
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hello",
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
+  }
+}",
+    "l10n/source/nl.json": "{
+  "translations": {
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 0,
   "stderr": "",
-  "stdout": "  ✎ l10n/en.js written (0 keys)
-  ✓ l10n/nl.js up to date (1 keys)
+  "stdout": "  ✎ l10n/en.json written (0 keys)
+  ✎ l10n/en.js written (0 keys)
+  ✎ l10n/nl.json written (1 keys)
+  ✓ l10n/nl.js up to date (2 keys)
 ",
 }
 `;
@@ -331,30 +506,50 @@ exports[`l10n build and check scripts > l10n-js: writes every catalogue 1`] = `
 )
 ",
     "l10n/en.json": "{
-  "translations": {
-    "Hello": "Hello",
-    "Say \\"hi\\"": "Say \\"hi\\""
-  }
-}",
+    "translations": {}
+}
+",
     "l10n/nl.js": "OC.L10N.register(
     "decidiq",
     {
-        "Hello": "Hallo"
+        "Hello": "Hallo",
+        "Unused": "Ongebruikt"
     },
     "nplurals=2; plural=(n > 1);"
 )
 ",
     "l10n/nl.json": "{
+    "translations": {
+        "Hello": "Hallo"
+    },
+    "pluralForm": "nplurals=2; plural=(n > 1);"
+}
+",
+    "l10n/source/en.json": "{
   "translations": {
-    "Hello": "Hallo"
+    "Hello": "Hello",
+    "Say \\"hi\\"": "Say \\"hi\\"",
+    "Unused": "Unused"
+  }
+}",
+    "l10n/source/nl.json": "{
+  "translations": {
+    "Hello": "Hallo",
+    "Unused": "Ongebruikt"
   },
   "pluralForm": "nplurals=2; plural=(n > 1);"
 }",
+    "lib/Dashboard/Widget.php": "<?php
+$l->t('Hello');
+$l->t('Say "hi"');
+",
   },
   "status": 0,
   "stderr": "",
-  "stdout": "  ✎ l10n/en.js written (0 keys)
-  ✎ l10n/nl.js written (1 keys)
+  "stdout": "  ✎ l10n/en.json written (0 keys)
+  ✎ l10n/en.js written (0 keys)
+  ✎ l10n/nl.json written (1 keys)
+  ✎ l10n/nl.js written (2 keys)
 ",
 }
 `;
@@ -365,7 +560,7 @@ exports[`l10n build and check scripts > schema-l10n: --list 1`] = `
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 10
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -475,7 +670,7 @@ exports[`l10n build and check scripts > schema-l10n: --update 1`] = `
   "uncovered": 7
 }
 ",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -569,7 +764,7 @@ exports[`l10n build and check scripts > schema-l10n: --update and --list 1`] = `
   "uncovered": 7
 }
 ",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -676,7 +871,7 @@ exports[`l10n build and check scripts > schema-l10n: a schema-shaped file that i
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 7
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -777,7 +972,7 @@ exports[`l10n build and check scripts > schema-l10n: at the baseline 1`] = `
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 10
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -872,7 +1067,7 @@ exports[`l10n build and check scripts > schema-l10n: catalogue without translati
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 13
 }",
-    "l10n/en.json": "{}",
+    "l10n/source/en.json": "{}",
     "lib/Settings/decidiq_register.json": "{
   "components": {
     "schemas": {
@@ -961,7 +1156,7 @@ exports[`l10n build and check scripts > schema-l10n: exactly at the baseline 1`]
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 7
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1054,7 +1249,7 @@ exports[`l10n build and check scripts > schema-l10n: fell below the baseline 1`]
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 12
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1149,7 +1344,7 @@ exports[`l10n build and check scripts > schema-l10n: grew past the baseline 1`] 
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 5
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1234,7 +1429,7 @@ exports[`l10n build and check scripts > schema-l10n: grew past the baseline 1`] 
 2 schema string(s) added with no catalogue key — they will render
 in English inside an otherwise translated form.
 
-Add them to l10n/en.json (identity) and l10n/nl.json (translated), then
+Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then
 run \`npm run l10n:build\`. See what is uncovered with:
   node scripts/check-schema-l10n.js --list
 ",
@@ -1246,7 +1441,7 @@ run \`npm run l10n:build\`. See what is uncovered with:
 exports[`l10n build and check scripts > schema-l10n: no baseline 1`] = `
 {
   "files": {
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1441,7 +1636,7 @@ exports[`l10n build and check scripts > schema-l10n: one below the baseline 1`] 
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 8
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1536,7 +1731,7 @@ exports[`l10n build and check scripts > schema-l10n: one past the baseline 1`] =
     "l10n/.schema-l10n-baseline.json": "{
   "uncovered": 6
 }",
-    "l10n/en.json": "{
+    "l10n/source/en.json": "{
   "translations": {
     "Meeting": "Meeting",
     "Name": "Name",
@@ -1621,7 +1816,7 @@ exports[`l10n build and check scripts > schema-l10n: one past the baseline 1`] =
 1 schema string(s) added with no catalogue key — they will render
 in English inside an otherwise translated form.
 
-Add them to l10n/en.json (identity) and l10n/nl.json (translated), then
+Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then
 run \`npm run l10n:build\`. See what is uncovered with:
   node scripts/check-schema-l10n.js --list
 ",

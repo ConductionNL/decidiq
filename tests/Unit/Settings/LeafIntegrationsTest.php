@@ -260,7 +260,7 @@ final class LeafIntegrationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWidgetTitlesAreTranslated(): void {
-		$root = __DIR__ . '/../../../l10n/';
+		$root = __DIR__ . '/../../../l10n/source/';
 		$en = json_decode((string)file_get_contents($root . 'en.json'), true)['translations'];
 		$nl = json_decode((string)file_get_contents($root . 'nl.json'), true)['translations'];
 		foreach (['Meeting calendar', 'Contacts', 'Straw poll', 'Intake form'] as $title) {

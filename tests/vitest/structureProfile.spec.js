@@ -55,7 +55,7 @@ const fullFile = readJson('src', 'menu-layout.json')
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const iconsSource = read('src', 'icons.js')
 const mainSource = read('src', 'main.js')
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /** A fresh manifest each time: buildManifest merges into what it is given. */
 const manifest = () => readJson('src', 'manifest.json')

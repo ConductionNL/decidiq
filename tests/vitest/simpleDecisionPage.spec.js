@@ -72,7 +72,7 @@ const pageOf = (built, id) => built.pages.find((page) => page.id === id)
 const iconsSource = read('src', 'icons.js')
 const registrySource = read('src', 'registry.js')
 const routesSource = read('appinfo', 'routes.php')
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * The decision schema as an instance gets it: the base register plus every

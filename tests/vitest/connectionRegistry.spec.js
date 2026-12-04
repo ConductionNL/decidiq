@@ -52,10 +52,10 @@ describe('connection formatters', () => {
 
 	it('ships the Add integration label in English and Dutch', () => {
 		const en = JSON.parse(
-			fs.readFileSync(path.join(ROOT, 'l10n/en.json'), 'utf8'),
+			fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8'),
 		).translations
 		const nl = JSON.parse(
-			fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8'),
+			fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
 		).translations
 		expect(en['Add integration']).toBe('Add integration')
 		expect(nl['Add integration']).toBeTruthy()

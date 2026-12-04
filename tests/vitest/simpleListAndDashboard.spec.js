@@ -73,7 +73,7 @@ function schemaProperties(slug) {
 const simple = build('menu-layout.simple.json')
 const full = build('menu-layout.json')
 const pageOf = (built, id) => built.pages.find((page) => page.id === id)
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 const decision = schemaProperties('decision')
 const commitment = schemaProperties('governance-commitment')
 

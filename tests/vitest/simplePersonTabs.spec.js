@@ -93,7 +93,7 @@ const simple = build('menu-layout.simple.json')
 const full = build('menu-layout.json')
 const pageOf = (built, id) => built.pages.find((page) => page.id === id)
 const registrySource = read('src', 'registry.js')
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 const properties = schemaProperties(SCHEMA)
 
 const config = pageOf(simple, PAGE).config

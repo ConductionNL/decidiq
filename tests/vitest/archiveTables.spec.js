@@ -33,7 +33,7 @@ const simple = buildProfiledManifest(
 const config = simple.pages.find((page) => page.id === 'ArchiveDashboard').config
 const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
 const placed = (id) => config.layout.find((item) => item.widgetId === id)
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * The archival-dossier properties, base register plus fragments.

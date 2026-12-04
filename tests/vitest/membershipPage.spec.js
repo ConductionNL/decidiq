@@ -25,7 +25,7 @@ const fragments = fs
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
 
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * A schema's properties, base register plus fragments, by slug.

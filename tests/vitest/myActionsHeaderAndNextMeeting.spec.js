@@ -33,7 +33,7 @@ const simple = buildProfiledManifest(
 const config = simple.pages.find((page) => page.id === 'MyActions').config
 const widgets = new Map(config.widgets.map((widget) => [widget.id, widget]))
 const placed = (id) => config.layout.find((item) => item.widgetId === id)
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 describe('My actions', () => {
 	it('offers New action item in the header, on the action item form', () => {
