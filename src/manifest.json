@@ -1602,6 +1602,8 @@
 					{ "action": "add", "variant": "primary" }
 				],
 				"rowRoute": "DecisionDetail",
+				"fitWidth": true,
+				"_fitWidthNote": "The title takes the width the other columns leave and ends in an ellipsis (nextcloud-vue CnIndexPage fitWidth); the board look otherwise fixed it at 18%, which cut 'Nota hoofdlijnen Wet digitale toegang overheid' to a few letters at 1600px. Urgent (it has its own lens) and Validity (derived client-side) start hidden so the title has room; both stay in the column picker, like Legal basis.",
 				"register": "decidiq",
 				"schema": "decision",
 				"sortKey": "@self.created",
@@ -1679,7 +1681,8 @@
 					{
 						"key": "isUrgent",
 						"label": "Urgent",
-						"widget": "badge"
+						"widget": "badge",
+						"hidden": true
 					},
 					{
 						"key": "outcome",
@@ -1705,7 +1708,8 @@
 						"key": "effectiveStatus",
 						"label": "Validity",
 						"widget": "badge",
-						"computed": true
+						"computed": true,
+						"hidden": true
 					},
 					{
 						"key": "legalBasis",
