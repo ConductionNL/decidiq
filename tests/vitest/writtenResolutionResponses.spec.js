@@ -33,7 +33,7 @@ const simple = buildProfiledManifest(
 	readJson('src', 'menu-layout.simple.json'),
 )
 const pageOf = (id) => simple.pages.find((page) => page.id === id)
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * A schema's properties, base register plus fragments, by slug.

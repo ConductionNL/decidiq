@@ -77,7 +77,7 @@ App-level decision records are in [`openspec/architecture/`](openspec/architectu
 - Data lives in OpenRegister. Schemas are configuration in `lib/Settings/decidesk_register.json` (OpenAPI 3.0.0) with additions in `lib/Settings/register.d/`, imported into OpenRegister.
 - Workflows are configuration: object lifecycles are declared in the register files above, as OpenRegister metadata ([openspec/config.yaml](openspec/config.yaml)).
 - Pages and menus are manifest configuration in `src/manifest.json`. Check them with `npm run check:manifest`.
-- Every user-visible string is translated; see `l10n/` and `npm run test:l10n`.
+- Every user-visible string is translated; see `l10n/` and `npm run test:l10n`. Edit only `l10n/source/<lang>.json`, then run `npm run l10n:build`: it writes the browser `l10n/<lang>.js` and the server slice `l10n/<lang>.json` (only the keys PHP translates).
 
 ## Commits
 

@@ -55,18 +55,19 @@ const SCHEMAS = {
 }
 
 const CATALOGUE = {
-	'l10n/en.json': json({
+	'l10n/source/en.json': json({
 		translations: { Meeting: 'Meeting', Name: 'Name', 'Tag A': 'Tag A' },
 	}),
 }
 
 const L10N = {
 	'appinfo/info.xml': '<info>\n\t<id> decidiq </id>\n</info>\n',
-	'l10n/en.json': json({
-		translations: { Hello: 'Hello', 'Say "hi"': 'Say "hi"' },
+	'lib/Dashboard/Widget.php': "<?php\n$l->t('Hello');\n$l->t('Say \"hi\"');\n",
+	'l10n/source/en.json': json({
+		translations: { Hello: 'Hello', 'Say "hi"': 'Say "hi"', Unused: 'Unused' },
 	}),
-	'l10n/nl.json': json({
-		translations: { Hello: 'Hallo' },
+	'l10n/source/nl.json': json({
+		translations: { Hello: 'Hallo', Unused: 'Ongebruikt' },
 		pluralForm: 'nplurals=2; plural=(n > 1);',
 	}),
 	'l10n/.schema-l10n-baseline.json': json({ uncovered: 3 }),
@@ -74,7 +75,13 @@ const L10N = {
 }
 
 const NL_JS =
-	'OC.L10N.register(\n    "decidiq",\n    {\n        "Hello": "Hallo"\n    },\n    "nplurals=2; plural=(n > 1);"\n)\n'
+	'OC.L10N.register(\n    "decidiq",\n    {\n        "Hello": "Hallo",\n        "Unused": "Ongebruikt"\n    },\n    "nplurals=2; plural=(n > 1);"\n)\n'
+// The server slices: only what lib/ translates ('Unused' is not there), and
+// never an entry equal to its key, so en's slice is empty.
+const NL_JSON =
+	'{\n    "translations": {\n        "Hello": "Hallo"\n    },\n    "pluralForm": "nplurals=2; plural=(n > 1);"\n}\n'
+const EN_JSON = '{\n    "translations": {}\n}\n'
+const SLICES = { 'l10n/en.json': EN_JSON, 'l10n/nl.json': NL_JSON }
 // en.js leaves out every entry equal to its key (scripts/build-l10n-js.js,
 // SOURCE_LOCALE): both en entries of L10N are identities, so none is served.
 const EN_JS =
@@ -127,12 +134,15 @@ function readTree(root) {
 function runCase(spec) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-golden-'))
 	try {
-		writeFiles(root, {
-			[`scripts/${spec.script}`]: fs.readFileSync(
-				path.join(REPO, 'scripts', spec.script),
-				'utf8',
-			),
-		})
+		// build-l10n-js.js takes the server slice's keys from the scanner.
+		for (const script of [spec.script, 'backend-l10n-keys.js']) {
+			writeFiles(root, {
+				[`scripts/${script}`]: fs.readFileSync(
+					path.join(REPO, 'scripts', script),
+					'utf8',
+				),
+			})
+		}
 		writeFiles(root, spec.files)
 		const run = spawnSync(
 			process.execPath,
@@ -250,7 +260,7 @@ const CASES = {
 		script: 'check-schema-l10n.js',
 		files: {
 			...SCHEMAS,
-			'l10n/en.json': json({}),
+			'l10n/source/en.json': json({}),
 			'l10n/.schema-l10n-baseline.json': json({ uncovered: 13 }),
 		},
 	},
@@ -263,12 +273,12 @@ const CASES = {
 	'l10n-js: --check when current': {
 		script: 'build-l10n-js.js',
 		args: ['--check'],
-		files: { ...L10N, 'l10n/en.js': EN_JS, 'l10n/nl.js': NL_JS },
+		files: { ...L10N, ...SLICES, 'l10n/en.js': EN_JS, 'l10n/nl.js': NL_JS },
 	},
 	'l10n-js: --check when stale': {
 		script: 'build-l10n-js.js',
 		args: ['--check'],
-		files: { ...L10N, 'l10n/en.js': 'old\n' },
+		files: { ...L10N, ...SLICES, 'l10n/en.js': 'old\n' },
 	},
 	'l10n-js: rewrites only the stale one': {
 		script: 'build-l10n-js.js',
@@ -277,13 +287,18 @@ const CASES = {
 	'l10n-js: --check with one stale': {
 		script: 'build-l10n-js.js',
 		args: ['--check'],
-		files: { ...L10N, 'l10n/nl.js': NL_JS, 'l10n/en.js': 'old\n' },
+		files: { ...L10N, ...SLICES, 'l10n/nl.js': NL_JS, 'l10n/en.js': 'old\n' },
+	},
+	'l10n-js: --check with a stale server slice': {
+		script: 'build-l10n-js.js',
+		args: ['--check'],
+		files: { ...L10N, ...SLICES, 'l10n/en.js': EN_JS, 'l10n/nl.js': NL_JS, 'l10n/nl.json': '{}\n' },
 	},
 	'l10n-js: empty translations': {
 		script: 'build-l10n-js.js',
 		files: {
 			'appinfo/info.xml': '<id>decidiq</id>',
-			'l10n/de.json': json({ translations: {} }),
+			'l10n/source/de.json': json({ translations: {} }),
 		},
 	},
 	'l10n-js: no catalogue': {
@@ -295,11 +310,11 @@ const CASES = {
 	},
 	'l10n-js: catalogue does not parse': {
 		script: 'build-l10n-js.js',
-		files: { ...L10N, 'l10n/nl.json': '{ nope' },
+		files: { ...L10N, 'l10n/source/nl.json': '{ nope' },
 	},
 	'l10n-js: catalogue without translations': {
 		script: 'build-l10n-js.js',
-		files: { ...L10N, 'l10n/nl.json': json({ pluralForm: 'x' }) },
+		files: { ...L10N, 'l10n/source/nl.json': json({ pluralForm: 'x' }) },
 	},
 	'l10n-js: info.xml without an id': {
 		script: 'build-l10n-js.js',

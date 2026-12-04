@@ -114,7 +114,7 @@ describe('the meeting agenda tab', () => {
 	})
 
 	it('has Dutch for the label', () => {
-		const nl = JSON.parse(read('../../l10n/nl.json')).translations
+		const nl = JSON.parse(read('../../l10n/source/nl.json')).translations
 		expect(nl['Closed item']).toBe('Besloten punt')
 	})
 })

@@ -33,7 +33,7 @@ const simple = buildProfiledManifest(
 )
 const config = simple.pages.find((page) => page.id === 'Dashboard').config
 const card = config.widgets.find((widget) => widget.id === 'simple-waiting-for-you')
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * The decision-stage properties: the base register plus every fragment.

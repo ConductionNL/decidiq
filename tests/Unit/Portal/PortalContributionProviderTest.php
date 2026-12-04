@@ -834,7 +834,7 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testTheCouncilCalendarNamesTheMeetingTypeInTheReadersLanguage()
 
 	/**
-	 * A label added to the manifest without a Dutch entry in l10n/nl.json fails
+	 * A label added to the manifest without a Dutch entry in l10n/source/nl.json fails
 	 * here, instead of reaching a Dutch resident in English.
 	 *
 	 * @return void
@@ -854,7 +854,7 @@ final class PortalContributionProviderTest extends TestCase {
 			}
 		}
 
-		self::assertSame(expected: [], actual: $missing, message: 'Labels without an entry in l10n/en.json and l10n/nl.json');
+		self::assertSame(expected: [], actual: $missing, message: 'Labels without an entry in l10n/source/en.json and l10n/source/nl.json');
 	}//end testEveryVisibleLabelHasADutchTranslation()
 
 	/**
@@ -932,7 +932,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private function catalogue(string $locale): array {
-		$file = dirname(__DIR__, 3).'/l10n/'.$locale.'.json';
+		$file = dirname(__DIR__, 3).'/l10n/source/'.$locale.'.json';
 		$json = json_decode((string)file_get_contents($file), true);
 
 		return (array)($json['translations'] ?? []);

@@ -207,8 +207,9 @@ jobs:
       # ADR-004's ceiling had no mechanical enforcement — 22 independent
       # fragments each added their own top-level entry and the nav grew
       # back to 44 items with no single commit that visibly broke the rule.
-      # `check:l10n-js` regenerates l10n/<locale>.js from the JSON catalogue and
-      # fails when the committed file is stale. Nextcloud serves ONLY the JS half
+      # `check:l10n-js` regenerates l10n/<locale>.js and the server slice
+      # l10n/<locale>.json from l10n/source/<locale>.json and fails when a
+      # committed file is stale. Nextcloud serves ONLY the JS half
       # to a browser — raw JSON out of an app directory is a 404 — so a catalogue
       # that exists only as JSON renders English in the entire UI while every
       # server-rendered string is translated, with no error anywhere.

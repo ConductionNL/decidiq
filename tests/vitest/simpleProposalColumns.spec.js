@@ -75,7 +75,7 @@ function columnsOf(built) {
 }
 const simple = columnsOf(build('menu-layout.simple.json'))
 const full = columnsOf(build('menu-layout.json'))
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 const properties = decisionProperties()
 
 describe('the proposals list in the simple structure', () => {

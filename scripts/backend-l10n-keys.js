@@ -15,11 +15,12 @@
 //   "fleet backend l10n catalogue size", option (a)) is to let the .json hold
 //   only what PHP translates, with this scanner FIRST, so a key the server
 //   translates is never dropped and rendered in English.
+//   scripts/build-l10n-js.js writes that slice from l10n/source/<lang>.json.
 //
 // WHAT COUNTS AS A BACKEND KEY
 //
 //   A catalogue key is a backend key when it appears as a string literal
-//   anywhere in the server tree: lib/, templates/ and appinfo/, in PHP, JSON
+//   anywhere in the server tree's code: lib/, templates/ and appinfo/, in PHP
 //   and XML. That is a deliberate superset. It covers the literal
 //   `$l->t('…')` calls, and also every key PHP translates through a variable,
 //   because in decidiq each such key is itself written somewhere in that
@@ -27,6 +28,14 @@
 //   Literals joined with PHP's `.` count as the one string they make, and in a
 //   template only the code between `<?php` and `?>` is read. A plural key
 //   `_<singular>_::_<plural>_` counts when both forms appear.
+//
+//   JSON in that tree (the register files, seeds, example sets) is NOT read:
+//   PHP translates none of it unless a dynamic site below passes it to t(),
+//   and every dynamic site is declared. Audited 4 Dec 2026: every declared
+//   site takes its keys from PHP code (class constants, literal callers, the
+//   portal contribution PortalContributionProvider builds as PHP arrays); the
+//   schema titles and x-enum-labels in lib/Settings are translated by the
+//   browser only (check-schema-l10n.js), from l10n/<lang>.js.
 //
 //   What the superset cannot see is a key that reaches `t()` from OUTSIDE the
 //   tree (another app's sentence, a stored row). So every call of `t()` or
@@ -54,8 +63,8 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** The directories whose files the server reads. */
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
-/** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+/** The file types in those directories whose strings PHP can translate. */
+const SERVER_EXTENSIONS = ['.php', '.xml']
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -400,9 +409,10 @@ function siteProblems(found, declared) {
  * @return {{keys: string[], total: number, sites: Array<{site: string, line: number}>, problems: string[]}} The result.
  */
 function scan(root = REPO_ROOT) {
-	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
-			.translations || {}
+	const source = path.join(root, 'l10n', 'source', 'en.json')
+	const catalogue = fs.existsSync(source)
+		? JSON.parse(fs.readFileSync(source, 'utf8')).translations || {}
+		: {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -420,6 +430,7 @@ function scan(root = REPO_ROOT) {
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
+		literals,
 		total: Object.keys(catalogue).length,
 		sites,
 		problems: siteProblems(sites, declared),

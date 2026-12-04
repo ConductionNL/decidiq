@@ -168,7 +168,7 @@ describe('the confidentiality KPIs (REQ-EMB-006)', () => {
 	})
 
 	it('every tile label has a Dutch translation', () => {
-		const nl = read('l10n/nl.json').translations
+		const nl = read('l10n/source/nl.json').translations
 		for (const w of [inForce, awaiting, overdue, toPublish]) {
 			expect(nl[w.title]).toBeTruthy()
 			expect(nl[w.content.label]).toBeTruthy()

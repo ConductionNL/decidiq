@@ -31,7 +31,7 @@ const simple = buildProfiledManifest(
 	readJson('src', 'menu-layout.simple.json'),
 )
 const keyOf = (column) => (typeof column === 'string' ? column : column.key)
-const dutch = readJson('l10n', 'nl.json').translations
+const dutch = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the portfolio holder of a decision', () => {
 	const fragment = readJson(
