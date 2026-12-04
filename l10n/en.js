@@ -41,6 +41,7 @@ OC.L10N.register(
         "Onthoudingen": "Abstentions",
         "Oordeelsvorming": "Opinion forming",
         "Openen": "Open",
+        "Parafering": "Sign-off",
         "Publicatie in behandeling": "Publication pending",
         "Publiceren naar ORI": "Publish to ORI",
         "Quorum niet bereikt": "Quorum not met",
