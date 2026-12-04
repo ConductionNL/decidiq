@@ -30,7 +30,7 @@ describe('the open action items tile', () => {
 			data.indexOf('export function getActionItems'),
 			data.indexOf('export function getMotions'),
 		)
-		expect(fn).toContain("fetchCollection('action-item', params)")
+		expect(fn).toContain("fetchShared('action-item', params)")
 		expect(fn).not.toContain('commitment')
 	})
 })
