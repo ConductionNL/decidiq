@@ -1,0 +1,68 @@
+{
+	"set": "frankendesk",
+	"$comment": "decidiq's part of the La Frankendesk example set (the Joint Office for Shared Workplaces, a fictitious public body), for the English movie 'working from the mailbox' (FRANKENDESK-MOVIE.md): the demo-sized way a policy brief goes from submission to a recorded decision. One approval route, 'Policy brief: legal advice and sign-off' (subject type decision, the default), with two steps that name their people, as the brief's Approvals row reads (author, legal adviser, head of unit): Matteo Ferrante gives legal advice, then Lukas Novák, head of the Digital policy unit, signs off. Both are accounts of the launchpad frankendesk-boards seed, which the setup loads before this set, so they are written as their uids. And one draft decision, 'Hot-desking policy for the Joint Office', owned by Inês Carvalho and about the hot-desking policy case 2026-0421 (dossiq's part of this set; looked up by its identifier, so this part installs after dossiq). In the movie Inês opens the decision, sends it along the route, Matteo approves his step with his advice and Lukas approves the decisive step; the route timeline shows the sign-off. The procedure is configuration: another route or other people is another row here, not code. Install with `occ openregister:example-set:install frankendesk`.",
+	"after": [
+		"dossiq"
+	],
+	"objects": [
+		{
+			"key": "fd-route-policy-brief-advice-sign-off",
+			"register": "decidiq",
+			"schema": "approval-route",
+			"data": {
+				"name": "Policy brief: legal advice and sign-off",
+				"subjectType": "decision",
+				"isDefault": true,
+				"active": true,
+				"description": "The route of a policy brief of the Digital policy unit: legal advice first, then the head of unit signs it off.",
+				"steps": [
+					{
+						"order": 1,
+						"stageType": "advisory",
+						"actorType": "person",
+						"actor": "matteo",
+						"mandatory": true,
+						"label": "Legal advice"
+					},
+					{
+						"order": 2,
+						"stageType": "decisive",
+						"actorType": "person",
+						"actor": "lukas",
+						"mandatory": true,
+						"label": "Sign-off by the head of unit"
+					}
+				]
+			}
+		},
+		{
+			"key": "fd-decision-hot-desking-policy",
+			"register": "decidiq",
+			"schema": "decision",
+			"owner": "{{cast:ines.uid}}",
+			"lookups": {
+				"case": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "2026-0421"
+					}
+				}
+			},
+			"data": {
+				"title": "Hot-desking policy for the Joint Office",
+				"text": "One booking system for every member agency, a desk released when it is not used by 10:00, quiet rooms for two hours at most, and a review after six months with the occupancy figures. For sign-off, after legal advice.",
+				"decisionType": "policy",
+				"lifecycle": "draft",
+				"isPublished": "internal",
+				"securityClassification": "intern",
+				"sourceApp": "dossiq",
+				"subjectRegister": "dossiq",
+				"subjectSchema": "case",
+				"subjectId": "{{lookup:case}}",
+				"subjectLabel": "Hot-desking policy (2026-0421)",
+				"legalBasis": "Joint Office house rules for shared workplaces"
+			}
+		}
+	]
+}
