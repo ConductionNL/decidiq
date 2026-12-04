@@ -329,7 +329,7 @@ class ApprovalStageTaskProjectorTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $this->tasks->imported);
 		$imported = $this->tasks->imported[0];
 		$this->assertSame(expected: 'v-1', actual: $imported['objectUuid']);
-		$this->assertSame(expected: 'Sign-off: Akkoord', actual: $imported['title']);
+		$this->assertSame(expected: 'Akkoord', actual: $imported['title']);
 		$this->assertSame(expected: 'Approval stage 2 (approval) for subject v-1.', actual: $imported['description']);
 		$this->assertSame(expected: '2026-09-25T17:00:00+00:00', actual: $imported['dueAt']);
 	}
