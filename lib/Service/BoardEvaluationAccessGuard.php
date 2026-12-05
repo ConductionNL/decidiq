@@ -61,6 +61,13 @@ use OCP\IUserSession;
  * Fail-closed.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-006-one-mode-adaptive-entity-across-governance-domains
+ *
+ * Declarative expression tried (object-access-contract): nothing new: the rule IS declared, as
+ * `authorization.update` matching `chairUserId` or `secretaryUserId` on the `lifecycle` property.
+ * Why it fails:
+ * - this guard only refuses earlier, at the action boundary, with a 403 in place of a late 422 or a
+ *   swallowed refusal.
+ * - `report()` writes no `lifecycle`, so the property-level declaration gates nothing there.
  */
 class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface {
 

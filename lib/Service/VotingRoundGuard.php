@@ -45,6 +45,14 @@ use Psr\Container\ContainerInterface;
  * instead of an exception.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.2
+ *
+ * Declarative expression tried (object-access-contract): the chair/secretary `$memberOf` rule of
+ * MinutesAccessGuard on the voting round.
+ * Why it fails:
+ * - a voting round reaches its meeting through its motion (round -> motion decision -> meeting -> body), a
+ *   chain `$memberOf` cannot walk.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
 class VotingRoundGuard implements VotingRoundGuardInterface {
 	/**

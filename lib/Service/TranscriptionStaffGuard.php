@@ -43,6 +43,16 @@ use Throwable;
  * to at least one meeting, access is denied with 403 rather than allowed.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
+ *
+ * Declarative expression tried (object-access-contract): the chair/secretary `$memberOf` rule of
+ * MinutesAccessGuard on the transcript schema.
+ * Why it fails:
+ * - participant rows link to the governance body, not to the meeting, and a transcript carries only its
+ *   meeting, so the rule needs two hops (a transcript -> meeting -> body) where `$memberOf` compares one
+ *   property of the object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
+ * - `forBody()` authorises a body-level action before any object exists to carry a block.
  */
 class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 

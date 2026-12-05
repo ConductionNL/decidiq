@@ -51,6 +51,13 @@ use Psr\Log\LoggerInterface;
  * and outcome-subscribe endpoints. Fail-closed.
  *
  * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-101-only-the-raising-consumer-an-admin-or-any-caller-of-a-published-decision-may-read-an-outcome-envelope
+ *
+ * Declarative expression tried (object-access-contract): `{"read": [{"group": "authenticated", "match":
+ * {"_owner": "$userId"}}, {"group": "authenticated", "match": {"isPublished": "public"}}]}` on the decision.
+ * Why it fails:
+ * - it guards the outcome envelope, not the Decision: staff read the Decision itself more widely, so
+ *   declaring this rule on the schema would narrow every read of the object.
+ * - the event path needs a third answer (could not tell) that a schema block folds into a refusal.
  */
 class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthorizationGuardInterface {
 

@@ -47,6 +47,13 @@ use Throwable;
  *
  * @spec openspec/specs/voting-system/spec.md
  * @spec openspec/specs/user-settings/spec.md
+ *
+ * Declarative expression tried (object-access-contract): `{"meeting": {"$memberOf": {"schema":
+ * "participant", "property": "meeting", "match": "nextcloudUserId"}}}` on the ballot.
+ * Why it fails:
+ * - the ballot does not exist yet when the guard runs, and what it checks (round open, a formal proxy grant
+ *   from the claimed delegator, no earlier proxy in the round) are write invariants across several objects,
+ *   not access to one object's own data.
  */
 class VoteCastGuard {
 

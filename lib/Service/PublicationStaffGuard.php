@@ -43,6 +43,16 @@ use OCP\IUserSession;
  * Per-object staff authority for the publication endpoints. Fail-closed.
  *
  * @spec openspec/specs/public-publication/spec.md
+ *
+ * Declarative expression tried (object-access-contract): the same chair/secretary `$memberOf` rule as
+ * MinutesAccessGuard, on each publication source schema.
+ * Why it fails:
+ * - the source is a meeting, a decision, minutes or an incoming document (whose meeting sits behind its
+ *   agenda item), so the meeting sits at a different depth per source, and a source carries only its meeting,
+ *   so the rule needs two hops (a source -> meeting -> body) where `$memberOf` compares one property of the
+ *   object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
 class PublicationStaffGuard implements PublicationStaffGuardInterface {
 

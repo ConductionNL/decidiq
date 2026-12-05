@@ -48,6 +48,15 @@ use OCP\IUserSession;
  * $denied;` — fail-closed by construction.
  *
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
+ *
+ * Declarative expression tried (object-access-contract): `{"governanceBody": {"$memberOf": {"schema":
+ * "participant", "property": "governanceBody", "match": "nextcloudUserId", "where": {"role": {"$in":
+ * ["chair", "secretary"]}}}}}` on the meeting.
+ * Why it fails:
+ * - the guarded actions write agenda items, and an agenda item carries only its meeting: the rule needs two
+ *   hops (agenda item -> meeting -> body) where `$memberOf` compares one property of the object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
 class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	/**
