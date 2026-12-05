@@ -315,8 +315,9 @@ class AuthorityDelegationRegisterTest extends TestCase {
 			foreach ($actions as $action => $definition) {
 				$checked++;
 				foreach (['name', 'description'] as $field) {
-					$this->assertIsString(actual: ($definition[$field] ?? null), message: $key . ' action ' . $action . ' has no ' . $field . ', so OpenRegister does not count it as declared');
-					$this->assertNotSame(expected: '', actual: $definition[$field], message: $key . ' action ' . $action . ' has an empty ' . $field);
+					$where = $key . ' action ' . $action;
+					$this->assertIsString(actual: ($definition[$field] ?? null), message: $where . ' has no ' . $field . ', so OpenRegister does not count it as declared');
+					$this->assertNotSame(expected: '', actual: $definition[$field], message: $where . ' has an empty ' . $field);
 				}
 			}
 		}
