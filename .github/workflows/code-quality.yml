@@ -137,6 +137,10 @@ jobs:
       # <schema>` and assert on `window.OCA.OpenRegister.integrations`.
       enable-playwright: true
       playwright-test-path: tests/e2e
+      # The WCAG 2.1 AA audit (platform-accessibility-audit-report task 6):
+      # on tags, a push to main or a dispatch, the shared Playwright job runs
+      # it against its Nextcloud and uploads the report as wcag-audit-report.
+      wcag-audit-command: npm run a11y:audit
 
       # OpenRegister being INSTALLED is not the same as decidesk's register
       # being IMPORTED, and the difference is silent. `occ app:enable decidiq`
