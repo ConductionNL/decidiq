@@ -28,6 +28,8 @@ use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Flow\DecidiqFlowNodeListener;
 use OCA\Decidiq\Listener\FlowDecisionConcludedListener;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
+use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
+use OCA\Decidiq\Flow\DecidiqPrincipalResolverListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -73,6 +75,7 @@ class FlowNodeRegistrarTest extends TestCase {
 			[
 				[RegisterFlowNodesEvent::class, DecidiqFlowNodeListener::class],
 				[DecisionConcludedEvent::class, FlowDecisionConcludedListener::class],
+				[RegisterPrincipalResolversEvent::class, DecidiqPrincipalResolverListener::class],
 			],
 			$this->registrations(registrar: new FlowNodeRegistrar())
 		);
