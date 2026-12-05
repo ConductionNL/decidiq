@@ -69,3 +69,14 @@ describe('dashboard list widgets', () => {
 		},
 	)
 })
+
+describe('fields for the user own details', () => {
+	it('ask the browser to fill in the governance email and the urgent phone (WCAG 1.3.5)', () => {
+		const tpl = template('src/components/userSettings/CommunicationSection.vue')
+
+		expect(tpl).toMatch(
+			/autocomplete="email"\s+data-testid="communication-email"/,
+		)
+		expect(tpl).toMatch(/autocomplete="tel"\s+data-testid="communication-phone"/)
+	})
+})
