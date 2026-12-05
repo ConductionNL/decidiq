@@ -297,6 +297,36 @@ class AuthorityDelegationRegisterTest extends TestCase {
 	}//end testRevokeAsksForTheRevokingDecisionAndSavesItWithTheMove()
 
 	/**
+	 * OpenRegister counts a schema's own action as declared only when it carries
+	 * both `name` and `description` (Db\Schema\DeclaredActions). An action
+	 * without them leaves every `authorization.<action>` an unknown verb, and
+	 * OpenRegister then refuses the WHOLE schema on import: AuthorityDelegation
+	 * was missing from every instance that way, because `revoke` had a label
+	 * and no name. Holds for every shipped schema, not only this one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
+	 */
+	public function testEveryDeclaredActionCarriesTheNameAndDescriptionOpenRegisterReads(): void {
+		$checked = 0;
+		foreach (self::schemas() as $key => $schema) {
+			$actions = ($schema['x-openregister-action'] ?? ($schema['configuration']['x-openregister-action'] ?? []));
+			foreach ($actions as $action => $definition) {
+				$checked++;
+				foreach (['name', 'description'] as $field) {
+					$where = $key . ' action ' . $action;
+					$missing = $where . ' has no ' . $field . ', so OpenRegister does not count it as declared';
+					$this->assertIsString(actual: ($definition[$field] ?? null), message: $missing);
+					$this->assertNotSame(expected: '', actual: $definition[$field], message: $where . ' has an empty ' . $field);
+				}
+			}
+		}
+
+		$this->assertGreaterThan(expected: 0, actual: $checked);
+	}//end testEveryDeclaredActionCarriesTheNameAndDescriptionOpenRegisterReads()
+
+	/**
 	 * The two expiry reminders compare validTo with a window: an in-force delegation
 	 * ending within 60 or 14 days is reminded once per expiry date, named in the
 	 * subject; an open-ended one has no validTo to match, and a terminal one fails
