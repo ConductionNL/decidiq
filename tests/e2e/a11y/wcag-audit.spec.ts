@@ -18,7 +18,7 @@ import type { Page } from '@playwright/test'
  * @spec openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-002-axe-core-scans-every-sampled-page-and-attributes-each-finding
  */
 import { expect, test } from '@playwright/test'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { BASE_URL as BASE } from '../base-url.ts'
 import { attribute, blocking, NEXTCLOUD_CHROME, ownerOf, reportOf } from './owner.js'
@@ -28,7 +28,27 @@ const root = path.resolve(here, '../../..')
 const sample = JSON.parse(readFileSync(path.join(here, 'sample.json'), 'utf8'))
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
-const found: Array<Record<string, any>> = []
+
+/*
+ * Playwright starts a new worker after a failed test, and a new worker starts
+ * with empty module state. So every page writes its findings to a part file
+ * of this run, and the report is built from all parts: a red page no longer
+ * drops the findings of the pages before it. The run id is set once in the
+ * runner (playwright.config.ts) and inherited by every worker.
+ */
+const partsDir = path.join(
+	root,
+	'tests/axe/parts',
+	process.env.DECIDIQ_A11Y_RUN || 'local',
+)
+
+/**
+ * Record one page's findings for the report.
+ */
+function record(id: string, attributed: Array<Record<string, any>>): void {
+	mkdirSync(partsDir, { recursive: true })
+	writeFileSync(path.join(partsDir, `${id}.json`), JSON.stringify(attributed))
+}
 
 /**
  * Open a sample entry: its path, or the first row of the index it names.
@@ -43,7 +63,18 @@ async function open(page: Page, entry: Record<string, any>): Promise<void> {
 		return
 	}
 	await page.goto(`${BASE}/index.php/apps/decidiq${entry.from}`)
-	await page.locator('#content tbody tr').first().click()
+	const rows = page.locator('#content tbody tr')
+	// An index without rows has no detail page to open; say so instead of
+	// timing out on a click that can never happen.
+	await rows
+		.first()
+		.waitFor({ timeout: 15_000 })
+		.catch(() => undefined)
+	test.skip(
+		(await rows.count()) === 0,
+		`${entry.from} has no rows on this instance, so ${entry.id} cannot be opened`,
+	)
+	await rows.first().click()
 	await page.waitForURL(/\/apps\/decidiq\/.+\/.+/)
 	if (entry.suffix) {
 		await page.goto(`${page.url().replace(/\/$/, '')}${entry.suffix}`)
@@ -100,7 +131,7 @@ for (const entry of entries) {
 	test(`WCAG 2.1 AA: ${entry.id}`, async ({ page }) => {
 		await open(page, entry)
 		const attributed = await scan(page, entry)
-		found.push(...attributed)
+		record(entry.id, attributed)
 		expect(
 			blocking(attributed).map(
 				(violation) => `${violation.id}: ${violation.help}`,
@@ -114,7 +145,7 @@ for (const entry of sample.portal.pages) {
 		const response = await page.request.get(`${BASE}/index.php${entry.path}`)
 		test.skip(!response.ok(), 'portaliq is not installed on this instance')
 		await open(page, entry)
-		found.push(...(await scan(page, entry)))
+		record(entry.id, await scan(page, entry))
 	})
 }
 
@@ -135,7 +166,13 @@ test('a button without a name in the app root is a blocking decidiq finding', as
 })
 
 test.afterAll(() => {
-	mkdirSync(path.join(root, 'tests/axe'), { recursive: true })
+	mkdirSync(partsDir, { recursive: true })
+	const found = readdirSync(partsDir)
+		.filter((file) => file.endsWith('.json'))
+		.sort()
+		.flatMap((file) =>
+			JSON.parse(readFileSync(path.join(partsDir, file), 'utf8')),
+		)
 	const report = reportOf(found, {
 		timestamp: new Date().toISOString(),
 		theme: process.env.WCAG_THEME || 'default',

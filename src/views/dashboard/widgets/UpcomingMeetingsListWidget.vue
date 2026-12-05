@@ -23,41 +23,43 @@
 		</NcEmptyContent>
 
 		<ul v-else class="dashboard-list-widget__list">
-			<li
-				v-for="meeting in rows"
-				:key="meeting.id"
-				:class="{ 'dashboard-list-widget__row--urgent': meeting._urgent }"
-				:data-testid="`upcoming-meeting-row-${meeting.id}`"
-				class="dashboard-list-widget__row"
-				role="button"
-				tabindex="0"
-				@click="openMeeting(meeting)"
-				@keydown.enter.prevent="openMeeting(meeting)"
-				@keydown.space.prevent="openMeeting(meeting)">
-				<div class="dashboard-list-widget__main">
-					<span class="dashboard-list-widget__title">{{
-						meeting.title || meeting.name
-					}}</span>
-					<span class="dashboard-list-widget__meta">{{
-						bodyName(meeting)
-					}}</span>
-				</div>
-				<div class="dashboard-list-widget__aside">
-					<span class="dashboard-list-widget__date">{{
-						formatDate(meeting.scheduledDate)
-					}}</span>
-					<span class="dashboard-list-widget__meta">
-						{{
-							t('decidiq', '{n} agenda items', {
-								n: agendaCount(meeting),
-							})
-						}}
-					</span>
-					<span
-						v-if="meeting._urgent"
-						class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
-						{{ countdownLabel(meeting) }}
-					</span>
+			<li v-for="meeting in rows" :key="meeting.id">
+				<div
+					:class="{
+						'dashboard-list-widget__row--urgent': meeting._urgent,
+					}"
+					:data-testid="`upcoming-meeting-row-${meeting.id}`"
+					class="dashboard-list-widget__row"
+					role="button"
+					tabindex="0"
+					@click="openMeeting(meeting)"
+					@keydown.enter.prevent="openMeeting(meeting)"
+					@keydown.space.prevent="openMeeting(meeting)">
+					<div class="dashboard-list-widget__main">
+						<span class="dashboard-list-widget__title">{{
+							meeting.title || meeting.name
+						}}</span>
+						<span class="dashboard-list-widget__meta">{{
+							bodyName(meeting)
+						}}</span>
+					</div>
+					<div class="dashboard-list-widget__aside">
+						<span class="dashboard-list-widget__date">{{
+							formatDate(meeting.scheduledDate)
+						}}</span>
+						<span class="dashboard-list-widget__meta">
+							{{
+								t('decidiq', '{n} agenda items', {
+									n: agendaCount(meeting),
+								})
+							}}
+						</span>
+						<span
+							v-if="meeting._urgent"
+							class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
+							{{ countdownLabel(meeting) }}
+						</span>
+					</div>
 				</div>
 			</li>
 		</ul>

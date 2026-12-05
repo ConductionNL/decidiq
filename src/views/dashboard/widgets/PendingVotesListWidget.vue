@@ -27,34 +27,34 @@
 		</NcEmptyContent>
 
 		<ul v-else class="dashboard-list-widget__list">
-			<li
-				v-for="round in rows"
-				:key="round.id"
-				:class="{ 'dashboard-list-widget__row--urgent': round._urgent }"
-				:data-testid="`pending-vote-row-${round.id}`"
-				class="dashboard-list-widget__row"
-				role="button"
-				tabindex="0"
-				@click="openVote(round)"
-				@keydown.enter.prevent="openVote(round)"
-				@keydown.space.prevent="openVote(round)">
-				<div class="dashboard-list-widget__main">
-					<span class="dashboard-list-widget__title">{{
-						voteTitle(round)
-					}}</span>
-					<span class="dashboard-list-widget__meta">{{
-						countdownLabel(round)
-					}}</span>
-				</div>
-				<div class="dashboard-list-widget__aside">
-					<span
-						v-if="round._urgent"
-						class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
-						{{ t('decidiq', 'Urgent') }}
-					</span>
-					<NcButton variant="primary" @click.stop="openVote(round)">
-						{{ t('decidiq', 'Vote now') }}
-					</NcButton>
+			<li v-for="round in rows" :key="round.id">
+				<div
+					:class="{ 'dashboard-list-widget__row--urgent': round._urgent }"
+					:data-testid="`pending-vote-row-${round.id}`"
+					class="dashboard-list-widget__row"
+					role="button"
+					tabindex="0"
+					@click="openVote(round)"
+					@keydown.enter.prevent="openVote(round)"
+					@keydown.space.prevent="openVote(round)">
+					<div class="dashboard-list-widget__main">
+						<span class="dashboard-list-widget__title">{{
+							voteTitle(round)
+						}}</span>
+						<span class="dashboard-list-widget__meta">{{
+							countdownLabel(round)
+						}}</span>
+					</div>
+					<div class="dashboard-list-widget__aside">
+						<span
+							v-if="round._urgent"
+							class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
+							{{ t('decidiq', 'Urgent') }}
+						</span>
+						<NcButton variant="primary" @click.stop="openVote(round)">
+							{{ t('decidiq', 'Vote now') }}
+						</NcButton>
+					</div>
 				</div>
 			</li>
 		</ul>
@@ -67,10 +67,7 @@ import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import { getPendingVotingRounds } from '../../../services/dashboardData.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import {
-	countdownBucket,
-	isUrgent,
-} from './widgetLogic.js'
+import { countdownBucket, isUrgent } from './widgetLogic.js'
 
 export default {
 	name: 'PendingVotesListWidget',

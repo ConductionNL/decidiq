@@ -74,58 +74,66 @@
 
 		<template v-else>
 			<div class="meeting-calendar__grid" role="grid">
-				<div
-					v-for="name in weekdayNames"
-					:key="'h-' + name"
-					class="meeting-calendar__weekday"
-					role="columnheader">
-					{{ name }}
+				<div class="meeting-calendar__row" role="row">
+					<div
+						v-for="name in weekdayNames"
+						:key="'h-' + name"
+						class="meeting-calendar__weekday"
+						role="columnheader">
+						{{ name }}
+					</div>
 				</div>
 				<div
-					v-for="cell in cells"
-					:key="cell.key"
-					class="meeting-calendar__cell"
-					:class="{
-						'meeting-calendar__cell--outside': !cell.inMonth,
-						'meeting-calendar__cell--today': cell.isToday,
-					}"
-					role="gridcell">
-					<span class="meeting-calendar__daynum">{{ cell.day }}</span>
+					v-for="(week, index) in weeks"
+					:key="'w-' + index"
+					class="meeting-calendar__row"
+					role="row">
 					<div
-						v-for="meeting in cell.meetings"
-						:key="meeting.id"
-						class="meeting-calendar__entry">
-						<button
-							type="button"
-							class="meeting-calendar__event"
-							:data-testid="`meeting-calendar-event-${meeting.id}`"
-							:title="meeting.title"
-							@click="open(meeting)">
-							{{ meeting.title }}
-						</button>
-						<!-- An evening's parallel sessions sit inside its event
-						     (planning-parallel-sessions, REQ-PPS-003). -->
-						<ul
-							v-if="meeting.sessions.length"
-							class="meeting-calendar__sessions"
-							:aria-label="
-								t('decidiq', 'Sessions of {title}', {
-									title: meeting.title,
-								})
-							"
-							:data-testid="`meeting-calendar-sessions-${meeting.id}`">
-							<li
-								v-for="session in meeting.sessions"
-								:key="session.id">
-								<button
-									type="button"
-									class="meeting-calendar__session"
-									:data-testid="`meeting-calendar-session-${session.id}`"
-									@click="open(session)">
-									{{ sessionLabel(session) }}
-								</button>
-							</li>
-						</ul>
+						v-for="cell in week"
+						:key="cell.key"
+						class="meeting-calendar__cell"
+						:class="{
+							'meeting-calendar__cell--outside': !cell.inMonth,
+							'meeting-calendar__cell--today': cell.isToday,
+						}"
+						role="gridcell">
+						<span class="meeting-calendar__daynum">{{ cell.day }}</span>
+						<div
+							v-for="meeting in cell.meetings"
+							:key="meeting.id"
+							class="meeting-calendar__entry">
+							<button
+								type="button"
+								class="meeting-calendar__event"
+								:data-testid="`meeting-calendar-event-${meeting.id}`"
+								:title="meeting.title"
+								@click="open(meeting)">
+								{{ meeting.title }}
+							</button>
+							<!-- An evening's parallel sessions sit inside its event
+							     (planning-parallel-sessions, REQ-PPS-003). -->
+							<ul
+								v-if="meeting.sessions.length"
+								class="meeting-calendar__sessions"
+								:aria-label="
+									t('decidiq', 'Sessions of {title}', {
+										title: meeting.title,
+									})
+								"
+								:data-testid="`meeting-calendar-sessions-${meeting.id}`">
+								<li
+									v-for="session in meeting.sessions"
+									:key="session.id">
+									<button
+										type="button"
+										class="meeting-calendar__session"
+										:data-testid="`meeting-calendar-session-${session.id}`"
+										@click="open(session)">
+										{{ sessionLabel(session) }}
+									</button>
+								</li>
+							</ul>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -341,6 +349,19 @@ export default {
 		 */
 		undated() {
 			return this.events.filter((m) => this.dateKey(m.scheduledDate) === null)
+		},
+
+		/**
+		 * The 42 cells cut into six weeks, one grid row each.
+		 *
+		 * @return {Array<Array<object>>} Six arrays of seven cells.
+		 */
+		weeks() {
+			const weeks = []
+			for (let i = 0; i < this.cells.length; i += 7) {
+				weeks.push(this.cells.slice(i, i + 7))
+			}
+			return weeks
 		},
 
 		/**
@@ -575,6 +596,12 @@ export default {
 	overflow: hidden;
 }
 
+/* Rows give the grid its ARIA structure; `display: contents` keeps the
+   seven-column CSS grid laying out the cells. */
+.meeting-calendar__row {
+	display: contents;
+}
+
 .meeting-calendar__weekday {
 	padding: 6px 8px;
 	background: var(--color-background-dark, #f5f5f5);
@@ -596,8 +623,10 @@ export default {
 	background: var(--color-background-hover, #f5f5f5);
 }
 
+/* Muted by colour, not opacity: half opacity fell to 3.1:1 on the outside
+   cells' background (WCAG 1.4.3 asks 4.5:1). */
 .meeting-calendar__cell--outside .meeting-calendar__daynum {
-	opacity: 0.5;
+	color: var(--color-text-maxcontrast, #6b6b6b);
 }
 
 .meeting-calendar__cell--today {

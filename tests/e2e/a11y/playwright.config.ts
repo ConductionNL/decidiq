@@ -19,6 +19,10 @@ import { BASE_URL } from '../base-url.ts'
 
 const APP_ROOT = path.resolve(__dirname, '..', '..', '..')
 
+// One id per run, inherited by every worker, so the scan's part files of
+// this run are read together and an earlier run's are not (wcag-audit.spec.ts).
+process.env.DECIDIQ_A11Y_RUN ??= new Date().toISOString().replace(/[:.]/g, '-')
+
 export default defineConfig({
 	testDir: __dirname,
 	globalSetup: path.resolve(__dirname, '..', 'global-setup.ts'),
