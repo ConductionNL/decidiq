@@ -59,16 +59,20 @@ class ObjectAccessGuardsNameTheirExpressionTest extends TestCase {
 		$guards = $this->objectAccessGuards();
 
 		foreach (self::KNOWN as $known) {
-			$this->assertArrayHasKey($known, $guards, $known . ' no longer reads as an object-access guard; update KNOWN or the scan');
+			$this->assertArrayHasKey($known, $guards, $known . ' is no longer found by the scan; update KNOWN or the scan');
 		}
 
 		foreach ($guards as $name => $source) {
 			$this->assertStringContainsString(
 				'Declarative expression tried (object-access-contract):',
 				$source,
-				$name . ' decides object access in the app: name the authorization expression it tried, or declare the rule on the schema'
+				$name . ' decides object access in the app: name the expression it tried, or declare the rule'
 			);
-			$this->assertMatchesRegularExpression('/Why it fails:\n \* - \S/', $source, $name . ' names an expression but not why it fails');
+			$this->assertMatchesRegularExpression(
+				'/Why it fails:\n \* - \S/',
+				$source,
+				$name . ' names an expression but not why it fails'
+			);
 		}
 	}//end testEveryObjectAccessGuardNamesTheExpressionItTried()
 
