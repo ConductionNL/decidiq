@@ -48,8 +48,9 @@
   - GIVEN a caller without `wcag-audit-command` WHEN the workflow runs THEN nothing changes for it
   - GIVEN a caller with the input WHEN a tag build runs THEN the artefact `wcag-audit-report` holds both files
   - GIVEN the command exits non-zero WHEN the step ends THEN the artefact is still uploaded and the step reports the failure
-- [ ] Implement
+- [x] Implement (ConductionNL/.github#1027; guard test and positive control green locally)
 - [ ] Test
+  (waits: the first tag build of a caller with the input, after .github#1027 merges)
 
 ### Task 6: decidiq's caller runs the audit on tags
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-004-each-release-has-a-readable-wcag-21-aa-audit-report`
@@ -57,8 +58,9 @@
 - **depends_on**: Task 5 on ConductionNL/.github main
 - **acceptance_criteria**:
   - GIVEN the next tag WHEN its workflow run ends THEN the report is an artefact of that run (read once at the end, not polled)
-- [ ] Implement
+- [x] Implement
 - [ ] Test
+  (waits: read the wcag-audit-report artefact of the first tag build after this lands; ConductionNL/.github#1027 must be on main first)
 
 ### Task 7: The first tester pass on the manual checklist
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-003-criteria-axe-cannot-decide-are-checked-by-hand-and-never-assumed`
