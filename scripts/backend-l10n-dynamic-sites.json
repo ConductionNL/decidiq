@@ -1,0 +1,65 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/PaperController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Listener/RegisterApprovalChainLeafListener.php::descriptor::self::LABEL_SOURCE": {
+			"source": "tree",
+			"from": "the class constant LABEL_SOURCE"
+		},
+		"lib/Listener/RegisterDecisionsLeafListener.php::descriptor::self::LABEL_SOURCE": {
+			"source": "tree",
+			"from": "the class constant LABEL_SOURCE"
+		},
+		"lib/Notification/Notifier.php::prepare::$sentence": {
+			"source": "tree",
+			"from": "the sentences of the class constant SUBJECTS"
+		},
+		"lib/Notification/Notifier.php::setDetail::$sentence": {
+			"source": "tree",
+			"from": "the sentences of the class constant DETAILS"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateEntry::$value": {
+			"source": "tree",
+			"from": "the citizen portal contribution PortalContributionProvider builds as PHP arrays in lib/Portal"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateLabels::$label": {
+			"source": "tree",
+			"from": "the value labels of the citizen portal contribution in lib/Portal"
+		},
+		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Service/ConsultationResponseDocumentService.php::markdown::self::OUTCOMES[(string)$traject['responseOutcome']]": {
+			"source": "tree",
+			"from": "the class constant OUTCOMES"
+		},
+		"lib/Service/DocumentAccessibilityScanService.php::guidance::self::GUIDANCE[$code]": {
+			"source": "tree",
+			"from": "the class constant GUIDANCE"
+		},
+		"lib/Service/PublicMeetingRecords.php::decision::$outcome": {
+			"source": "tree",
+			"from": "the class constant OUTCOMES"
+		},
+		"lib/Service/PublicVotingRecords.php::voteRow::self::CHOICES[$vote['option']]": {
+			"source": "tree",
+			"from": "the class constants CHOICES and RESULTS"
+		},
+		"lib/Service/PublicVotingRecords.php::voteRow::(self::RESULTS[(string)$event['result']] ?? 'Unknown')": {
+			"source": "tree",
+			"from": "the class constants CHOICES and RESULTS"
+		},
+		"lib/Service/PublicVotingRecords.php::subtitle::self::ROLE_LABELS[$current['role']]": {
+			"source": "tree",
+			"from": "the class constant ROLE_LABELS"
+		}
+	}
+}

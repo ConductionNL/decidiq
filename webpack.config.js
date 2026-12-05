@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
 const path = require('path')
 const fs = require('fs')
 const webpack = require('webpack')
@@ -22,10 +26,6 @@ webpackConfig.entry = {
 	adminSettings: {
 		import: path.join(__dirname, 'src', 'settings.js'),
 		filename: appId + '-settings.js',
-	},
-	personalSettings: {
-		import: path.join(__dirname, 'src', 'personal.js'),
-		filename: appId + '-personal.js',
 	},
 	// Global integration-leaf bootstrap loaded on EVERY Nextcloud page via
 	// Util::addInitScript (ADR-019). Registers the "Besluitvorming" decisions
@@ -181,26 +181,13 @@ webpackConfig.plugins = [
 	}),
 ]
 
-// PUBLISHED-DIST RUNTIME FIX (nc-vue "vue3 dist" gotcha — RUN the bundle, don't
-// grep it). The @conduction/nextcloud-vue dist ships each dual-Vue component as a
-// `.vue.js` DISPATCHER that attaches the Vue-3 compiled `render` onto the
-// framework-agnostic `.vue2.js` script, wired into the barrel as a SIDE-EFFECT-ONLY
-// import:
-//     import './components/CnAppRoot/CnAppRoot.vue.js'          // sets script.render = <vue3 render>
-//     export { default as CnAppRoot } from './CnAppRoot.vue2.js' // the shared script
-// The package's `sideEffects` allowlist covers `**/*.vue` and `**/*.css` but NOT
-// these compiled `.vue.js` dispatchers, so webpack's side-effects tree-shaking
-// drops the bare dispatcher import for components pulled in only through the
-// barrel (CnAppRoot is the app shell). The `script.render = render` assignment
-// then never runs and CnAppRoot mounts render-less — a blank `<!---->` comment
-// with NO console error (Vue 3 prod). Disabling the side-effects optimization
-// keeps every dispatcher import so the Vue-3 renders are attached. procest never
-// hit this because it builds against the nc-vue `src` sibling (SFCs compiled by
-// vue-loader); an isolated / CI build resolves the published dist and needs this.
-webpackConfig.optimization = {
-	...(webpackConfig.optimization || {}),
-	sideEffects: false,
-}
+// Side-effects tree-shaking stays ON. An earlier nextcloud-vue dist wired each
+// component's Vue-3 render onto its script through a side-effect-only barrel
+// import, so this config turned `optimization.sideEffects` off and shipped the
+// whole library in every entry. The barrel now exports each `.vue.js`
+// dispatcher itself (`export { default as CnAppRoot } from
+// './components/CnAppRoot/CnAppRoot.vue.js'`), so importing a component runs
+// its `script.render = render`, and unused components drop out of the bundle.
 
 // Force @nextcloud/dialogs to resolve from this app's node_modules,
 // preventing the nextcloud-vue submodule's nested deps (Vue 3) from leaking in.
@@ -239,4 +226,13 @@ webpackConfig.resolve.fallback = {
 // be required from @nextcloud/vue's CJS bundle without webpack 5 tripping on
 // the exports field. No alias needed; the pin alone is sufficient.
 
-module.exports = webpackConfig
+// nextcloud-vue's stylesheet is linked by templates/index.php as css/nextcloud-vue.css
+// (LibraryStylesheetCopy) instead of inserted from the main bundle as text.
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
+webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// Shared chunks take only what every page loads; no CSS source maps inside the JavaScript.
+module.exports = withLeanBundles(webpackConfig)

@@ -9,7 +9,9 @@ openspec-changes:
 
 ## Purpose
 Defines the Popolo decision-maker model as separate Person, Membership, and Post schemas, where Person holds identity data only and Membership links a person to a governance body with role, party, voting weight, and an active validity window. The capability uses active memberships to auto-populate and count meeting attendees for quorum, supports persons holding multiple memberships across bodies, models vacant formal positions via Post, and ships realistic seed data across council, corporate-board, and association organisation types.
+
 ## Requirements
+
 ### Requirement: REQ-PMB-001 — Meeting attendance tracking via Membership
 
 The Membership relation SHALL support meeting attendance tracking. When a member is added as a meeting attendee, the system SHALL use the Membership record to determine their role, votingWeight, and party. Attendance status (present, absent, proxy, excused) SHALL be tracked on the CalDAV ATTENDEE PARTSTAT parameter, not as a persistent Membership property.
@@ -102,7 +104,7 @@ that exists independently of who fills it, mirroring the ADR-000 Post field set:
 The system MUST ship realistic `x-openregister-seeds` for `Person`, `Membership`, and `Post`
 covering general organisations (a municipal council, a corporate/supervisory board, and an
 association), including chair/secretary/treasurer Posts, reusing existing demo person names
-(e.g. femke-halsema, marie-janssen, jan-de-vries) where sensible.
+(e.g. wieteke-doornbos, marie-janssen, jan-de-vries) where sensible.
 
 #### Scenario: Seeded demo across org types
 - GIVEN the register is imported on a clean instance
@@ -110,3 +112,79 @@ association), including chair/secretary/treasurer Posts, reusing existing demo p
 - THEN council members, corporate board members, and association members appear as Person + Membership pairs
 - AND at least chair, secretary, and member roles are represented
 
+### Requirement: REQ-MPR-001 Every person has a profile page
+
+The system SHALL show a profile page at `/people/:id` for every person. It SHALL show the photo, name, biography and email of the person; their memberships, current ones first, each with body, role, party and portfolio; and their declared outside positions. Earlier memberships SHALL be listed separately from current ones.
+
+#### Scenario: A clerk opens a council member's profile
+
+- GIVEN Marie Janssen is a member of Gemeenteraad Amsterdam for D66 and of the D66 group, with a photo and a biography
+- AND she declared an unpaid board seat at a housing foundation as a public outside position
+- WHEN `griffier1` opens `/people/{id}` for Marie Janssen
+- THEN the page shows her photo, name and biography
+- AND lists both memberships with body, role and party
+- AND lists the housing foundation board seat as unpaid
+
+#### Scenario: A person without a photo
+
+- GIVEN a person with no `image`
+- WHEN their profile opens
+- THEN the page shows their initials in place of a photo and no broken image
+
+### Requirement: REQ-MPR-002 A membership carries the member's portfolio
+
+A membership SHALL be able to carry a portfolio: a list of subjects the member holds in that body. The profile page SHALL show the portfolio beside the membership it belongs to.
+
+#### Scenario: An alderman's portfolio
+
+- GIVEN Wieteke Doornbos's membership of the executive board has portfolio "Public order and safety" and "Communication"
+- WHEN a member opens her profile
+- THEN the executive board membership shows both subjects
+- AND her council membership shows no portfolio
+
+### Requirement: REQ-MPR-003 Member lists link to the profile
+
+The members widget of a body SHALL link each member's name to their profile page. The participant page SHALL offer "Open profile" when its participant resolves to a person.
+
+#### Scenario: From the council to a member
+
+- GIVEN the Gemeenteraad Amsterdam page with its "Members" widget
+- WHEN `griffier1` clicks "Marie Janssen"
+- THEN the browser opens `/people/{id}` for Marie Janssen
+
+### Requirement: REQ-MPR-004 The profile shows the member's voting record
+
+The profile page SHALL show the member's votes in closed rounds that were not secret, newest first, each with date, decision, the member's choice, the result, and the member's party at the time. It SHALL NOT show votes of secret rounds or anonymised votes. The record SHALL be read through `GET /api/people/{personId}/voting-record`, which SHALL find the person's participants without creating any person or participant.
+
+#### Scenario: A member reads a colleague's record
+
+- GIVEN Marie Janssen voted for motion "Groen dak op het stadhuis" on 10 April 2025 in an open round that was adopted
+- AND voted in a secret round on an appointment the same evening
+- WHEN `member1` opens her profile
+- THEN the voting record lists "Groen dak op het stadhuis", 10 April 2025, for, adopted, D66
+- AND does not list the secret round
+
+#### Scenario: A person without participants
+
+- GIVEN a person whose Nextcloud user id and email match no participant
+- WHEN their profile opens
+- THEN the voting record says there are no recorded votes
+- AND no person or participant was created by the request
+
+### Requirement: A flow step can name a position
+
+Decidiq SHALL contribute the `position` principal type to OpenRegister's flow engine (`IPrincipalResolver`, registered
+on `RegisterPrincipalResolversEvent`), so a step's performer may be `{type: 'position', id}` where the id is a
+`position-type` object. The reference SHALL resolve to the `nextcloudUserId` of the person behind every
+`position-hold` on that position that runs on the day it is asked: its `startDate` has come and its `endDate`, when it
+has one, has not passed. It SHALL be read at every question, never stored, so whoever holds the position now may
+answer. A hold whose person carries no Nextcloud user id, an unknown position and an empty id SHALL resolve to nobody.
+Holds, memberships and persons SHALL be read regardless of the caller, as a task is also created from a background job;
+only user ids leave the resolver.
+
+#### Scenario: The chair changes hands
+
+- GIVEN the chair held by Joost until 4 December 2026 and by Fatima since 1 January 2026
+- WHEN a step names `{type: 'position', id: <the chair>}` on 4 December
+- THEN Joost and Fatima may answer it
+- AND on 5 December only Fatima may answer it

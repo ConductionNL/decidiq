@@ -12,7 +12,7 @@
  *
  * For BOTH translation sets that exist in the app:
  *   • frontend  l10n/en.js   (OC.L10N.register)  -> l10n/<locale>.js
- *   • backend   l10n/en.json ({ translations })  -> l10n/<locale>.json
+ *   • backend   l10n/source/en.json ({ translations }) -> l10n/source/<locale>.json
  * it asserts, for every required locale:
  *   1. the locale file exists,
  *   2. it contains every key present in the English source (no MISSING keys),
@@ -106,12 +106,33 @@ const sets = [
 		load: loadJs,
 	},
 	{
+		// The source catalogues (scripts/build-l10n-js.js generates the
+		// server's l10n/<locale>.json from them, backend keys only), so the
+		// set keeps its name.
 		kind: 'backend (.json)',
-		enFile: path.join(L10N_DIR, 'en.json'),
-		file: (loc) => path.join(L10N_DIR, `${loc}.json`),
+		enFile: path.join(L10N_DIR, 'source', 'en.json'),
+		file: (loc) => path.join(L10N_DIR, 'source', `${loc}.json`),
 		load: loadJsonSet,
 	},
 ]
+
+/**
+ * The source keys a set must cover. The browser en.js leaves out every entry
+ * that equals its key (scripts/build-l10n-js.js, SOURCE_LOCALE), so the
+ * frontend set takes its keys from source/en.json, completed by en.js.
+ *
+ * @spec PERF-HANDOFF.md (all apps: drop identity entries from the English catalogue at build time)
+ */
+function sourceKeys (set) {
+	const keys = new Set(Object.keys(set.load(set.enFile)))
+	const enJson = path.join(L10N_DIR, 'source', 'en.json')
+	if (set.load === loadJs && fs.existsSync(enJson)) {
+		for (const key of Object.keys(loadJsonSet(enJson))) {
+			keys.add(key)
+		}
+	}
+	return [...keys]
+}
 
 const failures = []
 let checkedSets = 0
@@ -121,7 +142,7 @@ for (const set of sets) {
 		continue // this app does not ship this translation set
 	}
 	checkedSets++
-	const enKeys = Object.keys(set.load(set.enFile))
+	const enKeys = sourceKeys(set)
 	for (const loc of REQUIRED) {
 		const locFile = set.file(loc)
 		if (!fs.existsSync(locFile)) {

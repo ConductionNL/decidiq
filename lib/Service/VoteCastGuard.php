@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,6 +47,13 @@ use Throwable;
  *
  * @spec openspec/specs/voting-system/spec.md
  * @spec openspec/specs/user-settings/spec.md
+ *
+ * Declarative expression tried (object-access-contract): `{"meeting": {"$memberOf": {"schema":
+ * "participant", "property": "meeting", "match": "nextcloudUserId"}}}` on the ballot.
+ * Why it fails:
+ * - the ballot does not exist yet when the guard runs, and what it checks (round open, a formal proxy grant
+ *   from the claimed delegator, no earlier proxy in the round) are write invariants across several objects,
+ *   not access to one object's own data.
  */
 class VoteCastGuard {
 
@@ -80,6 +89,25 @@ class VoteCastGuard {
 	}//end __construct()
 
 	/**
+	 * Check a ballot against its round's voting method and answer the value
+	 * to store: `ranked` for a full ranking on a ranked-choice round, the
+	 * value as cast on any other round (REQ-PRF-002).
+	 *
+	 * @param array<string,mixed> $round The open round.
+	 * @param string $value The value cast.
+	 * @param array<int, mixed>|null $ranking The ranking cast, or null.
+	 *
+	 * @return string The value to store.
+	 *
+	 * @throws \InvalidArgumentException When the ballot does not fit the round.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
+	 */
+	public function ballotValue(array $round, string $value, ?array $ranking): string {
+		return (new RankedBallotRules())->ballotValue(round: $round, value: $value, ranking: $ranking);
+	}//end ballotValue()
+
+	/**
 	 * Load a voting round and assert it is currently accepting votes.
 	 *
 	 * @param string $votingRoundId The voting round UUID
@@ -91,7 +119,7 @@ class VoteCastGuard {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function loadOpenRound(string $votingRoundId): array {
-		$roundEntity = $this->objectService->find(id: $votingRoundId, register: 'decidiq', schema: 'voting-round');
+		$roundEntity = $this->objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		$round = null;
 		if ($roundEntity !== null) {
 			$round = $roundEntity->jsonSerialize();
@@ -107,6 +135,12 @@ class VoteCastGuard {
 
 		if (($round['openedAt'] ?? null) === null) {
 			throw new RuntimeException('Stemronde is nog niet geopend');
+		}
+
+		// A written round is answered by its electorate snapshot only and never
+		// reaches the meeting-participant path (voting-written-resolution, D3).
+		if (($round['procedure'] ?? 'in-meeting') === 'written') {
+			throw new RuntimeException('A written round is answered by the members it was put to, not as a meeting participant');
 		}
 
 		return $round;
@@ -298,8 +332,8 @@ class VoteCastGuard {
 	 */
 	private function hasAbsenceDelegation(string $delegatorId, string $participantId, ?string $callerUid): bool {
 		try {
-			$prefService = $this->container->get(NotificationPreferenceService::class);
-			if ($prefService instanceof NotificationPreferenceService === false) {
+			$prefService = $this->container->get(NotificationPreferenceServiceInterface::class);
+			if ($prefService instanceof NotificationPreferenceServiceInterface === false) {
 				return false;
 			}
 

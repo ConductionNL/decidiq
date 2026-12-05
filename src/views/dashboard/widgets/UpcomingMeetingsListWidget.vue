@@ -23,41 +23,43 @@
 		</NcEmptyContent>
 
 		<ul v-else class="dashboard-list-widget__list">
-			<li
-				v-for="meeting in rows"
-				:key="meeting.id"
-				:class="{ 'dashboard-list-widget__row--urgent': meeting._urgent }"
-				:data-testid="`upcoming-meeting-row-${meeting.id}`"
-				class="dashboard-list-widget__row"
-				role="button"
-				tabindex="0"
-				@click="openMeeting(meeting)"
-				@keydown.enter.prevent="openMeeting(meeting)"
-				@keydown.space.prevent="openMeeting(meeting)">
-				<div class="dashboard-list-widget__main">
-					<span class="dashboard-list-widget__title">{{
-						meeting.title || meeting.name
-					}}</span>
-					<span class="dashboard-list-widget__meta">{{
-						bodyName(meeting)
-					}}</span>
-				</div>
-				<div class="dashboard-list-widget__aside">
-					<span class="dashboard-list-widget__date">{{
-						formatDate(meeting.scheduledDate)
-					}}</span>
-					<span class="dashboard-list-widget__meta">
-						{{
-							t('decidiq', '{n} agenda items', {
-								n: agendaCount(meeting),
-							})
-						}}
-					</span>
-					<span
-						v-if="meeting._urgent"
-						class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
-						{{ countdownLabel(meeting) }}
-					</span>
+			<li v-for="meeting in rows" :key="meeting.id">
+				<div
+					:class="{
+						'dashboard-list-widget__row--urgent': meeting._urgent,
+					}"
+					:data-testid="`upcoming-meeting-row-${meeting.id}`"
+					class="dashboard-list-widget__row"
+					role="button"
+					tabindex="0"
+					@click="openMeeting(meeting)"
+					@keydown.enter.prevent="openMeeting(meeting)"
+					@keydown.space.prevent="openMeeting(meeting)">
+					<div class="dashboard-list-widget__main">
+						<span class="dashboard-list-widget__title">{{
+							meeting.title || meeting.name
+						}}</span>
+						<span class="dashboard-list-widget__meta">{{
+							bodyName(meeting)
+						}}</span>
+					</div>
+					<div class="dashboard-list-widget__aside">
+						<span class="dashboard-list-widget__date">{{
+							formatDate(meeting.scheduledDate)
+						}}</span>
+						<span class="dashboard-list-widget__meta">
+							{{
+								t('decidiq', '{n} agenda items', {
+									n: agendaCount(meeting),
+								})
+							}}
+						</span>
+						<span
+							v-if="meeting._urgent"
+							class="dashboard-list-widget__badge dashboard-list-widget__badge--urgent">
+							{{ countdownLabel(meeting) }}
+						</span>
+					</div>
 				</div>
 			</li>
 		</ul>
@@ -68,6 +70,7 @@
 import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline.vue'
 import { getMeetings } from '../../../services/dashboardData.js'
+import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
 import { countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
 
@@ -82,6 +85,8 @@ export default {
 		return {
 			/** Scheduled meetings fetched from OR. */
 			meetings: [],
+			/** Governance-body names by id, for meetings that hold a bare reference. */
+			bodyNames: {},
 		}
 	},
 
@@ -114,6 +119,7 @@ export default {
 			this.error = null
 			try {
 				this.meetings = await getMeetings({ lifecycle: 'scheduled' })
+				await this.loadBodyNames()
 			} catch (e) {
 				console.error('[decidiq] UpcomingMeetingsListWidget load failed', e)
 				this.error = e
@@ -124,7 +130,29 @@ export default {
 		},
 
 		/**
-		 * Resolve the governance-body display name for a meeting row.
+		 * Read the name of every governance body the upcoming meetings point at
+		 * by bare id, one read per body. A body that cannot be read keeps no name.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadBodyNames() {
+			const ids = [...new Set(this.rows
+				.map((m) => m.governanceBody)
+				.filter((b) => typeof b === 'string' && b !== '' && !(b in this.bodyNames)))]
+			if (ids.length === 0) {
+				return
+			}
+			const store = useObjectStore()
+			const found = await Promise.all(ids.map((id) => store
+				.fetchObject('governance-body', id)
+				.then((body) => [id, body?.name || ''])
+				.catch(() => [id, ''])))
+			this.bodyNames = { ...this.bodyNames, ...Object.fromEntries(found) }
+		},
+
+		/**
+		 * Resolve the governance-body display name for a meeting row. Never
+		 * shows a bare id: an unresolved reference renders empty (ADR-062).
 		 *
 		 * @param {object} meeting The meeting object.
 		 * @return {string} The body name, or empty string when absent.
@@ -134,7 +162,10 @@ export default {
 			if (!body) {
 				return ''
 			}
-			return typeof body === 'object' ? body.name || '' : String(body)
+			if (typeof body === 'object') {
+				return body.name || ''
+			}
+			return this.bodyNames[String(body)] || ''
 		},
 
 		/**
@@ -195,48 +226,9 @@ export default {
 }
 </script>
 
+<style scoped src="./dashboardListWidget.css"></style>
+
 <style scoped>
-.dashboard-list-widget {
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	/* The card content box has no padding of its own; every decidiq-local
-	   dashboard widget therefore sits flush at gapTop 0, where shared-library
-	   widgets on the same dashboard inset by ~17px. Same fix as
-	   RunningProcessesWidget, applied to the whole class rather than the one
-	   widget where it happened to show. */
-	padding-block-start: 4px;
-}
-
-.dashboard-list-widget__list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.dashboard-list-widget__row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--color-border, #e0e0e0);
-	cursor: pointer;
-}
-
-.dashboard-list-widget__row:hover {
-	background: var(--color-background-hover, #f5f5f5);
-}
-
-/* The row is keyboard-focusable, so its focus must be VISIBLE (WCAG 2.4.7).
-   Without this the row could be tabbed to but not seen, which is worse than
-   not being reachable at all. */
-.dashboard-list-widget__row:focus-visible {
-	background: var(--color-background-hover, #f5f5f5);
-	outline: 2px solid var(--color-primary-element, #0082c9);
-	outline-offset: -2px;
-}
-
 .dashboard-list-widget__row--urgent {
 	border-inline-start: 3px solid var(--color-warning, #c28900);
 }

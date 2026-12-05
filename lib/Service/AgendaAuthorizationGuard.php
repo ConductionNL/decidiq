@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,9 +47,18 @@ use OCP\IUserSession;
  * JSONResponse when it is not, so callers can `if ($denied !== null) return
  * $denied;` — fail-closed by construction.
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
+ *
+ * Declarative expression tried (object-access-contract): `{"governanceBody": {"$memberOf": {"schema":
+ * "participant", "property": "governanceBody", "match": "nextcloudUserId", "where": {"role": {"$in":
+ * ["chair", "secretary"]}}}}}` on the meeting.
+ * Why it fails:
+ * - the guarded actions write agenda items, and an agenda item carries only its meeting: the rule needs two
+ *   hops (agenda item -> meeting -> body) where `$memberOf` compares one property of the object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
-class AgendaAuthorizationGuard {
+class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	/**
 	 * Construct the AgendaAuthorizationGuard.
 	 *
@@ -57,7 +67,7 @@ class AgendaAuthorizationGuard {
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param ParticipantResolver $participantResolver Participant resolver for meeting-based access checks
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -72,7 +82,7 @@ class AgendaAuthorizationGuard {
 	 *
 	 * @return JSONResponse|null Null if authenticated, 401 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -89,7 +99,7 @@ class AgendaAuthorizationGuard {
 	 *
 	 * @return JSONResponse|null Null if authorised, 401/403 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireChairOrAdmin(string $meetingId): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -130,7 +140,7 @@ class AgendaAuthorizationGuard {
 	 *
 	 * @return JSONResponse|null Null if authorised, 401/403/404 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {
 		// Resolve the meeting for authorization; 404 if item does not exist.
