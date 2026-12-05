@@ -37,6 +37,7 @@ final class CallerWrites implements GuardedWritesInterface {
 	 *
 	 * @spec openspec/specs/parafering-route-runtime/spec.md#requirement-req-prr-007-the-signer-on-turn-advances-the-route-past-the-registers-update-rule
 	 */
+	#[\Override]
 	public function run(callable $operation): mixed {
 		return $operation();
 	}//end run()
