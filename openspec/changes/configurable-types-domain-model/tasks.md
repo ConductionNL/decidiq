@@ -41,7 +41,7 @@ collapsing 24 schemas in one commit would do the same.
 - [x] 1.21 `RunningProcessesWidget` margin — fixed as a **defect class**: every decidiq-local dashboard widget insets 0px where shared-lib widgets inset ~17px
 - [x] 1.22 Dashboard reorder — the two KPI-shaped widgets stranded at `gridY 14`/`18` move into the KPI band at the top
 - [x] 1.23 Meeting index calendar view — decidiq-local toggle, no shared-library edit
-- [ ] 1.24 Coloured widget icons — **not done here.** Comes free from the shared `nextcloud-vue` change owned by another agent this wave
+- [x] 1.24 (settled by the board and the shared library, 5 Dec: `DcDashboard` on design-system main draws the KPI cards and the dashboard widgets without icons, so nothing on decidiq's dashboard asks for a colour; a widget that does show a header icon gets the theme colour from nextcloud-vue `CnWidgetWrapper` `titleIconVariant`, default `primary`, already in the pinned 2.312.0-dev.7. No decidiq code. Seen live on NC 34 + PostgreSQL 16 with the municipality set.) Coloured widget icons — **not done here.** Comes free from the shared `nextcloud-vue` change owned by another agent this wave
 
 ### Nav
 
