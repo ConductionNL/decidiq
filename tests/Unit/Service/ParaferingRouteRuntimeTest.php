@@ -16,9 +16,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\ApprovalRouteStepMapper;
 use OCA\Decidiq\Service\ApprovalStageGuard;
+use OCA\Decidiq\Service\CallerWrites;
 use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -204,9 +206,11 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	/**
 	 * The service under test, backed by the stateful fake.
 	 *
+	 * @param GuardedWritesInterface|null $writes Runs the guarded writes, null to run them as the caller.
+	 *
 	 * @return ApprovalRouteService The service.
 	 */
-	private function service(): ApprovalRouteService {
+	private function service(?GuardedWritesInterface $writes = null): ApprovalRouteService {
 		$state = $this->objectService;
 		$facade = $this->createMock(ObjectServiceInterface::class);
 		$facade->method('saveObject')->willReturnCallback(
@@ -260,7 +264,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 
 		$store = new RegisterObjectStore($facade);
 
-		return new ApprovalRouteService($store, new ApprovalStageGuard(new MandateDirectory($store)), new ApprovalRouteStepMapper());
+		return new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper(), writes: $writes ?? new CallerWrites());
 	}
 
 	/**
@@ -666,5 +670,54 @@ class ParaferingRouteRuntimeTest extends TestCase {
 		foreach ($this->objectService->rows['decision-stage'] as $stage) {
 			$this->assertSame('route-77', $stage['route']);
 		}
+	}
+
+	/**
+	 * An authorised act writes its stages through the guarded-writes runner (past the register's
+	 * update rule, which only lets administrators update a stage); a refused act never reaches it.
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorisedActWritesThroughTheGuardedRunner(): void {
+		$writes = new class implements GuardedWritesInterface {
+			/**
+			 * How often the runner ran.
+			 *
+			 * @var int
+			 */
+			public int $runs = 0;
+
+			/**
+			 * @param callable $operation The writes.
+			 *
+			 * @return mixed
+			 */
+			public function run(callable $operation): mixed {
+				$this->runs++;
+
+				return $operation();
+			}
+		};
+		$service = $this->service(writes: $writes);
+		$service->instantiate(
+			route: ['id' => 'route-79', 'steps' => [
+				['order' => 1, 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => 'alice', 'label' => 'Paraaf'],
+				['order' => 2, 'stageType' => 'decisive', 'actorType' => 'person', 'actor' => 'carol', 'label' => 'Besluit'],
+			]],
+			subject: 'v-2',
+			subjectSchema: 'proposal',
+		);
+
+		try {
+			$service->record(['subject' => 'v-2', 'actor' => 'mallory', 'action' => 'endorsed']);
+			$this->fail('Someone else signed alice\'s step.');
+		} catch (RuntimeException) {
+			$this->assertSame(0, $writes->runs);
+		}
+
+		$service->record(['subject' => 'v-2', 'actor' => 'alice', 'action' => 'endorsed']);
+		$this->assertSame(['decided', 'active'], $this->statuses());
+		$service->record(['subject' => 'v-2', 'actor' => 'carol', 'action' => 'returned', 'comment' => 'Eerst de toets.']);
+		$this->assertSame(2, $writes->runs);
 	}
 }

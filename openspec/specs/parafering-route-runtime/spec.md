@@ -180,3 +180,27 @@ non-echo are unit-pinned (ApprovalTaskDecisionListenerTest).
 - **THEN** every outcome is identical, and no task linkage is written
 
 `@e2e exclude` unit-pinned (ApprovalStageTaskProjectorTest).
+
+### Requirement: REQ-PRR-007 The signer on turn advances the route past the register's update rule
+
+The decidiq register lets only decidiq administrators update its objects, while the route runtime
+decides who may act on a stage: its assignee, their substitute, or a delegate under mandate. Once
+`ApprovalRouteService::record` has authorised an act (sign or return), the stage updates, the
+appended action and the task projection it makes MUST run as a system operation, so the signer on
+turn is not refused the stage update their own act makes. The guard and every read before it MUST
+stay the caller's, and a refused act MUST write nothing.
+
+#### Scenario: The director initials the note
+
+- **GIVEN** a route whose active step names Annemiek, who is no decidiq administrator
+- **WHEN** she records `endorsed` on it
+- **THEN** her step is decided, the next step is active and her action is recorded
+- **AND** decidiq's own POST /api/approval-routes/actions answers 201, not 400 "does not have permission to 'update' objects in schema 'DecisionStage'"
+
+#### Scenario: Somebody else is still refused
+
+- **GIVEN** the same route
+- **WHEN** a user the step does not name records `endorsed`
+- **THEN** the guard refuses it and nothing is written
+
+`@e2e exclude` unit-pinned (ParaferingRouteRuntimeTest::testAnAuthorisedActWritesThroughTheGuardedRunner); verified live on NC34 + PostgreSQL 16 with the voorbeeldzaken set.

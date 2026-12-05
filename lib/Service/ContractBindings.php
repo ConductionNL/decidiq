@@ -141,6 +141,7 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SigningRoundServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SystemWhenNobodySignedInInterface;
+use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
 use OCA\Decidiq\Kernel\Contracts\ThemeRefreshServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
@@ -309,6 +310,7 @@ final class ContractBindings {
 		SigningRoundServiceInterface::class => SigningRoundService::class,
 		SubjectClearanceServiceInterface::class => SubjectClearanceService::class,
 		SystemWhenNobodySignedInInterface::class => SystemWhenNobodySignedIn::class,
+		GuardedWritesInterface::class => GuardedWrites::class,
 		TeamsMeetingServiceInterface::class => TeamsMeetingService::class,
 		ThemeRefreshServiceInterface::class => ThemeRefreshService::class,
 		TranscriptRepositoryInterface::class => TranscriptRepository::class,

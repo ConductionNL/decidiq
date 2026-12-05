@@ -47,6 +47,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
 use RuntimeException;
 
 /**
@@ -127,6 +128,8 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *        does not run is the state this parameter exists to end. It defaults
 	 *        to a real instance because the policy is a pure value object with
 	 *        no dependencies of its own, so there is nothing to inject.
+	 * @param GuardedWritesInterface $writes Runs an authorised act's stage writes past the register's update rule;
+	 *        as the caller when built by hand.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
@@ -138,6 +141,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		private readonly ?ApprovalStageActivator $activator = null,
 		private readonly ?WorkingDayDeadlineSplitter $splitter = null,
 		private readonly StageLapsePolicy $policy = new StageLapsePolicy(),
+		private readonly GuardedWritesInterface $writes = new CallerWrites(),
 	) {
 		$this->advancer = new ApprovalRouteAdvancer(store: $store, activator: $activator);
 		$this->openGuard = new OpenApprovalGuard();
@@ -622,11 +626,15 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 			// Validated BEFORE any write: a refused return must leave no
 			// action row, the same promise every other refusal keeps.
 			$this->guard->assertReturnTargetValid(action: $action, active: $active);
-			$this->advancer->applyReturnVerb(action: $action, stages: $stages, active: $active);
-			$recorded = $this->appendAction(action: $action, stage: $active);
-			$this->projectTasks(subject: $subject);
 
-			return $recorded;
+			// The guard authorised the actor; the stage writes are the runtime's (see GuardedWrites).
+			return (array)$this->writes->run(function () use ($action, $stages, $active, $subject): array {
+				$this->advancer->applyReturnVerb(action: $action, stages: $stages, active: $active);
+				$recorded = $this->appendAction(action: $action, stage: $active);
+				$this->projectTasks(subject: $subject);
+
+				return $recorded;
+			});
 		}
 
 		if ($this->intake->isIntakeStage(stage: $active) === true) {
@@ -650,12 +658,15 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 
 		$trail = $this->advancer->assertNoOpenApprovalHoldsTheStep(subject: $subject, stages: $stages, active: $active, actor: $actor);
 
-		$this->advancer->completeAndAdvance(stages: $stages, active: $active, verb: $verb);
-		$recorded = $this->appendAction(action: $action, stage: $active);
-		$this->advancer->closeOwnOpenApprovals(trail: $trail, active: $active, actor: $actor, verb: $verb);
-		$this->projectTasks(subject: $subject);
+		// The guard authorised the actor; the stage writes are the runtime's (see GuardedWrites).
+		return (array)$this->writes->run(function () use ($action, $stages, $active, $verb, $trail, $actor, $subject): array {
+			$this->advancer->completeAndAdvance(stages: $stages, active: $active, verb: $verb);
+			$recorded = $this->appendAction(action: $action, stage: $active);
+			$this->advancer->closeOwnOpenApprovals(trail: $trail, active: $active, actor: $actor, verb: $verb);
+			$this->projectTasks(subject: $subject);
 
-		return $recorded;
+			return $recorded;
+		});
 	}//end record()
 
 	/**
