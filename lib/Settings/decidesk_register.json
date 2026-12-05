@@ -2848,10 +2848,9 @@
           },
           "assignedPerson": {
             "type": "string",
-            "format": "uuid",
-            "$ref": "Person",
             "title": "Assigned person",
-            "description": "Individual decision-maker for this stage. Populate when decisionMakerType=person; leave null when decisionMakerType=body. Exactly one of assignedPerson/assignedBody must be populated, consistent with the decisionMakerType discriminator (design D2)."
+            "description": "The Nextcloud user id of the individual decision-maker for this stage, the id the approval runtime writes and compares (route actors, the manager resolver, the stage guard and its task). Populate when decisionMakerType=person; leave null when decisionMakerType=body. Exactly one of assignedPerson/assignedBody must be populated, consistent with the decisionMakerType discriminator (design D2).",
+            "example": "anouk.bakker"
           },
           "assignedBody": {
             "type": "string",

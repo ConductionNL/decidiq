@@ -3680,7 +3680,7 @@
 				"decisionMakerType": "person",
 				"label": "Paraaf teamleider",
 				"decision": "{{object:decision-woo-lindelaan-concept.id}}",
-				"assignedPerson": "{{object:person-anouk-bakker.id}}"
+				"assignedPerson": "{{cast:anouk.uid}}"
 			}
 		},
 		{
@@ -3695,7 +3695,7 @@
 				"decisionMakerType": "person",
 				"label": "Ondertekend onder mandaat Woo-besluiten",
 				"decision": "{{object:decision-woo-lindelaan-concept.id}}",
-				"assignedPerson": "{{object:person-pieter-jansen.id}}"
+				"assignedPerson": "{{cast:pieter.uid}}"
 			}
 		},
 		{

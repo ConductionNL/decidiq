@@ -27,7 +27,7 @@ The system SHALL provide a `DecisionStage` schema in the decidesk register, stor
 
 ### Requirement: Polymorphic decision-maker assignment
 
-Each `DecisionStage` SHALL be assigned to exactly one decision-maker that is either a `Person` (individual) or a `GovernanceBody` (group). The assignment SHALL be modelled with two optional typed relations — `assignedPerson` (→ Person) and `assignedBody` (→ GovernanceBody) — and a `decisionMakerType` discriminator (`person` or `body`). Exactly one of the two relations SHALL be populated, and it SHALL be the one named by `decisionMakerType`. The assignment SHALL support relational queries in both directions — all stages assigned to a given body, and all stages assigned to a given person.
+Each `DecisionStage` SHALL be assigned to exactly one decision-maker that is either a `Person` (individual) or a `GovernanceBody` (group). The assignment SHALL be modelled with two optional references — `assignedPerson` (the Nextcloud user id of the person, the id the approval runtime writes and compares) and `assignedBody` (→ GovernanceBody) — and a `decisionMakerType` discriminator (`person` or `body`). Exactly one of the two relations SHALL be populated, and it SHALL be the one named by `decisionMakerType`. The assignment SHALL support relational queries in both directions — all stages assigned to a given body, and all stages assigned to a given person.
 
 #### Scenario: Stage assigned to a governance body (group decision-maker)
 
@@ -39,7 +39,13 @@ Each `DecisionStage` SHALL be assigned to exactly one decision-maker that is eit
 
 - **GIVEN** a DecisionStage with `stageType=ratifying`
 - **WHEN** it is assigned to a Person (e.g. a chair who registers the outcome) with `decisionMakerType=person`
-- **THEN** `assignedPerson` resolves to that person, `assignedBody` is empty, and the stage appears when querying all stages assigned to that person
+- **THEN** `assignedPerson` holds that person's user id, `assignedBody` is empty, and the stage appears when querying all stages assigned to that person
+
+#### Scenario: A route step that names a person by user id instantiates
+
+- **GIVEN** an ApprovalRoute whose step has `actorType: person` and `actor: annemiek.vos`
+- **WHEN** the route is instantiated for a subject
+- **THEN** the stage is stored with `assignedPerson: annemiek.vos` and OpenRegister does not refuse it as a malformed uuid
 
 #### Scenario: Discriminator and populated relation must agree
 

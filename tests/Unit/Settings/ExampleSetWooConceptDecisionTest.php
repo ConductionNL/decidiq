@@ -90,7 +90,8 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 	/**
 	 * The people on the stages are the cast's Woo team, as the board draws
 	 * them: Pieter Jansen drafted it and signs under mandate, Anouk Bakker,
-	 * the team lead, initials it.
+	 * the team lead, initials it. A stage names its person by user id, the id
+	 * the approval guard compares (change a-stage-person-is-a-user-id).
 	 *
 	 * @return void
 	 */
@@ -101,8 +102,8 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 		}
 
 		$this->assertSame(expected: '{{object:person-pieter-jansen.id}}', actual: $byKey['stage-woo-lindelaan-opgesteld']['data']['registeredBy']);
-		$this->assertSame(expected: '{{object:person-anouk-bakker.id}}', actual: $byKey['stage-woo-lindelaan-paraaf']['data']['assignedPerson']);
-		$this->assertSame(expected: '{{object:person-pieter-jansen.id}}', actual: $byKey['stage-woo-lindelaan-ondertekenen']['data']['assignedPerson']);
+		$this->assertSame(expected: '{{cast:anouk.uid}}', actual: $byKey['stage-woo-lindelaan-paraaf']['data']['assignedPerson']);
+		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $byKey['stage-woo-lindelaan-ondertekenen']['data']['assignedPerson']);
 		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $byKey['person-pieter-jansen']['data']['nextcloudUserId']);
 		$this->assertSame(expected: '{{cast:anouk.uid}}', actual: $byKey['person-anouk-bakker']['data']['nextcloudUserId']);
 		$keys = array_keys($byKey);
