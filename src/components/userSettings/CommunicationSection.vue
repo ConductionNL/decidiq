@@ -26,6 +26,7 @@
 				:label="t('decidiq', 'Governance email')"
 				:placeholder="accountEmailPlaceholder"
 				type="email"
+				autocomplete="email"
 				data-testid="communication-email" />
 			<p class="user-settings-section__hint">
 				{{
@@ -39,6 +40,7 @@
 				v-model="urgentPhone"
 				:label="t('decidiq', 'Phone for urgent matters')"
 				type="tel"
+				autocomplete="tel"
 				data-testid="communication-phone" />
 		</div>
 

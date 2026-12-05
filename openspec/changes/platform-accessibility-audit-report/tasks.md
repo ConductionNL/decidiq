@@ -66,5 +66,6 @@
 - **acceptance_criteria**:
   - GIVEN the checklist WHEN the pass is recorded THEN no entry is left without result, tester and date
   - GIVEN the regenerated report WHEN read THEN its summary counts no `not-tested` criteria
-- [ ] Implement
-- [ ] Test
+- Done 5 Dec 2026 on a live Nextcloud 34 + PostgreSQL 16 with the municipality example set: all 46 entries carry a result, the tester and the date (35 pass, 7 not applicable, 4 fail: 1.4.10, 1.4.12, 3.1.2, 3.3.4, each with its owner in the note). The pass is an agent's browser pass (Playwright Chromium and the accessibility tree), recorded as such in the tester field; a human screen-reader pass can replace it per release. The regenerated report counts 0 not tested (pass 39, fail 4, not applicable 7), with the axe scan of that run (12 pages, 0 violations with nextcloud-vue development, which carries #2844 and #2846). Found and fixed on the way: decidiq#2643 (calendar grid, dashboard lists, the scan losing findings after a red page), nextcloud-vue#2844 and #2846, and autocomplete on the personal email and phone fields (1.3.5).
+- [x] Implement
+- [x] Test
