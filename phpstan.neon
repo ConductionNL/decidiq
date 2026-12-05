@@ -37,6 +37,9 @@ parameters:
         - tests/Stubs/Service/Flow/IFlowNodeConfigKeys.php
         - tests/Stubs/Service/Flow/FlowNodeRegistry.php
         - tests/Stubs/Service/Flow/RegisterFlowNodesEvent.php
+        # flow-typed-principals 8.1: the position resolver and its registration event.
+        - tests/Stubs/Service/Flow/Principal/IPrincipalResolver.php
+        - tests/Stubs/Service/Flow/Principal/RegisterPrincipalResolversEvent.php
         - tests/Stubs/Service/Flow/FlowResumeState.php
         - tests/Stubs/Service/Flow/FlowNodeResumeState.php
         - tests/Stubs/Service/Flow/FlowSuspension.php

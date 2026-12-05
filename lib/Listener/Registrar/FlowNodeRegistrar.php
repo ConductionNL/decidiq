@@ -83,5 +83,15 @@ class FlowNodeRegistrar {
 
 		$context->registerEventListener(event: RegisterFlowNodesEvent::class, listener: DecidiqFlowNodeListener::class);
 		$context->registerEventListener(event: DecisionConcludedEvent::class, listener: FlowDecisionConcludedListener::class);
+
+		// Typed flow principals (8.1): a step may name `{type: 'position', id}`,
+		// answered by whoever holds that position today. By name: an engine
+		// without principal resolvers offers no `position` type.
+		if (class_exists('OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent') === true) {
+			$context->registerEventListener(
+				event: 'OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent',
+				listener: 'OCA\\Decidiq\\Flow\\DecidiqPrincipalResolverListener'
+			);
+		}
 	}//end register()
 }//end class
