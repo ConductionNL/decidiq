@@ -102,8 +102,8 @@ class DomainServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMcpToolProviderIsAnnouncedOnTheEvent(): void {
-		$this->assertSame(McpProviderListener::class, $this->listeners[RegisterMcpToolProvidersEvent::class] ?? null);
-		$this->assertArrayNotHasKey('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq', $this->aliases);
+		$this->assertSame(expected: McpProviderListener::class, actual: $this->listeners[RegisterMcpToolProvidersEvent::class] ?? null);
+		$this->assertArrayNotHasKey(key: 'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq', array: $this->aliases);
 		$this->assertGreaterThan(1, count($this->aliases), 'the contract bindings are registered too');
 	}//end testTheMcpToolProviderIsAnnouncedOnTheEvent()
 
