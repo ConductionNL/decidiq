@@ -37,30 +37,30 @@
 				reaching it would not have helped. `.prevent` on space stops the
 				page scrolling instead of activating the row.
 			-->
-			<li
-				v-for="decision in rows"
-				:key="decision.id"
-				:data-testid="`recent-decision-row-${decision.id}`"
-				class="dashboard-list-widget__row"
-				role="button"
-				tabindex="0"
-				@click="openDecision(decision)"
-				@keydown.enter.prevent="openDecision(decision)"
-				@keydown.space.prevent="openDecision(decision)">
-				<span class="dashboard-list-widget__title">{{
-					decision.title || decision.name
-				}}</span>
-				<div class="dashboard-list-widget__aside">
-					<span
-						:class="`dashboard-list-widget__badge--${outcome(decision).variant}`"
-						class="dashboard-list-widget__badge">
-						{{ t('decidiq', outcome(decision).label) }}
-					</span>
-					<span
-						:class="`dashboard-list-widget__badge--${publication(decision).variant}`"
-						class="dashboard-list-widget__badge">
-						{{ t('decidiq', publication(decision).label) }}
-					</span>
+			<li v-for="decision in rows" :key="decision.id">
+				<div
+					:data-testid="`recent-decision-row-${decision.id}`"
+					class="dashboard-list-widget__row"
+					role="button"
+					tabindex="0"
+					@click="openDecision(decision)"
+					@keydown.enter.prevent="openDecision(decision)"
+					@keydown.space.prevent="openDecision(decision)">
+					<span class="dashboard-list-widget__title">{{
+						decision.title || decision.name
+					}}</span>
+					<div class="dashboard-list-widget__aside">
+						<span
+							:class="`dashboard-list-widget__badge--${outcome(decision).variant}`"
+							class="dashboard-list-widget__badge">
+							{{ t('decidiq', outcome(decision).label) }}
+						</span>
+						<span
+							:class="`dashboard-list-widget__badge--${publication(decision).variant}`"
+							class="dashboard-list-widget__badge">
+							{{ t('decidiq', publication(decision).label) }}
+						</span>
+					</div>
 				</div>
 			</li>
 		</ul>

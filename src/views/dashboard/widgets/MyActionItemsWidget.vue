@@ -24,34 +24,34 @@
 		</NcEmptyContent>
 
 		<ul v-else class="dashboard-list-widget__list">
-			<li
-				v-for="item in rows"
-				:key="item.id"
-				:class="{ 'dashboard-list-widget__row--overdue': item._overdue }"
-				:data-testid="`my-action-item-row-${item.id}`"
-				class="dashboard-list-widget__row"
-				role="button"
-				tabindex="0"
-				@click="openItem(item)"
-				@keydown.enter.prevent="openItem(item)"
-				@keydown.space.prevent="openItem(item)">
-				<div class="dashboard-list-widget__main">
-					<span class="dashboard-list-widget__title">{{
-						item.title || item.name
-					}}</span>
-					<span class="dashboard-list-widget__meta">{{
-						formatDate(item.dueDate)
-					}}</span>
-				</div>
-				<div class="dashboard-list-widget__aside">
-					<span
-						v-if="item._overdue"
-						class="dashboard-list-widget__badge dashboard-list-widget__badge--overdue">
-						{{ t('decidiq', 'Overdue') }}
-					</span>
-					<span class="dashboard-list-widget__badge">{{
-						item.taskStatus
-					}}</span>
+			<li v-for="item in rows" :key="item.id">
+				<div
+					:class="{ 'dashboard-list-widget__row--overdue': item._overdue }"
+					:data-testid="`my-action-item-row-${item.id}`"
+					class="dashboard-list-widget__row"
+					role="button"
+					tabindex="0"
+					@click="openItem(item)"
+					@keydown.enter.prevent="openItem(item)"
+					@keydown.space.prevent="openItem(item)">
+					<div class="dashboard-list-widget__main">
+						<span class="dashboard-list-widget__title">{{
+							item.title || item.name
+						}}</span>
+						<span class="dashboard-list-widget__meta">{{
+							formatDate(item.dueDate)
+						}}</span>
+					</div>
+					<div class="dashboard-list-widget__aside">
+						<span
+							v-if="item._overdue"
+							class="dashboard-list-widget__badge dashboard-list-widget__badge--overdue">
+							{{ t('decidiq', 'Overdue') }}
+						</span>
+						<span class="dashboard-list-widget__badge">{{
+							item.taskStatus
+						}}</span>
+					</div>
 				</div>
 			</li>
 		</ul>
