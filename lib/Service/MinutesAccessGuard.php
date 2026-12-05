@@ -45,6 +45,16 @@ use OCP\IUserSession;
  * Per-object authorisation for the Minutes endpoints. Fail-closed.
  *
  * @spec openspec/specs/resolution-minutes/spec.md
+ *
+ * Declarative expression tried (object-access-contract): `{"meeting": {"$memberOf": {"schema":
+ * "participant", "property": "meeting", "match": "nextcloudUserId", "where": {"role": {"$in": ["chair",
+ * "secretary"]}}}}}` on minutes.
+ * Why it fails:
+ * - participant rows link to the governance body, not to the meeting, and a minutes record carries only its
+ *   meeting, so the rule needs two hops (a minutes record -> meeting -> body) where `$memberOf` compares one
+ *   property of the object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
 class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	/**

@@ -43,6 +43,15 @@ use Psr\Log\LoggerInterface;
  * Fail-closed.
  *
  * @spec openspec/specs/conflict-of-interest-authorization/spec.md
+ *
+ * Declarative expression tried (object-access-contract): `{"membership": {"$memberOf": {"schema":
+ * "membership", "property": "id", "match": "nextcloudUserId"}}}` on the declaration, plus the chair
+ * `$memberOf` rule.
+ * Why it fails:
+ * - the caller's membership is found by crosswalking their participant row (matched on the Nextcloud user)
+ *   to a Person and Membership, two hops from the declaration's membership field.
+ * - the chair half resolves the body through the agenda item's meeting: the rule needs two hops (an agenda
+ *   item -> meeting -> body) where `$memberOf` compares one property of the object itself.
  */
 class ConflictOfInterestAuthorizationGuard {
 

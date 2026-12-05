@@ -57,6 +57,12 @@ use Psr\Log\LoggerInterface;
  * and chair actions. Fail-closed.
  *
  * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-002-signatory-authorization-is-an-openregister-rbac-rule-not-an-app-local-service
+ *
+ * Declarative expression tried (object-access-contract): `{"group": "decidesk:body:{bodyId}:signatory"}` on
+ * minutes and decisions.
+ * Why it fails:
+ * - a principal names a fixed group, and OpenRegister cannot template a group name with the object's own
+ *   body id (see the deviation note above).
  */
 class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 
