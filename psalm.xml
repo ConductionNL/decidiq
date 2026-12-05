@@ -125,6 +125,8 @@
         <file name="tests/Stubs/Service/Flow/IFlowNodeConfigKeys.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/Flow/FlowNodeRegistry.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/Flow/RegisterFlowNodesEvent.php" preloadClasses="true" />
+        <!-- OpenRegister's MCP provider registration event (or-mcp-registration-event); McpProviderListener answers it. -->
+        <file name="tests/Stubs/Mcp/RegisterMcpToolProvidersEvent.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/Flow/FlowResumeState.php" preloadClasses="true" />
         <!-- OpenRegister's object lifecycle events. Without them psalm reads every `instanceof ObjectCreatedEvent` on an OCP Event as impossible. -->
         <file name="tests/Stubs/Event/ObjectCreatedEvent.php" />
@@ -203,6 +205,7 @@
         <MissingDependency>
             <errorLevel type="suppress">
                 <file name="lib/Service/Registrar/DomainServiceRegistrar.php"/>
+                <file name="lib/Mcp/McpProviderListener.php"/>
             </errorLevel>
         </MissingDependency>
         <PossiblyUnusedParam>
@@ -225,6 +228,8 @@
             <errorLevel type="suppress">
                 <file name="lib/Listener/Registrar/IntegrationLeafRegistrar.php"/>
                 <file name="lib/AppInfo/Registrar/PlatformIntegrationRegistrar.php"/>
+                <!-- DecidiqToolProvider implements IMcpToolProvider, which psalm cannot resolve (see MissingDependency above), so it reads the provider as not one. -->
+                <file name="lib/Mcp/McpProviderListener.php"/>
             </errorLevel>
         </InvalidArgument>
 

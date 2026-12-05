@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service\Registrar;
 
 use OCA\Decidiq\Mcp\DecidiqToolProvider;
+use OCA\Decidiq\Mcp\McpProviderListener;
 use OCA\Decidiq\Service\ContractBindings;
 use OCA\Decidiq\Service\EIDASSignatureService;
 use OCA\Decidiq\Service\IEIDASSignatureService;
@@ -40,6 +41,7 @@ use OCA\Decidiq\Service\ITranslationAdapter;
 use OCA\Decidiq\Service\LogEIDASSignatureService;
 use OCA\Decidiq\Service\NextcloudTranslationAdapter;
 use OCA\Decidiq\Support\FleetAppId;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -87,6 +89,10 @@ class DomainServiceRegistrar {
 	/**
 	 * Register DecidiqToolProvider as the MCP tool provider for the AI Chat Companion.
 	 *
+	 * Current OpenRegister collects it through McpProviderListener on
+	 * `RegisterMcpToolProvidersEvent`. The alias is the fallback for an
+	 * OpenRegister that predates the event.
+	 *
 	 * The alias key 'OCA\OpenRegister\Mcp\IMcpToolProvider::decidiq' is the
 	 * format that OR's McpToolsService enumerates to discover per-app providers
 	 * (design D3). The interface ships in openregister PR #1466
@@ -105,6 +111,14 @@ class DomainServiceRegistrar {
 	 * @spec openspec/specs/mcp-tools/spec.md
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
+		// An OpenRegister that dispatches RegisterMcpToolProvidersEvent collects
+		// providers from listeners (or-mcp-registration-event); the alias below is
+		// only for an older one, which scans for it.
+		if (class_exists(RegisterMcpToolProvidersEvent::class) === true) {
+			$context->registerEventListener(RegisterMcpToolProvidersEvent::class, McpProviderListener::class);
+			return;
+		}
+
 		$context->registerServiceAlias(
 			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq',
 			DecidiqToolProvider::class

@@ -37,6 +37,8 @@ All notable changes to Decidiq are documented in this file.
 
 ### Changed
 
+- **Decidiq announces its MCP tools with a listener (openregister `or-mcp-registration-event`).** `McpProviderListener` registers `DecidiqToolProvider` on OpenRegister's `RegisterMcpToolProvidersEvent` instead of the `IMcpToolProvider::decidiq` container alias. On an OpenRegister without the event the alias stays, so the tools never disappear.
+
 - **Nextcloud 35 support**: `appinfo/info.xml` now declares
   `max-version="35"` and `nextcloud/ocp` is `^35.0`. The OpenRegister
   autoload prelude (`lib/AppInfo/OpenRegisterAutoloader.php`) no longer calls
