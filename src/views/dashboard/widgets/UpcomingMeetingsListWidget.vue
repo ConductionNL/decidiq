@@ -70,6 +70,7 @@
 import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline.vue'
 import { getMeetings } from '../../../services/dashboardData.js'
+import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
 import { countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
 
@@ -84,6 +85,8 @@ export default {
 		return {
 			/** Scheduled meetings fetched from OR. */
 			meetings: [],
+			/** Governance-body names by id, for meetings that hold a bare reference. */
+			bodyNames: {},
 		}
 	},
 
@@ -116,6 +119,7 @@ export default {
 			this.error = null
 			try {
 				this.meetings = await getMeetings({ lifecycle: 'scheduled' })
+				await this.loadBodyNames()
 			} catch (e) {
 				console.error('[decidiq] UpcomingMeetingsListWidget load failed', e)
 				this.error = e
@@ -126,7 +130,29 @@ export default {
 		},
 
 		/**
-		 * Resolve the governance-body display name for a meeting row.
+		 * Read the name of every governance body the upcoming meetings point at
+		 * by bare id, one read per body. A body that cannot be read keeps no name.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadBodyNames() {
+			const ids = [...new Set(this.rows
+				.map((m) => m.governanceBody)
+				.filter((b) => typeof b === 'string' && b !== '' && !(b in this.bodyNames)))]
+			if (ids.length === 0) {
+				return
+			}
+			const store = useObjectStore()
+			const found = await Promise.all(ids.map((id) => store
+				.fetchObject('governance-body', id)
+				.then((body) => [id, body?.name || ''])
+				.catch(() => [id, ''])))
+			this.bodyNames = { ...this.bodyNames, ...Object.fromEntries(found) }
+		},
+
+		/**
+		 * Resolve the governance-body display name for a meeting row. Never
+		 * shows a bare id: an unresolved reference renders empty (ADR-062).
 		 *
 		 * @param {object} meeting The meeting object.
 		 * @return {string} The body name, or empty string when absent.
@@ -136,7 +162,10 @@ export default {
 			if (!body) {
 				return ''
 			}
-			return typeof body === 'object' ? body.name || '' : String(body)
+			if (typeof body === 'object') {
+				return body.name || ''
+			}
+			return this.bodyNames[String(body)] || ''
 		},
 
 		/**
