@@ -113,7 +113,16 @@ describe('the manual checklist (REQ-AAR-003)', () => {
 	})
 
 	it('reads an unfilled entry as not tested, not as a pass', () => {
-		const rows = auditRows({ criteria, scan: { violations: [] }, checklist })
+		const unfilled = {
+			entries: checklist.entries.map((e) =>
+				e.criterion === '1.4.10' ? { ...e, result: '' } : e,
+			),
+		}
+		const rows = auditRows({
+			criteria,
+			scan: { violations: [] },
+			checklist: unfilled,
+		})
 		expect(rows.find((row) => row.id === '1.4.10').outcome).toBe('not-tested')
 	})
 })
