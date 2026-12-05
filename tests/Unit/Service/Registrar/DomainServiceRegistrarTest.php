@@ -20,7 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service\Registrar;
 
-use OCA\Decidiq\Mcp\DecidiqToolProvider;
+use OCA\Decidiq\Mcp\McpProviderListener;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\Decidiq\Service\EIDASSignatureService;
 use OCA\Decidiq\Service\IEIDASSignatureService;
 use OCA\Decidiq\Service\ITranslationAdapter;
@@ -62,6 +63,13 @@ class DomainServiceRegistrarTest extends TestCase {
 	private array $factories = [];
 
 	/**
+	 * Listeners registered: event => listener.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $listeners = [];
+
+	/**
 	 * Register into a recording context.
 	 *
 	 * @return void
@@ -74,6 +82,11 @@ class DomainServiceRegistrarTest extends TestCase {
 				$this->aliases[$alias] = $target;
 			}
 		);
+		$context->method('registerEventListener')->willReturnCallback(
+			function (string $event, string $listener): void {
+				$this->listeners[$event] = $listener;
+			}
+		);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory): void {
 				$this->factories[$name] = $factory;
@@ -84,14 +97,15 @@ class DomainServiceRegistrarTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The MCP tool provider is registered under the alias OpenRegister enumerates.
+	 * The MCP tool provider is announced on OpenRegister's registration event, not aliased.
 	 *
 	 * @return void
 	 */
-	public function testTheMcpToolProviderIsAliased(): void {
-		$this->assertSame(DecidiqToolProvider::class, $this->aliases['OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq']);
+	public function testTheMcpToolProviderIsAnnouncedOnTheEvent(): void {
+		$this->assertSame(expected: McpProviderListener::class, actual: $this->listeners[RegisterMcpToolProvidersEvent::class] ?? null);
+		$this->assertArrayNotHasKey(key: 'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq', array: $this->aliases);
 		$this->assertGreaterThan(1, count($this->aliases), 'the contract bindings are registered too');
-	}//end testTheMcpToolProviderIsAliased()
+	}//end testTheMcpToolProviderIsAnnouncedOnTheEvent()
 
 	/**
 	 * With filinq enabled, eIDAS signing goes through filinq's rail.
