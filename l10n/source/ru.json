@@ -4775,7 +4775,17 @@
         "Unsupported export format: %s": "Неподдерживаемый формат экспорта: %s",
         "Report exported.": "Отчёт экспортирован.",
         "Report not found.": "Отчёт не найден.",
-        "The report could not be loaded.": "Не удалось загрузить отчёт."
+        "The report could not be loaded.": "Не удалось загрузить отчёт.",
+        "The data is not available right now.": "Данные сейчас недоступны.",
+        "The data for this export could not be collected.": "Не удалось собрать данные для этого экспорта.",
+        "Export generated.": "Экспорт создан.",
+        "Choose a board.": "Выберите орган.",
+        "Unsupported scope: %s": "Неподдерживаемый охват: %s",
+        "Unsupported format: %s": "Неподдерживаемый формат: %s",
+        "Choose an export.": "Выберите экспорт.",
+        "Export not found.": "Экспорт не найден.",
+        "The export could not be loaded.": "Не удалось загрузить экспорт.",
+        "Export ready.": "Экспорт готов."
     },
     "plurals": null
 }

@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Неподдържан формат за експорт: %s",
         "Report exported.": "Отчетът е експортиран.",
         "Report not found.": "Отчетът не е намерен.",
-        "The report could not be loaded.": "Отчетът не можа да бъде зареден."
+        "The report could not be loaded.": "Отчетът не можа да бъде зареден.",
+        "The data is not available right now.": "Данните в момента не са налични.",
+        "The data for this export could not be collected.": "Данните за този експорт не можаха да бъдат събрани.",
+        "Export generated.": "Експортът е създаден.",
+        "Choose a board.": "Изберете орган.",
+        "Unsupported scope: %s": "Неподдържан обхват: %s",
+        "Unsupported format: %s": "Неподдържан формат: %s",
+        "Choose an export.": "Изберете експорт.",
+        "Export not found.": "Експортът не е намерен.",
+        "The export could not be loaded.": "Експортът не можа да бъде зареден.",
+        "Export ready.": "Експортът е готов."
     },
     "nplurals=2; plural=(n != 1);"
 )

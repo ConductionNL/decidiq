@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Formato de exportación no admitido: %s",
         "Report exported.": "Informe exportado.",
         "Report not found.": "Informe no encontrado.",
-        "The report could not be loaded.": "No se pudo cargar el informe."
+        "The report could not be loaded.": "No se pudo cargar el informe.",
+        "The data is not available right now.": "Los datos no están disponibles en este momento.",
+        "The data for this export could not be collected.": "No se pudieron recopilar los datos de esta exportación.",
+        "Export generated.": "Exportación generada.",
+        "Choose a board.": "Elija un órgano.",
+        "Unsupported scope: %s": "Ámbito no admitido: %s",
+        "Unsupported format: %s": "Formato no admitido: %s",
+        "Choose an export.": "Elija una exportación.",
+        "Export not found.": "Exportación no encontrada.",
+        "The export could not be loaded.": "No se pudo cargar la exportación.",
+        "Export ready.": "Exportación lista."
     },
     "plurals": null
 }

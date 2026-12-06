@@ -551,7 +551,17 @@
         "Unsupported export format: %s": "Format ta' esportazzjoni mhux appoġġat: %s",
         "Report exported.": "Ir-rapport ġie esportat.",
         "Report not found.": "Ir-rapport ma nstabx.",
-        "The report could not be loaded.": "Ir-rapport ma setax jitgħabba."
+        "The report could not be loaded.": "Ir-rapport ma setax jitgħabba.",
+        "The data is not available right now.": "Id-dejta mhix disponibbli bħalissa.",
+        "The data for this export could not be collected.": "Id-dejta għal din l-esportazzjoni ma setgħetx tinġabar.",
+        "Export generated.": "L-esportazzjoni ġiet iġġenerata.",
+        "Choose a board.": "Agħżel bord.",
+        "Unsupported scope: %s": "Ambitu mhux appoġġat: %s",
+        "Unsupported format: %s": "Format mhux appoġġat: %s",
+        "Choose an export.": "Agħżel esportazzjoni.",
+        "Export not found.": "L-esportazzjoni ma nstabitx.",
+        "The export could not be loaded.": "L-esportazzjoni ma setgħetx titgħabba.",
+        "Export ready.": "L-esportazzjoni lesta."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

@@ -5141,7 +5141,17 @@
         "Unsupported export format: %s": "Exportformaat niet ondersteund: %s",
         "Report exported.": "Verslag geëxporteerd.",
         "Report not found.": "Verslag niet gevonden.",
-        "The report could not be loaded.": "Het verslag kon niet worden geladen."
+        "The report could not be loaded.": "Het verslag kon niet worden geladen.",
+        "The data is not available right now.": "De gegevens zijn nu niet beschikbaar.",
+        "The data for this export could not be collected.": "De gegevens voor deze export konden niet worden verzameld.",
+        "Export generated.": "Export gemaakt.",
+        "Choose a board.": "Kies een bestuur.",
+        "Unsupported scope: %s": "Bereik niet ondersteund: %s",
+        "Unsupported format: %s": "Formaat niet ondersteund: %s",
+        "Choose an export.": "Kies een export.",
+        "Export not found.": "Export niet gevonden.",
+        "The export could not be loaded.": "De export kon niet worden geladen.",
+        "Export ready.": "Export klaar."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

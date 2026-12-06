@@ -550,7 +550,17 @@
         "Unsupported export format: %s": "Format eksporti i pambështetur: %s",
         "Report exported.": "Raporti u eksportua.",
         "Report not found.": "Raporti nuk u gjet.",
-        "The report could not be loaded.": "Raporti nuk mund të ngarkohej."
+        "The report could not be loaded.": "Raporti nuk mund të ngarkohej.",
+        "The data is not available right now.": "Të dhënat nuk janë të disponueshme tani.",
+        "The data for this export could not be collected.": "Të dhënat për këtë eksport nuk mund të mblidheshin.",
+        "Export generated.": "Eksporti u krijua.",
+        "Choose a board.": "Zgjidhni një organ.",
+        "Unsupported scope: %s": "Shtrirje e pambështetur: %s",
+        "Unsupported format: %s": "Format i pambështetur: %s",
+        "Choose an export.": "Zgjidhni një eksport.",
+        "Export not found.": "Eksporti nuk u gjet.",
+        "The export could not be loaded.": "Eksporti nuk mund të ngarkohej.",
+        "Export ready.": "Eksporti është gati."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

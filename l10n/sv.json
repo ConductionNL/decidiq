@@ -547,7 +547,17 @@
         "Unsupported export format: %s": "Exportformatet stöds inte: %s",
         "Report exported.": "Rapport exporterad.",
         "Report not found.": "Rapporten hittades inte.",
-        "The report could not be loaded.": "Rapporten kunde inte läsas in."
+        "The report could not be loaded.": "Rapporten kunde inte läsas in.",
+        "The data is not available right now.": "Uppgifterna är inte tillgängliga just nu.",
+        "The data for this export could not be collected.": "Uppgifterna för den här exporten kunde inte samlas in.",
+        "Export generated.": "Export skapad.",
+        "Choose a board.": "Välj ett organ.",
+        "Unsupported scope: %s": "Omfattningen stöds inte: %s",
+        "Unsupported format: %s": "Formatet stöds inte: %s",
+        "Choose an export.": "Välj en export.",
+        "Export not found.": "Exporten hittades inte.",
+        "The export could not be loaded.": "Exporten kunde inte läsas in.",
+        "Export ready.": "Exporten är klar."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

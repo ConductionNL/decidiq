@@ -551,7 +551,17 @@
         "Unsupported export format: %s": "Desteklenmeyen dışa aktarma biçimi: %s",
         "Report exported.": "Rapor dışa aktarıldı.",
         "Report not found.": "Rapor bulunamadı.",
-        "The report could not be loaded.": "Rapor yüklenemedi."
+        "The report could not be loaded.": "Rapor yüklenemedi.",
+        "The data is not available right now.": "Veriler şu anda kullanılamıyor.",
+        "The data for this export could not be collected.": "Bu dışa aktarma için veriler toplanamadı.",
+        "Export generated.": "Dışa aktarma oluşturuldu.",
+        "Choose a board.": "Bir kurul seçin.",
+        "Unsupported scope: %s": "Desteklenmeyen kapsam: %s",
+        "Unsupported format: %s": "Desteklenmeyen biçim: %s",
+        "Choose an export.": "Bir dışa aktarma seçin.",
+        "Export not found.": "Dışa aktarma bulunamadı.",
+        "The export could not be loaded.": "Dışa aktarma yüklenemedi.",
+        "Export ready.": "Dışa aktarma hazır."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

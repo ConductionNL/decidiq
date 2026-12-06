@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Formato de exportação não suportado: %s",
         "Report exported.": "Relatório exportado.",
         "Report not found.": "Relatório não encontrado.",
-        "The report could not be loaded.": "Não foi possível carregar o relatório."
+        "The report could not be loaded.": "Não foi possível carregar o relatório.",
+        "The data is not available right now.": "Os dados não estão disponíveis neste momento.",
+        "The data for this export could not be collected.": "Não foi possível recolher os dados desta exportação.",
+        "Export generated.": "Exportação gerada.",
+        "Choose a board.": "Escolha um órgão.",
+        "Unsupported scope: %s": "Âmbito não suportado: %s",
+        "Unsupported format: %s": "Formato não suportado: %s",
+        "Choose an export.": "Escolha uma exportação.",
+        "Export not found.": "Exportação não encontrada.",
+        "The export could not be loaded.": "Não foi possível carregar a exportação.",
+        "Export ready.": "Exportação pronta."
     },
     "nplurals=2; plural=(n != 1);"
 )

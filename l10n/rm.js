@@ -4729,7 +4729,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Format d'export betg sustegnì: %s",
         "Report exported.": "Exportà il rapport.",
         "Report not found.": "Betg chattà il rapport.",
-        "The report could not be loaded.": "Impussibel da chargiar il rapport."
+        "The report could not be loaded.": "Impussibel da chargiar il rapport.",
+        "The data is not available right now.": "Las datas n'èn ussa betg disponiblas.",
+        "The data for this export could not be collected.": "Impussibel da rimnar las datas per quest export.",
+        "Export generated.": "Generà l'export.",
+        "Choose a board.": "Tscherna in gremi.",
+        "Unsupported scope: %s": "Champ betg sustegnì: %s",
+        "Unsupported format: %s": "Format betg sustegnì: %s",
+        "Choose an export.": "Tscherna in export.",
+        "Export not found.": "Betg chattà l'export.",
+        "The export could not be loaded.": "Impussibel da chargiar l'export.",
+        "Export ready.": "L'export è pront."
     },
     "nplurals=1; plural=0;"
 )

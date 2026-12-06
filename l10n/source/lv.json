@@ -4775,7 +4775,17 @@
         "Unsupported export format: %s": "Neatbalstīts eksporta formāts: %s",
         "Report exported.": "Pārskats ir eksportēts.",
         "Report not found.": "Pārskats nav atrasts.",
-        "The report could not be loaded.": "Pārskatu neizdevās ielādēt."
+        "The report could not be loaded.": "Pārskatu neizdevās ielādēt.",
+        "The data is not available right now.": "Dati pašlaik nav pieejami.",
+        "The data for this export could not be collected.": "Šī eksporta datus neizdevās savākt.",
+        "Export generated.": "Eksports ir izveidots.",
+        "Choose a board.": "Izvēlieties institūciju.",
+        "Unsupported scope: %s": "Neatbalstīts tvērums: %s",
+        "Unsupported format: %s": "Neatbalstīts formāts: %s",
+        "Choose an export.": "Izvēlieties eksportu.",
+        "Export not found.": "Eksports nav atrasts.",
+        "The export could not be loaded.": "Eksportu neizdevās ielādēt.",
+        "Export ready.": "Eksports ir gatavs."
     },
     "plurals": null
 }

@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Nicht unterstütztes Exportformat: %s",
         "Report exported.": "Bericht exportiert.",
         "Report not found.": "Bericht nicht gefunden.",
-        "The report could not be loaded.": "Der Bericht konnte nicht geladen werden."
+        "The report could not be loaded.": "Der Bericht konnte nicht geladen werden.",
+        "The data is not available right now.": "Die Daten sind gerade nicht verfügbar.",
+        "The data for this export could not be collected.": "Die Daten für diesen Export konnten nicht gesammelt werden.",
+        "Export generated.": "Export erstellt.",
+        "Choose a board.": "Wählen Sie ein Gremium.",
+        "Unsupported scope: %s": "Nicht unterstützter Umfang: %s",
+        "Unsupported format: %s": "Nicht unterstütztes Format: %s",
+        "Choose an export.": "Wählen Sie einen Export.",
+        "Export not found.": "Export nicht gefunden.",
+        "The export could not be loaded.": "Der Export konnte nicht geladen werden.",
+        "Export ready.": "Export bereit."
     },
     "plurals": null
 }

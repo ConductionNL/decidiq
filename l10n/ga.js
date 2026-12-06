@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Formáid easpórtála nach dtacaítear léi: %s",
         "Report exported.": "Easpórtáladh an tuarascáil.",
         "Report not found.": "Níor aimsíodh an tuarascáil.",
-        "The report could not be loaded.": "Níorbh fhéidir an tuarascáil a lódáil."
+        "The report could not be loaded.": "Níorbh fhéidir an tuarascáil a lódáil.",
+        "The data is not available right now.": "Níl na sonraí ar fáil faoi láthair.",
+        "The data for this export could not be collected.": "Níorbh fhéidir na sonraí don easpórtáil seo a bhailiú.",
+        "Export generated.": "Gineadh an easpórtáil.",
+        "Choose a board.": "Roghnaigh bord.",
+        "Unsupported scope: %s": "Raon nach dtacaítear leis: %s",
+        "Unsupported format: %s": "Formáid nach dtacaítear léi: %s",
+        "Choose an export.": "Roghnaigh easpórtáil.",
+        "Export not found.": "Níor aimsíodh an easpórtáil.",
+        "The export could not be loaded.": "Níorbh fhéidir an easpórtáil a lódáil.",
+        "Export ready.": "Tá an easpórtáil réidh."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

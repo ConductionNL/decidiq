@@ -542,7 +542,17 @@
         "Unsupported export format: %s": "Eksportformat understøttes ikke: %s",
         "Report exported.": "Rapport eksporteret.",
         "Report not found.": "Rapporten blev ikke fundet.",
-        "The report could not be loaded.": "Rapporten kunne ikke indlæses."
+        "The report could not be loaded.": "Rapporten kunne ikke indlæses.",
+        "The data is not available right now.": "Dataene er ikke tilgængelige lige nu.",
+        "The data for this export could not be collected.": "Dataene til denne eksport kunne ikke indsamles.",
+        "Export generated.": "Eksport oprettet.",
+        "Choose a board.": "Vælg et organ.",
+        "Unsupported scope: %s": "Omfang understøttes ikke: %s",
+        "Unsupported format: %s": "Format understøttes ikke: %s",
+        "Choose an export.": "Vælg en eksport.",
+        "Export not found.": "Eksporten blev ikke fundet.",
+        "The export could not be loaded.": "Eksporten kunne ikke indlæses.",
+        "Export ready.": "Eksporten er klar."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

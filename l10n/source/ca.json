@@ -4742,7 +4742,17 @@
         "Unsupported export format: %s": "Format d'exportació no admès: %s",
         "Report exported.": "S'ha exportat l'informe.",
         "Report not found.": "No s'ha trobat l'informe.",
-        "The report could not be loaded.": "No s'ha pogut carregar l'informe."
+        "The report could not be loaded.": "No s'ha pogut carregar l'informe.",
+        "The data is not available right now.": "Les dades no estan disponibles ara mateix.",
+        "The data for this export could not be collected.": "No s'han pogut recollir les dades d'aquesta exportació.",
+        "Export generated.": "S'ha generat l'exportació.",
+        "Choose a board.": "Trieu un òrgan.",
+        "Unsupported scope: %s": "Abast no admès: %s",
+        "Unsupported format: %s": "Format no admès: %s",
+        "Choose an export.": "Trieu una exportació.",
+        "Export not found.": "No s'ha trobat l'exportació.",
+        "The export could not be loaded.": "No s'ha pogut carregar l'exportació.",
+        "Export ready.": "L'exportació és a punt."
     },
     "plurals": null
 }

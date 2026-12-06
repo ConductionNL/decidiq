@@ -549,7 +549,17 @@
         "Unsupported export format: %s": "Nepodržani format izvoza: %s",
         "Report exported.": "Izvješće je izvezeno.",
         "Report not found.": "Izvješće nije pronađeno.",
-        "The report could not be loaded.": "Izvješće nije moguće učitati."
+        "The report could not be loaded.": "Izvješće nije moguće učitati.",
+        "The data is not available right now.": "Podaci trenutačno nisu dostupni.",
+        "The data for this export could not be collected.": "Podatke za ovaj izvoz nije moguće prikupiti.",
+        "Export generated.": "Izvoz je izrađen.",
+        "Choose a board.": "Odaberite tijelo.",
+        "Unsupported scope: %s": "Nepodržani opseg: %s",
+        "Unsupported format: %s": "Nepodržani format: %s",
+        "Choose an export.": "Odaberite izvoz.",
+        "Export not found.": "Izvoz nije pronađen.",
+        "The export could not be loaded.": "Izvoz nije moguće učitati.",
+        "Export ready.": "Izvoz je spreman."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

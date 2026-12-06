@@ -4746,7 +4746,17 @@
         "Unsupported export format: %s": "Непідтримуваний формат експорту: %s",
         "Report exported.": "Звіт експортовано.",
         "Report not found.": "Звіт не знайдено.",
-        "The report could not be loaded.": "Не вдалося завантажити звіт."
+        "The report could not be loaded.": "Не вдалося завантажити звіт.",
+        "The data is not available right now.": "Дані зараз недоступні.",
+        "The data for this export could not be collected.": "Не вдалося зібрати дані для цього експорту.",
+        "Export generated.": "Експорт створено.",
+        "Choose a board.": "Виберіть орган.",
+        "Unsupported scope: %s": "Непідтримуваний обсяг: %s",
+        "Unsupported format: %s": "Непідтримуваний формат: %s",
+        "Choose an export.": "Виберіть експорт.",
+        "Export not found.": "Експорт не знайдено.",
+        "The export could not be loaded.": "Не вдалося завантажити експорт.",
+        "Export ready.": "Експорт готовий."
     },
     "plurals": null
 }
