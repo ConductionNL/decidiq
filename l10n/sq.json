@@ -663,7 +663,11 @@
         "Nothing failed, so there is nothing to send again": "Asgjë nuk dështoi, ndaj nuk ka asgjë për ta ridërguar",
         "The case system did not create a case for the meeting": "Sistemi i rasteve nuk krijoi një rast për mbledhjen",
         "No case system is connected": "Nuk është lidhur asnjë sistem rastesh",
-        "The document could not be produced": "Dokumenti nuk mund të prodhohej"
+        "The document could not be produced": "Dokumenti nuk mund të prodhohej",
+        "Annotation not found.": "Shënimi nuk u gjet.",
+        "Dossier not found.": "Dosja nuk u gjet.",
+        "Not signed in.": "Nuk keni hyrë.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Dosjen arkivore të mbledhjes e mban vetëm kryetari ose sekretari i mbledhjes."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -249,7 +249,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 		}
 
 		if (($motion['decisionType'] ?? null) !== 'motion') {
-			throw new NotFoundException(message: 'Motion ' . $motionId . ' not found');
+			throw new NotFoundException(message: 'Motion not found');
 		}
 
 		return $motion;

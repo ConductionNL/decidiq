@@ -4873,7 +4873,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Rien n'a échoué, il n'y a donc rien à renvoyer",
         "The case system did not create a case for the meeting": "Le système de dossiers n'a pas créé de dossier pour la réunion",
         "No case system is connected": "Aucun système de dossiers n'est connecté",
-        "The document could not be produced": "Le document n'a pas pu être produit"
+        "The document could not be produced": "Le document n'a pas pu être produit",
+        "Annotation not found.": "Annotation introuvable.",
+        "Dossier not found.": "Dossier introuvable.",
+        "Not signed in.": "Non connecté.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Seul le président ou le secrétaire de la réunion tient son dossier d'archives."
     },
     "nplurals=2; plural=(n > 1);"
 )

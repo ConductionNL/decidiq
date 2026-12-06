@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "Non è fallito nulla, quindi non c'è nulla da reinviare",
         "The case system did not create a case for the meeting": "Il sistema delle pratiche non ha creato una pratica per la riunione",
         "No case system is connected": "Nessun sistema delle pratiche è collegato",
-        "The document could not be produced": "Non è stato possibile produrre il documento"
+        "The document could not be produced": "Non è stato possibile produrre il documento",
+        "Annotation not found.": "Annotazione non trovata.",
+        "Dossier not found.": "Fascicolo non trovato.",
+        "Not signed in.": "Accesso non effettuato.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Solo il presidente o il segretario della riunione tiene il suo fascicolo d'archivio."
     },
     "plurals": null
 }

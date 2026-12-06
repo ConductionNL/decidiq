@@ -4855,6 +4855,10 @@
         "Nothing failed, so there is nothing to send again": "Nothing failed, so there is nothing to send again",
         "The case system did not create a case for the meeting": "The case system did not create a case for the meeting",
         "No case system is connected": "No case system is connected",
-        "The document could not be produced": "The document could not be produced"
+        "The document could not be produced": "The document could not be produced",
+        "Annotation not found.": "Annotation not found.",
+        "Dossier not found.": "Dossier not found.",
+        "Not signed in.": "Not signed in.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Only the chair or secretary of the meeting keeps its archival dossier."
     }
 }

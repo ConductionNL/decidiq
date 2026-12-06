@@ -215,11 +215,11 @@
 		},
 		"lib/Controller/AnnotationController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass, and the literal sentences AnnotationInput and AnnotationVisibilityService throw as AnnotationRefusedException"
+			"from": "the literal refusals its callers in the same class pass, the literal sentences AnnotationInput and AnnotationVisibilityService throw as AnnotationRefusedException, and the literal AccessDenied/MissingObject messages of AnnotationService"
 		},
 		"lib/Controller/ArchivalDossierController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences ArchivalDossierService throws as AccessDeniedException or MissingObjectException"
 		},
 		"lib/Controller/AuditLogController.php::translate::$text": {
 			"source": "tree",
@@ -243,7 +243,7 @@
 		},
 		"lib/Controller/CitizenAdviceController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences CitizenAdviceService throws as NotFoundException"
 		},
 		"lib/Controller/ClosedAgendaItemController.php::translate::$text": {
 			"source": "tree",

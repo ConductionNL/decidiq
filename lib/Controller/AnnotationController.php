@@ -292,9 +292,9 @@ class AnnotationController extends Controller {
 		try {
 			return new JSONResponse($action($userId), $status);
 		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
 		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		} catch (AnnotationRefusedException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getSource(), params: $e->getParams())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {

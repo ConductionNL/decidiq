@@ -4873,7 +4873,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Ekkert mistókst, svo það er ekkert að senda aftur",
         "The case system did not create a case for the meeting": "Málakerfið stofnaði ekkert mál fyrir fundinn",
         "No case system is connected": "Ekkert málakerfi er tengt",
-        "The document could not be produced": "Ekki tókst að búa skjalið til"
+        "The document could not be produced": "Ekki tókst að búa skjalið til",
+        "Annotation not found.": "Athugasemd fannst ekki.",
+        "Dossier not found.": "Mappa fannst ekki.",
+        "Not signed in.": "Engin innskráning.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Aðeins formaður eða ritari fundarins heldur skjalasafnsmöppu hans."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "Τίποτα δεν απέτυχε, οπότε δεν υπάρχει κάτι να σταλεί ξανά",
         "The case system did not create a case for the meeting": "Το σύστημα υποθέσεων δεν δημιούργησε υπόθεση για τη συνεδρίαση",
         "No case system is connected": "Δεν έχει συνδεθεί σύστημα υποθέσεων",
-        "The document could not be produced": "Δεν ήταν δυνατή η παραγωγή του εγγράφου"
+        "The document could not be produced": "Δεν ήταν δυνατή η παραγωγή του εγγράφου",
+        "Annotation not found.": "Η σημείωση δεν βρέθηκε.",
+        "Dossier not found.": "Ο φάκελος δεν βρέθηκε.",
+        "Not signed in.": "Δεν έχετε συνδεθεί.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Μόνο ο πρόεδρος ή ο γραμματέας της συνεδρίασης τηρεί τον αρχειακό φάκελό της."
     },
     "plurals": null
 }

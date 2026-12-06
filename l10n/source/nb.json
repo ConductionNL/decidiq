@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "Ingenting mislyktes, så det er ingenting å sende på nytt",
         "The case system did not create a case for the meeting": "Sakssystemet opprettet ingen sak for møtet",
         "No case system is connected": "Ingen sakssystem er tilkoblet",
-        "The document could not be produced": "Dokumentet kunne ikke lages"
+        "The document could not be produced": "Dokumentet kunne ikke lages",
+        "Annotation not found.": "Merknaden ble ikke funnet.",
+        "Dossier not found.": "Mappen ble ikke funnet.",
+        "Not signed in.": "Ikke logget inn.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Bare møtets leder eller sekretær fører arkivmappen for møtet."
     },
     "plurals": null
 }

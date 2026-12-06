@@ -656,7 +656,11 @@
         "Nothing failed, so there is nothing to send again": "Intet mislykkedes, så der er intet at sende igen",
         "The case system did not create a case for the meeting": "Sagssystemet oprettede ikke en sag for mødet",
         "No case system is connected": "Der er ikke tilsluttet et sagssystem",
-        "The document could not be produced": "Dokumentet kunne ikke dannes"
+        "The document could not be produced": "Dokumentet kunne ikke dannes",
+        "Annotation not found.": "Note ikke fundet.",
+        "Dossier not found.": "Sag ikke fundet.",
+        "Not signed in.": "Ikke logget ind.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Kun mødets formand eller sekretær fører dets arkivsag."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

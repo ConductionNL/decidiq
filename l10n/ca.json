@@ -657,7 +657,11 @@
         "Nothing failed, so there is nothing to send again": "No ha fallat res, així que no hi ha res per tornar a enviar",
         "The case system did not create a case for the meeting": "El sistema d'expedients no ha creat cap expedient per a la reunió",
         "No case system is connected": "No hi ha cap sistema d'expedients connectat",
-        "The document could not be produced": "No s'ha pogut generar el document"
+        "The document could not be produced": "No s'ha pogut generar el document",
+        "Annotation not found.": "No s'ha trobat l'anotació.",
+        "Dossier not found.": "No s'ha trobat l'expedient.",
+        "Not signed in.": "No heu iniciat la sessió.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Només la presidència o la secretaria de la reunió porta el seu expedient d'arxiu."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

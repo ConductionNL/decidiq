@@ -661,7 +661,11 @@
         "Nothing failed, so there is nothing to send again": "Er is niets mislukt, dus er is niets om opnieuw te versturen",
         "The case system did not create a case for the meeting": "Het zaaksysteem heeft geen zaak voor de vergadering aangemaakt",
         "No case system is connected": "Er is geen zaaksysteem gekoppeld",
-        "The document could not be produced": "Het document kon niet worden gemaakt"
+        "The document could not be produced": "Het document kon niet worden gemaakt",
+        "Annotation not found.": "Aantekening niet gevonden.",
+        "Dossier not found.": "Dossier niet gevonden.",
+        "Not signed in.": "Niet ingelogd.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Alleen de voorzitter of secretaris van de vergadering beheert het archiefdossier."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

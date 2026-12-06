@@ -666,7 +666,11 @@
         "Nothing failed, so there is nothing to send again": "Semmi sem hiúsult meg, így nincs mit újraküldeni",
         "The case system did not create a case for the meeting": "Az ügykezelő rendszer nem hozott létre ügyet az üléshez",
         "No case system is connected": "Nincs csatlakoztatott ügykezelő rendszer",
-        "The document could not be produced": "A dokumentumot nem sikerült elkészíteni"
+        "The document could not be produced": "A dokumentumot nem sikerült elkészíteni",
+        "Annotation not found.": "A megjegyzés nem található.",
+        "Dossier not found.": "Az iratanyag nem található.",
+        "Not signed in.": "Nincs bejelentkezve.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Az ülés levéltári iratanyagát csak az ülés elnöke vagy titkára vezeti."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

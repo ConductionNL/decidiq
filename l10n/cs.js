@@ -4844,7 +4844,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Nic neselhalo, takže není co odeslat znovu",
         "The case system did not create a case for the meeting": "Spisový systém nevytvořil pro schůzi žádný případ",
         "No case system is connected": "Není připojen žádný spisový systém",
-        "The document could not be produced": "Dokument se nepodařilo vytvořit"
+        "The document could not be produced": "Dokument se nepodařilo vytvořit",
+        "Annotation not found.": "Poznámka nebyla nalezena.",
+        "Dossier not found.": "Spis nebyl nalezen.",
+        "Not signed in.": "Nejste přihlášeni.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Archivní spis schůze vede jen předseda nebo tajemník schůze."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

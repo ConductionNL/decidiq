@@ -4844,7 +4844,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Nič ni spodletelo, zato ni ničesar za ponovno pošiljanje",
         "The case system did not create a case for the meeting": "Sistem zadev ni ustvaril zadeve za sejo",
         "No case system is connected": "Noben sistem zadev ni povezan",
-        "The document could not be produced": "Dokumenta ni bilo mogoče izdelati"
+        "The document could not be produced": "Dokumenta ni bilo mogoče izdelati",
+        "Annotation not found.": "Opombe ni mogoče najti.",
+        "Dossier not found.": "Spisa ni mogoče najti.",
+        "Not signed in.": "Niste prijavljeni.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis seje vodi samo predsednik ali tajnik seje."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

@@ -4892,7 +4892,11 @@
         "Nothing failed, so there is nothing to send again": "Xejn ma falla, għalhekk m'hemm xejn x'jintbagħat mill-ġdid",
         "The case system did not create a case for the meeting": "Is-sistema tal-każijiet ma ħolqitx każ għal-laqgħa",
         "No case system is connected": "L-ebda sistema tal-każijiet mhi konnessa",
-        "The document could not be produced": "Id-dokument ma setax jiġi prodott"
+        "The document could not be produced": "Id-dokument ma setax jiġi prodott",
+        "Annotation not found.": "In-nota ma nstabitx.",
+        "Dossier not found.": "Id-dossier ma nstabx.",
+        "Not signed in.": "Mhux idħolt.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Il-president jew is-segretarju tal-laqgħa biss iżomm id-dossier tal-arkivju tagħha."
     },
     "plurals": null
 }

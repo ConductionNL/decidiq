@@ -4855,7 +4855,11 @@
         "Nothing failed, so there is nothing to send again": "Näischt ass feelgeschloen, also gëtt et näischt nach eng Kéier ze schécken",
         "The case system did not create a case for the meeting": "De Fallsystem huet kee Fall fir d'Sëtzung ugeluecht",
         "No case system is connected": "Et ass kee Fallsystem verbonnen",
-        "The document could not be produced": "D'Dokument konnt net erstallt ginn"
+        "The document could not be produced": "D'Dokument konnt net erstallt ginn",
+        "Annotation not found.": "Notiz net fonnt.",
+        "Dossier not found.": "Dossier net fonnt.",
+        "Not signed in.": "Net ugemellt.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nëmmen de President oder de Sekretär vun der Sëtzung féiert hiren Archivdossier."
     },
     "plurals": null
 }

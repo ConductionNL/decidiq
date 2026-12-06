@@ -663,7 +663,11 @@
         "Nothing failed, so there is nothing to send again": "Nichts ist fehlgeschlagen, also gibt es nichts erneut zu senden",
         "The case system did not create a case for the meeting": "Das Vorgangssystem hat keinen Vorgang für die Sitzung angelegt",
         "No case system is connected": "Kein Vorgangssystem ist verbunden",
-        "The document could not be produced": "Das Dokument konnte nicht erstellt werden"
+        "The document could not be produced": "Das Dokument konnte nicht erstellt werden",
+        "Annotation not found.": "Anmerkung nicht gefunden.",
+        "Dossier not found.": "Akte nicht gefunden.",
+        "Not signed in.": "Nicht angemeldet.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nur der Vorsitz oder die Schriftführung der Sitzung führt deren Archivakte."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

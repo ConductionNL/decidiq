@@ -4844,7 +4844,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Inget misslyckades, så det finns inget att skicka igen",
         "The case system did not create a case for the meeting": "Ärendesystemet skapade inget ärende för mötet",
         "No case system is connected": "Inget ärendesystem är anslutet",
-        "The document could not be produced": "Dokumentet kunde inte skapas"
+        "The document could not be produced": "Dokumentet kunde inte skapas",
+        "Annotation not found.": "Anteckningen hittades inte.",
+        "Dossier not found.": "Akten hittades inte.",
+        "Not signed in.": "Inte inloggad.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Endast mötets ordförande eller sekreterare för mötets arkivakt."
     },
     "nplurals=2; plural=(n != 1);"
 )

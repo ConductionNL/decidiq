@@ -4888,7 +4888,11 @@
         "Nothing failed, so there is nothing to send again": "Níor theip aon rud, mar sin níl aon rud le hathsheoladh",
         "The case system did not create a case for the meeting": "Níor chruthaigh an córas cásanna cás don chruinniú",
         "No case system is connected": "Níl aon chóras cásanna nasctha",
-        "The document could not be produced": "Níorbh fhéidir an doiciméad a tháirgeadh"
+        "The document could not be produced": "Níorbh fhéidir an doiciméad a tháirgeadh",
+        "Annotation not found.": "Níor aimsíodh an nóta.",
+        "Dossier not found.": "Níor aimsíodh an comhad.",
+        "Not signed in.": "Níl tú logáilte isteach.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Ní choinníonn ach cathaoirleach nó rúnaí an chruinnithe a chomhad cartlainne."
     },
     "plurals": null
 }

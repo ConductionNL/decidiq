@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "No falló nada, así que no hay nada que reenviar",
         "The case system did not create a case for the meeting": "El sistema de expedientes no creó un expediente para la reunión",
         "No case system is connected": "No hay ningún sistema de expedientes conectado",
-        "The document could not be produced": "No se pudo generar el documento"
+        "The document could not be produced": "No se pudo generar el documento",
+        "Annotation not found.": "Anotación no encontrada.",
+        "Dossier not found.": "Expediente no encontrado.",
+        "Not signed in.": "No ha iniciado sesión.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Solo la presidencia o la secretaría de la reunión lleva su expediente de archivo."
     },
     "plurals": null
 }
