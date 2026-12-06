@@ -4696,7 +4696,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Detta beslut omfattas av en sekretessbegränsning och kan inte publiceras.",
         "The decision could not be published. Try again.": "Beslutet kunde inte publiceras. Försök igen.",
         "Only an adopted decision can be published.": "Endast ett antaget beslut kan publiceras.",
-        "This decision is already published.": "Detta beslut är redan publicerat."
+        "This decision is already published.": "Detta beslut är redan publicerat.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagordningen publicerades inte: de sekretessbelagda punkterna kunde inte kontrolleras. Försök igen om en stund."
     },
     "nplurals=2; plural=(n != 1);"
 )

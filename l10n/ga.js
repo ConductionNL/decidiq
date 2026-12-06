@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Tá srian rúndachta ar an gcinneadh seo agus ní féidir é a fhoilsiú.",
         "The decision could not be published. Try again.": "Níorbh fhéidir an cinneadh a fhoilsiú. Bain triail eile as.",
         "Only an adopted decision can be published.": "Ní féidir ach cinneadh a glacadh a fhoilsiú.",
-        "This decision is already published.": "Tá an cinneadh seo foilsithe cheana."
+        "This decision is already published.": "Tá an cinneadh seo foilsithe cheana.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Níor foilsíodh an clár oibre: níorbh fhéidir na míreanna rúnda a sheiceáil. Bain triail eile as i gceann nóiméid."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

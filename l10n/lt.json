@@ -518,7 +518,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Šiam sprendimui taikomas konfidencialumo apribojimas, todėl jo negalima paskelbti.",
         "The decision could not be published. Try again.": "Nepavyko paskelbti sprendimo. Bandykite dar kartą.",
         "Only an adopted decision can be published.": "Galima paskelbti tik priimtą sprendimą.",
-        "This decision is already published.": "Šis sprendimas jau paskelbtas."
+        "This decision is already published.": "Šis sprendimas jau paskelbtas.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darbotvarkė nepaskelbta: nepavyko patikrinti konfidencialių klausimų. Netrukus bandykite dar kartą."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

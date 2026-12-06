@@ -4711,7 +4711,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "На гэтае рашэнне распаўсюджваецца абмежаванне канфідэнцыйнасці, яго нельга апублікаваць.",
         "The decision could not be published. Try again.": "Не ўдалося апублікаваць рашэнне. Паспрабуйце яшчэ раз.",
         "Only an adopted decision can be published.": "Апублікаваць можна толькі прынятае рашэнне.",
-        "This decision is already published.": "Гэтае рашэнне ўжо апублікавана."
+        "This decision is already published.": "Гэтае рашэнне ўжо апублікавана.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Парадак дня не апублікаваны: не ўдалося праверыць канфідэнцыйныя пункты. Паспрабуйце яшчэ раз праз хвіліну."
     },
     "plurals": null
 }

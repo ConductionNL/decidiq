@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "На это решение распространяется ограничение конфиденциальности, его нельзя опубликовать.",
         "The decision could not be published. Try again.": "Не удалось опубликовать решение. Повторите попытку.",
         "Only an adopted decision can be published.": "Опубликовать можно только принятое решение.",
-        "This decision is already published.": "Это решение уже опубликовано."
+        "This decision is already published.": "Это решение уже опубликовано.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Повестка не опубликована: не удалось проверить конфиденциальные пункты. Повторите попытку через минуту."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

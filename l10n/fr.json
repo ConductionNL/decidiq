@@ -501,7 +501,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Cette décision fait l'objet d'une restriction de confidentialité et ne peut pas être publiée.",
         "The decision could not be published. Try again.": "La décision n'a pas pu être publiée. Réessayez.",
         "Only an adopted decision can be published.": "Seule une décision adoptée peut être publiée.",
-        "This decision is already published.": "Cette décision est déjà publiée."
+        "This decision is already published.": "Cette décision est déjà publiée.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L'ordre du jour n'a pas été publié : les points confidentiels n'ont pas pu être vérifiés. Réessayez dans un instant."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

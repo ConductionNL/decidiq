@@ -4740,7 +4740,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "На это решение распространяется ограничение конфиденциальности, его нельзя опубликовать.",
         "The decision could not be published. Try again.": "Не удалось опубликовать решение. Повторите попытку.",
         "Only an adopted decision can be published.": "Опубликовать можно только принятое решение.",
-        "This decision is already published.": "Это решение уже опубликовано."
+        "This decision is already published.": "Это решение уже опубликовано.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Повестка не опубликована: не удалось проверить конфиденциальные пункты. Повторите попытку через минуту."
     },
     "plurals": null
 }

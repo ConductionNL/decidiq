@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Tähän päätökseen kohdistuu luottamuksellisuusrajoitus, eikä sitä voi julkaista.",
         "The decision could not be published. Try again.": "Päätöstä ei voitu julkaista. Yritä uudelleen.",
         "Only an adopted decision can be published.": "Vain hyväksytty päätös voidaan julkaista.",
-        "This decision is already published.": "Tämä päätös on jo julkaistu."
+        "This decision is already published.": "Tämä päätös on jo julkaistu.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Esityslistaa ei julkaistu: luottamuksellisia kohtia ei voitu tarkistaa. Yritä hetken kuluttua uudelleen."
     },
     "nplurals=2; plural=(n != 1);"
 )

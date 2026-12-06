@@ -4694,7 +4694,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Questa decisiun è suttamessa ad ina restricziun da confidenzialitad e na po betg vegnir publitgada.",
         "The decision could not be published. Try again.": "La decisiun n'ha betg pudì vegnir publitgada. Empruvai anc ina giada.",
         "Only an adopted decision can be published.": "Mo ina decisiun acceptada po vegnir publitgada.",
-        "This decision is already published.": "Questa decisiun è gia publitgada."
+        "This decision is already published.": "Questa decisiun è gia publitgada.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "La glista da tractandas n'è betg vegnida publitgada: ils tractandums confidenzials n'han betg pudì vegnir controllads. Empruvai pli tard anc ina giada."
     },
     "nplurals=1; plural=0;"
 )

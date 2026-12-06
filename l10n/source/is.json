@@ -4736,7 +4736,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Þessi ákvörðun er háð trúnaðartakmörkun og er ekki hægt að birta hana.",
         "The decision could not be published. Try again.": "Ekki tókst að birta ákvörðunina. Reyndu aftur.",
         "Only an adopted decision can be published.": "Aðeins samþykkta ákvörðun er hægt að birta.",
-        "This decision is already published.": "Þessi ákvörðun hefur þegar verið birt."
+        "This decision is already published.": "Þessi ákvörðun hefur þegar verið birt.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagskráin var ekki birt: ekki tókst að athuga trúnaðarliðina. Reyndu aftur eftir smástund."
     },
     "plurals": null
 }

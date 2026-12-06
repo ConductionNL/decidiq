@@ -5106,7 +5106,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Op dit besluit rust geheimhouding, het kan niet worden gepubliceerd.",
         "The decision could not be published. Try again.": "Het besluit kon niet worden gepubliceerd. Probeer het opnieuw.",
         "Only an adopted decision can be published.": "Alleen een aangenomen besluit kan worden gepubliceerd.",
-        "This decision is already published.": "Dit besluit is al gepubliceerd."
+        "This decision is already published.": "Dit besluit is al gepubliceerd.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "De agenda is niet gepubliceerd: de geheime punten konden niet worden gecontroleerd. Probeer het zo opnieuw."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

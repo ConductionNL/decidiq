@@ -4696,7 +4696,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Na toto rozhodnutí se vztahuje omezení důvěrnosti a nelze je zveřejnit.",
         "The decision could not be published. Try again.": "Rozhodnutí se nepodařilo zveřejnit. Zkuste to znovu.",
         "Only an adopted decision can be published.": "Zveřejnit lze pouze přijaté rozhodnutí.",
-        "This decision is already published.": "Toto rozhodnutí je již zveřejněno."
+        "This decision is already published.": "Toto rozhodnutí je již zveřejněno.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Program nebyl zveřejněn: důvěrné body nebylo možné ověřit. Zkuste to za chvíli znovu."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

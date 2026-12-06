@@ -519,7 +519,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "На це рішення поширюється обмеження конфіденційності, його не можна опублікувати.",
         "The decision could not be published. Try again.": "Не вдалося опублікувати рішення. Спробуйте ще раз.",
         "Only an adopted decision can be published.": "Опублікувати можна лише ухвалене рішення.",
-        "This decision is already published.": "Це рішення вже опубліковано."
+        "This decision is already published.": "Це рішення вже опубліковано.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Порядок денний не опубліковано: не вдалося перевірити конфіденційні пункти. Спробуйте ще раз за хвилину."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

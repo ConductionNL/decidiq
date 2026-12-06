@@ -4736,7 +4736,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Ky vendim ka një kufizim konfidencialiteti dhe nuk mund të publikohet.",
         "The decision could not be published. Try again.": "Vendimi nuk mund të publikohej. Provoni përsëri.",
         "Only an adopted decision can be published.": "Mund të publikohet vetëm një vendim i miratuar.",
-        "This decision is already published.": "Ky vendim është publikuar tashmë."
+        "This decision is already published.": "Ky vendim është publikuar tashmë.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Rendi i ditës nuk u publikua: pikat konfidenciale nuk mund të kontrolloheshin. Provoni përsëri pas pak."
     },
     "plurals": null
 }
