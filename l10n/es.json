@@ -365,7 +365,17 @@
         "A speaking request needs the body whose meeting it is.": "Una solicitud de intervención necesita el órgano al que pertenece la reunión.",
         "This body takes requests to speak on one agenda item; name the item.": "Este órgano acepta solicitudes de intervención sobre un punto del orden del día; indique el punto.",
         "The agenda item is not on this meeting's agenda.": "El punto del orden del día no está en el orden del día de esta reunión.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Solo una solicitud de intervención registrada puede aprobarse, rechazarse o remitirse."
+        "Only a registered speaking request can be approved, rejected or referred.": "Solo una solicitud de intervención registrada puede aprobarse, rechazarse o remitirse.",
+        "A shortened notice is not available.": "No hay disponible un plazo de convocatoria abreviado.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "No se puede publicar el orden del día: esta reunión no tiene puntos.",
+        "This agenda item is not on this meeting.": "Este punto del orden del día no pertenece a esta reunión.",
+        "This formality was already adopted.": "Este trámite ya se ha aprobado.",
+        "This paper is not attached to the agenda item.": "Este documento no está adjunto al punto del orden del día.",
+        "No text could be read from this paper.": "No se ha podido leer texto de este documento.",
+        "Enter a case number or address": "Introduzca un número de expediente o una dirección",
+        "Every chosen document is already on the agenda item": "Todos los documentos elegidos ya están en el punto del orden del día",
+        "Link the agenda item to a case first": "Vincule primero el punto del orden del día a un expediente",
+        "Agenda item not found": "No se ha encontrado el punto del orden del día"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

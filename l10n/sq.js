@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Një kërkesë për të folur ka nevojë për organin të cilit i përket mbledhja.",
         "This body takes requests to speak on one agenda item; name the item.": "Ky organ pranon kërkesa për të folur për një pikë të rendit të ditës; tregoni pikën.",
         "The agenda item is not on this meeting's agenda.": "Pika nuk është në rendin e ditës së kësaj mbledhjeje.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Vetëm një kërkesë e regjistruar për të folur mund të miratohet, refuzohet ose përcillet."
+        "Only a registered speaking request can be approved, rejected or referred.": "Vetëm një kërkesë e regjistruar për të folur mund të miratohet, refuzohet ose përcillet.",
+        "A shortened notice is not available.": "Një afat i shkurtuar thirrjeje nuk është i disponueshëm.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Rendi i ditës nuk mund të publikohet: kjo mbledhje nuk ka pika të rendit të ditës.",
+        "This agenda item is not on this meeting.": "Kjo pikë e rendit të ditës nuk i përket kësaj mbledhjeje.",
+        "This formality was already adopted.": "Ky formalitet është miratuar tashmë.",
+        "This paper is not attached to the agenda item.": "Ky dokument nuk është bashkëngjitur pikës së rendit të ditës.",
+        "No text could be read from this paper.": "Nuk u lexua dot tekst nga ky dokument.",
+        "Enter a case number or address": "Vendosni një numër lënde ose adresë",
+        "Every chosen document is already on the agenda item": "Çdo dokument i zgjedhur është tashmë te pika e rendit të ditës",
+        "Link the agenda item to a case first": "Lidhni fillimisht pikën e rendit të ditës me një lëndë",
+        "Agenda item not found": "Pika e rendit të ditës nuk u gjet"
     },
     "nplurals=2; plural=(n != 1);"
 )

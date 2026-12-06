@@ -4588,7 +4588,17 @@
         "A speaking request needs the body whose meeting it is.": "En taleforespørsel trenger organet møtet hører til.",
         "This body takes requests to speak on one agenda item; name the item.": "Dette organet tar imot taleforespørsler til ett agendapunkt; oppgi punktet.",
         "The agenda item is not on this meeting's agenda.": "Agendapunktet står ikke på dagsordenen for dette møtet.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Bare en registrert taleforespørsel kan godkjennes, avvises eller henvises."
+        "Only a registered speaking request can be approved, rejected or referred.": "Bare en registrert taleforespørsel kan godkjennes, avvises eller henvises.",
+        "A shortened notice is not available.": "En forkortet innkallingsfrist er ikke tilgjengelig.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Agendaen kan ikke publiseres: møtet har ingen agendapunkter.",
+        "This agenda item is not on this meeting.": "Dette agendapunktet hører ikke til dette møtet.",
+        "This formality was already adopted.": "Denne formaliteten er allerede vedtatt.",
+        "This paper is not attached to the agenda item.": "Dette dokumentet er ikke knyttet til agendapunktet.",
+        "No text could be read from this paper.": "Det kunne ikke leses tekst fra dette dokumentet.",
+        "Enter a case number or address": "Skriv inn et saksnummer eller en adresse",
+        "Every chosen document is already on the agenda item": "Alle valgte dokumenter er allerede på agendapunktet",
+        "Link the agenda item to a case first": "Knytt agendapunktet til en sak først",
+        "Agenda item not found": "Agendapunktet ble ikke funnet"
     },
     "plurals": null
 }

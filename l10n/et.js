@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Sõnavõtutaotlus vajab organit, kelle koosolek see on.",
         "This body takes requests to speak on one agenda item; name the item.": "See organ võtab sõnavõtutaotlusi vastu ühe päevakorra punkti kohta; nimetage punkt.",
         "The agenda item is not on this meeting's agenda.": "Päevakorra punkt ei ole selle koosoleku päevakorras.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Kinnitada, tagasi lükata või edasi suunata saab ainult registreeritud sõnavõtutaotlust."
+        "Only a registered speaking request can be approved, rejected or referred.": "Kinnitada, tagasi lükata või edasi suunata saab ainult registreeritud sõnavõtutaotlust.",
+        "A shortened notice is not available.": "Lühendatud kokkukutsumise tähtaeg ei ole saadaval.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Päevakorda ei saa avaldada: sellel koosolekul ei ole päevakorra punkte.",
+        "This agenda item is not on this meeting.": "See päevakorra punkt ei kuulu sellele koosolekule.",
+        "This formality was already adopted.": "See formaalsus on juba vastu võetud.",
+        "This paper is not attached to the agenda item.": "See dokument ei ole päevakorra punktiga seotud.",
+        "No text could be read from this paper.": "Sellest dokumendist ei õnnestunud teksti lugeda.",
+        "Enter a case number or address": "Sisestage toimiku number või aadress",
+        "Every chosen document is already on the agenda item": "Iga valitud dokument on juba päevakorra punktis",
+        "Link the agenda item to a case first": "Siduge päevakorra punkt esmalt toimikuga",
+        "Agenda item not found": "Päevakorra punkti ei leitud"
     },
     "nplurals=2; plural=(n != 1);"
 )

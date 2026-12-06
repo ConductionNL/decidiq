@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Une demande de prise de parole nécessite l'organe auquel appartient la réunion.",
         "This body takes requests to speak on one agenda item; name the item.": "Cet organe accepte les demandes de prise de parole sur un point de l'ordre du jour ; indiquez le point.",
         "The agenda item is not on this meeting's agenda.": "Le point de l'ordre du jour ne figure pas à l'ordre du jour de cette réunion.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Seule une demande de prise de parole enregistrée peut être approuvée, refusée ou transmise."
+        "Only a registered speaking request can be approved, rejected or referred.": "Seule une demande de prise de parole enregistrée peut être approuvée, refusée ou transmise.",
+        "A shortened notice is not available.": "Un délai de convocation abrégé n'est pas disponible.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Impossible de publier l'ordre du jour : cette réunion n'a aucun point.",
+        "This agenda item is not on this meeting.": "Ce point de l'ordre du jour n'appartient pas à cette réunion.",
+        "This formality was already adopted.": "Cette formalité a déjà été adoptée.",
+        "This paper is not attached to the agenda item.": "Ce document n'est pas joint au point de l'ordre du jour.",
+        "No text could be read from this paper.": "Aucun texte n'a pu être lu dans ce document.",
+        "Enter a case number or address": "Saisissez un numéro de dossier ou une adresse",
+        "Every chosen document is already on the agenda item": "Chaque document choisi figure déjà au point de l'ordre du jour",
+        "Link the agenda item to a case first": "Liez d'abord le point de l'ordre du jour à un dossier",
+        "Agenda item not found": "Point de l'ordre du jour introuvable"
     },
     "nplurals=2; plural=(n > 1);"
 )

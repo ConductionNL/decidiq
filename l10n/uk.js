@@ -4548,7 +4548,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Для запиту на виступ потрібен орган, якому належить засідання.",
         "This body takes requests to speak on one agenda item; name the item.": "Цей орган приймає запити на виступ щодо одного пункту порядку денного; укажіть пункт.",
         "The agenda item is not on this meeting's agenda.": "Цього пункту немає в порядку денному цього засідання.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Схвалити, відхилити або перенаправити можна лише зареєстрований запит на виступ."
+        "Only a registered speaking request can be approved, rejected or referred.": "Схвалити, відхилити або перенаправити можна лише зареєстрований запит на виступ.",
+        "A shortened notice is not available.": "Скорочений строк скликання недоступний.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Неможливо опублікувати порядок денний: це засідання не має пунктів.",
+        "This agenda item is not on this meeting.": "Цей пункт порядку денного не належить до цього засідання.",
+        "This formality was already adopted.": "Цей формальний пункт уже ухвалено.",
+        "This paper is not attached to the agenda item.": "Цей документ не прикріплено до пункту порядку денного.",
+        "No text could be read from this paper.": "Не вдалося прочитати текст із цього документа.",
+        "Enter a case number or address": "Введіть номер справи або адресу",
+        "Every chosen document is already on the agenda item": "Кожен вибраний документ уже є в пункті порядку денного",
+        "Link the agenda item to a case first": "Спочатку пов'яжіть пункт порядку денного зі справою",
+        "Agenda item not found": "Пункт порядку денного не знайдено"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

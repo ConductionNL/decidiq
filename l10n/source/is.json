@@ -4588,7 +4588,17 @@
         "A speaking request needs the body whose meeting it is.": "Beiðni um orðið þarf aðilann sem fundurinn tilheyrir.",
         "This body takes requests to speak on one agenda item; name the item.": "Þessi aðili tekur við beiðnum um orðið um einn dagskrárpunkt; tilgreindu punktinn.",
         "The agenda item is not on this meeting's agenda.": "Dagskrárpunkturinn er ekki á dagskrá þessa fundar.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Aðeins skráða beiðni um orðið er hægt að samþykkja, hafna eða vísa áfram."
+        "Only a registered speaking request can be approved, rejected or referred.": "Aðeins skráða beiðni um orðið er hægt að samþykkja, hafna eða vísa áfram.",
+        "A shortened notice is not available.": "Styttur boðunarfrestur er ekki í boði.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Ekki er hægt að birta dagskrá: þessi fundur hefur enga dagskrárpunkta.",
+        "This agenda item is not on this meeting.": "Þessi dagskrárpunktur tilheyrir ekki þessum fundi.",
+        "This formality was already adopted.": "Þetta formsatriði hefur þegar verið samþykkt.",
+        "This paper is not attached to the agenda item.": "Þetta skjal fylgir ekki dagskrárpunktinum.",
+        "No text could be read from this paper.": "Ekki tókst að lesa texta úr þessu skjali.",
+        "Enter a case number or address": "Sláðu inn málsnúmer eða heimilisfang",
+        "Every chosen document is already on the agenda item": "Öll valin skjöl eru þegar á dagskrárpunktinum",
+        "Link the agenda item to a case first": "Tengdu dagskrárpunktinn fyrst við mál",
+        "Agenda item not found": "Dagskrárpunktur fannst ekki"
     },
     "plurals": null
 }

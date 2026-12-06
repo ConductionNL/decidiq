@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Um pedido de intervenção precisa do órgão a que pertence a reunião.",
         "This body takes requests to speak on one agenda item; name the item.": "Este órgão aceita pedidos de intervenção sobre um item de agenda; indique o item.",
         "The agenda item is not on this meeting's agenda.": "O item não está na agenda desta reunião.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Só um pedido de intervenção registado pode ser aprovado, rejeitado ou encaminhado."
+        "Only a registered speaking request can be approved, rejected or referred.": "Só um pedido de intervenção registado pode ser aprovado, rejeitado ou encaminhado.",
+        "A shortened notice is not available.": "Não está disponível um prazo de convocatória abreviado.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Não é possível publicar a agenda: esta reunião não tem itens.",
+        "This agenda item is not on this meeting.": "Este item de agenda não pertence a esta reunião.",
+        "This formality was already adopted.": "Esta formalidade já foi aprovada.",
+        "This paper is not attached to the agenda item.": "Este documento não está anexado ao item de agenda.",
+        "No text could be read from this paper.": "Não foi possível ler texto deste documento.",
+        "Enter a case number or address": "Introduza um número de processo ou uma morada",
+        "Every chosen document is already on the agenda item": "Todos os documentos escolhidos já estão no item de agenda",
+        "Link the agenda item to a case first": "Associe primeiro o item de agenda a um processo",
+        "Agenda item not found": "Item de agenda não encontrado"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4588,7 +4588,17 @@
         "A speaking request needs the body whose meeting it is.": "Ein Redewunsch braucht das Gremium, dem die Sitzung gehört.",
         "This body takes requests to speak on one agenda item; name the item.": "Dieses Gremium nimmt Redewünsche zu einem Tagesordnungspunkt an; nennen Sie den Punkt.",
         "The agenda item is not on this meeting's agenda.": "Der Tagesordnungspunkt steht nicht auf der Tagesordnung dieser Sitzung.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Nur ein registrierter Redewunsch kann genehmigt, abgelehnt oder weitergeleitet werden."
+        "Only a registered speaking request can be approved, rejected or referred.": "Nur ein registrierter Redewunsch kann genehmigt, abgelehnt oder weitergeleitet werden.",
+        "A shortened notice is not available.": "Eine verkürzte Einberufungsfrist ist nicht verfügbar.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Tagesordnung kann nicht veröffentlicht werden: Diese Sitzung hat keine Tagesordnungspunkte.",
+        "This agenda item is not on this meeting.": "Dieser Tagesordnungspunkt gehört nicht zu dieser Sitzung.",
+        "This formality was already adopted.": "Diese Formalie wurde bereits angenommen.",
+        "This paper is not attached to the agenda item.": "Dieses Dokument gehört nicht zum Tagesordnungspunkt.",
+        "No text could be read from this paper.": "Aus diesem Dokument konnte kein Text gelesen werden.",
+        "Enter a case number or address": "Geben Sie eine Vorgangsnummer oder Adresse ein",
+        "Every chosen document is already on the agenda item": "Jedes gewählte Dokument ist bereits beim Tagesordnungspunkt",
+        "Link the agenda item to a case first": "Verknüpfen Sie den Tagesordnungspunkt zuerst mit einem Vorgang",
+        "Agenda item not found": "Tagesordnungspunkt nicht gefunden"
     },
     "plurals": null
 }

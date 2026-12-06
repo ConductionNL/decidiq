@@ -4588,7 +4588,17 @@
         "A speaking request needs the body whose meeting it is.": "Заявката за изказване изисква органа, на който принадлежи заседанието.",
         "This body takes requests to speak on one agenda item; name the item.": "Този орган приема заявки за изказване по една точка от дневния ред; посочете точката.",
         "The agenda item is not on this meeting's agenda.": "Точката не е в дневния ред на това заседание.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Само регистрирана заявка за изказване може да бъде одобрена, отхвърлена или препратена."
+        "Only a registered speaking request can be approved, rejected or referred.": "Само регистрирана заявка за изказване може да бъде одобрена, отхвърлена или препратена.",
+        "A shortened notice is not available.": "Съкратен срок за свикване не е наличен.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Дневният ред не може да бъде публикуван: това заседание няма точки.",
+        "This agenda item is not on this meeting.": "Тази точка от дневния ред не принадлежи на това заседание.",
+        "This formality was already adopted.": "Тази формалност вече е приета.",
+        "This paper is not attached to the agenda item.": "Този документ не е приложен към точката от дневния ред.",
+        "No text could be read from this paper.": "От този документ не можа да бъде прочетен текст.",
+        "Enter a case number or address": "Въведете номер на дело или адрес",
+        "Every chosen document is already on the agenda item": "Всеки избран документ вече е към точката от дневния ред",
+        "Link the agenda item to a case first": "Първо свържете точката от дневния ред с дело",
+        "Agenda item not found": "Точката от дневния ред не е намерена"
     },
     "plurals": null
 }

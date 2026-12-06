@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -88,6 +89,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @param PublicationEventRecorder $eventRecorder Records the publication for subscribers
 	 * @param AgendaAccessibilityCheck|null $accessibilityCheck The document accessibility gate on publication
 	 * @param ShortenedNoticeService|null $shortenedNotice Checks an emergency convocation's shortened notice
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -101,9 +103,21 @@ class AgendaService implements AgendaServiceInterface {
 		private readonly PublicationEventRecorder $eventRecorder,
 		private readonly ?AgendaAccessibilityCheck $accessibilityCheck=null,
 		private readonly ?ShortenedNoticeService $shortenedNotice=null,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->rules   = new AgendaRules();
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The agenda items of one meeting.
@@ -171,7 +185,7 @@ class AgendaService implements AgendaServiceInterface {
 		if ($noticeReason !== null) {
 			// Checked before anything is saved or sent: a refused deviation records nothing.
 			if ($this->shortenedNotice === null) {
-				throw new InvalidArgumentException('A shortened notice is not available.');
+				throw new InvalidArgumentException($this->translate(text: 'A shortened notice is not available.'));
 			}
 
 			$deviation = $this->shortenedNotice->deviationFor(meetingId: $meetingId, meeting: $meeting, reason: $noticeReason);
@@ -196,7 +210,7 @@ class AgendaService implements AgendaServiceInterface {
 	private function publishableItems(string $meetingId): array {
 		$items = $this->meetingItems(meetingId: $meetingId);
 		if (empty($items) === true) {
-			throw new InvalidArgumentException('Cannot publish agenda: no agenda items exist for this meeting.');
+			throw new InvalidArgumentException($this->translate(text: 'Cannot publish agenda: no agenda items exist for this meeting.'));
 		}
 
 		return $items;
@@ -370,11 +384,11 @@ class AgendaService implements AgendaServiceInterface {
 		}
 
 		if ((string)($item['meeting'] ?? '') !== $meetingId) {
-			throw new InvalidArgumentException('This agenda item is not on this meeting.');
+			throw new InvalidArgumentException($this->translate(text: 'This agenda item is not on this meeting.'));
 		}
 
 		if (($item['formalityOutcome'] ?? null) === self::FORMALITY_ADOPTED) {
-			throw new InvalidArgumentException('This formality was already adopted.');
+			throw new InvalidArgumentException($this->translate(text: 'This formality was already adopted.'));
 		}
 
 		$this->patchItem(itemId: $itemId, data: ['isFormality' => $isFormality]);

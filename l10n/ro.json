@@ -366,7 +366,17 @@
         "A speaking request needs the body whose meeting it is.": "O cerere de intervenție are nevoie de organul căruia îi aparține ședința.",
         "This body takes requests to speak on one agenda item; name the item.": "Acest organ primește cereri de intervenție pe un element de agendă; indicați elementul.",
         "The agenda item is not on this meeting's agenda.": "Elementul nu se află pe agenda acestei ședințe.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Doar o cerere de intervenție înregistrată poate fi aprobată, respinsă sau redirecționată."
+        "Only a registered speaking request can be approved, rejected or referred.": "Doar o cerere de intervenție înregistrată poate fi aprobată, respinsă sau redirecționată.",
+        "A shortened notice is not available.": "Un termen de convocare scurtat nu este disponibil.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Agenda nu poate fi publicată: această ședință nu are elemente de agendă.",
+        "This agenda item is not on this meeting.": "Acest element de agendă nu aparține acestei ședințe.",
+        "This formality was already adopted.": "Această formalitate a fost deja adoptată.",
+        "This paper is not attached to the agenda item.": "Acest document nu este atașat elementului de agendă.",
+        "No text could be read from this paper.": "Nu s-a putut citi text din acest document.",
+        "Enter a case number or address": "Introduceți un număr de dosar sau o adresă",
+        "Every chosen document is already on the agenda item": "Fiecare document ales este deja la elementul de agendă",
+        "Link the agenda item to a case first": "Legați mai întâi elementul de agendă de un dosar",
+        "Agenda item not found": "Elementul de agendă nu a fost găsit"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

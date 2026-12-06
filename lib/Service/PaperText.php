@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\PaperSummaryRefusedException;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -50,14 +51,27 @@ class PaperText {
 	 *
 	 * @param ContainerInterface $container DI container (OpenRegister's file, extraction and chunk services)
 	 * @param LoggerInterface $logger The logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The file name of a paper attached to the agenda item.
@@ -85,7 +99,7 @@ class PaperText {
 			}
 		}
 
-		throw new PaperSummaryRefusedException(message: 'This paper is not attached to the agenda item.', status: 422);
+		throw new PaperSummaryRefusedException(message: $this->translate(text: 'This paper is not attached to the agenda item.'), status: 422);
 	}//end titleOf()
 
 	/**
@@ -124,7 +138,7 @@ class PaperText {
 		}
 
 		if ($parts === []) {
-			throw new PaperSummaryRefusedException(message: 'No text could be read from this paper.', status: 422);
+			throw new PaperSummaryRefusedException(message: $this->translate(text: 'No text could be read from this paper.'), status: 422);
 		}
 
 		return $parts;

@@ -4588,7 +4588,17 @@
         "A speaking request needs the body whose meeting it is.": "A felszólalási kérelemhez kell az a testület, amelyhez az ülés tartozik.",
         "This body takes requests to speak on one agenda item; name the item.": "Ez a testület egy napirendi ponthoz fogad felszólalási kérelmeket; nevezze meg a pontot.",
         "The agenda item is not on this meeting's agenda.": "A napirendi pont nem szerepel ennek az ülésnek a napirendjén.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Csak nyilvántartásba vett felszólalási kérelem hagyható jóvá, utasítható el vagy továbbítható."
+        "Only a registered speaking request can be approved, rejected or referred.": "Csak nyilvántartásba vett felszólalási kérelem hagyható jóvá, utasítható el vagy továbbítható.",
+        "A shortened notice is not available.": "Rövidített összehívási határidő nem érhető el.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "A napirend nem tehető közzé: ennek az ülésnek nincsenek napirendi pontjai.",
+        "This agenda item is not on this meeting.": "Ez a napirendi pont nem ehhez az üléshez tartozik.",
+        "This formality was already adopted.": "Ezt a formalitást már elfogadták.",
+        "This paper is not attached to the agenda item.": "Ez az irat nincs a napirendi ponthoz csatolva.",
+        "No text could be read from this paper.": "Ebből az iratból nem sikerült szöveget olvasni.",
+        "Enter a case number or address": "Adjon meg ügyszámot vagy címet",
+        "Every chosen document is already on the agenda item": "Minden kiválasztott dokumentum már a napirendi pontnál van",
+        "Link the agenda item to a case first": "Először kapcsolja a napirendi pontot egy ügyhöz",
+        "Agenda item not found": "A napirendi pont nem található"
     },
     "plurals": null
 }

@@ -365,7 +365,17 @@
         "A speaking request needs the body whose meeting it is.": "Een inspraakverzoek heeft het orgaan nodig waarvan de vergadering is.",
         "This body takes requests to speak on one agenda item; name the item.": "Dit orgaan neemt inspraakverzoeken aan per agendapunt; noem het agendapunt.",
         "The agenda item is not on this meeting's agenda.": "Het agendapunt staat niet op de agenda van deze vergadering.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Alleen een geregistreerd inspraakverzoek kan worden goedgekeurd, afgewezen of doorverwezen."
+        "Only a registered speaking request can be approved, rejected or referred.": "Alleen een geregistreerd inspraakverzoek kan worden goedgekeurd, afgewezen of doorverwezen.",
+        "A shortened notice is not available.": "Een verkorte oproepingstermijn is niet beschikbaar.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Agenda publiceren kan niet: deze vergadering heeft geen agendapunten.",
+        "This agenda item is not on this meeting.": "Dit agendapunt hoort niet bij deze vergadering.",
+        "This formality was already adopted.": "Dit hamerstuk is al aangenomen.",
+        "This paper is not attached to the agenda item.": "Dit stuk hoort niet bij het agendapunt.",
+        "No text could be read from this paper.": "Uit dit stuk kon geen tekst worden gelezen.",
+        "Enter a case number or address": "Vul een zaaknummer of adres in",
+        "Every chosen document is already on the agenda item": "Elk gekozen document staat al bij het agendapunt",
+        "Link the agenda item to a case first": "Koppel het agendapunt eerst aan een zaak",
+        "Agenda item not found": "Agendapunt niet gevonden"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

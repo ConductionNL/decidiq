@@ -4548,7 +4548,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Žádost o slovo potřebuje orgán, kterému schůze patří.",
         "This body takes requests to speak on one agenda item; name the item.": "Tento orgán přijímá žádosti o slovo k jednomu bodu programu; uveďte bod.",
         "The agenda item is not on this meeting's agenda.": "Bod není na programu této schůze.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Schválit, zamítnout nebo postoupit lze pouze zaregistrovanou žádost o slovo."
+        "Only a registered speaking request can be approved, rejected or referred.": "Schválit, zamítnout nebo postoupit lze pouze zaregistrovanou žádost o slovo.",
+        "A shortened notice is not available.": "Zkrácená lhůta svolání není k dispozici.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Program nelze zveřejnit: tato schůze nemá žádné body programu.",
+        "This agenda item is not on this meeting.": "Tento bod programu nepatří k této schůzi.",
+        "This formality was already adopted.": "Tato formalita již byla přijata.",
+        "This paper is not attached to the agenda item.": "Tento podklad není připojen k bodu programu.",
+        "No text could be read from this paper.": "Z tohoto podkladu se nepodařilo přečíst text.",
+        "Enter a case number or address": "Zadejte číslo případu nebo adresu",
+        "Every chosen document is already on the agenda item": "Každý vybraný dokument je již u bodu programu",
+        "Link the agenda item to a case first": "Nejprve propojte bod programu s případem",
+        "Agenda item not found": "Bod programu nebyl nalezen"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

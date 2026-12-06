@@ -370,7 +370,17 @@
         "A speaking request needs the body whose meeting it is.": "Prašymui kalbėti reikia organo, kuriam priklauso susirinkimas.",
         "This body takes requests to speak on one agenda item; name the item.": "Šis organas priima prašymus kalbėti dėl vieno darbotvarkės punkto; nurodykite punktą.",
         "The agenda item is not on this meeting's agenda.": "Darbotvarkės punkto nėra šio susirinkimo darbotvarkėje.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Patvirtinti, atmesti arba perduoti galima tik užregistruotą prašymą kalbėti."
+        "Only a registered speaking request can be approved, rejected or referred.": "Patvirtinti, atmesti arba perduoti galima tik užregistruotą prašymą kalbėti.",
+        "A shortened notice is not available.": "Sutrumpintas sušaukimo terminas negalimas.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Darbotvarkės paskelbti negalima: šis susirinkimas neturi darbotvarkės punktų.",
+        "This agenda item is not on this meeting.": "Šis darbotvarkės punktas nepriklauso šiam susirinkimui.",
+        "This formality was already adopted.": "Šis formalumas jau priimtas.",
+        "This paper is not attached to the agenda item.": "Šis dokumentas nepridėtas prie darbotvarkės punkto.",
+        "No text could be read from this paper.": "Iš šio dokumento nepavyko perskaityti teksto.",
+        "Enter a case number or address": "Įveskite bylos numerį arba adresą",
+        "Every chosen document is already on the agenda item": "Kiekvienas pasirinktas dokumentas jau yra darbotvarkės punkte",
+        "Link the agenda item to a case first": "Pirmiausia susiekite darbotvarkės punktą su byla",
+        "Agenda item not found": "Darbotvarkės punktas nerastas"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

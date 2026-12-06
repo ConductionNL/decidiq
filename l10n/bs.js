@@ -4548,7 +4548,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Zahtjev za govor treba tijelo kojem sjednica pripada.",
         "This body takes requests to speak on one agenda item; name the item.": "Ovo tijelo prima zahtjeve za govor uz jednu tačku dnevnog reda; navedite tačku.",
         "The agenda item is not on this meeting's agenda.": "Tačka nije na dnevnom redu ove sjednice.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Samo registrovani zahtjev za govor može se odobriti, odbiti ili proslijediti."
+        "Only a registered speaking request can be approved, rejected or referred.": "Samo registrovani zahtjev za govor može se odobriti, odbiti ili proslijediti.",
+        "A shortened notice is not available.": "Skraćeni rok sazivanja nije dostupan.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Dnevni red nije moguće objaviti: ova sjednica nema tačaka dnevnog reda.",
+        "This agenda item is not on this meeting.": "Ova tačka dnevnog reda ne pripada ovoj sjednici.",
+        "This formality was already adopted.": "Ova formalnost je već usvojena.",
+        "This paper is not attached to the agenda item.": "Ovaj materijal nije priložen tački dnevnog reda.",
+        "No text could be read from this paper.": "Iz ovog materijala nije bilo moguće pročitati tekst.",
+        "Enter a case number or address": "Unesite broj predmeta ili adresu",
+        "Every chosen document is already on the agenda item": "Svaki odabrani dokument je već uz tačku dnevnog reda",
+        "Link the agenda item to a case first": "Prvo povežite tačku dnevnog reda s predmetom",
+        "Agenda item not found": "Tačka dnevnog reda nije pronađena"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

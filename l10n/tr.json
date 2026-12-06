@@ -368,7 +368,17 @@
         "A speaking request needs the body whose meeting it is.": "Bir konuşma talebi için toplantının ait olduğu organ gerekir.",
         "This body takes requests to speak on one agenda item; name the item.": "Bu organ konuşma taleplerini tek bir gündem maddesi için alır; maddeyi belirtin.",
         "The agenda item is not on this meeting's agenda.": "Gündem maddesi bu toplantının gündeminde değil.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Yalnızca kayıtlı bir konuşma talebi onaylanabilir, reddedilebilir veya yönlendirilebilir."
+        "Only a registered speaking request can be approved, rejected or referred.": "Yalnızca kayıtlı bir konuşma talebi onaylanabilir, reddedilebilir veya yönlendirilebilir.",
+        "A shortened notice is not available.": "Kısaltılmış çağrı süresi kullanılamıyor.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Gündem yayımlanamıyor: bu toplantının gündem maddesi yok.",
+        "This agenda item is not on this meeting.": "Bu gündem maddesi bu toplantıya ait değil.",
+        "This formality was already adopted.": "Bu formalite zaten kabul edildi.",
+        "This paper is not attached to the agenda item.": "Bu belge gündem maddesine ekli değil.",
+        "No text could be read from this paper.": "Bu belgeden metin okunamadı.",
+        "Enter a case number or address": "Bir dosya numarası veya adres girin",
+        "Every chosen document is already on the agenda item": "Seçilen her belge zaten gündem maddesinde",
+        "Link the agenda item to a case first": "Önce gündem maddesini bir dosyaya bağlayın",
+        "Agenda item not found": "Gündem maddesi bulunamadı"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

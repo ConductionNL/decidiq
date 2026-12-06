@@ -364,7 +364,17 @@
         "A speaking request needs the body whose meeting it is.": "Ett talarönskemål behöver det organ som mötet hör till.",
         "This body takes requests to speak on one agenda item; name the item.": "Det här organet tar emot talarönskemål till en dagordningspunkt; ange punkten.",
         "The agenda item is not on this meeting's agenda.": "Dagordningspunkten finns inte på mötets dagordning.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Bara ett registrerat talarönskemål kan godkännas, avslås eller hänvisas."
+        "Only a registered speaking request can be approved, rejected or referred.": "Bara ett registrerat talarönskemål kan godkännas, avslås eller hänvisas.",
+        "A shortened notice is not available.": "En förkortad kallelsetid är inte tillgänglig.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Dagordningen kan inte publiceras: mötet har inga dagordningspunkter.",
+        "This agenda item is not on this meeting.": "Dagordningspunkten hör inte till det här mötet.",
+        "This formality was already adopted.": "Formaliteten är redan antagen.",
+        "This paper is not attached to the agenda item.": "Handlingen hör inte till dagordningspunkten.",
+        "No text could be read from this paper.": "Ingen text kunde läsas från handlingen.",
+        "Enter a case number or address": "Ange ett ärendenummer eller en adress",
+        "Every chosen document is already on the agenda item": "Alla valda dokument finns redan på dagordningspunkten",
+        "Link the agenda item to a case first": "Koppla först dagordningspunkten till ett ärende",
+        "Agenda item not found": "Dagordningspunkten hittades inte"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

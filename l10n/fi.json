@@ -369,7 +369,17 @@
         "A speaking request needs the body whose meeting it is.": "Puheenvuoropyyntöön tarvitaan toimielin, jonka kokous on.",
         "This body takes requests to speak on one agenda item; name the item.": "Tämä toimielin ottaa puheenvuoropyyntöjä yhteen esityslistan kohtaan; nimeä kohta.",
         "The agenda item is not on this meeting's agenda.": "Esityslistan kohta ei ole tämän kokouksen esityslistalla.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Vain kirjatun puheenvuoropyynnön voi hyväksyä, hylätä tai siirtää."
+        "Only a registered speaking request can be approved, rejected or referred.": "Vain kirjatun puheenvuoropyynnön voi hyväksyä, hylätä tai siirtää.",
+        "A shortened notice is not available.": "Lyhennetty kutsuaika ei ole käytettävissä.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Esityslistaa ei voi julkaista: kokouksessa ei ole esityslistan kohtia.",
+        "This agenda item is not on this meeting.": "Tämä esityslistan kohta ei kuulu tähän kokoukseen.",
+        "This formality was already adopted.": "Tämä muodollisuus on jo hyväksytty.",
+        "This paper is not attached to the agenda item.": "Tämä asiakirja ei kuulu esityslistan kohtaan.",
+        "No text could be read from this paper.": "Tästä asiakirjasta ei voitu lukea tekstiä.",
+        "Enter a case number or address": "Anna asianumero tai osoite",
+        "Every chosen document is already on the agenda item": "Jokainen valittu asiakirja on jo esityslistan kohdassa",
+        "Link the agenda item to a case first": "Liitä esityslistan kohta ensin asiaan",
+        "Agenda item not found": "Esityslistan kohtaa ei löytynyt"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
