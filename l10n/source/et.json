@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Seda lehte toetab ühendatav integratsioonireegister. Aruteluvahekaarti pakub Talk'i integratsioonileht — seal postitatud sõnumid on lingitud selle ettepaneku objektiga ja nähtavad kõigile osalejatele.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Seda lehte toetab ühendatav integratsioonireegister. Kui e-posti integratsioon on installitud, saab vahekaarti \"E-post\" kasutades linkida e-kirju selle päevakorra punktiga — linki hoiab register, mitte rakendusesisene e-posti lingikataloog.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Seda lehte toetab ühendatav integratsioonireegister. Kui e-posti integratsioon on installitud, saab vahekaarti \"E-post\" kasutades linkida e-kirju selle otsustoimikuga — linki hoiab register, mitte rakendusesisene e-posti lingikataloog.",
-        "This pattern creates {n} meeting(s).": "See muster loob {n} koosoleku(d).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "See muster loob {n} koosoleku.",
+            "See muster loob {n} koosolekut."
+        ],
+        "This pattern creates {n} meeting.": "See muster loob {n} koosoleku.",
+        "This pattern creates {n} meetings.": "See muster loob {n} koosolekut.",
         "This round is the single permitted revote of the tied round.": "See ring on ainsaks lubatud kordushääletuseks viigi ringi kohta.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "See määrab kõik {n} nõusolekupäevakorra punkti olekuks \"Vastu võetud\" (afgerond). Jätkata?",
         "Threshold": "Lävi",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} allkirjastatud {when}",
         "{m} min": "{m} min",
         "{n} agenda items": "{n} päevakorra punkti",
-        "{n} attachment(s)": "{n} manus(t)",
-        "{n} conflict of interest declaration(s)": "{n} huvide konflikti deklaratsioon(i)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} manus",
+            "{n} manust"
+        ],
+        "{n} attachment": "{n} manus",
+        "{n} attachments": "{n} manust",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} huvide konflikti deklaratsioon",
+            "{n} huvide konflikti deklaratsiooni"
+        ],
+        "{n} conflict of interest declaration": "{n} huvide konflikti deklaratsioon",
+        "{n} conflict of interest declarations": "{n} huvide konflikti deklaratsiooni",
         "{n} meeting(s) exceeded the scheduled time": "{n} koosolek(ut) ületas planeeritud aja",
         "{states} states, {transitions} transitions": "{states} olekut, {transitions} üleminekut",
         "Contract": "Leping",
@@ -3064,7 +3079,12 @@
         "{decided} of {total} stages decided": "{decided}/{total} etappi otsustatud",
         "{holders} of {required}": "{holders}/{required}",
         "{n} already on Deck": "{n} juba Deckis",
-        "{n} card(s) created": "{n} kaarti loodud",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} kaart loodud",
+            "{n} kaarti loodud"
+        ],
+        "{n} card created": "{n} kaart loodud",
+        "{n} cards created": "{n} kaarti loodud",
         "{n} item(s) could not be projected.": "{n} punkti ei õnnestunud projitseerida.",
         "{n} open action items": "{n} avatud toimepunkti",
         "{responded} of {invited} responded": "{responded}/{invited} vastas",

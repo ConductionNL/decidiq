@@ -920,7 +920,13 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Šis puslapis pagrįstas prijungiamų integracijų registru. Diskusijos skiltį teikia Talk integracijos lapas — ten paskelbti pranešimai susieti su šiuo pasiūlymo objektu ir matomi visiems dalyviams.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Šis puslapis pagrįstas prijungiamų integracijų registru. Kai el. pašto integracija įdiegta, skiltis „El. paštas“ leidžia susieti el. laiškus su šiuo darbotvarkės punktu — nuoroda laikoma registre, o ne programoje esančioje el. pašto nuorodų saugykloje.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Šis puslapis pagrįstas prijungiamų integracijų registru. Kai el. pašto integracija įdiegta, skiltis „El. paštas“ leidžia susieti el. laiškus su šiuo sprendimų dossier — nuoroda laikoma registre, o ne programoje esančioje el. pašto nuorodų saugykloje.",
-        "This pattern creates {n} meeting(s).": "Šis šablonas sukuria {n} susirinkimas (-ų).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Šis šablonas sukuria {n} susirinkimą.",
+            "Šis šablonas sukuria {n} susirinkimus.",
+            "Šis šablonas sukuria {n} susirinkimų."
+        ],
+        "This pattern creates {n} meeting.": "Šis šablonas sukuria {n} susirinkimą.",
+        "This pattern creates {n} meetings.": "Šis šablonas sukuria {n} susirinkimų.",
         "This round is the single permitted revote of the tied round.": "Šis etapas yra vienintelis leidžiamas perplebiscitas susilyginusį etape.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Taip bus nustatyta, kad visi {n} sutikimo darbotvarkės punktai yra „Priimti“ (afgerond). Tęsti?",
         "Threshold": "Riba",
@@ -1043,8 +1049,20 @@
         "{level} signed at {when}": "{level} pasirašyta {when}",
         "{m} min": "{m} min",
         "{n} agenda items": "{n} darbotvarkės punktai",
-        "{n} attachment(s)": "{n} priedas (-ai)",
-        "{n} conflict of interest declaration(s)": "{n} interesų konflikto deklaracija (-os)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} priedas",
+            "{n} priedai",
+            "{n} priedų"
+        ],
+        "{n} attachment": "{n} priedas",
+        "{n} attachments": "{n} priedų",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} interesų konflikto deklaracija",
+            "{n} interesų konflikto deklaracijos",
+            "{n} interesų konflikto deklaracijų"
+        ],
+        "{n} conflict of interest declaration": "{n} interesų konflikto deklaracija",
+        "{n} conflict of interest declarations": "{n} interesų konflikto deklaracijų",
         "{n} meeting(s) exceeded the scheduled time": "{n} susirinkimas (-ai) viršijo suplanuotą laiką",
         "{states} states, {transitions} transitions": "{states} būsenos, {transitions} perėjimai",
         "Contract": "Sutartis",
@@ -3064,7 +3082,13 @@
         "{decided} of {total} stages decided": "Išspręsta etapų: {decided} iš {total}",
         "{holders} of {required}": "{holders} iš {required}",
         "{n} already on Deck": "Jau Deck programoje: {n}",
-        "{n} card(s) created": "Sukurta kortelių: {n}",
+        "_{n} card created_::_{n} cards created_": [
+            "Sukurta {n} kortelė",
+            "Sukurtos {n} kortelės",
+            "Sukurta {n} kortelių"
+        ],
+        "{n} card created": "Sukurta {n} kortelė",
+        "{n} cards created": "Sukurta {n} kortelių",
         "{n} item(s) could not be projected.": "Nepavyko perkelti elementų: {n}.",
         "{n} open action items": "Atvirų veiksmo punktų: {n}",
         "{responded} of {invited} responded": "Atsakė {responded} iš {invited}",

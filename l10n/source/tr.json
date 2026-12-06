@@ -920,7 +920,11 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Bu sayfa, takılabilir entegrasyon kayıt defteri tarafından desteklenmektedir. Tartışma sekmesi, Talk entegrasyon yaprağı tarafından sağlanır — oraya gönderilen mesajlar bu önerge nesnesine bağlıdır ve tüm katılımcılara görünürdür.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Bu sayfa, takılabilir entegrasyon kayıt defteri tarafından desteklenmektedir. E-posta entegrasyonu yüklendiğinde, \"E-posta\" sekmesi e-postaları bu gündem maddesine bağlamanıza olanak tanır — bağlantı, uygulama içi e-posta bağlantı deposu değil kayıt defteri tarafından tutulur.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Bu sayfa, takılabilir entegrasyon kayıt defteri tarafından desteklenmektedir. E-posta entegrasyonu yüklendiğinde, \"E-posta\" sekmesi e-postaları bu karar dosyasına bağlamanıza olanak tanır — bağlantı, uygulama içi e-posta bağlantı deposu değil kayıt defteri tarafından tutulur.",
-        "This pattern creates {n} meeting(s).": "Bu desen {n} toplantı oluşturur.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Bu desen {n} toplantı oluşturur."
+        ],
+        "This pattern creates {n} meeting.": "Bu desen {n} toplantı oluşturur.",
+        "This pattern creates {n} meetings.": "Bu desen {n} toplantı oluşturur.",
         "This round is the single permitted revote of the tied round.": "Bu tur, berabere kalan turun izin verilen tek yeniden oylamasıdır.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Bu işlem tüm {n} onay gündem maddesini \"Kabul Edildi\" (afgerond) olarak ayarlayacak. Devam edilsin mi?",
         "Threshold": "Eşik",
@@ -1043,8 +1047,16 @@
         "{level} signed at {when}": "{level} tarafından {when} tarihinde imzalandı",
         "{m} min": "{m} dak",
         "{n} agenda items": "{n} gündem maddesi",
-        "{n} attachment(s)": "{n} ek",
-        "{n} conflict of interest declaration(s)": "{n} çıkar çatışması beyanı",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} ek"
+        ],
+        "{n} attachment": "{n} ek",
+        "{n} attachments": "{n} ek",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} çıkar çatışması beyanı"
+        ],
+        "{n} conflict of interest declaration": "{n} çıkar çatışması beyanı",
+        "{n} conflict of interest declarations": "{n} çıkar çatışması beyanı",
         "{n} meeting(s) exceeded the scheduled time": "{n} toplantı planlanan süreyi aştı",
         "{states} states, {transitions} transitions": "{states} durum, {transitions} geçiş",
         "Contract": "Sözleşme",
@@ -3064,7 +3076,11 @@
         "{decided} of {total} stages decided": "{total} aşamadan {decided} tanesi karara bağlandı",
         "{holders} of {required}": "{required} kişiden {holders}",
         "{n} already on Deck": "{n} tanesi zaten Deck'te",
-        "{n} card(s) created": "{n} kart oluşturuldu",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} kart oluşturuldu"
+        ],
+        "{n} card created": "{n} kart oluşturuldu",
+        "{n} cards created": "{n} kart oluşturuldu",
         "{n} item(s) could not be projected.": "{n} öğe yansıtılamadı.",
         "{n} open action items": "{n} açık eylem maddesi",
         "{responded} of {invited} responded": "{invited} kişiden {responded} kişi yanıt verdi",

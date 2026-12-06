@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Ez az oldal a csatlakoztatható integrációs nyilvántartásra támaszkodik. A Megbeszélés lapot a Talk integrációs levél biztosítja — az ott elküldött üzenetek ehhez az indítvány-objektumhoz kapcsolódnak, és minden résztvevő számára láthatók.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Ez az oldal a csatlakoztatható integrációs nyilvántartásra támaszkodik. Az e-mail integráció telepítésekor az \"E-mail\" lap lehetővé teszi az e-mailek csatolását ehhez a napirendi ponthoz — a hivatkozást a nyilvántartás tárolja, nem egy alkalmazáson belüli e-mail-tároló.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Ez az oldal a csatlakoztatható integrációs nyilvántartásra támaszkodik. Az e-mail integráció telepítésekor az \"E-mail\" lap lehetővé teszi az e-mailek csatolását ehhez a határozati dossziéhoz — a hivatkozást a nyilvántartás tárolja, nem egy alkalmazáson belüli e-mail-tároló.",
-        "This pattern creates {n} meeting(s).": "Ez a minta {n} ülést hoz létre.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Ez a minta {n} ülést hoz létre.",
+            "Ez a minta {n} ülést hoz létre."
+        ],
+        "This pattern creates {n} meeting.": "Ez a minta {n} ülést hoz létre.",
+        "This pattern creates {n} meetings.": "Ez a minta {n} ülést hoz létre.",
         "This round is the single permitted revote of the tied round.": "Ez a forduló a döntetlen forduló egyetlen engedélyezett újraszavazása.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Ez az összes {n} jóváhagyási napirendi pontot \"Elfogadva\" (afgerond) állapotra állítja. Folytatja?",
         "Threshold": "Küszöb",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} aláírva ekkor: {when}",
         "{m} min": "{m} perc",
         "{n} agenda items": "{n} napirendi pont",
-        "{n} attachment(s)": "{n} melléklet",
-        "{n} conflict of interest declaration(s)": "{n} érdekkonfliktus-nyilatkozat",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} melléklet",
+            "{n} melléklet"
+        ],
+        "{n} attachment": "{n} melléklet",
+        "{n} attachments": "{n} melléklet",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} érdekkonfliktus-nyilatkozat",
+            "{n} érdekkonfliktus-nyilatkozat"
+        ],
+        "{n} conflict of interest declaration": "{n} érdekkonfliktus-nyilatkozat",
+        "{n} conflict of interest declarations": "{n} érdekkonfliktus-nyilatkozat",
         "{n} meeting(s) exceeded the scheduled time": "{n} ülés túllépte az ütemezett időt",
         "{states} states, {transitions} transitions": "{states} állapot, {transitions} átmenet",
         "Contract": "Szerződés",
@@ -3065,7 +3080,12 @@
         "{decided} of {total} stages decided": "{total} szakaszból {decided} eldöntve",
         "{holders} of {required}": "{holders} / {required}",
         "{n} already on Deck": "{n} már a Deckben",
-        "{n} card(s) created": "{n} kártya létrehozva",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} kártya létrehozva",
+            "{n} kártya létrehozva"
+        ],
+        "{n} card created": "{n} kártya létrehozva",
+        "{n} cards created": "{n} kártya létrehozva",
         "{n} item(s) could not be projected.": "{n} elem nem vetíthető ki.",
         "{n} open action items": "{n} nyitott teendő",
         "{responded} of {invited} responded": "{invited} meghívottból {responded} válaszolt",

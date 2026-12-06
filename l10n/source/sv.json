@@ -2497,7 +2497,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Denna sida bygger på det utbyggbara integrationsregistret. Fliken Diskussion tillhandahålls av Talk-integrationen. Meddelanden som skrivs där länkas till denna motion och är synliga för alla deltagare.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Denna sida bygger på det utbyggbara integrationsregistret. När e-postintegrationen är installerad kan du via fliken \"E-post\" länka e-postmeddelanden till denna dagordningspunkt. Länken hålls av registret, inte av ett eget e-postlänklager i appen.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Denna sida bygger på det utbyggbara integrationsregistret. När e-postintegrationen är installerad kan du via fliken \"E-post\" länka e-postmeddelanden till denna beslutsakt. Länken hålls av registret, inte av ett eget e-postlänklager i appen.",
-        "This pattern creates {n} meeting(s).": "Detta mönster skapar {n} möte(n).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Detta mönster skapar {n} möte.",
+            "Detta mönster skapar {n} möten."
+        ],
+        "This pattern creates {n} meeting.": "Detta mönster skapar {n} möte.",
+        "This pattern creates {n} meetings.": "Detta mönster skapar {n} möten.",
         "This respondent's own deadline, when it differs from the consultation's.": "Denna svarandes egen frist, när den skiljer sig från samrådets.",
         "This round is the single permitted revote of the tied round.": "Denna omgång är den enda tillåtna nya omröstningen för den oavgjorda omgången.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Detta godkännande har passerat en del av sin frist, så din ersättare har också tillfrågats. Du kan fortfarande underteckna det själv.",
@@ -2974,9 +2979,24 @@
         "{name} spoke for {time}": "{name} talade i {time}",
         "{n} agenda items": "{n} dagordningspunkter",
         "{n} already on Deck": "{n} redan i Deck",
-        "{n} attachment(s)": "{n} bilaga/bilagor",
-        "{n} card(s) created": "{n} kort skapade",
-        "{n} conflict of interest declaration(s)": "{n} jävsdeklaration(er)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} bilaga",
+            "{n} bilagor"
+        ],
+        "{n} attachment": "{n} bilaga",
+        "{n} attachments": "{n} bilagor",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} kort skapat",
+            "{n} kort skapade"
+        ],
+        "{n} card created": "{n} kort skapat",
+        "{n} cards created": "{n} kort skapade",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} jävsdeklaration",
+            "{n} jävsdeklarationer"
+        ],
+        "{n} conflict of interest declaration": "{n} jävsdeklaration",
+        "{n} conflict of interest declarations": "{n} jävsdeklarationer",
         "{n} item(s) could not be projected.": "{n} punkt(er) kunde inte visas.",
         "{n} meeting(s) exceeded the scheduled time": "{n} möte(n) överskred den planerade tiden",
         "{n} open action items": "{n} öppna åtgärdspunkter",

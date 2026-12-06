@@ -2497,7 +2497,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Оваа страница е поддржана од приклучливиот регистар на интеграции. Картичката Дискусија ја обезбедува интеграцијата Talk. Пораките објавени таму се поврзани со овој предлог и видливи за сите учесници.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Оваа страница е поддржана од приклучливиот регистар на интеграции. Кога е инсталирана интеграцијата за е-пошта, картичката „Е-пошта“ Ви овозможува да поврзете пораки со оваа точка од дневниот ред. Врската ја чува регистарот, а не внатрешно складиште во апликацијата.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Оваа страница е поддржана од приклучливиот регистар на интеграции. Кога е инсталирана интеграцијата за е-пошта, картичката „Е-пошта“ Ви овозможува да поврзете пораки со ова досие на одлуката. Врската ја чува регистарот, а не внатрешно складиште во апликацијата.",
-        "This pattern creates {n} meeting(s).": "Овој шаблон создава {n} седница(и).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Овој шаблон создава {n} седница.",
+            "Овој шаблон создава {n} седници."
+        ],
+        "This pattern creates {n} meeting.": "Овој шаблон создава {n} седница.",
+        "This pattern creates {n} meetings.": "Овој шаблон создава {n} седници.",
         "This respondent's own deadline, when it differs from the consultation's.": "Сопствениот рок на овој испитаник, кога се разликува од рокот на консултацијата.",
         "This round is the single permitted revote of the tied round.": "Овој круг е единственото дозволено повторно гласање на нерешениот круг.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Ова одобрување е на половина од својот рок, па е прашан и Вашиот заменик. Сè уште можете сами да го потпишете.",
@@ -2974,9 +2979,24 @@
         "{name} spoke for {time}": "{name} зборуваше {time}",
         "{n} agenda items": "{n} точки од дневниот ред",
         "{n} already on Deck": "{n} веќе во Deck",
-        "{n} attachment(s)": "{n} прилог(зи)",
-        "{n} card(s) created": "Создадени се {n} картичка(и)",
-        "{n} conflict of interest declaration(s)": "{n} изјава(и) за судир на интереси",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} прилог",
+            "{n} прилози"
+        ],
+        "{n} attachment": "{n} прилог",
+        "{n} attachments": "{n} прилози",
+        "_{n} card created_::_{n} cards created_": [
+            "Создадена е {n} картичка",
+            "Создадени се {n} картички"
+        ],
+        "{n} card created": "Создадена е {n} картичка",
+        "{n} cards created": "Создадени се {n} картички",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} изјава за судир на интереси",
+            "{n} изјави за судир на интереси"
+        ],
+        "{n} conflict of interest declaration": "{n} изјава за судир на интереси",
+        "{n} conflict of interest declarations": "{n} изјави за судир на интереси",
         "{n} item(s) could not be projected.": "{n} ставка(и) не можеше да се прикажат.",
         "{n} meeting(s) exceeded the scheduled time": "{n} седница(и) го надминаа закажаното време",
         "{n} open action items": "{n} отворени задачи",

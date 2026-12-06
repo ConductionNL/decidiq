@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Þessi síða er studd af tenjanlegum samþættingarskrá. Umræðuflipinn er veittur af Talk-samþættingarliðnum — skilaboð sem eru birt þar eru tengd þessum tillöguhlut og sjáanleg öllum þátttakendum.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Þessi síða er studd af tenjanlegum samþættingarskrá. Þegar tölvupóstsamþættigunin er sett upp, leyfir \"Tölvupóstur\" flipinn þér að tengja tölvupóst við þennan dagskrárpunkt — tengilinn er haldinn af skránni, ekki innri tölvupósttengils-geymslu.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Þessi síða er studd af tenjanlegum samþættingarskrá. Þegar tölvupóstsamþættigunin er sett upp, leyfir \"Tölvupóstur\" flipinn þér að tengja tölvupóst við þessa ákvarðanarmöppu — tengilinn er haldinn af skránni, ekki innri tölvupósttengils-geymslu.",
-        "This pattern creates {n} meeting(s).": "Þetta mynstur skapar {n} fund(a).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Þetta mynstur skapar {n} fund.",
+            "Þetta mynstur skapar {n} fundi."
+        ],
+        "This pattern creates {n} meeting.": "Þetta mynstur skapar {n} fund.",
+        "This pattern creates {n} meetings.": "Þetta mynstur skapar {n} fundi.",
         "This round is the single permitted revote of the tied round.": "Þessi lota er eina leyfðu endurtaka atkvæðagreiðslunnar í jafngildislotunni.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Þetta mun stilla alla {n} samþykktardagskrárpunkta á \"Samþykkt\" (afgerond). Halda áfram?",
         "Threshold": "Þröskuldur",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} undirritað klukkan {when}",
         "{m} min": "{m} mín",
         "{n} agenda items": "{n} dagskrárpunktar",
-        "{n} attachment(s)": "{n} viðhengi",
-        "{n} conflict of interest declaration(s)": "{n} yfirlýsing(ar) um hagsmunaárekstur",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} viðhengi",
+            "{n} viðhengi"
+        ],
+        "{n} attachment": "{n} viðhengi",
+        "{n} attachments": "{n} viðhengi",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} yfirlýsing um hagsmunaárekstur",
+            "{n} yfirlýsingar um hagsmunaárekstur"
+        ],
+        "{n} conflict of interest declaration": "{n} yfirlýsing um hagsmunaárekstur",
+        "{n} conflict of interest declarations": "{n} yfirlýsingar um hagsmunaárekstur",
         "{n} meeting(s) exceeded the scheduled time": "{n} fundur(ir) fóru yfir dagskrártímann",
         "{states} states, {transitions} transitions": "{states} stöður, {transitions} umbreytingar",
         "Contract": "Samningur",
@@ -3064,7 +3079,12 @@
         "{decided} of {total} stages decided": "{decided} af {total} áföngum ákveðnir",
         "{holders} of {required}": "{holders} af {required}",
         "{n} already on Deck": "{n} þegar í Deck",
-        "{n} card(s) created": "{n} spjald/spjöld búin til",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} spjald búið til",
+            "{n} spjöld búin til"
+        ],
+        "{n} card created": "{n} spjald búið til",
+        "{n} cards created": "{n} spjöld búin til",
         "{n} item(s) could not be projected.": "Ekki var hægt að varpa {n} atriði/atriðum.",
         "{n} open action items": "{n} opnir aðgerðarliðir",
         "{responded} of {invited} responded": "{responded} af {invited} svöruðu",

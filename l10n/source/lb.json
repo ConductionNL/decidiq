@@ -2497,7 +2497,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Dës Säit baséiert op dem erweiderbaren Integratiounsregister. Den Tab Diskussioun gëtt vun der Talk-Integratioun geliwwert. Messagen, déi do gepost ginn, si mat dësem Motiounsobjet verlinkt a fir all Participante siichtbar.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Dës Säit baséiert op dem erweiderbaren Integratiounsregister. Wann d'E-Mail-Integratioun installéiert ass, kënnt Dir mat engem Tab „E-Mail“ E-Mailen un dësen Dagesuerdnungspunkt verlinken. De Link gëtt vum Register gehalen, net vun engem E-Mail-Linkspäicher an der App.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Dës Säit baséiert op dem erweiderbaren Integratiounsregister. Wann d'E-Mail-Integratioun installéiert ass, kënnt Dir mat engem Tab „E-Mail“ E-Mailen un dësen Decisiounsdossier verlinken. De Link gëtt vum Register gehalen, net vun engem E-Mail-Linkspäicher an der App.",
-        "This pattern creates {n} meeting(s).": "Dëst Muster erstellt {n} Sëtzung(en).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Dëst Muster erstellt {n} Sëtzung.",
+            "Dëst Muster erstellt {n} Sëtzungen."
+        ],
+        "This pattern creates {n} meeting.": "Dëst Muster erstellt {n} Sëtzung.",
+        "This pattern creates {n} meetings.": "Dëst Muster erstellt {n} Sëtzungen.",
         "This respondent's own deadline, when it differs from the consultation's.": "Déi eege Frist vun dësem Befrooten, wann se vun där vun der Consultatioun ofweicht.",
         "This round is the single permitted revote of the tied round.": "Dës Ronn ass déi eenzeg erlaabt nei Ofstëmmung vun der ausgeglachener Ronn.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Dës Fräigab ass an der Mëtt vun hirer Frist, dofir gouf Äre Stellvertrieder och gefrot. Dir kënnt se ëmmer nach selwer ënnerschreiwen.",
@@ -2974,9 +2979,24 @@
         "{name} spoke for {time}": "{name} huet {time} geschwat",
         "{n} agenda items": "{n} Dagesuerdnungspunkten",
         "{n} already on Deck": "{n} schonn op Deck",
-        "{n} attachment(s)": "{n} Unhank/Unhäng",
-        "{n} card(s) created": "{n} Kaart(en) erstallt",
-        "{n} conflict of interest declaration(s)": "{n} Deklaratioun(en) iwwer Interessekonflikter",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} Unhank",
+            "{n} Unhäng"
+        ],
+        "{n} attachment": "{n} Unhank",
+        "{n} attachments": "{n} Unhäng",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} Kaart erstallt",
+            "{n} Kaarten erstallt"
+        ],
+        "{n} card created": "{n} Kaart erstallt",
+        "{n} cards created": "{n} Kaarten erstallt",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} Deklaratioun iwwer Interessekonflikter",
+            "{n} Deklaratiounen iwwer Interessekonflikter"
+        ],
+        "{n} conflict of interest declaration": "{n} Deklaratioun iwwer Interessekonflikter",
+        "{n} conflict of interest declarations": "{n} Deklaratiounen iwwer Interessekonflikter",
         "{n} item(s) could not be projected.": "{n} Punkt(en) konnten net projizéiert ginn.",
         "{n} meeting(s) exceeded the scheduled time": "{n} Sëtzung(en) hunn déi geplangten Zäit iwwerschratt",
         "{n} open action items": "{n} oppen Aktiounspunkten",

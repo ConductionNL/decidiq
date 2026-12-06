@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Αυτή η σελίδα υποστηρίζεται από το μητρώο ενσωματώσεων. Η καρτέλα Συζήτηση παρέχεται από το Talk — τα μηνύματα που αναρτώνται εκεί συνδέονται με αυτό το αντικείμενο πρότασης και είναι ορατά σε όλους τους συμμετέχοντες.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Αυτή η σελίδα υποστηρίζεται από το μητρώο ενσωματώσεων. Όταν εγκατασταθεί η ενσωμάτωση Email, μια καρτέλα \"Email\" σάς επιτρέπει να συνδέετε email με αυτό το θέμα — ο σύνδεσμος διατηρείται από το μητρώο, όχι από αποθήκη συνδέσμων email της εφαρμογής.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Αυτή η σελίδα υποστηρίζεται από το μητρώο ενσωματώσεων. Όταν εγκατασταθεί η ενσωμάτωση Email, μια καρτέλα \"Email\" σάς επιτρέπει να συνδέετε email με αυτό το φάκελο απόφασης — ο σύνδεσμος διατηρείται από το μητρώο, όχι από αποθήκη συνδέσμων email της εφαρμογής.",
-        "This pattern creates {n} meeting(s).": "Αυτό το μοτίβο δημιουργεί {n} συνεδρίαση/συνεδριάσεις.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Αυτό το μοτίβο δημιουργεί {n} συνεδρίαση.",
+            "Αυτό το μοτίβο δημιουργεί {n} συνεδριάσεις."
+        ],
+        "This pattern creates {n} meeting.": "Αυτό το μοτίβο δημιουργεί {n} συνεδρίαση.",
+        "This pattern creates {n} meetings.": "Αυτό το μοτίβο δημιουργεί {n} συνεδριάσεις.",
         "This round is the single permitted revote of the tied round.": "Αυτός ο γύρος είναι η μοναδική επιτρεπόμενη επαναψηφοφορία του γύρου ισοψηφίας.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Αυτό θα ορίσει όλα τα {n} θέματα συναίνεσης σε \"Εγκρίθηκε\" (afgerond). Συνέχεια;",
         "Threshold": "Κατώφλι",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} υπογράφηκε στις {when}",
         "{m} min": "{m} λεπτά",
         "{n} agenda items": "{n} θέματα ημερήσιας διάταξης",
-        "{n} attachment(s)": "{n} συνημμένο/α",
-        "{n} conflict of interest declaration(s)": "{n} δήλωση/δηλώσεις σύγκρουσης συμφερόντων",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} συνημμένο",
+            "{n} συνημμένα"
+        ],
+        "{n} attachment": "{n} συνημμένο",
+        "{n} attachments": "{n} συνημμένα",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} δήλωση σύγκρουσης συμφερόντων",
+            "{n} δηλώσεις σύγκρουσης συμφερόντων"
+        ],
+        "{n} conflict of interest declaration": "{n} δήλωση σύγκρουσης συμφερόντων",
+        "{n} conflict of interest declarations": "{n} δηλώσεις σύγκρουσης συμφερόντων",
         "{n} meeting(s) exceeded the scheduled time": "{n} συνεδρίαση/συνεδριάσεις υπερέβη/αν τον προγραμματισμένο χρόνο",
         "{states} states, {transitions} transitions": "{states} καταστάσεις, {transitions} μεταβάσεις",
         "Contract": "Σύμβαση",
@@ -3064,7 +3079,12 @@
         "{decided} of {total} stages decided": "{decided} από {total} στάδια αποφασίστηκαν",
         "{holders} of {required}": "{holders} από {required}",
         "{n} already on Deck": "{n} ήδη στο Deck",
-        "{n} card(s) created": "Δημιουργήθηκαν {n} κάρτα(-ες)",
+        "_{n} card created_::_{n} cards created_": [
+            "Δημιουργήθηκε {n} κάρτα",
+            "Δημιουργήθηκαν {n} κάρτες"
+        ],
+        "{n} card created": "Δημιουργήθηκε {n} κάρτα",
+        "{n} cards created": "Δημιουργήθηκαν {n} κάρτες",
         "{n} item(s) could not be projected.": "{n} στοιχείο(-α) δεν μπόρεσαν να προβληθούν.",
         "{n} open action items": "{n} ανοιχτά στοιχεία δράσης",
         "{responded} of {invited} responded": "{responded} από {invited} απάντησαν",

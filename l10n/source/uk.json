@@ -2497,7 +2497,13 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Ця сторінка працює на основі підключуваного реєстру інтеграцій. Вкладку «Обговорення» надає інтеграція Talk: повідомлення, опубліковані там, пов’язуються з цією пропозицією і видимі всім учасникам.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Ця сторінка працює на основі підключуваного реєстру інтеграцій. Якщо встановлено інтеграцію електронної пошти, вкладка «Ел. пошта» дає змогу пов’язувати листи з цим пунктом порядку денного. Зв’язок зберігається в реєстрі, а не у власному сховищі застосунку.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Ця сторінка працює на основі підключуваного реєстру інтеграцій. Якщо встановлено інтеграцію електронної пошти, вкладка «Ел. пошта» дає змогу пов’язувати листи з цією справою рішення. Зв’язок зберігається в реєстрі, а не у власному сховищі застосунку.",
-        "This pattern creates {n} meeting(s).": "Цей шаблон повторення створює засідань: {n}.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Цей шаблон повторення створює {n} засідання.",
+            "Цей шаблон повторення створює {n} засідання.",
+            "Цей шаблон повторення створює {n} засідань."
+        ],
+        "This pattern creates {n} meeting.": "Цей шаблон повторення створює {n} засідання.",
+        "This pattern creates {n} meetings.": "Цей шаблон повторення створює {n} засідань.",
         "This respondent's own deadline, when it differs from the consultation's.": "Власний строк цього респондента, якщо він відрізняється від строку консультації.",
         "This round is the single permitted revote of the tied round.": "Цей раунд є єдиним дозволеним переголосуванням раунду з рівною кількістю голосів.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Строк цього погодження частково минув, тому запит також надіслано вашому заступникові. Ви все ще можете підписати його самі.",
@@ -2974,9 +2980,27 @@
         "{name} spoke for {time}": "{name} виступав(-ла) {time}",
         "{n} agenda items": "Пунктів порядку денного: {n}",
         "{n} already on Deck": "Уже в Deck: {n}",
-        "{n} attachment(s)": "Вкладень: {n}",
-        "{n} card(s) created": "Створено карток: {n}",
-        "{n} conflict of interest declaration(s)": "Декларацій про конфлікт інтересів: {n}",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} вкладення",
+            "{n} вкладення",
+            "{n} вкладень"
+        ],
+        "{n} attachment": "{n} вкладення",
+        "{n} attachments": "{n} вкладень",
+        "_{n} card created_::_{n} cards created_": [
+            "Створено {n} картку",
+            "Створено {n} картки",
+            "Створено {n} карток"
+        ],
+        "{n} card created": "Створено {n} картку",
+        "{n} cards created": "Створено {n} карток",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} декларація про конфлікт інтересів",
+            "{n} декларації про конфлікт інтересів",
+            "{n} декларацій про конфлікт інтересів"
+        ],
+        "{n} conflict of interest declaration": "{n} декларація про конфлікт інтересів",
+        "{n} conflict of interest declarations": "{n} декларацій про конфлікт інтересів",
         "{n} item(s) could not be projected.": "Не вдалося відобразити пунктів: {n}.",
         "{n} meeting(s) exceeded the scheduled time": "Засідань, що перевищили запланований час: {n}",
         "{n} open action items": "Відкритих завдань: {n}",
