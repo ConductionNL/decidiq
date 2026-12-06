@@ -52,7 +52,7 @@
 				{{
 					t(
 						'decidiq',
-						'The minutes are no longer in draft — editing is locked.',
+						'The minutes are no longer in draft. Editing is locked.',
 					)
 				}}
 			</p>
@@ -198,7 +198,7 @@ export default {
 				case 'error':
 					return this.t(
 						'decidiq',
-						'Autosave failed — retrying on next edit',
+						'Autosave failed, retrying on the next edit',
 					)
 				default:
 					return ''

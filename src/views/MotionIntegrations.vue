@@ -21,7 +21,7 @@
 		:description="
 			t(
 				'decidiq',
-				'External integrations linked to this motion — open the sidebar to browse the Discussion (Talk), files, notes, tags, tasks and the audit trail.',
+				'External integrations linked to this motion. Open the sidebar to browse the Discussion (Talk), files, notes, tags, tasks and the audit trail.',
 			)
 		"
 		icon="PuzzleOutline"
@@ -33,7 +33,7 @@
 				{{
 					t(
 						'decidiq',
-						'This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration leaf — messages posted there are linked to this motion object and visible to all participants.',
+						'This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.',
 					)
 				}}
 			</p>

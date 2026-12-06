@@ -46,7 +46,7 @@
 					{{
 						t(
 							'decidiq',
-							'For: {for} — Against: {against} — Abstain: {abstain}',
+							'For: {for}, against: {against}, abstain: {abstain}',
 							{
 								for: round.votesFor || 0,
 								against: round.votesAgainst || 0,

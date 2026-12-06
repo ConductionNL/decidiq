@@ -58,7 +58,7 @@
 						<td>{{ row.email }}</td>
 						<td>
 							<span v-if="row.duplicate" class="group-import__dup">
-								{{ t('decidiq', 'Already a member — skipped') }}
+								{{ t('decidiq', 'Already a member, skipped') }}
 							</span>
 							<span v-else>{{
 								t('decidiq', 'Will be imported')

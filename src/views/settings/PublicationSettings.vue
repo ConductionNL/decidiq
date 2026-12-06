@@ -19,7 +19,7 @@
 			{{
 				t(
 					'decidiq',
-					'Configure, per governance body, where adopted decisions, public agendas, and approved minutes are published. Anonymous read access is served exclusively through OpenCatalogi / OpenRegister — never an app-local public page.',
+					'Configure, per governance body, where adopted decisions, public agendas, and approved minutes are published. Anonymous read access is served only through OpenCatalogi / OpenRegister, never an app-local public page.',
 				)
 			}}
 		</p>

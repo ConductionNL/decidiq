@@ -78,7 +78,7 @@
 								{{
 									t(
 										'decidiq',
-										'No account — manual linking needed',
+										'No account, manual linking needed',
 									)
 								}}
 							</span>
@@ -177,8 +177,8 @@ export default {
 			}
 			if (row.status === 'duplicate') {
 				return row.reason === 'duplicate-in-file'
-					? this.t('decidiq', 'Duplicate row — skipped')
-					: this.t('decidiq', 'Already a member — skipped')
+					? this.t('decidiq', 'Duplicate row, skipped')
+					: this.t('decidiq', 'Already a member, skipped')
 			}
 			const reasons = {
 				'missing-name': this.t('decidiq', 'Missing name'),

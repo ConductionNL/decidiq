@@ -187,7 +187,7 @@ export default {
 			if (code === 'expiry-required') {
 				return this.t(
 					'decidiq',
-					'A delegation needs an end date — it expires automatically.',
+					'A delegation needs an end date. It then expires by itself.',
 				)
 			}
 			if (code === 'inverted-period') {

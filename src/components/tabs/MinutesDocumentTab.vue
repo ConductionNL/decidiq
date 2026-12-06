@@ -116,7 +116,7 @@
 					{{
 						t(
 							'decidiq',
-							'No meeting is linked to these minutes — the proof package needs a meeting.',
+							'No meeting is linked to these minutes. The proof package needs a meeting.',
 						)
 					}}
 				</p>
