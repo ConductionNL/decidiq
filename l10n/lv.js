@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Katrai ranžētā balsojuma iespējai vajag savu atslēgu",
         "A ranking can only be cast on a ranked-choice round": "Ranžējumu var nodot tikai ranžētajā balsojumā",
         "Every option must be ranked exactly once": "Katra iespēja jāranžē tieši vienu reizi",
-        "Every option of a ranked-choice round needs a key and a label": "Katrai ranžētā balsojuma iespējai vajag atslēgu un nosaukumu"
+        "Every option of a ranked-choice round needs a key and a label": "Katrai ranžētā balsojuma iespējai vajag atslēgu un nosaukumu",
+        "Name the external identifier the conflict is about.": "Norādiet ārējo identifikatoru, uz kuru attiecas konflikts.",
+        "This external identifier does not exist.": "Šāds ārējais identifikators nepastāv.",
+        "Choose local, external or merged.": "Izvēlieties lokālo, ārējo vai apvienoto.",
+        "This sync conflict does not exist.": "Šāds sinhronizācijas konflikts nepastāv.",
+        "This sync conflict is already resolved.": "Šis sinhronizācijas konflikts jau ir atrisināts.",
+        "The value could not be saved on the object.": "Vērtību neizdevās saglabāt objektā.",
+        "The linked decidiq object does not exist.": "Saistītais decidiq objekts nepastāv.",
+        "Log in to handle sync conflicts.": "Piesakieties, lai risinātu sinhronizācijas konfliktus.",
+        "Only the secretariat handles sync conflicts.": "Sinhronizācijas konfliktus risina tikai sekretariāts.",
+        "Name the field as a plain property of the object.": "Norādiet lauku kā vienkāršu objekta īpašību."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

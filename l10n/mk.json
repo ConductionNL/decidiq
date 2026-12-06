@@ -588,7 +588,17 @@
         "Every option of a ranked-choice round needs its own key": "Секоја опција од гласањето со рангирање треба свој клуч",
         "A ranking can only be cast on a ranked-choice round": "Рангирање може да се даде само при гласање со рангирање",
         "Every option must be ranked exactly once": "Секоја опција мора да се рангира точно еднаш",
-        "Every option of a ranked-choice round needs a key and a label": "Секоја опција од гласањето со рангирање треба клуч и ознака"
+        "Every option of a ranked-choice round needs a key and a label": "Секоја опција од гласањето со рангирање треба клуч и ознака",
+        "Name the external identifier the conflict is about.": "Наведете го надворешниот идентификатор за кој станува збор во конфликтот.",
+        "This external identifier does not exist.": "Овој надворешен идентификатор не постои.",
+        "Choose local, external or merged.": "Изберете локално, надворешно или споено.",
+        "This sync conflict does not exist.": "Овој конфликт на синхронизација не постои.",
+        "This sync conflict is already resolved.": "Овој конфликт на синхронизација е веќе решен.",
+        "The value could not be saved on the object.": "Вредноста не може да се зачува во објектот.",
+        "The linked decidiq object does not exist.": "Поврзаниот decidiq објект не постои.",
+        "Log in to handle sync conflicts.": "Најавете се за да решавате конфликти на синхронизација.",
+        "Only the secretariat handles sync conflicts.": "Само секретаријатот решава конфликти на синхронизација.",
+        "Name the field as a plain property of the object.": "Наведете го полето како едноставно својство на објектот."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

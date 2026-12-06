@@ -4807,7 +4807,17 @@
         "Every option of a ranked-choice round needs its own key": "Cada opción de una votación por orden de preferencia necesita su propia clave",
         "A ranking can only be cast on a ranked-choice round": "Solo se puede emitir una clasificación en una votación por orden de preferencia",
         "Every option must be ranked exactly once": "Cada opción debe clasificarse exactamente una vez",
-        "Every option of a ranked-choice round needs a key and a label": "Cada opción de una votación por orden de preferencia necesita una clave y una etiqueta"
+        "Every option of a ranked-choice round needs a key and a label": "Cada opción de una votación por orden de preferencia necesita una clave y una etiqueta",
+        "Name the external identifier the conflict is about.": "Indique el identificador externo al que se refiere el conflicto.",
+        "This external identifier does not exist.": "Este identificador externo no existe.",
+        "Choose local, external or merged.": "Elija local, externo o combinado.",
+        "This sync conflict does not exist.": "Este conflicto de sincronización no existe.",
+        "This sync conflict is already resolved.": "Este conflicto de sincronización ya está resuelto.",
+        "The value could not be saved on the object.": "No se pudo guardar el valor en el objeto.",
+        "The linked decidiq object does not exist.": "El objeto de decidiq vinculado no existe.",
+        "Log in to handle sync conflicts.": "Inicie sesión para gestionar conflictos de sincronización.",
+        "Only the secretariat handles sync conflicts.": "Solo la secretaría gestiona los conflictos de sincronización.",
+        "Name the field as a plain property of the object.": "Indique el campo como una propiedad simple del objeto."
     },
     "plurals": null
 }

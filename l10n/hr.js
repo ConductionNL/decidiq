@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Svaka opcija glasovanja rangiranjem treba vlastiti ključ",
         "A ranking can only be cast on a ranked-choice round": "Rangiranje se može dati samo u glasovanju rangiranjem",
         "Every option must be ranked exactly once": "Svaka opcija mora biti rangirana točno jednom",
-        "Every option of a ranked-choice round needs a key and a label": "Svaka opcija glasovanja rangiranjem treba ključ i oznaku"
+        "Every option of a ranked-choice round needs a key and a label": "Svaka opcija glasovanja rangiranjem treba ključ i oznaku",
+        "Name the external identifier the conflict is about.": "Navedite vanjski identifikator na koji se sukob odnosi.",
+        "This external identifier does not exist.": "Ovaj vanjski identifikator ne postoji.",
+        "Choose local, external or merged.": "Odaberite lokalno, vanjsko ili spojeno.",
+        "This sync conflict does not exist.": "Ovaj sukob sinkronizacije ne postoji.",
+        "This sync conflict is already resolved.": "Ovaj sukob sinkronizacije već je riješen.",
+        "The value could not be saved on the object.": "Vrijednost nije moguće spremiti u objekt.",
+        "The linked decidiq object does not exist.": "Povezani objekt decidiq ne postoji.",
+        "Log in to handle sync conflicts.": "Prijavite se za rješavanje sukoba sinkronizacije.",
+        "Only the secretariat handles sync conflicts.": "Sukobe sinkronizacije rješava samo tajništvo.",
+        "Name the field as a plain property of the object.": "Navedite polje kao jednostavno svojstvo objekta."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -582,7 +582,17 @@
         "Every option of a ranked-choice round needs its own key": "Varje alternativ i en rangordningsomröstning behöver en egen nyckel",
         "A ranking can only be cast on a ranked-choice round": "En rangordning kan bara lämnas i en rangordningsomröstning",
         "Every option must be ranked exactly once": "Varje alternativ måste rangordnas exakt en gång",
-        "Every option of a ranked-choice round needs a key and a label": "Varje alternativ i en rangordningsomröstning behöver en nyckel och en etikett"
+        "Every option of a ranked-choice round needs a key and a label": "Varje alternativ i en rangordningsomröstning behöver en nyckel och en etikett",
+        "Name the external identifier the conflict is about.": "Ange den externa identifierare som konflikten gäller.",
+        "This external identifier does not exist.": "Den här externa identifieraren finns inte.",
+        "Choose local, external or merged.": "Välj lokal, extern eller sammanslagen.",
+        "This sync conflict does not exist.": "Den här synkroniseringskonflikten finns inte.",
+        "This sync conflict is already resolved.": "Den här synkroniseringskonflikten är redan löst.",
+        "The value could not be saved on the object.": "Värdet kunde inte sparas på objektet.",
+        "The linked decidiq object does not exist.": "Det länkade decidiq-objektet finns inte.",
+        "Log in to handle sync conflicts.": "Logga in för att hantera synkroniseringskonflikter.",
+        "Only the secretariat handles sync conflicts.": "Endast sekretariatet hanterar synkroniseringskonflikter.",
+        "Name the field as a plain property of the object.": "Ange fältet som en vanlig egenskap hos objektet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

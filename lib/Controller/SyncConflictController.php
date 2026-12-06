@@ -34,6 +34,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -48,15 +49,28 @@ class SyncConflictController extends Controller {
 	 *
 	 * @param IRequest            $request   The request
 	 * @param SyncConflictService $conflicts Records and resolves conflicts
+	 * @param IL10N|null          $l10n      Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SyncConflictService $conflicts,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Report a field changed on both sides since the last sync.
@@ -76,7 +90,7 @@ class SyncConflictController extends Controller {
 		try {
 			$result = $this->conflicts->record(report: $this->request->getParams());
 		} catch (SyncConflictRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		$status = Http::STATUS_OK;
@@ -117,7 +131,7 @@ class SyncConflictController extends Controller {
 				note: $note
 			);
 		} catch (SyncConflictRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse($conflict);

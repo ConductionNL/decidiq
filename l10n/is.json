@@ -587,7 +587,17 @@
         "Every option of a ranked-choice round needs its own key": "Hver valkostur í forgangsröðunarkosningu þarf sinn eigin lykil",
         "A ranking can only be cast on a ranked-choice round": "Aðeins er hægt að greiða röðun í forgangsröðunarkosningu",
         "Every option must be ranked exactly once": "Raða þarf hverjum valkosti nákvæmlega einu sinni",
-        "Every option of a ranked-choice round needs a key and a label": "Hver valkostur í forgangsröðunarkosningu þarf lykil og heiti"
+        "Every option of a ranked-choice round needs a key and a label": "Hver valkostur í forgangsröðunarkosningu þarf lykil og heiti",
+        "Name the external identifier the conflict is about.": "Tilgreindu ytra auðkennið sem árekstrinn varðar.",
+        "This external identifier does not exist.": "Þetta ytra auðkenni er ekki til.",
+        "Choose local, external or merged.": "Veldu staðbundið, ytra eða sameinað.",
+        "This sync conflict does not exist.": "Þessi samstillingarárekstur er ekki til.",
+        "This sync conflict is already resolved.": "Þessi samstillingarárekstur hefur þegar verið leystur.",
+        "The value could not be saved on the object.": "Ekki tókst að vista gildið á hlutnum.",
+        "The linked decidiq object does not exist.": "Tengdi decidiq-hluturinn er ekki til.",
+        "Log in to handle sync conflicts.": "Skráðu þig inn til að sinna samstillingarárekstrum.",
+        "Only the secretariat handles sync conflicts.": "Aðeins skrifstofan sinnir samstillingarárekstrum.",
+        "Name the field as a plain property of the object.": "Tilgreindu reitinn sem einfaldan eiginleika hlutarins."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

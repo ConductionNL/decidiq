@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Jede Option einer Rangfolgeabstimmung braucht einen eigenen Schlüssel",
         "A ranking can only be cast on a ranked-choice round": "Eine Rangfolge kann nur bei einer Rangfolgeabstimmung abgegeben werden",
         "Every option must be ranked exactly once": "Jede Option muss genau einmal eingestuft werden",
-        "Every option of a ranked-choice round needs a key and a label": "Jede Option einer Rangfolgeabstimmung braucht einen Schlüssel und eine Bezeichnung"
+        "Every option of a ranked-choice round needs a key and a label": "Jede Option einer Rangfolgeabstimmung braucht einen Schlüssel und eine Bezeichnung",
+        "Name the external identifier the conflict is about.": "Nennen Sie die externe Kennung, um die es im Konflikt geht.",
+        "This external identifier does not exist.": "Diese externe Kennung existiert nicht.",
+        "Choose local, external or merged.": "Wählen Sie lokal, extern oder zusammengeführt.",
+        "This sync conflict does not exist.": "Dieser Synchronisationskonflikt existiert nicht.",
+        "This sync conflict is already resolved.": "Dieser Synchronisationskonflikt ist bereits gelöst.",
+        "The value could not be saved on the object.": "Der Wert konnte nicht im Objekt gespeichert werden.",
+        "The linked decidiq object does not exist.": "Das verknüpfte decidiq-Objekt existiert nicht.",
+        "Log in to handle sync conflicts.": "Melden Sie sich an, um Synchronisationskonflikte zu bearbeiten.",
+        "Only the secretariat handles sync conflicts.": "Nur die Geschäftsstelle bearbeitet Synchronisationskonflikte.",
+        "Name the field as a plain property of the object.": "Nennen Sie das Feld als einfache Eigenschaft des Objekts."
     },
     "nplurals=2; plural=(n != 1);"
 )

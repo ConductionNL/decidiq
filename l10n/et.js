@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Järjestushääletuse igal valikul peab olema oma võti",
         "A ranking can only be cast on a ranked-choice round": "Järjestust saab anda ainult järjestushääletusel",
         "Every option must be ranked exactly once": "Iga valik tuleb järjestada täpselt üks kord",
-        "Every option of a ranked-choice round needs a key and a label": "Järjestushääletuse igal valikul peab olema võti ja nimetus"
+        "Every option of a ranked-choice round needs a key and a label": "Järjestushääletuse igal valikul peab olema võti ja nimetus",
+        "Name the external identifier the conflict is about.": "Nimetage väline identifikaator, mida konflikt puudutab.",
+        "This external identifier does not exist.": "Seda välist identifikaatorit pole olemas.",
+        "Choose local, external or merged.": "Valige kohalik, väline või ühendatud.",
+        "This sync conflict does not exist.": "Seda sünkroonimiskonflikti pole olemas.",
+        "This sync conflict is already resolved.": "See sünkroonimiskonflikt on juba lahendatud.",
+        "The value could not be saved on the object.": "Väärtust ei õnnestunud objektile salvestada.",
+        "The linked decidiq object does not exist.": "Seotud decidiqi objekti pole olemas.",
+        "Log in to handle sync conflicts.": "Sünkroonimiskonfliktide lahendamiseks logige sisse.",
+        "Only the secretariat handles sync conflicts.": "Sünkroonimiskonflikte lahendab ainult sekretariaat.",
+        "Name the field as a plain property of the object.": "Nimetage väli objekti lihtsa omadusena."
     },
     "nplurals=2; plural=(n != 1);"
 )

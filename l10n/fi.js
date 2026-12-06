@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Jokainen etusijaäänestyksen vaihtoehto tarvitsee oman avaimen",
         "A ranking can only be cast on a ranked-choice round": "Järjestyksen voi antaa vain etusijaäänestyksessä",
         "Every option must be ranked exactly once": "Jokainen vaihtoehto on asetettava järjestykseen tasan kerran",
-        "Every option of a ranked-choice round needs a key and a label": "Jokainen etusijaäänestyksen vaihtoehto tarvitsee avaimen ja nimen"
+        "Every option of a ranked-choice round needs a key and a label": "Jokainen etusijaäänestyksen vaihtoehto tarvitsee avaimen ja nimen",
+        "Name the external identifier the conflict is about.": "Nimeä ulkoinen tunniste, jota ristiriita koskee.",
+        "This external identifier does not exist.": "Tätä ulkoista tunnistetta ei ole.",
+        "Choose local, external or merged.": "Valitse paikallinen, ulkoinen tai yhdistetty.",
+        "This sync conflict does not exist.": "Tätä synkronointiristiriitaa ei ole.",
+        "This sync conflict is already resolved.": "Tämä synkronointiristiriita on jo ratkaistu.",
+        "The value could not be saved on the object.": "Arvoa ei voitu tallentaa kohteeseen.",
+        "The linked decidiq object does not exist.": "Linkitettyä decidiq-kohdetta ei ole.",
+        "Log in to handle sync conflicts.": "Kirjaudu sisään käsitelläksesi synkronointiristiriitoja.",
+        "Only the secretariat handles sync conflicts.": "Vain sihteeristö käsittelee synkronointiristiriitoja.",
+        "Name the field as a plain property of the object.": "Nimeä kenttä kohteen tavallisena ominaisuutena."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -579,7 +579,17 @@
         "Every option of a ranked-choice round needs its own key": "Cada opció d'una votació per ordre de preferència necessita la seva pròpia clau",
         "A ranking can only be cast on a ranked-choice round": "Només es pot emetre una classificació en una votació per ordre de preferència",
         "Every option must be ranked exactly once": "Cada opció s'ha de classificar exactament una vegada",
-        "Every option of a ranked-choice round needs a key and a label": "Cada opció d'una votació per ordre de preferència necessita una clau i una etiqueta"
+        "Every option of a ranked-choice round needs a key and a label": "Cada opció d'una votació per ordre de preferència necessita una clau i una etiqueta",
+        "Name the external identifier the conflict is about.": "Indiqueu l'identificador extern al qual es refereix el conflicte.",
+        "This external identifier does not exist.": "Aquest identificador extern no existeix.",
+        "Choose local, external or merged.": "Trieu local, extern o combinat.",
+        "This sync conflict does not exist.": "Aquest conflicte de sincronització no existeix.",
+        "This sync conflict is already resolved.": "Aquest conflicte de sincronització ja està resolt.",
+        "The value could not be saved on the object.": "No s'ha pogut desar el valor a l'objecte.",
+        "The linked decidiq object does not exist.": "L'objecte de decidiq enllaçat no existeix.",
+        "Log in to handle sync conflicts.": "Inicieu la sessió per gestionar conflictes de sincronització.",
+        "Only the secretariat handles sync conflicts.": "Només la secretaria gestiona els conflictes de sincronització.",
+        "Name the field as a plain property of the object.": "Indiqueu el camp com una propietat simple de l'objecte."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4811,7 +4811,17 @@
         "Every option of a ranked-choice round needs its own key": "Teastaíonn a heochair féin ó gach rogha i vótáil rangaithe",
         "A ranking can only be cast on a ranked-choice round": "Ní féidir rangú a chaitheamh ach i vótáil rangaithe",
         "Every option must be ranked exactly once": "Caithfear gach rogha a rangú díreach uair amháin",
-        "Every option of a ranked-choice round needs a key and a label": "Teastaíonn eochair agus lipéad ó gach rogha i vótáil rangaithe"
+        "Every option of a ranked-choice round needs a key and a label": "Teastaíonn eochair agus lipéad ó gach rogha i vótáil rangaithe",
+        "Name the external identifier the conflict is about.": "Ainmnigh an t-aitheantóir seachtrach a bhfuil an coinbhleacht faoi.",
+        "This external identifier does not exist.": "Níl an t-aitheantóir seachtrach seo ann.",
+        "Choose local, external or merged.": "Roghnaigh áitiúil, seachtrach nó cumaiscthe.",
+        "This sync conflict does not exist.": "Níl an choinbhleacht sioncronaithe seo ann.",
+        "This sync conflict is already resolved.": "Réitíodh an choinbhleacht sioncronaithe seo cheana.",
+        "The value could not be saved on the object.": "Níorbh fhéidir an luach a shábháil ar an réad.",
+        "The linked decidiq object does not exist.": "Níl an réad decidiq nasctha ann.",
+        "Log in to handle sync conflicts.": "Logáil isteach chun coinbhleachtaí sioncronaithe a láimhseáil.",
+        "Only the secretariat handles sync conflicts.": "Ní láimhseálann ach an rúnaíocht coinbhleachtaí sioncronaithe.",
+        "Name the field as a plain property of the object.": "Ainmnigh an réimse mar airí simplí den réad."
     },
     "plurals": null
 }

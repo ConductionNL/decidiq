@@ -4811,7 +4811,17 @@
         "Every option of a ranked-choice round needs its own key": "Fiecare opțiune a unui vot prin clasament are nevoie de o cheie proprie",
         "A ranking can only be cast on a ranked-choice round": "Un clasament poate fi exprimat doar la un vot prin clasament",
         "Every option must be ranked exactly once": "Fiecare opțiune trebuie clasată exact o dată",
-        "Every option of a ranked-choice round needs a key and a label": "Fiecare opțiune a unui vot prin clasament are nevoie de o cheie și o etichetă"
+        "Every option of a ranked-choice round needs a key and a label": "Fiecare opțiune a unui vot prin clasament are nevoie de o cheie și o etichetă",
+        "Name the external identifier the conflict is about.": "Indicați identificatorul extern la care se referă conflictul.",
+        "This external identifier does not exist.": "Acest identificator extern nu există.",
+        "Choose local, external or merged.": "Alegeți local, extern sau combinat.",
+        "This sync conflict does not exist.": "Acest conflict de sincronizare nu există.",
+        "This sync conflict is already resolved.": "Acest conflict de sincronizare este deja rezolvat.",
+        "The value could not be saved on the object.": "Valoarea nu a putut fi salvată în obiect.",
+        "The linked decidiq object does not exist.": "Obiectul decidiq legat nu există.",
+        "Log in to handle sync conflicts.": "Autentificați-vă pentru a gestiona conflictele de sincronizare.",
+        "Only the secretariat handles sync conflicts.": "Doar secretariatul gestionează conflictele de sincronizare.",
+        "Name the field as a plain property of the object.": "Indicați câmpul ca proprietate simplă a obiectului."
     },
     "plurals": null
 }

@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Kull għażla ta' votazzjoni b'klassifika teħtieġ ċavetta tagħha",
         "A ranking can only be cast on a ranked-choice round": "Klassifika tista' tingħata biss f'votazzjoni b'klassifika",
         "Every option must be ranked exactly once": "Kull għażla trid tiġi kklassifikata eżatt darba",
-        "Every option of a ranked-choice round needs a key and a label": "Kull għażla ta' votazzjoni b'klassifika teħtieġ ċavetta u tikketta"
+        "Every option of a ranked-choice round needs a key and a label": "Kull għażla ta' votazzjoni b'klassifika teħtieġ ċavetta u tikketta",
+        "Name the external identifier the conflict is about.": "Semmi l-identifikatur estern li jirreferi għalih il-kunflitt.",
+        "This external identifier does not exist.": "Dan l-identifikatur estern ma jeżistix.",
+        "Choose local, external or merged.": "Agħżel lokali, estern jew magħqud.",
+        "This sync conflict does not exist.": "Dan il-kunflitt ta' sinkronizzazzjoni ma jeżistix.",
+        "This sync conflict is already resolved.": "Dan il-kunflitt ta' sinkronizzazzjoni diġà ġie solvut.",
+        "The value could not be saved on the object.": "Il-valur ma setax jiġi ssejvjat fuq l-oġġett.",
+        "The linked decidiq object does not exist.": "L-oġġett decidiq marbut ma jeżistix.",
+        "Log in to handle sync conflicts.": "Idħol biex timmaniġġja kunflitti ta' sinkronizzazzjoni.",
+        "Only the secretariat handles sync conflicts.": "Is-segretarjat biss jimmaniġġja kunflitti ta' sinkronizzazzjoni.",
+        "Name the field as a plain property of the object.": "Semmi l-qasam bħala proprjetà sempliċi tal-oġġett."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

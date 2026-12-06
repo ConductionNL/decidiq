@@ -572,7 +572,17 @@
         "Every option of a ranked-choice round needs its own key": "Chaque option d'un vote par classement a besoin de sa propre clé",
         "A ranking can only be cast on a ranked-choice round": "Un classement ne peut être exprimé que dans un vote par classement",
         "Every option must be ranked exactly once": "Chaque option doit être classée exactement une fois",
-        "Every option of a ranked-choice round needs a key and a label": "Chaque option d'un vote par classement a besoin d'une clé et d'un libellé"
+        "Every option of a ranked-choice round needs a key and a label": "Chaque option d'un vote par classement a besoin d'une clé et d'un libellé",
+        "Name the external identifier the conflict is about.": "Indiquez l'identifiant externe concerné par le conflit.",
+        "This external identifier does not exist.": "Cet identifiant externe n'existe pas.",
+        "Choose local, external or merged.": "Choisissez local, externe ou fusionné.",
+        "This sync conflict does not exist.": "Ce conflit de synchronisation n'existe pas.",
+        "This sync conflict is already resolved.": "Ce conflit de synchronisation est déjà résolu.",
+        "The value could not be saved on the object.": "La valeur n'a pas pu être enregistrée sur l'objet.",
+        "The linked decidiq object does not exist.": "L'objet decidiq lié n'existe pas.",
+        "Log in to handle sync conflicts.": "Connectez-vous pour traiter les conflits de synchronisation.",
+        "Only the secretariat handles sync conflicts.": "Seul le secrétariat traite les conflits de synchronisation.",
+        "Name the field as a plain property of the object.": "Indiquez le champ comme une propriété simple de l'objet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"
