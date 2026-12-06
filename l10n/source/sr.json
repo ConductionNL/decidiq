@@ -4872,7 +4872,9 @@
         "The reaction was not found.": "Реакција није пронађена.",
         "Your reaction could not be saved.": "Ваша реакција није могла бити сачувана.",
         "The participatory budget was not found.": "Партиципативни буџет није пронађен.",
-        "The budget proposal was not found.": "Буџетски предлог није пронађен."
+        "The budget proposal was not found.": "Буџетски предлог није пронађен.",
+        "Amendment not found.": "Амандман није пронађен.",
+        "This amendment has already been decided.": "О овом амандману је већ одлучено."
     },
     "plurals": null
 }

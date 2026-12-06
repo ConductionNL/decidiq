@@ -432,7 +432,7 @@ class MotionAmendmentService {
 		if ($amendmentObject === null
 			|| ($amendmentData['decisionType'] ?? null) !== 'amendment'
 		) {
-			throw new RuntimeException("Amendment $amendmentId not found");
+			throw new RuntimeException('Amendment not found.');
 		}
 
 		$objectService->setRegister('decidiq');

@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reaktsiooni ei leitud.",
         "Your reaction could not be saved.": "Sinu reaktsiooni ei õnnestunud salvestada.",
         "The participatory budget was not found.": "Kaasavat eelarvet ei leitud.",
-        "The budget proposal was not found.": "Eelarveettepanekut ei leitud."
+        "The budget proposal was not found.": "Eelarveettepanekut ei leitud.",
+        "Amendment not found.": "Muudatusettepanekut ei leitud.",
+        "This amendment has already been decided.": "Selle muudatusettepaneku kohta on otsus juba tehtud."
     },
     "nplurals=2; plural=(n != 1);"
 )

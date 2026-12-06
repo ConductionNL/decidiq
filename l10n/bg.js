@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Реакцията не е намерена.",
         "Your reaction could not be saved.": "Вашата реакция не можа да бъде запазена.",
         "The participatory budget was not found.": "Бюджетът за участие не е намерен.",
-        "The budget proposal was not found.": "Бюджетното предложение не е намерено."
+        "The budget proposal was not found.": "Бюджетното предложение не е намерено.",
+        "Amendment not found.": "Изменението не е намерено.",
+        "This amendment has already been decided.": "По това изменение вече е взето решение."
     },
     "nplurals=2; plural=(n != 1);"
 )

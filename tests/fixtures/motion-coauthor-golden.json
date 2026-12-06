@@ -495,7 +495,7 @@
             "add new": {
                 "status": 404,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -520,7 +520,7 @@
             "add existing": {
                 "status": 404,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -538,7 +538,7 @@
             "remove": {
                 "status": 404,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -556,7 +556,7 @@
             "text": {
                 "status": 409,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -581,7 +581,7 @@
             "history": {
                 "status": 404,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -599,7 +599,7 @@
             "add forged": {
                 "status": 404,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -617,7 +617,7 @@
             "text forged": {
                 "status": 409,
                 "data": {
-                    "message": "Motion gone not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -636,7 +636,7 @@
         "service": {
             "captureVersion": {
                 "throws": "RuntimeException",
-                "message": "Motion gone not found",
+                "message": "Motion not found.",
                 "calls": [
                     {
                         "find": {
@@ -1145,7 +1145,7 @@
             "add new": {
                 "status": 404,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1170,7 +1170,7 @@
             "add existing": {
                 "status": 404,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1188,7 +1188,7 @@
             "remove": {
                 "status": 404,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1206,7 +1206,7 @@
             "text": {
                 "status": 409,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1231,7 +1231,7 @@
             "history": {
                 "status": 404,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1249,7 +1249,7 @@
             "add forged": {
                 "status": 404,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1267,7 +1267,7 @@
             "text forged": {
                 "status": 409,
                 "data": {
-                    "message": "Motion not-motion not found"
+                    "message": "Motion not found."
                 },
                 "calls": [
                     {
@@ -1286,7 +1286,7 @@
         "service": {
             "captureVersion": {
                 "throws": "RuntimeException",
-                "message": "Motion not-motion not found",
+                "message": "Motion not found.",
                 "calls": [
                     {
                         "find": {

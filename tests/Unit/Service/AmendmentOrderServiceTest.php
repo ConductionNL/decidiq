@@ -140,7 +140,7 @@ class AmendmentOrderServiceTest extends TestCase {
 	 */
 	public function testAmendmentRoundOnUnknownObjectIsRefused(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment nope not found');
+		$this->expectExceptionMessage('Amendment not found.');
 
 		$this->service->assertOrdering(subjectId: 'nope', subjectType: 'amendment');
 	}//end testAmendmentRoundOnUnknownObjectIsRefused()
@@ -154,7 +154,7 @@ class AmendmentOrderServiceTest extends TestCase {
 		$this->decisions['m-1'] = ['id' => 'm-1', 'decisionType' => 'motion'];
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment m-1 not found');
+		$this->expectExceptionMessage('Amendment not found.');
 
 		$this->service->assertOrdering(subjectId: 'm-1', subjectType: 'amendment');
 	}//end testAmendmentRoundOnNonAmendmentDecisionIsRefused()
@@ -264,7 +264,7 @@ class AmendmentOrderServiceTest extends TestCase {
 		);
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment a-1 has already been decided');
+		$this->expectExceptionMessage('This amendment has already been decided.');
 
 		$this->service->assertOrdering(subjectId: 'a-1', subjectType: 'amendment');
 	}//end testDecidedAmendmentIsRefused()

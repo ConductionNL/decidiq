@@ -677,7 +677,9 @@
         "The reaction was not found.": "Ir-reazzjoni ma nstabitx.",
         "Your reaction could not be saved.": "Ir-reazzjoni tiegħek ma setgħetx tiġi ssejvjata.",
         "The participatory budget was not found.": "Il-baġit parteċipattiv ma nstabx.",
-        "The budget proposal was not found.": "Il-proposta tal-baġit ma nstabitx."
+        "The budget proposal was not found.": "Il-proposta tal-baġit ma nstabitx.",
+        "Amendment not found.": "L-emenda ma nstabitx.",
+        "This amendment has already been decided.": "Din l-emenda diġà ġiet deċiża."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

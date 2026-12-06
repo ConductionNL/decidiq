@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "No s'ha trobat la reacció.",
         "Your reaction could not be saved.": "No s'ha pogut desar la vostra reacció.",
         "The participatory budget was not found.": "No s'ha trobat el pressupost participatiu.",
-        "The budget proposal was not found.": "No s'ha trobat la proposta pressupostària."
+        "The budget proposal was not found.": "No s'ha trobat la proposta pressupostària.",
+        "Amendment not found.": "No s'ha trobat l'esmena.",
+        "This amendment has already been decided.": "Aquesta esmena ja s'ha decidit."
     },
     "nplurals=2; plural=(n != 1);"
 )

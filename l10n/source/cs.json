@@ -4872,7 +4872,9 @@
         "The reaction was not found.": "Reakce nebyla nalezena.",
         "Your reaction could not be saved.": "Vaši reakci se nepodařilo uložit.",
         "The participatory budget was not found.": "Participativní rozpočet nebyl nalezen.",
-        "The budget proposal was not found.": "Rozpočtový návrh nebyl nalezen."
+        "The budget proposal was not found.": "Rozpočtový návrh nebyl nalezen.",
+        "Amendment not found.": "Pozměňovací návrh nebyl nalezen.",
+        "This amendment has already been decided.": "O tomto pozměňovacím návrhu již bylo rozhodnuto."
     },
     "plurals": null
 }

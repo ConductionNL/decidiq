@@ -5256,7 +5256,9 @@ OC.L10N.register(
         "The reaction was not found.": "De reactie is niet gevonden.",
         "Your reaction could not be saved.": "Uw reactie kon niet worden opgeslagen.",
         "The participatory budget was not found.": "Het participatiebudget is niet gevonden.",
-        "The budget proposal was not found.": "Het begrotingsvoorstel is niet gevonden."
+        "The budget proposal was not found.": "Het begrotingsvoorstel is niet gevonden.",
+        "Amendment not found.": "Amendement niet gevonden.",
+        "This amendment has already been decided.": "Over dit amendement is al besloten."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "D'Reaktioun gouf net fonnt.",
         "Your reaction could not be saved.": "Är Reaktioun konnt net gespäichert ginn.",
         "The participatory budget was not found.": "De Bierger-Budget gouf net fonnt.",
-        "The budget proposal was not found.": "D'Budgetspropose gouf net fonnt."
+        "The budget proposal was not found.": "D'Budgetspropose gouf net fonnt.",
+        "Amendment not found.": "Amendement net fonnt.",
+        "This amendment has already been decided.": "Iwwer dësen Amendement gouf schonn decidéiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

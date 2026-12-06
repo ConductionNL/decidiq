@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reagimi nuk u gjet.",
         "Your reaction could not be saved.": "Reagimi juaj nuk mund të ruhej.",
         "The participatory budget was not found.": "Buxheti pjesëmarrës nuk u gjet.",
-        "The budget proposal was not found.": "Propozimi i buxhetit nuk u gjet."
+        "The budget proposal was not found.": "Propozimi i buxhetit nuk u gjet.",
+        "Amendment not found.": "Amendamenti nuk u gjet.",
+        "This amendment has already been decided.": "Për këtë amendament është vendosur tashmë."
     },
     "nplurals=2; plural=(n != 1);"
 )

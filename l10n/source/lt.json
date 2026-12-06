@@ -4901,7 +4901,9 @@
         "The reaction was not found.": "Reakcija nerasta.",
         "Your reaction could not be saved.": "Jūsų reakcijos nepavyko išsaugoti.",
         "The participatory budget was not found.": "Dalyvaujamasis biudžetas nerastas.",
-        "The budget proposal was not found.": "Biudžeto pasiūlymas nerastas."
+        "The budget proposal was not found.": "Biudžeto pasiūlymas nerastas.",
+        "Amendment not found.": "Pataisa nerasta.",
+        "This amendment has already been decided.": "Dėl šios pataisos jau priimtas sprendimas."
     },
     "plurals": null
 }

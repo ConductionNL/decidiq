@@ -4872,7 +4872,9 @@
         "The reaction was not found.": "Відгук не знайдено.",
         "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук.",
         "The participatory budget was not found.": "Партисипативний бюджет не знайдено.",
-        "The budget proposal was not found.": "Бюджетну пропозицію не знайдено."
+        "The budget proposal was not found.": "Бюджетну пропозицію не знайдено.",
+        "Amendment not found.": "Поправку не знайдено.",
+        "This amendment has already been decided.": "Щодо цієї поправки вже ухвалено рішення."
     },
     "plurals": null
 }

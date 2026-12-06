@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "A reakció nem található.",
         "Your reaction could not be saved.": "A reakcióját nem sikerült menteni.",
         "The participatory budget was not found.": "A részvételi költségvetés nem található.",
-        "The budget proposal was not found.": "A költségvetési javaslat nem található."
+        "The budget proposal was not found.": "A költségvetési javaslat nem található.",
+        "Amendment not found.": "A módosító javaslat nem található.",
+        "This amendment has already been decided.": "Erről a módosító javaslatról már döntöttek."
     },
     "nplurals=2; plural=(n != 1);"
 )

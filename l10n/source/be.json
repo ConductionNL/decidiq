@@ -4872,7 +4872,9 @@
         "The reaction was not found.": "Водгук не знойдзены.",
         "Your reaction could not be saved.": "Не ўдалося захаваць ваш водгук.",
         "The participatory budget was not found.": "Бюджэт удзелу не знойдзены.",
-        "The budget proposal was not found.": "Бюджэтная прапанова не знойдзена."
+        "The budget proposal was not found.": "Бюджэтная прапанова не знойдзена.",
+        "Amendment not found.": "Папраўка не знойдзена.",
+        "This amendment has already been decided.": "Па гэтай папраўцы ўжо прынята рашэнне."
     },
     "plurals": null
 }

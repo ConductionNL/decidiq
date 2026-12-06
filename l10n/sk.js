@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reakcia sa nenašla.",
         "Your reaction could not be saved.": "Vašu reakciu sa nepodarilo uložiť.",
         "The participatory budget was not found.": "Participatívny rozpočet sa nenašiel.",
-        "The budget proposal was not found.": "Rozpočtový návrh sa nenašiel."
+        "The budget proposal was not found.": "Rozpočtový návrh sa nenašiel.",
+        "Amendment not found.": "Pozmeňujúci návrh sa nenašiel.",
+        "This amendment has already been decided.": "O tomto pozmeňujúcom návrhu sa už rozhodlo."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
