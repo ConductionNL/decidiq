@@ -383,7 +383,7 @@ class VotingCloseProxyPublishTest extends TestCase {
 		$response = $this->controller()->proxy('round-1');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		self::assertSame(['message' => 'Geen deelnemersprofiel gevonden'], $response->getData());
+		self::assertSame(['message' => 'No participant profile was found for you.'], $response->getData());
 
 	}//end testProxyWithoutParticipantProfileIsForbidden()
 
@@ -473,7 +473,7 @@ class VotingCloseProxyPublishTest extends TestCase {
 		$response = $this->controller()->revokeProxy('round-1');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		self::assertSame(['message' => 'Geen deelnemersprofiel gevonden'], $response->getData());
+		self::assertSame(['message' => 'No participant profile was found for you.'], $response->getData());
 
 	}//end testRevokeProxyWithoutParticipantProfileIsForbidden()
 

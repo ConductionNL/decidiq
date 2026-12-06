@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Persona nav atrasta.",
         "The minutes document could not be stored: the file storage is unavailable.": "Protokola dokumentu nevarēja saglabāt: failu krātuve nav pieejama.",
         "The proof package could not be stored: the file storage is unavailable.": "Pierādījumu paketi nevarēja saglabāt: failu krātuve nav pieejama.",
-        "The urgency policy names no ratifying body.": "Steidzamības politikā nav norādīta apstiprinoša institūcija."
+        "The urgency policy names no ratifying body.": "Steidzamības politikā nav norādīta apstiprinoša institūcija.",
+        "No participant profile was found for you.": "Jums netika atrasts dalībnieka profils."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

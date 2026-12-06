@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Osoba nebyla nalezena.",
         "The minutes document could not be stored: the file storage is unavailable.": "Dokument zápisu se nepodařilo uložit: úložiště souborů není dostupné.",
         "The proof package could not be stored: the file storage is unavailable.": "Balíček důkazů se nepodařilo uložit: úložiště souborů není dostupné.",
-        "The urgency policy names no ratifying body.": "Pravidlo naléhavosti neuvádí žádný schvalující orgán."
+        "The urgency policy names no ratifying body.": "Pravidlo naléhavosti neuvádí žádný schvalující orgán.",
+        "No participant profile was found for you.": "Pro vás nebyl nalezen žádný profil účastníka."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

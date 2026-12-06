@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Kişi bulunamadı.",
         "The minutes document could not be stored: the file storage is unavailable.": "Tutanak belgesi kaydedilemedi: dosya depolama kullanılamıyor.",
         "The proof package could not be stored: the file storage is unavailable.": "Kanıt paketi kaydedilemedi: dosya depolama kullanılamıyor.",
-        "The urgency policy names no ratifying body.": "Acil durum kuralı onaylayan bir kurul belirtmiyor."
+        "The urgency policy names no ratifying body.": "Acil durum kuralı onaylayan bir kurul belirtmiyor.",
+        "No participant profile was found for you.": "Sizin için bir katılımcı profili bulunamadı."
     },
     "nplurals=1; plural=0;"
 )

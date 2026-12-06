@@ -4631,7 +4631,8 @@
         "Person not found.": "Особа није пронађена.",
         "The minutes document could not be stored: the file storage is unavailable.": "Документ записника није могуће сачувати: складиште датотека није доступно.",
         "The proof package could not be stored: the file storage is unavailable.": "Пакет доказа није могуће сачувати: складиште датотека није доступно.",
-        "The urgency policy names no ratifying body.": "Правило хитности не наводи орган који потврђује."
+        "The urgency policy names no ratifying body.": "Правило хитности не наводи орган који потврђује.",
+        "No participant profile was found for you.": "За вас није пронађен профил учесника."
     },
     "plurals": null
 }

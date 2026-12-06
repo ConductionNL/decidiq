@@ -4660,7 +4660,8 @@
         "Person not found.": "Asmuo nerastas.",
         "The minutes document could not be stored: the file storage is unavailable.": "Protokolo dokumento nepavyko išsaugoti: failų saugykla nepasiekiama.",
         "The proof package could not be stored: the file storage is unavailable.": "Įrodymų paketo nepavyko išsaugoti: failų saugykla nepasiekiama.",
-        "The urgency policy names no ratifying body.": "Skubos taisyklėje nenurodytas tvirtinantis organas."
+        "The urgency policy names no ratifying body.": "Skubos taisyklėje nenurodytas tvirtinantis organas.",
+        "No participant profile was found for you.": "Jums nerastas dalyvio profilis."
     },
     "plurals": null
 }

@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Osebe ni mogoče najti.",
         "The minutes document could not be stored: the file storage is unavailable.": "Dokumenta zapisnika ni bilo mogoče shraniti: shramba datotek ni na voljo.",
         "The proof package could not be stored: the file storage is unavailable.": "Paketa dokazil ni bilo mogoče shraniti: shramba datotek ni na voljo.",
-        "The urgency policy names no ratifying body.": "Pravilo nujnosti ne navaja organa, ki potrjuje."
+        "The urgency policy names no ratifying body.": "Pravilo nujnosti ne navaja organa, ki potrjuje.",
+        "No participant profile was found for you.": "Za vas ni bil najden noben profil udeleženca."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

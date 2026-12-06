@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Níor aimsíodh an duine.",
         "The minutes document could not be stored: the file storage is unavailable.": "Níorbh fhéidir doiciméad na miontuairiscí a stóráil: níl an stóras comhad ar fáil.",
         "The proof package could not be stored: the file storage is unavailable.": "Níorbh fhéidir an pacáiste cruthúnais a stóráil: níl an stóras comhad ar fáil.",
-        "The urgency policy names no ratifying body.": "Ní ainmníonn an beartas práinne aon chomhlacht daingnithe."
+        "The urgency policy names no ratifying body.": "Ní ainmníonn an beartas práinne aon chomhlacht daingnithe.",
+        "No participant profile was found for you.": "Níor aimsíodh próifíl rannpháirtí duit."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

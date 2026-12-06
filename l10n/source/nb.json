@@ -4656,7 +4656,8 @@
         "Person not found.": "Personen ble ikke funnet.",
         "The minutes document could not be stored: the file storage is unavailable.": "Protokolldokumentet kunne ikke lagres: fillagringen er ikke tilgjengelig.",
         "The proof package could not be stored: the file storage is unavailable.": "Dokumentasjonspakken kunne ikke lagres: fillagringen er ikke tilgjengelig.",
-        "The urgency policy names no ratifying body.": "Hasteregelen nevner ikke noe ratifiserende organ."
+        "The urgency policy names no ratifying body.": "Hasteregelen nevner ikke noe ratifiserende organ.",
+        "No participant profile was found for you.": "Fant ingen deltakerprofil for deg."
     },
     "plurals": null
 }

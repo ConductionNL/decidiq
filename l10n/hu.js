@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "A személy nem található.",
         "The minutes document could not be stored: the file storage is unavailable.": "A jegyzőkönyv dokumentuma nem menthető: a fájltároló nem érhető el.",
         "The proof package could not be stored: the file storage is unavailable.": "A bizonyítékcsomag nem menthető: a fájltároló nem érhető el.",
-        "The urgency policy names no ratifying body.": "A sürgősségi szabály nem nevez meg megerősítő testületet."
+        "The urgency policy names no ratifying body.": "A sürgősségi szabály nem nevez meg megerősítő testületet.",
+        "No participant profile was found for you.": "Nem található Önhöz résztvevői profil."
     },
     "nplurals=2; plural=(n != 1);"
 )

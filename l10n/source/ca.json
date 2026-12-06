@@ -4627,7 +4627,8 @@
         "Person not found.": "No s'ha trobat la persona.",
         "The minutes document could not be stored: the file storage is unavailable.": "No s'ha pogut desar el document de l'acta: l'emmagatzematge de fitxers no està disponible.",
         "The proof package could not be stored: the file storage is unavailable.": "No s'ha pogut desar el paquet de proves: l'emmagatzematge de fitxers no està disponible.",
-        "The urgency policy names no ratifying body.": "La política d'urgència no indica cap òrgan que ratifiqui."
+        "The urgency policy names no ratifying body.": "La política d'urgència no indica cap òrgan que ratifiqui.",
+        "No participant profile was found for you.": "No s'ha trobat cap perfil de participant per a vós."
     },
     "plurals": null
 }

@@ -5015,7 +5015,8 @@ OC.L10N.register(
         "Person not found.": "Persoon niet gevonden.",
         "The minutes document could not be stored: the file storage is unavailable.": "Het notulendocument kon niet worden opgeslagen: de bestandsopslag is niet beschikbaar.",
         "The proof package could not be stored: the file storage is unavailable.": "Het bewijspakket kon niet worden opgeslagen: de bestandsopslag is niet beschikbaar.",
-        "The urgency policy names no ratifying body.": "Het spoedbeleid noemt geen bekrachtigend orgaan."
+        "The urgency policy names no ratifying body.": "Het spoedbeleid noemt geen bekrachtigend orgaan.",
+        "No participant profile was found for you.": "Er is geen deelnemersprofiel voor u gevonden."
     },
     "nplurals=2; plural=(n != 1);"
 )

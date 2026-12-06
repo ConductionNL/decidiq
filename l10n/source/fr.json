@@ -4656,7 +4656,8 @@
         "Person not found.": "Personne introuvable.",
         "The minutes document could not be stored: the file storage is unavailable.": "Le document du procès-verbal n'a pas pu être enregistré : le stockage de fichiers est indisponible.",
         "The proof package could not be stored: the file storage is unavailable.": "Le dossier de preuves n'a pas pu être enregistré : le stockage de fichiers est indisponible.",
-        "The urgency policy names no ratifying body.": "La règle d'urgence ne désigne aucun organe de ratification."
+        "The urgency policy names no ratifying body.": "La règle d'urgence ne désigne aucun organe de ratification.",
+        "No participant profile was found for you.": "Aucun profil de participant n'a été trouvé pour vous."
     },
     "plurals": null
 }

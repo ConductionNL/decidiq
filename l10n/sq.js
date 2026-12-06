@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Personi nuk u gjet.",
         "The minutes document could not be stored: the file storage is unavailable.": "Dokumenti i procesverbalit nuk mund të ruhej: hapësira e skedarëve nuk është e disponueshme.",
         "The proof package could not be stored: the file storage is unavailable.": "Paketa e provave nuk mund të ruhej: hapësira e skedarëve nuk është e disponueshme.",
-        "The urgency policy names no ratifying body.": "Rregulli i urgjencës nuk emëron asnjë organ miratues."
+        "The urgency policy names no ratifying body.": "Rregulli i urgjencës nuk emëron asnjë organ miratues.",
+        "No participant profile was found for you.": "Nuk u gjet asnjë profil pjesëmarrësi për ju."
     },
     "nplurals=2; plural=(n != 1);"
 )

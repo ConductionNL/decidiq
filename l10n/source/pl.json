@@ -4660,7 +4660,8 @@
         "Person not found.": "Nie znaleziono osoby.",
         "The minutes document could not be stored: the file storage is unavailable.": "Nie udało się zapisać dokumentu protokołu: magazyn plików jest niedostępny.",
         "The proof package could not be stored: the file storage is unavailable.": "Nie udało się zapisać pakietu dowodowego: magazyn plików jest niedostępny.",
-        "The urgency policy names no ratifying body.": "Zasady trybu pilnego nie wskazują organu zatwierdzającego."
+        "The urgency policy names no ratifying body.": "Zasady trybu pilnego nie wskazują organu zatwierdzającego.",
+        "No participant profile was found for you.": "Nie znaleziono dla Ciebie profilu uczestnika."
     },
     "plurals": null
 }

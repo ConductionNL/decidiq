@@ -429,7 +429,8 @@
         "Person not found.": "Persuna betg chattada.",
         "The minutes document could not be stored: the file storage is unavailable.": "Il document dal protocol n'ha betg pudì vegnir memorisà: la memoria da datotecas n'è betg disponibla.",
         "The proof package could not be stored: the file storage is unavailable.": "Il pachet da cumprovas n'ha betg pudì vegnir memorisà: la memoria da datotecas n'è betg disponibla.",
-        "The urgency policy names no ratifying body.": "La regla d'urgenza na numna nagin organ che ratifitgescha."
+        "The urgency policy names no ratifying body.": "La regla d'urgenza na numna nagin organ che ratifitgescha.",
+        "No participant profile was found for you.": "Per Vus n'è vegnì chattà nagin profil da participant."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

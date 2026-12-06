@@ -458,7 +458,7 @@
     "cast no participant profile": {
         "status": 403,
         "data": {
-            "message": "Geen deelnemersprofiel gevonden voor de ingelogde gebruiker"
+            "message": "No participant profile was found for you."
         },
         "calls": []
     },

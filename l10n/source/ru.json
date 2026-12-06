@@ -4660,7 +4660,8 @@
         "Person not found.": "Человек не найден.",
         "The minutes document could not be stored: the file storage is unavailable.": "Не удалось сохранить документ протокола: файловое хранилище недоступно.",
         "The proof package could not be stored: the file storage is unavailable.": "Не удалось сохранить пакет доказательств: файловое хранилище недоступно.",
-        "The urgency policy names no ratifying body.": "В правиле срочности не указан утверждающий орган."
+        "The urgency policy names no ratifying body.": "В правиле срочности не указан утверждающий орган.",
+        "No participant profile was found for you.": "Профиль участника для вас не найден."
     },
     "plurals": null
 }
