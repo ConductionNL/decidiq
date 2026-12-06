@@ -148,7 +148,7 @@ class RegulatorExportServiceTest extends TestCase {
 
 		$result = $svc->generate('', 'resolutions', 'pdf', 'alice');
 		$this->assertFalse($result['success']);
-		$this->assertStringContainsString('boardId', $result['message']);
+		$this->assertStringContainsString('Choose a board', $result['message']);
 
 	}//end testGenerateRejectsEmptyBoardId()
 
