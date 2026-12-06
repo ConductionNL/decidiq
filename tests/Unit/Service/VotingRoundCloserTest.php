@@ -331,7 +331,7 @@ class VotingRoundCloserTest extends TestCase {
 		$this->motionService->method('transitionLifecycle')->willThrowException(new InvalidArgumentException('bad edge'));
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Stemronde gesloten maar motie kon niet worden bijgewerkt: bad edge');
+		$this->expectExceptionMessage('The voting round was closed, but the motion could not be updated: bad edge');
 
 		$closer->close(votingRoundId: 'round-1', anonymise: false, tally: ['result' => 'adopted']);
 	}//end testRefusedTransitionIsRethrown()

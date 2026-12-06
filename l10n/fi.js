@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Äänestyksen määräaika",
         "Year": "Vuosi",
         "Vote value": "Äänen arvo",
-        "You were not invited to co-sign this motion.": "Sinua ei ole kutsuttu allekirjoittamaan tätä aloitetta."
+        "You were not invited to co-sign this motion.": "Sinua ei ole kutsuttu allekirjoittamaan tätä aloitetta.",
+        "A participant cannot grant a proxy to themselves.": "Osallistuja ei voi antaa valtakirjaa itselleen.",
+        "A participant with the role '%s' cannot receive a proxy.": "Osallistuja, jonka rooli on '%s', ei voi vastaanottaa valtakirjaa.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Valtakirjojen enimmäismäärä on saavutettu: tällä osallistujalla on jo hallussaan valtakirjoja %1$s/%2$s.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Äänestyskierros on jo avattu, joten valtakirjaa ei voi enää peruuttaa.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Sijaisesi hoitaa paikkaasi tässä kokouksessa, joten et voi äänestää sijaisuuden aikana.",
+        "This participant has no voting right in this meeting.": "Tällä osallistujalla ei ole äänioikeutta tässä kokouksessa.",
+        "A proxy vote is already registered for this participant in this voting round.": "Tälle osallistujalle on jo kirjattu valtakirjaääni tällä äänestyskierroksella.",
+        "The voting round is closed.": "Äänestyskierros on suljettu.",
+        "The voting round has not been opened yet.": "Äänestyskierrosta ei ole vielä avattu.",
+        "This participant is not a member of the meeting.": "Tämä osallistuja ei ole kokouksen jäsen.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Kelvollista valtakirjaa ei löytynyt: osallistuja ei ole saanut valtakirjaa tältä valtuuttajalta.",
+        "The voting round was closed, but the motion could not be updated: %s": "Äänestyskierros suljettiin, mutta ehdotusta ei voitu päivittää: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

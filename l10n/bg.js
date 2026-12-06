@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Срок за гласуване",
         "Year": "Година",
         "Vote value": "Стойност на гласа",
-        "You were not invited to co-sign this motion.": "Не сте поканени да подпишете съвместно това предложение."
+        "You were not invited to co-sign this motion.": "Не сте поканени да подпишете съвместно това предложение.",
+        "A participant cannot grant a proxy to themselves.": "Участник не може да даде пълномощно на самия себе си.",
+        "A participant with the role '%s' cannot receive a proxy.": "Участник с роля '%s' не може да получи пълномощно.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Достигнат е максималният брой пълномощни: този участник вече има %1$s от %2$s разрешени пълномощни.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Кръгът на гласуване вече е открит, затова пълномощното не може да бъде оттеглено.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Вашето място на това заседание е заето от вашия заместник, затова не можете да гласувате, докато трае заместването.",
+        "This participant has no voting right in this meeting.": "Този участник няма право на глас на това заседание.",
+        "A proxy vote is already registered for this participant in this voting round.": "За този участник в този кръг на гласуване вече е регистриран глас чрез пълномощно.",
+        "The voting round is closed.": "Кръгът на гласуване е закрит.",
+        "The voting round has not been opened yet.": "Кръгът на гласуване все още не е открит.",
+        "This participant is not a member of the meeting.": "Този участник не е член на заседанието.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Не е намерено валидно пълномощно: участникът не е получил пълномощно от този упълномощител.",
+        "The voting round was closed, but the motion could not be updated: %s": "Кръгът на гласуване беше закрит, но предложението не можа да бъде актуализирано: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Rok za glasanje",
         "Year": "Godina",
         "Vote value": "Vrijednost glasa",
-        "You were not invited to co-sign this motion.": "Niste pozvani supotpisati ovaj prijedlog."
+        "You were not invited to co-sign this motion.": "Niste pozvani supotpisati ovaj prijedlog.",
+        "A participant cannot grant a proxy to themselves.": "Sudionik ne može dati punomoć samome sebi.",
+        "A participant with the role '%s' cannot receive a proxy.": "Sudionik s ulogom '%s' ne može primiti punomoć.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Dosegnut je najveći broj punomoći: ovaj sudionik već ima %1$s od %2$s dopuštenih punomoći.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Krug glasanja već je otvoren, pa se punomoć više ne može opozvati.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Vaše mjesto na ovoj sjednici zauzima vaša zamjena, pa ne možete glasati dok traje zamjena.",
+        "This participant has no voting right in this meeting.": "Ovaj sudionik nema pravo glasa na ovoj sjednici.",
+        "A proxy vote is already registered for this participant in this voting round.": "Za ovog sudionika u ovom krugu glasanja već je zabilježen glas putem punomoći.",
+        "The voting round is closed.": "Krug glasanja je zatvoren.",
+        "The voting round has not been opened yet.": "Krug glasanja još nije otvoren.",
+        "This participant is not a member of the meeting.": "Ovaj sudionik nije član sjednice.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nije pronađena valjana punomoć: sudionik nije primio punomoć od ovog davatelja punomoći.",
+        "The voting round was closed, but the motion could not be updated: %s": "Krug glasanja je zatvoren, ali prijedlog nije bilo moguće ažurirati: %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

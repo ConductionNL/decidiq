@@ -4515,7 +4515,19 @@
         "Voting deadline": "Рок за гласање",
         "Year": "Година",
         "Vote value": "Вредност гласа",
-        "You were not invited to co-sign this motion.": "Нисте позвани да супотпишете овај предлог."
+        "You were not invited to co-sign this motion.": "Нисте позвани да супотпишете овај предлог.",
+        "A participant cannot grant a proxy to themselves.": "Учесник не може дати пуномоћје самом себи.",
+        "A participant with the role '%s' cannot receive a proxy.": "Учесник са улогом '%s' не може примити пуномоћје.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Достигнут је највећи број пуномоћја: овај учесник већ има %1$s од %2$s дозвољених пуномоћја.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Круг гласања је већ отворен, па се пуномоћје више не може опозвати.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Ваше место на овој седници заузима ваша замена, па не можете гласати док траје замена.",
+        "This participant has no voting right in this meeting.": "Овај учесник нема право гласа на овој седници.",
+        "A proxy vote is already registered for this participant in this voting round.": "За овог учесника у овом кругу гласања већ је регистрован глас путем пуномоћја.",
+        "The voting round is closed.": "Круг гласања је затворен.",
+        "The voting round has not been opened yet.": "Круг гласања још није отворен.",
+        "This participant is not a member of the meeting.": "Овај учесник није члан седнице.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Није пронађено важеће пуномоћје: учесник није примио пуномоћје од овог даваоца пуномоћја.",
+        "The voting round was closed, but the motion could not be updated: %s": "Круг гласања је затворен, али предлог није било могуће ажурирати: %s"
     },
     "plurals": null
 }

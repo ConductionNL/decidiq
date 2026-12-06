@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -80,6 +81,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * @param LoggerInterface $logger Logger for fail-soft notification failures
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param IAppConfig $appConfig App config holding the per-holder proxy cap
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -90,9 +92,22 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
+		private readonly ?IL10N $l10n=null,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string                 $text       The English source string.
+	 * @param array<int, string|int> $parameters The placeholder values.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Grant proxy: delegate voting right from one participant to another for a VotingRound.
@@ -116,7 +131,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 */
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
-			throw new InvalidArgumentException('Een deelnemer kan geen volmacht aan zichzelf verlenen');
+			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
 		}
 
 		$objectService = $this->objectService();
@@ -189,7 +204,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$role = strtolower($toParticipant['role'] ?? '');
 		if (in_array($role, self::NON_VOTING_ROLES, true) === true) {
 			throw new InvalidArgumentException(
-				"Deelnemer met rol '{$role}' kan geen volmacht ontvangen"
+				$this->translate(text: "A participant with the role '%s' cannot receive a proxy.", parameters: [$role])
 			);
 		}
 
@@ -235,10 +250,9 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$maxProxies = $this->maxProxiesPerHolder();
 		if ($held >= $maxProxies) {
 			throw new InvalidArgumentException(
-				sprintf(
-					'Maximaal aantal volmachten bereikt: deze deelnemer heeft al %d van de %d toegestane volmachten',
-					$held,
-					$maxProxies
+				$this->translate(
+					text: 'Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.',
+					parameters: [(string)$held, (string)$maxProxies]
 				)
 			);
 		}
@@ -336,7 +350,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 		if (($round['openedAt'] ?? null) !== null) {
-			throw new RuntimeException('Stemronde is al geopend — volmacht kan niet meer worden ingetrokken');
+			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
 		}
 
 		$notes = ($round['notes'] ?? []);

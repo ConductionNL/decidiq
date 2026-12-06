@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Szavazási határidő",
         "Year": "Év",
         "Vote value": "Szavazat értéke",
-        "You were not invited to co-sign this motion.": "Nem kapott meghívást az indítvány társaláírására."
+        "You were not invited to co-sign this motion.": "Nem kapott meghívást az indítvány társaláírására.",
+        "A participant cannot grant a proxy to themselves.": "A résztvevő nem adhat meghatalmazást saját magának.",
+        "A participant with the role '%s' cannot receive a proxy.": "A(z) '%s' szerepkörű résztvevő nem kaphat meghatalmazást.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "A meghatalmazások száma elérte a felső határt: ennek a résztvevőnek már %1$s meghatalmazása van a megengedett %2$s közül.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "A szavazási forduló már megnyílt, ezért a meghatalmazás már nem vonható vissza.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Az Ön helyét ezen az ülésen a helyettese foglalja el, ezért nem szavazhat, amíg a helyettesítés tart.",
+        "This participant has no voting right in this meeting.": "Ennek a résztvevőnek nincs szavazati joga ezen az ülésen.",
+        "A proxy vote is already registered for this participant in this voting round.": "Ehhez a résztvevőhöz ebben a szavazási fordulóban már rögzítettek egy meghatalmazással leadott szavazatot.",
+        "The voting round is closed.": "A szavazási forduló lezárult.",
+        "The voting round has not been opened yet.": "A szavazási forduló még nem nyílt meg.",
+        "This participant is not a member of the meeting.": "Ez a résztvevő nem tagja az ülésnek.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nem található érvényes meghatalmazás: a résztvevő nem kapott meghatalmazást ettől a meghatalmazótól.",
+        "The voting round was closed, but the motion could not be updated: %s": "A szavazási forduló lezárult, de az indítványt nem sikerült frissíteni: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

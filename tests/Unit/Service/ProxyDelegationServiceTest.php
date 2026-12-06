@@ -105,7 +105,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Een deelnemer kan geen volmacht aan zichzelf verlenen');
+		$this->expectExceptionMessage(message: 'A participant cannot grant a proxy to themselves.');
 
 		$this->service->grantProxy('round-uuid', 'same-uuid', 'same-uuid');
 
@@ -125,7 +125,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: "Deelnemer met rol 'observer' kan geen volmacht ontvangen");
+		$this->expectExceptionMessage(message: "A participant with the role 'observer' cannot receive a proxy.");
 
 		$this->service->grantProxy('round-uuid', 'granter-uuid', 'delegate-uuid');
 
@@ -145,7 +145,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \RuntimeException::class);
-		$this->expectExceptionMessage(message: 'Stemronde is al geopend');
+		$this->expectExceptionMessage(message: 'The voting round is already open');
 
 		$this->service->revokeProxy('round-uuid', 'granter-uuid');
 
@@ -219,7 +219,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Maximaal aantal volmachten bereikt: deze deelnemer heeft al 2 van de 2 toegestane volmachten');
+		$this->expectExceptionMessage(message: 'Maximum number of proxies reached: this participant already holds 2 of the 2 allowed proxies.');
 
 		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 
@@ -272,7 +272,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '1 van de 1 toegestane volmachten');
+		$this->expectExceptionMessage(message: '1 of the 1 allowed proxies');
 
 		$service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 
@@ -298,7 +298,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '2 van de 2 toegestane volmachten');
+		$this->expectExceptionMessage(message: '2 of the 2 allowed proxies');
 
 		$service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 
@@ -365,7 +365,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '2 van de 2 toegestane volmachten');
+		$this->expectExceptionMessage(message: '2 of the 2 allowed proxies');
 
 		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 

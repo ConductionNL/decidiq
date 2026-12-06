@@ -4544,7 +4544,19 @@
         "Voting deadline": "Termen de vot",
         "Year": "An",
         "Vote value": "Valoarea votului",
-        "You were not invited to co-sign this motion.": "Nu ați fost invitat să cosemnați această moțiune."
+        "You were not invited to co-sign this motion.": "Nu ați fost invitat să cosemnați această moțiune.",
+        "A participant cannot grant a proxy to themselves.": "Un participant nu își poate acorda o procură sieși.",
+        "A participant with the role '%s' cannot receive a proxy.": "Un participant cu rolul '%s' nu poate primi o procură.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "S-a atins numărul maxim de procuri: acest participant deține deja %1$s din cele %2$s procuri permise.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Runda de vot este deja deschisă, așa că procura nu mai poate fi revocată.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Locul dvs. în această ședință este ocupat de supleantul dvs., așa că nu puteți vota cât timp durează înlocuirea.",
+        "This participant has no voting right in this meeting.": "Acest participant nu are drept de vot în această ședință.",
+        "A proxy vote is already registered for this participant in this voting round.": "Pentru acest participant este deja înregistrat un vot prin procură în această rundă de vot.",
+        "The voting round is closed.": "Runda de vot este închisă.",
+        "The voting round has not been opened yet.": "Runda de vot nu a fost încă deschisă.",
+        "This participant is not a member of the meeting.": "Acest participant nu este membru al ședinței.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nu s-a găsit nicio procură validă: participantul nu a primit nicio procură de la acest mandant.",
+        "The voting round was closed, but the motion could not be updated: %s": "Runda de vot a fost închisă, dar moțiunea nu a putut fi actualizată: %s"
     },
     "plurals": null
 }

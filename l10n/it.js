@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Scadenza della votazione",
         "Year": "Anno",
         "Vote value": "Valore del voto",
-        "You were not invited to co-sign this motion.": "Non è stato invitato a sottoscrivere questa mozione."
+        "You were not invited to co-sign this motion.": "Non è stato invitato a sottoscrivere questa mozione.",
+        "A participant cannot grant a proxy to themselves.": "Un partecipante non può conferire una delega di voto a sé stesso.",
+        "A participant with the role '%s' cannot receive a proxy.": "Un partecipante con il ruolo '%s' non può ricevere una delega di voto.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Numero massimo di deleghe raggiunto: questo partecipante detiene già %1$s delle %2$s deleghe consentite.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Il turno di votazione è già aperto, quindi la delega non può più essere revocata.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Il Suo seggio in questa riunione è occupato dal Suo supplente, quindi non può votare finché dura la sostituzione.",
+        "This participant has no voting right in this meeting.": "Questo partecipante non ha diritto di voto in questa riunione.",
+        "A proxy vote is already registered for this participant in this voting round.": "Per questo partecipante è già registrato un voto per delega in questo turno di votazione.",
+        "The voting round is closed.": "Il turno di votazione è chiuso.",
+        "The voting round has not been opened yet.": "Il turno di votazione non è ancora stato aperto.",
+        "This participant is not a member of the meeting.": "Questo partecipante non è membro della riunione.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nessuna delega valida trovata: il partecipante non ha ricevuto alcuna delega da questo delegante.",
+        "The voting round was closed, but the motion could not be updated: %s": "Il turno di votazione è stato chiuso, ma non è stato possibile aggiornare la mozione: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

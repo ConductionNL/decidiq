@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -60,6 +61,7 @@ class VotingRoundCloser {
 	 * @param ObjectRelationFilter $relationFilter Exact-id scoping for relation-filtered result sets
 	 * @param FileService $fileService The OpenRegister file service
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -71,8 +73,21 @@ class VotingRoundCloser {
 		private readonly ObjectRelationFilter $relationFilter,
 		private readonly FileService $fileService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string                 $text       The English source string.
+	 * @param array<int, string|int> $parameters The placeholder values.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Close a VotingRound, optionally anonymising vote values.
@@ -243,7 +258,7 @@ class VotingRoundCloser {
 			// State-machine violation: re-throw so the caller can surface it.
 			// #318: Previously swallowed silently.
 			throw new RuntimeException(
-				'Stemronde gesloten maar motie kon niet worden bijgewerkt: ' . $e->getMessage(),
+				$this->translate(text: 'The voting round was closed, but the motion could not be updated: %s', parameters: [$e->getMessage()]),
 				0,
 				$e
 			);

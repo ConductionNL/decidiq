@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -55,6 +56,7 @@ final class SeatHolderGuard {
 	 * @param ParticipantResolver    $participantResolver The meeting's participants
 	 * @param ObjectServiceInterface $objectService       Reads the substitutions
 	 * @param LoggerInterface|null   $logger              Logs a failed read
+	 * @param IL10N|null             $l10n                Translates the refusals
 	 *
 	 * @return void
 	 */
@@ -63,8 +65,21 @@ final class SeatHolderGuard {
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?LoggerInterface $logger=null,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string                 $text       The English source string.
+	 * @param array<int, string|int> $parameters The placeholder values.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Refuse a caster who gave their seat to a substitute, or a non-voting
@@ -87,7 +102,9 @@ final class SeatHolderGuard {
 
 		$substitutions = new SubstitutionResolver(objectService: $this->objectService, logger: $this->logger);
 		if ($substitutions->isSubstitutedOut(meetingId: $meetingId, participantId: $participantId) === true) {
-			throw new RuntimeException('Uw zetel wordt in deze vergadering ingenomen door uw plaatsvervanger; u kunt niet stemmen zolang de vervanging loopt');
+			throw new RuntimeException(
+				$this->translate(text: 'Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.')
+			);
 		}
 
 		$roles = [];
@@ -98,7 +115,7 @@ final class SeatHolderGuard {
 		if (in_array(($roles[$participantId] ?? ''), self::NON_VOTING_ROLES, true) === true
 			&& in_array($participantId, $substitutions->activeSubstitutes(meetingId: $meetingId), true) === false
 		) {
-			throw new RuntimeException('Deelnemer heeft geen stemrecht in deze vergadering');
+			throw new RuntimeException($this->translate(text: 'This participant has no voting right in this meeting.'));
 		}
 	}//end assertHoldsSeat()
 }//end class

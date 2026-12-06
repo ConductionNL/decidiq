@@ -4540,7 +4540,19 @@
         "Voting deadline": "Afati i votimit",
         "Year": "Viti",
         "Vote value": "Vlera e votës",
-        "You were not invited to co-sign this motion.": "Nuk jeni ftuar të bashkënënshkruani këtë mocion."
+        "You were not invited to co-sign this motion.": "Nuk jeni ftuar të bashkënënshkruani këtë mocion.",
+        "A participant cannot grant a proxy to themselves.": "Një pjesëmarrës nuk mund t'i japë prokurë vetes.",
+        "A participant with the role '%s' cannot receive a proxy.": "Një pjesëmarrës me rolin '%s' nuk mund të marrë prokurë.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "U arrit numri maksimal i prokurave: ky pjesëmarrës ka tashmë %1$s nga %2$s prokurat e lejuara.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Raundi i votimit është hapur tashmë, prandaj prokura nuk mund të revokohet më.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Vendin tuaj në këtë mbledhje e zë zëvendësi juaj, prandaj nuk mund të votoni për sa kohë zgjat zëvendësimi.",
+        "This participant has no voting right in this meeting.": "Ky pjesëmarrës nuk ka të drejtë vote në këtë mbledhje.",
+        "A proxy vote is already registered for this participant in this voting round.": "Për këtë pjesëmarrës është regjistruar tashmë një votë me prokurë në këtë raund votimi.",
+        "The voting round is closed.": "Raundi i votimit është mbyllur.",
+        "The voting round has not been opened yet.": "Raundi i votimit nuk është hapur ende.",
+        "This participant is not a member of the meeting.": "Ky pjesëmarrës nuk është anëtar i mbledhjes.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nuk u gjet asnjë prokurë e vlefshme: pjesëmarrësi nuk ka marrë prokurë nga ky prokurëdhënës.",
+        "The voting round was closed, but the motion could not be updated: %s": "Raundi i votimit u mbyll, por mocioni nuk mund të përditësohej: %s"
     },
     "plurals": null
 }

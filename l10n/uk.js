@@ -4500,7 +4500,19 @@ OC.L10N.register(
         "Voting deadline": "Термін голосування",
         "Year": "Рік",
         "Vote value": "Значення голосу",
-        "You were not invited to co-sign this motion.": "Вас не запрошено підписати цю пропозицію як співавтора."
+        "You were not invited to co-sign this motion.": "Вас не запрошено підписати цю пропозицію як співавтора.",
+        "A participant cannot grant a proxy to themselves.": "Учасник не може надати довіреність самому собі.",
+        "A participant with the role '%s' cannot receive a proxy.": "Учасник із роллю '%s' не може отримати довіреність.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Досягнуто максимальної кількості довіреностей: цей учасник уже має %1$s із %2$s дозволених довіреностей.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Раунд голосування вже відкрито, тому довіреність більше не можна відкликати.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Ваше місце на цьому засіданні займає ваш заступник, тому ви не можете голосувати, доки триває заміщення.",
+        "This participant has no voting right in this meeting.": "Цей учасник не має права голосу на цьому засіданні.",
+        "A proxy vote is already registered for this participant in this voting round.": "Для цього учасника в цьому раунді голосування вже зареєстровано голос за довіреністю.",
+        "The voting round is closed.": "Раунд голосування закрито.",
+        "The voting round has not been opened yet.": "Раунд голосування ще не відкрито.",
+        "This participant is not a member of the meeting.": "Цей учасник не є членом засідання.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Чинної довіреності не знайдено: учасник не отримував довіреності від цього довірителя.",
+        "The voting round was closed, but the motion could not be updated: %s": "Раунд голосування закрито, але пропозицію не вдалося оновити: %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

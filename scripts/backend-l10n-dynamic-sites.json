@@ -37,6 +37,26 @@
 			"source": "tree",
 			"from": "the literal sentences its callers in the same class pass"
 		},
+		"lib/Service/ProxyDelegationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/SeatHolderGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VoteCastGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundCloser.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundOpener.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
 		"lib/Service/ConsultationResponseDocumentService.php::markdown::self::OUTCOMES[(string)$traject['responseOutcome']]": {
 			"source": "tree",
 			"from": "the class constant OUTCOMES"

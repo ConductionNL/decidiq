@@ -436,7 +436,7 @@ class VotingServiceTest extends TestCase {
 		}
 
 		self::assertNotNull($refusal, 'A round must not open without quorum');
-		self::assertSame('Quorum niet bereikt', $refusal->getMessage());
+		self::assertSame('Quorum not reached', $refusal->getMessage());
 
 		self::assertCount(0, $this->saves, 'No voting round may be written when quorum fails');
 
@@ -527,7 +527,7 @@ class VotingServiceTest extends TestCase {
 
 		self::assertNotNull($refusal, 'A second proxy vote for the same delegator must be refused');
 		self::assertSame(
-			'Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde',
+			'A proxy vote is already registered for this participant in this voting round.',
 			$refusal->getMessage()
 		);
 

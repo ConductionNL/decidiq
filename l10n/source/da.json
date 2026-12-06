@@ -4540,7 +4540,19 @@
         "Voting deadline": "Afstemningsfrist",
         "Year": "År",
         "Vote value": "Stemmeværdi",
-        "You were not invited to co-sign this motion.": "Du er ikke inviteret til at medunderskrive dette forslag."
+        "You were not invited to co-sign this motion.": "Du er ikke inviteret til at medunderskrive dette forslag.",
+        "A participant cannot grant a proxy to themselves.": "En deltager kan ikke give fuldmagt til sig selv.",
+        "A participant with the role '%s' cannot receive a proxy.": "En deltager med rollen '%s' kan ikke modtage en fuldmagt.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Det maksimale antal fuldmagter er nået: denne deltager har allerede %1$s af de %2$s tilladte fuldmagter.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Afstemningsrunden er allerede åbnet, så fuldmagten kan ikke længere tilbagekaldes.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Din plads på dette møde er overtaget af din stedfortræder, så du kan ikke stemme, så længe stedfortrædelsen varer.",
+        "This participant has no voting right in this meeting.": "Denne deltager har ikke stemmeret på dette møde.",
+        "A proxy vote is already registered for this participant in this voting round.": "Der er allerede registreret en fuldmagtsstemme for denne deltager i denne afstemningsrunde.",
+        "The voting round is closed.": "Afstemningsrunden er lukket.",
+        "The voting round has not been opened yet.": "Afstemningsrunden er endnu ikke åbnet.",
+        "This participant is not a member of the meeting.": "Denne deltager er ikke medlem af mødet.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Ingen gyldig fuldmagt fundet: deltageren har ikke modtaget en fuldmagt fra denne fuldmagtsgiver.",
+        "The voting round was closed, but the motion could not be updated: %s": "Afstemningsrunden blev lukket, men forslaget kunne ikke opdateres: %s"
     },
     "plurals": null
 }

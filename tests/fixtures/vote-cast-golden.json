@@ -477,7 +477,7 @@
     },
     "not-a-member": {
         "throws": "RuntimeException",
-        "message": "Deelnemer is geen lid van de vergadering",
+        "message": "This participant is not a member of the meeting.",
         "calls": [
             {
                 "find": {
@@ -500,7 +500,7 @@
     },
     "non-voting-role": {
         "throws": "RuntimeException",
-        "message": "Deelnemer heeft geen stemrecht in deze vergadering",
+        "message": "This participant has no voting right in this meeting.",
         "calls": [
             {
                 "find": {
@@ -546,7 +546,7 @@
     },
     "substituted-out": {
         "throws": "RuntimeException",
-        "message": "Uw zetel wordt in deze vergadering ingenomen door uw plaatsvervanger; u kunt niet stemmen zolang de vervanging loopt",
+        "message": "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.",
         "calls": [
             {
                 "find": {
@@ -890,7 +890,7 @@
     },
     "proxy-grant-wrong-direction": {
         "throws": "RuntimeException",
-        "message": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever",
+        "message": "No valid proxy found: the participant has not received a proxy from this grantor.",
         "calls": [
             {
                 "find": {
@@ -1076,7 +1076,7 @@
     },
     "proxy-absence-forged-user": {
         "throws": "RuntimeException",
-        "message": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever",
+        "message": "No valid proxy found: the participant has not received a proxy from this grantor.",
         "calls": [
             {
                 "find": {
@@ -1140,7 +1140,7 @@
     },
     "proxy-absence-empty-user": {
         "throws": "RuntimeException",
-        "message": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever",
+        "message": "No valid proxy found: the participant has not received a proxy from this grantor.",
         "calls": [
             {
                 "find": {
@@ -1198,7 +1198,7 @@
     },
     "proxy-absence-no-user": {
         "throws": "RuntimeException",
-        "message": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever",
+        "message": "No valid proxy found: the participant has not received a proxy from this grantor.",
         "calls": [
             {
                 "find": {
@@ -1256,7 +1256,7 @@
     },
     "proxy-already-registered": {
         "throws": "RuntimeException",
-        "message": "Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde",
+        "message": "A proxy vote is already registered for this participant in this voting round.",
         "calls": [
             {
                 "find": {
@@ -1633,7 +1633,7 @@
     },
     "proxy-by-non-member": {
         "throws": "RuntimeException",
-        "message": "Deelnemer is geen lid van de vergadering",
+        "message": "This participant is not a member of the meeting.",
         "calls": [
             {
                 "find": {
@@ -2231,7 +2231,7 @@
     },
     "secret-proxy-registered": {
         "throws": "RuntimeException",
-        "message": "Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde",
+        "message": "A proxy vote is already registered for this participant in this voting round.",
         "calls": [
             {
                 "find": {
@@ -2379,7 +2379,7 @@
     },
     "closed-round": {
         "throws": "RuntimeException",
-        "message": "Stemronde is gesloten",
+        "message": "The voting round is closed.",
         "calls": [
             {
                 "find": {
@@ -2392,7 +2392,7 @@
     },
     "unopened-round": {
         "throws": "RuntimeException",
-        "message": "Stemronde is nog niet geopend",
+        "message": "The voting round has not been opened yet.",
         "calls": [
             {
                 "find": {
@@ -2869,7 +2869,7 @@
             "refused": [
                 {
                     "participant": "p-9",
-                    "message": "Deelnemer is geen lid van de vergadering"
+                    "message": "This participant is not a member of the meeting."
                 },
                 {
                     "participant": "p-2",
@@ -3145,7 +3145,7 @@
             "refused": [
                 {
                     "participant": "p-1",
-                    "message": "Stemronde is gesloten"
+                    "message": "The voting round is closed."
                 }
             ]
         },

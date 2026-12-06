@@ -4500,7 +4500,19 @@ OC.L10N.register(
         "Voting deadline": "Тэрмін галасавання",
         "Year": "Год",
         "Vote value": "Значэнне голасу",
-        "You were not invited to co-sign this motion.": "Вас не запрасілі падпісаць гэту прапанову як сааўтара."
+        "You were not invited to co-sign this motion.": "Вас не запрасілі падпісаць гэту прапанову як сааўтара.",
+        "A participant cannot grant a proxy to themselves.": "Удзельнік не можа выдаць даверанасць самому сабе.",
+        "A participant with the role '%s' cannot receive a proxy.": "Удзельнік з роляй '%s' не можа атрымаць даверанасць.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Дасягнута максімальная колькасць даверанасцей: у гэтага ўдзельніка ўжо %1$s з %2$s дазволеных даверанасцей.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Тур галасавання ўжо адкрыты, таму даверанасць больш нельга адклікаць.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Ваша месца на гэтым пасяджэнні займае ваш замяшчальнік, таму вы не можаце галасаваць, пакуль доўжыцца замяшчэнне.",
+        "This participant has no voting right in this meeting.": "У гэтага ўдзельніка няма права голасу на гэтым пасяджэнні.",
+        "A proxy vote is already registered for this participant in this voting round.": "Для гэтага ўдзельніка ў гэтым туры галасавання ўжо зарэгістраваны голас па даверанасці.",
+        "The voting round is closed.": "Тур галасавання закрыты.",
+        "The voting round has not been opened yet.": "Тур галасавання яшчэ не адкрыты.",
+        "This participant is not a member of the meeting.": "Гэты ўдзельнік не ўваходзіць у склад пасяджэння.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Сапраўдная даверанасць не знойдзена: удзельнік не атрымліваў даверанасці ад гэтага давяральніка.",
+        "The voting round was closed, but the motion could not be updated: %s": "Тур галасавання закрыты, але прапанову не ўдалося абнавіць: %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

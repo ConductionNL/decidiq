@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Skadenza tal-votazzjoni",
         "Year": "Sena",
         "Vote value": "Valur tal-vot",
-        "You were not invited to co-sign this motion.": "Ma ġejtx mistieden tiffirma flimkien din il-mozzjoni."
+        "You were not invited to co-sign this motion.": "Ma ġejtx mistieden tiffirma flimkien din il-mozzjoni.",
+        "A participant cannot grant a proxy to themselves.": "Parteċipant ma jistax jagħti prokura lilu nnifsu.",
+        "A participant with the role '%s' cannot receive a proxy.": "Parteċipant bir-rwol '%s' ma jistax jirċievi prokura.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Intlaħaq l-għadd massimu ta' prokuri: dan il-parteċipant diġà għandu %1$s minn %2$s prokuri permessi.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Ir-rawnd tal-votazzjoni diġà nfetaħ, għalhekk il-prokura ma tistax tiġi rrevokata aktar.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Is-siġġu tiegħek f'din il-laqgħa qed jokkupah is-sostitut tiegħek, għalhekk ma tistax tivvota sakemm tkun għaddejja s-sostituzzjoni.",
+        "This participant has no voting right in this meeting.": "Dan il-parteċipant m'għandux dritt tal-vot f'din il-laqgħa.",
+        "A proxy vote is already registered for this participant in this voting round.": "Diġà hemm vot bi prokura rreġistrat għal dan il-parteċipant f'dan ir-rawnd tal-votazzjoni.",
+        "The voting round is closed.": "Ir-rawnd tal-votazzjoni huwa magħluq.",
+        "The voting round has not been opened yet.": "Ir-rawnd tal-votazzjoni għadu ma nfetaħx.",
+        "This participant is not a member of the meeting.": "Dan il-parteċipant mhuwiex membru tal-laqgħa.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Ma nstabet l-ebda prokura valida: il-parteċipant ma rċieva l-ebda prokura mingħand dan il-prinċipal.",
+        "The voting round was closed, but the motion could not be updated: %s": "Ir-rawnd tal-votazzjoni ngħalaq, iżda l-mozzjoni ma setgħetx tiġi aġġornata: %s"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

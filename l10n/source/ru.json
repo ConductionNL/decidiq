@@ -4544,7 +4544,19 @@
         "Voting deadline": "Срок голосования",
         "Year": "Год",
         "Vote value": "Значение голоса",
-        "You were not invited to co-sign this motion.": "Вас не приглашали подписать это предложение в качестве соавтора."
+        "You were not invited to co-sign this motion.": "Вас не приглашали подписать это предложение в качестве соавтора.",
+        "A participant cannot grant a proxy to themselves.": "Участник не может выдать доверенность самому себе.",
+        "A participant with the role '%s' cannot receive a proxy.": "Участник с ролью '%s' не может получить доверенность.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Достигнуто максимальное число доверенностей: у этого участника уже %1$s из %2$s допустимых доверенностей.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Раунд голосования уже открыт, поэтому доверенность больше нельзя отозвать.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Ваше место на этом заседании занимает ваш заместитель, поэтому вы не можете голосовать, пока действует замещение.",
+        "This participant has no voting right in this meeting.": "У этого участника нет права голоса на этом заседании.",
+        "A proxy vote is already registered for this participant in this voting round.": "Для этого участника в этом раунде голосования уже зарегистрирован голос по доверенности.",
+        "The voting round is closed.": "Раунд голосования закрыт.",
+        "The voting round has not been opened yet.": "Раунд голосования ещё не открыт.",
+        "This participant is not a member of the meeting.": "Этот участник не является членом заседания.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Действительная доверенность не найдена: участник не получал доверенности от этого доверителя.",
+        "The voting round was closed, but the motion could not be updated: %s": "Раунд голосования закрыт, но предложение не удалось обновить: %s"
     },
     "plurals": null
 }

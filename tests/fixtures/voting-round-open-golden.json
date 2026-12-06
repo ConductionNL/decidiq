@@ -2355,7 +2355,7 @@
     },
     "no-quorum": {
         "throws": "RuntimeException",
-        "message": "Quorum niet bereikt",
+        "message": "Quorum not reached",
         "calls": [
             {
                 "find": {
@@ -2445,7 +2445,7 @@
     },
     "unknown-meeting": {
         "throws": "RuntimeException",
-        "message": "Quorum niet bereikt",
+        "message": "Quorum not reached",
         "calls": [
             {
                 "find": {

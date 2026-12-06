@@ -4500,7 +4500,19 @@ OC.L10N.register(
         "Voting deadline": "Termini de votació",
         "Year": "Any",
         "Vote value": "Valor del vot",
-        "You were not invited to co-sign this motion.": "No us han convidat a signar conjuntament aquesta moció."
+        "You were not invited to co-sign this motion.": "No us han convidat a signar conjuntament aquesta moció.",
+        "A participant cannot grant a proxy to themselves.": "Un participant no es pot concedir un poder a si mateix.",
+        "A participant with the role '%s' cannot receive a proxy.": "Un participant amb el rol '%s' no pot rebre un poder.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "S'ha arribat al nombre màxim de poders: aquest participant ja té %1$s dels %2$s poders permesos.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "La ronda de votació ja és oberta, de manera que el poder ja no es pot revocar.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "El vostre escó en aquesta reunió l'ocupa el vostre substitut, de manera que no podeu votar mentre duri la substitució.",
+        "This participant has no voting right in this meeting.": "Aquest participant no té dret de vot en aquesta reunió.",
+        "A proxy vote is already registered for this participant in this voting round.": "Ja hi ha un vot per delegació registrat per a aquest participant en aquesta ronda de votació.",
+        "The voting round is closed.": "La ronda de votació està tancada.",
+        "The voting round has not been opened yet.": "La ronda de votació encara no s'ha obert.",
+        "This participant is not a member of the meeting.": "Aquest participant no és membre de la reunió.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "No s'ha trobat cap poder vàlid: el participant no ha rebut cap poder d'aquest poderdant.",
+        "The voting round was closed, but the motion could not be updated: %s": "La ronda de votació s'ha tancat, però no s'ha pogut actualitzar la moció: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

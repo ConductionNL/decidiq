@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Oylama son tarihi",
         "Year": "Yıl",
         "Vote value": "Oy değeri",
-        "You were not invited to co-sign this motion.": "Bu önergeyi birlikte imzalamaya davet edilmediniz."
+        "You were not invited to co-sign this motion.": "Bu önergeyi birlikte imzalamaya davet edilmediniz.",
+        "A participant cannot grant a proxy to themselves.": "Bir katılımcı kendisine vekâlet veremez.",
+        "A participant with the role '%s' cannot receive a proxy.": "'%s' rolüne sahip bir katılımcı vekâlet alamaz.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Azami vekâlet sayısına ulaşıldı: bu katılımcı izin verilen %2$s vekâletten zaten %1$s tanesine sahip.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Oylama turu zaten açıldı, bu nedenle vekâlet artık geri alınamaz.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Bu toplantıdaki koltuğunuz yedeğinize geçti, bu nedenle yedeklik sürdüğü sürece oy kullanamazsınız.",
+        "This participant has no voting right in this meeting.": "Bu katılımcının bu toplantıda oy hakkı yok.",
+        "A proxy vote is already registered for this participant in this voting round.": "Bu katılımcı için bu oylama turunda zaten vekâleten kullanılmış bir oy kayıtlı.",
+        "The voting round is closed.": "Oylama turu kapandı.",
+        "The voting round has not been opened yet.": "Oylama turu henüz açılmadı.",
+        "This participant is not a member of the meeting.": "Bu katılımcı toplantının üyesi değil.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Geçerli vekâlet bulunamadı: katılımcı bu vekâlet verenden vekâlet almamış.",
+        "The voting round was closed, but the motion could not be updated: %s": "Oylama turu kapatıldı, ancak önerge güncellenemedi: %s"
     },
     "nplurals=1; plural=0;"
 )

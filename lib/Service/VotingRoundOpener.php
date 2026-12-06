@@ -33,6 +33,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -86,6 +87,7 @@ class VotingRoundOpener {
 	 * @param VotingOpenedNotifier $notifier Fail-soft announcements for a freshly opened round
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object contract (ADR-084)
 	 * @param VotingGroupResolver|null $votingGroups Turns a voting group into the meeting's participants; null builds the default
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -98,6 +100,7 @@ class VotingRoundOpener {
 		private readonly VotingOpenedNotifier $notifier,
 		private readonly ObjectServiceInterface $objectService,
 		?VotingGroupResolver $votingGroups = null,
+		private readonly ?IL10N $l10n = null,
 	) {
 		// ADR-084 replaced this class's `ContainerInterface $container`
 		// parameter with `ObjectServiceInterface $objectService`, and replaced
@@ -117,6 +120,18 @@ class VotingRoundOpener {
 		$this->votingGroups = ($votingGroups ?? new VotingGroupResolver(participants: $participantResolver, objectService: $objectService));
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string                 $text       The English source string.
+	 * @param array<int, string|int> $parameters The placeholder values.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Check whether quorum is met for a given meeting.
@@ -262,7 +277,7 @@ class VotingRoundOpener {
 	private function quorumOrRefuse(string $meetingId): mixed {
 		$quorumWith = $this->checkQuorum(meetingId: $meetingId);
 		if ($quorumWith === false) {
-			throw new RuntimeException('Quorum niet bereikt');
+			throw new RuntimeException($this->translate(text: 'Quorum not reached'));
 		}
 
 		return $quorumWith;
