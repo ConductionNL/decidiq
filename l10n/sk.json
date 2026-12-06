@@ -369,7 +369,17 @@
         "A speaking request needs the body whose meeting it is.": "Žiadosť o vystúpenie potrebuje orgán, ktorému zasadnutie patrí.",
         "This body takes requests to speak on one agenda item; name the item.": "Tento orgán prijíma žiadosti o vystúpenie k jednému bodu programu; uveďte bod.",
         "The agenda item is not on this meeting's agenda.": "Bod nie je v programe tohto zasadnutia.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Schváliť, zamietnuť alebo postúpiť možno iba zaregistrovanú žiadosť o vystúpenie."
+        "Only a registered speaking request can be approved, rejected or referred.": "Schváliť, zamietnuť alebo postúpiť možno iba zaregistrovanú žiadosť o vystúpenie.",
+        "A shortened notice is not available.": "Skrátená lehota zvolania nie je k dispozícii.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Program nemožno zverejniť: toto zasadnutie nemá žiadne body programu.",
+        "This agenda item is not on this meeting.": "Tento bod programu nepatrí k tomuto zasadnutiu.",
+        "This formality was already adopted.": "Táto formalita už bola prijatá.",
+        "This paper is not attached to the agenda item.": "Tento dokument nie je pripojený k bodu programu.",
+        "No text could be read from this paper.": "Z tohto dokumentu sa nepodarilo prečítať text.",
+        "Enter a case number or address": "Zadajte číslo spisu alebo adresu",
+        "Every chosen document is already on the agenda item": "Každý vybraný dokument je už pri bode programu",
+        "Link the agenda item to a case first": "Najprv prepojte bod programu so spisom",
+        "Agenda item not found": "Bod programu sa nenašiel"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

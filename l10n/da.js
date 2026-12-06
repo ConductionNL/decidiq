@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Et talerønske kræver det organ, mødet hører til.",
         "This body takes requests to speak on one agenda item; name the item.": "Dette organ modtager talerønsker til ét dagsordenspunkt; angiv punktet.",
         "The agenda item is not on this meeting's agenda.": "Dagsordenspunktet er ikke på dette mødes dagsorden.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Kun et registreret talerønske kan godkendes, afvises eller henvises."
+        "Only a registered speaking request can be approved, rejected or referred.": "Kun et registreret talerønske kan godkendes, afvises eller henvises.",
+        "A shortened notice is not available.": "En forkortet indkaldelsesfrist er ikke tilgængelig.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Dagsordenen kan ikke publiceres: mødet har ingen dagsordenspunkter.",
+        "This agenda item is not on this meeting.": "Dette dagsordenspunkt hører ikke til dette møde.",
+        "This formality was already adopted.": "Denne formalitet er allerede vedtaget.",
+        "This paper is not attached to the agenda item.": "Dette dokument er ikke knyttet til dagsordenspunktet.",
+        "No text could be read from this paper.": "Der kunne ikke læses tekst fra dette dokument.",
+        "Enter a case number or address": "Indtast et sagsnummer eller en adresse",
+        "Every chosen document is already on the agenda item": "Alle valgte dokumenter er allerede på dagsordenspunktet",
+        "Link the agenda item to a case first": "Knyt først dagsordenspunktet til en sag",
+        "Agenda item not found": "Dagsordenspunktet blev ikke fundet"
     },
     "nplurals=2; plural=(n != 1);"
 )

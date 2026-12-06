@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCP\IL10N;
 
 /**
  * The live meeting's current agenda item.
@@ -44,13 +45,26 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Save the agenda item the chair is dealing with now on the meeting.
@@ -72,7 +86,7 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 		}
 
 		if ((string)($item['meeting'] ?? '') !== $meetingId) {
-			throw new InvalidArgumentException('This agenda item is not on this meeting.');
+			throw new InvalidArgumentException($this->translate(text: 'This agenda item is not on this meeting.'));
 		}
 
 		$this->objectService->patchObject(

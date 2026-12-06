@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -45,6 +46,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 * @param CaseSystemClient       $client        The case system, through integriq.
 	 * @param CaseExchangeRecords    $records       The exchange records.
 	 * @param ContainerInterface     $container     DI container (OpenRegister FileService, lazily).
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-003-the-griffier-fetches-case-documents-onto-the-item-once-each
 	 */
@@ -53,8 +55,20 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 		private readonly CaseSystemClient $client,
 		private readonly CaseExchangeRecords $records,
 		private readonly ContainerInterface $container,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Link an agenda item to a case, after reading the case once.
@@ -71,7 +85,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	public function link(string $itemId, string $reference): array {
 		$reference = trim($reference);
 		if ($reference === '') {
-			throw new CaseSystemException(message: 'Enter a case number or address');
+			throw new CaseSystemException(message: $this->translate(text: 'Enter a case number or address'));
 		}
 
 		$item = $this->item(itemId: $itemId);
@@ -140,7 +154,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 		}
 
 		if ($lines === []) {
-			throw new CaseSystemException(message: 'Every chosen document is already on the agenda item');
+			throw new CaseSystemException(message: $this->translate(text: 'Every chosen document is already on the agenda item'));
 		}
 
 		return $this->records->write(
@@ -218,7 +232,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 		$case = (array)($item['caseReference'] ?? []);
 		$url  = (string)($case['url'] ?? '');
 		if ($url === '') {
-			throw new CaseSystemException(message: 'Link the agenda item to a case first');
+			throw new CaseSystemException(message: $this->translate(text: 'Link the agenda item to a case first'));
 		}
 
 		return ['url' => $url, 'identification' => (string)($case['identification'] ?? '')];
@@ -238,7 +252,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	private function item(string $itemId): array {
 		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		if ($entity === null) {
-			throw new CaseSystemException(message: 'Agenda item not found', status: 404);
+			throw new CaseSystemException(message: $this->translate(text: 'Agenda item not found'), status: 404);
 		}
 
 		return $entity->getObject();

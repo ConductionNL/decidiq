@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Runas pieteikumam vajadzīga institūcija, kuras sanāksme tā ir.",
         "This body takes requests to speak on one agenda item; name the item.": "Šī institūcija pieņem runas pieteikumus par vienu darba kārtības punktu; norādiet punktu.",
         "The agenda item is not on this meeting's agenda.": "Darba kārtības punkts nav šīs sanāksmes darba kārtībā.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Apstiprināt, noraidīt vai pāradresēt var tikai reģistrētu runas pieteikumu."
+        "Only a registered speaking request can be approved, rejected or referred.": "Apstiprināt, noraidīt vai pāradresēt var tikai reģistrētu runas pieteikumu.",
+        "A shortened notice is not available.": "Saīsināts sasaukšanas termiņš nav pieejams.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Darba kārtību nevar publicēt: šai sanāksmei nav darba kārtības punktu.",
+        "This agenda item is not on this meeting.": "Šis darba kārtības punkts nepieder šai sanāksmei.",
+        "This formality was already adopted.": "Šī formalitāte jau ir pieņemta.",
+        "This paper is not attached to the agenda item.": "Šis dokuments nav pievienots darba kārtības punktam.",
+        "No text could be read from this paper.": "No šī dokumenta neizdevās nolasīt tekstu.",
+        "Enter a case number or address": "Ievadiet lietas numuru vai adresi",
+        "Every chosen document is already on the agenda item": "Katrs izvēlētais dokuments jau ir darba kārtības punktā",
+        "Link the agenda item to a case first": "Vispirms piesaistiet darba kārtības punktu lietai",
+        "Agenda item not found": "Darba kārtības punkts nav atrasts"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

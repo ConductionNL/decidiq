@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Talba biex titkellem teħtieġ il-korp li għalih tappartjeni l-laqgħa.",
         "This body takes requests to speak on one agenda item; name the item.": "Dan il-korp jieħu talbiet biex titkellem fuq punt wieħed tal-aġenda; semmi l-punt.",
         "The agenda item is not on this meeting's agenda.": "Il-punt mhuwiex fuq l-aġenda ta' din il-laqgħa.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Talba biex titkellem irreġistrata biss tista' tiġi approvata, miċħuda jew riferuta."
+        "Only a registered speaking request can be approved, rejected or referred.": "Talba biex titkellem irreġistrata biss tista' tiġi approvata, miċħuda jew riferuta.",
+        "A shortened notice is not available.": "Terminu ta' konvokazzjoni mqassar mhuwiex disponibbli.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "L-aġenda ma tistax tiġi ppubblikata: din il-laqgħa m'għandha l-ebda punt tal-aġenda.",
+        "This agenda item is not on this meeting.": "Dan il-punt tal-aġenda ma jappartjenix għal din il-laqgħa.",
+        "This formality was already adopted.": "Din il-formalità diġà ġiet adottata.",
+        "This paper is not attached to the agenda item.": "Dan id-dokument mhuwiex mehmuż mal-punt tal-aġenda.",
+        "No text could be read from this paper.": "Ma setax jinqara test minn dan id-dokument.",
+        "Enter a case number or address": "Daħħal numru tal-każ jew indirizz",
+        "Every chosen document is already on the agenda item": "Kull dokument magħżul diġà jinsab fil-punt tal-aġenda",
+        "Link the agenda item to a case first": "L-ewwel orbot il-punt tal-aġenda ma' każ",
+        "Agenda item not found": "Il-punt tal-aġenda ma nstabx"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

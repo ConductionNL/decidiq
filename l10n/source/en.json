@@ -4559,7 +4559,17 @@
         "A speaking request needs the body whose meeting it is.": "A speaking request needs the body whose meeting it is.",
         "This body takes requests to speak on one agenda item; name the item.": "This body takes requests to speak on one agenda item; name the item.",
         "The agenda item is not on this meeting's agenda.": "The agenda item is not on this meeting's agenda.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Only a registered speaking request can be approved, rejected or referred."
+        "Only a registered speaking request can be approved, rejected or referred.": "Only a registered speaking request can be approved, rejected or referred.",
+        "A shortened notice is not available.": "A shortened notice is not available.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Cannot publish agenda: no agenda items exist for this meeting.",
+        "This agenda item is not on this meeting.": "This agenda item is not on this meeting.",
+        "This formality was already adopted.": "This formality was already adopted.",
+        "This paper is not attached to the agenda item.": "This paper is not attached to the agenda item.",
+        "No text could be read from this paper.": "No text could be read from this paper.",
+        "Enter a case number or address": "Enter a case number or address",
+        "Every chosen document is already on the agenda item": "Every chosen document is already on the agenda item",
+        "Link the agenda item to a case first": "Link the agenda item to a case first",
+        "Agenda item not found": "Agenda item not found"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

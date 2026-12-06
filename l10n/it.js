@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Una richiesta di intervento richiede l'organo a cui appartiene la riunione.",
         "This body takes requests to speak on one agenda item; name the item.": "Questo organo accetta richieste di intervento su un punto all'ordine del giorno; indichi il punto.",
         "The agenda item is not on this meeting's agenda.": "Il punto non è all'ordine del giorno di questa riunione.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Solo una richiesta di intervento registrata può essere approvata, respinta o inoltrata."
+        "Only a registered speaking request can be approved, rejected or referred.": "Solo una richiesta di intervento registrata può essere approvata, respinta o inoltrata.",
+        "A shortened notice is not available.": "Un termine di convocazione abbreviato non è disponibile.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Impossibile pubblicare l'ordine del giorno: questa riunione non ha punti.",
+        "This agenda item is not on this meeting.": "Questo punto all'ordine del giorno non appartiene a questa riunione.",
+        "This formality was already adopted.": "Questa formalità è già stata approvata.",
+        "This paper is not attached to the agenda item.": "Questo documento non è allegato al punto all'ordine del giorno.",
+        "No text could be read from this paper.": "Non è stato possibile leggere testo da questo documento.",
+        "Enter a case number or address": "Inserisca un numero di pratica o un indirizzo",
+        "Every chosen document is already on the agenda item": "Ogni documento scelto è già nel punto all'ordine del giorno",
+        "Link the agenda item to a case first": "Colleghi prima il punto all'ordine del giorno a una pratica",
+        "Agenda item not found": "Punto all'ordine del giorno non trovato"
     },
     "nplurals=2; plural=(n != 1);"
 )

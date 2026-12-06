@@ -366,7 +366,17 @@
         "A speaking request needs the body whose meeting it is.": "Eng Riedufro brauch d'Gremium, zu deem d'Sëtzung gehéiert.",
         "This body takes requests to speak on one agenda item; name the item.": "Dëst Gremium hëlt Riedufroen zu engem Punkt vum Dagesuerdnung un; nennt de Punkt.",
         "The agenda item is not on this meeting's agenda.": "De Punkt steet net um Dagesuerdnung vun dëser Sëtzung.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Nëmmen eng registréiert Riedufro kann guttgeheescht, refuséiert oder weidergeleet ginn."
+        "Only a registered speaking request can be approved, rejected or referred.": "Nëmmen eng registréiert Riedufro kann guttgeheescht, refuséiert oder weidergeleet ginn.",
+        "A shortened notice is not available.": "Eng verkierzt Aberuffungsfrist ass net disponibel.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Den Dagesuerdnung kann net publizéiert ginn: dës Sëtzung huet keng Punkten.",
+        "This agenda item is not on this meeting.": "Dëse Punkt vum Dagesuerdnung gehéiert net zu dëser Sëtzung.",
+        "This formality was already adopted.": "Dës Formalitéit gouf schonn ugeholl.",
+        "This paper is not attached to the agenda item.": "Dëst Dokument ass net um Punkt vum Dagesuerdnung ugehaang.",
+        "No text could be read from this paper.": "Aus dësem Dokument konnt keen Text gelies ginn.",
+        "Enter a case number or address": "Gitt eng Dossiersnummer oder eng Adress an",
+        "Every chosen document is already on the agenda item": "All gewielt Dokument ass schonn um Punkt vum Dagesuerdnung",
+        "Link the agenda item to a case first": "Verknëppt de Punkt vum Dagesuerdnung fir d'éischt mat engem Dossier",
+        "Agenda item not found": "Punkt vum Dagesuerdnung net fonnt"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

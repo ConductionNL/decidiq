@@ -361,7 +361,17 @@
         "A speaking request needs the body whose meeting it is.": "Una sol·licitud de paraula necessita l'òrgan al qual pertany la reunió.",
         "This body takes requests to speak on one agenda item; name the item.": "Aquest òrgan accepta sol·licituds de paraula sobre un punt de l'ordre del dia; indiqueu el punt.",
         "The agenda item is not on this meeting's agenda.": "El punt no és a l'ordre del dia d'aquesta reunió.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Només una sol·licitud de paraula registrada es pot aprovar, rebutjar o remetre."
+        "Only a registered speaking request can be approved, rejected or referred.": "Només una sol·licitud de paraula registrada es pot aprovar, rebutjar o remetre.",
+        "A shortened notice is not available.": "No hi ha disponible un termini de convocatòria abreujat.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "No es pot publicar l'ordre del dia: aquesta reunió no té punts.",
+        "This agenda item is not on this meeting.": "Aquest punt de l'ordre del dia no pertany a aquesta reunió.",
+        "This formality was already adopted.": "Aquest punt de tràmit ja s'ha aprovat.",
+        "This paper is not attached to the agenda item.": "Aquest document no està adjunt al punt de l'ordre del dia.",
+        "No text could be read from this paper.": "No s'ha pogut llegir cap text d'aquest document.",
+        "Enter a case number or address": "Introduïu un número d'expedient o una adreça",
+        "Every chosen document is already on the agenda item": "Tots els documents triats ja són al punt de l'ordre del dia",
+        "Link the agenda item to a case first": "Vinculeu primer el punt de l'ordre del dia a un expedient",
+        "Agenda item not found": "No s'ha trobat el punt de l'ordre del dia"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4545,7 +4545,17 @@
         "A speaking request needs the body whose meeting it is.": "Ina dumonda da pled dovra l'organ al qual la radunanza appartegna.",
         "This body takes requests to speak on one agenda item; name the item.": "Quest organ accepta dumondas da pled per ina tractanda; numnai la tractanda.",
         "The agenda item is not on this meeting's agenda.": "La tractanda n'è betg sin la glista da tractandas da questa radunanza.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Mo ina dumonda da pled registrada po vegnir approvada, refusada u surdada."
+        "Only a registered speaking request can be approved, rejected or referred.": "Mo ina dumonda da pled registrada po vegnir approvada, refusada u surdada.",
+        "A shortened notice is not available.": "In termin da convocaziun scursanì n'è betg disponibel.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Las tractandas na pon betg vegnir publitgadas: questa radunanza n'ha naginas tractandas.",
+        "This agenda item is not on this meeting.": "Questa tractanda n'appartegna betg a questa radunanza.",
+        "This formality was already adopted.": "Questa formalitad è gia vegnida acceptada.",
+        "This paper is not attached to the agenda item.": "Quest document n'è betg agiuntà a la tractanda.",
+        "No text could be read from this paper.": "Ord quest document n'ha ins betg pudì leger text.",
+        "Enter a case number or address": "Endatai in numer dal dossier u ina adressa",
+        "Every chosen document is already on the agenda item": "Mintga document tschernì è gia tar la tractanda",
+        "Link the agenda item to a case first": "Colliai l'emprim la tractanda cun in dossier",
+        "Agenda item not found": "Tractanda betg chattada"
     },
     "plurals": null
 }

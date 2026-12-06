@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Ένα αίτημα λόγου χρειάζεται το όργανο στο οποίο ανήκει η συνεδρίαση.",
         "This body takes requests to speak on one agenda item; name the item.": "Αυτό το όργανο δέχεται αιτήματα λόγου για ένα θέμα ημερήσιας διάταξης· ορίστε το θέμα.",
         "The agenda item is not on this meeting's agenda.": "Το θέμα δεν βρίσκεται στην ημερήσια διάταξη αυτής της συνεδρίασης.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Μόνο ένα καταχωρισμένο αίτημα λόγου μπορεί να εγκριθεί, να απορριφθεί ή να παραπεμφθεί."
+        "Only a registered speaking request can be approved, rejected or referred.": "Μόνο ένα καταχωρισμένο αίτημα λόγου μπορεί να εγκριθεί, να απορριφθεί ή να παραπεμφθεί.",
+        "A shortened notice is not available.": "Δεν είναι διαθέσιμη συντομευμένη προθεσμία σύγκλησης.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Δεν είναι δυνατή η δημοσίευση της ημερήσιας διάταξης: αυτή η συνεδρίαση δεν έχει θέματα.",
+        "This agenda item is not on this meeting.": "Αυτό το θέμα ημερήσιας διάταξης δεν ανήκει σε αυτή τη συνεδρίαση.",
+        "This formality was already adopted.": "Αυτό το τυπικό θέμα έχει ήδη εγκριθεί.",
+        "This paper is not attached to the agenda item.": "Αυτό το έγγραφο δεν είναι συνημμένο στο θέμα ημερήσιας διάταξης.",
+        "No text could be read from this paper.": "Δεν ήταν δυνατή η ανάγνωση κειμένου από αυτό το έγγραφο.",
+        "Enter a case number or address": "Εισαγάγετε αριθμό υπόθεσης ή διεύθυνση",
+        "Every chosen document is already on the agenda item": "Κάθε επιλεγμένο έγγραφο βρίσκεται ήδη στο θέμα ημερήσιας διάταξης",
+        "Link the agenda item to a case first": "Συνδέστε πρώτα το θέμα ημερήσιας διάταξης με μια υπόθεση",
+        "Agenda item not found": "Το θέμα ημερήσιας διάταξης δεν βρέθηκε"
     },
     "nplurals=2; plural=(n != 1);"
 )

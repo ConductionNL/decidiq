@@ -4592,7 +4592,17 @@
         "A speaking request needs the body whose meeting it is.": "Teastaíonn an comhlacht ar leis an cruinniú ó iarratas cainte.",
         "This body takes requests to speak on one agenda item; name the item.": "Glacann an comhlacht seo le hiarratais chainte ar mhír amháin den chlár oibre; ainmnigh an mhír.",
         "The agenda item is not on this meeting's agenda.": "Níl an mhír ar chlár oibre an chruinnithe seo.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Ní féidir ach iarratas cainte cláraithe a cheadú, a dhiúltú nó a atreorú."
+        "Only a registered speaking request can be approved, rejected or referred.": "Ní féidir ach iarratas cainte cláraithe a cheadú, a dhiúltú nó a atreorú.",
+        "A shortened notice is not available.": "Níl tréimhse fógra giorraithe ar fáil.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Ní féidir an clár oibre a fhoilsiú: níl aon mhíreanna ag an gcruinniú seo.",
+        "This agenda item is not on this meeting.": "Ní bhaineann an mhír chlár oibre seo leis an gcruinniú seo.",
+        "This formality was already adopted.": "Glacadh leis an bhfoirmiúlacht seo cheana féin.",
+        "This paper is not attached to the agenda item.": "Níl an páipéar seo ceangailte leis an mír chlár oibre.",
+        "No text could be read from this paper.": "Níorbh fhéidir aon téacs a léamh ón bpáipéar seo.",
+        "Enter a case number or address": "Cuir isteach uimhir cháis nó seoladh",
+        "Every chosen document is already on the agenda item": "Tá gach doiciméad a roghnaíodh ar an mír chlár oibre cheana féin",
+        "Link the agenda item to a case first": "Nasc an mhír chlár oibre le cás ar dtús",
+        "Agenda item not found": "Níor aimsíodh an mhír chlár oibre"
     },
     "plurals": null
 }

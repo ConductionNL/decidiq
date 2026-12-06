@@ -4577,7 +4577,17 @@ OC.L10N.register(
         "A speaking request needs the body whose meeting it is.": "Wniosek o głos wymaga organu, do którego należy spotkanie.",
         "This body takes requests to speak on one agenda item; name the item.": "Ten organ przyjmuje wnioski o głos do jednego punktu porządku obrad; wskaż punkt.",
         "The agenda item is not on this meeting's agenda.": "Tego punktu nie ma w porządku obrad tego spotkania.",
-        "Only a registered speaking request can be approved, rejected or referred.": "Tylko zarejestrowany wniosek o głos można zatwierdzić, odrzucić lub przekazać."
+        "Only a registered speaking request can be approved, rejected or referred.": "Tylko zarejestrowany wniosek o głos można zatwierdzić, odrzucić lub przekazać.",
+        "A shortened notice is not available.": "Skrócony termin zwołania nie jest dostępny.",
+        "Cannot publish agenda: no agenda items exist for this meeting.": "Nie można opublikować porządku obrad: to spotkanie nie ma punktów.",
+        "This agenda item is not on this meeting.": "Ten punkt porządku obrad nie należy do tego spotkania.",
+        "This formality was already adopted.": "Ta formalność została już przyjęta.",
+        "This paper is not attached to the agenda item.": "Ten dokument nie jest dołączony do punktu porządku obrad.",
+        "No text could be read from this paper.": "Nie udało się odczytać tekstu z tego dokumentu.",
+        "Enter a case number or address": "Wpisz numer sprawy lub adres",
+        "Every chosen document is already on the agenda item": "Każdy wybrany dokument jest już w punkcie porządku obrad",
+        "Link the agenda item to a case first": "Najpierw powiąż punkt porządku obrad ze sprawą",
+        "Agenda item not found": "Nie znaleziono punktu porządku obrad"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )
