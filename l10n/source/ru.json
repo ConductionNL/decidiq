@@ -3344,6 +3344,7 @@
         "The agenda of this meeting has not been published yet.": "Повестка этого заседания ещё не опубликована.",
         "_in %n open vote_::_in %n open votes_": [
             "в %n открытом голосовании",
+            "в %n открытых голосованиях",
             "в %n открытых голосованиях"
         ],
         "Go to": "Перейти к",
@@ -3525,6 +3526,7 @@
         "%n sub-goals, of which {achieved} reached": "%n подцелей, из них достигнуто: {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n подцель, из них достигнуто: {achieved}",
+            "%n подцели, из них достигнуто: {achieved}",
             "%n подцелей, из них достигнуто: {achieved}"
         ],
         "This motion has no text yet.": "У этого ходатайства пока нет текста.",
@@ -3953,10 +3955,12 @@
         "Whole body": "Весь орган",
         "_{count} note deleted._::_{count} notes deleted._": [
             "Удалена {count} заметка.",
-            "Удалено заметок: {count}."
+            "Удалены {count} заметки.",
+            "Удалено {count} заметок."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} заметка",
+            "{count} заметки",
             "{count} заметок"
         ],
         "{count} note": "{count} заметка",

@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Только открытые голосования по опубликованным решениям. Тайные голосования здесь не показываются.",
         "No.": "№",
         "The agenda of this meeting has not been published yet.": "Повестка этого заседания ещё не опубликована.",
-        "_in %n open vote_::_in %n open votes_": ["в %n открытом голосовании","в %n открытых голосованиях"],
+        "_in %n open vote_::_in %n open votes_": ["в %n открытом голосовании","в %n открытых голосованиях","в %n открытых голосованиях"],
         "Go to": "Перейти к",
         "Selection": "Выбор",
         "Meeting calendar": "Календарь заседаний",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Обзор",
         "%n sub-goal, of which {achieved} reached": "%n подцель, из них достигнуто: {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n подцелей, из них достигнуто: {achieved}",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n подцель, из них достигнуто: {achieved}","%n подцелей, из них достигнуто: {achieved}"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n подцель, из них достигнуто: {achieved}","%n подцели, из них достигнуто: {achieved}","%n подцелей, из них достигнуто: {achieved}"],
         "This motion has no text yet.": "У этого ходатайства пока нет текста.",
         "To line": "До строки",
         "Your recommendation is listed under Recommended changes.": "Ваша рекомендация указана в разделе «Рекомендованные изменения».",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Мои заметки",
         "My faction": "Моя фракция",
         "Whole body": "Весь орган",
-        "_{count} note deleted._::_{count} notes deleted._": ["Удалена {count} заметка.","Удалено заметок: {count}."],
-        "_{count} note_::_{count} notes_": ["{count} заметка","{count} заметок"],
+        "_{count} note deleted._::_{count} notes deleted._": ["Удалена {count} заметка.","Удалены {count} заметки.","Удалено {count} заметок."],
+        "_{count} note_::_{count} notes_": ["{count} заметка","{count} заметки","{count} заметок"],
         "{count} note": "{count} заметка",
         "{count} notes": "Заметок: {count}",
         "{count} note deleted.": "Удалена {count} заметка.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Орган управления пункта повестки материала, копируется из пункта при сохранении. Правило чтения непубличного материала допускает через него членов органа.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID пользователей Nextcloud, которые могут читать материал, пока он непубличен: уполномоченные читатели его пункта повестки, копируются из пункта при сохранении."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
