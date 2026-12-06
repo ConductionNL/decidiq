@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\ConfidentialityLifter;
 use OCA\Decidiq\Service\ConfidentialityRatifier;
 use OCA\Decidiq\Service\RestrictedPaperViews;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -59,6 +60,7 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 	 * @param ConfidentialityLifter|null  $lifter  The lifter.
 	 * @param ConfidentialityRatifier|null $ratifier The ratifier.
 	 * @param RestrictedPaperViews|null    $views    The view log.
+	 * @param IL10N|null                   $l10n     The translator.
 	 *
 	 * @return ConfidentialityRestrictionController
 	 */
@@ -67,7 +69,8 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 		?ConfidentialityImposer $imposer=null,
 		?ConfidentialityLifter $lifter=null,
 		?ConfidentialityRatifier $ratifier=null,
-		?RestrictedPaperViews $views=null
+		?RestrictedPaperViews $views=null,
+		?IL10N $l10n=null
 	): ConfidentialityRestrictionController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => (self::BODY[$key] ?? $default));
@@ -86,7 +89,8 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 			imposer: ($imposer ?? $this->createMock(originalClassName: ConfidentialityImposer::class)),
 			lifter: ($lifter ?? $this->createMock(originalClassName: ConfidentialityLifter::class)),
 			ratifier: ($ratifier ?? $this->createMock(originalClassName: ConfidentialityRatifier::class)),
-			views: ($views ?? $this->createMock(originalClassName: RestrictedPaperViews::class))
+			views: ($views ?? $this->createMock(originalClassName: RestrictedPaperViews::class)),
+			l10n: $l10n
 		);
 	}//end controller()
 
@@ -148,6 +152,23 @@ class ConfidentialityRestrictionControllerTest extends TestCase {
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('Only the chair...', $response->getData()['message']);
 	}//end testARefusalKeepsItsStatus()
+
+	/**
+	 * A refusal reaches the caller in their own language.
+	 *
+	 * @return void
+	 */
+	public function testARefusalIsTranslated(): void {
+		$imposer = $this->createMock(originalClassName: ConfidentialityImposer::class);
+		$imposer->method('impose')->willThrowException(new ConfidentialityImposeRefusedException(message: 'This restriction is no longer in force.', status: 409));
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->expects($this->once())->method('t')->with('This restriction is no longer in force.')->willReturn('Deze geheimhouding is niet meer van kracht.');
+
+		$response = $this->controller(uid: 'member', imposer: $imposer, l10n: $l10n)->impose();
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame('Deze geheimhouding is niet meer van kracht.', $response->getData()['message']);
+	}//end testARefusalIsTranslated()
 
 	/**
 	 * Chairs and secretaries are not administrators: the endpoint is NoAdminRequired.

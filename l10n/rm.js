@@ -4811,7 +4811,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Ils subtitels vegnan publitgads suenter la fin da l'emissiun",
         "Make the subtitles first": "Fa l'emprim ils subtitels",
         "The language must be a language code such as nl": "La lingua sto esser in code da lingua, sco nl",
-        "There is no finished transcript of this meeting": "I na dat nagina transcripziun terminada da questa radunanza"
+        "There is no finished transcript of this meeting": "I na dat nagina transcripziun terminada da questa radunanza",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Ina ratificaziun vegn registrada sin la decisiun da ratificaziun. Numna la decisiun.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ina restricziun vegn mo abolida cun ina decisiun d'aboliziun. Numna la decisiun.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Ina restricziun dovra in champ, ina finamira, in motiv, l'organ che l'impona e ses gremi.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Quest motiv n'exista betg. Ina restricziun dovra in dals motivs legals configurads.",
+        "Only an imposed restriction can be ratified.": "Mo ina restricziun imponida po vegnir ratifitgada.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Mo il president, il vicepresident u il secretari dal gremi che impona u ratifitgescha, il secretariat u in administratur dastgan registrar la ratificaziun.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Mo il president, il vicepresident u il secretari dal gremi che impona, il secretariat u in administratur dastgan imponer la confidenzialitad.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Mo il president, il vicepresident u il secretari dal gremi che impona, il secretariat u in administratur dastgan abolir questa restricziun.",
+        "The audit trail could not be read.": "Il protocol da revisiun n'ha betg pudì vegnir legì.",
+        "The ground of this restriction needs no ratification.": "Il motiv da questa restricziun na dovra nagina ratificaziun.",
+        "The imposing organ must be body, chair or executive-board.": "L'organ che impona sto esser body, chair u executive-board.",
+        "The lifting decision was not found.": "La decisiun d'aboliziun n'è betg vegnida chattada.",
+        "The object to restrict was not found.": "L'object che duai vegnir restrenschì n'è betg vegnì chattà.",
+        "The ratifying decision was not found.": "La decisiun da ratificaziun n'è betg vegnida chattada.",
+        "The restriction was not found.": "La restricziun n'è betg vegnida chattada.",
+        "The scope must be document, item or decision.": "Il champ sto esser document, item u decision.",
+        "This ground is no longer in use. Choose another ground.": "Quest motiv na vegn betg pli duvrà. Tscherna in auter motiv.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Quest motiv sto vegnir ratifitgà dal gremi avant che la restricziun po vegnir abolida.",
+        "This restriction is no longer in force.": "Questa restricziun n'è betg pli en vigur."
     },
     "nplurals=1; plural=0;"
 )

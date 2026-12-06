@@ -4828,7 +4828,26 @@
         "Subtitles are released after the broadcast has ended": "Субтытры публікуюцца пасля заканчэння трансляцыі",
         "Make the subtitles first": "Спачатку стварыце субтытры",
         "The language must be a language code such as nl": "Мова павінна быць кодам мовы, напрыклад nl",
-        "There is no finished transcript of this meeting": "Гатовай стэнаграмы гэтага пасяджэння няма"
+        "There is no finished transcript of this meeting": "Гатовай стэнаграмы гэтага пасяджэння няма",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Зацвярджэнне фіксуецца ў зацвярджальным рашэнні. Пазначце рашэнне.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Абмежаванне здымаецца толькі рашэннем аб зняцці. Пазначце рашэнне.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Абмежаванню патрэбныя аб'ём, аб'ект, падстава, орган, які яго накладае, і яго калегія.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Такой падставы няма. Абмежаванню патрэбна адна з наладжаных прававых падстаў.",
+        "Only an imposed restriction can be ratified.": "Зацвердзіць можна толькі накладзенае абмежаванне.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Зафіксаваць зацвярджэнне можа толькі старшыня, намеснік старшыні або сакратар калегіі, якая накладае або зацвярджае, сакратарыят або адміністратар.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Накласці канфідэнцыйнасць можа толькі старшыня, намеснік старшыні або сакратар калегіі, якая накладае, сакратарыят або адміністратар.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Зняць гэта абмежаванне можа толькі старшыня, намеснік старшыні або сакратар калегіі, якая яго наклала, сакратарыят або адміністратар.",
+        "The audit trail could not be read.": "Не ўдалося прачытаць журнал аўдыту.",
+        "The ground of this restriction needs no ratification.": "Падстава гэтага абмежавання не патрабуе зацвярджэння.",
+        "The imposing organ must be body, chair or executive-board.": "Орган, які накладае, павінен быць body, chair або executive-board.",
+        "The lifting decision was not found.": "Рашэнне аб зняцці не знойдзена.",
+        "The object to restrict was not found.": "Аб'ект для абмежавання не знойдзены.",
+        "The ratifying decision was not found.": "Зацвярджальнае рашэнне не знойдзена.",
+        "The restriction was not found.": "Абмежаванне не знойдзена.",
+        "The scope must be document, item or decision.": "Аб'ём павінен быць document, item або decision.",
+        "This ground is no longer in use. Choose another ground.": "Гэтая падстава больш не выкарыстоўваецца. Выберыце іншую падставу.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Гэтую падставу павінна зацвердзіць калегія, перш чым абмежаванне можна будзе зняць.",
+        "This restriction is no longer in force.": "Гэта абмежаванне больш не дзейнічае."
     },
     "plurals": null
 }

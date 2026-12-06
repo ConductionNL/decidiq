@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Untertitel werden freigegeben, nachdem die Übertragung beendet ist",
         "Make the subtitles first": "Erstellen Sie zuerst die Untertitel",
         "The language must be a language code such as nl": "Die Sprache muss ein Sprachcode sein, zum Beispiel nl",
-        "There is no finished transcript of this meeting": "Es gibt kein fertiges Transkript dieser Sitzung"
+        "There is no finished transcript of this meeting": "Es gibt kein fertiges Transkript dieser Sitzung",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Eine Bestätigung wird beim bestätigenden Beschluss erfasst. Nennen Sie den Beschluss.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Eine Vertraulichkeit wird nur durch einen Aufhebungsbeschluss aufgehoben. Nennen Sie den Beschluss.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Eine Vertraulichkeit braucht einen Umfang, ein Ziel, einen Grund, das auferlegende Organ und dessen Gremium.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Diesen Grund gibt es nicht. Eine Vertraulichkeit braucht einen der eingerichteten Rechtsgründe.",
+        "Only an imposed restriction can be ratified.": "Nur eine auferlegte Vertraulichkeit kann bestätigt werden.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Nur der Vorsitz, der stellvertretende Vorsitz oder die Schriftführung des auferlegenden oder bestätigenden Gremiums, die Geschäftsstelle oder ein Administrator darf die Bestätigung erfassen.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Nur der Vorsitz, der stellvertretende Vorsitz oder die Schriftführung des auferlegenden Gremiums, die Geschäftsstelle oder ein Administrator darf Vertraulichkeit auferlegen.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Nur der Vorsitz, der stellvertretende Vorsitz oder die Schriftführung des auferlegenden Gremiums, die Geschäftsstelle oder ein Administrator darf diese Vertraulichkeit aufheben.",
+        "The audit trail could not be read.": "Das Prüfprotokoll konnte nicht gelesen werden.",
+        "The ground of this restriction needs no ratification.": "Der Grund dieser Vertraulichkeit braucht keine Bestätigung.",
+        "The imposing organ must be body, chair or executive-board.": "Das auferlegende Organ muss body, chair oder executive-board sein.",
+        "The lifting decision was not found.": "Der Aufhebungsbeschluss wurde nicht gefunden.",
+        "The object to restrict was not found.": "Das einzuschränkende Objekt wurde nicht gefunden.",
+        "The ratifying decision was not found.": "Der bestätigende Beschluss wurde nicht gefunden.",
+        "The restriction was not found.": "Die Vertraulichkeit wurde nicht gefunden.",
+        "The scope must be document, item or decision.": "Der Umfang muss document, item oder decision sein.",
+        "This ground is no longer in use. Choose another ground.": "Dieser Grund wird nicht mehr verwendet. Wählen Sie einen anderen Grund.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Dieser Grund muss vom Gremium bestätigt werden, bevor die Vertraulichkeit aufgehoben werden kann.",
+        "This restriction is no longer in force.": "Diese Vertraulichkeit ist nicht mehr in Kraft."
     },
     "nplurals=2; plural=(n != 1);"
 )

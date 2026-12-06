@@ -36,6 +36,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -61,6 +62,7 @@ class ConfidentialityRestrictionController extends Controller {
 	 * @param ConfidentialityLifter  $lifter      Checks the caller, then lifts the restriction.
 	 * @param ConfidentialityRatifier $ratifier   Places it for ratification, and records the ratification.
 	 * @param RestrictedPaperViews    $views      Who opened the restriction's papers.
+	 * @param IL10N|null              $l10n       Translates the refusals; null keeps the English source.
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
@@ -71,9 +73,21 @@ class ConfidentialityRestrictionController extends Controller {
 		private readonly ConfidentialityLifter $lifter,
 		private readonly ConfidentialityRatifier $ratifier,
 		private readonly RestrictedPaperViews $views,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * POST /api/confidentiality/restrictions/impose: impose a restriction.
@@ -102,7 +116,7 @@ class ConfidentialityRestrictionController extends Controller {
 		try {
 			$result = $this->imposer->impose(userId: $user->getUID(), params: $params);
 		} catch (ConfidentialityImposeRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		$placement = $this->ratifier->place(
@@ -149,7 +163,7 @@ class ConfidentialityRestrictionController extends Controller {
 				params: ['ratificationDecision' => $this->request->getParam('ratificationDecision')]
 			);
 		} catch (ConfidentialityImposeRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse(['restriction' => $restriction], Http::STATUS_OK);
@@ -182,7 +196,7 @@ class ConfidentialityRestrictionController extends Controller {
 		try {
 			$result = $this->lifter->lift(userId: $user->getUID(), restrictionId: $id, params: $params);
 		} catch (ConfidentialityImposeRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse($result, Http::STATUS_OK);
@@ -210,7 +224,7 @@ class ConfidentialityRestrictionController extends Controller {
 		try {
 			$views = $this->views->viewsOf(userId: $user->getUID(), restrictionId: $id);
 		} catch (ConfidentialityImposeRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse(['views' => $views], Http::STATUS_OK);

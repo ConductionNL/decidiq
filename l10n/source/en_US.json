@@ -4824,6 +4824,25 @@
         "Subtitles are released after the broadcast has ended": "Subtitles are released after the broadcast has ended",
         "Make the subtitles first": "Make the subtitles first",
         "The language must be a language code such as nl": "The language must be a language code such as nl",
-        "There is no finished transcript of this meeting": "There is no finished transcript of this meeting"
+        "There is no finished transcript of this meeting": "There is no finished transcript of this meeting",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "A ratification is recorded on the ratifying decision. Name the decision.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "A restriction is lifted only on a lifting decision. Name the decision.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "A restriction needs a scope, a target, a ground, the imposing organ and its body.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "No such ground. A restriction needs one of the configured legal grounds.",
+        "Only an imposed restriction can be ratified.": "Only an imposed restriction can be ratified.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.",
+        "The audit trail could not be read.": "The audit trail could not be read.",
+        "The ground of this restriction needs no ratification.": "The ground of this restriction needs no ratification.",
+        "The imposing organ must be body, chair or executive-board.": "The imposing organ must be body, chair or executive-board.",
+        "The lifting decision was not found.": "The lifting decision was not found.",
+        "The object to restrict was not found.": "The object to restrict was not found.",
+        "The ratifying decision was not found.": "The ratifying decision was not found.",
+        "The restriction was not found.": "The restriction was not found.",
+        "The scope must be document, item or decision.": "The scope must be document, item or decision.",
+        "This ground is no longer in use. Choose another ground.": "This ground is no longer in use. Choose another ground.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "This ground needs ratification by the body before the restriction can be lifted.",
+        "This restriction is no longer in force.": "This restriction is no longer in force."
     }
 }

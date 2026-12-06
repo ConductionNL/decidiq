@@ -4813,7 +4813,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Titulky se zveřejňují po skončení přenosu",
         "Make the subtitles first": "Nejprve vytvořte titulky",
         "The language must be a language code such as nl": "Jazyk musí být kód jazyka, například nl",
-        "There is no finished transcript of this meeting": "Neexistuje hotový přepis této schůze"
+        "There is no finished transcript of this meeting": "Neexistuje hotový přepis této schůze",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Ratifikace se zaznamenává u ratifikujícího usnesení. Uveďte usnesení.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Omezení se ruší jen rušícím usnesením. Uveďte usnesení.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Omezení potřebuje rozsah, cíl, důvod, orgán, který je ukládá, a jeho sbor.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Takový důvod neexistuje. Omezení potřebuje jeden z nastavených právních důvodů.",
+        "Only an imposed restriction can be ratified.": "Ratifikovat lze jen uložené omezení.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Ratifikaci může zaznamenat jen předseda, místopředseda nebo tajemník ukládajícího nebo ratifikujícího sboru, sekretariát nebo správce.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Důvěrnost může uložit jen předseda, místopředseda nebo tajemník ukládajícího sboru, sekretariát nebo správce.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Toto omezení může zrušit jen předseda, místopředseda nebo tajemník ukládajícího sboru, sekretariát nebo správce.",
+        "The audit trail could not be read.": "Auditní záznam se nepodařilo přečíst.",
+        "The ground of this restriction needs no ratification.": "Důvod tohoto omezení nevyžaduje ratifikaci.",
+        "The imposing organ must be body, chair or executive-board.": "Ukládající orgán musí být body, chair nebo executive-board.",
+        "The lifting decision was not found.": "Rušící usnesení nebylo nalezeno.",
+        "The object to restrict was not found.": "Objekt k omezení nebyl nalezen.",
+        "The ratifying decision was not found.": "Ratifikující usnesení nebylo nalezeno.",
+        "The restriction was not found.": "Omezení nebylo nalezeno.",
+        "The scope must be document, item or decision.": "Rozsah musí být document, item nebo decision.",
+        "This ground is no longer in use. Choose another ground.": "Tento důvod se už nepoužívá. Vyberte jiný důvod.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Tento důvod musí sbor ratifikovat, než bude možné omezení zrušit.",
+        "This restriction is no longer in force.": "Toto omezení už neplatí."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

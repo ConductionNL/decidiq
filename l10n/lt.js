@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Subtitrai paskelbiami pasibaigus transliacijai",
         "Make the subtitles first": "Pirmiausia sukurkite subtitrus",
         "The language must be a language code such as nl": "Kalba turi būti kalbos kodas, pavyzdžiui, nl",
-        "There is no finished transcript of this meeting": "Nėra baigtos šio susirinkimo stenogramos"
+        "There is no finished transcript of this meeting": "Nėra baigtos šio susirinkimo stenogramos",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Patvirtinimas registruojamas prie patvirtinančio sprendimo. Nurodykite sprendimą.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Apribojimas panaikinamas tik panaikinimo sprendimu. Nurodykite sprendimą.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Apribojimui reikia apimties, objekto, pagrindo, jį nustatančio organo ir jo kolegijos.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Tokio pagrindo nėra. Apribojimui reikia vieno iš sukonfigūruotų teisinių pagrindų.",
+        "Only an imposed restriction can be ratified.": "Patvirtinti galima tik nustatytą apribojimą.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Patvirtinimą registruoti gali tik nustatančios arba patvirtinančios kolegijos pirmininkas, pirmininko pavaduotojas ar sekretorius, sekretoriatas arba administratorius.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Konfidencialumą nustatyti gali tik nustatančios kolegijos pirmininkas, pirmininko pavaduotojas ar sekretorius, sekretoriatas arba administratorius.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Šį apribojimą panaikinti gali tik nustatančios kolegijos pirmininkas, pirmininko pavaduotojas ar sekretorius, sekretoriatas arba administratorius.",
+        "The audit trail could not be read.": "Nepavyko perskaityti audito įrašų.",
+        "The ground of this restriction needs no ratification.": "Šio apribojimo pagrindo tvirtinti nereikia.",
+        "The imposing organ must be body, chair or executive-board.": "Nustatantis organas turi būti body, chair arba executive-board.",
+        "The lifting decision was not found.": "Panaikinimo sprendimas nerastas.",
+        "The object to restrict was not found.": "Ribojamas objektas nerastas.",
+        "The ratifying decision was not found.": "Patvirtinantis sprendimas nerastas.",
+        "The restriction was not found.": "Apribojimas nerastas.",
+        "The scope must be document, item or decision.": "Apimtis turi būti document, item arba decision.",
+        "This ground is no longer in use. Choose another ground.": "Šis pagrindas nebenaudojamas. Pasirinkite kitą pagrindą.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Šį pagrindą turi patvirtinti kolegija, kad apribojimą būtų galima panaikinti.",
+        "This restriction is no longer in force.": "Šis apribojimas nebegalioja."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

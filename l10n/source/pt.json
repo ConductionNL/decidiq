@@ -4853,7 +4853,26 @@
         "Subtitles are released after the broadcast has ended": "As legendas são publicadas depois de a transmissão terminar",
         "Make the subtitles first": "Crie primeiro as legendas",
         "The language must be a language code such as nl": "O idioma tem de ser um código de idioma, como nl",
-        "There is no finished transcript of this meeting": "Não existe uma transcrição concluída desta reunião"
+        "There is no finished transcript of this meeting": "Não existe uma transcrição concluída desta reunião",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Uma ratificação é registada na decisão que ratifica. Indique a decisão.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Uma restrição só é levantada por uma decisão de levantamento. Indique a decisão.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Uma restrição precisa de um âmbito, um objeto, um fundamento, o órgão que a impõe e o seu colegial.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Esse fundamento não existe. Uma restrição precisa de um dos fundamentos legais configurados.",
+        "Only an imposed restriction can be ratified.": "Só uma restrição imposta pode ser ratificada.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Só o presidente, o vice-presidente ou o secretário do órgão que impõe ou ratifica, a secretaria ou um administrador podem registar a ratificação.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Só o presidente, o vice-presidente ou o secretário do órgão que impõe, a secretaria ou um administrador podem impor a confidencialidade.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Só o presidente, o vice-presidente ou o secretário do órgão que impõe, a secretaria ou um administrador podem levantar esta restrição.",
+        "The audit trail could not be read.": "Não foi possível ler o registo de auditoria.",
+        "The ground of this restriction needs no ratification.": "O fundamento desta restrição não precisa de ratificação.",
+        "The imposing organ must be body, chair or executive-board.": "O órgão que impõe tem de ser body, chair ou executive-board.",
+        "The lifting decision was not found.": "A decisão de levantamento não foi encontrada.",
+        "The object to restrict was not found.": "O objeto a restringir não foi encontrado.",
+        "The ratifying decision was not found.": "A decisão que ratifica não foi encontrada.",
+        "The restriction was not found.": "A restrição não foi encontrada.",
+        "The scope must be document, item or decision.": "O âmbito tem de ser document, item ou decision.",
+        "This ground is no longer in use. Choose another ground.": "Este fundamento já não é usado. Escolha outro fundamento.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Este fundamento precisa da ratificação do órgão antes de a restrição poder ser levantada.",
+        "This restriction is no longer in force.": "Esta restrição já não está em vigor."
     },
     "plurals": null
 }

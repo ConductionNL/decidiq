@@ -4853,7 +4853,26 @@
         "Subtitles are released after the broadcast has ended": "Textar eru gefnir út eftir að útsendingunni lýkur",
         "Make the subtitles first": "Búðu fyrst til textana",
         "The language must be a language code such as nl": "Tungumálið verður að vera tungumálskóði, til dæmis nl",
-        "There is no finished transcript of this meeting": "Það er ekkert fullgert afrit af þessum fundi"
+        "There is no finished transcript of this meeting": "Það er ekkert fullgert afrit af þessum fundi",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Staðfesting er skráð á staðfestingarákvörðunina. Nefndu ákvörðunina.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Takmörkun er aðeins aflétt með afléttingarákvörðun. Nefndu ákvörðunina.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Takmörkun þarf umfang, viðfang, grundvöll, stjórnvaldið sem setur hana og ráð þess.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Þessi grundvöllur er ekki til. Takmörkun þarf einn af stilltu lagagrundvöllunum.",
+        "Only an imposed restriction can be ratified.": "Aðeins er hægt að staðfesta takmörkun sem hefur verið sett.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Aðeins formaður, varaformaður eða ritari ráðsins sem setur eða staðfestir, skrifstofan eða stjórnandi mega skrá staðfestinguna.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Aðeins formaður, varaformaður eða ritari ráðsins sem setur, skrifstofan eða stjórnandi mega setja trúnað.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Aðeins formaður, varaformaður eða ritari ráðsins sem setur, skrifstofan eða stjórnandi mega aflétta þessari takmörkun.",
+        "The audit trail could not be read.": "Ekki tókst að lesa endurskoðunarslóðina.",
+        "The ground of this restriction needs no ratification.": "Grundvöllur þessarar takmörkunar þarfnast ekki staðfestingar.",
+        "The imposing organ must be body, chair or executive-board.": "Stjórnvaldið sem setur verður að vera body, chair eða executive-board.",
+        "The lifting decision was not found.": "Afléttingarákvörðunin fannst ekki.",
+        "The object to restrict was not found.": "Viðfangið sem á að takmarka fannst ekki.",
+        "The ratifying decision was not found.": "Staðfestingarákvörðunin fannst ekki.",
+        "The restriction was not found.": "Takmörkunin fannst ekki.",
+        "The scope must be document, item or decision.": "Umfangið verður að vera document, item eða decision.",
+        "This ground is no longer in use. Choose another ground.": "Þessi grundvöllur er ekki lengur notaður. Veldu annan grundvöll.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Ráðið þarf að staðfesta þennan grundvöll áður en hægt er að aflétta takmörkuninni.",
+        "This restriction is no longer in force.": "Þessi takmörkun er ekki lengur í gildi."
     },
     "plurals": null
 }

@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Tekstitykset julkaistaan lähetyksen päätyttyä",
         "Make the subtitles first": "Tee tekstitykset ensin",
         "The language must be a language code such as nl": "Kielen on oltava kielikoodi, esimerkiksi nl",
-        "There is no finished transcript of this meeting": "Tästä kokouksesta ei ole valmista litterointia"
+        "There is no finished transcript of this meeting": "Tästä kokouksesta ei ole valmista litterointia",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Vahvistus kirjataan vahvistavaan päätökseen. Nimeä päätös.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Rajoitus kumotaan vain kumoamispäätöksellä. Nimeä päätös.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Rajoitus tarvitsee laajuuden, kohteen, perusteen, sen asettavan elimen ja sen toimielimen.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Tällaista perustetta ei ole. Rajoitus tarvitsee jonkin määritetyistä oikeudellisista perusteista.",
+        "Only an imposed restriction can be ratified.": "Vain asetettu rajoitus voidaan vahvistaa.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Vain asettavan tai vahvistavan toimielimen puheenjohtaja, varapuheenjohtaja tai sihteeri, sihteeristö tai ylläpitäjä voi kirjata vahvistuksen.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Vain asettavan toimielimen puheenjohtaja, varapuheenjohtaja tai sihteeri, sihteeristö tai ylläpitäjä voi asettaa salassapidon.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Vain asettavan toimielimen puheenjohtaja, varapuheenjohtaja tai sihteeri, sihteeristö tai ylläpitäjä voi kumota tämän rajoituksen.",
+        "The audit trail could not be read.": "Tarkastuslokia ei voitu lukea.",
+        "The ground of this restriction needs no ratification.": "Tämän rajoituksen peruste ei tarvitse vahvistusta.",
+        "The imposing organ must be body, chair or executive-board.": "Asettavan elimen on oltava body, chair tai executive-board.",
+        "The lifting decision was not found.": "Kumoamispäätöstä ei löytynyt.",
+        "The object to restrict was not found.": "Rajoitettavaa kohdetta ei löytynyt.",
+        "The ratifying decision was not found.": "Vahvistavaa päätöstä ei löytynyt.",
+        "The restriction was not found.": "Rajoitusta ei löytynyt.",
+        "The scope must be document, item or decision.": "Laajuuden on oltava document, item tai decision.",
+        "This ground is no longer in use. Choose another ground.": "Tätä perustetta ei enää käytetä. Valitse toinen peruste.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Toimielimen on vahvistettava tämä peruste ennen kuin rajoitus voidaan kumota.",
+        "This restriction is no longer in force.": "Tämä rajoitus ei ole enää voimassa."
     },
     "nplurals=2; plural=(n != 1);"
 )

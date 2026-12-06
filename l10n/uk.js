@@ -4813,7 +4813,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Субтитри оприлюднюються після завершення трансляції",
         "Make the subtitles first": "Спочатку створіть субтитри",
         "The language must be a language code such as nl": "Мова має бути кодом мови, наприклад nl",
-        "There is no finished transcript of this meeting": "Готової стенограми цього засідання немає"
+        "There is no finished transcript of this meeting": "Готової стенограми цього засідання немає",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Затвердження фіксується в затверджувальному рішенні. Вкажіть рішення.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Обмеження знімається лише рішенням про зняття. Вкажіть рішення.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Обмеженню потрібні обсяг, об'єкт, підстава, орган, що його накладає, і його колегія.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Такої підстави немає. Обмеженню потрібна одна з налаштованих правових підстав.",
+        "Only an imposed restriction can be ratified.": "Затвердити можна лише накладене обмеження.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Зафіксувати затвердження може лише голова, заступник голови або секретар колегії, що накладає або затверджує, секретаріат або адміністратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Накласти конфіденційність може лише голова, заступник голови або секретар колегії, що накладає, секретаріат або адміністратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Зняти це обмеження може лише голова, заступник голови або секретар колегії, що його наклала, секретаріат або адміністратор.",
+        "The audit trail could not be read.": "Не вдалося прочитати журнал аудиту.",
+        "The ground of this restriction needs no ratification.": "Підстава цього обмеження не потребує затвердження.",
+        "The imposing organ must be body, chair or executive-board.": "Орган, що накладає, має бути body, chair або executive-board.",
+        "The lifting decision was not found.": "Рішення про зняття не знайдено.",
+        "The object to restrict was not found.": "Об'єкт для обмеження не знайдено.",
+        "The ratifying decision was not found.": "Затверджувальне рішення не знайдено.",
+        "The restriction was not found.": "Обмеження не знайдено.",
+        "The scope must be document, item or decision.": "Обсяг має бути document, item або decision.",
+        "This ground is no longer in use. Choose another ground.": "Ця підстава більше не використовується. Виберіть іншу підставу.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Цю підставу має затвердити колегія, перш ніж обмеження можна буде зняти.",
+        "This restriction is no longer in force.": "Це обмеження більше не діє."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

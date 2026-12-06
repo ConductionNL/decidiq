@@ -165,7 +165,7 @@ class ConfidentialityImposer {
 			$value = ($params[$key] ?? null);
 			if (is_string($value) === false || trim($value) === '') {
 				throw new ConfidentialityImposeRefusedException(
-					message: 'Missing ' . $key . '. A restriction needs a scope, a target, a ground, the imposing organ and its body.',
+					message: 'A restriction needs a scope, a target, a ground, the imposing organ and its body.',
 					status: Http::STATUS_BAD_REQUEST
 				);
 			}

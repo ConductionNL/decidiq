@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Субтитрите се публикуват след края на излъчването",
         "Make the subtitles first": "Първо създайте субтитрите",
         "The language must be a language code such as nl": "Езикът трябва да е езиков код, например nl",
-        "There is no finished transcript of this meeting": "Няма завършен препис на това заседание"
+        "There is no finished transcript of this meeting": "Няма завършен препис на това заседание",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Потвърждението се записва към потвърждаващото решение. Посочете решението.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ограничението се отменя само с решение за отмяна. Посочете решението.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Ограничението се нуждае от обхват, цел, основание, органа, който го налага, и неговия колективен орган.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Такова основание няма. Ограничението се нуждае от едно от настроените правни основания.",
+        "Only an imposed restriction can be ratified.": "Може да се потвърди само наложено ограничение.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Потвърждението може да запише само председателят, заместник-председателят или секретарят на налагащия или потвърждаващия орган, секретариатът или администратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Поверителност може да наложи само председателят, заместник-председателят или секретарят на налагащия орган, секретариатът или администратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Това ограничение може да отмени само председателят, заместник-председателят или секретарят на налагащия орган, секретариатът или администратор.",
+        "The audit trail could not be read.": "Одитната следа не можа да бъде прочетена.",
+        "The ground of this restriction needs no ratification.": "Основанието на това ограничение не се нуждае от потвърждение.",
+        "The imposing organ must be body, chair or executive-board.": "Налагащият орган трябва да е body, chair или executive-board.",
+        "The lifting decision was not found.": "Решението за отмяна не е намерено.",
+        "The object to restrict was not found.": "Обектът за ограничаване не е намерен.",
+        "The ratifying decision was not found.": "Потвърждаващото решение не е намерено.",
+        "The restriction was not found.": "Ограничението не е намерено.",
+        "The scope must be document, item or decision.": "Обхватът трябва да е document, item или decision.",
+        "This ground is no longer in use. Choose another ground.": "Това основание вече не се използва. Изберете друго основание.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Това основание трябва да бъде потвърдено от органа, преди ограничението да може да бъде отменено.",
+        "This restriction is no longer in force.": "Това ограничение вече не е в сила."
     },
     "nplurals=2; plural=(n != 1);"
 )
