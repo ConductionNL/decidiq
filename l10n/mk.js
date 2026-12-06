@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Предлогот не припаѓа на оваа седница",
         "The revoted round is not a round on this motion": "Повторениот круг на гласање не е круг за овој предлог",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Забрзаниот круг може да го отвори само претседавачот или улога што ја дозволува политиката за итност.",
-        "Only an urgent decision has an expedited round.": "Само итна одлука има забрзан круг."
+        "Only an urgent decision has an expedited round.": "Само итна одлука има забрзан круг.",
+        "Unknown proxy status: %s": "Непознат статус на полномошното: %s",
+        "Proxy not found.": "Полномошното не е пронајдено.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Статусот на полномошното може да го промени само тој што го дал, неговиот носител, претседавачот или записничарот на седницата или администратор.",
+        "The proxy status could not be changed.": "Статусот на полномошното не може да се промени.",
+        "Proxy status changed.": "Статусот на полномошното е променет.",
+        "Choose a board and a valid year.": "Изберете орган и важечка година.",
+        "The governance data could not be loaded.": "Податоците за управување не можат да се вчитаат.",
+        "Annual report generated.": "Годишниот извештај е создаден.",
+        "Unsupported export format: %s": "Неподдржан формат за извоз: %s",
+        "Report exported.": "Извештајот е извезен.",
+        "Report not found.": "Извештајот не е пронајден.",
+        "The report could not be loaded.": "Извештајот не може да се вчита."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

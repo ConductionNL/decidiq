@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Predlog ne pripada tej seji",
         "The revoted round is not a round on this motion": "Ponovno glasovani krog ni krog za ta predlog",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Pospešeni krog lahko odpre samo predsedujoči ali vloga, ki jo dovoljuje pravilnik o nujnosti.",
-        "Only an urgent decision has an expedited round.": "Pospešeni krog ima samo nujna odločitev."
+        "Only an urgent decision has an expedited round.": "Pospešeni krog ima samo nujna odločitev.",
+        "Unknown proxy status: %s": "Neznano stanje pooblastila: %s",
+        "Proxy not found.": "Pooblastila ni bilo mogoče najti.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Stanje pooblastila lahko spremeni samo tisti, ki ga je dal, njegov imetnik, predsednik ali zapisnikar seje ali skrbnik.",
+        "The proxy status could not be changed.": "Stanja pooblastila ni bilo mogoče spremeniti.",
+        "Proxy status changed.": "Stanje pooblastila je spremenjeno.",
+        "Choose a board and a valid year.": "Izberite organ in veljavno leto.",
+        "The governance data could not be loaded.": "Podatkov o upravljanju ni bilo mogoče naložiti.",
+        "Annual report generated.": "Letno poročilo je ustvarjeno.",
+        "Unsupported export format: %s": "Nepodprta oblika izvoza: %s",
+        "Report exported.": "Poročilo je izvoženo.",
+        "Report not found.": "Poročila ni bilo mogoče najti.",
+        "The report could not be loaded.": "Poročila ni bilo mogoče naložiti."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

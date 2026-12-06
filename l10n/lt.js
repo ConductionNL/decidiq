@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Pasiūlymas nepriklauso šiam susirinkimui",
         "The revoted round is not a round on this motion": "Perbalsuotas ratas nėra šio pasiūlymo ratas",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Skubų ratą gali atidaryti tik pirmininkas arba skubos taisyklės leidžiamas vaidmuo.",
-        "Only an urgent decision has an expedited round.": "Skubų ratą turi tik skubus sprendimas."
+        "Only an urgent decision has an expedited round.": "Skubų ratą turi tik skubus sprendimas.",
+        "Unknown proxy status: %s": "Nežinoma įgaliojimo būsena: %s",
+        "Proxy not found.": "Įgaliojimas nerastas.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Įgaliojimo būseną gali keisti tik jį davęs asmuo, jo turėtojas, posėdžio pirmininkas ar sekretorius arba administratorius.",
+        "The proxy status could not be changed.": "Nepavyko pakeisti įgaliojimo būsenos.",
+        "Proxy status changed.": "Įgaliojimo būsena pakeista.",
+        "Choose a board and a valid year.": "Pasirinkite organą ir tinkamus metus.",
+        "The governance data could not be loaded.": "Nepavyko įkelti valdymo duomenų.",
+        "Annual report generated.": "Metinė ataskaita sukurta.",
+        "Unsupported export format: %s": "Nepalaikomas eksporto formatas: %s",
+        "Report exported.": "Ataskaita eksportuota.",
+        "Report not found.": "Ataskaita nerasta.",
+        "The report could not be loaded.": "Nepavyko įkelti ataskaitos."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

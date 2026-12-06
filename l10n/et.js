@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Ettepanek ei kuulu sellele koosolekule",
         "The revoted round is not a round on this motion": "Kordushääletuse voor ei ole selle ettepaneku voor",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Kiirendatud vooru võib avada ainult esimees või roll, mida kiireloomulisuse reegel lubab.",
-        "Only an urgent decision has an expedited round.": "Kiirendatud voor on ainult kiireloomulisel otsusel."
+        "Only an urgent decision has an expedited round.": "Kiirendatud voor on ainult kiireloomulisel otsusel.",
+        "Unknown proxy status: %s": "Volikirja tundmatu olek: %s",
+        "Proxy not found.": "Volikirja ei leitud.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Volikirja olekut saab muuta ainult selle andja, selle omanik, koosoleku juhataja või protokollija või administraator.",
+        "The proxy status could not be changed.": "Volikirja olekut ei õnnestunud muuta.",
+        "Proxy status changed.": "Volikirja olek on muudetud.",
+        "Choose a board and a valid year.": "Valige organ ja kehtiv aasta.",
+        "The governance data could not be loaded.": "Juhtimisandmeid ei õnnestunud laadida.",
+        "Annual report generated.": "Aastaaruanne on koostatud.",
+        "Unsupported export format: %s": "Toetamata ekspordivorming: %s",
+        "Report exported.": "Aruanne on eksporditud.",
+        "Report not found.": "Aruannet ei leitud.",
+        "The report could not be loaded.": "Aruannet ei õnnestunud laadida."
     },
     "nplurals=2; plural=(n != 1);"
 )

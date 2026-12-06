@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "La moció no pertany a aquesta reunió",
         "The revoted round is not a round on this motion": "La ronda de nova votació no és una ronda sobre aquesta moció",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Només el president o un rol que permeti la política d'urgència pot obrir la ronda accelerada.",
-        "Only an urgent decision has an expedited round.": "Només una decisió urgent té una ronda accelerada."
+        "Only an urgent decision has an expedited round.": "Només una decisió urgent té una ronda accelerada.",
+        "Unknown proxy status: %s": "Estat de la delegació desconegut: %s",
+        "Proxy not found.": "No s'ha trobat la delegació.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Només qui va donar la delegació, el seu titular, el president o el secretari de la reunió, o un administrador en poden canviar l'estat.",
+        "The proxy status could not be changed.": "No s'ha pogut canviar l'estat de la delegació.",
+        "Proxy status changed.": "S'ha canviat l'estat de la delegació.",
+        "Choose a board and a valid year.": "Trieu un òrgan i un any vàlid.",
+        "The governance data could not be loaded.": "No s'han pogut carregar les dades de govern.",
+        "Annual report generated.": "S'ha generat l'informe anual.",
+        "Unsupported export format: %s": "Format d'exportació no admès: %s",
+        "Report exported.": "S'ha exportat l'informe.",
+        "Report not found.": "No s'ha trobat l'informe.",
+        "The report could not be loaded.": "No s'ha pogut carregar l'informe."
     },
     "nplurals=2; plural=(n != 1);"
 )

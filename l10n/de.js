@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Der Antrag gehört nicht zu dieser Sitzung",
         "The revoted round is not a round on this motion": "Die wiederholte Runde ist keine Runde zu diesem Antrag",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Nur der Vorsitzende oder eine Rolle, die die Dringlichkeitsregel zulässt, darf das beschleunigte Verfahren eröffnen.",
-        "Only an urgent decision has an expedited round.": "Nur ein dringender Beschluss hat ein beschleunigtes Verfahren."
+        "Only an urgent decision has an expedited round.": "Nur ein dringender Beschluss hat ein beschleunigtes Verfahren.",
+        "Unknown proxy status: %s": "Unbekannter Status der Vollmacht: %s",
+        "Proxy not found.": "Vollmacht nicht gefunden.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Nur wer die Vollmacht erteilt hat, ihr Inhaber, der Vorsitz oder die Schriftführung der Sitzung oder ein Administrator darf ihren Status ändern.",
+        "The proxy status could not be changed.": "Der Status der Vollmacht konnte nicht geändert werden.",
+        "Proxy status changed.": "Status der Vollmacht geändert.",
+        "Choose a board and a valid year.": "Wählen Sie ein Gremium und ein gültiges Jahr.",
+        "The governance data could not be loaded.": "Die Gremiendaten konnten nicht geladen werden.",
+        "Annual report generated.": "Jahresbericht erstellt.",
+        "Unsupported export format: %s": "Nicht unterstütztes Exportformat: %s",
+        "Report exported.": "Bericht exportiert.",
+        "Report not found.": "Bericht nicht gefunden.",
+        "The report could not be loaded.": "Der Bericht konnte nicht geladen werden."
     },
     "nplurals=2; plural=(n != 1);"
 )

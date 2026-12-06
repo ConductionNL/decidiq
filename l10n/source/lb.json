@@ -4730,7 +4730,19 @@
         "The motion does not belong to this meeting": "D'Motioun gehéiert net zu dëser Sëtzung",
         "The revoted round is not a round on this motion": "Déi nei ofgestëmmt Ronn ass keng Ronn iwwer dës Motioun",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Just de President oder eng Roll, déi d'Urgenzreegel erlaabt, kann déi beschleunegt Ronn opmaachen.",
-        "Only an urgent decision has an expedited round.": "Just eng dréngend Decisioun huet eng beschleunegt Ronn."
+        "Only an urgent decision has an expedited round.": "Just eng dréngend Decisioun huet eng beschleunegt Ronn.",
+        "Unknown proxy status: %s": "Onbekannte Status vun der Vollmacht: %s",
+        "Proxy not found.": "Vollmacht net fonnt.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Nëmmen deen, deen d'Vollmacht ginn huet, hiren Inhaber, de President oder de Sekretär vun der Sëtzung oder en Administrateur däerf hire Status änneren.",
+        "The proxy status could not be changed.": "De Status vun der Vollmacht konnt net geännert ginn.",
+        "Proxy status changed.": "Status vun der Vollmacht geännert.",
+        "Choose a board and a valid year.": "Wielt e Gremium an e gültegt Joer.",
+        "The governance data could not be loaded.": "D'Gremiendaten konnten net geluede ginn.",
+        "Annual report generated.": "Joresbericht erstallt.",
+        "Unsupported export format: %s": "Exportformat net ënnerstëtzt: %s",
+        "Report exported.": "Bericht exportéiert.",
+        "Report not found.": "Bericht net fonnt.",
+        "The report could not be loaded.": "De Bericht konnt net geluede ginn."
     },
     "plurals": null
 }

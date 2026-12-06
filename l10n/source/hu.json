@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Az indítvány nem ehhez az üléshez tartozik",
         "The revoted round is not a round on this motion": "Az újraszavazott forduló nem ennek az indítványnak a fordulója",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "A gyorsított fordulót csak az elnök vagy a sürgősségi szabályzat által engedélyezett szerepkör nyithatja meg.",
-        "Only an urgent decision has an expedited round.": "Gyorsított fordulója csak sürgős határozatnak van."
+        "Only an urgent decision has an expedited round.": "Gyorsított fordulója csak sürgős határozatnak van.",
+        "Unknown proxy status: %s": "Ismeretlen meghatalmazási állapot: %s",
+        "Proxy not found.": "A meghatalmazás nem található.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "A meghatalmazás állapotát csak az módosíthatja, aki adta, a birtokosa, az ülés elnöke vagy jegyzője, vagy egy rendszergazda.",
+        "The proxy status could not be changed.": "A meghatalmazás állapotát nem sikerült módosítani.",
+        "Proxy status changed.": "A meghatalmazás állapota módosult.",
+        "Choose a board and a valid year.": "Válasszon testületet és érvényes évet.",
+        "The governance data could not be loaded.": "Az irányítási adatokat nem sikerült betölteni.",
+        "Annual report generated.": "Az éves jelentés elkészült.",
+        "Unsupported export format: %s": "Nem támogatott exportformátum: %s",
+        "Report exported.": "A jelentés exportálva.",
+        "Report not found.": "A jelentés nem található.",
+        "The report could not be loaded.": "A jelentést nem sikerült betölteni."
     },
     "plurals": null
 }

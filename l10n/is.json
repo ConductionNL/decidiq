@@ -540,7 +540,19 @@
         "The motion does not belong to this meeting": "Tillagan tilheyrir ekki þessum fundi",
         "The revoted round is not a round on this motion": "Endurtekna umferðin er ekki umferð um þessa tillögu",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Aðeins formaður eða hlutverk sem flýtireglan leyfir má opna hraðaða umferð.",
-        "Only an urgent decision has an expedited round.": "Aðeins brýn ákvörðun hefur hraðaða umferð."
+        "Only an urgent decision has an expedited round.": "Aðeins brýn ákvörðun hefur hraðaða umferð.",
+        "Unknown proxy status: %s": "Óþekkt staða umboðs: %s",
+        "Proxy not found.": "Umboð fannst ekki.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Aðeins sá sem veitti umboðið, handhafi þess, formaður eða ritari fundarins eða stjórnandi má breyta stöðu þess.",
+        "The proxy status could not be changed.": "Ekki tókst að breyta stöðu umboðsins.",
+        "Proxy status changed.": "Staða umboðsins breytt.",
+        "Choose a board and a valid year.": "Veldu stjórn og gilt ár.",
+        "The governance data could not be loaded.": "Ekki tókst að hlaða inn stjórnunargögnum.",
+        "Annual report generated.": "Ársskýrsla búin til.",
+        "Unsupported export format: %s": "Útflutningssnið ekki stutt: %s",
+        "Report exported.": "Skýrsla flutt út.",
+        "Report not found.": "Skýrsla fannst ekki.",
+        "The report could not be loaded.": "Ekki tókst að hlaða inn skýrslunni."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Návrh nepatrí k tomuto zasadnutiu",
         "The revoted round is not a round on this motion": "Kolo opakovaného hlasovania nie je kolom k tomuto návrhu",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Urýchlené kolo môže otvoriť iba predseda alebo rola, ktorú povoľuje pravidlo naliehavosti.",
-        "Only an urgent decision has an expedited round.": "Urýchlené kolo má iba naliehavé rozhodnutie."
+        "Only an urgent decision has an expedited round.": "Urýchlené kolo má iba naliehavé rozhodnutie.",
+        "Unknown proxy status: %s": "Neznámy stav splnomocnenia: %s",
+        "Proxy not found.": "Splnomocnenie sa nenašlo.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Stav splnomocnenia môže zmeniť iba ten, kto ho udelil, jeho držiteľ, predseda alebo zapisovateľ schôdze alebo správca.",
+        "The proxy status could not be changed.": "Stav splnomocnenia sa nepodarilo zmeniť.",
+        "Proxy status changed.": "Stav splnomocnenia bol zmenený.",
+        "Choose a board and a valid year.": "Vyberte orgán a platný rok.",
+        "The governance data could not be loaded.": "Údaje o riadení sa nepodarilo načítať.",
+        "Annual report generated.": "Výročná správa bola vytvorená.",
+        "Unsupported export format: %s": "Nepodporovaný formát exportu: %s",
+        "Report exported.": "Správa bola exportovaná.",
+        "Report not found.": "Správa sa nenašla.",
+        "The report could not be loaded.": "Správu sa nepodarilo načítať."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

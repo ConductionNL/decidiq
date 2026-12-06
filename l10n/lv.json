@@ -541,7 +541,19 @@
         "The motion does not belong to this meeting": "Priekšlikums nepieder šai sanāksmei",
         "The revoted round is not a round on this motion": "Atkārtotās balsošanas kārta nav šī priekšlikuma kārta",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Paātrināto kārtu var atvērt tikai priekšsēdētājs vai loma, ko atļauj steidzamības politika.",
-        "Only an urgent decision has an expedited round.": "Paātrinātā kārta ir tikai steidzamam lēmumam."
+        "Only an urgent decision has an expedited round.": "Paātrinātā kārta ir tikai steidzamam lēmumam.",
+        "Unknown proxy status: %s": "Nezināms pilnvaras statuss: %s",
+        "Proxy not found.": "Pilnvara nav atrasta.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Pilnvaras statusu var mainīt tikai tās devējs, tās turētājs, sēdes vadītājs vai protokolētājs vai administrators.",
+        "The proxy status could not be changed.": "Pilnvaras statusu neizdevās mainīt.",
+        "Proxy status changed.": "Pilnvaras statuss ir mainīts.",
+        "Choose a board and a valid year.": "Izvēlieties institūciju un derīgu gadu.",
+        "The governance data could not be loaded.": "Pārvaldības datus neizdevās ielādēt.",
+        "Annual report generated.": "Gada pārskats ir izveidots.",
+        "Unsupported export format: %s": "Neatbalstīts eksporta formāts: %s",
+        "Report exported.": "Pārskats ir eksportēts.",
+        "Report not found.": "Pārskats nav atrasts.",
+        "The report could not be loaded.": "Pārskatu neizdevās ielādēt."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

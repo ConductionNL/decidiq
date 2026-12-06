@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Forslaget hører ikke til dette møtet",
         "The revoted round is not a round on this motion": "Den omavstemte runden er ikke en runde om dette forslaget",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Bare lederen eller en rolle som hasteregelen tillater, kan åpne den fremskyndede runden.",
-        "Only an urgent decision has an expedited round.": "Bare et hastevedtak har en fremskyndet runde."
+        "Only an urgent decision has an expedited round.": "Bare et hastevedtak har en fremskyndet runde.",
+        "Unknown proxy status: %s": "Ukjent status for fullmakten: %s",
+        "Proxy not found.": "Fullmakten ble ikke funnet.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Bare den som ga fullmakten, innehaveren, møtets leder eller sekretær eller en administrator kan endre statusen.",
+        "The proxy status could not be changed.": "Statusen til fullmakten kunne ikke endres.",
+        "Proxy status changed.": "Statusen til fullmakten er endret.",
+        "Choose a board and a valid year.": "Velg et organ og et gyldig år.",
+        "The governance data could not be loaded.": "Styringsdataene kunne ikke lastes inn.",
+        "Annual report generated.": "Årsrapport opprettet.",
+        "Unsupported export format: %s": "Eksportformatet støttes ikke: %s",
+        "Report exported.": "Rapport eksportert.",
+        "Report not found.": "Rapporten ble ikke funnet.",
+        "The report could not be loaded.": "Rapporten kunne ikke lastes inn."
     },
     "plurals": null
 }

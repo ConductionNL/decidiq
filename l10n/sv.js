@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Motionen hör inte till detta möte",
         "The revoted round is not a round on this motion": "Den omröstade omgången är inte en omgång om denna motion",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Endast ordföranden eller en roll som brådskandepolicyn tillåter får öppna den skyndsamma omgången.",
-        "Only an urgent decision has an expedited round.": "Endast ett brådskande beslut har en skyndsam omgång."
+        "Only an urgent decision has an expedited round.": "Endast ett brådskande beslut har en skyndsam omgång.",
+        "Unknown proxy status: %s": "Okänd status för fullmakten: %s",
+        "Proxy not found.": "Fullmakten hittades inte.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Endast den som gav fullmakten, dess innehavare, mötets ordförande eller sekreterare eller en administratör får ändra dess status.",
+        "The proxy status could not be changed.": "Fullmaktens status kunde inte ändras.",
+        "Proxy status changed.": "Fullmaktens status har ändrats.",
+        "Choose a board and a valid year.": "Välj ett organ och ett giltigt år.",
+        "The governance data could not be loaded.": "Styrningsdata kunde inte läsas in.",
+        "Annual report generated.": "Årsrapport skapad.",
+        "Unsupported export format: %s": "Exportformatet stöds inte: %s",
+        "Report exported.": "Rapport exporterad.",
+        "Report not found.": "Rapporten hittades inte.",
+        "The report could not be loaded.": "Rapporten kunde inte läsas in."
     },
     "nplurals=2; plural=(n != 1);"
 )

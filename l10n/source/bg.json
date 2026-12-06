@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Предложението не принадлежи към това заседание",
         "The revoted round is not a round on this motion": "Повторно гласуваният кръг не е кръг по това предложение",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Само председателят или роля, разрешена от политиката за спешност, може да открие ускорения кръг.",
-        "Only an urgent decision has an expedited round.": "Само спешно решение има ускорен кръг."
+        "Only an urgent decision has an expedited round.": "Само спешно решение има ускорен кръг.",
+        "Unknown proxy status: %s": "Неизвестен статус на пълномощното: %s",
+        "Proxy not found.": "Пълномощното не е намерено.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Статусът на пълномощното може да се промени само от този, който го е дал, неговия притежател, председателя или секретаря на заседанието или администратор.",
+        "The proxy status could not be changed.": "Статусът на пълномощното не можа да бъде променен.",
+        "Proxy status changed.": "Статусът на пълномощното е променен.",
+        "Choose a board and a valid year.": "Изберете орган и валидна година.",
+        "The governance data could not be loaded.": "Данните за управлението не можаха да бъдат заредени.",
+        "Annual report generated.": "Годишният отчет е създаден.",
+        "Unsupported export format: %s": "Неподдържан формат за експорт: %s",
+        "Report exported.": "Отчетът е експортиран.",
+        "Report not found.": "Отчетът не е намерен.",
+        "The report could not be loaded.": "Отчетът не можа да бъде зареден."
     },
     "plurals": null
 }

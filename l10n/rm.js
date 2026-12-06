@@ -4717,7 +4717,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "La moziun na fa betg part da questa radunanza",
         "The revoted round is not a round on this motion": "Il turn da votaziun repetì n'è betg in turn davart questa moziun",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Mo il president u ina rolla che la regla d'urgenza permetta po avrir il turn accelerà.",
-        "Only an urgent decision has an expedited round.": "Mo ina decisiun urgenta ha in turn accelerà."
+        "Only an urgent decision has an expedited round.": "Mo ina decisiun urgenta ha in turn accelerà.",
+        "Unknown proxy status: %s": "Status nunenconuschent da la procura: %s",
+        "Proxy not found.": "Betg chattà la procura.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Mo tgi che ha dà la procura, ses possessur, il president u il secretari da la sesida u in administratur dastga midar ses status.",
+        "The proxy status could not be changed.": "Impussibel da midar il status da la procura.",
+        "Proxy status changed.": "Midà il status da la procura.",
+        "Choose a board and a valid year.": "Tscherna in gremi ed in onn valid.",
+        "The governance data could not be loaded.": "Impussibel da chargiar las datas da la gestiun.",
+        "Annual report generated.": "Generà il rapport annual.",
+        "Unsupported export format: %s": "Format d'export betg sustegnì: %s",
+        "Report exported.": "Exportà il rapport.",
+        "Report not found.": "Betg chattà il rapport.",
+        "The report could not be loaded.": "Impussibel da chargiar il rapport."
     },
     "nplurals=1; plural=0;"
 )

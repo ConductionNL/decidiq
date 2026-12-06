@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Ходатайство не относится к этому заседанию",
         "The revoted round is not a round on this motion": "Переголосованный раунд не является раундом по этому ходатайству",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Открыть ускоренный раунд может только председатель или роль, разрешённая политикой срочности.",
-        "Only an urgent decision has an expedited round.": "Ускоренный раунд есть только у срочного решения."
+        "Only an urgent decision has an expedited round.": "Ускоренный раунд есть только у срочного решения.",
+        "Unknown proxy status: %s": "Неизвестный статус доверенности: %s",
+        "Proxy not found.": "Доверенность не найдена.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Изменить статус доверенности может только тот, кто её выдал, её держатель, председатель или секретарь заседания либо администратор.",
+        "The proxy status could not be changed.": "Не удалось изменить статус доверенности.",
+        "Proxy status changed.": "Статус доверенности изменён.",
+        "Choose a board and a valid year.": "Выберите орган и правильный год.",
+        "The governance data could not be loaded.": "Не удалось загрузить данные об управлении.",
+        "Annual report generated.": "Годовой отчёт создан.",
+        "Unsupported export format: %s": "Неподдерживаемый формат экспорта: %s",
+        "Report exported.": "Отчёт экспортирован.",
+        "Report not found.": "Отчёт не найден.",
+        "The report could not be loaded.": "Не удалось загрузить отчёт."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

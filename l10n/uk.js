@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Пропозиція не належить до цього засідання",
         "The revoted round is not a round on this motion": "Раунд повторного голосування не є раундом щодо цієї пропозиції",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Відкрити прискорений раунд може лише голова або роль, яку дозволяє політика терміновості.",
-        "Only an urgent decision has an expedited round.": "Прискорений раунд має лише термінове рішення."
+        "Only an urgent decision has an expedited round.": "Прискорений раунд має лише термінове рішення.",
+        "Unknown proxy status: %s": "Невідомий статус довіреності: %s",
+        "Proxy not found.": "Довіреність не знайдено.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Змінити статус довіреності може лише той, хто її видав, її утримувач, голова чи секретар засідання або адміністратор.",
+        "The proxy status could not be changed.": "Не вдалося змінити статус довіреності.",
+        "Proxy status changed.": "Статус довіреності змінено.",
+        "Choose a board and a valid year.": "Виберіть орган і правильний рік.",
+        "The governance data could not be loaded.": "Не вдалося завантажити дані про врядування.",
+        "Annual report generated.": "Річний звіт створено.",
+        "Unsupported export format: %s": "Непідтримуваний формат експорту: %s",
+        "Report exported.": "Звіт експортовано.",
+        "Report not found.": "Звіт не знайдено.",
+        "The report could not be loaded.": "Не вдалося завантажити звіт."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

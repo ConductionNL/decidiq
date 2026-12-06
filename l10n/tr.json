@@ -539,7 +539,19 @@
         "The motion does not belong to this meeting": "Önerge bu toplantıya ait değil",
         "The revoted round is not a round on this motion": "Yeniden oylanan tur bu önergeye ait bir tur değil",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Hızlandırılmış turu yalnızca başkan veya aciliyet politikasının izin verdiği bir rol açabilir.",
-        "Only an urgent decision has an expedited round.": "Yalnızca acil bir kararın hızlandırılmış turu olur."
+        "Only an urgent decision has an expedited round.": "Yalnızca acil bir kararın hızlandırılmış turu olur.",
+        "Unknown proxy status: %s": "Bilinmeyen vekâlet durumu: %s",
+        "Proxy not found.": "Vekâlet bulunamadı.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Vekâletin durumunu yalnızca vekâleti veren, sahibi, toplantının başkanı veya sekreteri ya da bir yönetici değiştirebilir.",
+        "The proxy status could not be changed.": "Vekâletin durumu değiştirilemedi.",
+        "Proxy status changed.": "Vekâletin durumu değiştirildi.",
+        "Choose a board and a valid year.": "Bir kurul ve geçerli bir yıl seçin.",
+        "The governance data could not be loaded.": "Yönetişim verileri yüklenemedi.",
+        "Annual report generated.": "Yıllık rapor oluşturuldu.",
+        "Unsupported export format: %s": "Desteklenmeyen dışa aktarma biçimi: %s",
+        "Report exported.": "Rapor dışa aktarıldı.",
+        "Report not found.": "Rapor bulunamadı.",
+        "The report could not be loaded.": "Rapor yüklenemedi."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

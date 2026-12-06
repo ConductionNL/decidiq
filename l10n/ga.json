@@ -542,7 +542,19 @@
         "The motion does not belong to this meeting": "Ní bhaineann an rún leis an gcruinniú seo",
         "The revoted round is not a round on this motion": "Ní babhta ar an rún seo é an babhta athvótála",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Ní féidir ach leis an gcathaoirleach nó le ról a cheadaíonn an beartas práinne an babhta brostaithe a oscailt.",
-        "Only an urgent decision has an expedited round.": "Níl babhta brostaithe ag aon chinneadh ach cinneadh práinneach."
+        "Only an urgent decision has an expedited round.": "Níl babhta brostaithe ag aon chinneadh ach cinneadh práinneach.",
+        "Unknown proxy status: %s": "Stádas seachvótála anaithnid: %s",
+        "Proxy not found.": "Níor aimsíodh an seachvótáil.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Ní féidir ach leis an duine a thug an seachvótáil, a sealbhóir, cathaoirleach nó cléireach an chruinnithe, nó riarthóir a stádas a athrú.",
+        "The proxy status could not be changed.": "Níorbh fhéidir stádas na seachvótála a athrú.",
+        "Proxy status changed.": "Athraíodh stádas na seachvótála.",
+        "Choose a board and a valid year.": "Roghnaigh bord agus bliain bhailí.",
+        "The governance data could not be loaded.": "Níorbh fhéidir na sonraí rialachais a lódáil.",
+        "Annual report generated.": "Gineadh an tuarascáil bhliantúil.",
+        "Unsupported export format: %s": "Formáid easpórtála nach dtacaítear léi: %s",
+        "Report exported.": "Easpórtáladh an tuarascáil.",
+        "Report not found.": "Níor aimsíodh an tuarascáil.",
+        "The report could not be loaded.": "Níorbh fhéidir an tuarascáil a lódáil."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
