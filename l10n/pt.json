@@ -537,7 +537,19 @@
         "The motion does not belong to this meeting": "A moção não pertence a esta reunião",
         "The revoted round is not a round on this motion": "A ronda revotada não é uma ronda sobre esta moção",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Apenas o presidente ou uma função permitida pela política de urgência pode abrir a ronda acelerada.",
-        "Only an urgent decision has an expedited round.": "Apenas uma decisão urgente tem uma ronda acelerada."
+        "Only an urgent decision has an expedited round.": "Apenas uma decisão urgente tem uma ronda acelerada.",
+        "Unknown proxy status: %s": "Estado da procuração desconhecido: %s",
+        "Proxy not found.": "Procuração não encontrada.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Só quem deu a procuração, o seu titular, o presidente ou o secretário da reunião, ou um administrador podem alterar o seu estado.",
+        "The proxy status could not be changed.": "Não foi possível alterar o estado da procuração.",
+        "Proxy status changed.": "Estado da procuração alterado.",
+        "Choose a board and a valid year.": "Escolha um órgão e um ano válido.",
+        "The governance data could not be loaded.": "Não foi possível carregar os dados de governação.",
+        "Annual report generated.": "Relatório anual gerado.",
+        "Unsupported export format: %s": "Formato de exportação não suportado: %s",
+        "Report exported.": "Relatório exportado.",
+        "Report not found.": "Relatório não encontrado.",
+        "The report could not be loaded.": "Não foi possível carregar o relatório."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -3,7 +3,7 @@
         "returns": {
             "success": false,
             "report": null,
-            "message": "boardId and a valid 4-digit year are required."
+            "message": "Choose a board and a valid year."
         },
         "calls": []
     },
@@ -11,7 +11,7 @@
         "returns": {
             "success": false,
             "report": null,
-            "message": "boardId and a valid 4-digit year are required."
+            "message": "Choose a board and a valid year."
         },
         "calls": []
     },
@@ -19,7 +19,7 @@
         "returns": {
             "success": false,
             "report": null,
-            "message": "boardId and a valid 4-digit year are required."
+            "message": "Choose a board and a valid year."
         },
         "calls": []
     },
@@ -136,7 +136,7 @@
         "returns": {
             "success": false,
             "report": null,
-            "message": "Failed to load governance data."
+            "message": "The governance data could not be loaded."
         },
         "calls": [
             {
@@ -715,7 +715,7 @@
             "success": false,
             "body": "",
             "contentType": "text/plain",
-            "message": "Failed to load report."
+            "message": "The report could not be loaded."
         },
         "calls": [
             {

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -97,12 +98,30 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @param LoggerInterface $logger Logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
+	}//end translate()
 
 	/**
 	 * Generate an annual governance report scoped to a single board.
@@ -116,17 +135,17 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 */
 	public function generateAnnualReport(string $boardId, int $year): array {
 		if ($boardId === '' || $year < 1900 || $year > 9999) {
-			return ['success' => false, 'report' => null, 'message' => 'boardId and a valid 4-digit year are required.'];
+			return ['success' => false, 'report' => null, 'message' => $this->translate(text: 'Choose a board and a valid year.')];
 		}
 
 		$data = $this->loadGovernanceData(boardId: $boardId);
 		if ($data === null) {
-			return ['success' => false, 'report' => null, 'message' => 'Failed to load governance data.'];
+			return ['success' => false, 'report' => null, 'message' => $this->translate(text: 'The governance data could not be loaded.')];
 		}
 
 		$scope = ['boardIntegration' => $boardId, 'year' => $year];
 		$report = $this->annualReport(scope: $scope, rows: $this->yearRows(data: $data, year: $year));
-		return ['success' => true, 'report' => $this->persistReport(report: $report), 'message' => 'Annual report generated.'];
+		return ['success' => true, 'report' => $this->persistReport(report: $report), 'message' => $this->translate(text: 'Annual report generated.')];
 
 	}//end generateAnnualReport()
 
@@ -304,7 +323,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	public function exportReport(string $reportId, string $format = 'json'): array {
 		$format = strtolower($format);
 		if (in_array($format, ['json', 'csv'], true) === false) {
-			return $this->exportFailure(message: 'Unsupported export format: ' . $format);
+			return $this->exportFailure(message: $this->translate(text: 'Unsupported export format: %s', params: [$format]));
 		}
 
 		$report = $this->loadReport(reportId: $reportId);
@@ -313,11 +332,11 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 		}
 
 		if ($format === 'csv') {
-			return ['success' => true, 'body' => $this->reportCsv(report: $report), 'contentType' => 'text/csv', 'message' => 'Report exported.'];
+			return ['success' => true, 'body' => $this->reportCsv(report: $report), 'contentType' => 'text/csv', 'message' => $this->translate(text: 'Report exported.')];
 		}
 
 		$body = (string)json_encode($report, (JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
-		return ['success' => true, 'body' => $body, 'contentType' => 'application/json', 'message' => 'Report exported.'];
+		return ['success' => true, 'body' => $body, 'contentType' => 'application/json', 'message' => $this->translate(text: 'Report exported.')];
 
 	}//end exportReport()
 
@@ -334,13 +353,13 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 		try {
 			$entity = $this->objectService->find(id: $reportId, options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA));
 			if ($entity === null) {
-				return 'Report not found.';
+				return $this->translate(text: 'Report not found.');
 			}
 
 			return $entity->getObject();
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: GovernanceReportingService::exportReport failed', ['exception' => $e->getMessage()]);
-			return 'Failed to load report.';
+			return $this->translate(text: 'The report could not be loaded.');
 		}
 
 	}//end loadReport()

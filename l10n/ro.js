@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Moțiunea nu aparține acestei ședințe",
         "The revoted round is not a round on this motion": "Runda revotată nu este o rundă pentru această moțiune",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Doar președintele sau un rol permis de politica de urgență poate deschide runda accelerată.",
-        "Only an urgent decision has an expedited round.": "Doar o decizie urgentă are o rundă accelerată."
+        "Only an urgent decision has an expedited round.": "Doar o decizie urgentă are o rundă accelerată.",
+        "Unknown proxy status: %s": "Stare necunoscută a procurii: %s",
+        "Proxy not found.": "Procura nu a fost găsită.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Doar cel care a dat procura, titularul ei, președintele sau secretarul ședinței ori un administrator îi poate schimba starea.",
+        "The proxy status could not be changed.": "Starea procurii nu a putut fi schimbată.",
+        "Proxy status changed.": "Starea procurii a fost schimbată.",
+        "Choose a board and a valid year.": "Alegeți un organ și un an valid.",
+        "The governance data could not be loaded.": "Datele de guvernanță nu au putut fi încărcate.",
+        "Annual report generated.": "Raportul anual a fost generat.",
+        "Unsupported export format: %s": "Format de export neacceptat: %s",
+        "Report exported.": "Raportul a fost exportat.",
+        "Report not found.": "Raportul nu a fost găsit.",
+        "The report could not be loaded.": "Raportul nu a putut fi încărcat."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

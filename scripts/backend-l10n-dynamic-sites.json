@@ -432,6 +432,14 @@
 		"lib/Service/ExpeditedRoundService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ProxyVoteService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/GovernanceReportingService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
 		}
 	}
 }

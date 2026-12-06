@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Ehdotus ei kuulu tähän kokoukseen",
         "The revoted round is not a round on this motion": "Uusintaäänestyksen kierros ei ole tämän ehdotuksen kierros",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Vain puheenjohtaja tai kiireellisyyssäännön sallima rooli voi avata kiirehdityn kierroksen.",
-        "Only an urgent decision has an expedited round.": "Vain kiireellisellä päätöksellä on kiirehditty kierros."
+        "Only an urgent decision has an expedited round.": "Vain kiireellisellä päätöksellä on kiirehditty kierros.",
+        "Unknown proxy status: %s": "Valtakirjan tuntematon tila: %s",
+        "Proxy not found.": "Valtakirjaa ei löytynyt.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Vain valtakirjan antaja, sen haltija, kokouksen puheenjohtaja tai sihteeri tai ylläpitäjä voi muuttaa sen tilaa.",
+        "The proxy status could not be changed.": "Valtakirjan tilaa ei voitu muuttaa.",
+        "Proxy status changed.": "Valtakirjan tila muutettu.",
+        "Choose a board and a valid year.": "Valitse toimielin ja kelvollinen vuosi.",
+        "The governance data could not be loaded.": "Hallintotietoja ei voitu ladata.",
+        "Annual report generated.": "Vuosiraportti luotu.",
+        "Unsupported export format: %s": "Vientimuotoa ei tueta: %s",
+        "Report exported.": "Raportti viety.",
+        "Report not found.": "Raporttia ei löytynyt.",
+        "The report could not be loaded.": "Raporttia ei voitu ladata."
     },
     "plurals": null
 }

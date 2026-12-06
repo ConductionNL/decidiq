@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Η πρόταση δεν ανήκει σε αυτή τη συνεδρίαση",
         "The revoted round is not a round on this motion": "Ο γύρος επαναψηφοφορίας δεν είναι γύρος για αυτή την πρόταση",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Μόνο ο πρόεδρος ή ένας ρόλος που επιτρέπει η πολιτική επείγοντος μπορεί να ανοίξει τον επισπευσμένο γύρο.",
-        "Only an urgent decision has an expedited round.": "Μόνο μια επείγουσα απόφαση έχει επισπευσμένο γύρο."
+        "Only an urgent decision has an expedited round.": "Μόνο μια επείγουσα απόφαση έχει επισπευσμένο γύρο.",
+        "Unknown proxy status: %s": "Άγνωστη κατάσταση εξουσιοδότησης: %s",
+        "Proxy not found.": "Η εξουσιοδότηση δεν βρέθηκε.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Μόνο όποιος έδωσε την εξουσιοδότηση, ο κάτοχός της, ο πρόεδρος ή ο γραμματέας της συνεδρίασης ή ένας διαχειριστής μπορεί να αλλάξει την κατάστασή της.",
+        "The proxy status could not be changed.": "Δεν ήταν δυνατή η αλλαγή της κατάστασης της εξουσιοδότησης.",
+        "Proxy status changed.": "Η κατάσταση της εξουσιοδότησης άλλαξε.",
+        "Choose a board and a valid year.": "Επιλέξτε όργανο και έγκυρο έτος.",
+        "The governance data could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των δεδομένων διακυβέρνησης.",
+        "Annual report generated.": "Η ετήσια έκθεση δημιουργήθηκε.",
+        "Unsupported export format: %s": "Μη υποστηριζόμενη μορφή εξαγωγής: %s",
+        "Report exported.": "Η έκθεση εξήχθη.",
+        "Report not found.": "Η έκθεση δεν βρέθηκε.",
+        "The report could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της έκθεσης."
     },
     "plurals": null
 }

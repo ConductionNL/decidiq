@@ -4719,7 +4719,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Prijedlog ne pripada ovoj sjednici",
         "The revoted round is not a round on this motion": "Ponovljeni krug glasanja nije krug za ovaj prijedlog",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Ubrzani krug može otvoriti samo predsjedavajući ili uloga koju dozvoljava pravilo o hitnosti.",
-        "Only an urgent decision has an expedited round.": "Ubrzani krug ima samo hitna odluka."
+        "Only an urgent decision has an expedited round.": "Ubrzani krug ima samo hitna odluka.",
+        "Unknown proxy status: %s": "Nepoznat status punomoći: %s",
+        "Proxy not found.": "Punomoć nije pronađena.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Status punomoći može promijeniti samo onaj ko ju je dao, njen nosilac, predsjedavajući ili zapisničar sjednice ili administrator.",
+        "The proxy status could not be changed.": "Status punomoći nije moguće promijeniti.",
+        "Proxy status changed.": "Status punomoći je promijenjen.",
+        "Choose a board and a valid year.": "Odaberite organ i važeću godinu.",
+        "The governance data could not be loaded.": "Podatke o upravljanju nije moguće učitati.",
+        "Annual report generated.": "Godišnji izvještaj je napravljen.",
+        "Unsupported export format: %s": "Format izvoza nije podržan: %s",
+        "Report exported.": "Izvještaj je izvezen.",
+        "Report not found.": "Izvještaj nije pronađen.",
+        "The report could not be loaded.": "Izvještaj nije moguće učitati."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

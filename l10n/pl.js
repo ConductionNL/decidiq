@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "Wniosek nie należy do tego spotkania",
         "The revoted round is not a round on this motion": "Runda ponownego głosowania nie jest rundą dotyczącą tego wniosku",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Przyspieszoną rundę może otworzyć tylko przewodniczący lub rola dopuszczona przez zasady trybu pilnego.",
-        "Only an urgent decision has an expedited round.": "Przyspieszoną rundę ma tylko pilna decyzja."
+        "Only an urgent decision has an expedited round.": "Przyspieszoną rundę ma tylko pilna decyzja.",
+        "Unknown proxy status: %s": "Nieznany status pełnomocnictwa: %s",
+        "Proxy not found.": "Nie znaleziono pełnomocnictwa.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Tylko osoba, która udzieliła pełnomocnictwa, jego posiadacz, przewodniczący lub sekretarz posiedzenia albo administrator może zmienić jego status.",
+        "The proxy status could not be changed.": "Nie udało się zmienić statusu pełnomocnictwa.",
+        "Proxy status changed.": "Status pełnomocnictwa został zmieniony.",
+        "Choose a board and a valid year.": "Wybierz organ i prawidłowy rok.",
+        "The governance data could not be loaded.": "Nie udało się wczytać danych o zarządzaniu.",
+        "Annual report generated.": "Utworzono raport roczny.",
+        "Unsupported export format: %s": "Nieobsługiwany format eksportu: %s",
+        "Report exported.": "Raport został wyeksportowany.",
+        "Report not found.": "Nie znaleziono raportu.",
+        "The report could not be loaded.": "Nie udało się wczytać raportu."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

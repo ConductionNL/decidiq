@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "Mocioni nuk i përket kësaj mbledhjeje",
         "The revoted round is not a round on this motion": "Raundi i rivotuar nuk është raund për këtë mocion",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Vetëm kryetari ose një rol që e lejon politika e urgjencës mund ta hapë raundin e përshpejtuar.",
-        "Only an urgent decision has an expedited round.": "Vetëm një vendim urgjent ka raund të përshpejtuar."
+        "Only an urgent decision has an expedited round.": "Vetëm një vendim urgjent ka raund të përshpejtuar.",
+        "Unknown proxy status: %s": "Status i panjohur i prokurës: %s",
+        "Proxy not found.": "Prokura nuk u gjet.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Vetëm ai që dha prokurën, mbajtësi i saj, kryetari ose sekretari i mbledhjes ose një administrator mund ta ndryshojë statusin e saj.",
+        "The proxy status could not be changed.": "Statusi i prokurës nuk mund të ndryshohej.",
+        "Proxy status changed.": "Statusi i prokurës u ndryshua.",
+        "Choose a board and a valid year.": "Zgjidhni një organ dhe një vit të vlefshëm.",
+        "The governance data could not be loaded.": "Të dhënat e qeverisjes nuk mund të ngarkoheshin.",
+        "Annual report generated.": "Raporti vjetor u krijua.",
+        "Unsupported export format: %s": "Format eksporti i pambështetur: %s",
+        "Report exported.": "Raporti u eksportua.",
+        "Report not found.": "Raporti nuk u gjet.",
+        "The report could not be loaded.": "Raporti nuk mund të ngarkohej."
     },
     "plurals": null
 }

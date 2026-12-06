@@ -4759,7 +4759,19 @@
         "The motion does not belong to this meeting": "La mozione non appartiene a questa riunione",
         "The revoted round is not a round on this motion": "Il turno rivotato non è un turno su questa mozione",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Solo il presidente o un ruolo consentito dalla regola di urgenza può aprire il turno accelerato.",
-        "Only an urgent decision has an expedited round.": "Solo una decisione urgente ha un turno accelerato."
+        "Only an urgent decision has an expedited round.": "Solo una decisione urgente ha un turno accelerato.",
+        "Unknown proxy status: %s": "Stato della delega sconosciuto: %s",
+        "Proxy not found.": "Delega non trovata.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Solo chi ha conferito la delega, il suo titolare, il presidente o il segretario della riunione, o un amministratore può modificarne lo stato.",
+        "The proxy status could not be changed.": "Impossibile modificare lo stato della delega.",
+        "Proxy status changed.": "Stato della delega modificato.",
+        "Choose a board and a valid year.": "Scegli un organo e un anno valido.",
+        "The governance data could not be loaded.": "Impossibile caricare i dati di governance.",
+        "Annual report generated.": "Relazione annuale generata.",
+        "Unsupported export format: %s": "Formato di esportazione non supportato: %s",
+        "Report exported.": "Relazione esportata.",
+        "Report not found.": "Relazione non trovata.",
+        "The report could not be loaded.": "Impossibile caricare la relazione."
     },
     "plurals": null
 }

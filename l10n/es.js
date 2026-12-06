@@ -4748,7 +4748,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "La moción no pertenece a esta reunión",
         "The revoted round is not a round on this motion": "La ronda de nueva votación no es una ronda sobre esta moción",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Solo el presidente o un rol que permita la política de urgencia puede abrir la ronda abreviada.",
-        "Only an urgent decision has an expedited round.": "Solo una decisión urgente tiene una ronda abreviada."
+        "Only an urgent decision has an expedited round.": "Solo una decisión urgente tiene una ronda abreviada.",
+        "Unknown proxy status: %s": "Estado de delegación desconocido: %s",
+        "Proxy not found.": "Delegación no encontrada.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Solo quien otorgó la delegación, su titular, el presidente o el secretario de la reunión, o un administrador pueden cambiar su estado.",
+        "The proxy status could not be changed.": "No se pudo cambiar el estado de la delegación.",
+        "Proxy status changed.": "Estado de la delegación cambiado.",
+        "Choose a board and a valid year.": "Elija un órgano y un año válido.",
+        "The governance data could not be loaded.": "No se pudieron cargar los datos de gobierno.",
+        "Annual report generated.": "Informe anual generado.",
+        "Unsupported export format: %s": "Formato de exportación no admitido: %s",
+        "Report exported.": "Informe exportado.",
+        "Report not found.": "Informe no encontrado.",
+        "The report could not be loaded.": "No se pudo cargar el informe."
     },
     "nplurals=2; plural=(n != 1);"
 )

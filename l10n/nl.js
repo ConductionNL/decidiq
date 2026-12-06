@@ -5118,7 +5118,19 @@ OC.L10N.register(
         "The motion does not belong to this meeting": "De motie hoort niet bij deze vergadering",
         "The revoted round is not a round on this motion": "De herstemde ronde is geen ronde over deze motie",
         "Only the chair or a role the urgency policy allows may open the expedited round.": "Alleen de voorzitter of een rol die het spoedbeleid toestaat, mag de versnelde ronde openen.",
-        "Only an urgent decision has an expedited round.": "Alleen een spoedbesluit heeft een versnelde ronde."
+        "Only an urgent decision has an expedited round.": "Alleen een spoedbesluit heeft een versnelde ronde.",
+        "Unknown proxy status: %s": "Onbekende status van de volmacht: %s",
+        "Proxy not found.": "Volmacht niet gevonden.",
+        "Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.": "Alleen wie de volmacht gaf, de houder, de voorzitter of griffier van de vergadering, of een beheerder mag de status wijzigen.",
+        "The proxy status could not be changed.": "De status van de volmacht kon niet worden gewijzigd.",
+        "Proxy status changed.": "Status van de volmacht gewijzigd.",
+        "Choose a board and a valid year.": "Kies een bestuur en een geldig jaar.",
+        "The governance data could not be loaded.": "De bestuursgegevens konden niet worden geladen.",
+        "Annual report generated.": "Jaarverslag gemaakt.",
+        "Unsupported export format: %s": "Exportformaat niet ondersteund: %s",
+        "Report exported.": "Verslag geëxporteerd.",
+        "Report not found.": "Verslag niet gevonden.",
+        "The report could not be loaded.": "Het verslag kon niet worden geladen."
     },
     "nplurals=2; plural=(n != 1);"
 )
