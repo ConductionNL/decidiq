@@ -35,6 +35,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -54,6 +55,7 @@ class CaseSystemController extends Controller {
 	 * @param CaseExchangeRecordsInterface       $records       The exchange records.
 	 * @param TranscriptionStaffGuardInterface   $guard         Chair or secretary of the meeting.
 	 * @param ObjectServiceInterface    $objectService OpenRegister object service (the caller's own read).
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
 	 */
@@ -65,9 +67,21 @@ class CaseSystemController extends Controller {
 		private readonly CaseExchangeRecordsInterface $records,
 		private readonly TranscriptionStaffGuardInterface $guard,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Whether a case system is connected, so the screens know whether to offer case actions.
@@ -193,11 +207,11 @@ class CaseSystemController extends Controller {
 		try {
 			$item = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		} catch (\Exception $e) {
-			return new JSONResponse(['message' => 'The agenda item could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		if ($item === null) {
-			return new JSONResponse(['message' => 'Agenda item not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: (string)($item->getObject()['meeting'] ?? ''));

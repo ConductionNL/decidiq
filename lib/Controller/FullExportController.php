@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\BackgroundJob\IJobList;
 use OCP\Files\NotFoundException;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -51,6 +52,7 @@ class FullExportController extends Controller {
 	 * @param FullExportServiceInterface $exportService The export store.
 	 * @param IJobList          $jobList       Background jobs.
 	 * @param IUserSession      $userSession   The signed-in administrator.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
 	 */
@@ -59,9 +61,21 @@ class FullExportController extends Controller {
 		private readonly FullExportServiceInterface $exportService,
 		private readonly IJobList $jobList,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Queue the export; the administrator is notified when it is ready.
@@ -114,7 +128,7 @@ class FullExportController extends Controller {
 		try {
 			$file = $this->exportService->open(name: $name);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => 'No such export.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], Http::STATUS_NOT_FOUND);
 		}
 
 		// Streamed: a full export can be larger than the PHP memory limit.

@@ -37,6 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -59,6 +60,7 @@ class DossierDispositionController extends Controller {
 	 * @param DossierCategoryInterface    $categories   Sets a dossier's own Selectielijst category
 	 * @param IUserSession       $userSession  User session
 	 * @param LoggerInterface    $logger       Logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
 	 */
@@ -69,9 +71,21 @@ class DossierDispositionController extends Controller {
 		private readonly DossierCategoryInterface $categories,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Where the dossier goes and whether OpenRegister can take it there now.
@@ -202,7 +216,10 @@ class DossierDispositionController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
-			return new JSONResponse(['message' => 'The dossier could not be handed to OpenRegister.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
+				Http::STATUS_INTERNAL_SERVER_ERROR
+			);
 		}
 	}//end respond()
 }//end class

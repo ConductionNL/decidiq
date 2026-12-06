@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -51,6 +52,7 @@ class PaperConversionController extends Controller {
 	 * @param ObjectServiceInterface   $objectService The OpenRegister object service.
 	 * @param AgendaAuthorizationGuardInterface $guard         Chair, secretary or admin of a meeting.
 	 * @param IJobList                 $jobList       The background job list.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
 	 */
@@ -59,9 +61,21 @@ class PaperConversionController extends Controller {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly AgendaAuthorizationGuardInterface $guard,
 		private readonly IJobList $jobList,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Queue a new conversion of one paper.
@@ -82,7 +96,10 @@ class PaperConversionController extends Controller {
 		}
 
 		if (in_array($schema, ['agenda-item', 'meeting'], true) === false) {
-			return new JSONResponse(['message' => 'Papers are converted for meetings and agenda items only.'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'Papers are converted for meetings and agenda items only.')],
+				Http::STATUS_BAD_REQUEST
+			);
 		}
 
 		$data = $this->readObject(schema: $schema, objectId: $objectId);
@@ -101,7 +118,7 @@ class PaperConversionController extends Controller {
 		}
 
 		if ($this->recordsPaper(data: $data, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => 'This file is not a paper of this page.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this page.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$this->jobList->add(ConvertPaperToPdfJob::class, ['fileId' => $fileId, 'objectId' => $objectId, 'schema' => $schema]);
@@ -127,11 +144,11 @@ class PaperConversionController extends Controller {
 				_multitenancy: false
 			);
 		} catch (\Throwable) {
-			return new JSONResponse(['message' => 'The papers of this page could not be read.'], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'The papers of this page could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		if ($object === null) {
-			return new JSONResponse(['message' => 'Not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $object->getObject();

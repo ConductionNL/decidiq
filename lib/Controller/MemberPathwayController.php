@@ -38,6 +38,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -61,6 +62,7 @@ class MemberPathwayController extends Controller {
 	 * @param OnboardingProvisioningService $provisioning Granting and revoking groups.
 	 * @param InductionPackService          $inductionPack Delivering the induction documents.
 	 * @param RosterTurnoverService         $turnover      Suggesting and creating onboardings and offboardings.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
@@ -69,9 +71,21 @@ class MemberPathwayController extends Controller {
 		private readonly OnboardingProvisioningService $provisioning,
 		private readonly InductionPackService $inductionPack,
 		private readonly RosterTurnoverService $turnover,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Grant a joining member the groups of their role on the body.
@@ -212,12 +226,12 @@ class MemberPathwayController extends Controller {
 		}
 
 		if ($this->turnover->bodyExists(bodyId: $bodyId) === false) {
-			return new JSONResponse(['message' => 'Not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->guard->mayManage(userId: $uid, bodyId: $bodyId) === false) {
 			return new JSONResponse(
-				['message' => 'Only the secretariat of this body may do this.'],
+				['message' => $this->translate(text: 'Only the secretariat of this body may do this.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -243,12 +257,12 @@ class MemberPathwayController extends Controller {
 
 		$bodyId = $this->provisioning->bodyOf(schema: $schema, id: $id);
 		if ($bodyId === null) {
-			return new JSONResponse(['message' => 'Not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->guard->mayManage(userId: $uid, bodyId: $bodyId) === false) {
 			return new JSONResponse(
-				['message' => 'Only the secretariat of this body may do this.'],
+				['message' => $this->translate(text: 'Only the secretariat of this body may do this.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

@@ -35,6 +35,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,7 @@ class MemberCompetenceController extends Controller {
 	 * @param MemberCompetenceServiceInterface $competences The competence writes
 	 * @param IUserSession            $userSession User session
 	 * @param LoggerInterface         $logger      Logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
@@ -63,9 +65,21 @@ class MemberCompetenceController extends Controller {
 		private readonly MemberCompetenceServiceInterface $competences,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Add a competence to a body. Body: governanceBody, name, description,
@@ -199,7 +213,7 @@ class MemberCompetenceController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: competence write failed', ['exception' => $e]);
-			return new JSONResponse(['message' => 'The competence could not be saved.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

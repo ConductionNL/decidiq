@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -58,15 +59,28 @@ class AuditLogController extends Controller {
 	 * @param AuditLogServiceInterface $auditLogService The audit log service
 	 * @param IUserSession $userSession The user session
 	 * @param IGroupManager $groupManager NC group manager (admin check)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly AuditLogServiceInterface $auditLogService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Query the audit log.
@@ -100,7 +114,7 @@ class AuditLogController extends Controller {
 
 		$result = $this->auditLogService->query($filters);
 		if ($result['success'] === false) {
-			return new JSONResponse(['message' => 'Failed to query audit log.'], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to query audit log.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return new JSONResponse(
@@ -151,7 +165,7 @@ class AuditLogController extends Controller {
 
 		$result = $this->auditLogService->export($startDate, $endDate, $format);
 		if ($result['success'] === false) {
-			return new JSONResponse(['message' => 'Failed to export audit log.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to export audit log.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$contentType = 'application/json';

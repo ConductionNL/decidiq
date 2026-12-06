@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -50,6 +51,7 @@ class LiveMeetingController extends Controller {
 	 * @param IUserSession $userSession The current user session
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param ParticipantResolverInterface $participantResolver Participant resolver for meeting-based access checks
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
@@ -59,9 +61,21 @@ class LiveMeetingController extends Controller {
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
 		private ParticipantResolverInterface $participantResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Verify that the caller is an NC admin or holds a chair/secretary role for the meeting.
@@ -150,7 +164,7 @@ class LiveMeetingController extends Controller {
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 404);
 		} catch (\Exception $e) {
-			return self::failureResponse(exception: $e);
+			return $this->failureResponse(exception: $e);
 		}//end try
 	}//end recordLiveDecision()
 
@@ -194,11 +208,11 @@ class LiveMeetingController extends Controller {
 	 *
 	 * @return JSONResponse The error response
 	 */
-	private static function failureResponse(\Exception $exception): JSONResponse {
+	private function failureResponse(\Exception $exception): JSONResponse {
 		if ((int)$exception->getCode() === 409) {
 			return new JSONResponse(['error' => $exception->getMessage()], 409);
 		}
 
-		return new JSONResponse(['error' => 'Internal server error.'], 500);
+		return new JSONResponse(['error' => $this->translate(text: 'Internal server error.')], 500);
 	}//end failureResponse()
 }//end class

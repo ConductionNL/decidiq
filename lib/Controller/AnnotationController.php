@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -59,6 +60,7 @@ class AnnotationController extends Controller {
 	 * @param AnnotationService $annotations The annotation reads and writes
 	 * @param IUserSession      $userSession User session
 	 * @param LoggerInterface   $logger      Logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
 	 */
@@ -67,9 +69,21 @@ class AnnotationController extends Controller {
 		private readonly AnnotationService $annotations,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The annotations of a document the caller may see, every version.
@@ -217,7 +231,7 @@ class AnnotationController extends Controller {
 			return $this->download(body: $json, filename: 'annotations.json', contentType: 'application/json; charset=utf-8');
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation export failed', ['exception' => $e]);
-			return new JSONResponse(['message' => 'The annotations could not be exported.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotations could not be exported.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end export()
 
@@ -280,7 +294,7 @@ class AnnotationController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
-			return new JSONResponse(['message' => 'The annotation request failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

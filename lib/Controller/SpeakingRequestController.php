@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -49,14 +50,27 @@ class SpeakingRequestController extends Controller {
 	 * @param IRequest                         $request  The request.
 	 * @param SpeakingRequestServiceInterface  $requests The registration and moderation service.
 	 * @param TranscriptionStaffGuardInterface $guard    Decides whether the user is staff of a meeting.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SpeakingRequestServiceInterface $requests,
 		private readonly TranscriptionStaffGuardInterface $guard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Register to speak. Registering past the deadline (override) is for the meeting's staff.
@@ -257,7 +271,7 @@ class SpeakingRequestController extends Controller {
 	private function moderated(string $requestId, Closure $action): JSONResponse {
 		$meetingId = $this->requests->meetingOf(requestId: $requestId);
 		if ($meetingId === '') {
-			return new JSONResponse(['message' => 'Speaking request not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Speaking request not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: $meetingId);

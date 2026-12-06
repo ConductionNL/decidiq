@@ -37,6 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -83,6 +84,7 @@ class PublicationController extends Controller {
 	 * @param IRequest $request The HTTP request.
 	 * @param PublicationServiceInterface $publicationService The publication orchestrator.
 	 * @param PublicationStaffGuardInterface $staffGuard Per-object staff authority.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
@@ -90,9 +92,21 @@ class PublicationController extends Controller {
 		IRequest $request,
 		private readonly PublicationServiceInterface $publicationService,
 		private readonly PublicationStaffGuardInterface $staffGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Publish an eligible decision / agenda / minutes object.
@@ -299,7 +313,7 @@ class PublicationController extends Controller {
 			}
 		}
 
-		return new JSONResponse(['message' => 'Internal server error.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end failureResponse()
 
 	/**
@@ -355,7 +369,7 @@ class PublicationController extends Controller {
 		}
 
 		if ($outcome === PublicationStaffGuardInterface::RECORD_NOT_FOUND) {
-			return new JSONResponse(['message' => 'Publication record not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Publication record not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(

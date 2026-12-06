@@ -55,6 +55,7 @@ class MotionController extends Controller {
 	 * @param IAppConfig $appConfig The app config
 	 * @param ParticipantResolverInterface $participantResolver Per-meeting participant/role resolver
 	 * @param MotionStagesInterface $motionStages The stage steps a caller may take
+	 * @param IL10N $l10n Translates the refusals
 	 *
 	 * @return void
 	 *
@@ -321,7 +322,7 @@ class MotionController extends Controller {
 
 		$answer = $this->motionStages->forCaller(motionId: $id, uid: $user->getUID());
 		if ($answer === null) {
-			return new JSONResponse(['message' => 'Motion not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);

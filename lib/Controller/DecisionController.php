@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -67,6 +68,7 @@ class DecisionController extends Controller {
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param LoggerInterface $logger The logger (handed to the publication service)
 	 * @param DecisionLifecycleServiceInterface $lifecycleService Guarded decision state machine
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
 	 */
@@ -77,11 +79,23 @@ class DecisionController extends Controller {
 		private IGroupManager $groupManager,
 		LoggerInterface $logger,
 		private DecisionLifecycleServiceInterface $lifecycleService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->publicationService = new DecisionPublicationService(container: $container, logger: $logger);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Apply a lifecycle transition to a decision.
@@ -257,7 +271,7 @@ class DecisionController extends Controller {
 		// Only administrators may publish decisions (OWASP A01 — Broken Access Control).
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
 			return new JSONResponse(
-				['message' => 'Forbidden: only administrators may publish decisions.'],
+				['message' => $this->translate(text: 'Forbidden: only administrators may publish decisions.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -297,7 +311,7 @@ class DecisionController extends Controller {
 		}
 
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
-			return new JSONResponse(['message' => 'Forbidden: only administrators may withdraw decisions.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden: only administrators may withdraw decisions.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->container->get(DecisionWithdrawFlow::class)->withdraw(

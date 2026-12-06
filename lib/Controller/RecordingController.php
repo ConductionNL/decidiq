@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -54,6 +55,7 @@ class RecordingController extends Controller {
 	 * @param TranscriptionStaffGuardInterface $guard Who may listen
 	 * @param TranscriptRepositoryInterface $repository Transcripts and their source files
 	 * @param RecordingRangeInterface $range Byte ranges for the player
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
 	 */
@@ -62,9 +64,21 @@ class RecordingController extends Controller {
 		private readonly TranscriptionStaffGuardInterface $guard,
 		private readonly TranscriptRepositoryInterface $repository,
 		private readonly RecordingRangeInterface $range,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Play the recording a transcript was made from.
@@ -111,7 +125,7 @@ class RecordingController extends Controller {
 			stream_copy_to_stream($stream, $body, $length);
 			rewind($body);
 		} catch (MissingObjectException | \RuntimeException | \OCP\Files\NotFoundException $e) {
-			return new JSONResponse(['message' => 'The recording could not be found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
 		}//end try
 
 		$headers = [

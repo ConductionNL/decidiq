@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -51,14 +52,27 @@ class VotingRecordController extends Controller {
 	 * @param IRequest            $request     HTTP request
 	 * @param VotingRecordServiceInterface $records     Reads the record
 	 * @param IUserSession        $userSession User session
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly VotingRecordServiceInterface $records,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The record of one person. Whether the person can be read is
@@ -83,7 +97,7 @@ class VotingRecordController extends Controller {
 		try {
 			$this->records->requireReadablePerson(personId: $personId);
 		} catch (DoesNotExistException) {
-			return new JSONResponse(['message' => 'Person not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Person not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['personId' => $personId, 'votes' => $this->records->forPerson(personId: $personId)]);

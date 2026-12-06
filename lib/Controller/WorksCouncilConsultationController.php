@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -53,6 +54,7 @@ class WorksCouncilConsultationController extends Controller {
 	 * @param IGroupManager                       $groupManager The administrator check.
 	 * @param GovernanceScopeGuard                $scopeGuard   The works council's signatory scope.
 	 * @param ConsultationResponseDocumentService $documents    Writes the document.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
@@ -60,9 +62,21 @@ class WorksCouncilConsultationController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly GovernanceScopeGuard $scopeGuard,
 		private readonly ConsultationResponseDocumentService $documents,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * POST /api/works-council-consultations/{id}/response-document: write the response document.
@@ -93,7 +107,7 @@ class WorksCouncilConsultationController extends Controller {
 			$traject = $this->documents->traject(id: $id);
 			if ($this->maySteer(userId: $user->getUID(), bodyId: (string)($traject['governanceBody'] ?? '')) === false) {
 				return new JSONResponse(
-					['message' => 'Only the chair or secretary of the works council, or an administrator, may write the response document.'],
+					['message' => $this->translate(text: 'Only the chair or secretary of the works council, or an administrator, may write the response document.')],
 					Http::STATUS_FORBIDDEN
 				);
 			}

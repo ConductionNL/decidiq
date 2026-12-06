@@ -32,6 +32,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -49,14 +50,27 @@ class VoteBreakdownController extends Controller {
 	 * @param IRequest $request HTTP request
 	 * @param VoteBreakdownServiceInterface $breakdowns Builds the breakdown
 	 * @param IUserSession $userSession User session
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly VoteBreakdownServiceInterface $breakdowns,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The breakdown of one round. Whether the round can be read is
@@ -79,12 +93,12 @@ class VoteBreakdownController extends Controller {
 		}
 
 		if ($this->breakdowns->canReadRound(roundId: $id) === false) {
-			return new JSONResponse(['message' => 'You cannot see this voting round.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'You cannot see this voting round.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->breakdowns->forRound(roundId: $id);
 		if ($result === null) {
-			return new JSONResponse(['message' => 'Voting round not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($result);

@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -44,6 +45,7 @@ class ProjectionController extends Controller {
 	 *
 	 * @param IRequest $request The request object
 	 * @param VotingServiceInterface $votingService The voting service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -52,10 +54,22 @@ class ProjectionController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly VotingServiceInterface $votingService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Get public-state for a VotingRound for projection display.
@@ -81,7 +95,7 @@ class ProjectionController extends Controller {
 		$state = $this->votingService->getPublicState(votingRoundId: $id);
 
 		if ($state === null) {
-			return new JSONResponse(['message' => 'VotingRound not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($state);

@@ -30,6 +30,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -46,6 +47,7 @@ class RoomSystemController extends Controller {
 	 * @param RoomSystemMessageService         $messages The room system messages.
 	 * @param TranscriptionStaffGuardInterface $guard    Chair or secretary of the meeting.
 	 * @param RoomSystemFeed                   $feed     Sends the floor to the room system.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-006-a-message-that-cannot-be-applied-is-kept-and-can-be-applied-again
 	 */
@@ -54,9 +56,21 @@ class RoomSystemController extends Controller {
 		private readonly RoomSystemMessageService $messages,
 		private readonly TranscriptionStaffGuardInterface $guard,
 		private readonly RoomSystemFeed $feed,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Whether a room system is connected, and the meeting's messages, rejected ones first.
@@ -103,7 +117,7 @@ class RoomSystemController extends Controller {
 
 		$message = $this->messages->applyById(messageId: $id);
 		if ($message === null) {
-			return new JSONResponse(['message' => 'The room system message does not exist.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'The room system message does not exist.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($message);
@@ -131,7 +145,7 @@ class RoomSystemController extends Controller {
 
 		$participant = trim((string)$this->request->getParam('participant', ''));
 		if ($participant === '') {
-			return new JSONResponse(['message' => 'Name the participant who has the floor.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'Name the participant who has the floor.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse(['sent' => $this->feed->floorGiven(meetingId: $id, participantId: $participant)]);

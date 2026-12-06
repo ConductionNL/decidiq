@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -49,15 +50,28 @@ class ConflictOfInterestController extends Controller {
 	 * @param ConflictOfInterestServiceInterface $conflictService The conflict service
 	 * @param IUserSession $userSession The user session
 	 * @param IGroupManager $groupManager Group manager (for admin bypass on the authorization guard)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ConflictOfInterestServiceInterface $conflictService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve the caller's UID for the authorization guard: null when the
@@ -127,7 +141,7 @@ class ConflictOfInterestController extends Controller {
 			$membershipId = (string)$this->conflictService->membershipForUser((string)$this->userSession->getUser()?->getUID());
 			if ($membershipId === '') {
 				return new JSONResponse(
-					['message' => 'You are not a member of a governance body, so there is no declaration to record.'],
+					['message' => $this->translate(text: 'You are not a member of a governance body, so there is no declaration to record.')],
 					Http::STATUS_UNPROCESSABLE_ENTITY
 				);
 			}
@@ -181,13 +195,16 @@ class ConflictOfInterestController extends Controller {
 		if ($callerUid !== null
 			&& $this->conflictService->isAuthorizedForMember(membershipId: $id, agendaItemId: $agendaItemId, callerUid: $callerUid) === false
 		) {
-			return new JSONResponse(['message' => 'Forbidden.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		try {
 			$conflict = $this->conflictService->getActiveConflicts($id, $agendaItemId);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => 'The declarations could not be read. Try again in a moment.'], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'The declarations could not be read. Try again in a moment.')],
+				Http::STATUS_SERVICE_UNAVAILABLE
+			);
 		}
 
 		return new JSONResponse(['conflict' => $conflict]);
