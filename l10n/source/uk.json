@@ -2975,6 +2975,12 @@
         "yes": "так",
         "{actor}, with {substitute} standing in": "{actor}, заступає {substitute}",
         "{completed} of {total} agenda items completed ({percent}%)": "Завершено {completed} з {total} пунктів порядку денного ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} присутній × {rate}/год",
+            "{count} присутніх × {rate}/год",
+            "{count} присутніх × {rate}/год"
+        ],
+        "{count} attendee × {rate}/h": "{count} присутній × {rate}/год",
         "{count} attendees × {rate}/h": "{count} присутніх × {rate}/год",
         "{count} decision": "{count} рішення",
         "{count} decisions": "Рішень: {count}",
@@ -3248,7 +3254,19 @@
         "Participating organisations": "Організації-учасниці",
         "Withdrawal date": "Дата виходу",
         "Withdrawn on {date}": "Вийшла {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Зайнято {filled} з {seats} місця",
+            "Зайнято {filled} з {seats} місць",
+            "Зайнято {filled} з {seats} місць"
+        ],
+        "{filled} of {seats} seat filled": "Зайнято {filled} з {seats} місця",
         "{filled} of {seats} seats filled": "Зайнято {filled} з {seats} місць",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Зайнято місць: {filled}",
+            "Зайнято місць: {filled}",
+            "Зайнято місць: {filled}"
+        ],
+        "{filled} seat filled": "Зайнято місць: {filled}",
         "{filled} seats filled": "Зайнято місць: {filled}",
         "Dear %s,": "Шановний(-а) %s,",
         "Guests can only be invited to a meeting without a governing body.": "Гостей можна запрошувати лише на засідання без органу управління.",
@@ -4144,6 +4162,12 @@
         "{count} rows without an email were left out.": "Рядків без електронної пошти пропущено: {count}.",
         "Batch label": "Позначка пакета",
         "Last day of membership for the leavers": "Останній день членства для тих, хто виходить",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Створити приєднань і виходів: {count}",
+            "Створити приєднань і виходів: {count}",
+            "Створити приєднань і виходів: {count}"
+        ],
+        "Create {count} onboarding or offboarding": "Створити приєднань і виходів: {count}",
         "Create {count} onboardings and offboardings": "Створити приєднань і виходів: {count}",
         "The file could not be read as a member list (name, email, role).": "Не вдалося прочитати файл як список учасників (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Створено приєднань: {onboardings} і виходів: {offboardings}; більше не застосовано: {rejected}.",

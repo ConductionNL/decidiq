@@ -2978,6 +2978,13 @@
         "yes": "da",
         "{actor}, with {substitute} standing in": "{actor}, namesto njega {substitute}",
         "{completed} of {total} agenda items completed ({percent}%)": "Dokončanih točk dnevnega reda: {completed} od {total} ({percent} %)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} udeleženec × {rate}/h",
+            "{count} udeleženca × {rate}/h",
+            "{count} udeleženci × {rate}/h",
+            "{count} udeležencev × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} udeleženec × {rate}/h",
         "{count} attendees × {rate}/h": "{count} udeležencev × {rate}/h",
         "{count} decision": "Odločitve: {count}",
         "{count} decisions": "Odločitve: {count}",
@@ -3256,7 +3263,21 @@
         "Participating organisations": "Sodelujoče organizacije",
         "Withdrawal date": "Datum izstopa",
         "Withdrawn on {date}": "Izstopila dne {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Zasedenih sedežev: {filled} od {seats}",
+            "Zasedenih sedežev: {filled} od {seats}",
+            "Zasedenih sedežev: {filled} od {seats}",
+            "Zasedenih sedežev: {filled} od {seats}"
+        ],
+        "{filled} of {seats} seat filled": "Zasedenih sedežev: {filled} od {seats}",
         "{filled} of {seats} seats filled": "Zasedenih sedežev: {filled} od {seats}",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Zasedenih sedežev: {filled}",
+            "Zasedenih sedežev: {filled}",
+            "Zasedenih sedežev: {filled}",
+            "Zasedenih sedežev: {filled}"
+        ],
+        "{filled} seat filled": "Zasedenih sedežev: {filled}",
         "{filled} seats filled": "Zasedenih sedežev: {filled}",
         "Dear %s,": "Spoštovani %s,",
         "Guests can only be invited to a meeting without a governing body.": "Goste je mogoče povabiti samo na sejo brez upravnega organa.",
@@ -4156,6 +4177,13 @@
         "{count} rows without an email were left out.": "{count} vrstic brez e-pošte je bilo izpuščenih.",
         "Batch label": "Oznaka serije",
         "Last day of membership for the leavers": "Zadnji dan članstva za odhajajoče",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Ustvari {count} uvajanje ali odjavo",
+            "Ustvari {count} uvajanji in odjavi",
+            "Ustvari {count} uvajanja in odjave",
+            "Ustvari {count} uvajanj in odjav"
+        ],
+        "Create {count} onboarding or offboarding": "Ustvari {count} uvajanje ali odjavo",
         "Create {count} onboardings and offboardings": "Ustvari {count} uvajanj in odjav",
         "The file could not be read as a member list (name, email, role).": "Datoteke ni bilo mogoče prebrati kot seznam članov (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Ustvarjenih je bilo {onboardings} uvajanj in {offboardings} odjav; {rejected} ni bilo več uporabljenih.",

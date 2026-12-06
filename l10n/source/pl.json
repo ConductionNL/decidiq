@@ -1050,6 +1050,12 @@
         "total": "łącznie",
         "votes": "głosy",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} z {total} punktów porządku obrad ukończonych ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} uczestnik × {rate}/h",
+            "{count} uczestnicy × {rate}/h",
+            "{count} uczestników × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} uczestnik × {rate}/h",
         "{count} attendees × {rate}/h": "{count} uczestników × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} członek zaimportowany.",
@@ -1737,7 +1743,19 @@
         "Participating organisations": "Uczestniczące organizacje",
         "Withdrawal date": "Data wystąpienia",
         "Withdrawn on {date}": "Wystąpiła {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Obsadzono {filled} z {seats} miejsca",
+            "Obsadzono {filled} z {seats} miejsc",
+            "Obsadzono {filled} z {seats} miejsc"
+        ],
+        "{filled} of {seats} seat filled": "Obsadzono {filled} z {seats} miejsca",
         "{filled} of {seats} seats filled": "Obsadzono {filled} z {seats} miejsc",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Obsadzone miejsca: {filled}",
+            "Obsadzone miejsca: {filled}",
+            "Obsadzone miejsca: {filled}"
+        ],
+        "{filled} seat filled": "Obsadzone miejsca: {filled}",
         "{filled} seats filled": "Obsadzone miejsca: {filled}",
         "Dear %s,": "Szanowni Państwo %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gości można zaprosić tylko na spotkanie bez organu.",
@@ -4178,6 +4196,12 @@
         "{count} rows without an email were left out.": "Pominięto wiersze bez adresu e-mail: {count}.",
         "Batch label": "Etykieta partii",
         "Last day of membership for the leavers": "Ostatni dzień członkostwa dla odchodzących",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Utwórz wdrożenia i odejścia: {count}",
+            "Utwórz wdrożenia i odejścia: {count}",
+            "Utwórz wdrożenia i odejścia: {count}"
+        ],
+        "Create {count} onboarding or offboarding": "Utwórz wdrożenia i odejścia: {count}",
         "Create {count} onboardings and offboardings": "Utwórz wdrożenia i odejścia: {count}",
         "The file could not be read as a member list (name, email, role).": "Nie udało się odczytać pliku jako listy członków (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Utworzono wdrożenia: {onboardings} i odejścia: {offboardings}; nie zastosowano już: {rejected}.",

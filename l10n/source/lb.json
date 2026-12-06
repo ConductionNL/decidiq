@@ -2972,6 +2972,11 @@
         "yes": "jo",
         "{actor}, with {substitute} standing in": "{actor}, vertrueden duerch {substitute}",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} vun {total} Dagesuerdnungspunkten ofgeschloss ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} Participant × {rate}/St.",
+            "{count} Participanten × {rate}/St."
+        ],
+        "{count} attendee × {rate}/h": "{count} Participant × {rate}/St.",
         "{count} attendees × {rate}/h": "{count} Participanten × {rate}/St.",
         "{count} decision": "{count} Decisioun",
         "{count} decisions": "{count} Decisiounen",
@@ -3240,7 +3245,17 @@
         "Participating organisations": "Bedeelegt Organisatiounen",
         "Withdrawal date": "Datum vum Austrëtt",
         "Withdrawn on {date}": "Ausgetruede den {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} vun {seats} Sëtz besat",
+            "{filled} vun {seats} Sëtz besat"
+        ],
+        "{filled} of {seats} seat filled": "{filled} vun {seats} Sëtz besat",
         "{filled} of {seats} seats filled": "{filled} vun {seats} Sëtz besat",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} Sëtz besat",
+            "{filled} Sëtz besat"
+        ],
+        "{filled} seat filled": "{filled} Sëtz besat",
         "{filled} seats filled": "{filled} Sëtz besat",
         "Dear %s,": "Léif(t) %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gäscht kënnen nëmmen op eng Sëtzung ouni Verwaltungsorgan agelueden ginn.",
@@ -4132,6 +4147,11 @@
         "{count} rows without an email were left out.": "{count} Zeilen ouni E-Mail goufen ausgeloss.",
         "Batch label": "Chargebezeechnung",
         "Last day of membership for the leavers": "Lesschten Dag vun der Memberschaft fir déi, déi ofgoen",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} Onboarding oder Offboarding erstellen",
+            "{count} Onboardings an Offboardings erstellen"
+        ],
+        "Create {count} onboarding or offboarding": "{count} Onboarding oder Offboarding erstellen",
         "Create {count} onboardings and offboardings": "{count} Onboardings an Offboardings erstellen",
         "The file could not be read as a member list (name, email, role).": "De Fichier konnt net als Memberelëscht (name, email, role) gelies ginn.",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} Onboardings an {offboardings} Offboardings erstallt; {rejected} net méi ugewannt.",

@@ -119,7 +119,7 @@
 				data-testid="member-turnover-confirm"
 				@click="confirm">
 				{{
-					t('decidiq', 'Create {count} onboardings and offboardings', {
+					n('decidiq', 'Create {count} onboarding or offboarding', 'Create {count} onboardings and offboardings', selectedCount, {
 						count: selectedCount,
 					})
 				}}

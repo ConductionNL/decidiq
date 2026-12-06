@@ -1048,6 +1048,11 @@
         "total": "gesamt",
         "votes": "Stimmen",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} von {total} Tagesordnungspunkten abgeschlossen ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} Teilnehmer × {rate}/Std.",
+            "{count} Teilnehmer × {rate}/Std."
+        ],
+        "{count} attendee × {rate}/h": "{count} Teilnehmer × {rate}/Std.",
         "{count} attendees × {rate}/h": "{count} Teilnehmer × {rate}/Std.",
         "_{count} member imported._::_{count} members imported._": [
             "{count} Mitglied importiert.",
@@ -1879,7 +1884,17 @@
         "Participating organisations": "Beteiligte Organisationen",
         "Withdrawal date": "Austrittsdatum",
         "Withdrawn on {date}": "Ausgetreten am {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} von {seats} Sitz besetzt",
+            "{filled} von {seats} Sitzen besetzt"
+        ],
+        "{filled} of {seats} seat filled": "{filled} von {seats} Sitz besetzt",
         "{filled} of {seats} seats filled": "{filled} von {seats} Sitzen besetzt",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} Sitz besetzt",
+            "{filled} Sitze besetzt"
+        ],
+        "{filled} seat filled": "{filled} Sitz besetzt",
         "{filled} seats filled": "{filled} Sitze besetzt",
         "Dear %s,": "Guten Tag %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gäste können nur zu einer Besprechung ohne Gremium eingeladen werden.",
@@ -4170,6 +4185,11 @@
         "{count} rows without an email were left out.": "{count} Zeilen ohne E-Mail-Adresse wurden ausgelassen.",
         "Batch label": "Bezeichnung des Stapels",
         "Last day of membership for the leavers": "Letzter Tag der Mitgliedschaft für die Ausscheidenden",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} Eintritt oder Austritt anlegen",
+            "{count} Eintritte und Austritte anlegen"
+        ],
+        "Create {count} onboarding or offboarding": "{count} Eintritt oder Austritt anlegen",
         "Create {count} onboardings and offboardings": "{count} Eintritte und Austritte anlegen",
         "The file could not be read as a member list (name, email, role).": "Die Datei konnte nicht als Mitgliederliste (name, email, role) gelesen werden.",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} Eintritte und {offboardings} Austritte angelegt; {rejected} nicht mehr angewendet.",

@@ -1050,6 +1050,12 @@
         "total": "итого",
         "votes": "голоса",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} из {total} пунктов повестки выполнено ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} участник × {rate}/ч",
+            "{count} участника × {rate}/ч",
+            "{count} участников × {rate}/ч"
+        ],
+        "{count} attendee × {rate}/h": "{count} участник × {rate}/ч",
         "{count} attendees × {rate}/h": "{count} участников × {rate}/ч",
         "_{count} member imported._::_{count} members imported._": [
             "{count} участник импортирован.",
@@ -1737,7 +1743,19 @@
         "Participating organisations": "Участвующие организации",
         "Withdrawal date": "Дата выхода",
         "Withdrawn on {date}": "Вышла {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Занято {filled} из {seats} места",
+            "Занято {filled} из {seats} мест",
+            "Занято {filled} из {seats} мест"
+        ],
+        "{filled} of {seats} seat filled": "Занято {filled} из {seats} места",
         "{filled} of {seats} seats filled": "Занято {filled} из {seats} мест",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Занято мест: {filled}",
+            "Занято мест: {filled}",
+            "Занято мест: {filled}"
+        ],
+        "{filled} seat filled": "Занято мест: {filled}",
         "{filled} seats filled": "Занято мест: {filled}",
         "Dear %s,": "Здравствуйте, %s!",
         "Guests can only be invited to a meeting without a governing body.": "Гостей можно приглашать только на совещание без органа.",
@@ -4178,6 +4196,12 @@
         "{count} rows without an email were left out.": "Строк без email пропущено: {count}.",
         "Batch label": "Метка партии",
         "Last day of membership for the leavers": "Последний день членства для выбывающих",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Создать вводов и выводов: {count}",
+            "Создать вводов и выводов: {count}",
+            "Создать вводов и выводов: {count}"
+        ],
+        "Create {count} onboarding or offboarding": "Создать вводов и выводов: {count}",
         "Create {count} onboardings and offboardings": "Создать вводов и выводов: {count}",
         "The file could not be read as a member list (name, email, role).": "Не удалось прочитать файл как список участников (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Создано вводов: {onboardings} и выводов: {offboardings}; не применено: {rejected}.",

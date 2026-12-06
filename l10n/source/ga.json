@@ -1050,6 +1050,12 @@
         "total": "iomlán",
         "votes": "vótaí",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} de {total} mhír cláir oibre críochnaithe ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} freastalaí × {rate}/u",
+            "{count} freastalaí × {rate}/u",
+            "{count} freastalaithe × {rate}/u"
+        ],
+        "{count} attendee × {rate}/h": "{count} freastalaí × {rate}/u",
         "{count} attendees × {rate}/h": "{count} freastalaithe × {rate}/u",
         "_{count} member imported._::_{count} members imported._": [
             "Iompórtáladh {count} ball.",
@@ -1737,7 +1743,19 @@
         "Participating organisations": "Eagraíochtaí rannpháirteacha",
         "Withdrawal date": "Dáta tarraingthe siar",
         "Withdrawn on {date}": "Tarraingthe siar ar {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} as {seats} suíochán líonta",
+            "{filled} as {seats} suíochán líonta",
+            "{filled} as {seats} suíochán líonta"
+        ],
+        "{filled} of {seats} seat filled": "{filled} as {seats} suíochán líonta",
         "{filled} of {seats} seats filled": "{filled} as {seats} suíochán líonta",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} suíochán líonta",
+            "{filled} suíochán líonta",
+            "{filled} suíochán líonta"
+        ],
+        "{filled} seat filled": "{filled} suíochán líonta",
         "{filled} seats filled": "{filled} suíochán líonta",
         "Dear %s,": "A %s, a chara,",
         "Guests can only be invited to a meeting without a governing body.": "Ní féidir aíonna a thabhairt ach chuig cruinniú gan chomhlacht rialaithe.",
@@ -4178,6 +4196,12 @@
         "{count} rows without an email were left out.": "Fágadh {count} sraith gan ríomhphost amach.",
         "Batch label": "Lipéad baisce",
         "Last day of membership for the leavers": "Lá deireanach an bhallraíochta do na daoine atá ag imeacht",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Cruthaigh {count} ionduchtú nó scor",
+            "Cruthaigh {count} ionduchtú agus scor",
+            "Cruthaigh {count} ionduchtú agus scor"
+        ],
+        "Create {count} onboarding or offboarding": "Cruthaigh {count} ionduchtú nó scor",
         "Create {count} onboardings and offboardings": "Cruthaigh {count} ionduchtú agus scor",
         "The file could not be read as a member list (name, email, role).": "Níorbh fhéidir an comhad a léamh mar liosta ball (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Cruthaíodh {onboardings} ionduchtú agus {offboardings} scor; níor cuireadh {rejected} i bhfeidhm a thuilleadh.",

@@ -1048,6 +1048,11 @@
         "total": "samtals",
         "votes": "atkvæði",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} af {total} dagskrárpunktum lokið ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} þátttakandi × {rate}/h",
+            "{count} þátttakendur × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} þátttakandi × {rate}/h",
         "{count} attendees × {rate}/h": "{count} þátttakendur × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} meðlimur fluttur inn.",
@@ -1731,7 +1736,17 @@
         "Participating organisations": "Þátttökustofnanir",
         "Withdrawal date": "Úrsagnardagur",
         "Withdrawn on {date}": "Sagði sig úr {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} af {seats} sæti skipuð",
+            "{filled} af {seats} sætum skipuð"
+        ],
+        "{filled} of {seats} seat filled": "{filled} af {seats} sæti skipuð",
         "{filled} of {seats} seats filled": "{filled} af {seats} sætum skipuð",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} sæti skipað",
+            "{filled} sæti skipuð"
+        ],
+        "{filled} seat filled": "{filled} sæti skipað",
         "{filled} seats filled": "{filled} sæti skipuð",
         "Dear %s,": "Kæri/kæra %s,",
         "Guests can only be invited to a meeting without a governing body.": "Aðeins er hægt að bjóða gestum á fund án stjórnareiningar.",
@@ -4166,6 +4181,11 @@
         "{count} rows without an email were left out.": "{count} línum án netfangs var sleppt.",
         "Batch label": "Heiti hóps",
         "Last day of membership for the leavers": "Síðasti dagur aðildar hjá þeim sem hætta",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Búa til {count} inngöngu eða útgöngu",
+            "Búa til {count} inngöngur og útgöngur"
+        ],
+        "Create {count} onboarding or offboarding": "Búa til {count} inngöngu eða útgöngu",
         "Create {count} onboardings and offboardings": "Búa til {count} inngöngur og útgöngur",
         "The file could not be read as a member list (name, email, role).": "Ekki tókst að lesa skrána sem meðlimalista (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} inngöngur og {offboardings} útgöngur búnar til; {rejected} giltu ekki lengur.",
