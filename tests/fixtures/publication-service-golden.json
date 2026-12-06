@@ -781,7 +781,7 @@
         ],
         "outcome": {
             "threw": "OCA\\Decidiq\\Exception\\AccessDeniedException",
-            "message": "Only decisions in status \"decided\" or \"enacted\" are publishable."
+            "message": "Only a decision that was taken or enacted can be published."
         },
         "store": {
             "dec-1": {
