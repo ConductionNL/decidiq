@@ -108,6 +108,13 @@ class ApprovalRouteServiceTest extends TestCase {
 			 */
 			public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array {
 				if ($uuid === null) {
+					// A decision stage's status is an OpenRegister lifecycle,
+					// and live OR refuses a create in any state but the
+					// initial one ('A new object starts in "pending"').
+					if ($schema === 'decision-stage' && ($object['status'] ?? 'pending') !== 'pending') {
+						throw new \RuntimeException('A new object starts in "pending"; "' . $object['status'] . '" cannot be set when it is created.');
+					}
+
 					$this->counter++;
 					$uuid = $schema . '-' . $this->counter;
 				}
