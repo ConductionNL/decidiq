@@ -269,6 +269,7 @@
         "The agenda of this meeting has not been published yet.": "Program tohto zasadnutia ešte nebol zverejnený.",
         "_in %n open vote_::_in %n open votes_": [
             "v %n otvorenom hlasovaní",
+            "v %n otvorených hlasovaniach",
             "v %n otvorených hlasovaniach"
         ],
         "Regular meeting": "Riadne zasadnutie",
@@ -324,5 +325,6 @@
         "A sync conflict on %s has been open for more than seven days": "Konflikt synchronizácie na %s je otvorený už viac ako sedem dní",
         "Enter the merged value.": "Zadajte zlúčenú hodnotu."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 }

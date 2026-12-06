@@ -3314,6 +3314,7 @@
         "The agenda of this meeting has not been published yet.": "Program tohto zasadnutia ešte nebol zverejnený.",
         "_in %n open vote_::_in %n open votes_": [
             "v %n otvorenom hlasovaní",
+            "v %n otvorených hlasovaniach",
             "v %n otvorených hlasovaniach"
         ],
         "Go to": "Prejsť na",
@@ -3458,7 +3459,8 @@
         "%n sub-goal, of which {achieved} reached": "%n čiastkový cieľ, z toho {achieved} dosiahnutý",
         "%n sub-goals, of which {achieved} reached": "%n čiastkových cieľov, z toho {achieved} dosiahnutých",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
-            "%n čiastkový cieľ, z toho {achieved} dosiahnutý",
+            "%n čiastkový cieľ, z toho {achieved} dosiahnutých",
+            "%n čiastkové ciele, z toho {achieved} dosiahnutých",
             "%n čiastkových cieľov, z toho {achieved} dosiahnutých"
         ],
         "This motion has no text yet.": "Tento návrh zatiaľ nemá text.",
@@ -3888,10 +3890,12 @@
         "Whole body": "Celý orgán",
         "_{count} note deleted._::_{count} notes deleted._": [
             "{count} poznámka odstránená.",
+            "{count} poznámky odstránené.",
             "{count} poznámok odstránených."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} poznámka",
+            "{count} poznámky",
             "{count} poznámok"
         ],
         "{count} note": "{count} poznámka",
