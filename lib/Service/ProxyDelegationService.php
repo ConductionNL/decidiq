@@ -149,7 +149,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		// the held proxies cannot be counted, so the grant is refused.
 		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		if ($roundEntity === null) {
-			throw new RuntimeException("VotingRound {$votingRoundId} not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		$round = $roundEntity->jsonSerialize();
@@ -346,7 +346,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 		if ($round === null) {
-			throw new RuntimeException("VotingRound {$votingRoundId} not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		if (($round['openedAt'] ?? null) !== null) {

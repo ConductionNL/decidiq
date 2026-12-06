@@ -158,7 +158,7 @@ class VotingRoundCloser {
 		$objectService = $this->objectService();
 		$round = $this->findRound(votingRoundId: $votingRoundId);
 		if ($round === null) {
-			throw new RuntimeException("VotingRound {$votingRoundId} not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		if (($round['tieBreakRule'] ?? 'rejected') !== 'chair-decides') {

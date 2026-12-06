@@ -344,7 +344,7 @@ class ProxyDelegationServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(exception: \RuntimeException::class);
-		$this->expectExceptionMessage(message: 'VotingRound round-uuid not found');
+		$this->expectExceptionMessage(message: 'Voting round not found.');
 
 		$this->service->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'grantor-c', toParticipantId: 'delegate-uuid');
 

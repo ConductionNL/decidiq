@@ -403,7 +403,7 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('VotingRound round-gone not found');
+		$this->expectExceptionMessage('Voting round not found.');
 
 		$this->makeService()->revokeProxy(votingRoundId: 'round-gone', fromParticipantId: 'granter-uuid');
 

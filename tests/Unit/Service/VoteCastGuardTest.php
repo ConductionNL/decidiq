@@ -174,7 +174,7 @@ class VoteCastGuardTest extends TestCase {
 		$guard = $this->guard();
 
 		self::assertSame($rounds['open'], $guard->loadOpenRound(votingRoundId: 'open'));
-		$this->assertRefused('VotingRound nope not found', fn () => $guard->loadOpenRound(votingRoundId: 'nope'));
+		$this->assertRefused('Voting round not found.', fn () => $guard->loadOpenRound(votingRoundId: 'nope'));
 		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'closed'));
 		$this->assertRefused('The voting round has not been opened yet.', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
 	}//end testLoadOpenRoundRefusesUnknownClosedAndUnopenedRounds()
