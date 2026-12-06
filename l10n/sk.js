@@ -4747,7 +4747,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Nepodporovaný zdrojový jazyk: %s",
         "Choose at least one valid target language.": "Vyberte aspoň jeden platný cieľový jazyk.",
         "The translation queue could not be loaded.": "Frontu prekladov sa nepodarilo načítať.",
-        "Translation queue loaded.": "Front prekladov bol načítaný."
+        "Translation queue loaded.": "Front prekladov bol načítaný.",
+        "Choose a highlight, a sticky note or a drawing.": "Vyberte zvýraznenie, lepiacu poznámku alebo kresbu.",
+        "The page number must be 1 or higher.": "Číslo strany musí byť 1 alebo vyššie.",
+        "Place the sticky note on the page.": "Umiestnite lepiacu poznámku na stranu.",
+        "A drawing needs at least two points.": "Kresba potrebuje aspoň dva body.",
+        "Choose yellow, blue, red or green.": "Vyberte žltú, modrú, červenú alebo zelenú.",
+        "The agenda item was not found.": "Bod programu sa nenašiel.",
+        "The meeting was not found.": "Zasadnutie sa nenašlo.",
+        "Share it privately, with your faction or with the whole body.": "Zdieľajte to súkromne, so svojou frakciou alebo s celým orgánom.",
+        "You are not a member of a faction, so you cannot share with one.": "Nie ste členom žiadnej frakcie, takže s frakciou zdieľať nemôžete.",
+        "To share with the whole body, the document must belong to a meeting.": "Na zdieľanie s celým orgánom musí dokument patriť k zasadnutiu.",
+        "The quote can be at most %s characters.": "Citát môže mať najviac %s znakov.",
+        "The note can be at most %s characters.": "Poznámka môže mať najviac %s znakov."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

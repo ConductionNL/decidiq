@@ -4758,7 +4758,19 @@
         "Unsupported source language: %s": "Quellsprooch net ënnerstëtzt: %s",
         "Choose at least one valid target language.": "Wielt mindestens eng gülteg Zilsprooch.",
         "The translation queue could not be loaded.": "D'Iwwersetzungsschlaang konnt net geluede ginn.",
-        "Translation queue loaded.": "Iwwersetzungsschlaang gelueden."
+        "Translation queue loaded.": "Iwwersetzungsschlaang gelueden.",
+        "Choose a highlight, a sticky note or a drawing.": "Wielt eng Markéierung, e Klebzëttel oder eng Zeechnung.",
+        "The page number must be 1 or higher.": "D'Säitenzuel muss 1 oder méi sinn.",
+        "Place the sticky note on the page.": "Setzt de Klebzëttel op d'Säit.",
+        "A drawing needs at least two points.": "Eng Zeechnung brauch mindestens zwee Punkten.",
+        "Choose yellow, blue, red or green.": "Wielt giel, blo, rout oder gréng.",
+        "The agenda item was not found.": "De Punkt vum Dagesuerdnung gouf net fonnt.",
+        "The meeting was not found.": "D'Sëtzung gouf net fonnt.",
+        "Share it privately, with your faction or with the whole body.": "Deelt et privat, mat Ärer Fraktioun oder mam ganze Gremium.",
+        "You are not a member of a faction, so you cannot share with one.": "Dir sidd a kenger Fraktioun, dofir kënnt Dir net mat enger deelen.",
+        "To share with the whole body, the document must belong to a meeting.": "Fir mam ganze Gremium ze deelen, muss d'Dokument zu enger Sëtzung gehéieren.",
+        "The quote can be at most %s characters.": "D'Zitat däerf héchstens %s Zeeche laang sinn.",
+        "The note can be at most %s characters.": "De Klebzëttel däerf héchstens %s Zeeche laang sinn."
     },
     "plurals": null
 }

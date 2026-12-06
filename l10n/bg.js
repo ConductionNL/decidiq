@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Неподдържан изходен език: %s",
         "Choose at least one valid target language.": "Изберете поне един валиден целеви език.",
         "The translation queue could not be loaded.": "Опашката за превод не можа да бъде заредена.",
-        "Translation queue loaded.": "Опашката за превод е заредена."
+        "Translation queue loaded.": "Опашката за превод е заредена.",
+        "Choose a highlight, a sticky note or a drawing.": "Изберете маркировка, лепяща бележка или чертеж.",
+        "The page number must be 1 or higher.": "Номерът на страницата трябва да е 1 или повече.",
+        "Place the sticky note on the page.": "Поставете лепящата бележка на страницата.",
+        "A drawing needs at least two points.": "Чертежът се нуждае от поне две точки.",
+        "Choose yellow, blue, red or green.": "Изберете жълто, синьо, червено или зелено.",
+        "The agenda item was not found.": "Точката от дневния ред не е намерена.",
+        "The meeting was not found.": "Заседанието не е намерено.",
+        "Share it privately, with your faction or with the whole body.": "Споделете го лично, с вашата фракция или с целия орган.",
+        "You are not a member of a faction, so you cannot share with one.": "Не сте член на фракция, затова не можете да споделите с фракция.",
+        "To share with the whole body, the document must belong to a meeting.": "За да споделите с целия орган, документът трябва да принадлежи на заседание.",
+        "The quote can be at most %s characters.": "Цитатът може да е най-много %s знака.",
+        "The note can be at most %s characters.": "Бележката може да е най-много %s знака."
     },
     "nplurals=2; plural=(n != 1);"
 )

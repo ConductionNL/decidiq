@@ -4783,7 +4783,19 @@
         "Unsupported source language: %s": "Desteklenmeyen kaynak dil: %s",
         "Choose at least one valid target language.": "En az bir geçerli hedef dil seçin.",
         "The translation queue could not be loaded.": "Çeviri kuyruğu yüklenemedi.",
-        "Translation queue loaded.": "Çeviri kuyruğu yüklendi."
+        "Translation queue loaded.": "Çeviri kuyruğu yüklendi.",
+        "Choose a highlight, a sticky note or a drawing.": "Bir vurgu, yapışkan not veya çizim seçin.",
+        "The page number must be 1 or higher.": "Sayfa numarası 1 veya daha büyük olmalı.",
+        "Place the sticky note on the page.": "Yapışkan notu sayfaya yerleştirin.",
+        "A drawing needs at least two points.": "Bir çizim en az iki nokta gerektirir.",
+        "Choose yellow, blue, red or green.": "Sarı, mavi, kırmızı veya yeşil seçin.",
+        "The agenda item was not found.": "Gündem maddesi bulunamadı.",
+        "The meeting was not found.": "Toplantı bulunamadı.",
+        "Share it privately, with your faction or with the whole body.": "Bunu özel olarak, hizbinizle veya tüm organla paylaşın.",
+        "You are not a member of a faction, so you cannot share with one.": "Bir hizbin üyesi olmadığınız için hizipte paylaşamazsınız.",
+        "To share with the whole body, the document must belong to a meeting.": "Tüm organla paylaşmak için belgenin bir toplantıya ait olması gerekir.",
+        "The quote can be at most %s characters.": "Alıntı en fazla %s karakter olabilir.",
+        "The note can be at most %s characters.": "Not en fazla %s karakter olabilir."
     },
     "plurals": null
 }

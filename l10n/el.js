@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Μη υποστηριζόμενη γλώσσα προέλευσης: %s",
         "Choose at least one valid target language.": "Επιλέξτε τουλάχιστον μία έγκυρη γλώσσα προορισμού.",
         "The translation queue could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της ουράς μετάφρασης.",
-        "Translation queue loaded.": "Η ουρά μετάφρασης φορτώθηκε."
+        "Translation queue loaded.": "Η ουρά μετάφρασης φορτώθηκε.",
+        "Choose a highlight, a sticky note or a drawing.": "Επιλέξτε επισήμανση, αυτοκόλλητο σημείωμα ή σχέδιο.",
+        "The page number must be 1 or higher.": "Ο αριθμός σελίδας πρέπει να είναι 1 ή μεγαλύτερος.",
+        "Place the sticky note on the page.": "Τοποθετήστε το αυτοκόλλητο σημείωμα στη σελίδα.",
+        "A drawing needs at least two points.": "Ένα σχέδιο χρειάζεται τουλάχιστον δύο σημεία.",
+        "Choose yellow, blue, red or green.": "Επιλέξτε κίτρινο, μπλε, κόκκινο ή πράσινο.",
+        "The agenda item was not found.": "Το θέμα ημερήσιας διάταξης δεν βρέθηκε.",
+        "The meeting was not found.": "Η συνεδρίαση δεν βρέθηκε.",
+        "Share it privately, with your faction or with the whole body.": "Μοιραστείτε το ιδιωτικά, με την παράταξή σας ή με ολόκληρο το όργανο.",
+        "You are not a member of a faction, so you cannot share with one.": "Δεν είστε μέλος παράταξης, οπότε δεν μπορείτε να το μοιραστείτε με παράταξη.",
+        "To share with the whole body, the document must belong to a meeting.": "Για να το μοιραστείτε με ολόκληρο το όργανο, το έγγραφο πρέπει να ανήκει σε συνεδρίαση.",
+        "The quote can be at most %s characters.": "Το απόσπασμα μπορεί να έχει έως %s χαρακτήρες.",
+        "The note can be at most %s characters.": "Το σημείωμα μπορεί να έχει έως %s χαρακτήρες."
     },
     "nplurals=2; plural=(n != 1);"
 )

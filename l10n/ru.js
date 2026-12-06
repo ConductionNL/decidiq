@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Неподдерживаемый исходный язык: %s",
         "Choose at least one valid target language.": "Выберите хотя бы один допустимый язык перевода.",
         "The translation queue could not be loaded.": "Не удалось загрузить очередь перевода.",
-        "Translation queue loaded.": "Очередь перевода загружена."
+        "Translation queue loaded.": "Очередь перевода загружена.",
+        "Choose a highlight, a sticky note or a drawing.": "Выберите выделение, заметку или рисунок.",
+        "The page number must be 1 or higher.": "Номер страницы должен быть не меньше 1.",
+        "Place the sticky note on the page.": "Разместите заметку на странице.",
+        "A drawing needs at least two points.": "Для рисунка нужно не менее двух точек.",
+        "Choose yellow, blue, red or green.": "Выберите жёлтый, синий, красный или зелёный.",
+        "The agenda item was not found.": "Пункт повестки не найден.",
+        "The meeting was not found.": "Заседание не найдено.",
+        "Share it privately, with your faction or with the whole body.": "Поделитесь этим лично, со своей фракцией или со всем органом.",
+        "You are not a member of a faction, so you cannot share with one.": "Вы не состоите во фракции, поэтому не можете поделиться с ней.",
+        "To share with the whole body, the document must belong to a meeting.": "Чтобы поделиться со всем органом, документ должен относиться к заседанию.",
+        "The quote can be at most %s characters.": "Цитата может содержать не более %s символов.",
+        "The note can be at most %s characters.": "Заметка может содержать не более %s символов."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

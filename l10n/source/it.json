@@ -4787,7 +4787,19 @@
         "Unsupported source language: %s": "Lingua di origine non supportata: %s",
         "Choose at least one valid target language.": "Scegli almeno una lingua di destinazione valida.",
         "The translation queue could not be loaded.": "Impossibile caricare la coda di traduzione.",
-        "Translation queue loaded.": "Coda di traduzione caricata."
+        "Translation queue loaded.": "Coda di traduzione caricata.",
+        "Choose a highlight, a sticky note or a drawing.": "Scegli un'evidenziazione, una nota adesiva o un disegno.",
+        "The page number must be 1 or higher.": "Il numero di pagina deve essere 1 o superiore.",
+        "Place the sticky note on the page.": "Posiziona la nota adesiva sulla pagina.",
+        "A drawing needs at least two points.": "Un disegno richiede almeno due punti.",
+        "Choose yellow, blue, red or green.": "Scegli giallo, blu, rosso o verde.",
+        "The agenda item was not found.": "Punto all'ordine del giorno non trovato.",
+        "The meeting was not found.": "Riunione non trovata.",
+        "Share it privately, with your faction or with the whole body.": "Condividilo in privato, con la tua fazione o con l'intero organo.",
+        "You are not a member of a faction, so you cannot share with one.": "Non sei membro di una fazione, quindi non puoi condividere con una fazione.",
+        "To share with the whole body, the document must belong to a meeting.": "Per condividere con l'intero organo, il documento deve appartenere a una riunione.",
+        "The quote can be at most %s characters.": "La citazione può avere al massimo %s caratteri.",
+        "The note can be at most %s characters.": "La nota può avere al massimo %s caratteri."
     },
     "plurals": null
 }

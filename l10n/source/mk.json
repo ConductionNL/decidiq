@@ -4758,7 +4758,19 @@
         "Unsupported source language: %s": "Неподдржан изворен јазик: %s",
         "Choose at least one valid target language.": "Изберете барем еден важечки целен јазик.",
         "The translation queue could not be loaded.": "Редицата за превод не може да се вчита.",
-        "Translation queue loaded.": "Редицата за превод е вчитана."
+        "Translation queue loaded.": "Редицата за превод е вчитана.",
+        "Choose a highlight, a sticky note or a drawing.": "Изберете означување, лепливо листче или цртеж.",
+        "The page number must be 1 or higher.": "Бројот на страницата мора да биде 1 или поголем.",
+        "Place the sticky note on the page.": "Поставете го лепливото листче на страницата.",
+        "A drawing needs at least two points.": "Цртежот треба да има барем две точки.",
+        "Choose yellow, blue, red or green.": "Изберете жолта, сина, црвена или зелена.",
+        "The agenda item was not found.": "Точката од дневниот ред не е пронајдена.",
+        "The meeting was not found.": "Седницата не е пронајдена.",
+        "Share it privately, with your faction or with the whole body.": "Споделете приватно, со вашата фракција или со целото тело.",
+        "You are not a member of a faction, so you cannot share with one.": "Не сте член на ниту една фракција, па не можете да споделите со фракција.",
+        "To share with the whole body, the document must belong to a meeting.": "За да споделите со целото тело, документот мора да припаѓа на седница.",
+        "The quote can be at most %s characters.": "Цитатот може да има најмногу %s знаци.",
+        "The note can be at most %s characters.": "Листчето може да има најмногу %s знаци."
     },
     "plurals": null
 }

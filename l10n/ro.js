@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Limbă sursă neacceptată: %s",
         "Choose at least one valid target language.": "Alegeți cel puțin o limbă țintă validă.",
         "The translation queue could not be loaded.": "Coada de traducere nu a putut fi încărcată.",
-        "Translation queue loaded.": "Coada de traducere a fost încărcată."
+        "Translation queue loaded.": "Coada de traducere a fost încărcată.",
+        "Choose a highlight, a sticky note or a drawing.": "Alegeți o evidențiere, o notă adezivă sau un desen.",
+        "The page number must be 1 or higher.": "Numărul paginii trebuie să fie 1 sau mai mare.",
+        "Place the sticky note on the page.": "Plasați nota adezivă pe pagină.",
+        "A drawing needs at least two points.": "Un desen are nevoie de cel puțin două puncte.",
+        "Choose yellow, blue, red or green.": "Alegeți galben, albastru, roșu sau verde.",
+        "The agenda item was not found.": "Elementul de agendă nu a fost găsit.",
+        "The meeting was not found.": "Ședința nu a fost găsită.",
+        "Share it privately, with your faction or with the whole body.": "Partajați-l privat, cu facțiunea dvs. sau cu întregul organ.",
+        "You are not a member of a faction, so you cannot share with one.": "Nu sunteți membru al unei facțiuni, deci nu puteți partaja cu una.",
+        "To share with the whole body, the document must belong to a meeting.": "Pentru a partaja cu întregul organ, documentul trebuie să aparțină unei ședințe.",
+        "The quote can be at most %s characters.": "Citatul poate avea cel mult %s caractere.",
+        "The note can be at most %s characters.": "Nota poate avea cel mult %s caractere."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

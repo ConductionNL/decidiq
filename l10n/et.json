@@ -188,7 +188,6 @@
         "No stand-in was found for your sign-off": "Sinu kinnitusele ei leitud asendajat",
         "Nobody is recorded as your substitute, so this sign-off is still waiting on you. Its deadline has not moved.": "Sinu asendajaks pole kedagi määratud, seega ootab see kinnitus endiselt sind. Selle tähtaeg pole muutunud.",
         "None, I will set this up myself": "Ei midagi, seadistan selle ise",
-        "Note": "Märkus",
         "Parafering": "Viseerimine",
         "Person": "Isik",
         "Personal data note": "Isikuandmete märkus",
@@ -566,7 +565,19 @@
         "Unsupported source language: %s": "Toetamata lähtekeel: %s",
         "Choose at least one valid target language.": "Valige vähemalt üks kehtiv sihtkeel.",
         "The translation queue could not be loaded.": "Tõlkejärjekorda ei õnnestunud laadida.",
-        "Translation queue loaded.": "Tõlkejärjekord on laaditud."
+        "Translation queue loaded.": "Tõlkejärjekord on laaditud.",
+        "Choose a highlight, a sticky note or a drawing.": "Valige esiletõst, kleepmärge või joonistus.",
+        "The page number must be 1 or higher.": "Lehekülje number peab olema 1 või suurem.",
+        "Place the sticky note on the page.": "Asetage kleepmärge leheküljele.",
+        "A drawing needs at least two points.": "Joonistusel peab olema vähemalt kaks punkti.",
+        "Choose yellow, blue, red or green.": "Valige kollane, sinine, punane või roheline.",
+        "The agenda item was not found.": "Päevakorra punkti ei leitud.",
+        "The meeting was not found.": "Koosolekut ei leitud.",
+        "Share it privately, with your faction or with the whole body.": "Jagage seda privaatselt, oma fraktsiooniga või kogu organiga.",
+        "You are not a member of a faction, so you cannot share with one.": "Te ei kuulu ühtegi fraktsiooni, seega ei saa te fraktsiooniga jagada.",
+        "To share with the whole body, the document must belong to a meeting.": "Kogu organiga jagamiseks peab dokument kuuluma koosoleku juurde.",
+        "The quote can be at most %s characters.": "Tsitaat võib olla kuni %s märki.",
+        "The note can be at most %s characters.": "Märge võib olla kuni %s märki."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

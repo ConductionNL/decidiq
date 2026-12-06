@@ -95,12 +95,12 @@ class AnnotationInput {
 	public function anchor(array $data): array {
 		$type = (string)($data['annotationType'] ?? '');
 		if (in_array(needle: $type, haystack: self::TYPES, strict: true) === false) {
-			throw new AnnotationRefusedException(message: 'Annotation type must be highlight, sticky-note or drawing.');
+			throw new AnnotationRefusedException(message: 'Choose a highlight, a sticky note or a drawing.');
 		}
 
 		$page = $data['page'] ?? null;
 		if (is_numeric($page) === false || (int)$page < 1 || (float)$page !== (float)(int)$page) {
-			throw new AnnotationRefusedException(message: 'Page must be a whole number of at least 1.');
+			throw new AnnotationRefusedException(message: 'The page number must be 1 or higher.');
 		}
 
 		$anchor = ['annotationType' => $type, 'page' => (int)$page];
@@ -125,7 +125,7 @@ class AnnotationInput {
 		$position = ['quads' => $this->points(value: ($data['quads'] ?? null), size: 8, max: self::MAX_QUADS, label: 'quads')];
 		$quote    = $data['quote'] ?? null;
 		if (is_string($quote) === true && trim($quote) !== '') {
-			$position['quote'] = $this->bounded(text: $quote, max: self::MAX_QUOTE, label: 'Quote');
+			$position['quote'] = $this->bounded(text: $quote, max: self::MAX_QUOTE, sentence: 'The quote can be at most %s characters.');
 		}
 
 		return $position;
@@ -146,7 +146,7 @@ class AnnotationInput {
 			|| $this->normalised(value: ($point['x'] ?? null)) === false
 			|| $this->normalised(value: ($point['y'] ?? null)) === false
 		) {
-			throw new AnnotationRefusedException(message: 'A sticky note needs a point with x and y between 0 and 1.');
+			throw new AnnotationRefusedException(message: 'Place the sticky note on the page.');
 		}
 
 		return ['point' => ['x' => (float)$point['x'], 'y' => (float)$point['y']]];
@@ -186,12 +186,12 @@ class AnnotationInput {
 	public function content(array $data, array $stored): array {
 		$content = [];
 		if (array_key_exists('bodyText', $data) === true) {
-			$content['bodyText'] = $this->bounded(text: (string)$data['bodyText'], max: self::MAX_BODY, label: 'Note');
+			$content['bodyText'] = $this->bounded(text: (string)$data['bodyText'], max: self::MAX_BODY, sentence: 'The note can be at most %s characters.');
 		}
 
 		$color = (string)($data['color'] ?? ($stored['color'] ?? 'yellow'));
 		if (in_array(needle: $color, haystack: self::COLORS, strict: true) === false) {
-			throw new AnnotationRefusedException(message: 'Colour must be yellow, blue, red or green.');
+			throw new AnnotationRefusedException(message: 'Choose yellow, blue, red or green.');
 		}
 
 		$content['color'] = $color;
@@ -318,15 +318,15 @@ class AnnotationInput {
 	 *
 	 * @param string $text  The text
 	 * @param int    $max   Most characters
-	 * @param string $label The field name, for the message
+	 * @param string $sentence The refusal, with %s for the maximum
 	 *
 	 * @return string
 	 *
 	 * @throws AnnotationRefusedException When it is longer.
 	 */
-	private function bounded(string $text, int $max, string $label): string {
+	private function bounded(string $text, int $max, string $sentence): string {
 		if (mb_strlen($text) > $max) {
-			throw new AnnotationRefusedException(message: $label . ' can be at most ' . $max . ' characters.');
+			throw new AnnotationRefusedException(message: $sentence, params: [(string)$max]);
 		}
 
 		return $text;

@@ -4744,7 +4744,19 @@
         "Unsupported source language: %s": "Lingua da funtauna betg sustegnida: %s",
         "Choose at least one valid target language.": "Tscherna almain ina lingua da destinaziun valida.",
         "The translation queue could not be loaded.": "Impussibel da chargiar la cua da translaziun.",
-        "Translation queue loaded.": "Chargià la cua da translaziun."
+        "Translation queue loaded.": "Chargià la cua da translaziun.",
+        "Choose a highlight, a sticky note or a drawing.": "Tscherna ina marcaziun, ina notizia adhesiva u in dissegn.",
+        "The page number must be 1 or higher.": "Il numer da la pagina sto esser 1 u pli grond.",
+        "Place the sticky note on the page.": "Plazza la notizia adhesiva sin la pagina.",
+        "A drawing needs at least two points.": "In dissegn dovra almain dus puncts.",
+        "Choose yellow, blue, red or green.": "Tscherna mellen, blau, cotschen u verd.",
+        "The agenda item was not found.": "Betg chattà la tractanda.",
+        "The meeting was not found.": "Betg chattà la radunanza.",
+        "Share it privately, with your faction or with the whole body.": "Parta quai privatamain, cun tia fracziun u cun l'entir organ.",
+        "You are not a member of a faction, so you cannot share with one.": "Ti n'es commember d'ina fracziun, perquai na pos ti betg partir cun ina.",
+        "To share with the whole body, the document must belong to a meeting.": "Per partir cun l'entir organ sto il document appartegnair ad ina radunanza.",
+        "The quote can be at most %s characters.": "La citaziun dastga avair maximalmain %s caracters.",
+        "The note can be at most %s characters.": "La notizia dastga avair maximalmain %s caracters."
     },
     "plurals": null
 }

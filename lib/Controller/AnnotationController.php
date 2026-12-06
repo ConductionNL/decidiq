@@ -77,12 +77,17 @@ class AnnotationController extends Controller {
 	/**
 	 * A refusal in the reader's language.
 	 *
-	 * @param string $text The English source.
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
 	 *
 	 * @return string The translated text, or the source without a translator.
 	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
 	}//end translate()
 
 	/**
@@ -291,7 +296,7 @@ class AnnotationController extends Controller {
 		} catch (MissingObjectException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (AnnotationRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getSource(), params: $e->getParams())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], Http::STATUS_INTERNAL_SERVER_ERROR);

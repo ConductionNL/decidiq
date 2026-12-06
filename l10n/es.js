@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Idioma de origen no admitido: %s",
         "Choose at least one valid target language.": "Elija al menos un idioma de destino válido.",
         "The translation queue could not be loaded.": "No se pudo cargar la cola de traducción.",
-        "Translation queue loaded.": "Cola de traducción cargada."
+        "Translation queue loaded.": "Cola de traducción cargada.",
+        "Choose a highlight, a sticky note or a drawing.": "Elija un resaltado, una nota adhesiva o un dibujo.",
+        "The page number must be 1 or higher.": "El número de página debe ser 1 o mayor.",
+        "Place the sticky note on the page.": "Coloque la nota adhesiva en la página.",
+        "A drawing needs at least two points.": "Un dibujo necesita al menos dos puntos.",
+        "Choose yellow, blue, red or green.": "Elija amarillo, azul, rojo o verde.",
+        "The agenda item was not found.": "No se encontró el punto del orden del día.",
+        "The meeting was not found.": "No se encontró la reunión.",
+        "Share it privately, with your faction or with the whole body.": "Compártalo en privado, con su fracción o con todo el órgano.",
+        "You are not a member of a faction, so you cannot share with one.": "No es miembro de ninguna fracción, así que no puede compartir con una.",
+        "To share with the whole body, the document must belong to a meeting.": "Para compartir con todo el órgano, el documento debe pertenecer a una reunión.",
+        "The quote can be at most %s characters.": "La cita puede tener como máximo %s caracteres.",
+        "The note can be at most %s characters.": "La nota puede tener como máximo %s caracteres."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -32,4 +32,40 @@ namespace OCA\Decidiq\Exception;
  * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 class AnnotationRefusedException extends \RuntimeException {
+
+	/**
+	 * The English source sentence, before its values are filled in.
+	 *
+	 * @var string
+	 */
+	private readonly string $source;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string   $message The English sentence, with %s placeholders for $params.
+	 * @param string[] $params  Values for the placeholders.
+	 */
+	public function __construct(string $message='', private readonly array $params=[]) {
+		$this->source = $message;
+		parent::__construct(message: vsprintf($message, $params));
+	}//end __construct()
+
+	/**
+	 * The English source sentence, to translate.
+	 *
+	 * @return string
+	 */
+	public function getSource(): string {
+		return $this->source;
+	}//end getSource()
+
+	/**
+	 * The values for the source sentence's placeholders.
+	 *
+	 * @return string[]
+	 */
+	public function getParams(): array {
+		return $this->params;
+	}//end getParams()
 }//end class

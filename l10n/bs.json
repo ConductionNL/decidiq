@@ -92,7 +92,6 @@
         "Nobody is recorded as your substitute, so this sign-off is still waiting on you. Its deadline has not moved.": "Niko nije evidentiran kao Vaš zamjenik, pa ovo odobrenje i dalje čeka na Vas. Njegov rok se nije pomjerio.",
         "None of the dossier's records may be destroyed now.": "Nijedan zapis dosijea se sada ne smije uništiti.",
         "None, I will set this up myself": "Ništa, sam/a ću ovo postaviti",
-        "Note": "Napomena",
         "Number": "Broj",
         "Observer": "Posmatrač",
         "Only a closed dossier goes to the archive or to destruction.": "Samo zatvoren dosije ide u arhivu ili na uništenje.",
@@ -568,7 +567,19 @@
         "Unsupported source language: %s": "Izvorni jezik nije podržan: %s",
         "Choose at least one valid target language.": "Odaberite barem jedan važeći ciljni jezik.",
         "The translation queue could not be loaded.": "Red prevođenja nije moguće učitati.",
-        "Translation queue loaded.": "Red prevođenja je učitan."
+        "Translation queue loaded.": "Red prevođenja je učitan.",
+        "Choose a highlight, a sticky note or a drawing.": "Odaberite isticanje, samoljepljivu bilješku ili crtež.",
+        "The page number must be 1 or higher.": "Broj stranice mora biti 1 ili veći.",
+        "Place the sticky note on the page.": "Postavite samoljepljivu bilješku na stranicu.",
+        "A drawing needs at least two points.": "Crtež treba najmanje dvije tačke.",
+        "Choose yellow, blue, red or green.": "Odaberite žutu, plavu, crvenu ili zelenu.",
+        "The agenda item was not found.": "Tačka dnevnog reda nije pronađena.",
+        "The meeting was not found.": "Sjednica nije pronađena.",
+        "Share it privately, with your faction or with the whole body.": "Podijelite privatno, sa svojim klubom vijećnika ili s cijelim tijelom.",
+        "You are not a member of a faction, so you cannot share with one.": "Niste član nijednog kluba vijećnika pa ne možete dijeliti s klubom.",
+        "To share with the whole body, the document must belong to a meeting.": "Za dijeljenje s cijelim tijelom dokument mora pripadati sjednici.",
+        "The quote can be at most %s characters.": "Citat može imati najviše %s znakova.",
+        "The note can be at most %s characters.": "Bilješka može imati najviše %s znakova."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

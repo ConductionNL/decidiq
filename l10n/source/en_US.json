@@ -4758,6 +4758,18 @@
         "Unsupported source language: %s": "Unsupported source language: %s",
         "Choose at least one valid target language.": "Choose at least one valid target language.",
         "The translation queue could not be loaded.": "The translation queue could not be loaded.",
-        "Translation queue loaded.": "Translation queue loaded."
+        "Translation queue loaded.": "Translation queue loaded.",
+        "Choose a highlight, a sticky note or a drawing.": "Choose a highlight, a sticky note or a drawing.",
+        "The page number must be 1 or higher.": "The page number must be 1 or higher.",
+        "Place the sticky note on the page.": "Place the sticky note on the page.",
+        "A drawing needs at least two points.": "A drawing needs at least two points.",
+        "Choose yellow, blue, red or green.": "Choose yellow, blue, red or green.",
+        "The agenda item was not found.": "The agenda item was not found.",
+        "The meeting was not found.": "The meeting was not found.",
+        "Share it privately, with your faction or with the whole body.": "Share it privately, with your faction or with the whole body.",
+        "You are not a member of a faction, so you cannot share with one.": "You are not a member of a faction, so you cannot share with one.",
+        "To share with the whole body, the document must belong to a meeting.": "To share with the whole body, the document must belong to a meeting.",
+        "The quote can be at most %s characters.": "The quote can be at most %s characters.",
+        "The note can be at most %s characters.": "The note can be at most %s characters."
     }
 }

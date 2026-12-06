@@ -4747,7 +4747,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Непадтрымліваемая мова арыгінала: %s",
         "Choose at least one valid target language.": "Выберыце хаця б адну правільную мову перакладу.",
         "The translation queue could not be loaded.": "Не ўдалося загрузіць чаргу перакладу.",
-        "Translation queue loaded.": "Чарга перакладу загружана."
+        "Translation queue loaded.": "Чарга перакладу загружана.",
+        "Choose a highlight, a sticky note or a drawing.": "Выберыце вылучэнне, стыкер або малюнак.",
+        "The page number must be 1 or higher.": "Нумар старонкі павінен быць не менш за 1.",
+        "Place the sticky note on the page.": "Размясціце стыкер на старонцы.",
+        "A drawing needs at least two points.": "Для малюнка патрэбна не менш за дзве кропкі.",
+        "Choose yellow, blue, red or green.": "Выберыце жоўты, сіні, чырвоны або зялёны.",
+        "The agenda item was not found.": "Пункт парадку дня не знойдзены.",
+        "The meeting was not found.": "Пасяджэнне не знойдзена.",
+        "Share it privately, with your faction or with the whole body.": "Падзяліцеся гэтым прыватна, са сваёй фракцыяй або з усім органам.",
+        "You are not a member of a faction, so you cannot share with one.": "Вы не ўваходзіце ў фракцыю, таму не можаце падзяліцца з ёй.",
+        "To share with the whole body, the document must belong to a meeting.": "Каб падзяліцца з усім органам, дакумент павінен належаць да пасяджэння.",
+        "The quote can be at most %s characters.": "Цытата можа мець не больш за %s знакаў.",
+        "The note can be at most %s characters.": "Стыкер можа мець не больш за %s знакаў."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

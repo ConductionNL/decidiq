@@ -152,15 +152,15 @@ class AnnotationVisibilityService {
 	 */
 	public function assertMayShare(string $visibility, string $userId, string $meetingId): void {
 		if (in_array(needle: $visibility, haystack: self::VISIBILITIES, strict: true) === false) {
-			throw new AnnotationRefusedException(message: 'Visibility must be private, faction or body.');
+			throw new AnnotationRefusedException(message: 'Share it privately, with your faction or with the whole body.');
 		}
 
 		if ($visibility === 'faction' && $this->hasFaction(userId: $userId) === false) {
-			throw new AnnotationRefusedException(message: 'You are not a member of a faction to share with.');
+			throw new AnnotationRefusedException(message: 'You are not a member of a faction, so you cannot share with one.');
 		}
 
 		if ($visibility === 'body' && $meetingId === '') {
-			throw new AnnotationRefusedException(message: 'Sharing with the body needs the meeting the document belongs to.');
+			throw new AnnotationRefusedException(message: 'To share with the whole body, the document must belong to a meeting.');
 		}
 	}//end assertMayShare()
 

@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Upprunamál ekki stutt: %s",
         "Choose at least one valid target language.": "Veldu að minnsta kosti eitt gilt markmál.",
         "The translation queue could not be loaded.": "Ekki tókst að hlaða inn þýðingarröðinni.",
-        "Translation queue loaded.": "Þýðingarröð hlaðin inn."
+        "Translation queue loaded.": "Þýðingarröð hlaðin inn.",
+        "Choose a highlight, a sticky note or a drawing.": "Veldu áherslumerkingu, minnismiða eða teikningu.",
+        "The page number must be 1 or higher.": "Blaðsíðutalið verður að vera 1 eða hærra.",
+        "Place the sticky note on the page.": "Settu minnismiðann á blaðsíðuna.",
+        "A drawing needs at least two points.": "Teikning þarf að minnsta kosti tvo punkta.",
+        "Choose yellow, blue, red or green.": "Veldu gulan, bláan, rauðan eða grænan.",
+        "The agenda item was not found.": "Dagskrárpunkturinn fannst ekki.",
+        "The meeting was not found.": "Fundurinn fannst ekki.",
+        "Share it privately, with your faction or with the whole body.": "Deildu því í einrúmi, með flokknum þínum eða með allri stjórnareiningunni.",
+        "You are not a member of a faction, so you cannot share with one.": "Þú ert ekki í neinum flokki og getur því ekki deilt með flokki.",
+        "To share with the whole body, the document must belong to a meeting.": "Til að deila með allri stjórnareiningunni verður skjalið að tilheyra fundi.",
+        "The quote can be at most %s characters.": "Tilvitnunin má vera að hámarki %s stafir.",
+        "The note can be at most %s characters.": "Minnismiðinn má vera að hámarki %s stafir."
     },
     "nplurals=2; plural=(n != 1);"
 )

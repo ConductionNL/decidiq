@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Nepalaikoma šaltinio kalba: %s",
         "Choose at least one valid target language.": "Pasirinkite bent vieną tinkamą tikslinę kalbą.",
         "The translation queue could not be loaded.": "Nepavyko įkelti vertimo eilės.",
-        "Translation queue loaded.": "Vertimo eilė įkelta."
+        "Translation queue loaded.": "Vertimo eilė įkelta.",
+        "Choose a highlight, a sticky note or a drawing.": "Pasirinkite paryškinimą, lipnų lapelį arba piešinį.",
+        "The page number must be 1 or higher.": "Puslapio numeris turi būti 1 arba didesnis.",
+        "Place the sticky note on the page.": "Padėkite lipnų lapelį puslapyje.",
+        "A drawing needs at least two points.": "Piešiniui reikia bent dviejų taškų.",
+        "Choose yellow, blue, red or green.": "Pasirinkite geltoną, mėlyną, raudoną arba žalią.",
+        "The agenda item was not found.": "Darbotvarkės punktas nerastas.",
+        "The meeting was not found.": "Susirinkimas nerastas.",
+        "Share it privately, with your faction or with the whole body.": "Bendrinkite privačiai, su savo frakcija arba su visu organu.",
+        "You are not a member of a faction, so you cannot share with one.": "Nesate jokios frakcijos narys, todėl negalite bendrinti su frakcija.",
+        "To share with the whole body, the document must belong to a meeting.": "Norint bendrinti su visu organu, dokumentas turi priklausyti susirinkimui.",
+        "The quote can be at most %s characters.": "Citata gali būti ne ilgesnė nei %s simbolių.",
+        "The note can be at most %s characters.": "Lapelis gali būti ne ilgesnis nei %s simbolių."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
