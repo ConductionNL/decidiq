@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "Midagi ei ebaõnnestunud, seega pole midagi uuesti saata",
         "The case system did not create a case for the meeting": "Menetlussüsteem ei loonud koosoleku jaoks menetlust",
         "No case system is connected": "Menetlussüsteemi pole ühendatud",
-        "The document could not be produced": "Dokumenti ei õnnestunud koostada"
+        "The document could not be produced": "Dokumenti ei õnnestunud koostada",
+        "Annotation not found.": "Märkust ei leitud.",
+        "Dossier not found.": "Toimikut ei leitud.",
+        "Not signed in.": "Pole sisse logitud.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Koosoleku arhiivitoimikut peab ainult koosoleku juhataja või sekretär."
     },
     "plurals": null
 }

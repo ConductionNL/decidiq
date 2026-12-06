@@ -4884,7 +4884,11 @@
         "Nothing failed, so there is nothing to send again": "Нищо не е неуспешно, така че няма какво да се изпрати отново",
         "The case system did not create a case for the meeting": "Системата за преписки не създаде преписка за заседанието",
         "No case system is connected": "Няма свързана система за преписки",
-        "The document could not be produced": "Документът не можа да бъде създаден"
+        "The document could not be produced": "Документът не можа да бъде създаден",
+        "Annotation not found.": "Бележката не е намерена.",
+        "Dossier not found.": "Преписката не е намерена.",
+        "Not signed in.": "Не сте влезли.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивната преписка на заседанието се води само от председателя или секретаря на заседанието."
     },
     "plurals": null
 }

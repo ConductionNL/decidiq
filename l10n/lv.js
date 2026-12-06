@@ -4873,7 +4873,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Nekas neizdevās, tāpēc nav ko sūtīt atkārtoti",
         "The case system did not create a case for the meeting": "Lietu sistēma neizveidoja lietu šai sēdei",
         "No case system is connected": "Nav pievienota lietu sistēma",
-        "The document could not be produced": "Dokumentu neizdevās izveidot"
+        "The document could not be produced": "Dokumentu neizdevās izveidot",
+        "Annotation not found.": "Piezīme nav atrasta.",
+        "Dossier not found.": "Lieta nav atrasta.",
+        "Not signed in.": "Nav pieteicies.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Sēdes arhīva lietu kārto tikai sēdes vadītājs vai sekretārs."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -666,7 +666,11 @@
         "Nothing failed, so there is nothing to send again": "Niekas nenepavyko, todėl nėra ką siųsti iš naujo",
         "The case system did not create a case for the meeting": "Bylų sistema nesukūrė bylos posėdžiui",
         "No case system is connected": "Neprijungta jokia bylų sistema",
-        "The document could not be produced": "Nepavyko parengti dokumento"
+        "The document could not be produced": "Nepavyko parengti dokumento",
+        "Annotation not found.": "Pastaba nerasta.",
+        "Dossier not found.": "Byla nerasta.",
+        "Not signed in.": "Neprisijungta.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Posėdžio archyvinę bylą tvarko tik posėdžio pirmininkas arba sekretorius."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

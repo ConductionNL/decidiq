@@ -159,9 +159,9 @@ class ArchivalDossierController extends Controller {
 
 			return new JSONResponse(['dossier' => $action()], $status);
 		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
 		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		} catch (DossierRefusedException $e) {
 			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
 			if ($e->getReason() === DossierRefusedException::FROZEN) {

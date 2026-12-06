@@ -667,7 +667,11 @@
         "Nothing failed, so there is nothing to send again": "Нічога не сарвалася, таму паўторна адпраўляць няма чаго",
         "The case system did not create a case for the meeting": "Сістэма спраў не стварыла справу для пасяджэння",
         "No case system is connected": "Сістэма спраў не падключана",
-        "The document could not be produced": "Не ўдалося сфармаваць дакумент"
+        "The document could not be produced": "Не ўдалося сфармаваць дакумент",
+        "Annotation not found.": "Нататка не знойдзена.",
+        "Dossier not found.": "Справа не знойдзена.",
+        "Not signed in.": "Вы не ўвайшлі ў сістэму.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архіўную справу пасяджэння вядзе толькі старшыня або сакратар пасяджэння."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

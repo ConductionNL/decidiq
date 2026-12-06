@@ -4842,7 +4842,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Nagut n'è fallì, perquai na datti nagut da trametter danovamain",
         "The case system did not create a case for the meeting": "Il sistem da cas n'ha creà nagin cas per la radunanza",
         "No case system is connected": "Nagin sistem da cas n'è collià",
-        "The document could not be produced": "Il document n'ha betg pudì vegnir generà"
+        "The document could not be produced": "Il document n'ha betg pudì vegnir generà",
+        "Annotation not found.": "Annotaziun betg chattada.",
+        "Dossier not found.": "Dossier betg chattà.",
+        "Not signed in.": "Betg annunzià.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Mo il president u il secretari da la radunanza maina ses dossier d'archiv."
     },
     "nplurals=1; plural=0;"
 )

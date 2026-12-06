@@ -4888,7 +4888,11 @@
         "Nothing failed, so there is nothing to send again": "Ništa nije propalo, pa nema ničega za ponovno slanje",
         "The case system did not create a case for the meeting": "Sustav predmeta nije stvorio predmet za sjednicu",
         "No case system is connected": "Nije povezan nijedan sustav predmeta",
-        "The document could not be produced": "Dokument nije bilo moguće izraditi"
+        "The document could not be produced": "Dokument nije bilo moguće izraditi",
+        "Annotation not found.": "Bilješka nije pronađena.",
+        "Dossier not found.": "Spis nije pronađen.",
+        "Not signed in.": "Niste prijavljeni.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjednik ili tajnik sjednice."
     },
     "plurals": null
 }

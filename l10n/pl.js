@@ -4873,7 +4873,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Nic nie zakończyło się niepowodzeniem, więc nie ma czego wysyłać ponownie",
         "The case system did not create a case for the meeting": "System spraw nie utworzył sprawy dla posiedzenia",
         "No case system is connected": "Nie połączono systemu spraw",
-        "The document could not be produced": "Nie udało się utworzyć dokumentu"
+        "The document could not be produced": "Nie udało się utworzyć dokumentu",
+        "Annotation not found.": "Nie znaleziono adnotacji.",
+        "Dossier not found.": "Nie znaleziono akt.",
+        "Not signed in.": "Nie zalogowano.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Akta archiwalne posiedzenia prowadzi tylko przewodniczący lub sekretarz posiedzenia."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

@@ -666,7 +666,11 @@
         "Nothing failed, so there is nothing to send again": "Ништо не пропадна, па нема што повторно да се испрати",
         "The case system did not create a case for the meeting": "Системот за предмети не создаде предмет за седницата",
         "No case system is connected": "Не е поврзан систем за предмети",
-        "The document could not be produced": "Документот не можеше да се изработи"
+        "The document could not be produced": "Документот не можеше да се изработи",
+        "Annotation not found.": "Белешката не е пронајдена.",
+        "Dossier not found.": "Досието не е пронајдено.",
+        "Not signed in.": "Не сте најавени.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивското досие на седницата го води само претседавачот или секретарот на седницата."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

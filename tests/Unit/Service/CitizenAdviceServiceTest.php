@@ -216,7 +216,7 @@ class CitizenAdviceServiceTest extends TestCase {
 				$this->service(motion: $stored)->open(motionId: 'm-1');
 				self::fail('Expected not found');
 			} catch (NotFoundException $e) {
-				self::assertStringContainsString('m-1', $e->getMessage());
+				self::assertSame('Motion not found', $e->getMessage());
 			}
 		}
 	}//end testOnlyAMotionCanBeOpened()

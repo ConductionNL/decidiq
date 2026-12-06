@@ -4888,7 +4888,11 @@
         "Nothing failed, so there is nothing to send again": "Ничего не сорвалось, поэтому повторно отправлять нечего",
         "The case system did not create a case for the meeting": "Система дел не создала дело для заседания",
         "No case system is connected": "Система дел не подключена",
-        "The document could not be produced": "Не удалось сформировать документ"
+        "The document could not be produced": "Не удалось сформировать документ",
+        "Annotation not found.": "Заметка не найдена.",
+        "Dossier not found.": "Дело не найдено.",
+        "Not signed in.": "Вы не вошли в систему.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивное дело заседания ведёт только председатель или секретарь заседания."
     },
     "plurals": null
 }

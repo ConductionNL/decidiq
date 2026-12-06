@@ -662,7 +662,11 @@
         "Nothing failed, so there is nothing to send again": "Nada falhou, por isso não há nada para reenviar",
         "The case system did not create a case for the meeting": "O sistema de processos não criou um processo para a reunião",
         "No case system is connected": "Nenhum sistema de processos está ligado",
-        "The document could not be produced": "Não foi possível produzir o documento"
+        "The document could not be produced": "Não foi possível produzir o documento",
+        "Annotation not found.": "Anotação não encontrada.",
+        "Dossier not found.": "Processo não encontrado.",
+        "Not signed in.": "Sessão não iniciada.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Só o presidente ou o secretário da reunião mantém o seu processo de arquivo."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

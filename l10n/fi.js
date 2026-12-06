@@ -4873,7 +4873,11 @@ OC.L10N.register(
         "Nothing failed, so there is nothing to send again": "Mikään ei epäonnistunut, joten uudelleen lähetettävää ei ole",
         "The case system did not create a case for the meeting": "Asianhallintajärjestelmä ei luonut asiaa kokoukselle",
         "No case system is connected": "Asianhallintajärjestelmää ei ole yhdistetty",
-        "The document could not be produced": "Asiakirjaa ei voitu tuottaa"
+        "The document could not be produced": "Asiakirjaa ei voitu tuottaa",
+        "Annotation not found.": "Merkintää ei löytynyt.",
+        "Dossier not found.": "Asiakirjakansiota ei löytynyt.",
+        "Not signed in.": "Et ole kirjautunut sisään.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Vain kokouksen puheenjohtaja tai sihteeri ylläpitää sen arkistokansiota."
     },
     "nplurals=2; plural=(n != 1);"
 )

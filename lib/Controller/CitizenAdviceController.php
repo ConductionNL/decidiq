@@ -192,7 +192,7 @@ class CitizenAdviceController extends Controller {
 		try {
 			return new JSONResponse(['motion' => $operation()]);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		} catch (ParticipationValidationException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {

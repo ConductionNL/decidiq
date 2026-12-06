@@ -4859,7 +4859,11 @@
         "Nothing failed, so there is nothing to send again": "Нічого не зірвалося, тому повторно надсилати нічого",
         "The case system did not create a case for the meeting": "Система справ не створила справу для засідання",
         "No case system is connected": "Систему справ не під’єднано",
-        "The document could not be produced": "Не вдалося сформувати документ"
+        "The document could not be produced": "Не вдалося сформувати документ",
+        "Annotation not found.": "Нотатку не знайдено.",
+        "Dossier not found.": "Справу не знайдено.",
+        "Not signed in.": "Ви не ввійшли в систему.",
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архівну справу засідання веде лише голова або секретар засідання."
     },
     "plurals": null
 }
