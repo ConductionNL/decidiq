@@ -29,11 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\AppInfo\Application;
-use OCA\Decidiq\Service\ParticipationLifecycleService;
-use OCA\Decidiq\Service\ParticipationPublicationService;
-use OCA\Decidiq\Service\ParticipationResponder;
-use OCA\Decidiq\Service\ReactionIntakeService;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
+use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -42,6 +42,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -60,10 +61,11 @@ class ParticipationController extends Controller {
 	 * Constructor for ParticipationController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param ParticipationLifecycleService $lifecycleService Lifecycle transitions
-	 * @param ReactionIntakeService $intakeService Reaction intake + moderation
-	 * @param ParticipationPublicationService $publicationService Result publication
-	 * @param ParticipationResponder $responder Guard + response mapping
+	 * @param ParticipationLifecycleServiceInterface $lifecycleService Lifecycle transitions
+	 * @param ReactionIntakeServiceInterface $intakeService Reaction intake + moderation
+	 * @param ParticipationPublicationServiceInterface $publicationService Result publication
+	 * @param ParticipationResponderInterface $responder Guard + response mapping
+	 * @param IL10N|null $l10n Translates the public refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -71,12 +73,13 @@ class ParticipationController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ParticipationLifecycleService $lifecycleService,
-		private readonly ReactionIntakeService $intakeService,
-		private readonly ParticipationPublicationService $publicationService,
-		private readonly ParticipationResponder $responder,
+		private readonly ParticipationLifecycleServiceInterface $lifecycleService,
+		private readonly ReactionIntakeServiceInterface $intakeService,
+		private readonly ParticipationPublicationServiceInterface $publicationService,
+		private readonly ParticipationResponderInterface $responder,
+		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -129,7 +132,7 @@ class ParticipationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	#[NoAdminRequired]
 	public function submitReaction(string $consultationId, string $body = ''): JSONResponse {
@@ -184,8 +187,12 @@ class ParticipationController extends Controller {
 			// mapping is delegated to anonIntakeRejection() so the auth-status
 			// literal does not live in the PublicPage method body.
 			return $this->anonIntakeRejection(message: $e->getMessage());
-		} catch (\Throwable $e) {
+		} catch (\RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (\Throwable $e) {
+			// A public endpoint: never relay an unexpected failure's own text.
+			$message = ($this->l10n?->t('Your reaction could not be saved.') ?? 'Your reaction could not be saved.');
+			return new JSONResponse(['message' => $message], Http::STATUS_CONFLICT);
 		}//end try
 
 	}//end submitAnonymousReaction()

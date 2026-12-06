@@ -16,46 +16,60 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\AppInfo\Application;
-use OCA\Decidiq\Service\VotingService;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
  * Public projection controller (no authentication required).
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
  */
 class ProjectionController extends Controller {
 	/**
 	 * Constructor for ProjectionController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param VotingService $votingService The voting service
+	 * @param VotingServiceInterface $votingService The voting service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly VotingService $votingService,
+		private readonly VotingServiceInterface $votingService,
+		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Get public-state for a VotingRound for projection display.
@@ -72,7 +86,7 @@ class ProjectionController extends Controller {
 	 *
 	 * @return JSONResponse The public-state array or error
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -81,7 +95,7 @@ class ProjectionController extends Controller {
 		$state = $this->votingService->getPublicState(votingRoundId: $id);
 
 		if ($state === null) {
-			return new JSONResponse(['message' => 'VotingRound not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($state);

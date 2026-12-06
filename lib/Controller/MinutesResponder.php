@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,6 +37,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use RuntimeException;
 use Throwable;
 
@@ -48,7 +49,7 @@ use Throwable;
  * InvalidArgumentException, whereas the lifecycle endpoints reserve 404 for
  * MissingObjectException and use 422 for an invalid argument.
  *
- * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
  */
 class MinutesResponder {
 
@@ -70,6 +71,16 @@ class MinutesResponder {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param IL10N|null $l10n Translates the opaque failure; null keeps the English source
+	 */
+	public function __construct(
+		private readonly ?IL10N $l10n=null,
+	) {
+	}//end __construct()
+
+	/**
 	 * Run a draft-generation operation.
 	 *
 	 * InvalidArgumentException (including MissingObjectException) is 404,
@@ -79,7 +90,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	public function runDraft(callable $operation): JSONResponse {
 		try {
@@ -104,7 +115,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	public function runLifecycle(callable $operation): JSONResponse {
 		try {
@@ -132,7 +143,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.2
 	 */
 	public function runCoded(callable $operation, int $honouredStatus): JSONResponse {
 		try {
@@ -161,7 +172,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 */
 	public function runInternal(callable $operation): JSONResponse {
 		try {
@@ -175,7 +186,7 @@ class MinutesResponder {
 			}
 
 			return new JSONResponse(
-				['message' => 'Internal server error.'],
+				['message' => ($this->l10n?->t('Internal server error.') ?? 'Internal server error.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}
@@ -189,7 +200,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	public function badRequest(string $message): JSONResponse {
 		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
@@ -203,7 +214,7 @@ class MinutesResponder {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	private function failure(Throwable $exception, int $status): JSONResponse {
 		return new JSONResponse(['message' => $exception->getMessage()], $status);

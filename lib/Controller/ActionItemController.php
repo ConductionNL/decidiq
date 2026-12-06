@@ -23,11 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Service\ActionItemWriter;
+use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -42,19 +43,32 @@ class ActionItemController extends Controller {
 	 *
 	 * @param string $appName The app id.
 	 * @param IRequest $request The request.
-	 * @param ActionItemWriter $writer The VTODO write path.
+	 * @param ActionItemWriterInterface $writer The VTODO write path.
 	 * @param IUserSession $userSession The user session (CalDAV writes are user-scoped).
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly ActionItemWriter $writer,
+		private readonly ActionItemWriterInterface $writer,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Create an action item (as a VTODO).
@@ -83,7 +97,7 @@ class ActionItemController extends Controller {
 		unset($payload['_route']);
 		$created = $this->writer->create(item: $payload);
 		if ($created === null) {
-			return new JSONResponse(['error' => 'Could not create action item'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['error' => $this->translate(text: 'Could not create action item')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $created], Http::STATUS_CREATED);
@@ -110,7 +124,7 @@ class ActionItemController extends Controller {
 	 *   gated on the collaborator naming OpenRegister's ObjectService, and the
 	 *   enforcement here lives in TaskService instead.
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
 	#[NoAdminRequired]
 	public function update(string $uid): JSONResponse {
@@ -122,7 +136,7 @@ class ActionItemController extends Controller {
 		unset($changes['_route'], $changes['uid']);
 		$updated = $this->writer->update(uid: $uid, changes: $changes);
 		if ($updated === null) {
-			return new JSONResponse(['error' => 'Action item not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate(text: 'Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $updated]);
@@ -137,13 +151,13 @@ class ActionItemController extends Controller {
 	 *
 	 * @return JSONResponse Success, or 404 when not found.
 	 *
-	 * @no-admin-idor-exempt Same enforcement as update(): ActionItemWriter::delete()
+	 * @no-admin-idor-exempt Same enforcement as update(): ActionItemWriterInterface::delete()
 	 *   -> locate() (lib/Service/ActionItemWriter.php:275) reaches storage only via
 	 *   OCA\OpenRegister\Service\TaskService::getAllUserTasks(), hard-scoped at
 	 *   TaskService.php:126-132 to 'principals/users/' . $user->getUID(). A uid the
 	 *   acting user does not own simply does not resolve, and the method answers 404.
 	 *
-	 * @spec openspec/changes/action-items-vtodo-deck-reconcile/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $uid): JSONResponse {
@@ -152,7 +166,7 @@ class ActionItemController extends Controller {
 		}
 
 		if ($this->writer->delete(uid: $uid) === false) {
-			return new JSONResponse(['error' => 'Action item not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate(text: 'Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true]);

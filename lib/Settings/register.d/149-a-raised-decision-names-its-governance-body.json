@@ -1,0 +1,22 @@
+{
+	"_note": "a-raised-decision-names-its-governance-body: the governance body that decides a raised decision. DecisionContextResolver already resolves a decision's domain from decision.governanceBody; the schema never declared it, so a raise had nowhere to put it (FINISH-ORDER DECISIONS 30 Nov 2026 03:50Z, option (a)).",
+	"_spec": "openspec/specs/decidesk-decision-events/spec.md",
+	"components": {
+		"schemas": {
+			"Decision": {
+				"properties": {
+					"governanceBody": {
+						"type": "string",
+						"format": "uuid",
+						"$ref": "governance-body",
+						"title": "Bestuursorgaan",
+						"title:en": "Governance body",
+						"description": "Het bestuursorgaan dat over dit besluit beslist. Het domein van het besluit (en daarmee wie het mag nemen) volgt uit dit orgaan; zonder orgaan geldt het afgeschermde domein.",
+						"description:en": "The governance body that decides this decision. The decision's domain (and so who may take it) follows from this body; without one the restricted domain applies.",
+						"facetable": true
+					}
+				}
+			}
+		}
+	}
+}

@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\DecisionController;
+use OCA\Decidiq\Service\ConfidentialityRestrictions;
 use OCA\Decidiq\Service\DecisionLifecycleService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for DecisionController.
@@ -312,13 +313,16 @@ class DecisionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishSucceedsReturns200(): void {
-		$this->markTestSkipped('See Codeberg issue #90 (pre-migration, not migrated to GitHub) — real ObjectService loads instead of stub.');
-
 		$this->groupManager->method('isAdmin')->with('admin')->willReturn(true);
 
+		// The publish action also reads the confidentiality restrictions; none
+		// target this decision (findAll answers no rows).
 		$this->container->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($this->objectService);
+			->willReturnCallback(
+				fn (string $id): object => $id === ConfidentialityRestrictions::class
+					? new ConfidentialityRestrictions($this->objectService)
+					: $this->objectService
+			);
 
 		$entity = $this->createMock(ObjectEntity::class);
 		$entity->method('getObject')->willReturn(
@@ -332,15 +336,32 @@ class DecisionControllerTest extends TestCase {
 
 		$this->objectService->method('find')->willReturn($entity);
 
-		$savedData = [
-			'id' => 'decision-uuid-004',
-			'isPublished' => 'public',
-			'publishedAt' => '2026-04-14T00:00:00+00:00',
-		];
-
+		// OpenRegister's saveObject() returns the stored ENTITY, never the
+		// payload array this test used to hand back (which the contract refuses).
+		// Capture what is written so the assertions pin the persisted change,
+		// not only the response.
+		$saves = [];
 		$this->objectService->expects($this->once())
 			->method('saveObject')
-			->willReturn($savedData);
+			->willReturnCallback(
+				function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saves): ObjectEntity {
+					$extend = $options->extend ?? [];
+					$register = $options->target->register;
+					$schema = $options->target->schema;
+					$uuid = $options->uuid;
+					$saves[] = ['object' => $object, 'schema' => $schema, 'uuid' => $uuid];
+
+					// What OpenRegister STORES is not what it was handed:
+					// it stamps its own fields on write. The response must
+					// carry the stored object, so the double answers one.
+					$stored = ($object + ['version' => '2', 'storedBy' => 'openregister']);
+
+					$saved = $this->createMock(ObjectEntity::class);
+					$saved->method('getObject')->willReturn($stored);
+					$saved->method('jsonSerialize')->willReturn($stored);
+					return $saved;
+				}
+			);
 
 		$result = $this->controller->publish('decision-uuid-004');
 
@@ -348,6 +369,21 @@ class DecisionControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $result->getStatus());
 		self::assertArrayHasKey('isPublished', $result->getData());
 		self::assertSame('public', $result->getData()['isPublished']);
+		self::assertArrayHasKey('publishedAt', $result->getData());
+
+		// 🔑 THE RESPONSE IS THE STORED OBJECT. These two fields exist only on
+		// what saveObject() answered, so they cannot come from the payload the
+		// service assembled locally.
+		self::assertSame('2', $result->getData()['version']);
+		self::assertSame('openregister', $result->getData()['storedBy']);
+
+		// The write targets the loaded decision by uuid and carries the stamp.
+		self::assertCount(1, $saves);
+		self::assertSame('decision', $saves[0]['schema']);
+		self::assertSame('decision-uuid-004', $saves[0]['uuid']);
+		self::assertSame('public', $saves[0]['object']['isPublished']);
+		self::assertSame('Besluit A', $saves[0]['object']['title'], 'The full object is saved, not a partial payload');
+		self::assertNotEmpty($saves[0]['object']['publishedAt']);
 
 	}//end testPublishSucceedsReturns200()
 

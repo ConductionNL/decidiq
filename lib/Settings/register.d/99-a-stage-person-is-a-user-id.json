@@ -1,0 +1,14 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, change a-stage-person-is-a-user-id. DecisionStage.assignedPerson declared format uuid ($ref Person) while the whole approval runtime (ApprovalRouteStepMapper, the manager resolver, ApprovalStageGuard, ApprovalStageTaskProjector, the lapse policy) writes and compares a Nextcloud user id, so OpenRegister refused every route whose step names a person ('should match format uuid'). The base schema now declares a plain string holding the user id; a fragment cannot remove keys, so this one only lifts the version past every earlier DecisionStage fragment (it sorts last) so installed registers re-import the property.",
+  "components": {
+    "schemas": {
+      "DecisionStage": {
+        "slug": "decision-stage",
+        "version": "1.7.0"
+      }
+    }
+  }
+}

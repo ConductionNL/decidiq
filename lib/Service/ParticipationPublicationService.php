@@ -29,9 +29,14 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,7 +57,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/citizen-participation/spec.md
  */
-class ParticipationPublicationService {
+class ParticipationPublicationService implements ParticipationPublicationServiceInterface {
 	/**
 	 * This app's id, used below as the `oc_appconfig` namespace.
 	 *
@@ -76,6 +81,7 @@ class ParticipationPublicationService {
 	 * @param IAppConfig $appConfig Reads the target catalog config
 	 * @param BudgetVotingService $budgetService Allocation result computation
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -88,8 +94,21 @@ class ParticipationPublicationService {
 		private readonly IAppConfig $appConfig,
 		private readonly BudgetVotingService $budgetService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -113,15 +132,7 @@ class ParticipationPublicationService {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
-			return $saved->jsonSerialize();
-		}
-
-		if (is_array($saved) === true) {
-			return $saved;
-		}
-
-		return $fallback;
+		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
 	}//end normaliseSaved()
 
 	/**
@@ -142,9 +153,9 @@ class ParticipationPublicationService {
 	 */
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, register: 'decidiq', schema: 'public-consultation');
+		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
 		if ($entity === null) {
-			throw new RuntimeException("PublicConsultation {$consultationId} not found");
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
 
 		$consultation = $entity->jsonSerialize();
@@ -188,9 +199,9 @@ class ParticipationPublicationService {
 	 */
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $budgetId, register: 'decidiq', schema: 'participatory-budget');
+		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($entity === null) {
-			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
+			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $entity->jsonSerialize();
@@ -244,14 +255,14 @@ class ParticipationPublicationService {
 	 */
 	public function publishEvaluationResults(string $evaluationId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, register: 'decidiq', schema: 'board-evaluation');
+		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
 		if ($entity === null) {
-			throw new RuntimeException("BoardEvaluation {$evaluationId} not found");
+			throw new RuntimeException('The board evaluation was not found.');
 		}
 
 		$evaluation = $entity->jsonSerialize();
 		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException('Only a closed evaluation may be published');
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
 		}
 
 		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
@@ -392,10 +403,9 @@ class ParticipationPublicationService {
 	 * @param string|null $governanceBodyId The owning governance body, for catalog targeting.
 	 * @param array<string, mixed>|null $sourceObject The already-loaded source object (optional; loaded if null).
 	 *
-	 * @return array<string, mixed> {
-	 *                              summary: array, publishedPredicateSet: bool, anonVisibilityVerified: bool,
-	 *                              openCatalogiInstalled: bool, openCatalogiRouted: bool, warning: ?string
-	 *                              }
+	 * @return array<string, mixed> Keys: summary (array), publishedPredicateSet,
+	 *                              anonVisibilityVerified, openCatalogiInstalled,
+	 *                              openCatalogiRouted (bool), warning (string|null).
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
@@ -409,11 +419,7 @@ class ParticipationPublicationService {
 		$objectService = $this->objectService();
 
 		if ($sourceObject === null) {
-			$entity = $objectService->find(id: $sourceId, register: 'decidiq', schema: $sourceSchema);
-			$sourceObject = [];
-			if ($entity !== null) {
-				$sourceObject = $entity->jsonSerialize();
-			}
+			$sourceObject = $this->loadSource(sourceSchema: $sourceSchema, sourceId: $sourceId);
 		}
 
 		// Attach the PII-free summary and set publicationDate so the public-group
@@ -436,7 +442,10 @@ class ParticipationPublicationService {
 		$predicateSet = false;
 		$persistError = null;
 		try {
-			$saved = $objectService->saveObject(register: 'decidiq', schema: $sourceSchema, object: $sourceObject);
+			$saved = $objectService->saveObject(
+				object: $sourceObject,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema))
+			);
 			$summary = array_merge($summary, ['sourceObject' => $this->normaliseSaved(saved: $saved, fallback: $sourceObject)]);
 			$predicateSet = true;
 		} catch (\Throwable $e) {
@@ -454,21 +463,7 @@ class ParticipationPublicationService {
 			);
 		}
 
-		$catalogiInstalled = $this->isOpenCatalogiInstalled();
-		$openCatalogiRouted = false;
-
-		// Default to the "not installed" warning; the branch below refines it.
-		$warning = 'OpenCatalogi is not installed; the catalog routing step was skipped. '
-			. 'The summary carries the published predicate only.';
-
-		if ($catalogiInstalled === true) {
-			$warning = null;
-			$openCatalogiRouted = $this->routeToOpenCatalogi(summary: $summary, governanceBodyId: $governanceBodyId);
-			if ($openCatalogiRouted === false) {
-				$warning = 'OpenCatalogi is installed but no target catalog is configured for this governance body; '
-					. 'the summary was not routed to a catalog.';
-			}
-		}
+		[$catalogiInstalled, $openCatalogiRouted, $warning] = $this->routeToCatalog(summary: $summary, governanceBodyId: $governanceBodyId);
 
 		if ($persistError !== null) {
 			$failure = 'The published predicate could not be persisted, so the object is NOT publicly readable: '
@@ -491,6 +486,59 @@ class ParticipationPublicationService {
 	}//end publishSummary()
 
 	/**
+	 * The source object as stored, or [] when it does not exist.
+	 *
+	 * @param string $sourceSchema The source schema.
+	 * @param string $sourceId     The source object.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function loadSource(string $sourceSchema, string $sourceId): array {
+		$entity = $this->objectService()->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: $sourceSchema));
+		if ($entity !== null) {
+			return $entity->jsonSerialize();
+		}
+
+		return [];
+	}//end loadSource()
+
+	/**
+	 * Route the summary to OpenCatalogi when it is installed.
+	 *
+	 * @param array<string, mixed> $summary          The published summary.
+	 * @param string|null          $governanceBodyId The body whose catalog receives it.
+	 *
+	 * @return array{0: bool, 1: bool, 2: string|null} installed, routed, and the warning to report.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	private function routeToCatalog(array $summary, ?string $governanceBodyId): array {
+		$catalogiInstalled = $this->isOpenCatalogiInstalled();
+		if ($catalogiInstalled === false) {
+			return [
+				false,
+				false,
+				'OpenCatalogi is not installed; the catalog routing step was skipped. '
+					. 'The summary carries the published predicate only.',
+			];
+		}
+
+		$openCatalogiRouted = $this->routeToOpenCatalogi(summary: $summary, governanceBodyId: $governanceBodyId);
+		if ($openCatalogiRouted === false) {
+			return [
+				true,
+				false,
+				'OpenCatalogi is installed but no target catalog is configured for this governance body; '
+					. 'the summary was not routed to a catalog.',
+			];
+		}
+
+		return [true, true, null];
+	}//end routeToCatalog()
+
+	/**
 	 * Publish (set publicationDate on) a single approved reaction (moderator opt-in).
 	 *
 	 * Never blanket: the moderator publishes one reaction at a time. The
@@ -507,19 +555,22 @@ class ParticipationPublicationService {
 	 */
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, register: 'decidiq', schema: 'consultation-reaction');
+		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
 		if ($entity === null) {
-			throw new RuntimeException("ConsultationReaction {$reactionId} not found");
+			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
 
 		$reaction = $entity->jsonSerialize();
 		if ((string)($reaction['moderationStatus'] ?? '') !== 'approved') {
-			throw new RuntimeException('Only approved reactions may be published');
+			throw new RuntimeException($this->translate(text: 'Only approved reactions can be published.'));
 		}
 
 		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		$reaction['depublicationDate'] = null;
-		$saved = $objectService->saveObject(register: 'decidiq', schema: 'consultation-reaction', object: $reaction);
+		$saved = $objectService->saveObject(
+			object: $reaction,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
 	}//end publishReaction()
@@ -533,7 +584,7 @@ class ParticipationPublicationService {
 	 */
 	public function isOpenCatalogiInstalled(): bool {
 		try {
-			return $this->appManager->isInstalled('opencatalogi');
+			return $this->appManager->isEnabledForAnyone('opencatalogi');
 		} catch (\Throwable $e) {
 			$this->logger->debug('Decidiq participation: OpenCatalogi presence check failed', ['error' => $e->getMessage()]);
 			return false;
@@ -581,7 +632,10 @@ class ParticipationPublicationService {
 				'publishedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 				'publicationDate' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			];
-			$objectService->saveObject(register: 'opencatalogi', schema: 'publication', object: $publication);
+			$objectService->saveObject(
+				object: $publication,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'opencatalogi', schema: 'publication'))
+			);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(

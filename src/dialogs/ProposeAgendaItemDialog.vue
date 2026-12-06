@@ -11,7 +11,7 @@
  @spec openspec/specs/agenda-management/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Propose agenda item')"
 		data-testid="propose-item-dialog"
 		@closing="$emit('close')">
@@ -41,16 +41,17 @@
 				{{ t('decidiq', 'Submit proposal') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'ProposeAgendaItemDialog',
 
-	components: { NcButton, NcDialog, NcTextArea, NcTextField },
+	components: { NcButton, CnDialog, NcTextArea, NcTextField },
 
 	emits: ['submit', 'close'],
 

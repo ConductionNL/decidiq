@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -33,15 +33,20 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\RegulatorExportServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Regulator-facing export of resolutions and minutes.
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
  */
-class RegulatorExportService {
+class RegulatorExportService implements RegulatorExportServiceInterface {
 
 	/**
 	 * Allowed export formats.
@@ -91,14 +96,32 @@ class RegulatorExportService {
 	 * @param ContainerInterface $container DI container (lazy ObjectService + optional docudesk)
 	 * @param LoggerInterface $logger Logger
 	 * @param AuditLogService $auditLogService Hash-chained audit log
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly AuditLogService $auditLogService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->renderer = new RegulatorExportRenderer(container: $container, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
+	}//end translate()
 
 	/**
 	 * Build and persist a regulator export.
@@ -108,7 +131,7 @@ class RegulatorExportService {
 	 * @param string $format One of self::FORMATS
 	 * @param string $actor Acting user UID (for the audit log)
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
 	 *
 	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
 	 */
@@ -128,35 +151,28 @@ class RegulatorExportService {
 				'Decidiq: RegulatorExportService unable to resolve ObjectService',
 				['exception' => $e->getMessage()]
 			);
-			return $this->failure(message: 'OpenRegister is unavailable.');
+			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
-		try {
-			$rows = $this->collect(objectService: $objectService, boardId: $boardId, scope: $scope);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService failed to collect data',
-				['scope' => $scope, 'exception' => $e->getMessage()]
-			);
-			return $this->failure(message: 'Failed to collect data for scope: ' . $scope);
+		$rows = $this->collectRows(objectService: $objectService, boardId: $boardId, scope: $scope);
+		if ($rows === null) {
+			return $this->failure(message: $this->translate(text: 'The data for this export could not be collected.'));
 		}
 
 		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
-		$title = 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId;
 		$body = $this->renderer->render(
 			format: $format,
-			title: $title,
+			title: 'Decidiq Regulator Export — ' . $scope . ' — board ' . $boardId,
 			generatedAt: $generatedAt,
 			scope: $scope,
 			rows: $rows
 		);
 
 		// The extension is always the format label ('csv' / 'pdf').
-		$contentType = self::CONTENT_TYPES[$format];
 		$checksum = hash('sha256', $body);
 		$filename = sprintf('decidiq-%s-%s-%s.%s', $scope, $boardId, substr($generatedAt, 0, 10), $format);
 
-		$exportRecord = [
+		$record = [
 			'boardIntegration' => $boardId,
 			'scope' => $scope,
 			'format' => $format,
@@ -166,12 +182,56 @@ class RegulatorExportService {
 			'generatedAt' => $generatedAt,
 			'generatedBy' => $actor,
 		];
+		$exportRecord = $this->persistExportRecord(objectService: $objectService, exportRecord: $record);
+		$this->auditExport(actor: $actor, exportId: (string)($exportRecord['id'] ?? $checksum), record: $record);
 
+		return [
+			'success' => true,
+			'export' => $exportRecord,
+			'body' => $body,
+			'contentType' => self::CONTENT_TYPES[$format],
+			'filename' => $filename,
+			'message' => $this->translate(text: 'Export generated.'),
+		];
+
+	}//end generate()
+
+	/**
+	 * Collect the rows for a scope, logging and returning null on failure.
+	 *
+	 * @param object $objectService OpenRegister ObjectService
+	 * @param string $boardId Board UUID
+	 * @param string $scope One of self::SCOPES
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when they could not be read
+	 */
+	private function collectRows(object $objectService, string $boardId, string $scope): ?array {
+		try {
+			return $this->collect(objectService: $objectService, boardId: $boardId, scope: $scope);
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'Decidiq: RegulatorExportService failed to collect data',
+				['scope' => $scope, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end collectRows()
+
+	/**
+	 * Persist the export record. A persist failure is non-fatal: the unsaved
+	 * record is returned and the caller still serves the export body.
+	 *
+	 * @param object $objectService OpenRegister ObjectService
+	 * @param array<string, mixed> $exportRecord Record to persist
+	 *
+	 * @return array<string, mixed> The saved record, or the input record when it could not be saved
+	 */
+	private function persistExportRecord(object $objectService, array $exportRecord): array {
 		try {
 			$saved = $objectService->saveObject(
 				object: $exportRecord,
-				register: 'decidiq',
-				schema: self::SCHEMA
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA))
 			);
 			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
 				$exportRecord = (array)$saved->jsonSerialize();
@@ -184,30 +244,34 @@ class RegulatorExportService {
 			);
 		}
 
-		$auditId = (string)($exportRecord['id'] ?? $checksum);
+		return $exportRecord;
+
+	}//end persistExportRecord()
+
+	/**
+	 * Append the material-access audit entry for a generated export.
+	 *
+	 * @param string $actor Acting user UID
+	 * @param string $exportId Persisted export id, or the body checksum when not persisted
+	 * @param array<string, mixed> $record The export record as built (before persisting)
+	 *
+	 * @return void
+	 */
+	private function auditExport(string $actor, string $exportId, array $record): void {
 		$this->auditLogService->append(
 			actor: $actor,
 			action: 'material-access',
-			objectUids: [$boardId, $auditId],
+			objectUids: [$record['boardIntegration'], $exportId],
 			payload: [
 				'kind' => 'regulator-export',
-				'scope' => $scope,
-				'format' => $format,
-				'recordCount' => count($rows),
-				'sha256' => $checksum,
+				'scope' => $record['scope'],
+				'format' => $record['format'],
+				'recordCount' => $record['recordCount'],
+				'sha256' => $record['sha256'],
 			]
 		);
 
-		return [
-			'success' => true,
-			'export' => $exportRecord,
-			'body' => $body,
-			'contentType' => $contentType,
-			'filename' => $filename,
-			'message' => 'Export generated.',
-		];
-
-	}//end generate()
+	}//end auditExport()
 
 	/**
 	 * Validate the generate() request triple.
@@ -216,21 +280,21 @@ class RegulatorExportService {
 	 * @param string $scope Requested scope (already lower-cased)
 	 * @param string $format Requested format (already lower-cased)
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
 	 *
 	 * @return string|null Rejection message, or null when the request is valid
 	 */
 	private function validateRequest(string $boardId, string $scope, string $format): ?string {
 		if ($boardId === '') {
-			return 'boardId is required.';
+			return $this->translate(text: 'Choose a board.');
 		}
 
 		if (in_array($scope, self::SCOPES, true) === false) {
-			return 'Unsupported scope: ' . $scope;
+			return $this->translate(text: 'Unsupported scope: %s', params: [$scope]);
 		}
 
 		if (in_array($format, self::FORMATS, true) === false) {
-			return 'Unsupported format: ' . $format;
+			return $this->translate(text: 'Unsupported format: %s', params: [$format]);
 		}
 
 		return null;
@@ -242,24 +306,23 @@ class RegulatorExportService {
 	 * @param string $exportId UUID of the persisted export record
 	 * @param string $actor Acting user UID (for the audit log)
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
 	 *
 	 * @return array{success: bool, body: string, contentType: string, filename: string, export: array|null, message: string}
 	 */
 	public function download(string $exportId, string $actor): array {
 		if ($exportId === '') {
-			return $this->failureDownload(message: 'exportId is required.');
+			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
 		}
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$entity = $objectService->find(
 				id: $exportId,
-				register: 'decidiq',
-				schema: self::SCHEMA
+				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
 			);
 			if ($entity === null) {
-				return $this->failureDownload(message: 'Export not found.');
+				return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
 			}
 
 			$record = (array)$entity->jsonSerialize();
@@ -271,7 +334,7 @@ class RegulatorExportService {
 				'Decidiq: RegulatorExportService::download failed',
 				['exception' => $e->getMessage()]
 			);
-			return $this->failureDownload(message: 'Failed to load export record.');
+			return $this->failureDownload(message: $this->translate(text: 'The export could not be loaded.'));
 		}//end try
 
 		$boardId = (string)($record['boardIntegration'] ?? '');
@@ -291,7 +354,7 @@ class RegulatorExportService {
 			'contentType' => $result['contentType'],
 			'filename' => (string)($record['filename'] ?? $result['filename']),
 			'export' => $record,
-			'message' => 'Export rendered.',
+			'message' => $this->translate(text: 'Export ready.'),
 		];
 
 	}//end download()
@@ -301,7 +364,7 @@ class RegulatorExportService {
 	 *
 	 * @param string $boardId UUID of the board
 	 *
-	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.1
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
 	 *
 	 * @return array{success: bool, exports: array<int, array<string, mixed>>, count: int}
 	 */
@@ -427,18 +490,7 @@ class RegulatorExportService {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function normalize(mixed $rows): array {
-		$out = [];
-		foreach ((array)$rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-				$row = (array)$row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$out[] = $row;
-			}
-		}
-
-		return $out;
+		return (new RowListNormaliser())->rows(rows: $rows);
 	}//end normalize()
 
 	/**

@@ -6,7 +6,9 @@ status: done
 
 ## Purpose
 Turns decidiq into a decision hub that any fleet app can call to raise a governance decision (such as a contract approval or report adoption) about an object it owns. It adds subject-reference and provenance fields to the Decision schema, an idempotent create-decision API endpoint, a queryable outcome envelope and callback subscriptions, and delegation of document signing to docudesk — while owning only the decision itself and leaving downstream side effects to the consuming app.
+
 ## Requirements
+
 ### Requirement: REQ-DCDH-001 — Subject reference and provenance on a Decision
 
 The system SHALL extend the existing `Decision` schema with additive, nullable properties that link a
@@ -130,39 +132,49 @@ avoiding imperative leaf-app dispatch.
 
 ---
 
-### Requirement: REQ-DCDH-005 — Signature method delegates document signature to docudesk
+### Requirement: REQ-DCDH-005 — Signature method delegates document signature to filinq
 
 For a Decision stage with `method=signature`, the system SHALL delegate the actual document
-e-signature to **docudesk** (the canonical document e-signature owner, cross-app contract #2) by
-composing a docudesk `signingRequest` from the stage's `signedDocument` (DigitalDocument) and the
-resolved signatories, via the ADR-019 integration registry, and SHALL store the returned signing
-reference on the signature stage. When docudesk reports the signing complete, the existing
-`EIDASSignatureService` stage-resolution seam (`resolveSignatureStage()`) SHALL resolve the stage
-(`outcome=adopted` + `decidedAt` + link the signed document) — unchanged behaviour, new transport.
-The system SHALL retain openconnector's `e-sign` Source as a fallback provider when docudesk is
-absent, selecting the provider via the registry. The signature method SHALL fail **closed** (the
-stage stays unresolved) when no signing provider is available — it SHALL NOT silently mark a document
-signed. decidiq SHALL NOT implement its own document e-signature engine.
+e-signature to **filinq**, the fleet's signing rail (hydra ADR-125), by dispatching filinq's
+`DocumentSigningRequestedEvent` with the stage's subject (register, schema, id), the file id of the
+`signedDocument` PDF, the signatories decidiq resolved in signing order, and the signature level. The
+system SHALL store the returned signing request id on the signature stage. decidiq keeps deciding who
+may sign and when (signatory resolution, approval route, `QesGuard`). When filinq's
+`SigningConcludedEvent` reports that request `signed`, the `EIDASSignatureService` stage-resolution seam
+(`resolveSignatureStage()`) SHALL resolve the stage (`outcome=adopted` + `decidedAt` + link the signed
+document). A `declined`, `expired` or `cancelled` outcome SHALL leave the stage unresolved and record
+the reason. The system SHALL NOT reach a signing service through an integriq or openconnector Source.
+The signature method SHALL fail **closed** (the stage stays unresolved) when filinq is not installed or
+does not handle the request; it SHALL NOT silently mark a document signed. decidiq SHALL NOT implement
+its own document e-signature engine.
 
-#### Scenario: A signature stage composes a docudesk signing request
+#### Scenario: A signature stage asks filinq to sign
 
 - GIVEN a `method=signature` stage on a contract Decision with a `signedDocument` and signatories
-- WHEN the signature method runs with docudesk available
-- THEN decidiq composes a docudesk `signingRequest` via the registry and stores the returned signing
-  reference on the stage
+- WHEN the signature method runs with filinq installed
+- THEN decidiq dispatches `DocumentSigningRequestedEvent` naming the stage's subject, the PDF and the
+  signatories in order, and stores the returned signing request id on the stage
 
-#### Scenario: Completed docudesk signing resolves the stage
+#### Scenario: Completed filinq signing resolves the stage
 
-- GIVEN docudesk reports the `signingRequest` complete
-- WHEN `EIDASSignatureService.resolveSignatureStage()` runs
+- GIVEN filinq dispatches `SigningConcludedEvent` with status `signed` for that signing request id
+- WHEN decidiq's listener handles it
 - THEN the signature stage is set `outcome=adopted` with `decidedAt`, the signed document is linked,
   and the outcome envelope reports `signed=true` with the signing reference
+
+#### Scenario: A declined signing leaves the stage open
+
+@e2e exclude backend integration contract — covered by PHPUnit on the listener
+
+- GIVEN filinq dispatches `SigningConcludedEvent` with status `declined` for that signing request id
+- WHEN decidiq's listener handles it
+- THEN the stage stays unresolved and records that the signing was declined
 
 #### Scenario: No signing provider fails closed
 
 @e2e exclude backend integration contract — no-provider failure path is covered by PHPUnit, not a UI flow
 
-- GIVEN neither docudesk nor the openconnector e-sign Source is available
+- GIVEN filinq is not installed, or does not handle the request
 - WHEN a `method=signature` stage is run
 - THEN the stage stays unresolved and the document is NOT marked signed
 
@@ -276,3 +288,78 @@ without either compiler noticing (ADR-066 decisions 4 and 7).
 - THEN every one of them is equal across the two layers
 - AND every declared surface is a member of OpenRegister's `VALID_SURFACES` vocabulary
 
+### Requirement: The decisions leaf draws each decision with its route
+
+The `decidesk-decisions` leaf SHALL draw the host's decisions as a card with a title, a line under it and a "Prepare
+decision" action. Each decision SHALL show its drafter's initials, its title, a line with its state, its outcome when
+it has one and who drafted it when, a status pill and "Open in decidiq". Its `decision-stage` records SHALL show as a
+step bar in route order: a decided or skipped stage done (with when and by whom), the active one current (with whom it
+waits on), the rest to come (with their note).
+
+#### Scenario: DqCaseDecisions
+
+- **GIVEN** a draft Woo decision whose route has Drafted done, Team lead initials active and two stages to come
+- **WHEN** the case's Decisions tab opens
+- **THEN** the row reads "Concept · ... · opgesteld door Pieter Jansen op 7 okt" and the step bar marks the first step
+  done and the second current
+
+### Requirement: The decisions leaf says whether the drafter may take the decision
+
+`GET /api/decisions/{decisionId}/authority` SHALL read the decision under RBAC first and answer 404 when the caller may
+not read it. It SHALL then ask `DelegatedAuthorityCheck` whether the decision's owner holds an authority for its
+`decisionType`, and return `{ authorised, reason, actor, act, subject, restrictions }`, the covering allocation's
+subject and restrictions only when it covers the owner. The leaf SHALL show a notice naming the drafter and the
+mandate only when the answer is authorised.
+
+#### Scenario: A mandated drafter
+
+- **GIVEN** an effective allocation that gives pieter the act `woo-decision`, subject "Woo-besluiten"
+- **WHEN** the leaf shows a Woo decision pieter drafted
+- **THEN** it says "Pieter Jansen mag dit besluit nemen: mandaat Woo-besluiten."
+
+### Requirement: The decisions leaf names the drafter by display name
+
+The decisions leaf SHALL name a decision's drafter by its `proposer` when it has one, else by the display name of its
+owner's account, read once per account from Nextcloud's user directory, else by the account id when the name cannot be
+read. The row's initials SHALL follow that name.
+
+#### Scenario: DqCaseDecisions
+
+- **GIVEN** a decision without a proposer, owned by `pieter`, whose display name is Pieter Jansen
+- **WHEN** the card shows it
+- **THEN** the row reads "opgesteld door Pieter Jansen" with the initials PJ
+
+### Requirement: REQ-DCDH-010 The outcome reaches the subscriber's callback
+
+When a decision with a stored `outcomeCallbackUrl` reaches `decided`, `enacted` or `withdrawn`, the outcome envelope SHALL be posted to that URL once per transition, through OpenRegister's notification webhook channel. The notification rule SHALL use only conditions the OpenRegister dispatcher supports on updated triggers. A decision without a callback URL SHALL send nothing outbound.
+
+#### Scenario: A subscribed system receives the outcome
+
+- GIVEN shillinq subscribed to a contract decision with its registry callback URL
+- WHEN the decision moves to `decided`
+- THEN one POST with the outcome envelope reaches shillinq's callback URL
+- AND moving the same decision to `enacted` later sends a second POST
+
+#### Scenario: A decision nobody subscribed to
+
+- GIVEN a decision without `outcomeCallbackUrl`
+- WHEN it moves to `decided`
+- THEN no outbound call is made
+
+### Requirement: REQ-DCDH-009 — The decisions leaf speaks the host's words
+
+The `decidesk-decisions` widget MUST accept `emptyTitle`, `emptyText` and `createLabel` from its host, as text already in the reader's language. A prop that is missing or blank MUST fall back to the leaf's own translated words.
+
+When the host gives `emptyTitle` and the host object has no decisions, the widget MUST draw an empty-state panel with the title, the host's text when given, the create-proposal button and "Open in decidiq" as a link. Without `emptyTitle` the widget MUST keep its one-line empty state.
+
+#### Scenario: A ticket names its empty state
+
+@e2e exclude the words come from the host page and are checked on the host's board; the leaf's choice of words is asserted by tests/vitest/decisionsLeafHostWording.spec.js.
+- **WHEN** pipelinq mounts the leaf on a ticket without decisions with `emptyTitle` "Geen besluit gekoppeld" and `createLabel` "Voorstel maken voor dit ticket"
+- **THEN** the panel shows that title, a button "Voorstel maken voor dit ticket" and a link "Openen in decidiq"
+
+#### Scenario: A host that names nothing keeps the leaf's words
+
+@e2e exclude same reason. Asserted by tests/vitest/decisionsLeafHostWording.spec.js.
+- **WHEN** a host passes no wording
+- **THEN** the button reads "Create proposal for this object" and the empty state is the single line
