@@ -195,7 +195,9 @@ webpackConfig.plugins = [
 // enhanced-resolve applies the first matching entry, and the bare alias maps the
 // package to its DIRECTORY, so '@nextcloud/dialogs/style.css' (imported by
 // nextcloud-vue's useAppInstaller) would resolve to a non-existent root style.css.
-// dialogs ships the stylesheet at dist/style.css behind its "exports" map.
+// dialogs 7 shipped that stylesheet at dist/style.css; v8 dropped the export
+// and ships it at dist/assets/index.css (index.mjs imports it itself), so the
+// alias below points there.
 //
 // v7 IS ESM-ONLY: its exports map declares only '.' -> ./dist/index.mjs with no
 // `main`/`module` fallback, so a DIRECTORY alias no longer resolves (webpack
@@ -205,7 +207,7 @@ webpackConfig.plugins = [
 // alias onto the explicit entry FILE, exactly as `@nextcloud/vue$` above does.
 webpackConfig.resolve.alias['@nextcloud/dialogs/style.css$'] = path.resolve(
 	__dirname,
-	'node_modules/@nextcloud/dialogs/dist/style.css',
+	'node_modules/@nextcloud/dialogs/dist/assets/index.css',
 )
 webpackConfig.resolve.alias['@nextcloud/dialogs$'] = path.resolve(
 	__dirname,
