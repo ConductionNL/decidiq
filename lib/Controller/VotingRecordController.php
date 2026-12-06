@@ -97,7 +97,7 @@ class VotingRecordController extends Controller {
 		try {
 			$this->records->requireReadablePerson(personId: $personId);
 		} catch (DoesNotExistException) {
-			return new JSONResponse(['message' => $this->translate('Person not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Person not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['personId' => $personId, 'votes' => $this->records->forPerson(personId: $personId)]);

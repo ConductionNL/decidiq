@@ -150,7 +150,7 @@ class MeetingController extends Controller {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $userId) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Only the chair or secretary of the meeting may change its stage.')],
+				['message' => $this->translate(text: 'Only the chair or secretary of the meeting may change its stage.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -190,7 +190,7 @@ class MeetingController extends Controller {
 		$userId = $user->getUID();
 		$answer = $this->meetingService->availableActionsFor(meetingId: $id, userId: $userId);
 		if ($answer === null) {
-			return new JSONResponse(['message' => $this->translate('Meeting not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Meeting not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $userId) === false) {

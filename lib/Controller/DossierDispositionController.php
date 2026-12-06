@@ -216,7 +216,10 @@ class DossierDispositionController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate('The dossier could not be handed to OpenRegister.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
+				Http::STATUS_INTERNAL_SERVER_ERROR
+			);
 		}
 	}//end respond()
 }//end class

@@ -107,7 +107,7 @@ class GoverningDocumentController extends Controller {
 		}
 
 		if ($this->consolidation->readableDocument(documentId: $id) === null) {
-			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$version = $this->consolidation->inForceOn(documentId: $id, date: $day);
@@ -146,7 +146,7 @@ class GoverningDocumentController extends Controller {
 		}
 
 		if ($this->consolidation->readableDocument(documentId: $id) === null) {
-			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$decisions = $this->consolidation->citingDecisions(documentId: $id);
@@ -175,7 +175,7 @@ class GoverningDocumentController extends Controller {
 	public function publicView(string $id): JSONResponse {
 		$view = $this->consolidation->publicView(documentId: $id, today: new DateTimeImmutable('today'));
 		if ($view === null) {
-			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($view);

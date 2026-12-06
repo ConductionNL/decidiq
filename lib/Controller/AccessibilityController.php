@@ -111,11 +111,11 @@ class AccessibilityController extends Controller {
 
 		$source = $this->readableSource(objectId: $sourceObject);
 		if ($source === null) {
-			return new JSONResponse(['message' => $this->translate('You may not scan the papers of this object.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'You may not scan the papers of this object.')], Http::STATUS_FORBIDDEN);
 		}
 
 		if ($this->holdsPaper(objectId: $sourceObject, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => $this->translate('This file is not a paper of this object.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this object.')], Http::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -127,7 +127,7 @@ class AccessibilityController extends Controller {
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Decidiq: an on-demand accessibility scan broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse($report, $this->statusOf(report: $report));

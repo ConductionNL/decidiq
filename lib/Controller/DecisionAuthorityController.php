@@ -105,7 +105,7 @@ class DecisionAuthorityController extends Controller {
 
 		$answer = $this->authority->forDecision(decisionId: $decisionId);
 		if ($answer === null) {
-			return new JSONResponse(['message' => $this->translate('Decision not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Decision not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);

@@ -172,7 +172,9 @@ class CitizenAdviceController extends Controller {
 		}
 
 		return new JSONResponse(
-			['message' => $this->translate('Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote')],
+			['message' => $this->translate(
+				text: 'Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote'
+			)],
 			Http::STATUS_FORBIDDEN
 		);
 	}//end requireMotionManager()
@@ -195,7 +197,7 @@ class CitizenAdviceController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

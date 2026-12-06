@@ -101,7 +101,7 @@ class ProcessTemplateController extends Controller {
 	public function show(string $id): JSONResponse {
 		$template = $this->templateService->get(templateId: $id);
 		if ($template === null) {
-			return new JSONResponse(['message' => $this->translate('Process template not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Process template not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($template);
@@ -124,7 +124,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template create failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('Failed to create process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to create process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end create()
@@ -163,7 +163,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template update failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('Failed to update process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to update process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end update()
@@ -192,7 +192,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template duplicate failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('Failed to duplicate process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to duplicate process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end duplicate()
@@ -215,7 +215,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template delete failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate('Failed to delete process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to delete process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end destroy()

@@ -125,7 +125,7 @@ class RecordingController extends Controller {
 			stream_copy_to_stream($stream, $body, $length);
 			rewind($body);
 		} catch (MissingObjectException | \RuntimeException | \OCP\Files\NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate('The recording could not be found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
 		}//end try
 
 		$headers = [

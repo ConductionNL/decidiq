@@ -103,7 +103,7 @@ class ThemeController extends Controller {
 
 		$theme = $this->readableTheme(id: $id);
 		if ($theme === null) {
-			return new JSONResponse(['message' => $this->translate('Theme not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Theme not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		$entries = [];

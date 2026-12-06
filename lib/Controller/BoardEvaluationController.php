@@ -117,7 +117,7 @@ class BoardEvaluationController extends Controller {
 		);
 		if ($participantId === null) {
 			return new JSONResponse(
-				['message' => $this->translate('No participant profile for the logged-in user on this evaluation\'s governance body.')],
+				['message' => $this->translate(text: 'No participant profile for the logged-in user on this evaluation\'s governance body.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

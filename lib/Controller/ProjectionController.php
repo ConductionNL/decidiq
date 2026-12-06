@@ -95,7 +95,7 @@ class ProjectionController extends Controller {
 		$state = $this->votingService->getPublicState(votingRoundId: $id);
 
 		if ($state === null) {
-			return new JSONResponse(['message' => $this->translate('Voting round not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($state);

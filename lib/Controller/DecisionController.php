@@ -271,7 +271,7 @@ class DecisionController extends Controller {
 		// Only administrators may publish decisions (OWASP A01 — Broken Access Control).
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Forbidden: only administrators may publish decisions.')],
+				['message' => $this->translate(text: 'Forbidden: only administrators may publish decisions.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -311,7 +311,7 @@ class DecisionController extends Controller {
 		}
 
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
-			return new JSONResponse(['message' => $this->translate('Forbidden: only administrators may withdraw decisions.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden: only administrators may withdraw decisions.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->container->get(DecisionWithdrawFlow::class)->withdraw(

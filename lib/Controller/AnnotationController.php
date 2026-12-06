@@ -231,7 +231,7 @@ class AnnotationController extends Controller {
 			return $this->download(body: $json, filename: 'annotations.json', contentType: 'application/json; charset=utf-8');
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation export failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate('The annotations could not be exported.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotations could not be exported.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end export()
 
@@ -294,7 +294,7 @@ class AnnotationController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate('The annotation request failed.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

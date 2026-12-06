@@ -207,11 +207,11 @@ class CaseSystemController extends Controller {
 		try {
 			$item = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		} catch (\Exception $e) {
-			return new JSONResponse(['message' => $this->translate('The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		if ($item === null) {
-			return new JSONResponse(['message' => $this->translate('Agenda item not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: (string)($item->getObject()['meeting'] ?? ''));

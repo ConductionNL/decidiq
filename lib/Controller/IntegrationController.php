@@ -95,7 +95,7 @@ class IntegrationController extends Controller {
 	 * @param IGroupManager $groupManager Group manager (admin bypass on the outcome-read and subscribe guards)
 	 * @param DecisionIntegrationAuthorizationGuardInterface $authorizationGuard Per-object outcome-read / subscribe
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
-	 *                                                       authorization (REQ-DCDH-101 / REQ-DCDH-102)
+	 *                         authorization (REQ-DCDH-101 / REQ-DCDH-102)
 	 */
 	public function __construct(
 		IRequest $request,
@@ -363,7 +363,7 @@ class IntegrationController extends Controller {
 		}
 
 		if ($result === null) {
-			return new JSONResponse(['message' => $this->translate('Decision not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Decision not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($result);
@@ -546,7 +546,7 @@ class IntegrationController extends Controller {
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function forbidden(): JSONResponse {
-		return new JSONResponse(['message' => $this->translate('Forbidden.')], Http::STATUS_FORBIDDEN);
+		return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 	}//end forbidden()
 
 	/**
@@ -557,6 +557,6 @@ class IntegrationController extends Controller {
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function internalError(): JSONResponse {
-		return new JSONResponse(['message' => $this->translate('Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end internalError()
 }//end class

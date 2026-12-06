@@ -213,6 +213,6 @@ class LiveMeetingController extends Controller {
 			return new JSONResponse(['error' => $exception->getMessage()], 409);
 		}
 
-		return new JSONResponse(['error' => $this->translate('Internal server error.')], 500);
+		return new JSONResponse(['error' => $this->translate(text: 'Internal server error.')], 500);
 	}//end failureResponse()
 }//end class

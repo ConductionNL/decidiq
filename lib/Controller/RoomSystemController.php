@@ -117,7 +117,7 @@ class RoomSystemController extends Controller {
 
 		$message = $this->messages->applyById(messageId: $id);
 		if ($message === null) {
-			return new JSONResponse(['message' => $this->translate('The room system message does not exist.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'The room system message does not exist.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($message);
@@ -145,7 +145,7 @@ class RoomSystemController extends Controller {
 
 		$participant = trim((string)$this->request->getParam('participant', ''));
 		if ($participant === '') {
-			return new JSONResponse(['message' => $this->translate('Name the participant who has the floor.')], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'Name the participant who has the floor.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse(['sent' => $this->feed->floorGiven(meetingId: $id, participantId: $participant)]);

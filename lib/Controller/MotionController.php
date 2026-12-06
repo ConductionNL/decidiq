@@ -55,6 +55,7 @@ class MotionController extends Controller {
 	 * @param IAppConfig $appConfig The app config
 	 * @param ParticipantResolverInterface $participantResolver Per-meeting participant/role resolver
 	 * @param MotionStagesInterface $motionStages The stage steps a caller may take
+	 * @param IL10N $l10n Translates the refusals
 	 *
 	 * @return void
 	 *

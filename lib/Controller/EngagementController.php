@@ -224,7 +224,7 @@ class EngagementController extends Controller {
 		$callerParticipantId = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
 		if ($callerParticipantId === null || $callerParticipantId !== $participant) {
 			return new JSONResponse(
-				['message' => $this->translate('You may only record engagement for your own participant record.')],
+				['message' => $this->translate(text: 'You may only record engagement for your own participant record.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

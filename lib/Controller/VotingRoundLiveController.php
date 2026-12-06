@@ -106,7 +106,7 @@ class VotingRoundLiveController extends Controller {
 
 		$counts = $this->results->liveCounts(votingRoundId: $id);
 		if ($counts === null) {
-			return new JSONResponse(['message' => $this->translate('Voting round not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);

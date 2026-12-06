@@ -128,7 +128,7 @@ class FullExportController extends Controller {
 		try {
 			$file = $this->exportService->open(name: $name);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate('No such export.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], Http::STATUS_NOT_FOUND);
 		}
 
 		// Streamed: a full export can be larger than the PHP memory limit.

@@ -104,7 +104,7 @@ class MemberImportController extends Controller {
 		$members = $this->memberImportService->getGroupMembers($groupId);
 		if ($members === null) {
 			return new JSONResponse(
-				['message' => $this->translate('Group not found')],
+				['message' => $this->translate(text: 'Group not found')],
 				Http::STATUS_NOT_FOUND
 			);
 		}

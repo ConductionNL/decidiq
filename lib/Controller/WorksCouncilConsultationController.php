@@ -107,7 +107,7 @@ class WorksCouncilConsultationController extends Controller {
 			$traject = $this->documents->traject(id: $id);
 			if ($this->maySteer(userId: $user->getUID(), bodyId: (string)($traject['governanceBody'] ?? '')) === false) {
 				return new JSONResponse(
-					['message' => $this->translate('Only the chair or secretary of the works council, or an administrator, may write the response document.')],
+					['message' => $this->translate(text: 'Only the chair or secretary of the works council, or an administrator, may write the response document.')],
 					Http::STATUS_FORBIDDEN
 				);
 			}

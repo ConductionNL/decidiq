@@ -141,7 +141,7 @@ class ChangeRecommendationController extends Controller {
 
 		$motionId = $this->recommendations->motionIdOf(recommendationId: $recommendationId);
 		if ($motionId === null) {
-			return new JSONResponse(['message' => $this->translate('Recommendation not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Recommendation not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $this->guard->requireChairOrSecretary(meetingId: $this->motions->resolveMeetingId(motionId: $motionId));

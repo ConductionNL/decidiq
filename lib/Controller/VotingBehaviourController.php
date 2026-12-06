@@ -68,9 +68,9 @@ class VotingBehaviourController extends Controller {
 	 * @param ObjectServiceInterface $objectService OpenRegister object service for participant lookup
 	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers to on THIS
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
-	 *                                                    instance. Not nullable: the only fallback a null would
-	 *                                                    leave is a literal, and both literals are wrong on half
-	 *                                                    the estate.
+	 *                         instance. Not nullable: the only fallback a null would
+	 *                         leave is a literal, and both literals are wrong on half
+	 *                         the estate.
 	 *
 	 * @return void
 	 *
@@ -212,7 +212,7 @@ class VotingBehaviourController extends Controller {
 			);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(
-				['message' => $this->translate('Governance body or participant not found.')],
+				['message' => $this->translate(text: 'Governance body or participant not found.')],
 				Http::STATUS_NOT_FOUND
 			);
 		} catch (InvalidArgumentException $e) {

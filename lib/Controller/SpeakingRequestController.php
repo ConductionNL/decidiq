@@ -271,7 +271,7 @@ class SpeakingRequestController extends Controller {
 	private function moderated(string $requestId, Closure $action): JSONResponse {
 		$meetingId = $this->requests->meetingOf(requestId: $requestId);
 		if ($meetingId === '') {
-			return new JSONResponse(['message' => $this->translate('Speaking request not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Speaking request not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: $meetingId);

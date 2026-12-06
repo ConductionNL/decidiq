@@ -213,7 +213,7 @@ class MemberCompetenceController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: competence write failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate('The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The competence could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

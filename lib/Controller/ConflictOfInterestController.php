@@ -141,7 +141,7 @@ class ConflictOfInterestController extends Controller {
 			$membershipId = (string)$this->conflictService->membershipForUser((string)$this->userSession->getUser()?->getUID());
 			if ($membershipId === '') {
 				return new JSONResponse(
-					['message' => $this->translate('You are not a member of a governance body, so there is no declaration to record.')],
+					['message' => $this->translate(text: 'You are not a member of a governance body, so there is no declaration to record.')],
 					Http::STATUS_UNPROCESSABLE_ENTITY
 				);
 			}
@@ -195,13 +195,16 @@ class ConflictOfInterestController extends Controller {
 		if ($callerUid !== null
 			&& $this->conflictService->isAuthorizedForMember(membershipId: $id, agendaItemId: $agendaItemId, callerUid: $callerUid) === false
 		) {
-			return new JSONResponse(['message' => $this->translate('Forbidden.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		try {
 			$conflict = $this->conflictService->getActiveConflicts($id, $agendaItemId);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate('The declarations could not be read. Try again in a moment.')], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'The declarations could not be read. Try again in a moment.')],
+				Http::STATUS_SERVICE_UNAVAILABLE
+			);
 		}
 
 		return new JSONResponse(['conflict' => $conflict]);

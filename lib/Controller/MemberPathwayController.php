@@ -226,12 +226,12 @@ class MemberPathwayController extends Controller {
 		}
 
 		if ($this->turnover->bodyExists(bodyId: $bodyId) === false) {
-			return new JSONResponse(['message' => $this->translate('Not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->guard->mayManage(userId: $uid, bodyId: $bodyId) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Only the secretariat of this body may do this.')],
+				['message' => $this->translate(text: 'Only the secretariat of this body may do this.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -257,12 +257,12 @@ class MemberPathwayController extends Controller {
 
 		$bodyId = $this->provisioning->bodyOf(schema: $schema, id: $id);
 		if ($bodyId === null) {
-			return new JSONResponse(['message' => $this->translate('Not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->guard->mayManage(userId: $uid, bodyId: $bodyId) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Only the secretariat of this body may do this.')],
+				['message' => $this->translate(text: 'Only the secretariat of this body may do this.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

@@ -93,12 +93,12 @@ class VoteBreakdownController extends Controller {
 		}
 
 		if ($this->breakdowns->canReadRound(roundId: $id) === false) {
-			return new JSONResponse(['message' => $this->translate('You cannot see this voting round.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'You cannot see this voting round.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$result = $this->breakdowns->forRound(roundId: $id);
 		if ($result === null) {
-			return new JSONResponse(['message' => $this->translate('Voting round not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($result);

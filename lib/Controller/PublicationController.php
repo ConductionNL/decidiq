@@ -313,7 +313,7 @@ class PublicationController extends Controller {
 			}
 		}
 
-		return new JSONResponse(['message' => $this->translate('Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end failureResponse()
 
 	/**
@@ -369,7 +369,7 @@ class PublicationController extends Controller {
 		}
 
 		if ($outcome === PublicationStaffGuardInterface::RECORD_NOT_FOUND) {
-			return new JSONResponse(['message' => $this->translate('Publication record not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Publication record not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(

@@ -97,7 +97,7 @@ class ActionItemController extends Controller {
 		unset($payload['_route']);
 		$created = $this->writer->create(item: $payload);
 		if ($created === null) {
-			return new JSONResponse(['error' => $this->translate('Could not create action item')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['error' => $this->translate(text: 'Could not create action item')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $created], Http::STATUS_CREATED);
@@ -136,7 +136,7 @@ class ActionItemController extends Controller {
 		unset($changes['_route'], $changes['uid']);
 		$updated = $this->writer->update(uid: $uid, changes: $changes);
 		if ($updated === null) {
-			return new JSONResponse(['error' => $this->translate('Action item not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate(text: 'Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $updated]);
@@ -166,7 +166,7 @@ class ActionItemController extends Controller {
 		}
 
 		if ($this->writer->delete(uid: $uid) === false) {
-			return new JSONResponse(['error' => $this->translate('Action item not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate(text: 'Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true]);

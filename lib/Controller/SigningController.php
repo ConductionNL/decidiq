@@ -157,13 +157,13 @@ class SigningController extends Controller {
 
 		$schema = (SigningRoundServiceInterface::SUBJECTS[$subjectType] ?? null);
 		if ($schema === null) {
-			return new JSONResponse(['message' => $this->translate('This record cannot be sent for signature.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'This record cannot be sent for signature.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->scopeGuard->isSignatoryForSubject(userId: $userId, schema: $schema, subjectId: $subjectId) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Only the signatories of this body can send it for signature.')],
+				['message' => $this->translate(text: 'Only the signatories of this body can send it for signature.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

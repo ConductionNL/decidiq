@@ -142,7 +142,7 @@ class ProxyVoteController extends Controller {
 		if ($callerUid !== null
 			&& $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid) === false
 		) {
-			return new JSONResponse(['message' => $this->translate('Forbidden.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$status = (string)$this->request->getParam('status', '');

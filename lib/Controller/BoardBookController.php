@@ -120,7 +120,10 @@ class BoardBookController extends Controller {
 		}
 
 		if ($this->state->inFlight(meetingId: $id) === true) {
-			return new JSONResponse(['message' => $this->translate('A meeting pack is already being compiled for this meeting.')], Http::STATUS_CONFLICT);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'A meeting pack is already being compiled for this meeting.')],
+				Http::STATUS_CONFLICT
+			);
 		}
 
 		$changeNote = $this->request->getParam('changeNote', '');
@@ -161,12 +164,15 @@ class BoardBookController extends Controller {
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $uid) === false
 			&& $this->participants->isParticipant(meetingId: $id, nextcloudUid: $uid) === false
 		) {
-			return new JSONResponse(['message' => $this->translate('Forbidden: only the meeting\'s participants may see its pack status.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(
+				['message' => $this->translate(text: 'Forbidden: only the meeting\'s participants may see its pack status.')],
+				Http::STATUS_FORBIDDEN
+			);
 		}
 
 		$freshness = $this->boardBooks->freshness(meetingId: $id);
 		if ($freshness === null) {
-			return new JSONResponse(['message' => $this->translate('Meeting not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Meeting not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$state = $this->state->get(meetingId: $id);

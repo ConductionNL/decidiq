@@ -114,7 +114,7 @@ class AuditLogController extends Controller {
 
 		$result = $this->auditLogService->query($filters);
 		if ($result['success'] === false) {
-			return new JSONResponse(['message' => $this->translate('Failed to query audit log.')], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to query audit log.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return new JSONResponse(
@@ -165,7 +165,7 @@ class AuditLogController extends Controller {
 
 		$result = $this->auditLogService->export($startDate, $endDate, $format);
 		if ($result['success'] === false) {
-			return new JSONResponse(['message' => $this->translate('Failed to export audit log.')], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to export audit log.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$contentType = 'application/json';

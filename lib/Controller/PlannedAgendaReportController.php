@@ -97,7 +97,7 @@ class PlannedAgendaReportController extends Controller {
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq long-term agenda report: the report failed', ['exception' => $e]);
 			return new JSONResponse(
-				['message' => $this->translate('The report failed. Try again, or read the Nextcloud log for the cause.')],
+				['message' => $this->translate(text: 'The report failed. Try again, or read the Nextcloud log for the cause.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}

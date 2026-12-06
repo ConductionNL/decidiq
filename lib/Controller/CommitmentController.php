@@ -96,7 +96,7 @@ class CommitmentController extends Controller {
 		try {
 			if ($this->progress->canAddProgress(commitmentId: $id, uid: $uid) === false) {
 				return new JSONResponse(
-					['message' => $this->translate('Only the chair or secretary of the meeting can add progress.')],
+					['message' => $this->translate(text: 'Only the chair or secretary of the meeting can add progress.')],
 					Http::STATUS_FORBIDDEN
 				);
 			}
@@ -109,13 +109,13 @@ class CommitmentController extends Controller {
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (DoesNotExistException) {
-			return new JSONResponse(['message' => $this->translate('Commitment not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Commitment not found.')], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Adding progress to commitment {id} failed: {error}',
 				['id' => $id, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end addProgress()
 }//end class

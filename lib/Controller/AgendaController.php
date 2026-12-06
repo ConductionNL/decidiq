@@ -151,7 +151,7 @@ class AgendaController extends Controller {
 				'publishAgenda failed for meeting {id}: {error}',
 				['id' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end publish()
@@ -202,7 +202,7 @@ class AgendaController extends Controller {
 				'advanceBobPhase failed for item {id}: {error}',
 				['id' => $id, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 	}//end advanceBobPhase()
@@ -236,7 +236,7 @@ class AgendaController extends Controller {
 				'processHamerstukken failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end processHamerstukken()
@@ -271,7 +271,7 @@ class AgendaController extends Controller {
 				'reviseAgenda failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end revise()
@@ -312,7 +312,7 @@ class AgendaController extends Controller {
 				'reorderItems failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end reorder()
@@ -351,7 +351,7 @@ class AgendaController extends Controller {
 				'setFormality failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end formality()
 
@@ -388,7 +388,7 @@ class AgendaController extends Controller {
 				'setCurrentItem failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end currentItem()
 }//end class

@@ -329,7 +329,7 @@ class SetupController extends Controller {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, SeedProfileServiceInterface::NONE_PROFILE);
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
 
-			return new JSONResponse(data: ['success' => true, 'message' => $this->translate('No example data was loaded.')]);
+			return new JSONResponse(data: ['success' => true, 'message' => $this->translate(text: 'No example data was loaded.')]);
 		}
 
 		return new JSONResponse(
@@ -420,7 +420,7 @@ class SetupController extends Controller {
 		// which is the exact failure this whole change exists to remove.
 		if ($profileIds === []) {
 			return new JSONResponse(
-				data: ['success' => false, 'message' => $this->translate('Pick an example set first.')],
+				data: ['success' => false, 'message' => $this->translate(text: 'Pick an example set first.')],
 				statusCode: Http::STATUS_BAD_REQUEST,
 			);
 		}
@@ -444,7 +444,7 @@ class SetupController extends Controller {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, SeedProfileServiceInterface::NONE_PROFILE);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
 
-		return new JSONResponse(data: ['success' => true, 'message' => $this->translate('No example data was loaded.')]);
+		return new JSONResponse(data: ['success' => true, 'message' => $this->translate(text: 'No example data was loaded.')]);
 	}//end recordNoExampleData()
 
 	/**

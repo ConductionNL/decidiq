@@ -171,7 +171,7 @@ class ArchivalDossierController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'gaps' => $e->getGaps()], $status);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: archival dossier action failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate('The dossier could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The dossier could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

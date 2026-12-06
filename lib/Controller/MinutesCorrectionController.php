@@ -184,7 +184,7 @@ class MinutesCorrectionController extends Controller {
 		$lifecycle = ($minutes['lifecycle'] ?? 'draft');
 		if (in_array($lifecycle, ['draft', 'review'], true) === false) {
 			return new JSONResponse(
-				['message' => $this->translate('Corrections can only be suggested while the minutes are in draft or review.')],
+				['message' => $this->translate(text: 'Corrections can only be suggested while the minutes are in draft or review.')],
 				Http::STATUS_CONFLICT
 			);
 		}
@@ -298,14 +298,14 @@ class MinutesCorrectionController extends Controller {
 		$index = $this->findCorrectionIndex(corrections: $corrections, correctionId: $correctionId);
 		if ($index === null) {
 			return new JSONResponse(
-				['message' => $this->translate('Correction not found.')],
+				['message' => $this->translate(text: 'Correction not found.')],
 				Http::STATUS_NOT_FOUND
 			);
 		}
 
 		if (($corrections[$index]['status'] ?? 'proposed') !== 'proposed') {
 			return new JSONResponse(
-				['message' => $this->translate('This correction has already been resolved.')],
+				['message' => $this->translate(text: 'This correction has already been resolved.')],
 				Http::STATUS_CONFLICT
 			);
 		}
@@ -378,7 +378,7 @@ class MinutesCorrectionController extends Controller {
 			return $this->minutesNotFound();
 		} catch (Exception $e) {
 			return new JSONResponse(
-				['message' => $this->translate('Internal server error.')],
+				['message' => $this->translate(text: 'Internal server error.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
@@ -393,7 +393,7 @@ class MinutesCorrectionController extends Controller {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function minutesNotFound(): JSONResponse {
-		return new JSONResponse(['message' => $this->translate('Minutes not found.')], Http::STATUS_NOT_FOUND);
+		return new JSONResponse(['message' => $this->translate(text: 'Minutes not found.')], Http::STATUS_NOT_FOUND);
 	}//end minutesNotFound()
 
 	/**
