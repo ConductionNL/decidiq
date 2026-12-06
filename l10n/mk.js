@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Нема примерен сет со име \"%s\".",
         "Could not import the example data: %s": "Примерните податоци не можеа да се увезат: %s",
         "Already imported: %s.": "Веќе увезено: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Увезени примерни објекти: %s. Примерни сетови: %s."
+        "Example objects imported: %s. Example sets: %s.": "Увезени примерни објекти: %s. Примерни сетови: %s.",
+        "Decision recorded successfully": "Одлуката е успешно евидентирана",
+        "Invalid retention policy.": "Невалидна политика за чување."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

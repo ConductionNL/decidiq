@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Žádná ukázková sada se nejmenuje \"%s\".",
         "Could not import the example data: %s": "Ukázková data nebylo možné importovat: %s",
         "Already imported: %s.": "Již importováno: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Importované ukázkové objekty: %s. Ukázkové sady: %s."
+        "Example objects imported: %s. Example sets: %s.": "Importované ukázkové objekty: %s. Ukázkové sady: %s.",
+        "Decision recorded successfully": "Rozhodnutí bylo úspěšně zaznamenáno",
+        "Invalid retention policy.": "Neplatné pravidlo uchovávání."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Nie ma przykładowego zestawu o nazwie \"%s\".",
         "Could not import the example data: %s": "Nie udało się zaimportować danych przykładowych: %s",
         "Already imported: %s.": "Już zaimportowano: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Zaimportowane obiekty przykładowe: %s. Zestawy przykładowe: %s."
+        "Example objects imported: %s. Example sets: %s.": "Zaimportowane obiekty przykładowe: %s. Zestawy przykładowe: %s.",
+        "Decision recorded successfully": "Decyzja została zapisana",
+        "Invalid retention policy.": "Nieprawidłowe zasady przechowywania."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

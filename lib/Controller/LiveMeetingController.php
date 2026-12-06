@@ -158,7 +158,7 @@ class LiveMeetingController extends Controller {
 			return new JSONResponse(
 				[
 					'slug' => $decisionSlug,
-					'message' => 'Decision recorded successfully',
+					'message' => $this->translate(text: 'Decision recorded successfully'),
 				]
 			);
 		} catch (MissingObjectException $e) {

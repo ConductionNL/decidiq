@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Níl aon tacar samplach darb ainm \"%s\".",
         "Could not import the example data: %s": "Níorbh fhéidir na sonraí samplacha a iompórtáil: %s",
         "Already imported: %s.": "Iompórtáilte cheana: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Réada samplacha iompórtáilte: %s. Tacair shamplacha: %s."
+        "Example objects imported: %s. Example sets: %s.": "Réada samplacha iompórtáilte: %s. Tacair shamplacha: %s.",
+        "Decision recorded successfully": "Taifeadadh an cinneadh",
+        "Invalid retention policy.": "Polasaí coinneála neamhbhailí."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -506,7 +506,9 @@
         "No example set is called \"%s\".": "Et gëtt kee Beispillset mam Numm \"%s\".",
         "Could not import the example data: %s": "D'Beispilldaten konnten net importéiert ginn: %s",
         "Already imported: %s.": "Scho importéiert: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Importéiert Beispillobjeten: %s. Beispillsets: %s."
+        "Example objects imported: %s. Example sets: %s.": "Importéiert Beispillobjeten: %s. Beispillsets: %s.",
+        "Decision recorded successfully": "Decisioun ass registréiert",
+        "Invalid retention policy.": "Ongülteg Opbewaarungsregel."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

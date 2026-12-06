@@ -501,7 +501,9 @@
         "No example set is called \"%s\".": "I na dat nagin set d'exempels cun il num \"%s\".",
         "Could not import the example data: %s": "Las datas d'exempel n'han betg pudì vegnir importadas: %s",
         "Already imported: %s.": "Gia importà: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Objects d'exempel importads: %s. Sets d'exempels: %s."
+        "Example objects imported: %s. Example sets: %s.": "Objects d'exempel importads: %s. Sets d'exempels: %s.",
+        "Decision recorded successfully": "La decisiun è vegnida registrada",
+        "Invalid retention policy.": "Directiva da conservaziun nunvalaivla."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

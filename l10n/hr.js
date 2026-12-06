@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Ne postoji skup primjera pod nazivom \"%s\".",
         "Could not import the example data: %s": "Ogledni podaci nisu se mogli uvesti: %s",
         "Already imported: %s.": "Već uvezeno: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Uvezeni ogledni objekti: %s. Skupovi primjera: %s."
+        "Example objects imported: %s. Example sets: %s.": "Uvezeni ogledni objekti: %s. Skupovi primjera: %s.",
+        "Decision recorded successfully": "Odluka je uspješno zabilježena",
+        "Invalid retention policy.": "Nevažeća politika čuvanja."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

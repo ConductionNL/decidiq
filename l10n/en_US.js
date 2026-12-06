@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "No example set is called \"%s\".",
         "Could not import the example data: %s": "Could not import the example data: %s",
         "Already imported: %s.": "Already imported: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Example objects imported: %s. Example sets: %s."
+        "Example objects imported: %s. Example sets: %s.": "Example objects imported: %s. Example sets: %s.",
+        "Decision recorded successfully": "Decision recorded successfully",
+        "Invalid retention policy.": "Invalid retention policy."
     },
     "nplurals=2; plural=(n != 1);"
 )

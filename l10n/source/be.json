@@ -4703,7 +4703,9 @@
         "No example set is called \"%s\".": "Няма прыкладнага набору з назвай \"%s\".",
         "Could not import the example data: %s": "Не ўдалося імпартаваць прыкладныя даныя: %s",
         "Already imported: %s.": "Ужо імпартавана: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Імпартавана прыкладных аб'ектаў: %s. Прыкладных набораў: %s."
+        "Example objects imported: %s. Example sets: %s.": "Імпартавана прыкладных аб'ектаў: %s. Прыкладных набораў: %s.",
+        "Decision recorded successfully": "Рашэнне паспяхова зафіксавана",
+        "Invalid retention policy.": "Няправільная палітыка захоўвання."
     },
     "plurals": null
 }

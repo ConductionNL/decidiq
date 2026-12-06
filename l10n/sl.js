@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Vzorčni nabor z imenom \"%s\" ne obstaja.",
         "Could not import the example data: %s": "Vzorčnih podatkov ni bilo mogoče uvoziti: %s",
         "Already imported: %s.": "Že uvoženo: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Uvoženi vzorčni predmeti: %s. Vzorčni nabori: %s."
+        "Example objects imported: %s. Example sets: %s.": "Uvoženi vzorčni predmeti: %s. Vzorčni nabori: %s.",
+        "Decision recorded successfully": "Odločitev je bila uspešno zabeležena",
+        "Invalid retention policy.": "Neveljaven pravilnik o hrambi."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

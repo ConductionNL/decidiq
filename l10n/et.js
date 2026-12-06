@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Näidiskomplekti nimega \"%s\" ei ole.",
         "Could not import the example data: %s": "Näidisandmeid ei õnnestunud importida: %s",
         "Already imported: %s.": "Juba imporditud: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Imporditud näidisobjektid: %s. Näidiskomplektid: %s."
+        "Example objects imported: %s. Example sets: %s.": "Imporditud näidisobjektid: %s. Näidiskomplektid: %s.",
+        "Decision recorded successfully": "Otsus on edukalt salvestatud",
+        "Invalid retention policy.": "Säilitamise reegel on vigane."
     },
     "nplurals=2; plural=(n != 1);"
 )
