@@ -4512,7 +4512,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Круг гласања још није отворен.",
         "This participant is not a member of the meeting.": "Овај учесник није члан седнице.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Није пронађено важеће пуномоћје: учесник није примио пуномоћје од овог даваоца пуномоћја.",
-        "The voting round was closed, but the motion could not be updated: %s": "Круг гласања је затворен, али предлог није било могуће ажурирати: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Круг гласања је затворен, али предлог није било могуће ажурирати: %s",
+        "A member cannot be swapped for themselves.": "Члан се не може заменити самим собом.",
+        "Only members can be substituted.": "Заменити се могу само чланови.",
+        "This member's seat is already held by a substitute.": "Место овог члана већ заузима заменик.",
+        "The substitute is not a participant of the meeting's body.": "Заменик није учесник тела седнице.",
+        "The substitute already votes in this body.": "Заменик већ гласа у овом телу.",
+        "The substitute already holds another seat.": "Заменик већ заузима друго место.",
+        "This meeting has no such substitution.": "Ова седница нема такву замену.",
+        "This substitution has already ended.": "Ова замена је већ завршена.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Места може заменити само председавајући или секретар седнице.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "На овој седници је у току гласање. Замените места након затварања круга.",
+        "No member of this voting group is a participant of the meeting.": "Ниједан члан ове групе за гласање није учесник седнице.",
+        "The voting group does not exist.": "Група за гласање не постоји.",
+        "The voting group is not active.": "Група за гласање није активна.",
+        "The voting group belongs to another body.": "Група за гласање припада другом телу."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4560,7 +4560,21 @@
         "The voting round has not been opened yet.": "Ir-rawnd tal-votazzjoni għadu ma nfetaħx.",
         "This participant is not a member of the meeting.": "Dan il-parteċipant mhuwiex membru tal-laqgħa.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Ma nstabet l-ebda prokura valida: il-parteċipant ma rċieva l-ebda prokura mingħand dan il-prinċipal.",
-        "The voting round was closed, but the motion could not be updated: %s": "Ir-rawnd tal-votazzjoni ngħalaq, iżda l-mozzjoni ma setgħetx tiġi aġġornata: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Ir-rawnd tal-votazzjoni ngħalaq, iżda l-mozzjoni ma setgħetx tiġi aġġornata: %s",
+        "A member cannot be swapped for themselves.": "Membru ma jistax jinbidel ma' nnifsu.",
+        "Only members can be substituted.": "Membri biss jistgħu jiġu sostitwiti.",
+        "This member's seat is already held by a substitute.": "Is-siġġu ta' dan il-membru diġà okkupat minn sostitut.",
+        "The substitute is not a participant of the meeting's body.": "Is-sostitut mhuwiex parteċipant tal-korp tal-laqgħa.",
+        "The substitute already votes in this body.": "Is-sostitut diġà jivvota f'dan il-korp.",
+        "The substitute already holds another seat.": "Is-sostitut diġà jokkupa siġġu ieħor.",
+        "This meeting has no such substitution.": "Din il-laqgħa m'għandhiex sostituzzjoni bħal din.",
+        "This substitution has already ended.": "Din is-sostituzzjoni diġà ntemmet.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Il-president jew is-segretarju tal-laqgħa biss jistgħu jibdlu s-siġġijiet.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Għaddejja votazzjoni f'din il-laqgħa. Ibdel is-siġġijiet wara li jingħalaq ir-rawnd.",
+        "No member of this voting group is a participant of the meeting.": "L-ebda membru ta' dan il-grupp ta' votazzjoni mhu parteċipant tal-laqgħa.",
+        "The voting group does not exist.": "Il-grupp ta' votazzjoni ma jeżistix.",
+        "The voting group is not active.": "Il-grupp ta' votazzjoni mhuwiex attiv.",
+        "The voting group belongs to another body.": "Il-grupp ta' votazzjoni jappartjeni għal korp ieħor."
     },
     "plurals": null
 }

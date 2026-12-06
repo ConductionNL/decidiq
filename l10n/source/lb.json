@@ -4523,7 +4523,21 @@
         "The voting round has not been opened yet.": "D'Ofstëmmungsronn ass nach net opgemaach.",
         "This participant is not a member of the meeting.": "Dësen Deelnehmer ass kee Member vun der Sëtzung.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Keng gülteg Vollmuecht fonnt: Den Deelnehmer huet vun dësem Vollmuechtgeber keng Vollmuecht kritt.",
-        "The voting round was closed, but the motion could not be updated: %s": "D'Ofstëmmungsronn gouf zougemaach, mee d'Motioun konnt net aktualiséiert ginn: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "D'Ofstëmmungsronn gouf zougemaach, mee d'Motioun konnt net aktualiséiert ginn: %s",
+        "A member cannot be swapped for themselves.": "E Member kann net mat sech selwer getosch ginn.",
+        "Only members can be substituted.": "Nëmme Membere kënne vertruede ginn.",
+        "This member's seat is already held by a substitute.": "De Sëtz vun dësem Member gëtt schonn vun engem Stellvertrieder ageholl.",
+        "The substitute is not a participant of the meeting's body.": "De Stellvertrieder ass keen Deelnehmer vum Gremium vun der Sëtzung.",
+        "The substitute already votes in this body.": "De Stellvertrieder stëmmt schonn an dësem Gremium of.",
+        "The substitute already holds another seat.": "De Stellvertrieder huet schonn en anere Sëtz.",
+        "This meeting has no such substitution.": "Dës Sëtzung huet esou eng Vertriedung net.",
+        "This substitution has already ended.": "Dës Vertriedung ass schonn eriwwer.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Nëmmen de President oder de Sekretär vun der Sëtzung ka Sëtzer tauschen.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "An dëser Sëtzung leeft eng Ofstëmmung. Tauscht d'Sëtzer, nodeems d'Ronn zou ass.",
+        "No member of this voting group is a participant of the meeting.": "Kee Member vun dëser Ofstëmmungsgrupp ass Deelnehmer vun der Sëtzung.",
+        "The voting group does not exist.": "D'Ofstëmmungsgrupp gëtt et net.",
+        "The voting group is not active.": "D'Ofstëmmungsgrupp ass net aktiv.",
+        "The voting group belongs to another body.": "D'Ofstëmmungsgrupp gehéiert zu engem anere Gremium."
     },
     "plurals": null
 }

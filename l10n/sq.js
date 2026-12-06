@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Raundi i votimit nuk është hapur ende.",
         "This participant is not a member of the meeting.": "Ky pjesëmarrës nuk është anëtar i mbledhjes.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nuk u gjet asnjë prokurë e vlefshme: pjesëmarrësi nuk ka marrë prokurë nga ky prokurëdhënës.",
-        "The voting round was closed, but the motion could not be updated: %s": "Raundi i votimit u mbyll, por mocioni nuk mund të përditësohej: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Raundi i votimit u mbyll, por mocioni nuk mund të përditësohej: %s",
+        "A member cannot be swapped for themselves.": "Një anëtar nuk mund të ndërrohet me veten.",
+        "Only members can be substituted.": "Vetëm anëtarët mund të zëvendësohen.",
+        "This member's seat is already held by a substitute.": "Vendin e këtij anëtari e zë tashmë një zëvendës.",
+        "The substitute is not a participant of the meeting's body.": "Zëvendësi nuk është pjesëmarrës i organit të mbledhjes.",
+        "The substitute already votes in this body.": "Zëvendësi voton tashmë në këtë organ.",
+        "The substitute already holds another seat.": "Zëvendësi zë tashmë një vend tjetër.",
+        "This meeting has no such substitution.": "Kjo mbledhje nuk ka një zëvendësim të tillë.",
+        "This substitution has already ended.": "Ky zëvendësim ka përfunduar tashmë.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Vetëm kryetari ose sekretari i mbledhjes mund të ndërrojë vendet.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Në këtë mbledhje po zhvillohet një votim. Ndërroni vendet pasi të mbyllet raundi.",
+        "No member of this voting group is a participant of the meeting.": "Asnjë anëtar i këtij grupi votimi nuk është pjesëmarrës i mbledhjes.",
+        "The voting group does not exist.": "Grupi i votimit nuk ekziston.",
+        "The voting group is not active.": "Grupi i votimit nuk është aktiv.",
+        "The voting group belongs to another body.": "Grupi i votimit i përket një organi tjetër."
     },
     "nplurals=2; plural=(n != 1);"
 )

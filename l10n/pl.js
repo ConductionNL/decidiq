@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Runda głosowania nie została jeszcze otwarta.",
         "This participant is not a member of the meeting.": "Ten uczestnik nie jest członkiem posiedzenia.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nie znaleziono ważnego pełnomocnictwa: uczestnik nie otrzymał pełnomocnictwa od tego mocodawcy.",
-        "The voting round was closed, but the motion could not be updated: %s": "Runda głosowania została zamknięta, ale nie udało się zaktualizować wniosku: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Runda głosowania została zamknięta, ale nie udało się zaktualizować wniosku: %s",
+        "A member cannot be swapped for themselves.": "Członka nie można zamienić z nim samym.",
+        "Only members can be substituted.": "Zastępować można tylko członków.",
+        "This member's seat is already held by a substitute.": "Miejsce tego członka zajmuje już zastępca.",
+        "The substitute is not a participant of the meeting's body.": "Zastępca nie jest uczestnikiem organu posiedzenia.",
+        "The substitute already votes in this body.": "Zastępca już głosuje w tym organie.",
+        "The substitute already holds another seat.": "Zastępca zajmuje już inne miejsce.",
+        "This meeting has no such substitution.": "To posiedzenie nie ma takiego zastępstwa.",
+        "This substitution has already ended.": "To zastępstwo już się zakończyło.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Tylko przewodniczący lub sekretarz posiedzenia może zamieniać miejsca.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Na tym posiedzeniu trwa głosowanie. Zamień miejsca po zamknięciu rundy.",
+        "No member of this voting group is a participant of the meeting.": "Żaden członek tej grupy głosującej nie jest uczestnikiem posiedzenia.",
+        "The voting group does not exist.": "Grupa głosująca nie istnieje.",
+        "The voting group is not active.": "Grupa głosująca nie jest aktywna.",
+        "The voting group belongs to another body.": "Grupa głosująca należy do innego organu."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

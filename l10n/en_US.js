@@ -4512,7 +4512,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "The voting round has not been opened yet.",
         "This participant is not a member of the meeting.": "This participant is not a member of the meeting.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "No valid proxy found: the participant has not received a proxy from this grantor.",
-        "The voting round was closed, but the motion could not be updated: %s": "The voting round was closed, but the motion could not be updated: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "The voting round was closed, but the motion could not be updated: %s",
+        "A member cannot be swapped for themselves.": "A member cannot be swapped for themselves.",
+        "Only members can be substituted.": "Only members can be substituted.",
+        "This member's seat is already held by a substitute.": "This member's seat is already held by a substitute.",
+        "The substitute is not a participant of the meeting's body.": "The substitute is not a participant of the meeting's body.",
+        "The substitute already votes in this body.": "The substitute already votes in this body.",
+        "The substitute already holds another seat.": "The substitute already holds another seat.",
+        "This meeting has no such substitution.": "This meeting has no such substitution.",
+        "This substitution has already ended.": "This substitution has already ended.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Only the chair or the secretary of the meeting can swap seats.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "A vote is in progress in this meeting. Swap seats after the round closes.",
+        "No member of this voting group is a participant of the meeting.": "No member of this voting group is a participant of the meeting.",
+        "The voting group does not exist.": "The voting group does not exist.",
+        "The voting group is not active.": "The voting group is not active.",
+        "The voting group belongs to another body.": "The voting group belongs to another body."
     },
     "nplurals=2; plural=(n != 1);"
 )

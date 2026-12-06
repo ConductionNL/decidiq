@@ -4523,7 +4523,21 @@
         "The voting round has not been opened yet.": "La ronda de votació encara no s'ha obert.",
         "This participant is not a member of the meeting.": "Aquest participant no és membre de la reunió.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "No s'ha trobat cap poder vàlid: el participant no ha rebut cap poder d'aquest poderdant.",
-        "The voting round was closed, but the motion could not be updated: %s": "La ronda de votació s'ha tancat, però no s'ha pogut actualitzar la moció: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "La ronda de votació s'ha tancat, però no s'ha pogut actualitzar la moció: %s",
+        "A member cannot be swapped for themselves.": "Un membre no es pot intercanviar amb si mateix.",
+        "Only members can be substituted.": "Només es poden substituir membres.",
+        "This member's seat is already held by a substitute.": "L'escó d'aquest membre ja l'ocupa un substitut.",
+        "The substitute is not a participant of the meeting's body.": "El substitut no és participant de l'òrgan de la reunió.",
+        "The substitute already votes in this body.": "El substitut ja vota en aquest òrgan.",
+        "The substitute already holds another seat.": "El substitut ja ocupa un altre escó.",
+        "This meeting has no such substitution.": "Aquesta reunió no té aquesta substitució.",
+        "This substitution has already ended.": "Aquesta substitució ja ha acabat.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Només el president o el secretari de la reunió pot intercanviar escons.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Hi ha una votació en curs en aquesta reunió. Intercanvieu els escons quan es tanqui la ronda.",
+        "No member of this voting group is a participant of the meeting.": "Cap membre d'aquest grup de votació és participant de la reunió.",
+        "The voting group does not exist.": "El grup de votació no existeix.",
+        "The voting group is not active.": "El grup de votació no està actiu.",
+        "The voting group belongs to another body.": "El grup de votació pertany a un altre òrgan."
     },
     "plurals": null
 }

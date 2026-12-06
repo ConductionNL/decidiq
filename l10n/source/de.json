@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "Die Abstimmungsrunde wurde noch nicht eröffnet.",
         "This participant is not a member of the meeting.": "Dieser Teilnehmer ist kein Mitglied der Sitzung.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Keine gültige Vollmacht gefunden: Der Teilnehmer hat von diesem Vollmachtgeber keine Vollmacht erhalten.",
-        "The voting round was closed, but the motion could not be updated: %s": "Die Abstimmungsrunde wurde geschlossen, aber der Antrag konnte nicht aktualisiert werden: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Die Abstimmungsrunde wurde geschlossen, aber der Antrag konnte nicht aktualisiert werden: %s",
+        "A member cannot be swapped for themselves.": "Ein Mitglied kann nicht mit sich selbst getauscht werden.",
+        "Only members can be substituted.": "Nur Mitglieder können vertreten werden.",
+        "This member's seat is already held by a substitute.": "Der Sitz dieses Mitglieds wird bereits von einer Vertretung eingenommen.",
+        "The substitute is not a participant of the meeting's body.": "Die Vertretung ist kein Teilnehmer des Gremiums der Sitzung.",
+        "The substitute already votes in this body.": "Die Vertretung stimmt bereits in diesem Gremium ab.",
+        "The substitute already holds another seat.": "Die Vertretung hat bereits einen anderen Sitz inne.",
+        "This meeting has no such substitution.": "Diese Sitzung hat keine solche Vertretung.",
+        "This substitution has already ended.": "Diese Vertretung ist bereits beendet.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Nur der Vorsitzende oder der Schriftführer der Sitzung kann Sitze tauschen.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "In dieser Sitzung läuft eine Abstimmung. Tauschen Sie Sitze, nachdem die Runde geschlossen ist.",
+        "No member of this voting group is a participant of the meeting.": "Kein Mitglied dieser Abstimmungsgruppe ist Teilnehmer der Sitzung.",
+        "The voting group does not exist.": "Die Abstimmungsgruppe existiert nicht.",
+        "The voting group is not active.": "Die Abstimmungsgruppe ist nicht aktiv.",
+        "The voting group belongs to another body.": "Die Abstimmungsgruppe gehört zu einem anderen Gremium."
     },
     "plurals": null
 }

@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "A szavazási forduló még nem nyílt meg.",
         "This participant is not a member of the meeting.": "Ez a résztvevő nem tagja az ülésnek.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nem található érvényes meghatalmazás: a résztvevő nem kapott meghatalmazást ettől a meghatalmazótól.",
-        "The voting round was closed, but the motion could not be updated: %s": "A szavazási forduló lezárult, de az indítványt nem sikerült frissíteni: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "A szavazási forduló lezárult, de az indítványt nem sikerült frissíteni: %s",
+        "A member cannot be swapped for themselves.": "Egy tag nem cserélhető önmagára.",
+        "Only members can be substituted.": "Csak tagok helyettesíthetők.",
+        "This member's seat is already held by a substitute.": "Ennek a tagnak a helyét már helyettes foglalja el.",
+        "The substitute is not a participant of the meeting's body.": "A helyettes nem résztvevője az ülés testületének.",
+        "The substitute already votes in this body.": "A helyettes már szavaz ebben a testületben.",
+        "The substitute already holds another seat.": "A helyettes már egy másik helyet foglal el.",
+        "This meeting has no such substitution.": "Ezen az ülésen nincs ilyen helyettesítés.",
+        "This substitution has already ended.": "Ez a helyettesítés már véget ért.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Helyet csak az ülés elnöke vagy titkára cserélhet.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Ezen az ülésen szavazás folyik. A helyeket a forduló lezárása után cserélje.",
+        "No member of this voting group is a participant of the meeting.": "Ennek a szavazási csoportnak egyetlen tagja sem résztvevője az ülésnek.",
+        "The voting group does not exist.": "A szavazási csoport nem létezik.",
+        "The voting group is not active.": "A szavazási csoport nem aktív.",
+        "The voting group belongs to another body.": "A szavazási csoport egy másik testülethez tartozik."
     },
     "plurals": null
 }

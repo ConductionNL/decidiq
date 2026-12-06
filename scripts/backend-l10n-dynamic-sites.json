@@ -33,6 +33,14 @@
 			"source": "tree",
 			"from": "the value labels of the citizen portal contribution in lib/Portal"
 		},
+		"lib/Service/MandateSubstitutionService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/VotingGroupResolver.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
 		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences its callers in the same class pass"

@@ -4512,7 +4512,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Раунд голосування ще не відкрито.",
         "This participant is not a member of the meeting.": "Цей учасник не є членом засідання.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Чинної довіреності не знайдено: учасник не отримував довіреності від цього довірителя.",
-        "The voting round was closed, but the motion could not be updated: %s": "Раунд голосування закрито, але пропозицію не вдалося оновити: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Раунд голосування закрито, але пропозицію не вдалося оновити: %s",
+        "A member cannot be swapped for themselves.": "Члена не можна замінити ним самим.",
+        "Only members can be substituted.": "Замінювати можна лише членів.",
+        "This member's seat is already held by a substitute.": "Місце цього члена вже займає заступник.",
+        "The substitute is not a participant of the meeting's body.": "Заступник не є учасником органу цього засідання.",
+        "The substitute already votes in this body.": "Заступник уже голосує в цьому органі.",
+        "The substitute already holds another seat.": "Заступник уже займає інше місце.",
+        "This meeting has no such substitution.": "На цьому засіданні немає такого заміщення.",
+        "This substitution has already ended.": "Це заміщення вже завершено.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Мінятися місцями може лише голова або секретар засідання.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "На цьому засіданні триває голосування. Міняйте місця після закриття раунду.",
+        "No member of this voting group is a participant of the meeting.": "Жоден член цієї групи голосування не є учасником засідання.",
+        "The voting group does not exist.": "Група голосування не існує.",
+        "The voting group is not active.": "Група голосування неактивна.",
+        "The voting group belongs to another body.": "Група голосування належить до іншого органу."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

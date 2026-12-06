@@ -335,7 +335,21 @@
         "The voting round has not been opened yet.": "Krog glasovanja še ni odprt.",
         "This participant is not a member of the meeting.": "Ta udeleženec ni član seje.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Veljavnega pooblastila ni bilo mogoče najti: udeleženec od tega pooblastitelja ni prejel pooblastila.",
-        "The voting round was closed, but the motion could not be updated: %s": "Krog glasovanja je bil zaprt, vendar predloga ni bilo mogoče posodobiti: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Krog glasovanja je bil zaprt, vendar predloga ni bilo mogoče posodobiti: %s",
+        "A member cannot be swapped for themselves.": "Člana ni mogoče zamenjati s samim seboj.",
+        "Only members can be substituted.": "Nadomestiti je mogoče samo člane.",
+        "This member's seat is already held by a substitute.": "Mesto tega člana že zaseda namestnik.",
+        "The substitute is not a participant of the meeting's body.": "Namestnik ni udeleženec organa seje.",
+        "The substitute already votes in this body.": "Namestnik že glasuje v tem organu.",
+        "The substitute already holds another seat.": "Namestnik že zaseda drugo mesto.",
+        "This meeting has no such substitution.": "Ta seja nima takega nadomeščanja.",
+        "This substitution has already ended.": "To nadomeščanje se je že končalo.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Mesta lahko zamenja samo predsednik ali tajnik seje.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Na tej seji poteka glasovanje. Mesta zamenjajte, ko se krog zapre.",
+        "No member of this voting group is a participant of the meeting.": "Noben član te glasovalne skupine ni udeleženec seje.",
+        "The voting group does not exist.": "Glasovalna skupina ne obstaja.",
+        "The voting group is not active.": "Glasovalna skupina ni aktivna.",
+        "The voting group belongs to another body.": "Glasovalna skupina pripada drugemu organu."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"

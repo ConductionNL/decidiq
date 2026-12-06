@@ -36,6 +36,7 @@ use OCA\Decidiq\Exception\SubstitutionRefusedException;
 use OCA\Decidiq\Kernel\Contracts\MandateSubstitutionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IL10N;
 
 /**
  * Start, end and read the seats of a meeting.
@@ -58,6 +59,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 * @param ParticipantResolver    $participantResolver The meeting's participants
 	 * @param MeetingRoleGate        $roleGate            Who presides over the meeting
 	 * @param AmendmentOrderService  $amendmentOrder      The meeting a voting round belongs to
+	 * @param IL10N|null             $l10n                Translates the refusals
 	 *
 	 * @return void
 	 */
@@ -66,8 +68,20 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 		private readonly ParticipantResolver $participantResolver,
 		private readonly MeetingRoleGate $roleGate,
 		private readonly AmendmentOrderService $amendmentOrder,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The meeting's participants with their seats, every substitution of the
@@ -128,7 +142,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 		$this->assertNoOpenRound(meetingId: $meetingId);
 
 		if ($outgoingId === '' || $outgoingId === $incomingId) {
-			throw new SubstitutionRefusedException(message: 'A member cannot be swapped for themselves.', status: 400);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'A member cannot be swapped for themselves.'), status: 400);
 		}
 
 		$outgoing = $this->checkedSeat(meetingId: $meetingId, outgoingId: $outgoingId, incomingId: $incomingId);
@@ -172,23 +186,29 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 
 		$outgoing = ($byId[$outgoingId] ?? []);
 		if (($outgoing['role'] ?? '') !== 'member') {
-			throw new SubstitutionRefusedException(message: 'Only members can be substituted.', status: 400);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'Only members can be substituted.'), status: 400);
 		}
 
 		if ($resolver->isSubstitutedOut(meetingId: $meetingId, participantId: $outgoingId) === true) {
-			throw new SubstitutionRefusedException(message: 'This member\'s seat is already held by a substitute.', status: 409);
+			throw new SubstitutionRefusedException(
+				message: $this->translate(text: 'This member\'s seat is already held by a substitute.'),
+				status: 409
+			);
 		}
 
 		if (isset($byId[$incomingId]) === false) {
-			throw new SubstitutionRefusedException(message: 'The substitute is not a participant of the meeting\'s body.', status: 400);
+			throw new SubstitutionRefusedException(
+				message: $this->translate(text: 'The substitute is not a participant of the meeting\'s body.'),
+				status: 400
+			);
 		}
 
 		if (in_array(($byId[$incomingId]['role'] ?? ''), self::VOTING_ROLES, true) === true) {
-			throw new SubstitutionRefusedException(message: 'The substitute already votes in this body.', status: 400);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already votes in this body.'), status: 400);
 		}
 
 		if (in_array($incomingId, $resolver->activeSubstitutes(meetingId: $meetingId), true) === true) {
-			throw new SubstitutionRefusedException(message: 'The substitute already holds another seat.', status: 409);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'The substitute already holds another seat.'), status: 409);
 		}
 
 		return $outgoing;
@@ -223,11 +243,11 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 		}
 
 		if ($record === [] || ($record['meeting'] ?? null) !== $meetingId) {
-			throw new SubstitutionRefusedException(message: 'This meeting has no such substitution.', status: 404);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'This meeting has no such substitution.'), status: 404);
 		}
 
 		if ((string)($record['endedAt'] ?? '') !== '') {
-			throw new SubstitutionRefusedException(message: 'This substitution has already ended.', status: 409);
+			throw new SubstitutionRefusedException(message: $this->translate(text: 'This substitution has already ended.'), status: 409);
 		}
 
 		unset($record['@self'], $record['id']);
@@ -251,7 +271,10 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 */
 	private function assertPresiding(string $meetingId, string $userId): void {
 		if ($this->roleGate->isChairOrSecretary(meetingId: $meetingId, userId: $userId) === false) {
-			throw new SubstitutionRefusedException(message: 'Only the chair or the secretary of the meeting can swap seats.', status: 403);
+			throw new SubstitutionRefusedException(
+				message: $this->translate(text: 'Only the chair or the secretary of the meeting can swap seats.'),
+				status: 403
+			);
 		}
 	}//end assertPresiding()
 
@@ -273,7 +296,10 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 			if ($this->isOpen(round: $round) === true
 				&& $this->amendmentOrder->resolveMeetingIdForRound(round: $round) === $meetingId
 			) {
-				throw new SubstitutionRefusedException(message: 'A vote is in progress in this meeting. Swap seats after the round closes.', status: 409);
+				throw new SubstitutionRefusedException(
+					message: $this->translate(text: 'A vote is in progress in this meeting. Swap seats after the round closes.'),
+					status: 409
+				);
 			}
 		}
 	}//end assertNoOpenRound()

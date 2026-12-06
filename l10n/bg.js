@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Кръгът на гласуване все още не е открит.",
         "This participant is not a member of the meeting.": "Този участник не е член на заседанието.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Не е намерено валидно пълномощно: участникът не е получил пълномощно от този упълномощител.",
-        "The voting round was closed, but the motion could not be updated: %s": "Кръгът на гласуване беше закрит, но предложението не можа да бъде актуализирано: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Кръгът на гласуване беше закрит, но предложението не можа да бъде актуализирано: %s",
+        "A member cannot be swapped for themselves.": "Член не може да бъде заменен със самия себе си.",
+        "Only members can be substituted.": "Само членове могат да бъдат замествани.",
+        "This member's seat is already held by a substitute.": "Мястото на този член вече е заето от заместник.",
+        "The substitute is not a participant of the meeting's body.": "Заместникът не е участник в органа на заседанието.",
+        "The substitute already votes in this body.": "Заместникът вече гласува в този орган.",
+        "The substitute already holds another seat.": "Заместникът вече заема друго място.",
+        "This meeting has no such substitution.": "Това заседание няма такова заместване.",
+        "This substitution has already ended.": "Това заместване вече е приключило.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Само председателят или секретарят на заседанието може да разменя места.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "В това заседание тече гласуване. Разменете местата след закриването на кръга.",
+        "No member of this voting group is a participant of the meeting.": "Нито един член на тази група за гласуване не е участник в заседанието.",
+        "The voting group does not exist.": "Групата за гласуване не съществува.",
+        "The voting group is not active.": "Групата за гласуване не е активна.",
+        "The voting group belongs to another body.": "Групата за гласуване принадлежи на друг орган."
     },
     "nplurals=2; plural=(n != 1);"
 )

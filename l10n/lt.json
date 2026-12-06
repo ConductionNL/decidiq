@@ -334,7 +334,21 @@
         "The voting round has not been opened yet.": "Balsavimo etapas dar nepradėtas.",
         "This participant is not a member of the meeting.": "Šis dalyvis nėra posėdžio narys.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Galiojančio įgaliojimo nerasta: dalyvis negavo įgaliojimo iš šio įgaliotojo.",
-        "The voting round was closed, but the motion could not be updated: %s": "Balsavimo etapas uždarytas, bet pasiūlymo atnaujinti nepavyko: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Balsavimo etapas uždarytas, bet pasiūlymo atnaujinti nepavyko: %s",
+        "A member cannot be swapped for themselves.": "Nario negalima sukeisti su juo pačiu.",
+        "Only members can be substituted.": "Pavaduoti galima tik narius.",
+        "This member's seat is already held by a substitute.": "Šio nario vietą jau užima pavaduojantis asmuo.",
+        "The substitute is not a participant of the meeting's body.": "Pavaduojantis asmuo nėra posėdžio organo dalyvis.",
+        "The substitute already votes in this body.": "Pavaduojantis asmuo jau balsuoja šiame organe.",
+        "The substitute already holds another seat.": "Pavaduojantis asmuo jau užima kitą vietą.",
+        "This meeting has no such substitution.": "Šiame posėdyje tokio pavadavimo nėra.",
+        "This substitution has already ended.": "Šis pavadavimas jau baigėsi.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Vietas sukeisti gali tik posėdžio pirmininkas arba sekretorius.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Šiame posėdyje vyksta balsavimas. Sukeiskite vietas, kai etapas bus uždarytas.",
+        "No member of this voting group is a participant of the meeting.": "Nė vienas šios balsavimo grupės narys nėra posėdžio dalyvis.",
+        "The voting group does not exist.": "Balsavimo grupė neegzistuoja.",
+        "The voting group is not active.": "Balsavimo grupė neaktyvi.",
+        "The voting group belongs to another body.": "Balsavimo grupė priklauso kitam organui."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

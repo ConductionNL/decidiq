@@ -4523,7 +4523,21 @@
         "The voting round has not been opened yet.": "Röstningsomgången har inte öppnats än.",
         "This participant is not a member of the meeting.": "Deltagaren är inte medlem i mötet.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Ingen giltig fullmakt hittades: deltagaren har inte fått någon fullmakt från den här fullmaktsgivaren.",
-        "The voting round was closed, but the motion could not be updated: %s": "Röstningsomgången stängdes, men motionen kunde inte uppdateras: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Röstningsomgången stängdes, men motionen kunde inte uppdateras: %s",
+        "A member cannot be swapped for themselves.": "En ledamot kan inte bytas mot sig själv.",
+        "Only members can be substituted.": "Bara ledamöter kan ersättas.",
+        "This member's seat is already held by a substitute.": "Ledamotens plats är redan tagen av en ersättare.",
+        "The substitute is not a participant of the meeting's body.": "Ersättaren är inte deltagare i mötets organ.",
+        "The substitute already votes in this body.": "Ersättaren röstar redan i det här organet.",
+        "The substitute already holds another seat.": "Ersättaren har redan en annan plats.",
+        "This meeting has no such substitution.": "Mötet har ingen sådan ersättning.",
+        "This substitution has already ended.": "Ersättningen har redan avslutats.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Bara mötets ordförande eller sekreterare kan byta platser.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "En röstning pågår på mötet. Byt platser när omgången har stängts.",
+        "No member of this voting group is a participant of the meeting.": "Ingen medlem i röstgruppen är deltagare i mötet.",
+        "The voting group does not exist.": "Röstgruppen finns inte.",
+        "The voting group is not active.": "Röstgruppen är inte aktiv.",
+        "The voting group belongs to another body.": "Röstgruppen hör till ett annat organ."
     },
     "plurals": null
 }

@@ -4911,7 +4911,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "De stemronde is nog niet geopend.",
         "This participant is not a member of the meeting.": "Deze deelnemer is geen lid van de vergadering.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever.",
-        "The voting round was closed, but the motion could not be updated: %s": "De stemronde is gesloten, maar de motie kon niet worden bijgewerkt: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "De stemronde is gesloten, maar de motie kon niet worden bijgewerkt: %s",
+        "A member cannot be swapped for themselves.": "Een lid kan niet met zichzelf worden gewisseld.",
+        "Only members can be substituted.": "Alleen leden kunnen worden vervangen.",
+        "This member's seat is already held by a substitute.": "De zetel van dit lid wordt al ingenomen door een plaatsvervanger.",
+        "The substitute is not a participant of the meeting's body.": "De plaatsvervanger is geen deelnemer van het orgaan van de vergadering.",
+        "The substitute already votes in this body.": "De plaatsvervanger stemt al in dit orgaan.",
+        "The substitute already holds another seat.": "De plaatsvervanger bezet al een andere zetel.",
+        "This meeting has no such substitution.": "Deze vergadering heeft zo'n vervanging niet.",
+        "This substitution has already ended.": "Deze vervanging is al beëindigd.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Alleen de voorzitter of de secretaris van de vergadering kan zetels wisselen.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Er loopt een stemming in deze vergadering. Wissel zetels nadat de stemronde is gesloten.",
+        "No member of this voting group is a participant of the meeting.": "Geen lid van deze stemgroep is deelnemer van de vergadering.",
+        "The voting group does not exist.": "De stemgroep bestaat niet.",
+        "The voting group is not active.": "De stemgroep is niet actief.",
+        "The voting group belongs to another body.": "De stemgroep hoort bij een ander orgaan."
     },
     "nplurals=2; plural=(n != 1);"
 )

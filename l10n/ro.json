@@ -330,7 +330,21 @@
         "The voting round has not been opened yet.": "Runda de vot nu a fost încă deschisă.",
         "This participant is not a member of the meeting.": "Acest participant nu este membru al ședinței.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nu s-a găsit nicio procură validă: participantul nu a primit nicio procură de la acest mandant.",
-        "The voting round was closed, but the motion could not be updated: %s": "Runda de vot a fost închisă, dar moțiunea nu a putut fi actualizată: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Runda de vot a fost închisă, dar moțiunea nu a putut fi actualizată: %s",
+        "A member cannot be swapped for themselves.": "Un membru nu poate fi înlocuit cu el însuși.",
+        "Only members can be substituted.": "Doar membrii pot fi înlocuiți.",
+        "This member's seat is already held by a substitute.": "Locul acestui membru este deja ocupat de un supleant.",
+        "The substitute is not a participant of the meeting's body.": "Supleantul nu este participant al organului ședinței.",
+        "The substitute already votes in this body.": "Supleantul votează deja în acest organ.",
+        "The substitute already holds another seat.": "Supleantul ocupă deja un alt loc.",
+        "This meeting has no such substitution.": "Această ședință nu are o astfel de înlocuire.",
+        "This substitution has already ended.": "Această înlocuire s-a încheiat deja.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Doar președintele sau secretarul ședinței poate schimba locurile.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "În această ședință are loc un vot. Schimbați locurile după închiderea rundei.",
+        "No member of this voting group is a participant of the meeting.": "Niciun membru al acestui grup de votare nu este participant la ședință.",
+        "The voting group does not exist.": "Grupul de votare nu există.",
+        "The voting group is not active.": "Grupul de votare nu este activ.",
+        "The voting group belongs to another body.": "Grupul de votare aparține altui organ."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

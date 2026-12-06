@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "Afstemningsrunden er endnu ikke åbnet.",
         "This participant is not a member of the meeting.": "Denne deltager er ikke medlem af mødet.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Ingen gyldig fuldmagt fundet: deltageren har ikke modtaget en fuldmagt fra denne fuldmagtsgiver.",
-        "The voting round was closed, but the motion could not be updated: %s": "Afstemningsrunden blev lukket, men forslaget kunne ikke opdateres: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Afstemningsrunden blev lukket, men forslaget kunne ikke opdateres: %s",
+        "A member cannot be swapped for themselves.": "Et medlem kan ikke byttes med sig selv.",
+        "Only members can be substituted.": "Kun medlemmer kan få en stedfortræder.",
+        "This member's seat is already held by a substitute.": "Dette medlems plads er allerede overtaget af en stedfortræder.",
+        "The substitute is not a participant of the meeting's body.": "Stedfortræderen er ikke deltager i mødets organ.",
+        "The substitute already votes in this body.": "Stedfortræderen stemmer allerede i dette organ.",
+        "The substitute already holds another seat.": "Stedfortræderen har allerede en anden plads.",
+        "This meeting has no such substitution.": "Dette møde har ingen sådan stedfortrædelse.",
+        "This substitution has already ended.": "Denne stedfortrædelse er allerede afsluttet.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Kun mødets formand eller sekretær kan bytte pladser.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Der er en afstemning i gang på dette møde. Byt pladser, når runden er lukket.",
+        "No member of this voting group is a participant of the meeting.": "Intet medlem af denne stemmegruppe er deltager i mødet.",
+        "The voting group does not exist.": "Stemmegruppen findes ikke.",
+        "The voting group is not active.": "Stemmegruppen er ikke aktiv.",
+        "The voting group belongs to another body.": "Stemmegruppen hører til et andet organ."
     },
     "plurals": null
 }
