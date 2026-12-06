@@ -48,7 +48,7 @@
 			{{
 				t(
 					'decidiq',
-					'No time allocated — elapsed time is tracked for analytics.',
+					'No time allocated. Elapsed time is tracked for analytics.',
 				)
 			}}
 			<span class="agenda-timer__elapsed">{{ elapsedText }}</span>

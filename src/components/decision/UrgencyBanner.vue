@@ -28,14 +28,14 @@
 						bodyName
 							? t(
 									'decidiq',
-									'Urgent — awaiting ratification by {body}',
+									'Urgent, awaiting ratification by {body}',
 									{ body: bodyName },
 								)
-							: t('decidiq', 'Urgent — awaiting ratification')
+							: t('decidiq', 'Urgent, awaiting ratification')
 					}}
 				</strong>
 				<strong v-else>{{
-					t('decidiq', 'Urgent decision — ratified')
+					t('decidiq', 'Urgent decision, ratified')
 				}}</strong>
 				<p v-if="decision.urgencyReason" class="urgency-banner__reason">
 					{{ decision.urgencyReason }}

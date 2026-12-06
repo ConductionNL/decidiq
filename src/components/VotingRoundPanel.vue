@@ -27,7 +27,7 @@
 					!meetingId
 						? t(
 								'decidiq',
-								'No meeting linked — the voting round cannot be opened',
+								'No meeting linked, the voting round cannot be opened',
 							)
 						: undefined
 				"
@@ -411,7 +411,7 @@
 						{{
 							t(
 								'decidiq',
-								'For: {for} — Against: {against} — Abstain: {abstain}',
+								'For: {for}, against: {against}, abstain: {abstain}',
 								{
 									for: openSplit.votesFor,
 									against: openSplit.votesAgainst,
@@ -533,7 +533,7 @@
 					{{
 						t(
 							'decidiq',
-							'For: {for} — Against: {against} — Abstain: {abstain}',
+							'For: {for}, against: {against}, abstain: {abstain}',
 							{
 								for: currentRound.votesFor || 0,
 								against: currentRound.votesAgainst || 0,
@@ -1035,7 +1035,7 @@ export default {
 			const rules = this.activeRules
 			return this.t(
 				'decidiq',
-				'Rules: {threshold} · {abstentions} · {tieBreak} — base: {base}',
+				'Rules: {threshold} · {abstentions} · {tieBreak} · base: {base}',
 				{
 					threshold: this.labels.voteThreshold[rules.voteThreshold],
 					abstentions:

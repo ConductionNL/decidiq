@@ -339,7 +339,7 @@ test('Delegation: requires an expiry, shows the no-voting-rights notice, saves a
 
 	// Expiry is mandatory: without an end date the save is blocked.
 	await expect(
-		page.getByText('A delegation needs an end date — it expires automatically.'),
+		page.getByText('A delegation needs an end date. It then expires by itself.'),
 	).toBeVisible()
 	await expect(page.locator('[data-testid="delegation-save"]')).toBeDisabled()
 

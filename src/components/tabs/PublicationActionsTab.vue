@@ -306,7 +306,7 @@ export default {
 			const labels = {
 				'opencatalogi-absent': this.t(
 					'decidiq',
-					'OpenCatalogi is not installed — the record received the public predicate but was not routed to a catalog.',
+					'OpenCatalogi is not installed. The record received the public predicate but was not routed to a catalog.',
 				),
 
 				'catalog-publish-failed': this.t(
@@ -316,12 +316,12 @@ export default {
 
 				'catalog-retraction-failed': this.t(
 					'decidiq',
-					'Retraction from the OpenCatalogi catalog failed and is pending retry — the record is no longer publicly readable but the catalog still lists it.',
+					'Retraction from the OpenCatalogi catalog failed and will be retried. The record is no longer publicly readable, but the catalog still lists it.',
 				),
 
 				'predicate-unavailable': this.t(
 					'decidiq',
-					'The published predicate could not be set on this OpenRegister version — anonymous read is not yet available.',
+					'The published predicate could not be set on this OpenRegister version. Anonymous read is not yet available.',
 				),
 			}
 			return labels[code] || code
