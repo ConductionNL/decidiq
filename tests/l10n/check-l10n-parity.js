@@ -17,7 +17,13 @@
  *   1. the locale file exists,
  *   2. it contains every key present in the English source (no MISSING keys),
  *   3. no value is empty / whitespace-only (no UNTRANSLATED placeholders);
- *      for plural arrays, no element may be empty.
+ *      for plural arrays, no element may be empty,
+ *   4. every plural array has exactly as many forms as the locale's plural
+ *      rule (scripts/l10n-plural-rules.js, the browser's own table): a short
+ *      array renders BLANK for the counts whose index it lacks. A locale the
+ *      browser has no rule for (rm) must carry NO plural entry, since the
+ *      browser would show form 0 for every count; translatePlural then falls
+ *      back to the plain singular/plural keys.
  *
  * Values identical to English are allowed (cognates / proper nouns / acronyms
  * are legitimately the same) and only counted.
@@ -40,6 +46,7 @@
 const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
+const { browserKnows, isPluralKey, npluralsOf, pluralFormFor } = require('../../scripts/l10n-plural-rules.js')
 
 const ROOT = process.cwd()
 const L10N_DIR = path.join(ROOT, 'l10n')
@@ -156,10 +163,16 @@ for (const set of sets) {
 			failures.push({ set: set.kind, loc, kind: 'UNPARSEABLE', detail: e.message })
 			continue
 		}
-		const missing = enKeys.filter((k) => !Object.hasOwn(locObj, k))
-		const empty = enKeys.filter((k) => Object.hasOwn(locObj, k) && isEmpty(locObj[k]))
-		if (missing.length || empty.length) {
-			failures.push({ set: set.kind, loc, kind: 'INCOMPLETE', missing, empty, total: enKeys.length })
+		const known = browserKnows(loc)
+		const required = enKeys.filter((k) => known || !isPluralKey(k))
+		const missing = required.filter((k) => !Object.hasOwn(locObj, k))
+		const empty = required.filter((k) => Object.hasOwn(locObj, k) && isEmpty(locObj[k]))
+		const forms = npluralsOf(pluralFormFor(loc))
+		const arity = Object.keys(locObj)
+			.filter((k) => isPluralKey(k))
+			.filter((k) => !known || !Array.isArray(locObj[k]) || locObj[k].length !== forms)
+		if (missing.length || empty.length || arity.length) {
+			failures.push({ set: set.kind, loc, kind: 'INCOMPLETE', missing, empty, arity, forms, known, total: required.length })
 		}
 	}
 }
@@ -185,7 +198,7 @@ for (const f of failures) {
 		console.error(`  • ${f.set} ${f.loc}: cannot parse (${f.detail})`)
 	} else {
 		console.error(`  • ${f.set} ${f.loc}: ${f.missing.length} missing key(s), `
-			+ `${f.empty.length} empty value(s) of ${f.total}`)
+			+ `${f.empty.length} empty value(s), ${f.arity.length} wrong plural entr(ies) of ${f.total}`)
 		for (const k of f.missing.slice(0, 8)) {
 			console.error(`      missing: ${JSON.stringify(k)}`)
 		}
@@ -194,6 +207,11 @@ for (const f of failures) {
 		}
 		for (const k of f.empty.slice(0, 4)) {
 			console.error(`      empty:   ${JSON.stringify(k)}`)
+		}
+		for (const k of f.arity.slice(0, 4)) {
+			console.error(f.known
+				? `      arity:   ${JSON.stringify(k)} needs ${f.forms} forms`
+				: `      plural:  ${JSON.stringify(k)} must be absent (the browser has no plural rule for ${f.loc})`)
 		}
 	}
 }
