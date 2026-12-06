@@ -343,7 +343,19 @@
         "No member of this voting group is a participant of the meeting.": "Ningún miembro de este grupo de votación es participante de la reunión.",
         "The voting group does not exist.": "El grupo de votación no existe.",
         "The voting group is not active.": "El grupo de votación no está activo.",
-        "The voting group belongs to another body.": "El grupo de votación pertenece a otro órgano."
+        "The voting group belongs to another body.": "El grupo de votación pertenece a otro órgano.",
+        "The motion must be published before residents can give their advice": "La moción debe estar publicada antes de que los residentes puedan dar su opinión",
+        "Citizen voting is not allowed on this motion": "No se permite el voto ciudadano en esta moción",
+        "An advisory vote by residents supports the simple method only": "Una votación consultiva de los residentes solo admite el método simple",
+        "The advisory vote on this motion is already open": "La votación consultiva sobre esta moción ya está abierta",
+        "The advisory vote on this motion has closed and cannot open again": "La votación consultiva sobre esta moción está cerrada y no puede volver a abrirse",
+        "The advisory vote on this motion is not open": "La votación consultiva sobre esta moción no está abierta",
+        "Proposal title must not be empty": "El título de la propuesta no puede estar vacío",
+        "This budget round is not open for proposal submission": "Esta ronda presupuestaria no está abierta a la presentación de propuestas",
+        "Only a submitted proposal can be validated or rejected": "Solo una propuesta presentada puede validarse o rechazarse",
+        "Only validated proposals can be voted on": "Solo se puede votar sobre propuestas validadas",
+        "Voting is closed for this budget round": "La votación de esta ronda presupuestaria está cerrada",
+        "This consultation is not open for submissions": "Esta consulta no está abierta a contribuciones"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

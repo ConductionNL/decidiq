@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -53,6 +54,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @param ParticipationLifecycleService $lifecycleService Status/deadline guards
 	 * @param AdvisoryVoteService $advisoryVoteService Advisory citizen-vote tally machinery
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -62,8 +64,20 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		private readonly ParticipationLifecycleService $lifecycleService,
 		private readonly AdvisoryVoteService $advisoryVoteService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -123,7 +137,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	): array {
 		$title = trim($title);
 		if ($title === '') {
-			throw new InvalidArgumentException('Proposal title must not be empty');
+			throw new InvalidArgumentException($this->translate(text: 'Proposal title must not be empty'));
 		}
 
 		$objectService = $this->objectService();
@@ -135,7 +149,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		$round = $roundEntity->jsonSerialize();
 
 		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
-			throw new ParticipationWindowClosedException(message: 'This budget round is not open for proposal submission');
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
 		}
 
 		if ($requested <= 0) {
@@ -202,7 +216,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 
 		$proposal = $entity->jsonSerialize();
 		if ((string)($proposal['status'] ?? '') !== 'submitted') {
-			throw new InvalidArgumentException('Only a submitted proposal can be validated or rejected');
+			throw new InvalidArgumentException($this->translate(text: 'Only a submitted proposal can be validated or rejected'));
 		}
 
 		$proposal['status'] = 'rejected';
@@ -251,7 +265,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 
 		$proposal = $entity->jsonSerialize();
 		if ((string)($proposal['status'] ?? '') !== 'validated') {
-			throw new RuntimeException('Only validated proposals can be voted on');
+			throw new RuntimeException($this->translate(text: 'Only validated proposals can be voted on'));
 		}
 
 		// The voting-window guard FAILS CLOSED. Both of these used to be silent
@@ -264,17 +278,17 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		// established" is not "the round is open".
 		$budgetId = $this->resolveBudgetId(proposal: $proposal);
 		if ($budgetId === null) {
-			throw new ParticipationWindowClosedException(message: 'Voting is closed for this budget round');
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
 
 		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($roundEntity === null) {
-			throw new ParticipationWindowClosedException(message: 'Voting is closed for this budget round');
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
 
 		$round = $roundEntity->jsonSerialize();
 		if ($this->lifecycleService->budgetAcceptsVotes(round: $round) === false) {
-			throw new ParticipationWindowClosedException(message: 'Voting is closed for this budget round');
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
 		}
 
 		return $this->advisoryVoteService->applyAdvisoryTally(proposalId: $proposalId, voterId: $voterId, value: $value);

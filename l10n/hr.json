@@ -344,7 +344,19 @@
         "No member of this voting group is a participant of the meeting.": "Nijedan član ove glasačke skupine nije sudionik sjednice.",
         "The voting group does not exist.": "Glasačka skupina ne postoji.",
         "The voting group is not active.": "Glasačka skupina nije aktivna.",
-        "The voting group belongs to another body.": "Glasačka skupina pripada drugom tijelu."
+        "The voting group belongs to another body.": "Glasačka skupina pripada drugom tijelu.",
+        "The motion must be published before residents can give their advice": "Prijedlog mora biti objavljen prije nego što stanovnici mogu dati svoj savjet",
+        "Citizen voting is not allowed on this motion": "Glasanje građana o ovom prijedlogu nije dopušteno",
+        "An advisory vote by residents supports the simple method only": "Savjetodavno glasanje stanovnika podržava samo jednostavnu metodu",
+        "The advisory vote on this motion is already open": "Savjetodavno glasanje o ovom prijedlogu već je otvoreno",
+        "The advisory vote on this motion has closed and cannot open again": "Savjetodavno glasanje o ovom prijedlogu zatvoreno je i ne može se ponovno otvoriti",
+        "The advisory vote on this motion is not open": "Savjetodavno glasanje o ovom prijedlogu nije otvoreno",
+        "Proposal title must not be empty": "Naslov prijedloga ne smije biti prazan",
+        "This budget round is not open for proposal submission": "Ovaj proračunski krug nije otvoren za podnošenje prijedloga",
+        "Only a submitted proposal can be validated or rejected": "Samo podneseni prijedlog može se potvrditi ili odbiti",
+        "Only validated proposals can be voted on": "Glasati se može samo o potvrđenim prijedlozima",
+        "Voting is closed for this budget round": "Glasanje u ovom proračunskom krugu je zatvoreno",
+        "This consultation is not open for submissions": "Ovo savjetovanje nije otvoreno za priloge"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

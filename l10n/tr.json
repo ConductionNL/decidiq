@@ -346,7 +346,19 @@
         "No member of this voting group is a participant of the meeting.": "Bu oylama grubunun hiçbir üyesi toplantının katılımcısı değil.",
         "The voting group does not exist.": "Oylama grubu mevcut değil.",
         "The voting group is not active.": "Oylama grubu etkin değil.",
-        "The voting group belongs to another body.": "Oylama grubu başka bir organa ait."
+        "The voting group belongs to another body.": "Oylama grubu başka bir organa ait.",
+        "The motion must be published before residents can give their advice": "Sakinlerin görüş verebilmesi için önergenin yayımlanmış olması gerekir",
+        "Citizen voting is not allowed on this motion": "Bu önergede vatandaş oylamasına izin verilmiyor",
+        "An advisory vote by residents supports the simple method only": "Sakinlerin danışma oylaması yalnızca basit yöntemi destekler",
+        "The advisory vote on this motion is already open": "Bu önergedeki danışma oylaması zaten açık",
+        "The advisory vote on this motion has closed and cannot open again": "Bu önergedeki danışma oylaması kapandı ve yeniden açılamaz",
+        "The advisory vote on this motion is not open": "Bu önergedeki danışma oylaması açık değil",
+        "Proposal title must not be empty": "Teklif başlığı boş olamaz",
+        "This budget round is not open for proposal submission": "Bu bütçe turu teklif sunmaya açık değil",
+        "Only a submitted proposal can be validated or rejected": "Yalnızca sunulmuş bir teklif onaylanabilir veya reddedilebilir",
+        "Only validated proposals can be voted on": "Yalnızca onaylanmış teklifler oylanabilir",
+        "Voting is closed for this budget round": "Bu bütçe turu için oylama kapandı",
+        "This consultation is not open for submissions": "Bu danışma, katkılara açık değil"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

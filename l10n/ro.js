@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Niciun membru al acestui grup de votare nu este participant la ședință.",
         "The voting group does not exist.": "Grupul de votare nu există.",
         "The voting group is not active.": "Grupul de votare nu este activ.",
-        "The voting group belongs to another body.": "Grupul de votare aparține altui organ."
+        "The voting group belongs to another body.": "Grupul de votare aparține altui organ.",
+        "The motion must be published before residents can give their advice": "Moțiunea trebuie publicată înainte ca locuitorii să își poată da avizul",
+        "Citizen voting is not allowed on this motion": "Votul cetățenilor nu este permis pentru această moțiune",
+        "An advisory vote by residents supports the simple method only": "Un vot consultativ al locuitorilor acceptă doar metoda simplă",
+        "The advisory vote on this motion is already open": "Votul consultativ pentru această moțiune este deja deschis",
+        "The advisory vote on this motion has closed and cannot open again": "Votul consultativ pentru această moțiune s-a închis și nu poate fi redeschis",
+        "The advisory vote on this motion is not open": "Votul consultativ pentru această moțiune nu este deschis",
+        "Proposal title must not be empty": "Titlul propunerii nu poate fi gol",
+        "This budget round is not open for proposal submission": "Această rundă bugetară nu este deschisă pentru depunerea propunerilor",
+        "Only a submitted proposal can be validated or rejected": "Doar o propunere depusă poate fi validată sau respinsă",
+        "Only validated proposals can be voted on": "Se poate vota doar pentru propunerile validate",
+        "Voting is closed for this budget round": "Votul pentru această rundă bugetară este închis",
+        "This consultation is not open for submissions": "Această consultare nu este deschisă pentru contribuții"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

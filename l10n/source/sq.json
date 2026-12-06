@@ -4566,7 +4566,19 @@
         "No member of this voting group is a participant of the meeting.": "Asnjë anëtar i këtij grupi votimi nuk është pjesëmarrës i mbledhjes.",
         "The voting group does not exist.": "Grupi i votimit nuk ekziston.",
         "The voting group is not active.": "Grupi i votimit nuk është aktiv.",
-        "The voting group belongs to another body.": "Grupi i votimit i përket një organi tjetër."
+        "The voting group belongs to another body.": "Grupi i votimit i përket një organi tjetër.",
+        "The motion must be published before residents can give their advice": "Mocioni duhet të publikohet përpara se banorët të mund të japin këshillën e tyre",
+        "Citizen voting is not allowed on this motion": "Votimi i qytetarëve nuk lejohet për këtë mocion",
+        "An advisory vote by residents supports the simple method only": "Një votim këshillimor nga banorët mbështet vetëm metodën e thjeshtë",
+        "The advisory vote on this motion is already open": "Votimi këshillimor për këtë mocion është hapur tashmë",
+        "The advisory vote on this motion has closed and cannot open again": "Votimi këshillimor për këtë mocion është mbyllur dhe nuk mund të rihapet",
+        "The advisory vote on this motion is not open": "Votimi këshillimor për këtë mocion nuk është i hapur",
+        "Proposal title must not be empty": "Titulli i propozimit nuk mund të jetë bosh",
+        "This budget round is not open for proposal submission": "Ky raund buxhetor nuk është i hapur për dorëzimin e propozimeve",
+        "Only a submitted proposal can be validated or rejected": "Vetëm një propozim i dorëzuar mund të vlerësohet ose të refuzohet",
+        "Only validated proposals can be voted on": "Mund të votohet vetëm për propozime të vlerësuara",
+        "Voting is closed for this budget round": "Votimi për këtë raund buxhetor është mbyllur",
+        "This consultation is not open for submissions": "Ky konsultim nuk është i hapur për kontribute"
     },
     "plurals": null
 }

@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Ennek a szavazási csoportnak egyetlen tagja sem résztvevője az ülésnek.",
         "The voting group does not exist.": "A szavazási csoport nem létezik.",
         "The voting group is not active.": "A szavazási csoport nem aktív.",
-        "The voting group belongs to another body.": "A szavazási csoport egy másik testülethez tartozik."
+        "The voting group belongs to another body.": "A szavazási csoport egy másik testülethez tartozik.",
+        "The motion must be published before residents can give their advice": "Az indítványt közzé kell tenni, mielőtt a lakosok megadhatják a véleményüket",
+        "Citizen voting is not allowed on this motion": "A lakossági szavazás ennél az indítványnál nem engedélyezett",
+        "An advisory vote by residents supports the simple method only": "A lakosok tanácsadó szavazása csak az egyszerű módszert támogatja",
+        "The advisory vote on this motion is already open": "Az indítványról szóló tanácsadó szavazás már megnyílt",
+        "The advisory vote on this motion has closed and cannot open again": "Az indítványról szóló tanácsadó szavazás lezárult, és nem nyitható meg újra",
+        "The advisory vote on this motion is not open": "Az indítványról szóló tanácsadó szavazás nincs nyitva",
+        "Proposal title must not be empty": "A javaslat címe nem lehet üres",
+        "This budget round is not open for proposal submission": "Ez a költségvetési forduló nem nyitott javaslatok benyújtására",
+        "Only a submitted proposal can be validated or rejected": "Csak benyújtott javaslat hagyható jóvá vagy utasítható el",
+        "Only validated proposals can be voted on": "Csak jóváhagyott javaslatokra lehet szavazni",
+        "Voting is closed for this budget round": "A szavazás ebben a költségvetési fordulóban lezárult",
+        "This consultation is not open for submissions": "Ez a konzultáció nem nyitott a hozzászólásokra"
     },
     "nplurals=2; plural=(n != 1);"
 )

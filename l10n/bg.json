@@ -348,7 +348,19 @@
         "No member of this voting group is a participant of the meeting.": "Нито един член на тази група за гласуване не е участник в заседанието.",
         "The voting group does not exist.": "Групата за гласуване не съществува.",
         "The voting group is not active.": "Групата за гласуване не е активна.",
-        "The voting group belongs to another body.": "Групата за гласуване принадлежи на друг орган."
+        "The voting group belongs to another body.": "Групата за гласуване принадлежи на друг орган.",
+        "The motion must be published before residents can give their advice": "Предложението трябва да бъде публикувано, преди жителите да могат да дадат своя съвет",
+        "Citizen voting is not allowed on this motion": "Гласуването на гражданите по това предложение не е разрешено",
+        "An advisory vote by residents supports the simple method only": "Консултативното гласуване на жителите поддържа само простия метод",
+        "The advisory vote on this motion is already open": "Консултативното гласуване по това предложение вече е открито",
+        "The advisory vote on this motion has closed and cannot open again": "Консултативното гласуване по това предложение е закрито и не може да бъде открито отново",
+        "The advisory vote on this motion is not open": "Консултативното гласуване по това предложение не е открито",
+        "Proposal title must not be empty": "Заглавието на предложението не може да бъде празно",
+        "This budget round is not open for proposal submission": "Този бюджетен кръг не е отворен за подаване на предложения",
+        "Only a submitted proposal can be validated or rejected": "Само подадено предложение може да бъде одобрено или отхвърлено",
+        "Only validated proposals can be voted on": "Може да се гласува само за одобрени предложения",
+        "Voting is closed for this budget round": "Гласуването в този бюджетен кръг е закрито",
+        "This consultation is not open for submissions": "Тази консултация не е отворена за приноси"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4541,7 +4541,19 @@
         "No member of this voting group is a participant of the meeting.": "Nijedan član ove glasačke grupe nije učesnik sjednice.",
         "The voting group does not exist.": "Glasačka grupa ne postoji.",
         "The voting group is not active.": "Glasačka grupa nije aktivna.",
-        "The voting group belongs to another body.": "Glasačka grupa pripada drugom tijelu."
+        "The voting group belongs to another body.": "Glasačka grupa pripada drugom tijelu.",
+        "The motion must be published before residents can give their advice": "Prijedlog mora biti objavljen prije nego što stanovnici mogu dati svoj savjet",
+        "Citizen voting is not allowed on this motion": "Glasanje građana o ovom prijedlogu nije dozvoljeno",
+        "An advisory vote by residents supports the simple method only": "Savjetodavno glasanje stanovnika podržava samo jednostavnu metodu",
+        "The advisory vote on this motion is already open": "Savjetodavno glasanje o ovom prijedlogu je već otvoreno",
+        "The advisory vote on this motion has closed and cannot open again": "Savjetodavno glasanje o ovom prijedlogu je zatvoreno i ne može se ponovo otvoriti",
+        "The advisory vote on this motion is not open": "Savjetodavno glasanje o ovom prijedlogu nije otvoreno",
+        "Proposal title must not be empty": "Naslov prijedloga ne smije biti prazan",
+        "This budget round is not open for proposal submission": "Ovaj budžetski krug nije otvoren za podnošenje prijedloga",
+        "Only a submitted proposal can be validated or rejected": "Samo podneseni prijedlog može se potvrditi ili odbiti",
+        "Only validated proposals can be voted on": "Glasati se može samo o potvrđenim prijedlozima",
+        "Voting is closed for this budget round": "Glasanje u ovom budžetskom krugu je zatvoreno",
+        "This consultation is not open for submissions": "Ova konsultacija nije otvorena za priloge"
     },
     "plurals": null
 }

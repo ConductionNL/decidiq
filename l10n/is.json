@@ -347,7 +347,19 @@
         "No member of this voting group is a participant of the meeting.": "Enginn meðlimur þessa atkvæðahóps er þátttakandi í fundinum.",
         "The voting group does not exist.": "Atkvæðahópurinn er ekki til.",
         "The voting group is not active.": "Atkvæðahópurinn er ekki virkur.",
-        "The voting group belongs to another body.": "Atkvæðahópurinn tilheyrir öðrum aðila."
+        "The voting group belongs to another body.": "Atkvæðahópurinn tilheyrir öðrum aðila.",
+        "The motion must be published before residents can give their advice": "Tillagan verður að vera birt áður en íbúar geta veitt ráðgjöf sína",
+        "Citizen voting is not allowed on this motion": "Íbúakosning er ekki leyfð um þessa tillögu",
+        "An advisory vote by residents supports the simple method only": "Ráðgefandi atkvæðagreiðsla íbúa styður aðeins einföldu aðferðina",
+        "The advisory vote on this motion is already open": "Ráðgefandi atkvæðagreiðslan um þessa tillögu er þegar opin",
+        "The advisory vote on this motion has closed and cannot open again": "Ráðgefandi atkvæðagreiðslunni um þessa tillögu er lokið og ekki er hægt að opna hana aftur",
+        "The advisory vote on this motion is not open": "Ráðgefandi atkvæðagreiðslan um þessa tillögu er ekki opin",
+        "Proposal title must not be empty": "Titill tillögunnar má ekki vera tómur",
+        "This budget round is not open for proposal submission": "Þessi fjárhagsáætlunarlota er ekki opin fyrir innsendingu tillagna",
+        "Only a submitted proposal can be validated or rejected": "Aðeins innsenda tillögu er hægt að samþykkja eða hafna",
+        "Only validated proposals can be voted on": "Aðeins er hægt að greiða atkvæði um samþykktar tillögur",
+        "Voting is closed for this budget round": "Atkvæðagreiðslu í þessari fjárhagsáætlunarlotu er lokið",
+        "This consultation is not open for submissions": "Þetta samráð er ekki opið fyrir innsendingar"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

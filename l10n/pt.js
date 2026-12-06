@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Nenhum membro deste grupo de voto é participante da reunião.",
         "The voting group does not exist.": "O grupo de voto não existe.",
         "The voting group is not active.": "O grupo de voto não está ativo.",
-        "The voting group belongs to another body.": "O grupo de voto pertence a outro órgão."
+        "The voting group belongs to another body.": "O grupo de voto pertence a outro órgão.",
+        "The motion must be published before residents can give their advice": "A moção tem de estar publicada antes de os residentes poderem dar o seu parecer",
+        "Citizen voting is not allowed on this motion": "A votação dos cidadãos não é permitida nesta moção",
+        "An advisory vote by residents supports the simple method only": "Uma votação consultiva dos residentes só suporta o método simples",
+        "The advisory vote on this motion is already open": "A votação consultiva sobre esta moção já está aberta",
+        "The advisory vote on this motion has closed and cannot open again": "A votação consultiva sobre esta moção está encerrada e não pode voltar a abrir",
+        "The advisory vote on this motion is not open": "A votação consultiva sobre esta moção não está aberta",
+        "Proposal title must not be empty": "O título da proposta não pode estar vazio",
+        "This budget round is not open for proposal submission": "Esta ronda orçamental não está aberta à apresentação de propostas",
+        "Only a submitted proposal can be validated or rejected": "Só uma proposta apresentada pode ser validada ou rejeitada",
+        "Only validated proposals can be voted on": "Só se pode votar em propostas validadas",
+        "Voting is closed for this budget round": "A votação desta ronda orçamental está encerrada",
+        "This consultation is not open for submissions": "Esta consulta não está aberta a contributos"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4566,7 +4566,19 @@
         "No member of this voting group is a participant of the meeting.": "Kein Mitglied dieser Abstimmungsgruppe ist Teilnehmer der Sitzung.",
         "The voting group does not exist.": "Die Abstimmungsgruppe existiert nicht.",
         "The voting group is not active.": "Die Abstimmungsgruppe ist nicht aktiv.",
-        "The voting group belongs to another body.": "Die Abstimmungsgruppe gehört zu einem anderen Gremium."
+        "The voting group belongs to another body.": "Die Abstimmungsgruppe gehört zu einem anderen Gremium.",
+        "The motion must be published before residents can give their advice": "Der Antrag muss veröffentlicht sein, bevor Einwohner ihre Empfehlung abgeben können",
+        "Citizen voting is not allowed on this motion": "Eine Bürgerabstimmung ist für diesen Antrag nicht zugelassen",
+        "An advisory vote by residents supports the simple method only": "Eine beratende Abstimmung der Einwohner unterstützt nur die einfache Methode",
+        "The advisory vote on this motion is already open": "Die beratende Abstimmung über diesen Antrag ist bereits eröffnet",
+        "The advisory vote on this motion has closed and cannot open again": "Die beratende Abstimmung über diesen Antrag ist geschlossen und kann nicht erneut eröffnet werden",
+        "The advisory vote on this motion is not open": "Die beratende Abstimmung über diesen Antrag ist nicht eröffnet",
+        "Proposal title must not be empty": "Der Titel des Vorschlags darf nicht leer sein",
+        "This budget round is not open for proposal submission": "Diese Budgetrunde ist nicht für das Einreichen von Vorschlägen geöffnet",
+        "Only a submitted proposal can be validated or rejected": "Nur ein eingereichter Vorschlag kann geprüft oder abgelehnt werden",
+        "Only validated proposals can be voted on": "Nur über geprüfte Vorschläge kann abgestimmt werden",
+        "Voting is closed for this budget round": "Die Abstimmung für diese Budgetrunde ist geschlossen",
+        "This consultation is not open for submissions": "Diese Konsultation ist nicht für Beiträge geöffnet"
     },
     "plurals": null
 }

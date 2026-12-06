@@ -342,7 +342,19 @@
         "No member of this voting group is a participant of the meeting.": "Ingen medlem i röstgruppen är deltagare i mötet.",
         "The voting group does not exist.": "Röstgruppen finns inte.",
         "The voting group is not active.": "Röstgruppen är inte aktiv.",
-        "The voting group belongs to another body.": "Röstgruppen hör till ett annat organ."
+        "The voting group belongs to another body.": "Röstgruppen hör till ett annat organ.",
+        "The motion must be published before residents can give their advice": "Motionen måste vara publicerad innan de boende kan lämna sina råd",
+        "Citizen voting is not allowed on this motion": "Medborgaromröstning är inte tillåten för den här motionen",
+        "An advisory vote by residents supports the simple method only": "En rådgivande omröstning bland de boende stöder bara den enkla metoden",
+        "The advisory vote on this motion is already open": "Den rådgivande omröstningen om motionen är redan öppnad",
+        "The advisory vote on this motion has closed and cannot open again": "Den rådgivande omröstningen om motionen är stängd och kan inte öppnas igen",
+        "The advisory vote on this motion is not open": "Den rådgivande omröstningen om motionen är inte öppen",
+        "Proposal title must not be empty": "Förslagets titel får inte vara tom",
+        "This budget round is not open for proposal submission": "Budgetomgången är inte öppen för inlämning av förslag",
+        "Only a submitted proposal can be validated or rejected": "Bara ett inlämnat förslag kan godkännas eller avslås",
+        "Only validated proposals can be voted on": "Det går bara att rösta om godkända förslag",
+        "Voting is closed for this budget round": "Omröstningen för budgetomgången är stängd",
+        "This consultation is not open for submissions": "Samrådet är inte öppet för bidrag"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

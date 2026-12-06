@@ -340,7 +340,19 @@
         "No member of this voting group is a participant of the meeting.": "Ingen medlemmer av denne stemmegruppen er deltakere i møtet.",
         "The voting group does not exist.": "Stemmegruppen finnes ikke.",
         "The voting group is not active.": "Stemmegruppen er ikke aktiv.",
-        "The voting group belongs to another body.": "Stemmegruppen hører til et annet organ."
+        "The voting group belongs to another body.": "Stemmegruppen hører til et annet organ.",
+        "The motion must be published before residents can give their advice": "Forslaget må være publisert før innbyggerne kan gi sine råd",
+        "Citizen voting is not allowed on this motion": "Innbyggeravstemning er ikke tillatt for dette forslaget",
+        "An advisory vote by residents supports the simple method only": "En rådgivende avstemning blant innbyggerne støtter bare den enkle metoden",
+        "The advisory vote on this motion is already open": "Den rådgivende avstemningen om dette forslaget er allerede åpnet",
+        "The advisory vote on this motion has closed and cannot open again": "Den rådgivende avstemningen om dette forslaget er lukket og kan ikke åpnes igjen",
+        "The advisory vote on this motion is not open": "Den rådgivende avstemningen om dette forslaget er ikke åpen",
+        "Proposal title must not be empty": "Tittelen på forslaget kan ikke være tom",
+        "This budget round is not open for proposal submission": "Denne budsjettrunden er ikke åpen for innsending av forslag",
+        "Only a submitted proposal can be validated or rejected": "Bare et innsendt forslag kan godkjennes eller avvises",
+        "Only validated proposals can be voted on": "Det kan bare stemmes over godkjente forslag",
+        "Voting is closed for this budget round": "Avstemningen for denne budsjettrunden er lukket",
+        "This consultation is not open for submissions": "Denne høringen er ikke åpen for innspill"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

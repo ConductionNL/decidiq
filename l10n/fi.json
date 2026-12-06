@@ -347,7 +347,19 @@
         "No member of this voting group is a participant of the meeting.": "Yksikään tämän äänestysryhmän jäsen ei ole kokouksen osallistuja.",
         "The voting group does not exist.": "Äänestysryhmää ei ole olemassa.",
         "The voting group is not active.": "Äänestysryhmä ei ole aktiivinen.",
-        "The voting group belongs to another body.": "Äänestysryhmä kuuluu toiseen toimielimeen."
+        "The voting group belongs to another body.": "Äänestysryhmä kuuluu toiseen toimielimeen.",
+        "The motion must be published before residents can give their advice": "Ehdotus on julkaistava ennen kuin asukkaat voivat antaa neuvonsa",
+        "Citizen voting is not allowed on this motion": "Asukasäänestys ei ole sallittu tässä ehdotuksessa",
+        "An advisory vote by residents supports the simple method only": "Asukkaiden neuvoa-antava äänestys tukee vain yksinkertaista menetelmää",
+        "The advisory vote on this motion is already open": "Tämän ehdotuksen neuvoa-antava äänestys on jo avattu",
+        "The advisory vote on this motion has closed and cannot open again": "Tämän ehdotuksen neuvoa-antava äänestys on suljettu, eikä sitä voi avata uudelleen",
+        "The advisory vote on this motion is not open": "Tämän ehdotuksen neuvoa-antava äänestys ei ole avoinna",
+        "Proposal title must not be empty": "Ehdotuksen otsikko ei saa olla tyhjä",
+        "This budget round is not open for proposal submission": "Tämä budjettikierros ei ole avoinna ehdotusten jättämiselle",
+        "Only a submitted proposal can be validated or rejected": "Vain jätetty ehdotus voidaan hyväksyä tai hylätä",
+        "Only validated proposals can be voted on": "Vain hyväksytyistä ehdotuksista voi äänestää",
+        "Voting is closed for this budget round": "Tämän budjettikierroksen äänestys on suljettu",
+        "This consultation is not open for submissions": "Tämä kuuleminen ei ole avoinna lausunnoille"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

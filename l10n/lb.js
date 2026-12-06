@@ -4526,7 +4526,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Kee Member vun dëser Ofstëmmungsgrupp ass Deelnehmer vun der Sëtzung.",
         "The voting group does not exist.": "D'Ofstëmmungsgrupp gëtt et net.",
         "The voting group is not active.": "D'Ofstëmmungsgrupp ass net aktiv.",
-        "The voting group belongs to another body.": "D'Ofstëmmungsgrupp gehéiert zu engem anere Gremium."
+        "The voting group belongs to another body.": "D'Ofstëmmungsgrupp gehéiert zu engem anere Gremium.",
+        "The motion must be published before residents can give their advice": "D'Motioun muss publizéiert sinn, ier d'Awunner hire Rot ginn kënnen",
+        "Citizen voting is not allowed on this motion": "Eng Bierger-Ofstëmmung ass fir dës Motioun net erlaabt",
+        "An advisory vote by residents supports the simple method only": "Eng berodend Ofstëmmung vun den Awunner ënnerstëtzt nëmmen déi einfach Method",
+        "The advisory vote on this motion is already open": "Déi berodend Ofstëmmung iwwer dës Motioun ass schonn opgemaach",
+        "The advisory vote on this motion has closed and cannot open again": "Déi berodend Ofstëmmung iwwer dës Motioun ass zou a kann net nach eng Kéier opgemaach ginn",
+        "The advisory vote on this motion is not open": "Déi berodend Ofstëmmung iwwer dës Motioun ass net op",
+        "Proposal title must not be empty": "Den Titel vum Propos däerf net eidel sinn",
+        "This budget round is not open for proposal submission": "Dës Budgetsronn ass net op fir Propose ze areechen",
+        "Only a submitted proposal can be validated or rejected": "Nëmmen en agereechte Propos kann validéiert oder refuséiert ginn",
+        "Only validated proposals can be voted on": "Et kann nëmmen iwwer validéiert Propose ofgestëmmt ginn",
+        "Voting is closed for this budget round": "D'Ofstëmmung fir dës Budgetsronn ass zou",
+        "This consultation is not open for submissions": "Dës Konsultatioun ass net op fir Bäiträg"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4541,7 +4541,19 @@
         "No member of this voting group is a participant of the meeting.": "Žiadny člen tejto hlasovacej skupiny nie je účastníkom zasadnutia.",
         "The voting group does not exist.": "Hlasovacia skupina neexistuje.",
         "The voting group is not active.": "Hlasovacia skupina nie je aktívna.",
-        "The voting group belongs to another body.": "Hlasovacia skupina patrí inému orgánu."
+        "The voting group belongs to another body.": "Hlasovacia skupina patrí inému orgánu.",
+        "The motion must be published before residents can give their advice": "Návrh musí byť zverejnený skôr, ako obyvatelia môžu dať svoje odporúčanie",
+        "Citizen voting is not allowed on this motion": "Hlasovanie občanov o tomto návrhu nie je povolené",
+        "An advisory vote by residents supports the simple method only": "Poradné hlasovanie obyvateľov podporuje iba jednoduchú metódu",
+        "The advisory vote on this motion is already open": "Poradné hlasovanie o tomto návrhu je už otvorené",
+        "The advisory vote on this motion has closed and cannot open again": "Poradné hlasovanie o tomto návrhu je uzavreté a nemožno ho znova otvoriť",
+        "The advisory vote on this motion is not open": "Poradné hlasovanie o tomto návrhu nie je otvorené",
+        "Proposal title must not be empty": "Názov návrhu nesmie byť prázdny",
+        "This budget round is not open for proposal submission": "Toto rozpočtové kolo nie je otvorené na podávanie návrhov",
+        "Only a submitted proposal can be validated or rejected": "Schváliť alebo zamietnuť možno iba podaný návrh",
+        "Only validated proposals can be voted on": "Hlasovať možno iba o schválených návrhoch",
+        "Voting is closed for this budget round": "Hlasovanie v tomto rozpočtovom kole je uzavreté",
+        "This consultation is not open for submissions": "Táto konzultácia nie je otvorená pre príspevky"
     },
     "plurals": null
 }

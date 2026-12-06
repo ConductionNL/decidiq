@@ -4526,7 +4526,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Ніводзін член гэтай групы галасавання не ўдзельнічае ў пасяджэнні.",
         "The voting group does not exist.": "Група галасавання не існуе.",
         "The voting group is not active.": "Група галасавання неактыўная.",
-        "The voting group belongs to another body.": "Група галасавання належыць іншаму органу."
+        "The voting group belongs to another body.": "Група галасавання належыць іншаму органу.",
+        "The motion must be published before residents can give their advice": "Прапанова павінна быць апублікавана, перш чым жыхары змогуць даць сваю параду",
+        "Citizen voting is not allowed on this motion": "Галасаванне грамадзян па гэтай прапанове не дазволена",
+        "An advisory vote by residents supports the simple method only": "Дарадчае галасаванне жыхароў падтрымлівае толькі просты метад",
+        "The advisory vote on this motion is already open": "Дарадчае галасаванне па гэтай прапанове ўжо адкрыта",
+        "The advisory vote on this motion has closed and cannot open again": "Дарадчае галасаванне па гэтай прапанове закрыта, і яго нельга адкрыць зноў",
+        "The advisory vote on this motion is not open": "Дарадчае галасаванне па гэтай прапанове не адкрыта",
+        "Proposal title must not be empty": "Назва прапановы не можа быць пустой",
+        "This budget round is not open for proposal submission": "Гэты бюджэтны раўнд не адкрыты для падачы прапаноў",
+        "Only a submitted proposal can be validated or rejected": "Зацвердзіць або адхіліць можна толькі пададзеную прапанову",
+        "Only validated proposals can be voted on": "Галасаваць можна толькі за зацверджаныя прапановы",
+        "Voting is closed for this budget round": "Галасаванне ў гэтым бюджэтным раўндзе закрыта",
+        "This consultation is not open for submissions": "Гэтая кансультацыя не адкрыта для матэрыялаў"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
