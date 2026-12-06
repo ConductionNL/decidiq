@@ -53,6 +53,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -86,6 +87,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @param ParticipantResolver $participantResolver Resolves chair/clerk role membership for the authorization guard
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param ParticipantToPersonMembershipResolver $participantCrosswalk Resolves a Participant UUID to its Person/Membership pair (Decision 3)
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -93,8 +95,25 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ParticipantToPersonMembershipResolver $participantCrosswalk,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister participant UUID linked to a Nextcloud user ID.
@@ -318,7 +337,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 */
 	public function transition(string $proxyId, string $newStatus, string $actor, ?string $callerUid = null): array {
 		if (in_array($newStatus, self::STATUSES, true) === false) {
-			return $this->transitionFailure(message: 'Unknown proxy status: ' . $newStatus);
+			return $this->transitionFailure(message: $this->translate(text: 'Unknown proxy status: %s', params: [$newStatus]));
 		}
 
 		try {
@@ -327,7 +346,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
 			);
 			if ($entity === null) {
-				return $this->transitionFailure(message: 'Proxy not found.');
+				return $this->transitionFailure(message: $this->translate(text: 'Proxy not found.'));
 			}
 
 			// `getObject(): array` is on ObjectEntityInterface — the
@@ -336,7 +355,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 
 			if ($this->deniesCaller(proxy: $current, callerUid: $callerUid) === true) {
 				return $this->transitionFailure(
-					message: 'Forbidden: only the proxy\'s grantor, its holder, a chair/clerk of the meeting, or an admin may change its status.'
+					message: $this->translate(text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.')
 				);
 			}
 
@@ -365,7 +384,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 				'Decidiq: ProxyVoteService::transition failed',
 				['exception' => $e->getMessage(), 'proxyId' => $proxyId]
 			);
-			return $this->transitionFailure(message: 'Failed to transition proxy.');
+			return $this->transitionFailure(message: $this->translate(text: 'The proxy status could not be changed.'));
 		}//end try
 
 		// OpenRegister's saveObject() returns ObjectEntityInterface — is_object() could never
@@ -380,7 +399,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		return [
 			'success' => true,
 			'proxy' => $payload,
-			'message' => 'Proxy now ' . $newStatus . '.',
+			'message' => $this->translate(text: 'Proxy status changed.'),
 		];
 
 	}//end transition()

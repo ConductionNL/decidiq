@@ -427,7 +427,7 @@ class ProxyVoteServiceTest extends TestCase {
 			[
 				'success' => false,
 				'proxy' => null,
-				'message' => 'Forbidden: only the proxy\'s grantor, its holder, a chair/clerk of the meeting, or an admin may change its status.',
+				'message' => 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.',
 			],
 			$result
 		);
@@ -496,7 +496,7 @@ class ProxyVoteServiceTest extends TestCase {
 		$result = $svc->transition('p-1', 'suspended', 'alice');
 
 		$this->assertSame(
-			['success' => false, 'proxy' => null, 'message' => 'Failed to transition proxy.'],
+			['success' => false, 'proxy' => null, 'message' => 'The proxy status could not be changed.'],
 			$result
 		);
 		$this->assertSame('active', $rows[0]['proxyStatus'], 'The row must not change when the write fails');
