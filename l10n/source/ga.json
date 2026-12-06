@@ -3344,6 +3344,7 @@
         "The agenda of this meeting has not been published yet.": "Níor foilsíodh clár oibre an chruinnithe seo fós.",
         "_in %n open vote_::_in %n open votes_": [
             "i %n vóta oscailte",
+            "i %n vóta oscailte",
             "i %n vóta oscailte"
         ],
         "Go to": "Téigh chuig",
@@ -3524,6 +3525,7 @@
         "%n sub-goal, of which {achieved} reached": "%n fho-sprioc, a bhfuil {achieved} bainte amach",
         "%n sub-goals, of which {achieved} reached": "%n fo-sprioc, a bhfuil {achieved} bainte amach",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
+            "%n fho-sprioc, a bhfuil {achieved} bainte amach",
             "%n fho-sprioc, a bhfuil {achieved} bainte amach",
             "%n fo-sprioc, a bhfuil {achieved} bainte amach"
         ],
@@ -3953,9 +3955,11 @@
         "Whole body": "An comhlacht ar fad",
         "_{count} note deleted._::_{count} notes deleted._": [
             "Scriosadh {count} nóta.",
+            "Scriosadh {count} nóta.",
             "Scriosadh {count} nótaí."
         ],
         "_{count} note_::_{count} notes_": [
+            "{count} nóta",
             "{count} nóta",
             "{count} nótaí"
         ],
