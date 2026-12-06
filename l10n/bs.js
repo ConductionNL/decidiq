@@ -3313,7 +3313,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Samo otvorena glasanja o objavljenim odlukama. Tajna glasanja se ovdje ne prikazuju.",
         "No.": "Br.",
         "The agenda of this meeting has not been published yet.": "Dnevni red ove sjednice još nije objavljen.",
-        "_in %n open vote_::_in %n open votes_": ["u %n otvorenom glasanju","u %n otvorenih glasanja"],
+        "_in %n open vote_::_in %n open votes_": ["u %n otvorenom glasanju","u %n otvorena glasanja","u %n otvorenih glasanja"],
         "Go to": "Idi na",
         "Selection": "Odabir",
         "Meeting calendar": "Kalendar sjednica",
@@ -3455,7 +3455,7 @@ OC.L10N.register(
         "Overview": "Pregled",
         "%n sub-goal, of which {achieved} reached": "%n podcilj, od kojih je {achieved} ostvareno",
         "%n sub-goals, of which {achieved} reached": "%n podciljeva, od kojih je {achieved} ostvareno",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n podcilj, od kojih je {achieved} ostvareno","%n podciljeva, od kojih je {achieved} ostvareno"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n podcilj, od kojih je {achieved} ostvareno","%n podcilja, od kojih je {achieved} ostvareno","%n podciljeva, od kojih je {achieved} ostvareno"],
         "This motion has no text yet.": "Ovaj prijedlog još nema tekst.",
         "To line": "Do retka",
         "Your recommendation is listed under Recommended changes.": "Vaša preporuka je navedena pod Preporučene izmjene.",
@@ -3881,8 +3881,8 @@ OC.L10N.register(
         "My notes": "Moje bilješke",
         "My faction": "Moja frakcija",
         "Whole body": "Cijelo tijelo",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} bilješka izbrisana.","{count} bilješki izbrisano."],
-        "_{count} note_::_{count} notes_": ["{count} bilješka","{count} bilješki"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} bilješka izbrisana.","{count} bilješke izbrisane.","{count} bilješki izbrisano."],
+        "_{count} note_::_{count} notes_": ["{count} bilješka","{count} bilješke","{count} bilješki"],
         "{count} note": "{count} bilješka",
         "{count} notes": "{count} bilješki",
         "{count} note deleted.": "{count} bilješka izbrisana.",
@@ -4494,5 +4494,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Upravno tijelo tačke dnevnog reda materijala, preuzeto s tačke pri čuvanju. Pravilo čitanja nejavnog materijala preko njega pušta članove tijela.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud korisnički ID-ovi koji smiju čitati materijal dok nije javan: ovlašteni čitaoci njegove tačke dnevnog reda, preuzeti s tačke pri čuvanju."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
