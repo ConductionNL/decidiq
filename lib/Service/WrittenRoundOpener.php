@@ -105,7 +105,9 @@ class WrittenRoundOpener {
 		$request = $this->request(params: $params, now: $now);
 
 		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory') === false) {
-			throw new AccessDeniedException(message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.'));
+			throw new AccessDeniedException(
+				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
+			);
 		}
 
 		$decision = $this->decision(decisionId: $request['decision']);
