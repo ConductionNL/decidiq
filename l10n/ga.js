@@ -4738,7 +4738,17 @@ OC.L10N.register(
         "Failed to record action.": "Níorbh fhéidir an gníomh a thaifeadadh.",
         "Chair or secretary role required for this meeting": "Tá ról cathaoirligh nó rúnaí an chruinnithe seo ag teastáil",
         "Agenda item not found.": "Níor aimsíodh an mhír chláir oibre.",
-        "Governance-body authority required": "Tá údarás sa chomhlacht rialaithe ag teastáil"
+        "Governance-body authority required": "Tá údarás sa chomhlacht rialaithe ag teastáil",
+        "The record was not found.": "Níor aimsíodh an taifead.",
+        "Add at least one signer first.": "Cuir sínitheoir amháin ar a laghad leis ar dtús.",
+        "Sent for signature.": "Seolta lena síniú.",
+        "Already signed.": "Sínithe cheana féin.",
+        "This record is not out for signature.": "Níl an taifead seo seolta amach lena shíniú.",
+        "The signed copy is stored.": "Tá an chóip shínithe stóráilte.",
+        "The motion does not belong to this meeting": "Ní bhaineann an rún leis an gcruinniú seo",
+        "The revoted round is not a round on this motion": "Ní babhta ar an rún seo é an babhta athvótála",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Ní féidir ach leis an gcathaoirleach nó le ról a cheadaíonn an beartas práinne an babhta brostaithe a oscailt.",
+        "Only an urgent decision has an expedited round.": "Níl babhta brostaithe ag aon chinneadh ach cinneadh práinneach."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -528,7 +528,17 @@
         "Failed to record action.": "Toimingut ei õnnestunud salvestada.",
         "Chair or secretary role required for this meeting": "Selleks on vaja selle koosoleku juhataja või sekretäri rolli",
         "Agenda item not found.": "Päevakorrapunkti ei leitud.",
-        "Governance-body authority required": "Selleks on vaja volitusi juhtorganis"
+        "Governance-body authority required": "Selleks on vaja volitusi juhtorganis",
+        "The record was not found.": "Kirjet ei leitud.",
+        "Add at least one signer first.": "Lisa esmalt vähemalt üks allkirjastaja.",
+        "Sent for signature.": "Saadetud allkirjastamiseks.",
+        "Already signed.": "Juba allkirjastatud.",
+        "This record is not out for signature.": "See kirje ei ole allkirjastamisel.",
+        "The signed copy is stored.": "Allkirjastatud eksemplar on salvestatud.",
+        "The motion does not belong to this meeting": "Ettepanek ei kuulu sellele koosolekule",
+        "The revoted round is not a round on this motion": "Kordushääletuse voor ei ole selle ettepaneku voor",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Kiirendatud vooru võib avada ainult esimees või roll, mida kiireloomulisuse reegel lubab.",
+        "Only an urgent decision has an expedited round.": "Kiirendatud voor on ainult kiireloomulisel otsusel."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

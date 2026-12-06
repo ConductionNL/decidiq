@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 
@@ -63,6 +64,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @param IAppConfig $appConfig The app config
 	 * @param ParticipantResolver $participantResolver Per-meeting participant/role resolver
 	 * @param ContainerInterface $container DI container (lazy-loads ObjectService)
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.2
 	 */
@@ -72,8 +74,20 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ContainerInterface $container,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Require the current user to hold the chair/secretary role for a specific meeting.
@@ -250,7 +264,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			return $this->subjectRefusal(objectService: $objectService, params: $params);
 		} catch (\Throwable) {
-			return new JSONResponse(['message' => 'The motion does not belong to this meeting'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
 		}
 
 	}//end requireSubjectInMeeting()
@@ -268,7 +282,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	private function subjectRefusal(object $objectService, array $params): ?JSONResponse {
 		$subject = ['schema' => ($params['subjectType'] ?? 'motion'), 'id' => $params['motionId']];
 		if ($this->meetingIdOfRound(objectService: $objectService, round: ['relations' => [$subject]]) !== $params['meetingId']) {
-			return new JSONResponse(['message' => 'The motion does not belong to this meeting'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
 		}
 
 		$revoteOf = ($params['revoteOfRound'] ?? null);
@@ -278,7 +292,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 
 		$tied = $this->findData(objectService: $objectService, id: $revoteOf, schema: 'voting-round');
 		if ($tied !== null && $this->subjectOf(round: $tied) !== $subject['schema'] . ':' . (string)$subject['id']) {
-			return new JSONResponse(['message' => 'The revoted round is not a round on this motion'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'The revoted round is not a round on this motion')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

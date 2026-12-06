@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Failed to record action.",
         "Chair or secretary role required for this meeting": "Chair or secretary role required for this meeting",
         "Agenda item not found.": "Agenda item not found.",
-        "Governance-body authority required": "Governance-body authority required"
+        "Governance-body authority required": "Governance-body authority required",
+        "The record was not found.": "The record was not found.",
+        "Add at least one signer first.": "Add at least one signer first.",
+        "Sent for signature.": "Sent for signature.",
+        "Already signed.": "Already signed.",
+        "This record is not out for signature.": "This record is not out for signature.",
+        "The signed copy is stored.": "The signed copy is stored.",
+        "The motion does not belong to this meeting": "The motion does not belong to this meeting",
+        "The revoted round is not a round on this motion": "The revoted round is not a round on this motion",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Only the chair or a role the urgency policy allows may open the expedited round.",
+        "Only an urgent decision has an expedited round.": "Only an urgent decision has an expedited round."
     },
     "nplurals=2; plural=(n != 1);"
 )

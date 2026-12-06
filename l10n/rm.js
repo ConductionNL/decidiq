@@ -4707,7 +4707,17 @@ OC.L10N.register(
         "Failed to record action.": "L'acziun n'ha betg pudì vegnir registrada.",
         "Chair or secretary role required for this meeting": "I dovra la rolla da president u da secretari da questa sesida",
         "Agenda item not found.": "Tractandum betg chattà.",
-        "Governance-body authority required": "I dovra ina autorisaziun en l'organ directiv"
+        "Governance-body authority required": "I dovra ina autorisaziun en l'organ directiv",
+        "The record was not found.": "L'endataziun n'è betg vegnida chattada.",
+        "Add at least one signer first.": "Agiuntai l'emprim almain in signatari.",
+        "Sent for signature.": "Tramess per la suttascripziun.",
+        "Already signed.": "Gia suttascrit.",
+        "This record is not out for signature.": "Questa endataziun n'è betg tramessa per la suttascripziun.",
+        "The signed copy is stored.": "La copia suttascritta è memorisada.",
+        "The motion does not belong to this meeting": "La moziun na fa betg part da questa radunanza",
+        "The revoted round is not a round on this motion": "Il turn da votaziun repetì n'è betg in turn davart questa moziun",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Mo il president u ina rolla che la regla d'urgenza permetta po avrir il turn accelerà.",
+        "Only an urgent decision has an expedited round.": "Mo ina decisiun urgenta ha in turn accelerà."
     },
     "nplurals=1; plural=0;"
 )

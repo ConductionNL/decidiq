@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Radnju nije bilo moguće zabilježiti.",
         "Chair or secretary role required for this meeting": "Potrebna je uloga predsjedavajućeg ili sekretara ove sjednice",
         "Agenda item not found.": "Tačka dnevnog reda nije pronađena.",
-        "Governance-body authority required": "Potrebno je ovlaštenje u upravnom tijelu"
+        "Governance-body authority required": "Potrebno je ovlaštenje u upravnom tijelu",
+        "The record was not found.": "Zapis nije pronađen.",
+        "Add at least one signer first.": "Prvo dodajte barem jednog potpisnika.",
+        "Sent for signature.": "Poslano na potpis.",
+        "Already signed.": "Već potpisano.",
+        "This record is not out for signature.": "Ovaj zapis nije poslan na potpis.",
+        "The signed copy is stored.": "Potpisana kopija je pohranjena.",
+        "The motion does not belong to this meeting": "Prijedlog ne pripada ovoj sjednici",
+        "The revoted round is not a round on this motion": "Ponovljeni krug glasanja nije krug za ovaj prijedlog",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Ubrzani krug može otvoriti samo predsjedavajući ili uloga koju dozvoljava pravilo o hitnosti.",
+        "Only an urgent decision has an expedited round.": "Ubrzani krug ima samo hitna odluka."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

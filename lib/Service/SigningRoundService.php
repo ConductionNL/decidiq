@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -54,14 +55,27 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 * @param IEIDASSignatureService $signatureService The signing adapter (through integriq)
 	 * @param FileService $fileService The OpenRegister file service
 	 * @param LoggerInterface $logger Logger
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IEIDASSignatureService $signatureService,
 		private readonly FileService $fileService,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The schema slug that holds a subject type, or null when it is not signable.
@@ -125,18 +139,18 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	public function send(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
-			return ['success' => false, 'message' => 'This record cannot be sent for signature.'];
+			return ['success' => false, 'message' => $this->translate(text: 'This record cannot be sent for signature.')];
 		}
 
 		$entity = $this->objectService->find(id: $subjectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
 		if ($entity === null) {
-			return ['success' => false, 'message' => 'The record was not found.'];
+			return ['success' => false, 'message' => $this->translate(text: 'The record was not found.')];
 		}
 
 		$data = $this->dataOf(entity: $entity);
 		$signers = $this->orderedSigners(signers: (array)($data['signers'] ?? []));
 		if ($signers === []) {
-			return ['success' => false, 'message' => 'Add at least one signer first.'];
+			return ['success' => false, 'message' => $this->translate(text: 'Add at least one signer first.')];
 		}
 
 		$result = $this->signatureService->initializeSigningRequest($subjectId, $signers, $subjectType);
@@ -160,7 +174,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 
 		return [
 			'success' => true,
-			'message' => 'Sent for signature.',
+			'message' => $this->translate(text: 'Sent for signature.'),
 			'requestId' => $result['requestId'],
 			'signingUrl' => $result['signingUrl'],
 		];
@@ -180,12 +194,12 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	public function collect(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
-			return ['status' => 'failed', 'message' => 'This record cannot be sent for signature.'];
+			return ['status' => 'failed', 'message' => $this->translate(text: 'This record cannot be sent for signature.')];
 		}
 
 		$entity = $this->objectService->find(id: $subjectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
 		if ($entity === null) {
-			return ['status' => 'failed', 'message' => 'The record was not found.'];
+			return ['status' => 'failed', 'message' => $this->translate(text: 'The record was not found.')];
 		}
 
 		$data = $this->dataOf(entity: $entity);
@@ -212,12 +226,12 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	private function collectState(array $data): ?array {
 		$current = (string)($data['signingStatus'] ?? '');
 		if ($current === 'signed') {
-			return ['status' => 'signed', 'message' => 'Already signed.', 'signedCopy' => (string)($data['signedCopy'] ?? '')];
+			return ['status' => 'signed', 'message' => $this->translate(text: 'Already signed.'), 'signedCopy' => (string)($data['signedCopy'] ?? '')];
 		}
 
 		$requestId = (string)($data['signingRequestId'] ?? '');
 		if ($requestId === '' || $current !== 'sent') {
-			return ['status' => 'failed', 'message' => 'This record is not out for signature.'];
+			return ['status' => 'failed', 'message' => $this->translate(text: 'This record is not out for signature.')];
 		}
 
 		return null;
@@ -276,7 +290,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 			)
 		);
 
-		return ['status' => 'signed', 'message' => 'The signed copy is stored.', 'signedCopy' => $fileName];
+		return ['status' => 'signed', 'message' => $this->translate(text: 'The signed copy is stored.'), 'signedCopy' => $fileName];
 	}//end applySigningResult()
 
 	/**

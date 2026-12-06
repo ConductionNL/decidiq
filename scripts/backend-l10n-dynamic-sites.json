@@ -420,6 +420,18 @@
 		"lib/Service/ParticipationResponder.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/SigningRoundService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ExpeditedRoundService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
 		}
 	}
 }

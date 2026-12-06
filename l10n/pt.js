@@ -4738,7 +4738,17 @@ OC.L10N.register(
         "Failed to record action.": "Não foi possível registar a ação.",
         "Chair or secretary role required for this meeting": "É necessária a função de presidente ou secretário desta reunião",
         "Agenda item not found.": "Ponto da ordem de trabalhos não encontrado.",
-        "Governance-body authority required": "É necessária autoridade no órgão de governo"
+        "Governance-body authority required": "É necessária autoridade no órgão de governo",
+        "The record was not found.": "O registo não foi encontrado.",
+        "Add at least one signer first.": "Adicione primeiro pelo menos um signatário.",
+        "Sent for signature.": "Enviado para assinatura.",
+        "Already signed.": "Já assinado.",
+        "This record is not out for signature.": "Este registo não está em assinatura.",
+        "The signed copy is stored.": "A cópia assinada está guardada.",
+        "The motion does not belong to this meeting": "A moção não pertence a esta reunião",
+        "The revoted round is not a round on this motion": "A ronda revotada não é uma ronda sobre esta moção",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Apenas o presidente ou uma função permitida pela política de urgência pode abrir a ronda acelerada.",
+        "Only an urgent decision has an expedited round.": "Apenas uma decisão urgente tem uma ronda acelerada."
     },
     "nplurals=2; plural=(n != 1);"
 )

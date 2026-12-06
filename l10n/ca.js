@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "No s'ha pogut registrar l'acció.",
         "Chair or secretary role required for this meeting": "Cal el rol de president o secretari d'aquesta reunió",
         "Agenda item not found.": "No s'ha trobat el punt de l'ordre del dia.",
-        "Governance-body authority required": "Cal autoritat a l'òrgan de govern"
+        "Governance-body authority required": "Cal autoritat a l'òrgan de govern",
+        "The record was not found.": "No s'ha trobat el registre.",
+        "Add at least one signer first.": "Primer afegeix almenys un signant.",
+        "Sent for signature.": "S'ha enviat a signar.",
+        "Already signed.": "Ja està signat.",
+        "This record is not out for signature.": "Aquest registre no està pendent de signatura.",
+        "The signed copy is stored.": "La còpia signada està desada.",
+        "The motion does not belong to this meeting": "La moció no pertany a aquesta reunió",
+        "The revoted round is not a round on this motion": "La ronda de nova votació no és una ronda sobre aquesta moció",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Només el president o un rol que permeti la política d'urgència pot obrir la ronda accelerada.",
+        "Only an urgent decision has an expedited round.": "Només una decisió urgent té una ronda accelerada."
     },
     "nplurals=2; plural=(n != 1);"
 )

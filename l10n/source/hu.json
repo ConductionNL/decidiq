@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Az intézkedést nem sikerült rögzíteni.",
         "Chair or secretary role required for this meeting": "Ehhez az ülés elnöki vagy titkári szerepköre szükséges",
         "Agenda item not found.": "A napirendi pont nem található.",
-        "Governance-body authority required": "Ehhez jogosultság szükséges a döntéshozó testületben"
+        "Governance-body authority required": "Ehhez jogosultság szükséges a döntéshozó testületben",
+        "The record was not found.": "A rekord nem található.",
+        "Add at least one signer first.": "Először adjon hozzá legalább egy aláírót.",
+        "Sent for signature.": "Aláírásra elküldve.",
+        "Already signed.": "Már aláírva.",
+        "This record is not out for signature.": "Ez a rekord nincs aláírásra kiküldve.",
+        "The signed copy is stored.": "Az aláírt példány tárolva.",
+        "The motion does not belong to this meeting": "Az indítvány nem ehhez az üléshez tartozik",
+        "The revoted round is not a round on this motion": "Az újraszavazott forduló nem ennek az indítványnak a fordulója",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "A gyorsított fordulót csak az elnök vagy a sürgősségi szabályzat által engedélyezett szerepkör nyithatja meg.",
+        "Only an urgent decision has an expedited round.": "Gyorsított fordulója csak sürgős határozatnak van."
     },
     "plurals": null
 }
