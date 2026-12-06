@@ -1046,6 +1046,10 @@
         "total": "toplam",
         "votes": "oylar",
         "{completed} of {total} agenda items completed ({percent}%)": "{total} gündem maddesinden {completed} tanesi tamamlandı ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} katılımcı × {rate}/sa"
+        ],
+        "{count} attendee × {rate}/h": "{count} katılımcı × {rate}/sa",
         "{count} attendees × {rate}/h": "{count} katılımcı × {rate}/sa",
         "_{count} member imported._::_{count} members imported._": [
             "{count} üye içe aktarıldı."
@@ -1739,7 +1743,15 @@
         "Participating organisations": "Katılımcı kuruluşlar",
         "Withdrawal date": "Ayrılma tarihi",
         "Withdrawn on {date}": "{date} tarihinde ayrıldı",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{seats} koltuktan {filled} dolu"
+        ],
+        "{filled} of {seats} seat filled": "{seats} koltuktan {filled} dolu",
         "{filled} of {seats} seats filled": "{seats} koltuktan {filled} dolu",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} koltuk dolu"
+        ],
+        "{filled} seat filled": "{filled} koltuk dolu",
         "{filled} seats filled": "{filled} koltuk dolu",
         "Dear %s,": "Sayın %s,",
         "Guests can only be invited to a meeting without a governing body.": "Konuklar yalnızca bir kurula bağlı olmayan toplantıya davet edilebilir.",
@@ -4168,6 +4180,10 @@
         "{count} rows without an email were left out.": "E-postası olmayan {count} satır dışarıda bırakıldı.",
         "Batch label": "Toplu iş etiketi",
         "Last day of membership for the leavers": "Ayrılanlar için üyeliğin son günü",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} katılım ve ayrılma kaydı oluştur"
+        ],
+        "Create {count} onboarding or offboarding": "{count} katılım ve ayrılma kaydı oluştur",
         "Create {count} onboardings and offboardings": "{count} katılım ve ayrılma kaydı oluştur",
         "The file could not be read as a member list (name, email, role).": "Dosya üye listesi olarak okunamadı (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} katılım ve {offboardings} ayrılma oluşturuldu; {rejected} artık uygulanmadı.",

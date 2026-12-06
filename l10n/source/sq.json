@@ -1048,6 +1048,11 @@
         "total": "totali",
         "votes": "votat",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} nga {total} pikat e rendit të ditës u plotësuan ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} pjesëmarrës × {rate}/h",
+            "{count} pjesëmarrës × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} pjesëmarrës × {rate}/h",
         "{count} attendees × {rate}/h": "{count} pjesëmarrës × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} anëtar u importua.",
@@ -1748,7 +1753,17 @@
         "Participating organisations": "Organizatat pjesëmarrëse",
         "Withdrawal date": "Data e tërheqjes",
         "Withdrawn on {date}": "Tërhequr më {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} nga {seats} vend i plotësuar",
+            "{filled} nga {seats} vende të plotësuara"
+        ],
+        "{filled} of {seats} seat filled": "{filled} nga {seats} vend i plotësuar",
         "{filled} of {seats} seats filled": "{filled} nga {seats} vende të plotësuara",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} vend i plotësuar",
+            "{filled} vende të plotësuara"
+        ],
+        "{filled} seat filled": "{filled} vend i plotësuar",
         "{filled} seats filled": "{filled} vende të plotësuara",
         "Dear %s,": "I/E dashur %s,",
         "Guests can only be invited to a meeting without a governing body.": "Të ftuarit mund të ftohen vetëm në një takim pa organ drejtues.",
@@ -4183,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} rreshta pa email u lanë jashtë.",
         "Batch label": "Etiketa e grupit",
         "Last day of membership for the leavers": "Dita e fundit e anëtarësimit për ata që largohen",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Krijo {count} pranim ose largim",
+            "Krijo {count} pranime dhe largime"
+        ],
+        "Create {count} onboarding or offboarding": "Krijo {count} pranim ose largim",
         "Create {count} onboardings and offboardings": "Krijo {count} pranime dhe largime",
         "The file could not be read as a member list (name, email, role).": "Skedari nuk mund të lexohej si listë anëtarësh (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "U krijuan {onboardings} pranime dhe {offboardings} largime; {rejected} nuk u aplikuan më.",

@@ -1048,6 +1048,11 @@
         "total": "total",
         "votes": "votos",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} de {total} itens de agenda concluídos ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} participante × {rate}/h",
+            "{count} participantes × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} participante × {rate}/h",
         "{count} attendees × {rate}/h": "{count} participantes × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} membro importado.",
@@ -1748,7 +1753,17 @@
         "Participating organisations": "Organizações participantes",
         "Withdrawal date": "Data de saída",
         "Withdrawn on {date}": "Saiu em {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} de {seats} lugar ocupado",
+            "{filled} de {seats} lugares ocupados"
+        ],
+        "{filled} of {seats} seat filled": "{filled} de {seats} lugar ocupado",
         "{filled} of {seats} seats filled": "{filled} de {seats} lugares ocupados",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} lugar ocupado",
+            "{filled} lugares ocupados"
+        ],
+        "{filled} seat filled": "{filled} lugar ocupado",
         "{filled} seats filled": "{filled} lugares ocupados",
         "Dear %s,": "Caro/a %s,",
         "Guests can only be invited to a meeting without a governing body.": "Só é possível convidar pessoas externas para uma reunião sem órgão.",
@@ -4183,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} linhas sem e-mail foram deixadas de fora.",
         "Batch label": "Etiqueta do lote",
         "Last day of membership for the leavers": "Último dia de adesão dos que saem",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Criar {count} integração ou desvinculação",
+            "Criar {count} integrações e desvinculações"
+        ],
+        "Create {count} onboarding or offboarding": "Criar {count} integração ou desvinculação",
         "Create {count} onboardings and offboardings": "Criar {count} integrações e desvinculações",
         "The file could not be read as a member list (name, email, role).": "Não foi possível ler o ficheiro como lista de membros (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} integrações e {offboardings} desvinculações criadas; {rejected} já não se aplicavam.",
