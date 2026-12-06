@@ -4490,7 +4490,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "La referenza dal conto dal portal furni per questa persuna, uschia che il portal po associar in lectur annunzià cun la persuna che ina tractanda numna. Mai il numer BSN u KvK cun il qual il conto è vegnì furni.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "L'organ da direcziun da la radunanza da la tractanda, copià da la radunanza a mintga memorisaziun. La regla da lectura d'ina tractanda betg publica admetta ils commembers da l'organ tras quai.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "L'organ da direcziun da la tractanda dal document, copià da la tractanda a la memorisaziun. La regla da lectura d'in document betg public admetta ils commembers da l'organ tras quai.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ils ID d'utilisaders da Nextcloud che pon leger il document uschè lunsch ch'el n'è betg public: ils lecturs autorisads da sia tractanda, copiads da la tractanda a la memorisaziun."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ils ID d'utilisaders da Nextcloud che pon leger il document uschè lunsch ch'el n'è betg public: ils lecturs autorisads da sia tractanda, copiads da la tractanda a la memorisaziun.",
+        "Withdrawn at": "Retratg ils",
+        "Withdrawn by": "Retratg da",
+        "Vote weight": "Paisa da la vusch",
+        "Vote count": "Dumber da vuschs",
+        "Voting deadline": "Termin da votar",
+        "Year": "Onn",
+        "Vote value": "Valur da la vusch"
     },
     "nplurals=1; plural=0;"
 )

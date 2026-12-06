@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "A személyhez létrehozott portálfiók hivatkozása, hogy a portál egy bejelentkezett olvasót a napirendi pont által megnevezett személyhez tudjon rendelni. Sosem a BSN vagy a KvK-szám, amellyel a fiókot létrehozták.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "A pont ülésének döntéshozó testülete, minden mentéskor az ülésről másolva. A nem nyilvános pont olvasási szabálya ezen keresztül engedi be a testület tagjait.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Az irat napirendi pontjának döntéshozó testülete, mentéskor a pontról másolva. A nem nyilvános irat olvasási szabálya ezen keresztül engedi be a testület tagjait.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "A Nextcloud-felhasználói azonosítók, akik olvashatják az iratot, amíg nem nyilvános: a napirendi pontja jogosult olvasói, mentéskor a pontról másolva."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "A Nextcloud-felhasználói azonosítók, akik olvashatják az iratot, amíg nem nyilvános: a napirendi pontja jogosult olvasói, mentéskor a pontról másolva.",
+        "Withdrawn at": "Visszavonva",
+        "Withdrawn by": "Visszavonta",
+        "Vote weight": "Szavazat súlya",
+        "Vote count": "Szavazatok száma",
+        "Voting deadline": "Szavazási határidő",
+        "Year": "Év",
+        "Vote value": "Szavazat értéke"
     },
     "nplurals=2; plural=(n != 1);"
 )

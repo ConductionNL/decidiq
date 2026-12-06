@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "La referencia de la cuenta del portal aprovisionada para esta persona, para que el portal pueda hacer coincidir a un lector con sesión iniciada con la persona que nombra un punto del orden del día. Nunca el BSN ni el número de KvK con el que se aprovisionó la cuenta.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "El órgano de gobernanza de la reunión del punto, copiado de la reunión en cada guardado. La regla de lectura de un punto no público admite a través de él a los miembros del órgano.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "El órgano de gobernanza del punto del orden del día del documento, copiado del punto al guardar. La regla de lectura de un documento no público admite a través de él a los miembros del órgano.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Los ID de usuario de Nextcloud que pueden leer el documento mientras no sea público: los lectores autorizados de su punto del orden del día, copiados del punto al guardar."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Los ID de usuario de Nextcloud que pueden leer el documento mientras no sea público: los lectores autorizados de su punto del orden del día, copiados del punto al guardar.",
+        "Withdrawn at": "Retirado el",
+        "Withdrawn by": "Retirado por",
+        "Vote weight": "Peso del voto",
+        "Vote count": "Número de votos",
+        "Voting deadline": "Plazo de votación",
+        "Year": "Año",
+        "Vote value": "Valor del voto"
     },
     "plurals": null
 }

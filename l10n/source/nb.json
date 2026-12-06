@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referansen til portalkontoen som er opprettet for denne personen, slik at portalen kan koble en innlogget leser til personen en agendasak navngir. Aldri BSN- eller KvK-nummeret kontoen ble opprettet med.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Styringsorganet for sakens møte, kopiert fra møtet ved hver lagring. Leseregelen for en ikke-offentlig sak slipper inn organets medlemmer gjennom det.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Styringsorganet for dokumentets agendasak, kopiert fra saken ved lagring. Leseregelen for et ikke-offentlig dokument slipper inn organets medlemmer gjennom det.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud-brukerIDene som kan lese dokumentet mens det ikke er offentlig: de autoriserte leserne av agendasaken, kopiert fra saken ved lagring."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud-brukerIDene som kan lese dokumentet mens det ikke er offentlig: de autoriserte leserne av agendasaken, kopiert fra saken ved lagring.",
+        "Withdrawn at": "Trukket tilbake",
+        "Withdrawn by": "Trukket tilbake av",
+        "Vote weight": "Stemmevekt",
+        "Vote count": "Antall stemmer",
+        "Voting deadline": "Frist for avstemning",
+        "Year": "År",
+        "Vote value": "Stemmeverdi"
     },
     "plurals": null
 }

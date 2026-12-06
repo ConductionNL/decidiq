@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Odwołanie do konta portalowego utworzonego dla tej osoby, aby portal mógł dopasować zalogowanego czytelnika do osoby wskazanej przez punkt porządku obrad. Nigdy numer BSN ani KvK, z którym konto utworzono.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Organ zarządczy spotkania punktu, kopiowany ze spotkania przy każdym zapisie. Reguła odczytu punktu niepublicznego dopuszcza przez niego członków organu.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Organ zarządczy punktu porządku obrad dokumentu, kopiowany z punktu przy zapisie. Reguła odczytu dokumentu niepublicznego dopuszcza przez niego członków organu.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Identyfikatory użytkowników Nextcloud, którzy mogą czytać dokument, dopóki nie jest publiczny: uprawnieni czytelnicy jego punktu porządku obrad, kopiowani z punktu przy zapisie."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Identyfikatory użytkowników Nextcloud, którzy mogą czytać dokument, dopóki nie jest publiczny: uprawnieni czytelnicy jego punktu porządku obrad, kopiowani z punktu przy zapisie.",
+        "Withdrawn at": "Wycofano",
+        "Withdrawn by": "Wycofane przez",
+        "Vote weight": "Waga głosu",
+        "Vote count": "Liczba głosów",
+        "Voting deadline": "Termin głosowania",
+        "Year": "Rok",
+        "Vote value": "Wartość głosu"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

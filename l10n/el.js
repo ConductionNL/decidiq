@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Η αναφορά του λογαριασμού πύλης που δημιουργήθηκε για αυτό το πρόσωπο, ώστε η πύλη να αντιστοιχίζει έναν συνδεδεμένο αναγνώστη με το πρόσωπο που ονομάζει ένα θέμα ημερήσιας διάταξης. Ποτέ ο αριθμός BSN ή KvK με τον οποίο δημιουργήθηκε ο λογαριασμός.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Ο φορέας διακυβέρνησης της συνεδρίασης του θέματος, αντιγραμμένος από τη συνεδρίαση σε κάθε αποθήκευση. Ο κανόνας ανάγνωσης ενός μη δημόσιου θέματος δίνει μέσω αυτού πρόσβαση στα μέλη του οργάνου.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Ο φορέας διακυβέρνησης του θέματος ημερήσιας διάταξης του εγγράφου, αντιγραμμένος από το θέμα κατά την αποθήκευση. Ο κανόνας ανάγνωσης ενός μη δημόσιου εγγράφου δίνει μέσω αυτού πρόσβαση στα μέλη του οργάνου.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Τα αναγνωριστικά χρηστών Nextcloud που μπορούν να διαβάσουν το έγγραφο όσο δεν είναι δημόσιο: οι εξουσιοδοτημένοι αναγνώστες του θέματος ημερήσιας διάταξής του, αντιγραμμένοι από το θέμα κατά την αποθήκευση."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Τα αναγνωριστικά χρηστών Nextcloud που μπορούν να διαβάσουν το έγγραφο όσο δεν είναι δημόσιο: οι εξουσιοδοτημένοι αναγνώστες του θέματος ημερήσιας διάταξής του, αντιγραμμένοι από το θέμα κατά την αποθήκευση.",
+        "Withdrawn at": "Αποσύρθηκε στις",
+        "Withdrawn by": "Αποσύρθηκε από",
+        "Vote weight": "Βάρος ψήφου",
+        "Vote count": "Αριθμός ψήφων",
+        "Voting deadline": "Προθεσμία ψηφοφορίας",
+        "Year": "Έτος",
+        "Vote value": "Τιμή ψήφου"
     },
     "nplurals=2; plural=(n != 1);"
 )

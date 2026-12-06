@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Selle isiku jaoks loodud portaalikonto viide, et portaal saaks sisselogitud lugeja kokku viia isikuga, keda päevakorrapunkt nimetab. Mitte kunagi BSN või KvK number, millega konto loodi.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Punkti koosoleku juhtimisorgan, kopeeritud koosolekult igal salvestamisel. Mitteavaliku punkti lugemisreegel lubab selle kaudu organi liikmed.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Dokumendi päevakorrapunkti juhtimisorgan, kopeeritud punktilt salvestamisel. Mitteavaliku dokumendi lugemisreegel lubab selle kaudu organi liikmed.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloudi kasutajatunnused, kes võivad dokumenti lugeda, kui see ei ole avalik: selle päevakorrapunkti volitatud lugejad, kopeeritud punktilt salvestamisel."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloudi kasutajatunnused, kes võivad dokumenti lugeda, kui see ei ole avalik: selle päevakorrapunkti volitatud lugejad, kopeeritud punktilt salvestamisel.",
+        "Withdrawn at": "Tagasi võetud",
+        "Withdrawn by": "Tagasi võtnud",
+        "Vote weight": "Hääle kaal",
+        "Vote count": "Häälte arv",
+        "Voting deadline": "Hääletuse tähtaeg",
+        "Year": "Aasta",
+        "Vote value": "Hääle väärtus"
     },
     "plurals": null
 }

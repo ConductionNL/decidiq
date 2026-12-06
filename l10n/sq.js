@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referenca e llogarisë së portalit të krijuar për këtë person, që portali të përputhë një lexues të kyçur me personin që emërton një pikë e rendit të ditës. Kurrë BSN ose numri KvK me të cilin u krijua llogaria.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Organi qeverisës i mbledhjes së pikës, kopjuar nga mbledhja në çdo ruajtje. Rregulli i leximit të një pike jopublike pranon anëtarët e organit përmes tij.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Organi qeverisës i pikës së rendit të ditës të dokumentit, kopjuar nga pika gjatë ruajtjes. Rregulli i leximit të një dokumenti jopublik pranon anëtarët e organit përmes tij.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-të e përdoruesve Nextcloud që mund ta lexojnë dokumentin kur nuk është publik: lexuesit e autorizuar të pikës së tij të rendit të ditës, kopjuar nga pika gjatë ruajtjes."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-të e përdoruesve Nextcloud që mund ta lexojnë dokumentin kur nuk është publik: lexuesit e autorizuar të pikës së tij të rendit të ditës, kopjuar nga pika gjatë ruajtjes.",
+        "Withdrawn at": "Tërhequr më",
+        "Withdrawn by": "Tërhequr nga",
+        "Vote weight": "Pesha e votës",
+        "Vote count": "Numri i votave",
+        "Voting deadline": "Afati i votimit",
+        "Year": "Viti",
+        "Vote value": "Vlera e votës"
     },
     "nplurals=2; plural=(n != 1);"
 )

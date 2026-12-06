@@ -4503,7 +4503,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Упатувањето до порталската сметка создадена за ова лице, за порталот да може да го совпадне најавениот читател со лицето што го именува точката од дневниот ред. Никогаш BSN или KvK бројот со кој е создадена сметката.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Управното тело на седницата на точката, копирано од седницата при секое зачувување. Правилото за читање на нејавна точка преку него ги допушта членовите на телото.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Управното тело на точката од дневниот ред на материјалот, копирано од точката при зачувување. Правилото за читање на нејавен материјал преку него ги допушта членовите на телото.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud корисничките ID-ја што можат да го читаат материјалот додека не е јавен: овластените читатели на неговата точка од дневниот ред, копирани од точката при зачувување."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud корисничките ID-ја што можат да го читаат материјалот додека не е јавен: овластените читатели на неговата точка од дневниот ред, копирани од точката при зачувување.",
+        "Withdrawn at": "Повлечено на",
+        "Withdrawn by": "Повлечено од",
+        "Vote weight": "Тежина на гласот",
+        "Vote count": "Број на гласови",
+        "Voting deadline": "Рок за гласање",
+        "Year": "Година",
+        "Vote value": "Вредност на гласот"
     },
     "plurals": null
 }

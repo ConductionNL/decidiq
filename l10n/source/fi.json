@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Tälle henkilölle luodun portaalitilin viite, jotta portaali voi yhdistää kirjautuneen lukijan esityslistan kohdan nimeämään henkilöön. Ei koskaan BSN- tai KvK-numeroa, jolla tili luotiin.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Kohdan kokouksen hallintotoimielin, kopioitu kokouksesta jokaisella tallennuksella. Ei-julkisen kohdan lukusääntö päästää toimielimen jäsenet sisään sen kautta.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Asiakirjan esityslistan kohdan hallintotoimielin, kopioitu kohdasta tallennettaessa. Ei-julkisen asiakirjan lukusääntö päästää toimielimen jäsenet sisään sen kautta.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud-käyttäjätunnukset, jotka saavat lukea asiakirjan, kun se ei ole julkinen: sen esityslistan kohdan valtuutetut lukijat, kopioitu kohdasta tallennettaessa."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud-käyttäjätunnukset, jotka saavat lukea asiakirjan, kun se ei ole julkinen: sen esityslistan kohdan valtuutetut lukijat, kopioitu kohdasta tallennettaessa.",
+        "Withdrawn at": "Peruttu",
+        "Withdrawn by": "Perunut",
+        "Vote weight": "Äänen paino",
+        "Vote count": "Äänten määrä",
+        "Voting deadline": "Äänestyksen määräaika",
+        "Year": "Vuosi",
+        "Vote value": "Äänen arvo"
     },
     "plurals": null
 }

@@ -4536,7 +4536,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Tagairt an chuntais tairsí a cuireadh ar fáil don duine seo, ionas gur féidir leis an tairseach léitheoir sínithe isteach a mheaitseáil leis an duine a ainmníonn mír chláir oibre. Ní BSN ná uimhir KvK a cuireadh an cuntas ar fáil léi choíche.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "An comhlacht rialachais de chruinniú na míre, cóipeáilte ón gcruinniú ar gach sábháil. Ligeann riail léitheoireachta míre neamhphoiblí baill an chomhlachta isteach tríd.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "An comhlacht rialachais de mhír chláir oibre an pháipéir, cóipeáilte ón mír ar shábháil. Ligeann riail léitheoireachta páipéir neamhphoiblí baill an chomhlachta isteach tríd.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "IDanna úsáideoirí Nextcloud a fhéadfaidh an páipéar a léamh nuair nach bhfuil sé poiblí: léitheoirí údaraithe a mhíre chláir oibre, cóipeáilte ón mír ar shábháil."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "IDanna úsáideoirí Nextcloud a fhéadfaidh an páipéar a léamh nuair nach bhfuil sé poiblí: léitheoirí údaraithe a mhíre chláir oibre, cóipeáilte ón mír ar shábháil.",
+        "Withdrawn at": "Tarraingthe siar ar",
+        "Withdrawn by": "Tarraingthe siar ag",
+        "Vote weight": "Ualach vóta",
+        "Vote count": "Líon vótaí",
+        "Voting deadline": "Spriocdháta vótála",
+        "Year": "Bliain",
+        "Vote value": "Luach vóta"
     },
     "plurals": null
 }

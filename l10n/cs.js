@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Odkaz na účet portálu zřízený pro tuto osobu, aby portál mohl přiřadit přihlášeného čtenáře k osobě uvedené u bodu programu. Nikdy ne číslo BSN nebo KvK, s nímž byl účet zřízen.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Řídící orgán schůze tohoto bodu, zkopírovaný ze schůze při každém uložení. Pravidlo čtení neveřejného bodu jeho prostřednictvím připouští členy orgánu.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Řídící orgán bodu programu tohoto podkladu, zkopírovaný z bodu při uložení. Pravidlo čtení neveřejného podkladu jeho prostřednictvím připouští členy orgánu.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID uživatelů Nextcloudu, kteří mohou číst podklad, dokud není veřejný: oprávnění čtenáři jeho bodu programu, zkopírovaní z bodu při uložení."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID uživatelů Nextcloudu, kteří mohou číst podklad, dokud není veřejný: oprávnění čtenáři jeho bodu programu, zkopírovaní z bodu při uložení.",
+        "Withdrawn at": "Staženo dne",
+        "Withdrawn by": "Stáhl(a)",
+        "Vote weight": "Váha hlasu",
+        "Vote count": "Počet hlasů",
+        "Voting deadline": "Termín hlasování",
+        "Year": "Rok",
+        "Vote value": "Hodnota hlasu"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

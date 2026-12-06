@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referenca portal računa kreiranog za ovu osobu, da portal može povezati prijavljenog čitaoca s osobom koju navodi tačka dnevnog reda. Nikada BSN ili KvK broj s kojim je račun kreiran.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Upravno tijelo sjednice tačke, preuzeto sa sjednice pri svakom čuvanju. Pravilo čitanja nejavne tačke preko njega pušta članove tijela.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Upravno tijelo tačke dnevnog reda materijala, preuzeto s tačke pri čuvanju. Pravilo čitanja nejavnog materijala preko njega pušta članove tijela.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud korisnički ID-ovi koji smiju čitati materijal dok nije javan: ovlašteni čitaoci njegove tačke dnevnog reda, preuzeti s tačke pri čuvanju."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud korisnički ID-ovi koji smiju čitati materijal dok nije javan: ovlašteni čitaoci njegove tačke dnevnog reda, preuzeti s tačke pri čuvanju.",
+        "Withdrawn at": "Povučeno",
+        "Withdrawn by": "Povukao/la",
+        "Vote weight": "Težina glasa",
+        "Vote count": "Broj glasova",
+        "Voting deadline": "Rok za glasanje",
+        "Year": "Godina",
+        "Vote value": "Vrijednost glasa"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
