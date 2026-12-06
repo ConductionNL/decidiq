@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Az értékelési jelentést nem sikerült menteni, mert a Fájlok nem érhető el.",
         "The consultation was not found.": "A konzultáció nem található.",
         "The reaction was not found.": "A reakció nem található.",
-        "Your reaction could not be saved.": "A reakcióját nem sikerült menteni."
+        "Your reaction could not be saved.": "A reakcióját nem sikerült menteni.",
+        "The participatory budget was not found.": "A részvételi költségvetés nem található.",
+        "The budget proposal was not found.": "A költségvetési javaslat nem található."
     },
     "nplurals=2; plural=(n != 1);"
 )

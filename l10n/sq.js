@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Raporti i vlerësimit nuk mund të ruhej sepse Skedarët nuk janë të disponueshëm.",
         "The consultation was not found.": "Konsultimi nuk u gjet.",
         "The reaction was not found.": "Reagimi nuk u gjet.",
-        "Your reaction could not be saved.": "Reagimi juaj nuk mund të ruhej."
+        "Your reaction could not be saved.": "Reagimi juaj nuk mund të ruhej.",
+        "The participatory budget was not found.": "Buxheti pjesëmarrës nuk u gjet.",
+        "The budget proposal was not found.": "Propozimi i buxhetit nuk u gjet."
     },
     "nplurals=2; plural=(n != 1);"
 )

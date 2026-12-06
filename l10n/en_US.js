@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "The evaluation report could not be stored because Files is unavailable.",
         "The consultation was not found.": "The consultation was not found.",
         "The reaction was not found.": "The reaction was not found.",
-        "Your reaction could not be saved.": "Your reaction could not be saved."
+        "Your reaction could not be saved.": "Your reaction could not be saved.",
+        "The participatory budget was not found.": "The participatory budget was not found.",
+        "The budget proposal was not found.": "The budget proposal was not found."
     },
     "nplurals=2; plural=(n != 1);"
 )

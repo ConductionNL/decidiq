@@ -4870,7 +4870,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Не вдалося зберегти звіт про оцінювання, бо Файли недоступні.",
         "The consultation was not found.": "Консультацію не знайдено.",
         "The reaction was not found.": "Відгук не знайдено.",
-        "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук."
+        "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук.",
+        "The participatory budget was not found.": "Партисипативний бюджет не знайдено.",
+        "The budget proposal was not found.": "Бюджетну пропозицію не знайдено."
     },
     "plurals": null
 }

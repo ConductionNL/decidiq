@@ -4895,7 +4895,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "No se pudo guardar el informe de evaluación porque Archivos no está disponible.",
         "The consultation was not found.": "No se ha encontrado la consulta.",
         "The reaction was not found.": "No se ha encontrado la reacción.",
-        "Your reaction could not be saved.": "No se ha podido guardar tu reacción."
+        "Your reaction could not be saved.": "No se ha podido guardar tu reacción.",
+        "The participatory budget was not found.": "No se ha encontrado el presupuesto participativo.",
+        "The budget proposal was not found.": "No se ha encontrado la propuesta presupuestaria."
     },
     "plurals": null
 }

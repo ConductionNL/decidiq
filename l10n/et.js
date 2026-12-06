@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Hindamisaruannet ei õnnestunud salvestada, sest Failid pole saadaval.",
         "The consultation was not found.": "Konsultatsiooni ei leitud.",
         "The reaction was not found.": "Reaktsiooni ei leitud.",
-        "Your reaction could not be saved.": "Sinu reaktsiooni ei õnnestunud salvestada."
+        "Your reaction could not be saved.": "Sinu reaktsiooni ei õnnestunud salvestada.",
+        "The participatory budget was not found.": "Kaasavat eelarvet ei leitud.",
+        "The budget proposal was not found.": "Eelarveettepanekut ei leitud."
     },
     "nplurals=2; plural=(n != 1);"
 )

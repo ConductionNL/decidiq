@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Evalueringsrapporten kunne ikke gemmes, fordi Filer ikke er tilgængelig.",
         "The consultation was not found.": "Høringen blev ikke fundet.",
         "The reaction was not found.": "Reaktionen blev ikke fundet.",
-        "Your reaction could not be saved.": "Din reaktion kunne ikke gemmes."
+        "Your reaction could not be saved.": "Din reaktion kunne ikke gemmes.",
+        "The participatory budget was not found.": "Borgerbudgettet blev ikke fundet.",
+        "The budget proposal was not found.": "Budgetforslaget blev ikke fundet."
     },
     "nplurals=2; plural=(n != 1);"
 )

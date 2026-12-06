@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Не вдалося зберегти звіт про оцінювання, бо Файли недоступні.",
         "The consultation was not found.": "Консультацію не знайдено.",
         "The reaction was not found.": "Відгук не знайдено.",
-        "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук."
+        "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук.",
+        "The participatory budget was not found.": "Партисипативний бюджет не знайдено.",
+        "The budget proposal was not found.": "Бюджетну пропозицію не знайдено."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

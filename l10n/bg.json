@@ -677,7 +677,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Докладът от оценката не можа да бъде запазен, защото Файлове не е налично.",
         "The consultation was not found.": "Консултацията не е намерена.",
         "The reaction was not found.": "Реакцията не е намерена.",
-        "Your reaction could not be saved.": "Вашата реакция не можа да бъде запазена."
+        "Your reaction could not be saved.": "Вашата реакция не можа да бъде запазена.",
+        "The participatory budget was not found.": "Бюджетът за участие не е намерен.",
+        "The budget proposal was not found.": "Бюджетното предложение не е намерено."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

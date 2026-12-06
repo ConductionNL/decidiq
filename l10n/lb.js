@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "De Evaluatiounsbericht konnt net gespäichert ginn, well Fichieren net disponibel ass.",
         "The consultation was not found.": "D'Konsultatioun gouf net fonnt.",
         "The reaction was not found.": "D'Reaktioun gouf net fonnt.",
-        "Your reaction could not be saved.": "Är Reaktioun konnt net gespäichert ginn."
+        "Your reaction could not be saved.": "Är Reaktioun konnt net gespäichert ginn.",
+        "The participatory budget was not found.": "De Bierger-Budget gouf net fonnt.",
+        "The budget proposal was not found.": "D'Budgetspropose gouf net fonnt."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "No s'ha pogut desar l'informe d'avaluació perquè Fitxers no està disponible.",
         "The consultation was not found.": "No s'ha trobat la consulta.",
         "The reaction was not found.": "No s'ha trobat la reacció.",
-        "Your reaction could not be saved.": "No s'ha pogut desar la vostra reacció."
+        "Your reaction could not be saved.": "No s'ha pogut desar la vostra reacció.",
+        "The participatory budget was not found.": "No s'ha trobat el pressupost participatiu.",
+        "The budget proposal was not found.": "No s'ha trobat la proposta pressupostària."
     },
     "nplurals=2; plural=(n != 1);"
 )

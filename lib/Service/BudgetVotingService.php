@@ -143,7 +143,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		$objectService = $this->objectService();
 		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($roundEntity === null) {
-			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
+			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $roundEntity->jsonSerialize();
@@ -211,7 +211,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
 		if ($entity === null) {
-			throw new RuntimeException("BudgetProposal {$proposalId} not found");
+			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
 		}
 
 		$proposal = $entity->jsonSerialize();
@@ -260,7 +260,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
 		if ($entity === null) {
-			throw new RuntimeException("BudgetProposal {$proposalId} not found");
+			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
 		}
 
 		$proposal = $entity->jsonSerialize();
@@ -315,7 +315,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		$objectService = $this->objectService();
 		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($roundEntity === null) {
-			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
+			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $roundEntity->jsonSerialize();
