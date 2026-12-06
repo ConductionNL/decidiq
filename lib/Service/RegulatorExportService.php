@@ -37,6 +37,7 @@ use OCA\Decidiq\Kernel\Contracts\RegulatorExportServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -95,14 +96,32 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @param ContainerInterface $container DI container (lazy ObjectService + optional docudesk)
 	 * @param LoggerInterface $logger Logger
 	 * @param AuditLogService $auditLogService Hash-chained audit log
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly AuditLogService $auditLogService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->renderer = new RegulatorExportRenderer(container: $container, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
+	}//end translate()
 
 	/**
 	 * Build and persist a regulator export.
@@ -132,12 +151,12 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 				'Decidiq: RegulatorExportService unable to resolve ObjectService',
 				['exception' => $e->getMessage()]
 			);
-			return $this->failure(message: 'OpenRegister is unavailable.');
+			return $this->failure(message: $this->translate(text: 'The data is not available right now.'));
 		}
 
 		$rows = $this->collectRows(objectService: $objectService, boardId: $boardId, scope: $scope);
 		if ($rows === null) {
-			return $this->failure(message: 'Failed to collect data for scope: ' . $scope);
+			return $this->failure(message: $this->translate(text: 'The data for this export could not be collected.'));
 		}
 
 		$generatedAt = gmdate('Y-m-d\TH:i:s\Z');
@@ -172,7 +191,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			'body' => $body,
 			'contentType' => self::CONTENT_TYPES[$format],
 			'filename' => $filename,
-			'message' => 'Export generated.',
+			'message' => $this->translate(text: 'Export generated.'),
 		];
 
 	}//end generate()
@@ -267,15 +286,15 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 */
 	private function validateRequest(string $boardId, string $scope, string $format): ?string {
 		if ($boardId === '') {
-			return 'boardId is required.';
+			return $this->translate(text: 'Choose a board.');
 		}
 
 		if (in_array($scope, self::SCOPES, true) === false) {
-			return 'Unsupported scope: ' . $scope;
+			return $this->translate(text: 'Unsupported scope: %s', params: [$scope]);
 		}
 
 		if (in_array($format, self::FORMATS, true) === false) {
-			return 'Unsupported format: ' . $format;
+			return $this->translate(text: 'Unsupported format: %s', params: [$format]);
 		}
 
 		return null;
@@ -293,7 +312,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 */
 	public function download(string $exportId, string $actor): array {
 		if ($exportId === '') {
-			return $this->failureDownload(message: 'exportId is required.');
+			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
 		}
 
 		try {
@@ -303,7 +322,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
 			);
 			if ($entity === null) {
-				return $this->failureDownload(message: 'Export not found.');
+				return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
 			}
 
 			$record = (array)$entity->jsonSerialize();
@@ -315,7 +334,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 				'Decidiq: RegulatorExportService::download failed',
 				['exception' => $e->getMessage()]
 			);
-			return $this->failureDownload(message: 'Failed to load export record.');
+			return $this->failureDownload(message: $this->translate(text: 'The export could not be loaded.'));
 		}//end try
 
 		$boardId = (string)($record['boardIntegration'] ?? '');
@@ -335,7 +354,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			'contentType' => $result['contentType'],
 			'filename' => (string)($record['filename'] ?? $result['filename']),
 			'export' => $record,
-			'message' => 'Export rendered.',
+			'message' => $this->translate(text: 'Export ready.'),
 		];
 
 	}//end download()

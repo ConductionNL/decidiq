@@ -448,7 +448,7 @@ class RegulatorExportServiceTest extends TestCase {
 		$result = $svc->generate('b-1', 'resolutions', 'csv', 'alice');
 
 		$this->assertFalse($result['success']);
-		$this->assertSame('OpenRegister is unavailable.', $result['message']);
+		$this->assertSame('The data is not available right now.', $result['message']);
 		$this->assertNull($result['export']);
 
 	}//end testGenerateFailsWhenObjectServiceCannotBeResolved()
@@ -478,7 +478,7 @@ class RegulatorExportServiceTest extends TestCase {
 		$result = $svc->generate('b-1', 'RESOLUTIONS', 'CSV', 'alice');
 
 		$this->assertFalse($result['success']);
-		$this->assertSame('Failed to collect data for scope: resolutions', $result['message']);
+		$this->assertSame('The data for this export could not be collected.', $result['message']);
 
 	}//end testGenerateFailsWhenCollectThrows()
 
