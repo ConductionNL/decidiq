@@ -561,7 +561,13 @@
         "Choose an export.": "Scegli un'esportazione.",
         "Export not found.": "Esportazione non trovata.",
         "The export could not be loaded.": "Impossibile caricare l'esportazione.",
-        "Export ready.": "Esportazione pronta."
+        "Export ready.": "Esportazione pronta.",
+        "Translation queue entries created.": "Attività di traduzione create.",
+        "Choose the minutes to translate.": "Scegli il verbale da tradurre.",
+        "Unsupported source language: %s": "Lingua di origine non supportata: %s",
+        "Choose at least one valid target language.": "Scegli almeno una lingua di destinazione valida.",
+        "The translation queue could not be loaded.": "Impossibile caricare la coda di traduzione.",
+        "Translation queue loaded.": "Coda di traduzione caricata."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

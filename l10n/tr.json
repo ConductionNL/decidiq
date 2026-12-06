@@ -561,7 +561,13 @@
         "Choose an export.": "Bir dışa aktarma seçin.",
         "Export not found.": "Dışa aktarma bulunamadı.",
         "The export could not be loaded.": "Dışa aktarma yüklenemedi.",
-        "Export ready.": "Dışa aktarma hazır."
+        "Export ready.": "Dışa aktarma hazır.",
+        "Translation queue entries created.": "Çeviri görevleri oluşturuldu.",
+        "Choose the minutes to translate.": "Çevrilecek tutanağı seçin.",
+        "Unsupported source language: %s": "Desteklenmeyen kaynak dil: %s",
+        "Choose at least one valid target language.": "En az bir geçerli hedef dil seçin.",
+        "The translation queue could not be loaded.": "Çeviri kuyruğu yüklenemedi.",
+        "Translation queue loaded.": "Çeviri kuyruğu yüklendi."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

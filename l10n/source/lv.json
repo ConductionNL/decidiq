@@ -4785,7 +4785,13 @@
         "Choose an export.": "Izvēlieties eksportu.",
         "Export not found.": "Eksports nav atrasts.",
         "The export could not be loaded.": "Eksportu neizdevās ielādēt.",
-        "Export ready.": "Eksports ir gatavs."
+        "Export ready.": "Eksports ir gatavs.",
+        "Translation queue entries created.": "Tulkošanas uzdevumi ir izveidoti.",
+        "Choose the minutes to translate.": "Izvēlieties tulkojamo protokolu.",
+        "Unsupported source language: %s": "Neatbalstīta avota valoda: %s",
+        "Choose at least one valid target language.": "Izvēlieties vismaz vienu derīgu mērķa valodu.",
+        "The translation queue could not be loaded.": "Tulkošanas rindu neizdevās ielādēt.",
+        "Translation queue loaded.": "Tulkošanas rinda ir ielādēta."
     },
     "plurals": null
 }

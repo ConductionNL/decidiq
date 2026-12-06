@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Pasirinkite eksportą.",
         "Export not found.": "Eksportas nerastas.",
         "The export could not be loaded.": "Nepavyko įkelti eksporto.",
-        "Export ready.": "Eksportas paruoštas."
+        "Export ready.": "Eksportas paruoštas.",
+        "Translation queue entries created.": "Vertimo užduotys sukurtos.",
+        "Choose the minutes to translate.": "Pasirinkite protokolą, kurį norite išversti.",
+        "Unsupported source language: %s": "Nepalaikoma šaltinio kalba: %s",
+        "Choose at least one valid target language.": "Pasirinkite bent vieną tinkamą tikslinę kalbą.",
+        "The translation queue could not be loaded.": "Nepavyko įkelti vertimo eilės.",
+        "Translation queue loaded.": "Vertimo eilė įkelta."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

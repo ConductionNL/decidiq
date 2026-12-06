@@ -4741,7 +4741,13 @@ OC.L10N.register(
         "Choose an export.": "Vyberte export.",
         "Export not found.": "Export sa nenašiel.",
         "The export could not be loaded.": "Export sa nepodarilo načítať.",
-        "Export ready.": "Export je pripravený."
+        "Export ready.": "Export je pripravený.",
+        "Translation queue entries created.": "Úlohy prekladu boli vytvorené.",
+        "Choose the minutes to translate.": "Vyberte zápisnicu, ktorú chcete preložiť.",
+        "Unsupported source language: %s": "Nepodporovaný zdrojový jazyk: %s",
+        "Choose at least one valid target language.": "Vyberte aspoň jeden platný cieľový jazyk.",
+        "The translation queue could not be loaded.": "Frontu prekladov sa nepodarilo načítať.",
+        "Translation queue loaded.": "Front prekladov bol načítaný."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

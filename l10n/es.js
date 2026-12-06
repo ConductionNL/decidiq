@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Elija una exportación.",
         "Export not found.": "Exportación no encontrada.",
         "The export could not be loaded.": "No se pudo cargar la exportación.",
-        "Export ready.": "Exportación lista."
+        "Export ready.": "Exportación lista.",
+        "Translation queue entries created.": "Tareas de traducción creadas.",
+        "Choose the minutes to translate.": "Elija el acta que desea traducir.",
+        "Unsupported source language: %s": "Idioma de origen no admitido: %s",
+        "Choose at least one valid target language.": "Elija al menos un idioma de destino válido.",
+        "The translation queue could not be loaded.": "No se pudo cargar la cola de traducción.",
+        "Translation queue loaded.": "Cola de traducción cargada."
     },
     "nplurals=2; plural=(n != 1);"
 )

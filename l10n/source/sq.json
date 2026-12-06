@@ -4781,7 +4781,13 @@
         "Choose an export.": "Zgjidhni një eksport.",
         "Export not found.": "Eksporti nuk u gjet.",
         "The export could not be loaded.": "Eksporti nuk mund të ngarkohej.",
-        "Export ready.": "Eksporti është gati."
+        "Export ready.": "Eksporti është gati.",
+        "Translation queue entries created.": "Detyrat e përkthimit u krijuan.",
+        "Choose the minutes to translate.": "Zgjidhni procesverbalin që do të përkthehet.",
+        "Unsupported source language: %s": "Gjuhë burimore e pambështetur: %s",
+        "Choose at least one valid target language.": "Zgjidhni të paktën një gjuhë të vlefshme të synuar.",
+        "The translation queue could not be loaded.": "Radha e përkthimit nuk mund të ngarkohej.",
+        "Translation queue loaded.": "Radha e përkthimit u ngarkua."
     },
     "plurals": null
 }

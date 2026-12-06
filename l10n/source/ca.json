@@ -4752,7 +4752,13 @@
         "Choose an export.": "Trieu una exportació.",
         "Export not found.": "No s'ha trobat l'exportació.",
         "The export could not be loaded.": "No s'ha pogut carregar l'exportació.",
-        "Export ready.": "L'exportació és a punt."
+        "Export ready.": "L'exportació és a punt.",
+        "Translation queue entries created.": "S'han creat les tasques de traducció.",
+        "Choose the minutes to translate.": "Trieu l'acta que voleu traduir.",
+        "Unsupported source language: %s": "Llengua d'origen no admesa: %s",
+        "Choose at least one valid target language.": "Trieu com a mínim una llengua de destinació vàlida.",
+        "The translation queue could not be loaded.": "No s'ha pogut carregar la cua de traducció.",
+        "Translation queue loaded.": "S'ha carregat la cua de traducció."
     },
     "plurals": null
 }

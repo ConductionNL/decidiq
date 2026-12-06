@@ -560,7 +560,13 @@
         "Choose an export.": "Wählen Sie einen Export.",
         "Export not found.": "Export nicht gefunden.",
         "The export could not be loaded.": "Der Export konnte nicht geladen werden.",
-        "Export ready.": "Export bereit."
+        "Export ready.": "Export bereit.",
+        "Translation queue entries created.": "Übersetzungsaufträge erstellt.",
+        "Choose the minutes to translate.": "Wählen Sie das zu übersetzende Protokoll.",
+        "Unsupported source language: %s": "Nicht unterstützte Ausgangssprache: %s",
+        "Choose at least one valid target language.": "Wählen Sie mindestens eine gültige Zielsprache.",
+        "The translation queue could not be loaded.": "Die Übersetzungswarteschlange konnte nicht geladen werden.",
+        "Translation queue loaded.": "Übersetzungswarteschlange geladen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

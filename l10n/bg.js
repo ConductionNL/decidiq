@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Изберете експорт.",
         "Export not found.": "Експортът не е намерен.",
         "The export could not be loaded.": "Експортът не можа да бъде зареден.",
-        "Export ready.": "Експортът е готов."
+        "Export ready.": "Експортът е готов.",
+        "Translation queue entries created.": "Задачите за превод са създадени.",
+        "Choose the minutes to translate.": "Изберете протокола, който да се преведе.",
+        "Unsupported source language: %s": "Неподдържан изходен език: %s",
+        "Choose at least one valid target language.": "Изберете поне един валиден целеви език.",
+        "The translation queue could not be loaded.": "Опашката за превод не можа да бъде заредена.",
+        "Translation queue loaded.": "Опашката за превод е заредена."
     },
     "nplurals=2; plural=(n != 1);"
 )

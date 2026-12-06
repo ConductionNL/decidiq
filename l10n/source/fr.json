@@ -4781,7 +4781,13 @@
         "Choose an export.": "Choisissez un export.",
         "Export not found.": "Export introuvable.",
         "The export could not be loaded.": "L'export n'a pas pu être chargé.",
-        "Export ready.": "Export prêt."
+        "Export ready.": "Export prêt.",
+        "Translation queue entries created.": "Tâches de traduction créées.",
+        "Choose the minutes to translate.": "Choisissez le procès-verbal à traduire.",
+        "Unsupported source language: %s": "Langue source non prise en charge : %s",
+        "Choose at least one valid target language.": "Choisissez au moins une langue cible valide.",
+        "The translation queue could not be loaded.": "La file de traduction n'a pas pu être chargée.",
+        "Translation queue loaded.": "File de traduction chargée."
     },
     "plurals": null
 }

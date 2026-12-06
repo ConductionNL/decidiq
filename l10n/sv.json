@@ -557,7 +557,13 @@
         "Choose an export.": "Välj en export.",
         "Export not found.": "Exporten hittades inte.",
         "The export could not be loaded.": "Exporten kunde inte läsas in.",
-        "Export ready.": "Exporten är klar."
+        "Export ready.": "Exporten är klar.",
+        "Translation queue entries created.": "Översättningsuppgifter skapade.",
+        "Choose the minutes to translate.": "Välj protokollet som ska översättas.",
+        "Unsupported source language: %s": "Källspråket stöds inte: %s",
+        "Choose at least one valid target language.": "Välj minst ett giltigt målspråk.",
+        "The translation queue could not be loaded.": "Översättningskön kunde inte läsas in.",
+        "Translation queue loaded.": "Översättningskön har lästs in."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

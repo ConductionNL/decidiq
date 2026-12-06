@@ -4785,7 +4785,13 @@
         "Choose an export.": "Roghnaigh easpórtáil.",
         "Export not found.": "Níor aimsíodh an easpórtáil.",
         "The export could not be loaded.": "Níorbh fhéidir an easpórtáil a lódáil.",
-        "Export ready.": "Tá an easpórtáil réidh."
+        "Export ready.": "Tá an easpórtáil réidh.",
+        "Translation queue entries created.": "Cruthaíodh tascanna aistriúcháin.",
+        "Choose the minutes to translate.": "Roghnaigh na miontuairiscí le haistriú.",
+        "Unsupported source language: %s": "Teanga fhoinseach nach dtacaítear léi: %s",
+        "Choose at least one valid target language.": "Roghnaigh sprioctheanga bhailí amháin ar a laghad.",
+        "The translation queue could not be loaded.": "Níorbh fhéidir an scuaine aistriúcháin a lódáil.",
+        "Translation queue loaded.": "Lódáladh an scuaine aistriúcháin."
     },
     "plurals": null
 }

@@ -563,7 +563,13 @@
         "Choose an export.": "Válasszon exportot.",
         "Export not found.": "Az export nem található.",
         "The export could not be loaded.": "Az exportot nem sikerült betölteni.",
-        "Export ready.": "Az export kész."
+        "Export ready.": "Az export kész.",
+        "Translation queue entries created.": "A fordítási feladatok létrejöttek.",
+        "Choose the minutes to translate.": "Válassza ki a lefordítandó jegyzőkönyvet.",
+        "Unsupported source language: %s": "Nem támogatott forrásnyelv: %s",
+        "Choose at least one valid target language.": "Válasszon legalább egy érvényes célnyelvet.",
+        "The translation queue could not be loaded.": "A fordítási sort nem sikerült betölteni.",
+        "Translation queue loaded.": "A fordítási sor betöltve."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

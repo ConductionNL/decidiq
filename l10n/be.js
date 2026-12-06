@@ -4741,7 +4741,13 @@ OC.L10N.register(
         "Choose an export.": "Выберыце экспарт.",
         "Export not found.": "Экспарт не знойдзены.",
         "The export could not be loaded.": "Не ўдалося загрузіць экспарт.",
-        "Export ready.": "Экспарт гатовы."
+        "Export ready.": "Экспарт гатовы.",
+        "Translation queue entries created.": "Заданні на пераклад створаны.",
+        "Choose the minutes to translate.": "Выберыце пратакол для перакладу.",
+        "Unsupported source language: %s": "Непадтрымліваемая мова арыгінала: %s",
+        "Choose at least one valid target language.": "Выберыце хаця б адну правільную мову перакладу.",
+        "The translation queue could not be loaded.": "Не ўдалося загрузіць чаргу перакладу.",
+        "Translation queue loaded.": "Чарга перакладу загружана."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

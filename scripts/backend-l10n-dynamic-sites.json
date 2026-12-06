@@ -444,6 +444,10 @@
 		"lib/Service/RegulatorExportService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/MultilingualReconciliationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
 		}
 	}
 }

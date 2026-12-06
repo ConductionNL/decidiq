@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Alegeți un export.",
         "Export not found.": "Exportul nu a fost găsit.",
         "The export could not be loaded.": "Exportul nu a putut fi încărcat.",
-        "Export ready.": "Exportul este gata."
+        "Export ready.": "Exportul este gata.",
+        "Translation queue entries created.": "Sarcinile de traducere au fost create.",
+        "Choose the minutes to translate.": "Alegeți procesul-verbal de tradus.",
+        "Unsupported source language: %s": "Limbă sursă neacceptată: %s",
+        "Choose at least one valid target language.": "Alegeți cel puțin o limbă țintă validă.",
+        "The translation queue could not be loaded.": "Coada de traducere nu a putut fi încărcată.",
+        "Translation queue loaded.": "Coada de traducere a fost încărcată."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

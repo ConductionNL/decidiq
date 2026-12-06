@@ -562,7 +562,13 @@
         "Choose an export.": "Veldu útflutning.",
         "Export not found.": "Útflutningur fannst ekki.",
         "The export could not be loaded.": "Ekki tókst að hlaða inn útflutningnum.",
-        "Export ready.": "Útflutningur tilbúinn."
+        "Export ready.": "Útflutningur tilbúinn.",
+        "Translation queue entries created.": "Þýðingarverk búin til.",
+        "Choose the minutes to translate.": "Veldu fundargerðina sem á að þýða.",
+        "Unsupported source language: %s": "Upprunamál ekki stutt: %s",
+        "Choose at least one valid target language.": "Veldu að minnsta kosti eitt gilt markmál.",
+        "The translation queue could not be loaded.": "Ekki tókst að hlaða inn þýðingarröðinni.",
+        "Translation queue loaded.": "Þýðingarröð hlaðin inn."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
