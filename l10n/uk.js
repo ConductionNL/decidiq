@@ -4859,7 +4859,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Партисипативний бюджет не знайдено.",
         "The budget proposal was not found.": "Бюджетну пропозицію не знайдено.",
         "Amendment not found.": "Поправку не знайдено.",
-        "This amendment has already been decided.": "Щодо цієї поправки вже ухвалено рішення."
+        "This amendment has already been decided.": "Щодо цієї поправки вже ухвалено рішення.",
+        "The action could not be completed.": "Не вдалося виконати дію.",
+        "The person forwarding the motion was not found.": "Особу, яка пересилає пропозицію, не знайдено.",
+        "This amendment carries no replacement text.": "Ця поправка не містить замінного тексту.",
+        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, який замінює ця поправка, відсутній у тексті пропозиції."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

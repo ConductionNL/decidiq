@@ -461,7 +461,7 @@ class MotionServiceCoSignTest extends TestCase {
 		$this->userManager->expects($this->once())->method('get')->with('ghost')->willReturn(null);
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Actor ghost not found');
+		$this->expectExceptionMessage('The person forwarding the motion was not found.');
 
 		$service->forwardMotion('motion-uuid', 'body-2', 'ghost', 'Ter info');
 

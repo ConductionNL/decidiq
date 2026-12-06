@@ -4859,7 +4859,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Medborgarbudgeten hittades inte.",
         "The budget proposal was not found.": "Budgetförslaget hittades inte.",
         "Amendment not found.": "Ändringsförslaget hittades inte.",
-        "This amendment has already been decided.": "Ändringsförslaget har redan avgjorts."
+        "This amendment has already been decided.": "Ändringsförslaget har redan avgjorts.",
+        "The action could not be completed.": "Åtgärden kunde inte slutföras.",
+        "The person forwarding the motion was not found.": "Personen som vidarebefordrar motionen hittades inte.",
+        "This amendment carries no replacement text.": "Detta ändringsförslag innehåller ingen ersättningstext.",
+        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet som detta ändringsförslag ersätter förekommer inte i motionens text."
     },
     "nplurals=2; plural=(n != 1);"
 )

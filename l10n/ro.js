@@ -4888,7 +4888,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Bugetul participativ nu a fost găsit.",
         "The budget proposal was not found.": "Propunerea de buget nu a fost găsită.",
         "Amendment not found.": "Amendamentul nu a fost găsit.",
-        "This amendment has already been decided.": "Acest amendament a fost deja decis."
+        "This amendment has already been decided.": "Acest amendament a fost deja decis.",
+        "The action could not be completed.": "Acțiunea nu a putut fi finalizată.",
+        "The person forwarding the motion was not found.": "Persoana care transmite moțiunea nu a fost găsită.",
+        "This amendment carries no replacement text.": "Acest amendament nu conține text de înlocuire.",
+        "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

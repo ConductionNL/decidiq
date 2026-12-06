@@ -4899,7 +4899,11 @@
         "The participatory budget was not found.": "Kaasavat eelarvet ei leitud.",
         "The budget proposal was not found.": "Eelarveettepanekut ei leitud.",
         "Amendment not found.": "Muudatusettepanekut ei leitud.",
-        "This amendment has already been decided.": "Selle muudatusettepaneku kohta on otsus juba tehtud."
+        "This amendment has already been decided.": "Selle muudatusettepaneku kohta on otsus juba tehtud.",
+        "The action could not be completed.": "Toimingut ei õnnestunud lõpule viia.",
+        "The person forwarding the motion was not found.": "Ettepanekut edastavat isikut ei leitud.",
+        "This amendment carries no replacement text.": "See muudatusettepanek ei sisalda asendusteksti.",
+        "The passage this amendment replaces does not occur in the motion text.": "Lõiku, mille see muudatusettepanek asendab, ettepaneku tekstis ei esine."
     },
     "plurals": null
 }

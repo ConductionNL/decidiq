@@ -681,7 +681,11 @@
         "The participatory budget was not found.": "Līdzdalības budžets netika atrasts.",
         "The budget proposal was not found.": "Budžeta priekšlikums netika atrasts.",
         "Amendment not found.": "Grozījums netika atrasts.",
-        "This amendment has already been decided.": "Par šo grozījumu jau ir pieņemts lēmums."
+        "This amendment has already been decided.": "Par šo grozījumu jau ir pieņemts lēmums.",
+        "The action could not be completed.": "Darbību nevarēja pabeigt.",
+        "The person forwarding the motion was not found.": "Personu, kas pārsūta priekšlikumu, neizdevās atrast.",
+        "This amendment carries no replacement text.": "Šajā grozījumā nav aizstājējteksta.",
+        "The passage this amendment replaces does not occur in the motion text.": "Fragments, ko šis grozījums aizstāj, priekšlikuma tekstā nav atrodams."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

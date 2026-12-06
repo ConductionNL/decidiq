@@ -4859,7 +4859,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "De Bierger-Budget gouf net fonnt.",
         "The budget proposal was not found.": "D'Budgetspropose gouf net fonnt.",
         "Amendment not found.": "Amendement net fonnt.",
-        "This amendment has already been decided.": "Iwwer dësen Amendement gouf schonn decidéiert."
+        "This amendment has already been decided.": "Iwwer dësen Amendement gouf schonn decidéiert.",
+        "The action could not be completed.": "D'Aktioun konnt net ofgeschloss ginn.",
+        "The person forwarding the motion was not found.": "D'Persoun, déi d'Motioun weiderleet, gouf net fonnt.",
+        "This amendment carries no replacement text.": "Dësen Amendement enthält keen Ersatztext.",
+        "The passage this amendment replaces does not occur in the motion text.": "De Passage, deen dësen Amendement ersetzt, kënnt am Text vun der Motioun net vir."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4899,7 +4899,11 @@
         "The participatory budget was not found.": "A részvételi költségvetés nem található.",
         "The budget proposal was not found.": "A költségvetési javaslat nem található.",
         "Amendment not found.": "A módosító javaslat nem található.",
-        "This amendment has already been decided.": "Erről a módosító javaslatról már döntöttek."
+        "This amendment has already been decided.": "Erről a módosító javaslatról már döntöttek.",
+        "The action could not be completed.": "A műveletet nem sikerült befejezni.",
+        "The person forwarding the motion was not found.": "Az indítványt továbbító személy nem található.",
+        "This amendment carries no replacement text.": "Ez a módosító javaslat nem tartalmaz helyettesítő szöveget.",
+        "The passage this amendment replaces does not occur in the motion text.": "Az a szakasz, amelyet ez a módosító javaslat helyettesít, nem szerepel az indítvány szövegében."
     },
     "plurals": null
 }

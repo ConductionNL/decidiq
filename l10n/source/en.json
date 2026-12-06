@@ -4870,7 +4870,11 @@
         "The participatory budget was not found.": "The participatory budget was not found.",
         "The budget proposal was not found.": "The budget proposal was not found.",
         "Amendment not found.": "Amendment not found.",
-        "This amendment has already been decided.": "This amendment has already been decided."
+        "This amendment has already been decided.": "This amendment has already been decided.",
+        "The action could not be completed.": "The action could not be completed.",
+        "The person forwarding the motion was not found.": "The person forwarding the motion was not found.",
+        "This amendment carries no replacement text.": "This amendment carries no replacement text.",
+        "The passage this amendment replaces does not occur in the motion text.": "The passage this amendment replaces does not occur in the motion text."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

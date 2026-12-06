@@ -4888,7 +4888,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Ο συμμετοχικός προϋπολογισμός δεν βρέθηκε.",
         "The budget proposal was not found.": "Η πρόταση προϋπολογισμού δεν βρέθηκε.",
         "Amendment not found.": "Η τροπολογία δεν βρέθηκε.",
-        "This amendment has already been decided.": "Για αυτή την τροπολογία έχει ήδη ληφθεί απόφαση."
+        "This amendment has already been decided.": "Για αυτή την τροπολογία έχει ήδη ληφθεί απόφαση.",
+        "The action could not be completed.": "Η ενέργεια δεν ήταν δυνατό να ολοκληρωθεί.",
+        "The person forwarding the motion was not found.": "Το πρόσωπο που διαβιβάζει την πρόταση δεν βρέθηκε.",
+        "This amendment carries no replacement text.": "Αυτή η τροπολογία δεν περιέχει κείμενο αντικατάστασης.",
+        "The passage this amendment replaces does not occur in the motion text.": "Το απόσπασμα που αντικαθιστά αυτή η τροπολογία δεν υπάρχει στο κείμενο της πρότασης."
     },
     "nplurals=2; plural=(n != 1);"
 )

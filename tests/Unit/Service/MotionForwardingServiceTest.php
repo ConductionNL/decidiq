@@ -201,7 +201,7 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Actor ghost not found');
+		$this->expectExceptionMessage('The person forwarding the motion was not found.');
 
 		$this->service()->forward('motion-1', 'body-2', 'ghost', 'reason');
 

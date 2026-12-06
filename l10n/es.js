@@ -4888,7 +4888,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "No se ha encontrado el presupuesto participativo.",
         "The budget proposal was not found.": "No se ha encontrado la propuesta presupuestaria.",
         "Amendment not found.": "No se ha encontrado la enmienda.",
-        "This amendment has already been decided.": "Esta enmienda ya se ha decidido."
+        "This amendment has already been decided.": "Esta enmienda ya se ha decidido.",
+        "The action could not be completed.": "No se pudo completar la acción.",
+        "The person forwarding the motion was not found.": "No se encontró a la persona que reenvía la moción.",
+        "This amendment carries no replacement text.": "Esta enmienda no contiene texto de sustitución.",
+        "The passage this amendment replaces does not occur in the motion text.": "El pasaje que sustituye esta enmienda no aparece en el texto de la moción."
     },
     "nplurals=2; plural=(n != 1);"
 )

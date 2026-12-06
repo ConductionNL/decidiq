@@ -4888,7 +4888,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Níor aimsíodh an buiséad rannpháirtíochta.",
         "The budget proposal was not found.": "Níor aimsíodh an togra buiséid.",
         "Amendment not found.": "Níor aimsíodh an leasú.",
-        "This amendment has already been decided.": "Rinneadh cinneadh ar an leasú seo cheana."
+        "This amendment has already been decided.": "Rinneadh cinneadh ar an leasú seo cheana.",
+        "The action could not be completed.": "Níorbh fhéidir an gníomh a chríochnú.",
+        "The person forwarding the motion was not found.": "Níor aimsíodh an duine atá ag cur an rúin ar aghaidh.",
+        "This amendment carries no replacement text.": "Níl aon téacs ionaid sa leasú seo.",
+        "The passage this amendment replaces does not occur in the motion text.": "Níl an sliocht a gcuireann an leasú seo ina ionad le fáil i dtéacs an rúin."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

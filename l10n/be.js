@@ -4859,7 +4859,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Бюджэт удзелу не знойдзены.",
         "The budget proposal was not found.": "Бюджэтная прапанова не знойдзена.",
         "Amendment not found.": "Папраўка не знойдзена.",
-        "This amendment has already been decided.": "Па гэтай папраўцы ўжо прынята рашэнне."
+        "This amendment has already been decided.": "Па гэтай папраўцы ўжо прынята рашэнне.",
+        "The action could not be completed.": "Не ўдалося выканаць дзеянне.",
+        "The person forwarding the motion was not found.": "Асоба, якая перасылае прапанову, не знойдзена.",
+        "This amendment carries no replacement text.": "Гэтая папраўка не змяшчае тэксту для замены.",
+        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, які замяняе гэтая папраўка, адсутнічае ў тэксце прапановы."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

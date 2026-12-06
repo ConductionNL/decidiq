@@ -85,7 +85,7 @@ class MotionForwardingService {
 		// frontend-only). A full implementation would query governance body
 		// membership against motion_forwarding_roles.
 		if ($this->userManager->get($actorId) === null) {
-			throw new RuntimeException("Actor {$actorId} not found");
+			throw new RuntimeException('The person forwarding the motion was not found.');
 		}
 
 		// Fetch the source motion. ADR-005: motions are `decision` objects

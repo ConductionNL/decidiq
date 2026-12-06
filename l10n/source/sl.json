@@ -4878,7 +4878,11 @@
         "The participatory budget was not found.": "Participativnega proračuna ni bilo mogoče najti.",
         "The budget proposal was not found.": "Proračunskega predloga ni bilo mogoče najti.",
         "Amendment not found.": "Amandmaja ni bilo mogoče najti.",
-        "This amendment has already been decided.": "O tem amandmaju je že odločeno."
+        "This amendment has already been decided.": "O tem amandmaju je že odločeno.",
+        "The action could not be completed.": "Dejanja ni bilo mogoče dokončati.",
+        "The person forwarding the motion was not found.": "Osebe, ki posreduje predlog, ni bilo mogoče najti.",
+        "This amendment carries no replacement text.": "Ta amandma ne vsebuje nadomestnega besedila.",
+        "The passage this amendment replaces does not occur in the motion text.": "Odlomka, ki ga ta amandma nadomešča, v besedilu predloga ni."
     },
     "plurals": null
 }
