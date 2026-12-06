@@ -5140,7 +5140,13 @@ OC.L10N.register(
         "Choose an export.": "Kies een export.",
         "Export not found.": "Export niet gevonden.",
         "The export could not be loaded.": "De export kon niet worden geladen.",
-        "Export ready.": "Export klaar."
+        "Export ready.": "Export klaar.",
+        "Translation queue entries created.": "Vertaalopdrachten aangemaakt.",
+        "Choose the minutes to translate.": "Kies de notulen die je wilt vertalen.",
+        "Unsupported source language: %s": "Brontaal niet ondersteund: %s",
+        "Choose at least one valid target language.": "Kies minstens één geldige doeltaal.",
+        "The translation queue could not be loaded.": "De vertaalwachtrij kon niet worden geladen.",
+        "Translation queue loaded.": "Vertaalwachtrij geladen."
     },
     "nplurals=2; plural=(n != 1);"
 )

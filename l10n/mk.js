@@ -4741,7 +4741,13 @@ OC.L10N.register(
         "Choose an export.": "Изберете извоз.",
         "Export not found.": "Извозот не е пронајден.",
         "The export could not be loaded.": "Извозот не може да се вчита.",
-        "Export ready.": "Извозот е подготвен."
+        "Export ready.": "Извозот е подготвен.",
+        "Translation queue entries created.": "Задачите за превод се создадени.",
+        "Choose the minutes to translate.": "Изберете го записникот што сакате да го преведете.",
+        "Unsupported source language: %s": "Неподдржан изворен јазик: %s",
+        "Choose at least one valid target language.": "Изберете барем еден важечки целен јазик.",
+        "The translation queue could not be loaded.": "Редицата за превод не може да се вчита.",
+        "Translation queue loaded.": "Редицата за превод е вчитана."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

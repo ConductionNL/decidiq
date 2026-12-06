@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -74,12 +75,30 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService + adapter)
 	 * @param LoggerInterface $logger Logger
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string   $text   The English source.
+	 * @param string[] $params Values for the %s placeholders.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text, array $params=[]): string {
+		if ($this->l10n === null) {
+			return vsprintf($text, $params);
+		}
+
+		return $this->l10n->t($text, $params);
+	}//end translate()
 
 	/**
 	 * Override the translation adapter (test seam).
@@ -118,10 +137,10 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 
 		$entries = $this->saveQueueEntries(request: $request + ['targets' => $plan['targets']]);
 		if ($entries === null) {
-			return ['success' => false, 'entries' => [], 'message' => 'OpenRegister is unavailable.'];
+			return ['success' => false, 'entries' => [], 'message' => $this->translate(text: 'The data is not available right now.')];
 		}
 
-		return ['success' => true, 'entries' => $entries, 'message' => 'Translation queue entries created.'];
+		return ['success' => true, 'entries' => $entries, 'message' => $this->translate(text: 'Translation queue entries created.')];
 
 	}//end queue()
 
@@ -136,16 +155,16 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 */
 	private function queueTargets(array $request): array {
 		if ($request['minutesId'] === '') {
-			return ['message' => 'minutesId is required.'];
+			return ['message' => $this->translate(text: 'Choose the minutes to translate.')];
 		}
 
 		if (in_array($request['sourceLocale'], self::SUPPORTED_LOCALES, true) === false) {
-			return ['message' => 'Unsupported source locale: ' . $request['sourceLocale']];
+			return ['message' => $this->translate(text: 'Unsupported source language: %s', params: [$request['sourceLocale']])];
 		}
 
 		$targets = $this->collectTargetLocales(targetLocales: $request['targetLocales'], sourceLocale: $request['sourceLocale']);
 		if ($targets === []) {
-			return ['message' => 'No valid target locales supplied.'];
+			return ['message' => $this->translate(text: 'Choose at least one valid target language.')];
 		}
 
 		return ['targets' => $targets];
@@ -299,10 +318,10 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 			$rows = $this->normalize(rows: $objectService->findAll(['register' => 'decidiq', 'schema' => self::SCHEMA, 'limit' => $limit]));
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: MultilingualReconciliationService::status failed', ['exception' => $e->getMessage()]);
-			return ['success' => false, 'summary' => [], 'entries' => [], 'message' => 'Failed to query queue.'];
+			return ['success' => false, 'summary' => [], 'entries' => [], 'message' => $this->translate(text: 'The translation queue could not be loaded.')];
 		}
 
-		return ['success' => true, 'summary' => $this->statusSummary(rows: $rows), 'entries' => $rows, 'message' => 'Queue status loaded.'];
+		return ['success' => true, 'summary' => $this->statusSummary(rows: $rows), 'entries' => $rows, 'message' => $this->translate(text: 'Translation queue loaded.')];
 
 	}//end status()
 
@@ -347,12 +366,12 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 
 		$objectService = $this->resolveObjectService(message: 'Decidiq: MultilingualReconciliationService::processQueue unable to resolve ObjectService');
 		if ($objectService === null) {
-			return $this->processResult(counts: [0, 0], message: 'OpenRegister is unavailable.');
+			return $this->processResult(counts: [0, 0], message: $this->translate(text: 'The data is not available right now.'));
 		}
 
 		$queued = $this->loadQueued(objectService: $objectService, maxEntries: $maxEntries);
 		if ($queued === null) {
-			return $this->processResult(counts: [0, 0], message: 'Failed to load queue.');
+			return $this->processResult(counts: [0, 0], message: $this->translate(text: 'The translation queue could not be loaded.'));
 		}
 
 		$counts = [count($queued), $this->processEntries(objectService: $objectService, queued: $queued)];

@@ -4781,7 +4781,13 @@
         "Choose an export.": "Valitse vienti.",
         "Export not found.": "Vientiä ei löytynyt.",
         "The export could not be loaded.": "Vientiä ei voitu ladata.",
-        "Export ready.": "Vienti valmis."
+        "Export ready.": "Vienti valmis.",
+        "Translation queue entries created.": "Käännöstehtävät luotu.",
+        "Choose the minutes to translate.": "Valitse käännettävä pöytäkirja.",
+        "Unsupported source language: %s": "Lähdekieltä ei tueta: %s",
+        "Choose at least one valid target language.": "Valitse vähintään yksi kelvollinen kohdekieli.",
+        "The translation queue could not be loaded.": "Käännösjonoa ei voitu ladata.",
+        "Translation queue loaded.": "Käännösjono ladattu."
     },
     "plurals": null
 }

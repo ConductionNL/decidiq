@@ -4756,7 +4756,13 @@
         "Choose an export.": "Odaberite izvoz.",
         "Export not found.": "Izvoz nije pronađen.",
         "The export could not be loaded.": "Izvoz nije moguće učitati.",
-        "Export ready.": "Izvoz je spreman."
+        "Export ready.": "Izvoz je spreman.",
+        "Translation queue entries created.": "Zadaci prevođenja su napravljeni.",
+        "Choose the minutes to translate.": "Odaberite zapisnik koji želite prevesti.",
+        "Unsupported source language: %s": "Izvorni jezik nije podržan: %s",
+        "Choose at least one valid target language.": "Odaberite barem jedan važeći ciljni jezik.",
+        "The translation queue could not be loaded.": "Red prevođenja nije moguće učitati.",
+        "Translation queue loaded.": "Red prevođenja je učitan."
     },
     "plurals": null
 }

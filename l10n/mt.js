@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Agħżel esportazzjoni.",
         "Export not found.": "L-esportazzjoni ma nstabitx.",
         "The export could not be loaded.": "L-esportazzjoni ma setgħetx titgħabba.",
-        "Export ready.": "L-esportazzjoni lesta."
+        "Export ready.": "L-esportazzjoni lesta.",
+        "Translation queue entries created.": "Il-kompiti tat-traduzzjoni nħolqu.",
+        "Choose the minutes to translate.": "Agħżel il-minuti li trid tittraduċi.",
+        "Unsupported source language: %s": "Lingwa tas-sors mhux appoġġata: %s",
+        "Choose at least one valid target language.": "Agħżel mill-inqas lingwa fil-mira valida waħda.",
+        "The translation queue could not be loaded.": "Il-kju tat-traduzzjoni ma setax jitgħabba.",
+        "Translation queue loaded.": "Il-kju tat-traduzzjoni tgħabba."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

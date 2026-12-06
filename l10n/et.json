@@ -560,7 +560,13 @@
         "Choose an export.": "Valige eksport.",
         "Export not found.": "Eksporti ei leitud.",
         "The export could not be loaded.": "Eksporti ei õnnestunud laadida.",
-        "Export ready.": "Eksport on valmis."
+        "Export ready.": "Eksport on valmis.",
+        "Translation queue entries created.": "Tõlketööd on loodud.",
+        "Choose the minutes to translate.": "Valige tõlgitav protokoll.",
+        "Unsupported source language: %s": "Toetamata lähtekeel: %s",
+        "Choose at least one valid target language.": "Valige vähemalt üks kehtiv sihtkeel.",
+        "The translation queue could not be loaded.": "Tõlkejärjekorda ei õnnestunud laadida.",
+        "Translation queue loaded.": "Tõlkejärjekord on laaditud."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

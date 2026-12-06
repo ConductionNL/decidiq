@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Vælg en eksport.",
         "Export not found.": "Eksporten blev ikke fundet.",
         "The export could not be loaded.": "Eksporten kunne ikke indlæses.",
-        "Export ready.": "Eksporten er klar."
+        "Export ready.": "Eksporten er klar.",
+        "Translation queue entries created.": "Oversættelsesopgaver oprettet.",
+        "Choose the minutes to translate.": "Vælg det referat, der skal oversættes.",
+        "Unsupported source language: %s": "Kildesproget understøttes ikke: %s",
+        "Choose at least one valid target language.": "Vælg mindst ét gyldigt målsprog.",
+        "The translation queue could not be loaded.": "Oversættelseskøen kunne ikke indlæses.",
+        "Translation queue loaded.": "Oversættelseskøen er indlæst."
     },
     "nplurals=2; plural=(n != 1);"
 )

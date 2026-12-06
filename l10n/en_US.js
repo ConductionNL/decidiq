@@ -4741,7 +4741,13 @@ OC.L10N.register(
         "Choose an export.": "Choose an export.",
         "Export not found.": "Export not found.",
         "The export could not be loaded.": "The export could not be loaded.",
-        "Export ready.": "Export ready."
+        "Export ready.": "Export ready.",
+        "Translation queue entries created.": "Translation queue entries created.",
+        "Choose the minutes to translate.": "Choose the minutes to translate.",
+        "Unsupported source language: %s": "Unsupported source language: %s",
+        "Choose at least one valid target language.": "Choose at least one valid target language.",
+        "The translation queue could not be loaded.": "The translation queue could not be loaded.",
+        "Translation queue loaded.": "Translation queue loaded."
     },
     "nplurals=2; plural=(n != 1);"
 )

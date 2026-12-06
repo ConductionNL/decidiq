@@ -4752,7 +4752,13 @@
         "Choose an export.": "Wielt en Export.",
         "Export not found.": "Export net fonnt.",
         "The export could not be loaded.": "Den Export konnt net geluede ginn.",
-        "Export ready.": "Export prett."
+        "Export ready.": "Export prett.",
+        "Translation queue entries created.": "Iwwersetzungsoptraeg erstallt.",
+        "Choose the minutes to translate.": "Wielt de Protokoll, deen iwwersat soll ginn.",
+        "Unsupported source language: %s": "Quellsprooch net ënnerstëtzt: %s",
+        "Choose at least one valid target language.": "Wielt mindestens eng gülteg Zilsprooch.",
+        "The translation queue could not be loaded.": "D'Iwwersetzungsschlaang konnt net geluede ginn.",
+        "Translation queue loaded.": "Iwwersetzungsschlaang gelueden."
     },
     "plurals": null
 }

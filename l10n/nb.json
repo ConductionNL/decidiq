@@ -555,7 +555,13 @@
         "Choose an export.": "Velg en eksport.",
         "Export not found.": "Eksporten ble ikke funnet.",
         "The export could not be loaded.": "Eksporten kunne ikke lastes inn.",
-        "Export ready.": "Eksporten er klar."
+        "Export ready.": "Eksporten er klar.",
+        "Translation queue entries created.": "Oversettelsesoppgaver opprettet.",
+        "Choose the minutes to translate.": "Velg referatet som skal oversettes.",
+        "Unsupported source language: %s": "Kildespråket støttes ikke: %s",
+        "Choose at least one valid target language.": "Velg minst ett gyldig målspråk.",
+        "The translation queue could not be loaded.": "Oversettelseskøen kunne ikke lastes inn.",
+        "Translation queue loaded.": "Oversettelseskøen er lastet inn."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

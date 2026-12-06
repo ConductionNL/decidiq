@@ -4770,7 +4770,13 @@ OC.L10N.register(
         "Choose an export.": "Επιλέξτε εξαγωγή.",
         "Export not found.": "Η εξαγωγή δεν βρέθηκε.",
         "The export could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της εξαγωγής.",
-        "Export ready.": "Η εξαγωγή είναι έτοιμη."
+        "Export ready.": "Η εξαγωγή είναι έτοιμη.",
+        "Translation queue entries created.": "Οι εργασίες μετάφρασης δημιουργήθηκαν.",
+        "Choose the minutes to translate.": "Επιλέξτε τα πρακτικά που θα μεταφραστούν.",
+        "Unsupported source language: %s": "Μη υποστηριζόμενη γλώσσα προέλευσης: %s",
+        "Choose at least one valid target language.": "Επιλέξτε τουλάχιστον μία έγκυρη γλώσσα προορισμού.",
+        "The translation queue could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της ουράς μετάφρασης.",
+        "Translation queue loaded.": "Η ουρά μετάφρασης φορτώθηκε."
     },
     "nplurals=2; plural=(n != 1);"
 )

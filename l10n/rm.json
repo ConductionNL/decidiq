@@ -554,7 +554,13 @@
         "Choose an export.": "Tscherna in export.",
         "Export not found.": "Betg chattà l'export.",
         "The export could not be loaded.": "Impussibel da chargiar l'export.",
-        "Export ready.": "L'export è pront."
+        "Export ready.": "L'export è pront.",
+        "Translation queue entries created.": "Creà las incumbensas da translaziun.",
+        "Choose the minutes to translate.": "Tscherna il protocol che duai vegnir translatà.",
+        "Unsupported source language: %s": "Lingua da funtauna betg sustegnida: %s",
+        "Choose at least one valid target language.": "Tscherna almain ina lingua da destinaziun valida.",
+        "The translation queue could not be loaded.": "Impussibel da chargiar la cua da translaziun.",
+        "Translation queue loaded.": "Chargià la cua da translaziun."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"
