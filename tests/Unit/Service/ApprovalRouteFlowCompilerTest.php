@@ -163,6 +163,27 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testEachNodeListsTheOutcomesItsStepAllows()
 
 	/**
+	 * Every step continues in the request that answers it, so the next step's task exists when the answer returns.
+	 */
+	public function testEveryStepContinuesInTheRequestThatAnswersIt(): void {
+		$flow = $this->compiler->compile(self::raadscyclus());
+
+		foreach (['step-1-1', 'step-2-1', 'step-3-1', 'step-4-1'] as $step) {
+			$this->assertSame('all', self::node($flow, $step)['config']['advance'], $step);
+		}
+	}//end testEveryStepContinuesInTheRequestThatAnswersIt()
+
+	/**
+	 * The shape that brought the in-request continuation is part of the version, so no earlier flow is reused.
+	 */
+	public function testTheShapeThatContinuesInTheRequestIsANewVersion(): void {
+		$route    = self::raadscyclus();
+		$previous = substr(hash('sha256', 'shape-2:'.(string)json_encode($route['steps'])), 0, 12);
+
+		$this->assertStringEndsNotWith(':'.$previous, $this->compiler->flowName($route));
+	}//end testTheShapeThatContinuesInTheRequestIsANewVersion()
+
+	/**
 	 * A person is the assignee; a body or a role is a candidate role.
 	 */
 	public function testThePerformerFollowsTheActorType(): void {

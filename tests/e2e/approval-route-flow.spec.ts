@@ -239,7 +239,9 @@ test('approving the first step opens the second, which shows active on the decis
 		.toBe(2)
 
 	// The route tab reads the run: step 1 decided, step 2 current.
+	// The page opens on Overview; the route lives on its own tab.
 	await page.goto(`${BASE}/index.php/apps/decidiq/decisions/${id}`)
+	await page.getByRole('tab', { name: 'Route and voting' }).click()
 	const tab = page.getByTestId('decision-route-tab')
 	await expect(tab.getByTestId('route-stage-2')).toBeVisible({ timeout: 30_000 })
 	await expect(tab.getByTestId('route-progress')).toContainText('1')

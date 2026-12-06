@@ -88,9 +88,18 @@ class ApprovalRouteFlowCompiler {
 	 * The shape of the flow this compiler writes, part of every flow's version.
 	 *
 	 * A flow is reused by name, so a change to what the compiler writes for the same steps must change the name, or
-	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition).
+	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition). 3: a
+	 * step continues in the request that answers it (ADVANCE_IN_REQUEST).
 	 */
-	private const COMPILED_SHAPE = 'shape-2:';
+	private const COMPILED_SHAPE = 'shape-3:';
+
+	/**
+	 * How far a run continues inside the request that completes a step's task: to the next step or the end.
+	 *
+	 * OpenRegister's default (0) parks the run for its 60-second worker, so an approval showed the next step up to a
+	 * minute later, and with no cron never. The next step is the next pause, so "all" is one short walk.
+	 */
+	public const ADVANCE_IN_REQUEST = 'all';
 
 	/**
 	 * Constructor.
@@ -293,6 +302,7 @@ class ApprovalRouteFlowCompiler {
 				'title'      => self::titleOf(step: $step, order: $order->number),
 				'outcomes'   => self::outcomesOf(step: $step),
 				'outcomeKey' => $key,
+				'advance'    => self::ADVANCE_IN_REQUEST,
 			],
 			self::performerOf(step: $step)
 		);
