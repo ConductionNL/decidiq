@@ -355,7 +355,7 @@ export default {
 				const parts = []
 				if (result.created)
 					parts.push(
-						this.t('decidiq', '{n} card(s) created', {
+						this.n('decidiq', '{n} card created', '{n} cards created', result.created, {
 							n: result.created,
 						}),
 					)

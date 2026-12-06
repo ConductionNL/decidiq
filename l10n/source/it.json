@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Questa pagina è supportata dal registro integrazioni collegabili. La scheda Discussione è fornita dal foglio di integrazione Talk — i messaggi pubblicati lì sono collegati a questo oggetto mozione e visibili a tutti i partecipanti.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Questa pagina è supportata dal registro integrazioni collegabili. Quando l'integrazione E-mail è installata, una scheda \"E-mail\" consente di collegare e-mail a questo punto dell'ordine del giorno — il collegamento è conservato dal registro, non da un archivio di link e-mail nell'applicazione.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Questa pagina è supportata dal registro integrazioni collegabili. Quando l'integrazione E-mail è installata, una scheda \"E-mail\" consente di collegare e-mail a questo dossier di decisione — il collegamento è conservato dal registro, non da un archivio di link e-mail nell'applicazione.",
-        "This pattern creates {n} meeting(s).": "Questo schema crea {n} riunione/i.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Questo schema crea {n} riunione.",
+            "Questo schema crea {n} riunioni."
+        ],
+        "This pattern creates {n} meeting.": "Questo schema crea {n} riunione.",
+        "This pattern creates {n} meetings.": "Questo schema crea {n} riunioni.",
         "This round is the single permitted revote of the tied round.": "Questo turno è l'unico nuovo voto consentito del turno in pareggio.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Questo imposterà tutti i {n} punti dell'ordine del giorno per consenso come \"Adottati\" (afgerond). Continuare?",
         "Threshold": "Soglia",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} firmato il {when}",
         "{m} min": "{m} min",
         "{n} agenda items": "{n} punti all'ordine del giorno",
-        "{n} attachment(s)": "{n} allegato/i",
-        "{n} conflict of interest declaration(s)": "{n} dichiarazione/i di conflitto di interessi",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} allegato",
+            "{n} allegati"
+        ],
+        "{n} attachment": "{n} allegato",
+        "{n} attachments": "{n} allegati",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} dichiarazione di conflitto di interessi",
+            "{n} dichiarazioni di conflitto di interessi"
+        ],
+        "{n} conflict of interest declaration": "{n} dichiarazione di conflitto di interessi",
+        "{n} conflict of interest declarations": "{n} dichiarazioni di conflitto di interessi",
         "{n} meeting(s) exceeded the scheduled time": "{n} riunione/i ha superato il tempo programmato",
         "{states} states, {transitions} transitions": "{states} stati, {transitions} transizioni",
         "Contract": "Contratto",
@@ -3143,7 +3158,12 @@
         "{count} decisions": "{count} decisioni",
         "{decided} of {total} stages decided": "{decided} fasi decise su {total}",
         "{n} already on Deck": "{n} già su Deck",
-        "{n} card(s) created": "{n} schede create",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} scheda creata",
+            "{n} schede create"
+        ],
+        "{n} card created": "{n} scheda creata",
+        "{n} cards created": "{n} schede create",
         "{n} item(s) could not be projected.": "Impossibile proiettare {n} elementi.",
         "{n} open action items": "{n} azioni aperte",
         "{responded} of {invited} responded": "{responded} risposte su {invited}",

@@ -823,7 +823,12 @@
         "This app needs OpenRegister to store and manage data. Please install OpenRegister from the app store to get started.": "This app needs OpenRegister to store and manage data. Please install OpenRegister from the app store to get started.",
         "This general assembly agenda is missing legally required items:": "This general assembly agenda is missing legally required items:",
         "This motion has no amendments to order.": "This motion has no amendments to order.",
-        "This pattern creates {n} meeting(s).": "This pattern creates {n} meeting(s).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "This pattern creates {n} meeting.",
+            "This pattern creates {n} meetings."
+        ],
+        "This pattern creates {n} meeting.": "This pattern creates {n} meeting.",
+        "This pattern creates {n} meetings.": "This pattern creates {n} meetings.",
         "This round is the single permitted revote of the tied round.": "This round is the single permitted revote of the tied round.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?",
         "Threshold": "Threshold",
@@ -926,8 +931,18 @@
         "{count} members imported.": "{count} members imported.",
         "{level} signed at {when}": "{level} signed at {when}",
         "{m} min": "{m} min",
-        "{n} attachment(s)": "{n} attachment(s)",
-        "{n} conflict of interest declaration(s)": "{n} conflict of interest declaration(s)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} attachment",
+            "{n} attachments"
+        ],
+        "{n} attachment": "{n} attachment",
+        "{n} attachments": "{n} attachments",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} conflict of interest declaration",
+            "{n} conflict of interest declarations"
+        ],
+        "{n} conflict of interest declaration": "{n} conflict of interest declaration",
+        "{n} conflict of interest declarations": "{n} conflict of interest declarations",
         "{n} meeting(s) exceeded the scheduled time": "{n} meeting(s) exceeded the scheduled time",
         "{states} states, {transitions} transitions": "{states} states, {transitions} transitions",
         "Asked of the manager of the person who acts": "Asked of the manager of the person who acts",
@@ -3318,7 +3333,12 @@
         "{name} spoke for {time}": "{name} spoke for {time}",
         "{n} agenda items": "{n} agenda items",
         "{n} already on Deck": "{n} already on Deck",
-        "{n} card(s) created": "{n} card(s) created",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} card created",
+            "{n} cards created"
+        ],
+        "{n} card created": "{n} card created",
+        "{n} cards created": "{n} cards created",
         "{n} item(s) could not be projected.": "{n} item(s) could not be projected.",
         "{n} open action items": "{n} open action items",
         "{responded} of {invited} responded": "{responded} of {invited} responded",

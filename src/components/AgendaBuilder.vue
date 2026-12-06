@@ -165,7 +165,7 @@
 						v-if="(node.item.files || []).length > 0"
 						class="agenda-builder__item-attachments"
 						:aria-label="
-							t('decidiq', '{n} attachment(s)', {
+							n('decidiq', '{n} attachment', '{n} attachments', (node.item.files || []).length, {
 								n: (node.item.files || []).length,
 							})
 						">
@@ -177,7 +177,7 @@
 						v-if="coiCount(node.item) > 0"
 						class="agenda-builder__item-coi"
 						:aria-label="
-							t('decidiq', '{n} conflict of interest declaration(s)', {
+							n('decidiq', '{n} conflict of interest declaration', '{n} conflict of interest declarations', coiCount(node.item), {
 								n: coiCount(node.item),
 							})
 						">

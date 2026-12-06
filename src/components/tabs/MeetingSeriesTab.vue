@@ -72,7 +72,7 @@
 				data-testid="series-preview"
 				aria-live="polite">
 				{{
-					t('decidiq', 'This pattern creates {n} meeting(s).', {
+					n('decidiq', 'This pattern creates {n} meeting.', 'This pattern creates {n} meetings.', preview.dates.length, {
 						n: preview.dates.length,
 					})
 				}}

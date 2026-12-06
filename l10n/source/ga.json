@@ -920,7 +920,13 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Tá tacaíocht ag an leathanach seo ón gclár comhtháthaithe inbhreicthe. Soláthraíonn duilleog comhtháthaithe Talk an cluaisín Plé — tá teachtaireachtaí postáilte ann nasctha leis an oibiacht rúin seo agus infheicthe do gach rannpháirtí.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Tá tacaíocht ag an leathanach seo ón gclár comhtháthaithe inbhreicthe. Nuair a shuiteáiltear comhtháthú Ríomhphoist, ligeann cluaisín \"Ríomhphost\" duit ríomhphoist a nascadh leis an mír chlár oibre seo — coinnítear an nasc ag an gclár, ní ag siopa nascanna ríomhphoist san aip.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Tá tacaíocht ag an leathanach seo ón gclár comhtháthaithe inbhreicthe. Nuair a shuiteáiltear comhtháthú Ríomhphoist, ligeann cluaisín \"Ríomhphost\" duit ríomhphoist a nascadh leis an dossier cinntí seo — coinnítear an nasc ag an gclár, ní ag siopa nascanna ríomhphoist san aip.",
-        "This pattern creates {n} meeting(s).": "Cruthaíonn an patrún seo {n} cruinniú/cruinnithe.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Cruthaíonn an patrún seo {n} cruinniú.",
+            "Cruthaíonn an patrún seo {n} chruinniú.",
+            "Cruthaíonn an patrún seo {n} cruinniú."
+        ],
+        "This pattern creates {n} meeting.": "Cruthaíonn an patrún seo {n} cruinniú.",
+        "This pattern creates {n} meetings.": "Cruthaíonn an patrún seo {n} cruinniú.",
         "This round is the single permitted revote of the tied round.": "Is é an babhta seo an t-aon athvótáil cheadaithe den bhabhta cothrom.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Socrófar gach ceann de {n} mír chlár oibre toilithe go \"Glactha\" (afgerond). Lean ar aghaidh?",
         "Threshold": "Tairseach",
@@ -1043,8 +1049,20 @@
         "{level} signed at {when}": "Sínithe ag leibhéal {level} ag {when}",
         "{m} min": "{m} nóim",
         "{n} agenda items": "{n} mír cláir oibre",
-        "{n} attachment(s)": "{n} ceangaltán/ceangaltáin",
-        "{n} conflict of interest declaration(s)": "{n} dearbhú/dearbhuithe coinbhleachta leasa",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} ceangaltán",
+            "{n} cheangaltán",
+            "{n} ceangaltán"
+        ],
+        "{n} attachment": "{n} ceangaltán",
+        "{n} attachments": "{n} ceangaltán",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} dearbhú coinbhleachta leasa",
+            "{n} dhearbhú coinbhleachta leasa",
+            "{n} dearbhú coinbhleachta leasa"
+        ],
+        "{n} conflict of interest declaration": "{n} dearbhú coinbhleachta leasa",
+        "{n} conflict of interest declarations": "{n} dearbhú coinbhleachta leasa",
         "{n} meeting(s) exceeded the scheduled time": "Sháigh {n} cruinniú/cruinnithe an t-am sceidealaithe",
         "{states} states, {transitions} transitions": "{states} staid, {transitions} trasdultan",
         "Contract": "Conradh",
@@ -3064,7 +3082,13 @@
         "{decided} of {total} stages decided": "{decided} de {total} stáitse cinnte",
         "{holders} of {required}": "{holders} de {required}",
         "{n} already on Deck": "{n} ar Deck cheana",
-        "{n} card(s) created": "{n} cárta cruthaithe",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} cárta cruthaithe",
+            "{n} chárta cruthaithe",
+            "{n} cárta cruthaithe"
+        ],
+        "{n} card created": "{n} cárta cruthaithe",
+        "{n} cards created": "{n} cárta cruthaithe",
         "{n} item(s) could not be projected.": "Níorbh fhéidir {n} mhír a theilgean.",
         "{n} open action items": "{n} mhír ghníomhaíochta oscailte",
         "{responded} of {invited} responded": "D'fhreagair {responded} de {invited}",

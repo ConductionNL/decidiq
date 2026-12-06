@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Kjo faqe mbështetet nga regjistri i integrimit të shtojcave. Skeda Diskutim ofrohet nga gjethi i integrimit Talk — mesazhet e postuara atje janë të lidhura me këtë objekt mocioni dhe janë të dukshme për të gjithë pjesëmarrësit.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Kjo faqe mbështetet nga regjistri i integrimit të shtojcave. Kur integrimi i Emailit është instaluar, një skedë \"Email\" ju lejon të lidhni emaile me këtë pikë të rendit të ditës — lidhja mbahet nga regjistri, jo nga një depo emailesh brendshme.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Kjo faqe mbështetet nga regjistri i integrimit të shtojcave. Kur integrimi i Emailit është instaluar, një skedë \"Email\" ju lejon të lidhni emaile me këtë dosje vendimi — lidhja mbahet nga regjistri, jo nga një depo emailesh brendshme.",
-        "This pattern creates {n} meeting(s).": "Ky model krijon {n} mbledhje.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Ky model krijon {n} mbledhje.",
+            "Ky model krijon {n} mbledhje."
+        ],
+        "This pattern creates {n} meeting.": "Ky model krijon {n} mbledhje.",
+        "This pattern creates {n} meetings.": "Ky model krijon {n} mbledhje.",
         "This round is the single permitted revote of the tied round.": "Ky raund është revotimi i vetëm i lejuar i raündit të barazuar.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Kjo do të vendosë të gjitha {n} pikat e rendit të ditës me konsensus si \"Miratuar\" (afgerond). Vazhdoni?",
         "Threshold": "Pragu",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} nënshkruar në {when}",
         "{m} min": "{m} min",
         "{n} agenda items": "{n} pika të rendit të ditës",
-        "{n} attachment(s)": "{n} bashkëngjitje",
-        "{n} conflict of interest declaration(s)": "{n} deklaratë(a) konflikti interesash",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} bashkëngjitje",
+            "{n} bashkëngjitje"
+        ],
+        "{n} attachment": "{n} bashkëngjitje",
+        "{n} attachments": "{n} bashkëngjitje",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} deklaratë konflikti interesash",
+            "{n} deklarata konflikti interesash"
+        ],
+        "{n} conflict of interest declaration": "{n} deklaratë konflikti interesash",
+        "{n} conflict of interest declarations": "{n} deklarata konflikti interesash",
         "{n} meeting(s) exceeded the scheduled time": "{n} mbledhje tejkaluan kohën e planifikuar",
         "{states} states, {transitions} transitions": "{states} gjendje, {transitions} tranzicione",
         "Contract": "Kontratë",
@@ -3064,7 +3079,12 @@
         "{decided} of {total} stages decided": "{decided} nga {total} faza të vendosura",
         "{holders} of {required}": "{holders} nga {required}",
         "{n} already on Deck": "{n} tashmë në Deck",
-        "{n} card(s) created": "{n} kartë(a) u krijuan",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} kartë u krijua",
+            "{n} karta u krijuan"
+        ],
+        "{n} card created": "{n} kartë u krijua",
+        "{n} cards created": "{n} karta u krijuan",
         "{n} item(s) could not be projected.": "{n} element(e) nuk mund të projektoheshin.",
         "{n} open action items": "{n} pika veprimi të hapura",
         "{responded} of {invited} responded": "{responded} nga {invited} u përgjigjën",

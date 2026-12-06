@@ -2497,7 +2497,13 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Гэта старонка працуе на падключаемым рэестры інтэграцый. Укладку «Абмеркаванне» дае інтэграцыя Talk: паведамленні, апублікаваныя там, звязаны з гэтай прапановай і бачныя ўсім удзельнікам.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Гэта старонка працуе на падключаемым рэестры інтэграцый. Калі ўсталявана інтэграцыя электроннай пошты, укладка «Пошта» дазваляе звязваць лісты з гэтым пунктам парадку дня. Сувязь захоўвае рэестр, а не ўласнае сховішча праграмы.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Гэта старонка працуе на падключаемым рэестры інтэграцый. Калі ўсталявана інтэграцыя электроннай пошты, укладка «Пошта» дазваляе звязваць лісты з гэтым дасье рашэння. Сувязь захоўвае рэестр, а не ўласнае сховішча праграмы.",
-        "This pattern creates {n} meeting(s).": "Гэты шаблон стварае пасяджэнняў: {n}.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Гэты шаблон стварае {n} пасяджэнне.",
+            "Гэты шаблон стварае {n} пасяджэнні.",
+            "Гэты шаблон стварае {n} пасяджэнняў."
+        ],
+        "This pattern creates {n} meeting.": "Гэты шаблон стварае {n} пасяджэнне.",
+        "This pattern creates {n} meetings.": "Гэты шаблон стварае {n} пасяджэнняў.",
         "This respondent's own deadline, when it differs from the consultation's.": "Уласны тэрмін гэтага рэспандэнта, калі ён адрозніваецца ад тэрміну кансультацыі.",
         "This round is the single permitted revote of the tied round.": "Гэты тур з'яўляецца адзіным дазволеным перагаласаваннем пасля роўнасці галасоў.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Тэрмін гэтага зацвярджэння ўжо часткова мінуў, таму запыт адпраўлены і вашаму замяшчальніку. Вы ўсё яшчэ можаце падпісаць самі.",
@@ -2974,9 +2980,27 @@
         "{name} spoke for {time}": "{name} выступаў {time}",
         "{n} agenda items": "Пунктаў парадку дня: {n}",
         "{n} already on Deck": "Ужо ў Deck: {n}",
-        "{n} attachment(s)": "Укладанняў: {n}",
-        "{n} card(s) created": "Створана картак: {n}",
-        "{n} conflict of interest declaration(s)": "Дэкларацый пра канфлікт інтарэсаў: {n}",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} укладанне",
+            "{n} укладанні",
+            "{n} укладанняў"
+        ],
+        "{n} attachment": "{n} укладанне",
+        "{n} attachments": "{n} укладанняў",
+        "_{n} card created_::_{n} cards created_": [
+            "Створана {n} картка",
+            "Створаны {n} карткі",
+            "Створана {n} картак"
+        ],
+        "{n} card created": "Створана {n} картка",
+        "{n} cards created": "Створана {n} картак",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} дэкларацыя пра канфлікт інтарэсаў",
+            "{n} дэкларацыі пра канфлікт інтарэсаў",
+            "{n} дэкларацый пра канфлікт інтарэсаў"
+        ],
+        "{n} conflict of interest declaration": "{n} дэкларацыя пра канфлікт інтарэсаў",
+        "{n} conflict of interest declarations": "{n} дэкларацый пра канфлікт інтарэсаў",
         "{n} item(s) could not be projected.": "Не ўдалося паказаць пунктаў: {n}.",
         "{n} meeting(s) exceeded the scheduled time": "Пасяджэнняў, якія перавысілі запланаваны час: {n}",
         "{n} open action items": "Адкрытых заданняў: {n}",

@@ -920,7 +920,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "Diese Seite wird durch das erweiterbare Integrationsregister gespeist. Die Registerkarte Diskussion wird durch das Talk-Integrationsblatt bereitgestellt — dort gepostete Nachrichten sind mit diesem Antragsobjekt verknüpft und für alle Teilnehmer sichtbar.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "Diese Seite wird durch das erweiterbare Integrationsregister gespeist. Wenn die E-Mail-Integration installiert ist, ermöglicht eine Registerkarte \"E-Mail\" die Verknüpfung von E-Mails mit diesem Tagesordnungspunkt — die Verknüpfung wird im Register gespeichert, nicht in einem app-internen E-Mail-Verknüpfungsspeicher.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "Diese Seite wird durch das erweiterbare Integrationsregister gespeist. Wenn die E-Mail-Integration installiert ist, ermöglicht eine Registerkarte \"E-Mail\" die Verknüpfung von E-Mails mit diesem Beschlussdossier — die Verknüpfung wird im Register gespeichert, nicht in einem app-internen E-Mail-Verknüpfungsspeicher.",
-        "This pattern creates {n} meeting(s).": "Dieses Muster erstellt {n} Sitzung(en).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Dieses Muster erstellt {n} Sitzung.",
+            "Dieses Muster erstellt {n} Sitzungen."
+        ],
+        "This pattern creates {n} meeting.": "Dieses Muster erstellt {n} Sitzung.",
+        "This pattern creates {n} meetings.": "Dieses Muster erstellt {n} Sitzungen.",
         "This round is the single permitted revote of the tied round.": "Diese Runde ist die einmalig erlaubte Wiederholung der unentschiedenen Runde.",
         "This will set all {n} consent agenda items to \"Adopted\" (afgerond). Continue?": "Dadurch werden alle {n} Hamerstücke auf \"Angenommen\" gesetzt. Fortfahren?",
         "Threshold": "Schwelle",
@@ -1043,8 +1048,18 @@
         "{level} signed at {when}": "{level} unterzeichnet am {when}",
         "{m} min": "{m} Min.",
         "{n} agenda items": "{n} Tagesordnungspunkte",
-        "{n} attachment(s)": "{n} Anhang/Anhänge",
-        "{n} conflict of interest declaration(s)": "{n} Befangenheitserklärung(en)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} Anhang",
+            "{n} Anhänge"
+        ],
+        "{n} attachment": "{n} Anhang",
+        "{n} attachments": "{n} Anhänge",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} Befangenheitserklärung",
+            "{n} Befangenheitserklärungen"
+        ],
+        "{n} conflict of interest declaration": "{n} Befangenheitserklärung",
+        "{n} conflict of interest declarations": "{n} Befangenheitserklärungen",
         "{n} meeting(s) exceeded the scheduled time": "{n} Sitzung(en) haben die geplante Zeit überschritten",
         "{states} states, {transitions} transitions": "{states} Zustände, {transitions} Übergänge",
         "Contract": "Vertrag",
@@ -3143,7 +3158,12 @@
         "{count} decisions": "{count} Beschlüsse",
         "{decided} of {total} stages decided": "{decided} von {total} Phasen entschieden",
         "{n} already on Deck": "{n} bereits in Deck",
-        "{n} card(s) created": "{n} Karte(n) erstellt",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} Karte erstellt",
+            "{n} Karten erstellt"
+        ],
+        "{n} card created": "{n} Karte erstellt",
+        "{n} cards created": "{n} Karten erstellt",
         "{n} item(s) could not be projected.": "{n} Element(e) konnten nicht übertragen werden.",
         "{n} open action items": "{n} offene Aktionspunkte",
         "{responded} of {invited} responded": "{responded} von {invited} haben geantwortet",

@@ -2497,7 +2497,14 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "To stran podpira vtični register integracij. Zavihek Razprava zagotavlja integracija Talk. Sporočila, objavljena tam, so povezana s tem predlogom in vidna vsem udeležencem.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "To stran podpira vtični register integracij. Ko je nameščena integracija E-pošta, lahko na zavihku »E-pošta« s to točko dnevnega reda povežete e-poštna sporočila. Povezavo hrani register, ne lastna shramba aplikacije.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "To stran podpira vtični register integracij. Ko je nameščena integracija E-pošta, lahko na zavihku »E-pošta« s tem dosjejem odločitve povežete e-poštna sporočila. Povezavo hrani register, ne lastna shramba aplikacije.",
-        "This pattern creates {n} meeting(s).": "Ta vzorec ustvari toliko sej: {n}.",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "Ta vzorec ustvari {n} sejo.",
+            "Ta vzorec ustvari {n} seji.",
+            "Ta vzorec ustvari {n} seje.",
+            "Ta vzorec ustvari {n} sej."
+        ],
+        "This pattern creates {n} meeting.": "Ta vzorec ustvari {n} sejo.",
+        "This pattern creates {n} meetings.": "Ta vzorec ustvari {n} sej.",
         "This respondent's own deadline, when it differs from the consultation's.": "Lastni rok tega anketiranca, če se razlikuje od roka posvetovanja.",
         "This round is the single permitted revote of the tied round.": "Ta krog je edino dovoljeno ponovno glasovanje izenačenega kroga.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "Ta potrditev je sredi svojega roka, zato je bil vprašan tudi vaš namestnik. Še vedno jo lahko podpišete sami.",
@@ -2974,9 +2981,30 @@
         "{name} spoke for {time}": "{name} je govoril {time}",
         "{n} agenda items": "Točke dnevnega reda: {n}",
         "{n} already on Deck": "Že v Deck: {n}",
-        "{n} attachment(s)": "Priloge: {n}",
-        "{n} card(s) created": "Ustvarjene kartice: {n}",
-        "{n} conflict of interest declaration(s)": "Izjave o nasprotju interesov: {n}",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} priloga",
+            "{n} prilogi",
+            "{n} priloge",
+            "{n} prilog"
+        ],
+        "{n} attachment": "{n} priloga",
+        "{n} attachments": "{n} prilog",
+        "_{n} card created_::_{n} cards created_": [
+            "Ustvarjena {n} kartica",
+            "Ustvarjeni {n} kartici",
+            "Ustvarjene {n} kartice",
+            "Ustvarjenih {n} kartic"
+        ],
+        "{n} card created": "Ustvarjena {n} kartica",
+        "{n} cards created": "Ustvarjenih {n} kartic",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} izjava o nasprotju interesov",
+            "{n} izjavi o nasprotju interesov",
+            "{n} izjave o nasprotju interesov",
+            "{n} izjav o nasprotju interesov"
+        ],
+        "{n} conflict of interest declaration": "{n} izjava o nasprotju interesov",
+        "{n} conflict of interest declarations": "{n} izjav o nasprotju interesov",
         "{n} item(s) could not be projected.": "Točk, ki jih ni bilo mogoče prikazati: {n}.",
         "{n} meeting(s) exceeded the scheduled time": "Seje, ki so presegle načrtovani čas: {n}",
         "{n} open action items": "Odprte naloge: {n}",

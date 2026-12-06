@@ -2765,7 +2765,12 @@
         "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.": "This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.": "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this agenda item — the link is held by the registry, not an in-app email-link store.",
         "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.": "This page is backed by the pluggable integration registry. When the Email integration is installed, an \"Email\" tab lets you link emails to this decision dossier — the link is held by the registry, not an in-app email-link store.",
-        "This pattern creates {n} meeting(s).": "This pattern creates {n} meeting(s).",
+        "_This pattern creates {n} meeting._::_This pattern creates {n} meetings._": [
+            "This pattern creates {n} meeting.",
+            "This pattern creates {n} meetings."
+        ],
+        "This pattern creates {n} meeting.": "This pattern creates {n} meeting.",
+        "This pattern creates {n} meetings.": "This pattern creates {n} meetings.",
         "This respondent's own deadline, when it differs from the consultation's.": "This respondent's own deadline, when it differs from the consultation's.",
         "This round is the single permitted revote of the tied round.": "This round is the single permitted revote of the tied round.",
         "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.": "This sign-off is part-way through its term, so your substitute has been asked too. You can still sign it yourself.",
@@ -3273,9 +3278,24 @@
         "{name} spoke for {time}": "{name} spoke for {time}",
         "{n} agenda items": "{n} agenda items",
         "{n} already on Deck": "{n} already on Deck",
-        "{n} attachment(s)": "{n} attachment(s)",
-        "{n} card(s) created": "{n} card(s) created",
-        "{n} conflict of interest declaration(s)": "{n} conflict of interest declaration(s)",
+        "_{n} attachment_::_{n} attachments_": [
+            "{n} attachment",
+            "{n} attachments"
+        ],
+        "{n} attachment": "{n} attachment",
+        "{n} attachments": "{n} attachments",
+        "_{n} card created_::_{n} cards created_": [
+            "{n} card created",
+            "{n} cards created"
+        ],
+        "{n} card created": "{n} card created",
+        "{n} cards created": "{n} cards created",
+        "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": [
+            "{n} conflict of interest declaration",
+            "{n} conflict of interest declarations"
+        ],
+        "{n} conflict of interest declaration": "{n} conflict of interest declaration",
+        "{n} conflict of interest declarations": "{n} conflict of interest declarations",
         "{n} item(s) could not be projected.": "{n} item(s) could not be projected.",
         "{n} meeting(s) exceeded the scheduled time": "{n} meeting(s) exceeded the scheduled time",
         "{n} open action items": "{n} open action items",
