@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "L'organe de gouvernance du point de l'ordre du jour du document, copié depuis le point à l'enregistrement. La règle de lecture d'un document non public y admet les membres de l'organe.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Les identifiants d'utilisateurs Nextcloud qui peuvent lire le document tant qu'il n'est pas public : les lecteurs autorisés de son point de l'ordre du jour, copiés depuis le point à l'enregistrement."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=2; plural=(n > 1);"
 )

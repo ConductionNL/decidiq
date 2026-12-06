@@ -3313,7 +3313,8 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Mo votaziuns publicas en decisiuns publitgadas. Votaziuns secretas na vegnan betg mussadas qua.",
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Las tractandas da questa radunanza n'èn anc betg vegnidas publitgadas.",
-        "_in %n open vote_::_in %n open votes_": ["en %n votaziun averta","en %n votaziuns avertas"],
+        "in %n open vote": "en %n votaziun averta",
+        "in %n open votes": "en %n votaziuns avertas",
         "Go to": "Ir a",
         "Selection": "Selecziun",
         "Meeting calendar": "Chalender da radunanzas",
@@ -3455,7 +3456,6 @@ OC.L10N.register(
         "Overview": "Survista",
         "%n sub-goal, of which {achieved} reached": "%n finamira subordinada, dentant {achieved} cuntanschida",
         "%n sub-goals, of which {achieved} reached": "%n finamiras subordinadas, dentant {achieved} cuntanschidas",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n finamira subordinada, dentant {achieved} cuntanschida","%n finamiras subordinadas, dentant {achieved} cuntanschidas"],
         "This motion has no text yet.": "Questa moziun n'ha anc nagin text.",
         "To line": "Fin a la lingia",
         "Your recommendation is listed under Recommended changes.": "Vossa recumandaziun è menziunada sut Midadas recumandadas.",
@@ -3881,8 +3881,6 @@ OC.L10N.register(
         "My notes": "Mias notizias",
         "My faction": "Mia fracziun",
         "Whole body": "Entir organ",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} notizia stizzada.","{count} notizias stizzadas."],
-        "_{count} note_::_{count} notes_": ["{count} notizia","{count} notizias"],
         "{count} note": "{count} notizia",
         "{count} notes": "{count} notizias",
         "{count} note deleted.": "{count} notizia stizzada.",
@@ -4494,5 +4492,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "L'organ da direcziun da la tractanda dal document, copià da la tractanda a la memorisaziun. La regla da lectura d'in document betg public admetta ils commembers da l'organ tras quai.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ils ID d'utilisaders da Nextcloud che pon leger il document uschè lunsch ch'el n'è betg public: ils lecturs autorisads da sia tractanda, copiads da la tractanda a la memorisaziun."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=1; plural=0;"
 )

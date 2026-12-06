@@ -269,6 +269,7 @@
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Šīs sanāksmes darba kārtība vēl nav publicēta.",
         "_in %n open vote_::_in %n open votes_": [
+            "%n atklātos balsojumos",
             "%n atklātā balsojumā",
             "%n atklātos balsojumos"
         ],
@@ -325,5 +326,6 @@
         "A sync conflict on %s has been open for more than seven days": "Sinhronizācijas konflikts pie %s ir atvērts ilgāk nekā septiņas dienas",
         "Enter the merged value.": "Ievadiet apvienoto vērtību."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 }

@@ -325,5 +325,6 @@
         "A sync conflict on %s has been open for more than seven days": "Kohteen %s synkronointiristiriita on ollut avoinna yli seitsemän päivää",
         "Enter the merged value.": "Anna yhdistetty arvo."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

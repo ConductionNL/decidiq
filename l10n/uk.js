@@ -3313,7 +3313,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Лише відкриті голосування щодо опублікованих рішень. Таємні голосування тут не показано.",
         "No.": "№",
         "The agenda of this meeting has not been published yet.": "Порядок денний цього засідання ще не опубліковано.",
-        "_in %n open vote_::_in %n open votes_": ["у %n відкритому голосуванні","у %n відкритих голосуваннях"],
+        "_in %n open vote_::_in %n open votes_": ["у %n відкритому голосуванні","у %n відкритих голосуваннях","у %n відкритих голосуваннях"],
         "Go to": "Перейти до",
         "Selection": "Вибір",
         "Meeting calendar": "Календар засідань",
@@ -3455,7 +3455,7 @@ OC.L10N.register(
         "Overview": "Огляд",
         "%n sub-goal, of which {achieved} reached": "%n підціль, з яких досягнуто {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n підцілей, з яких досягнуто {achieved}",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n підціль, з яких досягнуто {achieved}","%n підцілей, з яких досягнуто {achieved}"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n підціль, з яких досягнуто {achieved}","%n підцілі, з яких досягнуто {achieved}","%n підцілей, з яких досягнуто {achieved}"],
         "This motion has no text yet.": "Ця пропозиція ще не має тексту.",
         "To line": "До рядка",
         "Your recommendation is listed under Recommended changes.": "Вашу рекомендацію наведено в розділі «Рекомендовані зміни».",
@@ -3881,8 +3881,8 @@ OC.L10N.register(
         "My notes": "Мої нотатки",
         "My faction": "Моя фракція",
         "Whole body": "Весь орган",
-        "_{count} note deleted._::_{count} notes deleted._": ["Видалено {count} нотатку.","Видалено нотаток: {count}."],
-        "_{count} note_::_{count} notes_": ["{count} нотатка","Нотаток: {count}"],
+        "_{count} note deleted._::_{count} notes deleted._": ["Видалено {count} нотатку.","Видалено {count} нотатки.","Видалено {count} нотаток."],
+        "_{count} note_::_{count} notes_": ["{count} нотатка","{count} нотатки","{count} нотаток"],
         "{count} note": "{count} нотатка",
         "{count} notes": "Нотаток: {count}",
         "{count} note deleted.": "Видалено {count} нотатку.",
@@ -4494,5 +4494,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Орган управління пункту порядку денного документа, скопійований із пункту при збереженні. Правило читання непублічного документа допускає через нього учасників органу.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ідентифікатори користувачів Nextcloud, які можуть читати документ, доки він не є публічним: уповноважені читачі його пункту порядку денного, скопійовані з пункту при збереженні."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

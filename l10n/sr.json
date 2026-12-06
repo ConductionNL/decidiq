@@ -271,6 +271,7 @@
         "The agenda of this meeting has not been published yet.": "Дневни ред ове седнице још није објављен.",
         "_in %n open vote_::_in %n open votes_": [
             "у %n отвореном гласању",
+            "у %n отворена гласања",
             "у %n отворених гласања"
         ],
         "Regular meeting": "Редовна седница",
@@ -326,5 +327,6 @@
         "A sync conflict on %s has been open for more than seven days": "Конфликт синхронизације за %s је отворен дуже од седам дана",
         "Enter the merged value.": "Унесите спојену вредност."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

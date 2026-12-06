@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Voti miftuħa biss fuq deċiżjonijiet ippubblikati. Il-voti sigrieti ma jintwerewx hawn.",
         "No.": "Nru.",
         "The agenda of this meeting has not been published yet.": "L-aġenda ta' din il-laqgħa għadha ma ġietx ippubblikata.",
-        "_in %n open vote_::_in %n open votes_": ["f'%n vot miftuħ","f'%n voti miftuħa"],
+        "_in %n open vote_::_in %n open votes_": ["f'%n vot miftuħ","f'%n voti miftuħa","f'%n vot miftuħ","f'%n vot miftuħ"],
         "Go to": "Mur għal",
         "Selection": "Għażla",
         "Meeting calendar": "Kalendarju tal-laqgħat",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Ħarsa ġenerali",
         "%n sub-goal, of which {achieved} reached": "%n sottogħan, li minnhom {achieved} milħuq",
         "%n sub-goals, of which {achieved} reached": "%n sottogħanijiet, li minnhom {achieved} milħuqa",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n sottogħan, li minnhom {achieved} milħuq","%n sottogħanijiet, li minnhom {achieved} milħuqa"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n sottogħan, li minnhom {achieved} milħuq","%n sottogħanijiet, li minnhom {achieved} milħuqa","%n sottogħan, li minnhom {achieved} milħuqa","%n sottogħan, li minnhom {achieved} milħuqa"],
         "This motion has no text yet.": "Din il-mozzjoni għad m'għandha l-ebda test.",
         "To line": "Sal-linja",
         "Your recommendation is listed under Recommended changes.": "Ir-rakkomandazzjoni tiegħek hija elenkata taħt Bidliet rakkomandati.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "In-noti tiegħi",
         "My faction": "Il-fazzjoni tiegħi",
         "Whole body": "Il-korp kollu",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} nota tħassret.","{count} noti tħassru."],
-        "_{count} note_::_{count} notes_": ["{count} nota","{count} noti"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} nota tħassret.","{count} noti tħassru.","{count} nota tħassru.","{count} nota tħassru."],
+        "_{count} note_::_{count} notes_": ["{count} nota","{count} noti","{count} nota","{count} nota"],
         "{count} note": "{count} nota",
         "{count} notes": "{count} noti",
         "{count} note deleted.": "{count} nota tħassret.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Il-korp ta' governanza tal-punt tal-aġenda tal-karta, ikkupjat mill-punt fil-ħażna. Ir-regola tal-qari ta' karta mhux pubblika tammetti l-membri tal-korp permezz tiegħu.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "L-ids tal-utenti Nextcloud li jistgħu jaqraw il-karta waqt li ma tkunx pubblika: il-qarrejja awtorizzati tal-punt tal-aġenda tagħha, ikkupjati mill-punt fil-ħażna."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

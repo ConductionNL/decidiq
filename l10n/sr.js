@@ -3313,7 +3313,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Само јавна гласања о објављеним одлукама. Тајна гласања се овде не приказују.",
         "No.": "Бр.",
         "The agenda of this meeting has not been published yet.": "Дневни ред ове седнице још није објављен.",
-        "_in %n open vote_::_in %n open votes_": ["у %n отвореном гласању","у %n отворених гласања"],
+        "_in %n open vote_::_in %n open votes_": ["у %n отвореном гласању","у %n отворена гласања","у %n отворених гласања"],
         "Go to": "Иди на",
         "Selection": "Избор",
         "Meeting calendar": "Календар седница",
@@ -3455,7 +3455,7 @@ OC.L10N.register(
         "Overview": "Преглед",
         "%n sub-goal, of which {achieved} reached": "%n подциљ, од тога {achieved} остварен",
         "%n sub-goals, of which {achieved} reached": "%n подциљева, од тога {achieved} остварено",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n подциљ, од тога {achieved} остварен","%n подциљева, од тога {achieved} остварено"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n подциљ, од тога {achieved} остварено","%n подциља, од тога {achieved} остварено","%n подциљева, од тога {achieved} остварено"],
         "This motion has no text yet.": "Овај предлог још нема текст.",
         "To line": "До реда",
         "Your recommendation is listed under Recommended changes.": "Ваша препорука је наведена међу препорученим изменама.",
@@ -3881,8 +3881,8 @@ OC.L10N.register(
         "My notes": "Моје белешке",
         "My faction": "Моја фракција",
         "Whole body": "Цело тело",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} белешка обрисана.","{count} белешака обрисано."],
-        "_{count} note_::_{count} notes_": ["{count} белешка","{count} белешака"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} белешка обрисана.","{count} белешке обрисане.","{count} белешака обрисано."],
+        "_{count} note_::_{count} notes_": ["{count} белешка","{count} белешке","{count} белешака"],
         "{count} note": "{count} белешка",
         "{count} notes": "{count} белешака",
         "{count} note deleted.": "{count} белешка обрисана.",
@@ -4494,5 +4494,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Управно тело тачке дневног реда материјала, копирано са тачке при чувању. Правило читања нејавног материјала преко њега пушта чланове тела.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud кориснички ИД-ови који могу да читају материјал док није јаван: овлашћени читаоци његове тачке дневног реда, копирани са тачке при чувању."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

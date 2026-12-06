@@ -325,5 +325,6 @@
         "A sync conflict on %s has been open for more than seven days": "Μια σύγκρουση συγχρονισμού στο %s παραμένει ανοιχτή για περισσότερες από επτά ημέρες",
         "Enter the merged value.": "Εισαγάγετε τη συγχωνευμένη τιμή."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

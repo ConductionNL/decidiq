@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Vótaí oscailte ar chinntí foilsithe amháin. Ní thaispeántar vótaí rúnda anseo.",
         "No.": "Uimh.",
         "The agenda of this meeting has not been published yet.": "Níor foilsíodh clár oibre an chruinnithe seo fós.",
-        "_in %n open vote_::_in %n open votes_": ["i %n vóta oscailte","i %n vóta oscailte"],
+        "_in %n open vote_::_in %n open votes_": ["i %n vóta oscailte","i %n vóta oscailte","i %n vóta oscailte"],
         "Go to": "Téigh chuig",
         "Selection": "Rogha",
         "Meeting calendar": "Féilire cruinnithe",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Forbhreathnú",
         "%n sub-goal, of which {achieved} reached": "%n fho-sprioc, a bhfuil {achieved} bainte amach",
         "%n sub-goals, of which {achieved} reached": "%n fo-sprioc, a bhfuil {achieved} bainte amach",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n fho-sprioc, a bhfuil {achieved} bainte amach","%n fo-sprioc, a bhfuil {achieved} bainte amach"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n fho-sprioc, a bhfuil {achieved} bainte amach","%n fho-sprioc, a bhfuil {achieved} bainte amach","%n fo-sprioc, a bhfuil {achieved} bainte amach"],
         "This motion has no text yet.": "Níl aon téacs ag an rún seo go fóill.",
         "To line": "Go líne",
         "Your recommendation is listed under Recommended changes.": "Tá do mholadh liostaithe faoi Athruithe molta.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Mo nótaí",
         "My faction": "Mo fhraicsiún",
         "Whole body": "An comhlacht ar fad",
-        "_{count} note deleted._::_{count} notes deleted._": ["Scriosadh {count} nóta.","Scriosadh {count} nótaí."],
-        "_{count} note_::_{count} notes_": ["{count} nóta","{count} nótaí"],
+        "_{count} note deleted._::_{count} notes deleted._": ["Scriosadh {count} nóta.","Scriosadh {count} nóta.","Scriosadh {count} nótaí."],
+        "_{count} note_::_{count} notes_": ["{count} nóta","{count} nóta","{count} nótaí"],
         "{count} note": "{count} nóta",
         "{count} notes": "{count} nótaí",
         "{count} note deleted.": "Scriosadh {count} nóta.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "An comhlacht rialachais de mhír chláir oibre an pháipéir, cóipeáilte ón mír ar shábháil. Ligeann riail léitheoireachta páipéir neamhphoiblí baill an chomhlachta isteach tríd.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "IDanna úsáideoirí Nextcloud a fhéadfaidh an páipéar a léamh nuair nach bhfuil sé poiblí: léitheoirí údaraithe a mhíre chláir oibre, cóipeáilte ón mír ar shábháil."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

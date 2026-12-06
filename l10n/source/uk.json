@@ -3314,6 +3314,7 @@
         "The agenda of this meeting has not been published yet.": "Порядок денний цього засідання ще не опубліковано.",
         "_in %n open vote_::_in %n open votes_": [
             "у %n відкритому голосуванні",
+            "у %n відкритих голосуваннях",
             "у %n відкритих голосуваннях"
         ],
         "Go to": "Перейти до",
@@ -3459,6 +3460,7 @@
         "%n sub-goals, of which {achieved} reached": "%n підцілей, з яких досягнуто {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n підціль, з яких досягнуто {achieved}",
+            "%n підцілі, з яких досягнуто {achieved}",
             "%n підцілей, з яких досягнуто {achieved}"
         ],
         "This motion has no text yet.": "Ця пропозиція ще не має тексту.",
@@ -3888,11 +3890,13 @@
         "Whole body": "Весь орган",
         "_{count} note deleted._::_{count} notes deleted._": [
             "Видалено {count} нотатку.",
-            "Видалено нотаток: {count}."
+            "Видалено {count} нотатки.",
+            "Видалено {count} нотаток."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} нотатка",
-            "Нотаток: {count}"
+            "{count} нотатки",
+            "{count} нотаток"
         ],
         "{count} note": "{count} нотатка",
         "{count} notes": "Нотаток: {count}",

@@ -20,7 +20,8 @@ exports[`l10n build and check scripts > l10n-js: --check when current 1`] = `
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.js": "OC.L10N.register(
@@ -82,7 +83,8 @@ exports[`l10n build and check scripts > l10n-js: --check when stale 1`] = `
     "l10n/en.js": "old
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.json": "{
@@ -142,7 +144,8 @@ exports[`l10n build and check scripts > l10n-js: --check with a stale server sli
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.js": "OC.L10N.register(
@@ -201,7 +204,8 @@ exports[`l10n build and check scripts > l10n-js: --check with one stale 1`] = `
     "l10n/en.js": "old
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.js": "OC.L10N.register(
@@ -271,7 +275,8 @@ exports[`l10n build and check scripts > l10n-js: catalogue does not parse 1`] = 
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/source/en.json": "{
@@ -316,7 +321,8 @@ exports[`l10n build and check scripts > l10n-js: catalogue without translations 
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/source/en.json": "{
@@ -356,7 +362,8 @@ exports[`l10n build and check scripts > l10n-js: empty translations 1`] = `
 )
 ",
     "l10n/de.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/source/de.json": "{
@@ -438,7 +445,8 @@ exports[`l10n build and check scripts > l10n-js: rewrites only the stale one 1`]
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.js": "OC.L10N.register(
@@ -506,7 +514,8 @@ exports[`l10n build and check scripts > l10n-js: writes every catalogue 1`] = `
 )
 ",
     "l10n/en.json": "{
-    "translations": {}
+    "translations": {},
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }
 ",
     "l10n/nl.js": "OC.L10N.register(

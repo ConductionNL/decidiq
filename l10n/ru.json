@@ -271,6 +271,7 @@
         "The agenda of this meeting has not been published yet.": "Повестка этого заседания ещё не опубликована.",
         "_in %n open vote_::_in %n open votes_": [
             "в %n открытом голосовании",
+            "в %n открытых голосованиях",
             "в %n открытых голосованиях"
         ],
         "Regular meeting": "Очередное заседание",
@@ -326,5 +327,6 @@
         "A sync conflict on %s has been open for more than seven days": "Конфликт синхронизации по %s открыт более семи дней",
         "Enter the merged value.": "Введите объединённое значение."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

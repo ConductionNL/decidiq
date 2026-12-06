@@ -269,7 +269,6 @@
         "Only open votes on published decisions. Secret votes are not shown here.": "Yalnızca yayımlanmış kararlardaki açık oylamalar. Gizli oylamalar burada gösterilmez.",
         "The agenda of this meeting has not been published yet.": "Bu toplantının gündemi henüz yayımlanmadı.",
         "_in %n open vote_::_in %n open votes_": [
-            "%n açık oylamada",
             "%n açık oylamada"
         ],
         "Regular meeting": "Olağan toplantı",
@@ -325,5 +324,6 @@
         "A sync conflict on %s has been open for more than seven days": "%s üzerindeki bir eşitleme çakışması yedi günden uzun süredir açık",
         "Enter the merged value.": "Birleştirilmiş değeri girin."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=1; plural=0;"
 }

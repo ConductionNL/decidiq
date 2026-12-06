@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Yalnızca yayımlanmış kararlardaki açık oylamalar. Gizli oylamalar burada gösterilmez.",
         "No.": "No.",
         "The agenda of this meeting has not been published yet.": "Bu toplantının gündemi henüz yayımlanmadı.",
-        "_in %n open vote_::_in %n open votes_": ["%n açık oylamada","%n açık oylamada"],
+        "_in %n open vote_::_in %n open votes_": ["%n açık oylamada"],
         "Go to": "Git",
         "Selection": "Seçim",
         "Meeting calendar": "Toplantı takvimi",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Genel bakış",
         "%n sub-goal, of which {achieved} reached": "%n alt hedef, bunların {achieved} tanesine ulaşıldı",
         "%n sub-goals, of which {achieved} reached": "%n alt hedef, bunların {achieved} tanesine ulaşıldı",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n alt hedef, bunların {achieved} tanesine ulaşıldı","%n alt hedef, bunların {achieved} tanesine ulaşıldı"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n alt hedef, bunların {achieved} tanesine ulaşıldı"],
         "This motion has no text yet.": "Bu önergenin henüz metni yok.",
         "To line": "Bitiş satırı",
         "Your recommendation is listed under Recommended changes.": "Öneriniz Önerilen değişiklikler altında listelenir.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Notlarım",
         "My faction": "Grubum",
         "Whole body": "Tüm organ",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} not silindi.","{count} not silindi."],
-        "_{count} note_::_{count} notes_": ["{count} not","{count} not"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} not silindi."],
+        "_{count} note_::_{count} notes_": ["{count} not"],
         "{count} note": "{count} not",
         "{count} notes": "{count} not",
         "{count} note deleted.": "{count} not silindi.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Belgenin gündem maddesinin yönetişim organı; kayıtta maddeden kopyalanır. Kamuya açık olmayan bir belgenin okuma kuralı, organın üyelerini bunun üzerinden kabul eder.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Belge kamuya açık olmadığında onu okuyabilen Nextcloud kullanıcı kimlikleri: gündem maddesinin yetkili okuyucuları, kayıtta maddeden kopyalanır."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=1; plural=0;"
 )

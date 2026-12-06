@@ -3344,6 +3344,7 @@
         "The agenda of this meeting has not been published yet.": "Dnevni red ovog sastanka još nije objavljen.",
         "_in %n open vote_::_in %n open votes_": [
             "u %n otvorenom glasanju",
+            "u %n otvorena glasanja",
             "u %n otvorenih glasanja"
         ],
         "Go to": "Idi na",
@@ -3525,6 +3526,7 @@
         "%n sub-goals, of which {achieved} reached": "%n podciljeva, od kojih je ostvareno: {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n podcilj, od kojih je ostvareno: {achieved}",
+            "%n podcilja, od kojih je ostvareno: {achieved}",
             "%n podciljeva, od kojih je ostvareno: {achieved}"
         ],
         "This motion has no text yet.": "Ovaj prijedlog još nema teksta.",
@@ -3953,10 +3955,12 @@
         "Whole body": "Cijelo tijelo",
         "_{count} note deleted._::_{count} notes deleted._": [
             "Izbrisana je {count} bilješka.",
+            "Izbrisane su {count} bilješke.",
             "Izbrisano je {count} bilješki."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} bilješka",
+            "{count} bilješke",
             "{count} bilješki"
         ],
         "{count} note": "{count} bilješka",

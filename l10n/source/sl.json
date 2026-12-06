@@ -3314,6 +3314,8 @@
         "The agenda of this meeting has not been published yet.": "Dnevni red te seje še ni objavljen.",
         "_in %n open vote_::_in %n open votes_": [
             "v %n odprtem glasovanju",
+            "v %n odprtih glasovanjih",
+            "v %n odprtih glasovanjih",
             "v %n odprtih glasovanjih"
         ],
         "Go to": "Pojdi na",
@@ -3459,6 +3461,8 @@
         "%n sub-goals, of which {achieved} reached": "%n podciljev, od tega {achieved} doseženih",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n podcilj, od tega {achieved} dosežen",
+            "%n podcilja, od tega {achieved} dosežena",
+            "%n podcilji, od tega {achieved} doseženi",
             "%n podciljev, od tega {achieved} doseženih"
         ],
         "This motion has no text yet.": "Ta predlog še nima besedila.",
@@ -3888,10 +3892,14 @@
         "Whole body": "Celoten organ",
         "_{count} note deleted._::_{count} notes deleted._": [
             "{count} zapisek izbrisan.",
+            "{count} zapiska izbrisana.",
+            "{count} zapiski izbrisani.",
             "{count} zapiskov izbrisanih."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} zapisek",
+            "{count} zapiska",
+            "{count} zapiski",
             "{count} zapiskov"
         ],
         "{count} note": "{count} zapisek",

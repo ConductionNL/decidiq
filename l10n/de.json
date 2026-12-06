@@ -323,5 +323,6 @@
         "A sync conflict on %s has been open for more than seven days": "Ein Synchronisationskonflikt bei %s ist seit mehr als sieben Tagen offen",
         "Enter the merged value.": "Geben Sie den zusammengeführten Wert ein."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

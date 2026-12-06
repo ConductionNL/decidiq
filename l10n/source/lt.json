@@ -3344,6 +3344,7 @@
         "The agenda of this meeting has not been published yet.": "Šio susirinkimo darbotvarkė dar nepaskelbta.",
         "_in %n open vote_::_in %n open votes_": [
             "%n atvirame balsavime",
+            "%n atviruose balsavimuose",
             "%n atviruose balsavimuose"
         ],
         "Go to": "Eiti į",
@@ -3525,7 +3526,8 @@
         "%n sub-goals, of which {achieved} reached": "%n antriniai tikslai, iš jų pasiekta {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n antrinis tikslas, iš jų pasiekta {achieved}",
-            "%n antriniai tikslai, iš jų pasiekta {achieved}"
+            "%n antriniai tikslai, iš jų pasiekta {achieved}",
+            "%n antrinių tikslų, iš jų pasiekta {achieved}"
         ],
         "This motion has no text yet.": "Šis pasiūlymas dar neturi teksto.",
         "To line": "Iki eilutės",
@@ -3953,11 +3955,13 @@
         "Whole body": "Visas organas",
         "_{count} note deleted._::_{count} notes deleted._": [
             "Ištrinta {count} pastaba.",
-            "Ištrinta pastabų: {count}."
+            "Ištrintos {count} pastabos.",
+            "Ištrinta {count} pastabų."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} pastaba",
-            "Pastabų: {count}"
+            "{count} pastabos",
+            "{count} pastabų"
         ],
         "{count} note": "{count} pastaba",
         "{count} notes": "Pastabų: {count}",

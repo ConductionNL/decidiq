@@ -3343,6 +3343,7 @@
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Šīs sanāksmes darba kārtība vēl nav publicēta.",
         "_in %n open vote_::_in %n open votes_": [
+            "%n atklātos balsojumos",
             "%n atklātā balsojumā",
             "%n atklātos balsojumos"
         ],
@@ -3524,6 +3525,7 @@
         "%n sub-goal, of which {achieved} reached": "%n apakšmērķis, no kuriem sasniegti {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n apakšmērķi, no kuriem sasniegti {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
+            "%n apakšmērķi, no kuriem sasniegti {achieved}",
             "%n apakšmērķis, no kuriem sasniegti {achieved}",
             "%n apakšmērķi, no kuriem sasniegti {achieved}"
         ],
@@ -3952,10 +3954,12 @@
         "My faction": "Mana frakcija",
         "Whole body": "Visa institūcija",
         "_{count} note deleted._::_{count} notes deleted._": [
+            "{count} piezīmes izdzēstas.",
             "{count} piezīme izdzēsta.",
             "{count} piezīmes izdzēstas."
         ],
         "_{count} note_::_{count} notes_": [
+            "{count} piezīmes",
             "{count} piezīme",
             "{count} piezīmes"
         ],

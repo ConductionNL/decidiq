@@ -320,5 +320,6 @@
         "A sync conflict on %s has been open for more than seven days": "En synkroniseringskonflikt för %s har varit öppen i mer än sju dagar",
         "Enter the merged value.": "Ange det sammanfogade värdet."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

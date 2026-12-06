@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Doar voturile deschise la deciziile publicate. Voturile secrete nu sunt afișate aici.",
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Agenda acestei ședințe nu a fost publicată încă.",
-        "_in %n open vote_::_in %n open votes_": ["în %n vot deschis","în %n voturi deschise"],
+        "_in %n open vote_::_in %n open votes_": ["în %n vot deschis","în %n voturi deschise","în %n de voturi deschise"],
         "Go to": "Mergi la",
         "Selection": "Selecție",
         "Meeting calendar": "Calendarul ședințelor",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Prezentare generală",
         "%n sub-goal, of which {achieved} reached": "%n sub-obiectiv, din care {achieved} atins",
         "%n sub-goals, of which {achieved} reached": "%n de sub-obiective, din care {achieved} atinse",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n sub-obiectiv, din care {achieved} atins","%n de sub-obiective, din care {achieved} atinse"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n sub-obiectiv, din care {achieved} atins","%n sub-obiective, din care {achieved} atinse","%n de sub-obiective, din care {achieved} atinse"],
         "This motion has no text yet.": "Această moțiune nu are încă text.",
         "To line": "Până la rândul",
         "Your recommendation is listed under Recommended changes.": "Recomandarea dvs. este listată la Modificări recomandate.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Notele mele",
         "My faction": "Grupul meu",
         "Whole body": "Întregul organ",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} notă ștearsă.","{count} note șterse."],
-        "_{count} note_::_{count} notes_": ["{count} notă","{count} note"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} notă ștearsă.","{count} note șterse.","{count} de note șterse."],
+        "_{count} note_::_{count} notes_": ["{count} notă","{count} note","{count} de note"],
         "{count} note": "{count} notă",
         "{count} notes": "{count} note",
         "{count} note deleted.": "{count} notă ștearsă.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Organul de guvernanță al elementului de agendă al documentului, copiat din element la salvare. Regula de citire a unui document nepublic admite prin el membrii organului.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-urile de utilizator Nextcloud care pot citi documentul cât timp nu este public: cititorii autorizați ai elementului său de agendă, copiați din element la salvare."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

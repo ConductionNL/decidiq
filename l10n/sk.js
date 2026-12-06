@@ -3313,7 +3313,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Len verejné hlasovania o zverejnených rozhodnutiach. Tajné hlasovania sa tu nezobrazujú.",
         "No.": "Č.",
         "The agenda of this meeting has not been published yet.": "Program tohto zasadnutia ešte nebol zverejnený.",
-        "_in %n open vote_::_in %n open votes_": ["v %n otvorenom hlasovaní","v %n otvorených hlasovaniach"],
+        "_in %n open vote_::_in %n open votes_": ["v %n otvorenom hlasovaní","v %n otvorených hlasovaniach","v %n otvorených hlasovaniach"],
         "Go to": "Prejsť na",
         "Selection": "Výber",
         "Meeting calendar": "Kalendár zasadnutí",
@@ -3455,7 +3455,7 @@ OC.L10N.register(
         "Overview": "Prehľad",
         "%n sub-goal, of which {achieved} reached": "%n čiastkový cieľ, z toho {achieved} dosiahnutý",
         "%n sub-goals, of which {achieved} reached": "%n čiastkových cieľov, z toho {achieved} dosiahnutých",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n čiastkový cieľ, z toho {achieved} dosiahnutý","%n čiastkových cieľov, z toho {achieved} dosiahnutých"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n čiastkový cieľ, z toho {achieved} dosiahnutých","%n čiastkové ciele, z toho {achieved} dosiahnutých","%n čiastkových cieľov, z toho {achieved} dosiahnutých"],
         "This motion has no text yet.": "Tento návrh zatiaľ nemá text.",
         "To line": "Do riadka",
         "Your recommendation is listed under Recommended changes.": "Vaše odporúčanie je uvedené v časti Odporúčané zmeny.",
@@ -3881,8 +3881,8 @@ OC.L10N.register(
         "My notes": "Moje poznámky",
         "My faction": "Moja frakcia",
         "Whole body": "Celý orgán",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} poznámka odstránená.","{count} poznámok odstránených."],
-        "_{count} note_::_{count} notes_": ["{count} poznámka","{count} poznámok"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} poznámka odstránená.","{count} poznámky odstránené.","{count} poznámok odstránených."],
+        "_{count} note_::_{count} notes_": ["{count} poznámka","{count} poznámky","{count} poznámok"],
         "{count} note": "{count} poznámka",
         "{count} notes": "{count} poznámok",
         "{count} note deleted.": "{count} poznámka odstránená.",
@@ -4494,5 +4494,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Riadiaci orgán bodu programu podkladu, skopírovaný z bodu pri uložení. Prostredníctvom neho pravidlo čítania neverejného podkladu pripúšťa členov orgánu.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID používateľov Nextcloud, ktorí môžu čítať podklad, kým nie je verejný: oprávnení čitatelia jeho bodu programu, skopírovaní z bodu pri uložení."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

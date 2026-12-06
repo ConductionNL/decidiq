@@ -271,6 +271,7 @@
         "The agenda of this meeting has not been published yet.": "Níor foilsíodh clár oibre an chruinnithe seo fós.",
         "_in %n open vote_::_in %n open votes_": [
             "i %n vóta oscailte",
+            "i %n vóta oscailte",
             "i %n vóta oscailte"
         ],
         "Regular meeting": "Gnáthchruinniú",
@@ -326,5 +327,6 @@
         "A sync conflict on %s has been open for more than seven days": "Tá coinbhleacht sioncronaithe ar %s oscailte le breis agus seacht lá",
         "Enter the merged value.": "Cuir isteach an luach cumaisc."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 }

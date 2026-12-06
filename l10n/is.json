@@ -325,5 +325,6 @@
         "A sync conflict on %s has been open for more than seven days": "Samstillingarárekstur á %s hefur verið opinn í meira en sjö daga",
         "Enter the merged value.": "Sláðu inn sameinaða gildið."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

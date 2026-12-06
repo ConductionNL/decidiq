@@ -267,7 +267,8 @@
         "The agenda of this meeting has not been published yet.": "Agenda acestei ședințe nu a fost publicată încă.",
         "_in %n open vote_::_in %n open votes_": [
             "în %n vot deschis",
-            "în %n voturi deschise"
+            "în %n voturi deschise",
+            "în %n de voturi deschise"
         ],
         "Regular meeting": "Ședință ordinară",
         "Extraordinary meeting": "Ședință extraordinară",
@@ -321,5 +322,6 @@
         "A sync conflict on %s has been open for more than seven days": "Un conflict de sincronizare la %s este deschis de mai bine de șapte zile",
         "Enter the merged value.": "Introduceți valoarea îmbinată."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 }

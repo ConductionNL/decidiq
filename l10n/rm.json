@@ -262,10 +262,8 @@
         "Only open votes on published decisions. Secret votes are not shown here.": "Mo votaziuns publicas en decisiuns publitgadas. Votaziuns secretas na vegnan betg mussadas qua.",
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Las tractandas da questa radunanza n'èn anc betg vegnidas publitgadas.",
-        "_in %n open vote_::_in %n open votes_": [
-            "en %n votaziun averta",
-            "en %n votaziuns avertas"
-        ],
+        "in %n open vote": "en %n votaziun averta",
+        "in %n open votes": "en %n votaziuns avertas",
         "Regular meeting": "Radunanza ordinara",
         "Extraordinary meeting": "Radunanza extraordinara",
         "Committee meeting": "Radunanza da la cumissiun",
@@ -319,5 +317,6 @@
         "A sync conflict on %s has been open for more than seven days": "In conflict da sincronisaziun tar %s è avert dapi dapli che set dis",
         "Enter the merged value.": "Endatai la valur unida."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=1; plural=0;"
 }

@@ -45,14 +45,15 @@
 // catalogues and had .js for none of them, so 35 languages' translations were
 // unreachable on top of the two this script was first written for.
 //
-// pluralForm: taken from the catalogue when it declares one. When it does not,
-// the fallback is the two-form rule `nplurals=2; plural=(n != 1);` — which is
-// what every generated catalogue in this fleet already carries, including for
-// languages that genuinely have more forms (cs, pl, ru). That is a known
-// simplification, not a verified per-language rule: a catalogue that starts
-// using plural strings in such a language needs its real rule declared in the
-// JSON, which this script will then honour.
-//
+// pluralForm: taken from the catalogue when it declares one, else the
+// language's rule from scripts/l10n-plural-rules.js, which mirrors the
+// per-language table @nextcloud/l10n uses in the browser. The old fallback was
+// the two-form rule for every language, so Polish, Czech, Russian and the
+// other three- and four-form languages carried two-form arrays and the browser
+// rendered a BLANK string for e.g. n=5 in Polish (it asks for index 2). The
+// rule is written into both the .js (the browser) and the server .json (PHP's
+// IL10N reads pluralForm from it).
+
 // Usage:
 //   node scripts/build-l10n-js.js            (npm run l10n:build)
 //   node scripts/build-l10n-js.js --check    exit 1 if any generated file is stale
@@ -68,8 +69,7 @@ const path = require('path')
 
 const REPO_ROOT = path.resolve(__dirname, '..')
 
-/** Fallback when a catalogue declares no pluralForm — see the header note. */
-const DEFAULT_PLURAL_FORM = 'nplurals=2; plural=(n != 1);'
+const { pluralFormFor } = require('./l10n-plural-rules.js')
 const L10N_DIR = path.join(REPO_ROOT, 'l10n')
 const SOURCE_DIR = path.join(L10N_DIR, 'source')
 
@@ -178,7 +178,7 @@ function renderBackendJson(doc, translations) {
  * Render one catalogue as the `OC.L10N.register` call the browser expects.
  *
  * @param {string} id - the app id to register under
- * @param {object} doc - the catalogue to serve: translations and an optional pluralForm
+ * @param {object} doc - the catalogue to serve: translations and its pluralForm
  * @return {string} the .js file body
  */
 function renderJs(id, doc) {
@@ -195,7 +195,7 @@ function renderJs(id, doc) {
 		'    {',
 		body,
 		'    },',
-		`    ${JSON.stringify(doc.pluralForm || DEFAULT_PLURAL_FORM)}`,
+		`    ${JSON.stringify(doc.pluralForm || pluralFormFor(SOURCE_LOCALE))}`,
 		')',
 		'',
 	].join('\n')
@@ -296,7 +296,8 @@ function syncFile(rel, rendered, keys, run) {
  * @param {{id: string, check: boolean, stale: string[], literals: Set<string>}} run - the app id, the mode, the stale list and the server tree's literals
  */
 function syncLocale(locale, run) {
-	const doc = readCatalogue(locale)
+	const source = readCatalogue(locale)
+	const doc = { ...source, pluralForm: source.pluralForm || pluralFormFor(locale) }
 	// Per locale, from that locale's own keys: a catalogue can carry a key
 	// English lacks, and PHP translates it all the same.
 	const backendKeys = new Set(run.backend.backendKeys(Object.keys(doc.translations), run.literals))
