@@ -1345,6 +1345,11 @@
         "Standard": "Standard",
         "Sample": "Valim",
         "{count} pages, {date}": "{count} lehte, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} leid",
+            "{count} leidu"
+        ],
+        "{count} finding": "{count} leid",
         "{count} findings": "{count} leidu",
         "Finding": "Leid",
         "Page": "Leht",
@@ -3086,6 +3091,11 @@
         "{actor}, with {substitute} standing in": "{actor}, asendajaks {substitute}",
         "{count} decision": "{count} otsus",
         "{count} decisions": "{count} otsust",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided}/{total} etappi otsustatud",
+            "{decided}/{total} etappi otsustatud"
+        ],
+        "{decided} of {total} stage decided": "{decided}/{total} etappi otsustatud",
         "{decided} of {total} stages decided": "{decided}/{total} etappi otsustatud",
         "{holders} of {required}": "{holders}/{required}",
         "{n} already on Deck": "{n} juba Deckis",

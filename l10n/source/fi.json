@@ -1345,6 +1345,11 @@
         "Standard": "Standardi",
         "Sample": "Otos",
         "{count} pages, {date}": "{count} sivua, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} havainto",
+            "{count} havaintoa"
+        ],
+        "{count} finding": "{count} havainto",
         "{count} findings": "{count} havaintoa",
         "Finding": "Havainto",
         "Page": "Sivu",
@@ -3086,6 +3091,11 @@
         "{actor}, with {substitute} standing in": "{actor}, sijaisena {substitute}",
         "{count} decision": "{count} päätös",
         "{count} decisions": "{count} päätöstä",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided}/{total} vaihetta päätetty",
+            "{decided}/{total} vaihetta päätetty"
+        ],
+        "{decided} of {total} stage decided": "{decided}/{total} vaihetta päätetty",
         "{decided} of {total} stages decided": "{decided}/{total} vaihetta päätetty",
         "{holders} of {required}": "{holders}/{required}",
         "{n} already on Deck": "{n} jo Deckissä",

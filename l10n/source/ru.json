@@ -1350,6 +1350,12 @@
         "Standard": "Стандарт",
         "Sample": "Выборка",
         "{count} pages, {date}": "{count} страниц, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "Замечаний: {count}",
+            "Замечаний: {count}",
+            "Замечаний: {count}"
+        ],
+        "{count} finding": "Замечаний: {count}",
         "{count} findings": "Замечаний: {count}",
         "Finding": "Замечание",
         "Page": "Страница",
@@ -3091,6 +3097,12 @@
         "{actor}, with {substitute} standing in": "{actor}, замещает {substitute}",
         "{count} decision": "Решений: {count}",
         "{count} decisions": "Решений: {count}",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Решено этапов: {decided} из {total}",
+            "Решено этапов: {decided} из {total}",
+            "Решено этапов: {decided} из {total}"
+        ],
+        "{decided} of {total} stage decided": "Решено этапов: {decided} из {total}",
         "{decided} of {total} stages decided": "Решено этапов: {decided} из {total}",
         "{holders} of {required}": "{holders} из {required}",
         "{n} already on Deck": "Уже в Deck: {n}",

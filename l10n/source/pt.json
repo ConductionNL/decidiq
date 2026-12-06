@@ -1345,6 +1345,11 @@
         "Standard": "Norma",
         "Sample": "Amostra",
         "{count} pages, {date}": "{count} páginas, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} constatação",
+            "{count} constatações"
+        ],
+        "{count} finding": "{count} constatação",
         "{count} findings": "{count} constatações",
         "Finding": "Constatação",
         "Page": "Página",
@@ -3086,6 +3091,11 @@
         "{actor}, with {substitute} standing in": "{actor}, substituído por {substitute}",
         "{count} decision": "{count} decisão",
         "{count} decisions": "{count} decisões",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} de {total} fase decidida",
+            "{decided} de {total} fases decididas"
+        ],
+        "{decided} of {total} stage decided": "{decided} de {total} fase decidida",
         "{decided} of {total} stages decided": "{decided} de {total} fases decididas",
         "{holders} of {required}": "{holders} de {required}",
         "{n} already on Deck": "{n} já no Deck",

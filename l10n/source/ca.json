@@ -836,6 +836,11 @@
         "Standard": "Norma",
         "Sample": "Mostra",
         "{count} pages, {date}": "{count} pàgines, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} troballa",
+            "{count} troballes"
+        ],
+        "{count} finding": "{count} troballa",
         "{count} findings": "{count} troballes",
         "Finding": "Troballa",
         "Page": "Pàgina",
@@ -2976,6 +2981,11 @@
         ],
         "{count} member imported.": "S'ha importat {count} membre.",
         "{count} members imported.": "S'han importat {count} membres.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} de {total} fase decidida",
+            "{decided} de {total} fases decidides"
+        ],
+        "{decided} of {total} stage decided": "{decided} de {total} fase decidida",
         "{decided} of {total} stages decided": "{decided} de {total} fases decidides",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} a favor, {against} en contra, {abstain} abstencions",
         "{from} to {to}": "De {from} a {to}",

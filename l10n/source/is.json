@@ -1345,6 +1345,11 @@
         "Standard": "Staðall",
         "Sample": "Úrtak",
         "{count} pages, {date}": "{count} síður, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} athugasemd",
+            "{count} athugasemdir"
+        ],
+        "{count} finding": "{count} athugasemd",
         "{count} findings": "{count} athugasemdir",
         "Finding": "Athugasemd",
         "Page": "Síða",
@@ -3086,6 +3091,11 @@
         "{actor}, with {substitute} standing in": "{actor}, með {substitute} sem staðgengil",
         "{count} decision": "{count} ákvörðun",
         "{count} decisions": "{count} ákvarðanir",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} af {total} áfanga ákveðinn",
+            "{decided} af {total} áföngum ákveðnir"
+        ],
+        "{decided} of {total} stage decided": "{decided} af {total} áfanga ákveðinn",
         "{decided} of {total} stages decided": "{decided} af {total} áföngum ákveðnir",
         "{holders} of {required}": "{holders} af {required}",
         "{n} already on Deck": "{n} þegar í Deck",

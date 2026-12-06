@@ -854,6 +854,11 @@
         "Standard": "Standard",
         "Sample": "Sample",
         "{count} pages, {date}": "{count} pages, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} finding",
+            "{count} findings"
+        ],
+        "{count} finding": "{count} finding",
         "{count} findings": "{count} findings",
         "Finding": "Finding",
         "Page": "Page",
@@ -3275,6 +3280,11 @@
         ],
         "{count} member imported.": "{count} member imported.",
         "{count} members imported.": "{count} members imported.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} of {total} stage decided",
+            "{decided} of {total} stages decided"
+        ],
+        "{decided} of {total} stage decided": "{decided} of {total} stage decided",
         "{decided} of {total} stages decided": "{decided} of {total} stages decided",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} for, {against} against, {abstain} abstain",
         "{from} to {to}": "{from} to {to}",

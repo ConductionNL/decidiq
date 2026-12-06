@@ -1345,6 +1345,11 @@
         "Standard": "Standardi",
         "Sample": "Mostra",
         "{count} pages, {date}": "{count} faqe, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} gjetje",
+            "{count} gjetje"
+        ],
+        "{count} finding": "{count} gjetje",
         "{count} findings": "{count} gjetje",
         "Finding": "Gjetje",
         "Page": "Faqe",
@@ -3086,6 +3091,11 @@
         "{actor}, with {substitute} standing in": "{actor}, me {substitute} si zëvendës",
         "{count} decision": "{count} vendim",
         "{count} decisions": "{count} vendime",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} nga {total} fazë e vendosur",
+            "{decided} nga {total} faza të vendosura"
+        ],
+        "{decided} of {total} stage decided": "{decided} nga {total} fazë e vendosur",
         "{decided} of {total} stages decided": "{decided} nga {total} faza të vendosura",
         "{holders} of {required}": "{holders} nga {required}",
         "{n} already on Deck": "{n} tashmë në Deck",

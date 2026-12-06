@@ -1345,6 +1345,11 @@
         "Standard": "Norma",
         "Sample": "Muestra",
         "{count} pages, {date}": "{count} páginas, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} hallazgo",
+            "{count} hallazgos"
+        ],
+        "{count} finding": "{count} hallazgo",
         "{count} findings": "{count} hallazgos",
         "Finding": "Hallazgo",
         "Page": "Página",
@@ -3166,6 +3171,11 @@
         "{actor}, with {substitute} standing in": "{actor}, con {substitute} como sustituto",
         "{count} decision": "{count} decisión",
         "{count} decisions": "{count} decisiones",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} de {total} etapa decidida",
+            "{decided} de {total} etapas decididas"
+        ],
+        "{decided} of {total} stage decided": "{decided} de {total} etapa decidida",
         "{decided} of {total} stages decided": "{decided} de {total} etapas decididas",
         "{n} already on Deck": "{n} ya en Deck",
         "_{n} card created_::_{n} cards created_": [

@@ -836,6 +836,11 @@
         "Standard": "Norm",
         "Sample": "Stéchprouf",
         "{count} pages, {date}": "{count} Säiten, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} Befund",
+            "{count} Befunder"
+        ],
+        "{count} finding": "{count} Befund",
         "{count} findings": "{count} Befunder",
         "Finding": "Befund",
         "Page": "Säit",
@@ -2976,6 +2981,11 @@
         ],
         "{count} member imported.": "{count} Member importéiert.",
         "{count} members imported.": "{count} Memberen importéiert.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} vun {total} Phas entscheet",
+            "{decided} vun {total} Phasen entscheet"
+        ],
+        "{decided} of {total} stage decided": "{decided} vun {total} Phas entscheet",
         "{decided} of {total} stages decided": "{decided} vun {total} Phasen entscheet",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} dofir, {against} dergéint, {abstain} Enthalungen",
         "{from} to {to}": "{from} bis {to}",

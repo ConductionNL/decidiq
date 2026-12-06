@@ -93,7 +93,7 @@
 					</span>
 					<span class="decidiq-route__progress-label">
 						{{
-							t('decidiq', '{decided} of {total} stages decided', {
+							n('decidiq', '{decided} of {total} stage decided', '{decided} of {total} stages decided', stages.length, {
 								decided: decidedCount,
 								total: stages.length,
 							})

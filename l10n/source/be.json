@@ -836,6 +836,12 @@
         "Standard": "Стандарт",
         "Sample": "Выбарка",
         "{count} pages, {date}": "{count} старонак, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "Вынікаў праверкі: {count}",
+            "Вынікаў праверкі: {count}",
+            "Вынікаў праверкі: {count}"
+        ],
+        "{count} finding": "Вынікаў праверкі: {count}",
         "{count} findings": "Вынікаў праверкі: {count}",
         "Finding": "Заўвага",
         "Page": "Старонка",
@@ -2979,6 +2985,12 @@
         ],
         "{count} member imported.": "Імпартавана членаў: {count}.",
         "{count} members imported.": "Імпартавана членаў: {count}.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Вырашана {decided} з {total} этапа",
+            "Вырашана {decided} з {total} этапаў",
+            "Вырашана {decided} з {total} этапаў"
+        ],
+        "{decided} of {total} stage decided": "Вырашана {decided} з {total} этапа",
         "{decided} of {total} stages decided": "Вырашана {decided} з {total} этапаў",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: за {for}, супраць {against}, устрымаліся {abstain}",
         "{from} to {to}": "з {from} па {to}",
