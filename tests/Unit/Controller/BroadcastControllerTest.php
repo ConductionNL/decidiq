@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -104,11 +105,12 @@ final class BroadcastControllerTest extends TestCase {
 	/**
 	 * The controller as a given account sees it.
 	 *
-	 * @param string|null $uid The signed-in account, null for none.
+	 * @param string|null $uid  The signed-in account, null for none.
+	 * @param IL10N|null  $l10n The translator, null for none.
 	 *
 	 * @return BroadcastController
 	 */
-	private function controller(?string $uid): BroadcastController {
+	private function controller(?string $uid, ?IL10N $l10n=null): BroadcastController {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(fn (int|string $id): ?ObjectEntity => (isset($this->world->objects[(string)$id]) === true ? $this->entity(id: (string)$id) : null));
 		$objects->method('findAll')->willReturnCallback(fn (array $config=[]): array => array_map(fn (string $id): ObjectEntity => $this->entity(id: $id), $this->world->match(config: $config)));
@@ -159,6 +161,7 @@ final class BroadcastControllerTest extends TestCase {
 				time: $time,
 				streaming: new StreamingClient(objectService: $objects, container: $container, answers: new SigningAnswer()),
 			),
+			l10n: $l10n,
 		);
 	}//end controller()
 
@@ -288,6 +291,25 @@ final class BroadcastControllerTest extends TestCase {
 		$this->assertSame(422, $response->getStatus());
 		$this->assertSame(['message' => 'Only a public meeting can be broadcast'], $response->getData());
 	}//end testAMeetingThatIsNotPublicAnswers422()
+
+	/**
+	 * A refusal reaches the secretary in their own language.
+	 *
+	 * @return void
+	 */
+	public function testARefusalIsTranslated(): void {
+		$this->world->objects[$this->meeting]['data']['isPublic'] = false;
+		$broadcast = $this->world->put(schema: 'meeting-broadcast', data: ['meeting' => $this->meeting, 'lifecycle' => 'planned']);
+		$l10n      = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text): string => ($text === 'Only a public meeting can be broadcast' ? 'Alleen een openbare vergadering kan worden uitgezonden' : $text)
+		);
+
+		$response = $this->controller(uid: 'griffier', l10n: $l10n)->start(id: $broadcast);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['message' => 'Alleen een openbare vergadering kan worden uitgezonden'], $response->getData());
+	}//end testARefusalIsTranslated()
 
 	/**
 	 * The secretary's subtitle requests reach the caption service, and its
