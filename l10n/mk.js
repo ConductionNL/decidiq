@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Активноста не можеше да се евидентира.",
         "Chair or secretary role required for this meeting": "Потребна е улога на претседавач или секретар на оваа седница",
         "Agenda item not found.": "Точката од дневниот ред не е пронајдена.",
-        "Governance-body authority required": "Потребно е овластување во управното тело"
+        "Governance-body authority required": "Потребно е овластување во управното тело",
+        "The record was not found.": "Записот не е пронајден.",
+        "Add at least one signer first.": "Прво додајте барем еден потписник.",
+        "Sent for signature.": "Испратено на потпис.",
+        "Already signed.": "Веќе потпишано.",
+        "This record is not out for signature.": "Овој запис не е испратен на потпис.",
+        "The signed copy is stored.": "Потпишаната копија е зачувана.",
+        "The motion does not belong to this meeting": "Предлогот не припаѓа на оваа седница",
+        "The revoted round is not a round on this motion": "Повторениот круг на гласање не е круг за овој предлог",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Забрзаниот круг може да го отвори само претседавачот или улога што ја дозволува политиката за итност.",
+        "Only an urgent decision has an expedited round.": "Само итна одлука има забрзан круг."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

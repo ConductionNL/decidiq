@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Не вдалося зареєструвати дію.",
         "Chair or secretary role required for this meeting": "Потрібна роль голови або секретаря цього засідання",
         "Agenda item not found.": "Пункт порядку денного не знайдено.",
-        "Governance-body authority required": "Потрібні повноваження в органі управління"
+        "Governance-body authority required": "Потрібні повноваження в органі управління",
+        "The record was not found.": "Запис не знайдено.",
+        "Add at least one signer first.": "Спершу додайте принаймні одного підписанта.",
+        "Sent for signature.": "Надіслано на підпис.",
+        "Already signed.": "Уже підписано.",
+        "This record is not out for signature.": "Цей запис не надіслано на підпис.",
+        "The signed copy is stored.": "Підписану копію збережено.",
+        "The motion does not belong to this meeting": "Пропозиція не належить до цього засідання",
+        "The revoted round is not a round on this motion": "Раунд повторного голосування не є раундом щодо цієї пропозиції",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Відкрити прискорений раунд може лише голова або роль, яку дозволяє політика терміновості.",
+        "Only an urgent decision has an expedited round.": "Прискорений раунд має лише термінове рішення."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

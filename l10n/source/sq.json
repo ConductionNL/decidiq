@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Veprimi nuk mund të regjistrohej.",
         "Chair or secretary role required for this meeting": "Kërkohet roli i kryetarit ose i sekretarit të kësaj mbledhjeje",
         "Agenda item not found.": "Pika e rendit të ditës nuk u gjet.",
-        "Governance-body authority required": "Kërkohet autoritet në organin drejtues"
+        "Governance-body authority required": "Kërkohet autoritet në organin drejtues",
+        "The record was not found.": "Regjistrimi nuk u gjet.",
+        "Add at least one signer first.": "Fillimisht shtoni të paktën një nënshkrues.",
+        "Sent for signature.": "U dërgua për nënshkrim.",
+        "Already signed.": "Tashmë i nënshkruar.",
+        "This record is not out for signature.": "Ky regjistrim nuk është dërguar për nënshkrim.",
+        "The signed copy is stored.": "Kopja e nënshkruar është ruajtur.",
+        "The motion does not belong to this meeting": "Mocioni nuk i përket kësaj mbledhjeje",
+        "The revoted round is not a round on this motion": "Raundi i rivotuar nuk është raund për këtë mocion",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Vetëm kryetari ose një rol që e lejon politika e urgjencës mund ta hapë raundin e përshpejtuar.",
+        "Only an urgent decision has an expedited round.": "Vetëm një vendim urgjent ka raund të përshpejtuar."
     },
     "plurals": null
 }

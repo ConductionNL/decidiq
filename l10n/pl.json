@@ -529,7 +529,17 @@
         "Failed to record action.": "Nie udało się zapisać działania.",
         "Chair or secretary role required for this meeting": "Wymagana jest rola przewodniczącego lub sekretarza tego posiedzenia",
         "Agenda item not found.": "Nie znaleziono punktu porządku obrad.",
-        "Governance-body authority required": "Wymagane są uprawnienia w organie zarządzającym"
+        "Governance-body authority required": "Wymagane są uprawnienia w organie zarządzającym",
+        "The record was not found.": "Nie znaleziono rekordu.",
+        "Add at least one signer first.": "Najpierw dodaj co najmniej jednego sygnatariusza.",
+        "Sent for signature.": "Wysłano do podpisu.",
+        "Already signed.": "Już podpisano.",
+        "This record is not out for signature.": "Ten rekord nie oczekuje na podpis.",
+        "The signed copy is stored.": "Podpisana kopia została zapisana.",
+        "The motion does not belong to this meeting": "Wniosek nie należy do tego spotkania",
+        "The revoted round is not a round on this motion": "Runda ponownego głosowania nie jest rundą dotyczącą tego wniosku",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Przyspieszoną rundę może otworzyć tylko przewodniczący lub rola dopuszczona przez zasady trybu pilnego.",
+        "Only an urgent decision has an expedited round.": "Przyspieszoną rundę ma tylko pilna decyzja."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

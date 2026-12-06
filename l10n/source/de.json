@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Die Maßnahme konnte nicht erfasst werden.",
         "Chair or secretary role required for this meeting": "Dafür ist die Rolle Vorsitz oder Schriftführung dieser Sitzung erforderlich",
         "Agenda item not found.": "Tagesordnungspunkt nicht gefunden.",
-        "Governance-body authority required": "Dafür ist eine Befugnis im Gremium erforderlich"
+        "Governance-body authority required": "Dafür ist eine Befugnis im Gremium erforderlich",
+        "The record was not found.": "Der Datensatz wurde nicht gefunden.",
+        "Add at least one signer first.": "Fügen Sie zuerst mindestens einen Unterzeichner hinzu.",
+        "Sent for signature.": "Zur Unterschrift gesendet.",
+        "Already signed.": "Bereits unterzeichnet.",
+        "This record is not out for signature.": "Dieser Datensatz liegt nicht zur Unterschrift vor.",
+        "The signed copy is stored.": "Die unterzeichnete Ausfertigung ist gespeichert.",
+        "The motion does not belong to this meeting": "Der Antrag gehört nicht zu dieser Sitzung",
+        "The revoted round is not a round on this motion": "Die wiederholte Runde ist keine Runde zu diesem Antrag",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Nur der Vorsitzende oder eine Rolle, die die Dringlichkeitsregel zulässt, darf das beschleunigte Verfahren eröffnen.",
+        "Only an urgent decision has an expedited round.": "Nur ein dringender Beschluss hat ein beschleunigtes Verfahren."
     },
     "plurals": null
 }

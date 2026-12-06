@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Ukrepa ni bilo mogoče zabeležiti.",
         "Chair or secretary role required for this meeting": "Potrebna je vloga predsednika ali tajnika te seje",
         "Agenda item not found.": "Točke dnevnega reda ni bilo mogoče najti.",
-        "Governance-body authority required": "Potrebno je pooblastilo v upravnem organu"
+        "Governance-body authority required": "Potrebno je pooblastilo v upravnem organu",
+        "The record was not found.": "Zapisa ni mogoče najti.",
+        "Add at least one signer first.": "Najprej dodajte vsaj enega podpisnika.",
+        "Sent for signature.": "Poslano v podpis.",
+        "Already signed.": "Že podpisano.",
+        "This record is not out for signature.": "Ta zapis ni poslan v podpis.",
+        "The signed copy is stored.": "Podpisana kopija je shranjena.",
+        "The motion does not belong to this meeting": "Predlog ne pripada tej seji",
+        "The revoted round is not a round on this motion": "Ponovno glasovani krog ni krog za ta predlog",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Pospešeni krog lahko odpre samo predsedujoči ali vloga, ki jo dovoljuje pravilnik o nujnosti.",
+        "Only an urgent decision has an expedited round.": "Pospešeni krog ima samo nujna odločitev."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

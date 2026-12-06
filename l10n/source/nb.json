@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Tiltaket kunne ikke registreres.",
         "Chair or secretary role required for this meeting": "Rollen som leder eller sekretær for dette møtet er påkrevd",
         "Agenda item not found.": "Saken ble ikke funnet.",
-        "Governance-body authority required": "Myndighet i styringsorganet er påkrevd"
+        "Governance-body authority required": "Myndighet i styringsorganet er påkrevd",
+        "The record was not found.": "Posten ble ikke funnet.",
+        "Add at least one signer first.": "Legg først til minst én underskriver.",
+        "Sent for signature.": "Sendt til signering.",
+        "Already signed.": "Allerede signert.",
+        "This record is not out for signature.": "Denne posten er ikke sendt til signering.",
+        "The signed copy is stored.": "Den signerte kopien er lagret.",
+        "The motion does not belong to this meeting": "Forslaget hører ikke til dette møtet",
+        "The revoted round is not a round on this motion": "Den omavstemte runden er ikke en runde om dette forslaget",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Bare lederen eller en rolle som hasteregelen tillater, kan åpne den fremskyndede runden.",
+        "Only an urgent decision has an expedited round.": "Bare et hastevedtak har en fremskyndet runde."
     },
     "plurals": null
 }

@@ -530,7 +530,17 @@
         "Failed to record action.": "Toimenpidettä ei voitu kirjata.",
         "Chair or secretary role required for this meeting": "Tähän tarvitaan tämän kokouksen puheenjohtajan tai sihteerin rooli",
         "Agenda item not found.": "Esityslistan kohtaa ei löytynyt.",
-        "Governance-body authority required": "Tähän tarvitaan toimivalta hallintoelimessä"
+        "Governance-body authority required": "Tähän tarvitaan toimivalta hallintoelimessä",
+        "The record was not found.": "Tietuetta ei löytynyt.",
+        "Add at least one signer first.": "Lisää ensin vähintään yksi allekirjoittaja.",
+        "Sent for signature.": "Lähetetty allekirjoitettavaksi.",
+        "Already signed.": "Jo allekirjoitettu.",
+        "This record is not out for signature.": "Tämä tietue ei ole allekirjoitettavana.",
+        "The signed copy is stored.": "Allekirjoitettu kappale on tallennettu.",
+        "The motion does not belong to this meeting": "Ehdotus ei kuulu tähän kokoukseen",
+        "The revoted round is not a round on this motion": "Uusintaäänestyksen kierros ei ole tämän ehdotuksen kierros",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Vain puheenjohtaja tai kiireellisyyssäännön sallima rooli voi avata kiirehdityn kierroksen.",
+        "Only an urgent decision has an expedited round.": "Vain kiireellisellä päätöksellä on kiirehditty kierros."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

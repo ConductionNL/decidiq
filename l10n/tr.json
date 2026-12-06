@@ -529,7 +529,17 @@
         "Failed to record action.": "İşlem kaydedilemedi.",
         "Chair or secretary role required for this meeting": "Bu toplantının başkanı veya sekreteri rolü gereklidir",
         "Agenda item not found.": "Gündem maddesi bulunamadı.",
-        "Governance-body authority required": "Yönetim organında yetki gereklidir"
+        "Governance-body authority required": "Yönetim organında yetki gereklidir",
+        "The record was not found.": "Kayıt bulunamadı.",
+        "Add at least one signer first.": "Önce en az bir imzacı ekleyin.",
+        "Sent for signature.": "İmzaya gönderildi.",
+        "Already signed.": "Zaten imzalandı.",
+        "This record is not out for signature.": "Bu kayıt imzaya gönderilmemiş.",
+        "The signed copy is stored.": "İmzalı kopya saklandı.",
+        "The motion does not belong to this meeting": "Önerge bu toplantıya ait değil",
+        "The revoted round is not a round on this motion": "Yeniden oylanan tur bu önergeye ait bir tur değil",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Hızlandırılmış turu yalnızca başkan veya aciliyet politikasının izin verdiği bir rol açabilir.",
+        "Only an urgent decision has an expedited round.": "Yalnızca acil bir kararın hızlandırılmış turu olur."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

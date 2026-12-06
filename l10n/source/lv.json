@@ -4753,7 +4753,17 @@
         "Failed to record action.": "Darbību neizdevās reģistrēt.",
         "Chair or secretary role required for this meeting": "Nepieciešama šīs sēdes priekšsēdētāja vai sekretāra loma",
         "Agenda item not found.": "Darba kārtības punkts nav atrasts.",
-        "Governance-body authority required": "Nepieciešamas pilnvaras pārvaldes institūcijā"
+        "Governance-body authority required": "Nepieciešamas pilnvaras pārvaldes institūcijā",
+        "The record was not found.": "Ieraksts netika atrasts.",
+        "Add at least one signer first.": "Vispirms pievienojiet vismaz vienu parakstītāju.",
+        "Sent for signature.": "Nosūtīts parakstīšanai.",
+        "Already signed.": "Jau parakstīts.",
+        "This record is not out for signature.": "Šis ieraksts nav nodots parakstīšanai.",
+        "The signed copy is stored.": "Parakstītā kopija ir saglabāta.",
+        "The motion does not belong to this meeting": "Priekšlikums nepieder šai sanāksmei",
+        "The revoted round is not a round on this motion": "Atkārtotās balsošanas kārta nav šī priekšlikuma kārta",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Paātrināto kārtu var atvērt tikai priekšsēdētājs vai loma, ko atļauj steidzamības politika.",
+        "Only an urgent decision has an expedited round.": "Paātrinātā kārta ir tikai steidzamam lēmumam."
     },
     "plurals": null
 }

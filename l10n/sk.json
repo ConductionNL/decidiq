@@ -530,7 +530,17 @@
         "Failed to record action.": "Opatrenie sa nepodarilo zaznamenať.",
         "Chair or secretary role required for this meeting": "Vyžaduje sa rola predsedu alebo tajomníka tohto zasadnutia",
         "Agenda item not found.": "Bod programu sa nenašiel.",
-        "Governance-body authority required": "Vyžaduje sa oprávnenie v riadiacom orgáne"
+        "Governance-body authority required": "Vyžaduje sa oprávnenie v riadiacom orgáne",
+        "The record was not found.": "Záznam sa nenašiel.",
+        "Add at least one signer first.": "Najprv pridajte aspoň jedného podpisujúceho.",
+        "Sent for signature.": "Odoslané na podpis.",
+        "Already signed.": "Už podpísané.",
+        "This record is not out for signature.": "Tento záznam nie je predložený na podpis.",
+        "The signed copy is stored.": "Podpísaná kópia je uložená.",
+        "The motion does not belong to this meeting": "Návrh nepatrí k tomuto zasadnutiu",
+        "The revoted round is not a round on this motion": "Kolo opakovaného hlasovania nie je kolom k tomuto návrhu",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Urýchlené kolo môže otvoriť iba predseda alebo rola, ktorú povoľuje pravidlo naliehavosti.",
+        "Only an urgent decision has an expedited round.": "Urýchlené kolo má iba naliehavé rozhodnutie."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

@@ -527,7 +527,17 @@
         "Failed to record action.": "D'Moossnam konnt net registréiert ginn.",
         "Chair or secretary role required for this meeting": "D'Roll vum President oder Sekretär vun dëser Sëtzung ass néideg",
         "Agenda item not found.": "Dagesuerdnungspunkt net fonnt.",
-        "Governance-body authority required": "Eng Befugnis am Gremium ass néideg"
+        "Governance-body authority required": "Eng Befugnis am Gremium ass néideg",
+        "The record was not found.": "D'Enregistrement gouf net fonnt.",
+        "Add at least one signer first.": "Setzt fir d'éischt mindestens een Ënnerschreiwer derbäi.",
+        "Sent for signature.": "Fir d'Ënnerschrëft geschéckt.",
+        "Already signed.": "Scho ënnerschriwwen.",
+        "This record is not out for signature.": "Dësen Enregistrement ass net fir d'Ënnerschrëft eraus.",
+        "The signed copy is stored.": "Déi ënnerschriwwe Kopie ass gespäichert.",
+        "The motion does not belong to this meeting": "D'Motioun gehéiert net zu dëser Sëtzung",
+        "The revoted round is not a round on this motion": "Déi nei ofgestëmmt Ronn ass keng Ronn iwwer dës Motioun",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Just de President oder eng Roll, déi d'Urgenzreegel erlaabt, kann déi beschleunegt Ronn opmaachen.",
+        "Only an urgent decision has an expedited round.": "Just eng dréngend Decisioun huet eng beschleunegt Ronn."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

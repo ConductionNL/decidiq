@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Действието не можа да бъде записано.",
         "Chair or secretary role required for this meeting": "Изисква се ролята на председател или секретар на това заседание",
         "Agenda item not found.": "Точката от дневния ред не е намерена.",
-        "Governance-body authority required": "Изискват се правомощия в управителния орган"
+        "Governance-body authority required": "Изискват се правомощия в управителния орган",
+        "The record was not found.": "Записът не е намерен.",
+        "Add at least one signer first.": "Първо добавете поне един подписващ.",
+        "Sent for signature.": "Изпратено за подпис.",
+        "Already signed.": "Вече е подписано.",
+        "This record is not out for signature.": "Този запис не е изпратен за подпис.",
+        "The signed copy is stored.": "Подписаното копие е съхранено.",
+        "The motion does not belong to this meeting": "Предложението не принадлежи към това заседание",
+        "The revoted round is not a round on this motion": "Повторно гласуваният кръг не е кръг по това предложение",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Само председателят или роля, разрешена от политиката за спешност, може да открие ускорения кръг.",
+        "Only an urgent decision has an expedited round.": "Само спешно решение има ускорен кръг."
     },
     "plurals": null
 }

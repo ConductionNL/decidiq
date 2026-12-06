@@ -4749,7 +4749,17 @@
         "Failed to record action.": "Δεν ήταν δυνατή η καταγραφή της ενέργειας.",
         "Chair or secretary role required for this meeting": "Απαιτείται ο ρόλος προέδρου ή γραμματέα αυτής της συνεδρίασης",
         "Agenda item not found.": "Το θέμα της ημερήσιας διάταξης δεν βρέθηκε.",
-        "Governance-body authority required": "Απαιτείται αρμοδιότητα στον φορέα διακυβέρνησης"
+        "Governance-body authority required": "Απαιτείται αρμοδιότητα στον φορέα διακυβέρνησης",
+        "The record was not found.": "Η εγγραφή δεν βρέθηκε.",
+        "Add at least one signer first.": "Προσθέστε πρώτα τουλάχιστον έναν υπογράφοντα.",
+        "Sent for signature.": "Στάλθηκε για υπογραφή.",
+        "Already signed.": "Έχει ήδη υπογραφεί.",
+        "This record is not out for signature.": "Αυτή η εγγραφή δεν έχει σταλεί για υπογραφή.",
+        "The signed copy is stored.": "Το υπογεγραμμένο αντίγραφο αποθηκεύτηκε.",
+        "The motion does not belong to this meeting": "Η πρόταση δεν ανήκει σε αυτή τη συνεδρίαση",
+        "The revoted round is not a round on this motion": "Ο γύρος επαναψηφοφορίας δεν είναι γύρος για αυτή την πρόταση",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Μόνο ο πρόεδρος ή ένας ρόλος που επιτρέπει η πολιτική επείγοντος μπορεί να ανοίξει τον επισπευσμένο γύρο.",
+        "Only an urgent decision has an expedited round.": "Μόνο μια επείγουσα απόφαση έχει επισπευσμένο γύρο."
     },
     "plurals": null
 }

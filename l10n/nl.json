@@ -526,7 +526,17 @@
         "Failed to record action.": "De actie kon niet worden vastgelegd.",
         "Chair or secretary role required for this meeting": "Hiervoor is de rol van voorzitter of secretaris van deze vergadering nodig",
         "Agenda item not found.": "Agendapunt niet gevonden.",
-        "Governance-body authority required": "Hiervoor is bevoegdheid binnen het bestuursorgaan nodig"
+        "Governance-body authority required": "Hiervoor is bevoegdheid binnen het bestuursorgaan nodig",
+        "The record was not found.": "Het record is niet gevonden.",
+        "Add at least one signer first.": "Voeg eerst ten minste één ondertekenaar toe.",
+        "Sent for signature.": "Ter ondertekening verstuurd.",
+        "Already signed.": "Al ondertekend.",
+        "This record is not out for signature.": "Dit record ligt niet ter ondertekening.",
+        "The signed copy is stored.": "Het ondertekende exemplaar is opgeslagen.",
+        "The motion does not belong to this meeting": "De motie hoort niet bij deze vergadering",
+        "The revoted round is not a round on this motion": "De herstemde ronde is geen ronde over deze motie",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Alleen de voorzitter of een rol die het spoedbeleid toestaat, mag de versnelde ronde openen.",
+        "Only an urgent decision has an expedited round.": "Alleen een spoedbesluit heeft een versnelde ronde."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

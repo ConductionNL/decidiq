@@ -525,7 +525,17 @@
         "Failed to record action.": "Åtgärden kunde inte registreras.",
         "Chair or secretary role required for this meeting": "Rollen som ordförande eller sekreterare för detta möte krävs",
         "Agenda item not found.": "Dagordningspunkten hittades inte.",
-        "Governance-body authority required": "Behörighet i det styrande organet krävs"
+        "Governance-body authority required": "Behörighet i det styrande organet krävs",
+        "The record was not found.": "Posten hittades inte.",
+        "Add at least one signer first.": "Lägg först till minst en undertecknare.",
+        "Sent for signature.": "Skickad för underskrift.",
+        "Already signed.": "Redan undertecknad.",
+        "This record is not out for signature.": "Den här posten är inte ute för underskrift.",
+        "The signed copy is stored.": "Den undertecknade kopian är sparad.",
+        "The motion does not belong to this meeting": "Motionen hör inte till detta möte",
+        "The revoted round is not a round on this motion": "Den omröstade omgången är inte en omgång om denna motion",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Endast ordföranden eller en roll som brådskandepolicyn tillåter får öppna den skyndsamma omgången.",
+        "Only an urgent decision has an expedited round.": "Endast ett brådskande beslut har en skyndsam omgång."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

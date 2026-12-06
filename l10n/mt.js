@@ -4738,7 +4738,17 @@ OC.L10N.register(
         "Failed to record action.": "L-azzjoni ma setgħetx tiġi rreġistrata.",
         "Chair or secretary role required for this meeting": "Huwa meħtieġ ir-rwol ta' president jew segretarju ta' din il-laqgħa",
         "Agenda item not found.": "Il-punt tal-aġenda ma nstabx.",
-        "Governance-body authority required": "Hija meħtieġa awtorità fil-korp ta' governanza"
+        "Governance-body authority required": "Hija meħtieġa awtorità fil-korp ta' governanza",
+        "The record was not found.": "Ir-rekord ma nstabx.",
+        "Add at least one signer first.": "L-ewwel żid mill-inqas firmatarju wieħed.",
+        "Sent for signature.": "Mibgħut għall-firma.",
+        "Already signed.": "Diġà ffirmat.",
+        "This record is not out for signature.": "Dan ir-rekord mhuwiex mibgħut għall-firma.",
+        "The signed copy is stored.": "Il-kopja ffirmata hija maħżuna.",
+        "The motion does not belong to this meeting": "Il-mozzjoni ma tappartjenix għal din il-laqgħa",
+        "The revoted round is not a round on this motion": "Ir-rawnd tal-votazzjoni mill-ġdid mhuwiex rawnd fuq din il-mozzjoni",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Il-president biss jew rwol li tippermetti l-politika tal-urġenza jista' jiftaħ ir-rawnd mgħaġġel.",
+        "Only an urgent decision has an expedited round.": "Deċiżjoni urġenti biss għandha rawnd mgħaġġel."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

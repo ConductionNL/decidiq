@@ -514,7 +514,17 @@
         "Failed to record action.": "L'action n'a pas pu être enregistrée.",
         "Chair or secretary role required for this meeting": "Le rôle de président ou de secrétaire de cette réunion est requis",
         "Agenda item not found.": "Point de l'ordre du jour introuvable.",
-        "Governance-body authority required": "Une habilitation au sein de l'organe de gouvernance est requise"
+        "Governance-body authority required": "Une habilitation au sein de l'organe de gouvernance est requise",
+        "The record was not found.": "L'enregistrement est introuvable.",
+        "Add at least one signer first.": "Ajoutez d'abord au moins un signataire.",
+        "Sent for signature.": "Envoyé pour signature.",
+        "Already signed.": "Déjà signé.",
+        "This record is not out for signature.": "Cet enregistrement n'est pas en cours de signature.",
+        "The signed copy is stored.": "La copie signée est enregistrée.",
+        "The motion does not belong to this meeting": "La motion n'appartient pas à cette réunion",
+        "The revoted round is not a round on this motion": "Le tour revoté n'est pas un tour portant sur cette motion",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Seul le président ou un rôle autorisé par la règle d'urgence peut ouvrir le tour accéléré.",
+        "Only an urgent decision has an expedited round.": "Seule une décision urgente a un tour accéléré."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

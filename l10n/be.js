@@ -4709,7 +4709,17 @@ OC.L10N.register(
         "Failed to record action.": "Не ўдалося зарэгістраваць дзеянне.",
         "Chair or secretary role required for this meeting": "Патрабуецца роля старшыні або сакратара гэтага пасяджэння",
         "Agenda item not found.": "Пункт парадку дня не знойдзены.",
-        "Governance-body authority required": "Патрабуюцца паўнамоцтвы ў органе кіравання"
+        "Governance-body authority required": "Патрабуюцца паўнамоцтвы ў органе кіравання",
+        "The record was not found.": "Запіс не знойдзены.",
+        "Add at least one signer first.": "Спачатку дадайце хаця б аднаго падпісанта.",
+        "Sent for signature.": "Адпраўлена на подпіс.",
+        "Already signed.": "Ужо падпісана.",
+        "This record is not out for signature.": "Гэты запіс не адпраўлены на подпіс.",
+        "The signed copy is stored.": "Падпісаная копія захавана.",
+        "The motion does not belong to this meeting": "Прапанова не належыць да гэтага пасяджэння",
+        "The revoted round is not a round on this motion": "Раўнд паўторнага галасавання не з'яўляецца раўндам па гэтай прапанове",
+        "Only the chair or a role the urgency policy allows may open the expedited round.": "Адкрыць паскораны раўнд можа толькі старшыня або роля, якую дазваляе палітыка тэрміновасці.",
+        "Only an urgent decision has an expedited round.": "Паскораны раўнд мае толькі тэрміновае рашэнне."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
