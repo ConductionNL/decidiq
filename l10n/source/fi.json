@@ -4888,7 +4888,9 @@
         "Annotation not found.": "Merkintää ei löytynyt.",
         "Dossier not found.": "Asiakirjakansiota ei löytynyt.",
         "Not signed in.": "Et ole kirjautunut sisään.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Vain kokouksen puheenjohtaja tai sihteeri ylläpitää sen arkistokansiota."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Vain kokouksen puheenjohtaja tai sihteeri ylläpitää sen arkistokansiota.",
+        "Informational agenda items do not have a BOB phase.": "Tiedoksi annettavilla esityslistan kohdilla ei ole BOB-vaihetta.",
+        "This agenda item is already in its final phase.": "Tämä esityslistan kohta on jo viimeisessä vaiheessaan."
     },
     "plurals": null
 }

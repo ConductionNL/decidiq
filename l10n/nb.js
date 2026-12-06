@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Merknaden ble ikke funnet.",
         "Dossier not found.": "Mappen ble ikke funnet.",
         "Not signed in.": "Ikke logget inn.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Bare møtets leder eller sekretær fører arkivmappen for møtet."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Bare møtets leder eller sekretær fører arkivmappen for møtet.",
+        "Informational agenda items do not have a BOB phase.": "Orienteringssaker på agendaen har ingen BOB-fase.",
+        "This agenda item is already in its final phase.": "Dette agendapunktet er allerede i sin siste fase."
     },
     "nplurals=2; plural=(n != 1);"
 )

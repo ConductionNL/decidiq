@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Shënimi nuk u gjet.",
         "Dossier not found.": "Dosja nuk u gjet.",
         "Not signed in.": "Nuk keni hyrë.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Dosjen arkivore të mbledhjes e mban vetëm kryetari ose sekretari i mbledhjes."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Dosjen arkivore të mbledhjes e mban vetëm kryetari ose sekretari i mbledhjes.",
+        "Informational agenda items do not have a BOB phase.": "Pikat informuese të rendit të ditës nuk kanë fazë BOB.",
+        "This agenda item is already in its final phase.": "Kjo pikë e rendit të ditës është tashmë në fazën e saj të fundit."
     },
     "nplurals=2; plural=(n != 1);"
 )

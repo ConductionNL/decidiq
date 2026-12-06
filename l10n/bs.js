@@ -4848,7 +4848,9 @@ OC.L10N.register(
         "Annotation not found.": "Bilješka nije pronađena.",
         "Dossier not found.": "Spis nije pronađen.",
         "Not signed in.": "Niste prijavljeni.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjedavajući ili sekretar sjednice."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjedavajući ili sekretar sjednice.",
+        "Informational agenda items do not have a BOB phase.": "Informativne tačke dnevnog reda nemaju BOB fazu.",
+        "This agenda item is already in its final phase.": "Ova tačka dnevnog reda je već u svojoj posljednjoj fazi."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

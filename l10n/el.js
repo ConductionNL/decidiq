@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Η σημείωση δεν βρέθηκε.",
         "Dossier not found.": "Ο φάκελος δεν βρέθηκε.",
         "Not signed in.": "Δεν έχετε συνδεθεί.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Μόνο ο πρόεδρος ή ο γραμματέας της συνεδρίασης τηρεί τον αρχειακό φάκελό της."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Μόνο ο πρόεδρος ή ο γραμματέας της συνεδρίασης τηρεί τον αρχειακό φάκελό της.",
+        "Informational agenda items do not have a BOB phase.": "Τα ενημερωτικά θέματα της ημερήσιας διάταξης δεν έχουν φάση BOB.",
+        "This agenda item is already in its final phase.": "Αυτό το θέμα της ημερήσιας διάταξης βρίσκεται ήδη στην τελευταία του φάση."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Athugasemd fannst ekki.",
         "Dossier not found.": "Mappa fannst ekki.",
         "Not signed in.": "Engin innskráning.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Aðeins formaður eða ritari fundarins heldur skjalasafnsmöppu hans."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Aðeins formaður eða ritari fundarins heldur skjalasafnsmöppu hans.",
+        "Informational agenda items do not have a BOB phase.": "Upplýsingaliðir á dagskrá hafa engan BOB-áfanga.",
+        "This agenda item is already in its final phase.": "Þessi dagskrárpunktur er þegar í síðasta áfanga sínum."
     },
     "nplurals=2; plural=(n != 1);"
 )

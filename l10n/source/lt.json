@@ -4892,7 +4892,9 @@
         "Annotation not found.": "Pastaba nerasta.",
         "Dossier not found.": "Byla nerasta.",
         "Not signed in.": "Neprisijungta.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Posėdžio archyvinę bylą tvarko tik posėdžio pirmininkas arba sekretorius."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Posėdžio archyvinę bylą tvarko tik posėdžio pirmininkas arba sekretorius.",
+        "Informational agenda items do not have a BOB phase.": "Informaciniai darbotvarkės punktai neturi BOB etapo.",
+        "This agenda item is already in its final phase.": "Šis darbotvarkės punktas jau yra paskutiniame etape."
     },
     "plurals": null
 }

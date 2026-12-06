@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Annotation introuvable.",
         "Dossier not found.": "Dossier introuvable.",
         "Not signed in.": "Non connecté.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Seul le président ou le secrétaire de la réunion tient son dossier d'archives."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Seul le président ou le secrétaire de la réunion tient son dossier d'archives.",
+        "Informational agenda items do not have a BOB phase.": "Les points d'information de l'ordre du jour n'ont pas de phase BOB.",
+        "This agenda item is already in its final phase.": "Ce point de l'ordre du jour est déjà dans sa dernière phase."
     },
     "nplurals=2; plural=(n > 1);"
 )

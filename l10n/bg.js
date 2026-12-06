@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Бележката не е намерена.",
         "Dossier not found.": "Преписката не е намерена.",
         "Not signed in.": "Не сте влезли.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивната преписка на заседанието се води само от председателя или секретаря на заседанието."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивната преписка на заседанието се води само от председателя или секретаря на заседанието.",
+        "Informational agenda items do not have a BOB phase.": "Информационните точки от дневния ред нямат BOB фаза.",
+        "This agenda item is already in its final phase.": "Тази точка от дневния ред вече е в последната си фаза."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -666,7 +666,9 @@
         "Annotation not found.": "Adnotarea nu a fost găsită.",
         "Dossier not found.": "Dosarul nu a fost găsit.",
         "Not signed in.": "Nu sunteți autentificat.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Doar președintele sau secretarul ședinței ține dosarul ei de arhivă."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Doar președintele sau secretarul ședinței ține dosarul ei de arhivă.",
+        "Informational agenda items do not have a BOB phase.": "Elementele informative de agendă nu au fază BOB.",
+        "This agenda item is already in its final phase.": "Acest element de agendă este deja în ultima sa fază."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

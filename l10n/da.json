@@ -660,7 +660,9 @@
         "Annotation not found.": "Note ikke fundet.",
         "Dossier not found.": "Sag ikke fundet.",
         "Not signed in.": "Ikke logget ind.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Kun mødets formand eller sekretær fører dets arkivsag."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Kun mødets formand eller sekretær fører dets arkivsag.",
+        "Informational agenda items do not have a BOB phase.": "Orienteringspunkter på dagsordenen har ingen BOB-fase.",
+        "This agenda item is already in its final phase.": "Dette dagsordenspunkt er allerede i sin sidste fase."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

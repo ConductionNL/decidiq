@@ -661,7 +661,9 @@
         "Annotation not found.": "No s'ha trobat l'anotació.",
         "Dossier not found.": "No s'ha trobat l'expedient.",
         "Not signed in.": "No heu iniciat la sessió.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Només la presidència o la secretaria de la reunió porta el seu expedient d'arxiu."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Només la presidència o la secretaria de la reunió porta el seu expedient d'arxiu.",
+        "Informational agenda items do not have a BOB phase.": "Els punts informatius de l'ordre del dia no tenen fase BOB.",
+        "This agenda item is already in its final phase.": "Aquest punt de l'ordre del dia ja és a la seva darrera fase."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

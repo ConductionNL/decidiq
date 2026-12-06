@@ -4848,7 +4848,9 @@ OC.L10N.register(
         "Annotation not found.": "Poznámka sa nenašla.",
         "Dossier not found.": "Spis sa nenašiel.",
         "Not signed in.": "Nie ste prihlásení.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Archívny spis zasadnutia vedie iba predseda alebo tajomník zasadnutia."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Archívny spis zasadnutia vedie iba predseda alebo tajomník zasadnutia.",
+        "Informational agenda items do not have a BOB phase.": "Informatívne body programu nemajú fázu BOB.",
+        "This agenda item is already in its final phase.": "Tento bod programu je už vo svojej poslednej fáze."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

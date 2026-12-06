@@ -4892,7 +4892,9 @@
         "Annotation not found.": "Заметка не найдена.",
         "Dossier not found.": "Дело не найдено.",
         "Not signed in.": "Вы не вошли в систему.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивное дело заседания ведёт только председатель или секретарь заседания."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивное дело заседания ведёт только председатель или секретарь заседания.",
+        "Informational agenda items do not have a BOB phase.": "У информационных пунктов повестки нет этапа BOB.",
+        "This agenda item is already in its final phase.": "Этот пункт повестки уже на последнем этапе."
     },
     "plurals": null
 }
