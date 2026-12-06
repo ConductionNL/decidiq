@@ -853,6 +853,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "The audit report shows whether the public pages meet WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Sample",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} page, {date}",
+            "{count} pages, {date}"
+        ],
+        "{count} page, {date}": "{count} page, {date}",
         "{count} pages, {date}": "{count} pages, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} finding",
@@ -3321,7 +3326,19 @@
         "{n} open action items": "{n} open action items",
         "{responded} of {invited} responded": "{responded} of {invited} responded",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} sent, {failed} failed, {pending} waiting",
-        "{states} states, {transitions} transitions": "{states} states, {transitions} transitions",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} state",
+            "{count} states"
+        ],
+        "{count} state": "{count} state",
+        "{count} states": "{count} states",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} transition",
+            "{count} transitions"
+        ],
+        "{count} transition": "{count} transition",
+        "{count} transitions": "{count} transitions",
         "{verb} by {actor}": "{verb} by {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} by {actor}, on behalf of {onBehalfOf}",
         "{who} (under a condition)": "{who} (under a condition)",

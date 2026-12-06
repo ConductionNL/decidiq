@@ -1076,7 +1076,21 @@
         "{n} conflict of interest declaration": "{n} declarație de conflict de interese",
         "{n} conflict of interest declarations": "{n} de declarații de conflict de interese",
         "{n} meeting(s) exceeded the scheduled time": "{n} ședință(e) au depășit timpul programat",
-        "{states} states, {transitions} transitions": "{states} stări, {transitions} tranziții",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stare",
+            "{count} stări",
+            "{count} de stări"
+        ],
+        "{count} state": "{count} stare",
+        "{count} states": "{count} stări",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} tranziție",
+            "{count} tranziții",
+            "{count} de tranziții"
+        ],
+        "{count} transition": "{count} tranziție",
+        "{count} transitions": "{count} tranziții",
         "Contract": "Contract",
         "Contract renewal": "Reînnoirea contractului",
         "Report adoption": "Adoptarea raportului",
@@ -1349,6 +1363,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Raportul de audit arată dacă paginile publice respectă WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Eșantion",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} pagină, {date}",
+            "{count} pagini, {date}",
+            "{count} de pagini, {date}"
+        ],
+        "{count} page, {date}": "{count} pagină, {date}",
         "{count} pages, {date}": "{count} pagini, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} constatare",

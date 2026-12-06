@@ -835,6 +835,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Auditní zpráva ukazuje, zda veřejné stránky splňují WCAG 2.1 AA.",
         "Standard": "Norma",
         "Sample": "Vzorek",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} stránka, {date}",
+            "{count} stránky, {date}",
+            "{count} stránek, {date}"
+        ],
+        "{count} page, {date}": "{count} stránka, {date}",
         "{count} pages, {date}": "{count} stránek, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} zjištění",
@@ -3030,7 +3036,21 @@
         "{n} open action items": "Otevřené úkoly: {n}",
         "{responded} of {invited} responded": "Odpovědělo {responded} z {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Odesláno {sent}, selhalo {failed}, čeká {pending}",
-        "{states} states, {transitions} transitions": "Stavy: {states}, přechody: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stav",
+            "{count} stavy",
+            "{count} stavů"
+        ],
+        "{count} state": "{count} stav",
+        "{count} states": "{count} stavů",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} přechod",
+            "{count} přechody",
+            "{count} přechodů"
+        ],
+        "{count} transition": "{count} přechod",
+        "{count} transitions": "{count} přechodů",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, jménem {onBehalfOf}",
         "{who} (under a condition)": "{who} (s podmínkou)",

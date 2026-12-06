@@ -1071,7 +1071,19 @@
         "{n} conflict of interest declaration": "{n} huvide konflikti deklaratsioon",
         "{n} conflict of interest declarations": "{n} huvide konflikti deklaratsiooni",
         "{n} meeting(s) exceeded the scheduled time": "{n} koosolek(ut) ületas planeeritud aja",
-        "{states} states, {transitions} transitions": "{states} olekut, {transitions} üleminekut",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} olek",
+            "{count} olekut"
+        ],
+        "{count} state": "{count} olek",
+        "{count} states": "{count} olekut",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} üleminek",
+            "{count} üleminekut"
+        ],
+        "{count} transition": "{count} üleminek",
+        "{count} transitions": "{count} üleminekut",
         "Contract": "Leping",
         "Contract renewal": "Lepingu pikendamine",
         "Report adoption": "Aruande vastuvõtmine",
@@ -1344,6 +1356,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Auditiaruanne näitab, kas avalikud lehed vastavad WCAG 2.1 AA-le.",
         "Standard": "Standard",
         "Sample": "Valim",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} leht, {date}",
+            "{count} lehte, {date}"
+        ],
+        "{count} page, {date}": "{count} leht, {date}",
         "{count} pages, {date}": "{count} lehte, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} leid",

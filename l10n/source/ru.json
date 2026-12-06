@@ -1076,7 +1076,21 @@
         "{n} conflict of interest declaration": "{n} декларация о конфликте интересов",
         "{n} conflict of interest declarations": "{n} деклараций о конфликте интересов",
         "{n} meeting(s) exceeded the scheduled time": "{n} заседание(й) превысило запланированное время",
-        "{states} states, {transitions} transitions": "{states} состояний, {transitions} переходов",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} состояние",
+            "{count} состояния",
+            "{count} состояний"
+        ],
+        "{count} state": "{count} состояние",
+        "{count} states": "{count} состояний",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} переход",
+            "{count} перехода",
+            "{count} переходов"
+        ],
+        "{count} transition": "{count} переход",
+        "{count} transitions": "{count} переходов",
         "Contract": "Договор",
         "Contract renewal": "Продление договора",
         "Report adoption": "Утверждение отчёта",
@@ -1349,6 +1363,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Отчёт аудита показывает, соответствуют ли публичные страницы WCAG 2.1 AA.",
         "Standard": "Стандарт",
         "Sample": "Выборка",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} страница, {date}",
+            "{count} страницы, {date}",
+            "{count} страниц, {date}"
+        ],
+        "{count} page, {date}": "{count} страница, {date}",
         "{count} pages, {date}": "{count} страниц, {date}",
         "_{count} finding_::_{count} findings_": [
             "Замечаний: {count}",
