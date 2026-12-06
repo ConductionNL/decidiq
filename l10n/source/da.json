@@ -1071,7 +1071,19 @@
         "{n} conflict of interest declaration": "{n} interessekonfliktserklæring",
         "{n} conflict of interest declarations": "{n} interessekonfliktserklæringer",
         "{n} meeting(s) exceeded the scheduled time": "{n} møde(r) overskred den planlagte tid",
-        "{states} states, {transitions} transitions": "{states} tilstande, {transitions} overgange",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tilstand",
+            "{count} tilstande"
+        ],
+        "{count} state": "{count} tilstand",
+        "{count} states": "{count} tilstande",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} overgang",
+            "{count} overgange"
+        ],
+        "{count} transition": "{count} overgang",
+        "{count} transitions": "{count} overgange",
         "Contract": "Kontrakt",
         "Contract renewal": "Kontraktfornyelse",
         "Report adoption": "Godkendelse af rapport",
@@ -1344,6 +1356,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Revisionsrapporten viser, om de offentlige sider opfylder WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Stikprøve",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} side, {date}",
+            "{count} sider, {date}"
+        ],
+        "{count} page, {date}": "{count} side, {date}",
         "{count} pages, {date}": "{count} sider, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} fund",

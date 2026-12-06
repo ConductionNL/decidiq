@@ -1076,7 +1076,21 @@
         "{n} conflict of interest declaration": "{n} deklaracja konfliktu interesów",
         "{n} conflict of interest declarations": "{n} deklaracji konfliktu interesów",
         "{n} meeting(s) exceeded the scheduled time": "{n} spotkanie(-ń) przekroczyło zaplanowany czas",
-        "{states} states, {transitions} transitions": "{states} stanów, {transitions} przejść",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stan",
+            "{count} stany",
+            "{count} stanów"
+        ],
+        "{count} state": "{count} stan",
+        "{count} states": "{count} stanów",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} przejście",
+            "{count} przejścia",
+            "{count} przejść"
+        ],
+        "{count} transition": "{count} przejście",
+        "{count} transitions": "{count} przejść",
         "Contract": "Umowa",
         "Contract renewal": "Odnowienie umowy",
         "Report adoption": "Przyjęcie sprawozdania",
@@ -1349,6 +1363,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Raport z audytu pokazuje, czy strony publiczne spełniają WCAG 2.1 AA.",
         "Standard": "Norma",
         "Sample": "Próba",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} strona, {date}",
+            "{count} strony, {date}",
+            "{count} stron, {date}"
+        ],
+        "{count} page, {date}": "{count} strona, {date}",
         "{count} pages, {date}": "{count} stron, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} ustalenie",

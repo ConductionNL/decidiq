@@ -1071,7 +1071,19 @@
         "{n} conflict of interest declaration": "{n} declaración de conflicto de intereses",
         "{n} conflict of interest declarations": "{n} declaraciones de conflicto de intereses",
         "{n} meeting(s) exceeded the scheduled time": "{n} reunión(es) superó el tiempo programado",
-        "{states} states, {transitions} transitions": "{states} estados, {transitions} transiciones",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} estado",
+            "{count} estados"
+        ],
+        "{count} state": "{count} estado",
+        "{count} states": "{count} estados",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} transición",
+            "{count} transiciones"
+        ],
+        "{count} transition": "{count} transición",
+        "{count} transitions": "{count} transiciones",
         "Contract": "Contrato",
         "Contract renewal": "Renovación de contrato",
         "Report adoption": "Aprobación del informe",
@@ -1344,6 +1356,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "El informe de auditoría muestra si las páginas públicas cumplen WCAG 2.1 AA.",
         "Standard": "Norma",
         "Sample": "Muestra",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} página, {date}",
+            "{count} páginas, {date}"
+        ],
+        "{count} page, {date}": "{count} página, {date}",
         "{count} pages, {date}": "{count} páginas, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} hallazgo",

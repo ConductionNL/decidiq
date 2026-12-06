@@ -835,6 +835,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Извештај ревизије показује да ли јавне странице испуњавају WCAG 2.1 AA.",
         "Standard": "Стандард",
         "Sample": "Узорак",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} страница, {date}",
+            "{count} странице, {date}",
+            "{count} страница, {date}"
+        ],
+        "{count} page, {date}": "{count} страница, {date}",
         "{count} pages, {date}": "{count} страница, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} налаз",
@@ -3030,7 +3036,21 @@
         "{n} open action items": "Отворених задатака: {n}",
         "{responded} of {invited} responded": "Одговорило {responded} од {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Послато {sent}, неуспешно {failed}, чека {pending}",
-        "{states} states, {transitions} transitions": "Стања: {states}, прелаза: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} стање",
+            "{count} стања",
+            "{count} стања"
+        ],
+        "{count} state": "{count} стање",
+        "{count} states": "{count} стања",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} прелаз",
+            "{count} прелаза",
+            "{count} прелаза"
+        ],
+        "{count} transition": "{count} прелаз",
+        "{count} transitions": "{count} прелаза",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, у име {onBehalfOf}",
         "{who} (under a condition)": "{who} (под условом)",

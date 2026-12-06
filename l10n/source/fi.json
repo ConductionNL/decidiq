@@ -1071,7 +1071,19 @@
         "{n} conflict of interest declaration": "{n} eturistiriitailmoitus",
         "{n} conflict of interest declarations": "{n} eturistiriitailmoitusta",
         "{n} meeting(s) exceeded the scheduled time": "{n} kokous/kokousta ylitti aikataulun",
-        "{states} states, {transitions} transitions": "{states} tilaa, {transitions} siirtymää",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tila",
+            "{count} tilaa"
+        ],
+        "{count} state": "{count} tila",
+        "{count} states": "{count} tilaa",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} siirtymä",
+            "{count} siirtymää"
+        ],
+        "{count} transition": "{count} siirtymä",
+        "{count} transitions": "{count} siirtymää",
         "Contract": "Sopimus",
         "Contract renewal": "Sopimuksen uusiminen",
         "Report adoption": "Raportin hyväksyminen",
@@ -1344,6 +1356,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Auditointiraportti näyttää, täyttävätkö julkiset sivut WCAG 2.1 AA -tason.",
         "Standard": "Standardi",
         "Sample": "Otos",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sivu, {date}",
+            "{count} sivua, {date}"
+        ],
+        "{count} page, {date}": "{count} sivu, {date}",
         "{count} pages, {date}": "{count} sivua, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} havainto",
