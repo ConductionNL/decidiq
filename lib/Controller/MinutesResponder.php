@@ -37,6 +37,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use RuntimeException;
 use Throwable;
 
@@ -68,6 +69,16 @@ class MinutesResponder {
 		Http::STATUS_CONFLICT,
 		Http::STATUS_UNPROCESSABLE_ENTITY,
 	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N|null $l10n Translates the opaque failure; null keeps the English source
+	 */
+	public function __construct(
+		private readonly ?IL10N $l10n=null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Run a draft-generation operation.
@@ -175,7 +186,7 @@ class MinutesResponder {
 			}
 
 			return new JSONResponse(
-				['message' => 'Internal server error.'],
+				['message' => ($this->l10n?->t('Internal server error.') ?? 'Internal server error.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}

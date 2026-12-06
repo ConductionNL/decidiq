@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Controller;
 
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 
 /**
  * Maps a guard's refusal to a bare 403.
@@ -38,9 +39,11 @@ final class ForbiddenResult {
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $result The service result
+	 * @param IL10N|null           $l10n   Translates the refusal; null keeps the English source
 	 */
 	public function __construct(
 		private readonly array $result,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
 
@@ -56,7 +59,7 @@ final class ForbiddenResult {
 		if (($this->result['success'] ?? false) === false
 			&& stripos((string)($this->result['message'] ?? ''), 'Forbidden:') === 0
 		) {
-			return new JSONResponse(['message' => 'Forbidden.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => ($this->l10n?->t('Forbidden.') ?? 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

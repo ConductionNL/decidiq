@@ -510,7 +510,9 @@
         "No example set is called \"%s\".": "Nincs \"%s\" nevű mintakészlet.",
         "Could not import the example data: %s": "A mintaadatokat nem sikerült importálni: %s",
         "Already imported: %s.": "Már importálva: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Importált mintaobjektumok: %s. Mintakészletek: %s."
+        "Example objects imported: %s. Example sets: %s.": "Importált mintaobjektumok: %s. Mintakészletek: %s.",
+        "Decision recorded successfully": "A döntés rögzítése sikerült",
+        "Invalid retention policy.": "Érvénytelen megőrzési szabály."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

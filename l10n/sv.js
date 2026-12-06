@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Det finns ingen exempeluppsättning som heter \"%s\".",
         "Could not import the example data: %s": "Exempeldata kunde inte importeras: %s",
         "Already imported: %s.": "Redan importerat: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Importerade exempelobjekt: %s. Exempeluppsättningar: %s."
+        "Example objects imported: %s. Example sets: %s.": "Importerade exempelobjekt: %s. Exempeluppsättningar: %s.",
+        "Decision recorded successfully": "Beslutet har registrerats",
+        "Invalid retention policy.": "Ogiltig bevarandepolicy."
     },
     "nplurals=2; plural=(n != 1);"
 )

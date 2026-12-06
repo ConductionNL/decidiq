@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Ekkert dæmasafn heitir \"%s\".",
         "Could not import the example data: %s": "Ekki tókst að flytja inn dæmagögnin: %s",
         "Already imported: %s.": "Þegar innflutt: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Innflutt dæmaatriði: %s. Dæmasöfn: %s."
+        "Example objects imported: %s. Example sets: %s.": "Innflutt dæmaatriði: %s. Dæmasöfn: %s.",
+        "Decision recorded successfully": "Ákvörðunin var skráð",
+        "Invalid retention policy.": "Ógild varðveislustefna."
     },
     "nplurals=2; plural=(n != 1);"
 )

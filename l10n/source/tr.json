@@ -4724,7 +4724,9 @@
         "No example set is called \"%s\".": "\"%s\" adında bir örnek set yok.",
         "Could not import the example data: %s": "Örnek veriler içe aktarılamadı: %s",
         "Already imported: %s.": "Zaten içe aktarıldı: %s.",
-        "Example objects imported: %s. Example sets: %s.": "İçe aktarılan örnek nesneler: %s. Örnek setler: %s."
+        "Example objects imported: %s. Example sets: %s.": "İçe aktarılan örnek nesneler: %s. Örnek setler: %s.",
+        "Decision recorded successfully": "Karar başarıyla kaydedildi",
+        "Invalid retention policy.": "Geçersiz saklama ilkesi."
     },
     "plurals": null
 }

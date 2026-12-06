@@ -506,7 +506,9 @@
         "No example set is called \"%s\".": "Não existe nenhum conjunto de exemplos chamado \"%s\".",
         "Could not import the example data: %s": "Não foi possível importar os dados de exemplo: %s",
         "Already imported: %s.": "Já importado: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Objetos de exemplo importados: %s. Conjuntos de exemplos: %s."
+        "Example objects imported: %s. Example sets: %s.": "Objetos de exemplo importados: %s. Conjuntos de exemplos: %s.",
+        "Decision recorded successfully": "Decisão registada com êxito",
+        "Invalid retention policy.": "Política de retenção inválida."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

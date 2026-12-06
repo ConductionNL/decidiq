@@ -4703,7 +4703,9 @@
         "No example set is called \"%s\".": "Набору прикладів із назвою \"%s\" немає.",
         "Could not import the example data: %s": "Не вдалося імпортувати прикладові дані: %s",
         "Already imported: %s.": "Уже імпортовано: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Імпортовано прикладових об'єктів: %s. Наборів прикладів: %s."
+        "Example objects imported: %s. Example sets: %s.": "Імпортовано прикладових об'єктів: %s. Наборів прикладів: %s.",
+        "Decision recorded successfully": "Рішення успішно зафіксовано",
+        "Invalid retention policy.": "Недійсна політика зберігання."
     },
     "plurals": null
 }

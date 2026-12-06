@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Nav parauga komplekta ar nosaukumu \"%s\".",
         "Could not import the example data: %s": "Parauga datus neizdevās importēt: %s",
         "Already imported: %s.": "Jau importēts: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Importētie parauga objekti: %s. Parauga komplekti: %s."
+        "Example objects imported: %s. Example sets: %s.": "Importētie parauga objekti: %s. Parauga komplekti: %s.",
+        "Decision recorded successfully": "Lēmums ir veiksmīgi reģistrēts",
+        "Invalid retention policy.": "Nederīga glabāšanas politika."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -184,7 +184,7 @@ class VotingBehaviourController extends Controller {
 		) || $this->groupManager->isAdmin($uid);
 
 		if ($canViewOther === false) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

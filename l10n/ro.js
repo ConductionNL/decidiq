@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Nu există niciun set de exemple numit \"%s\".",
         "Could not import the example data: %s": "Datele de exemplu nu au putut fi importate: %s",
         "Already imported: %s.": "Deja importat: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Obiecte de exemplu importate: %s. Seturi de exemple: %s."
+        "Example objects imported: %s. Example sets: %s.": "Obiecte de exemplu importate: %s. Seturi de exemple: %s.",
+        "Decision recorded successfully": "Decizia a fost înregistrată",
+        "Invalid retention policy.": "Politică de păstrare nevalidă."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

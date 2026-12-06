@@ -392,6 +392,10 @@
 		"lib/Service/ProcessTemplateService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/TranscriptionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
 		}
 	}
 }

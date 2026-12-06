@@ -37,6 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -58,6 +59,7 @@ class TranscriptionController extends Controller {
 	 * @param MinutesDraftServiceInterface $minutesDraftService AI draft generation.
 	 * @param TranscriptionStaffGuardInterface $staffGuard Per-object staff authorization.
 	 * @param TranscriptionQueueInterface $queue Asynchronous transcription hand-off.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
@@ -67,10 +69,22 @@ class TranscriptionController extends Controller {
 		private readonly MinutesDraftServiceInterface $minutesDraftService,
 		private readonly TranscriptionStaffGuardInterface $staffGuard,
 		private readonly TranscriptionQueueInterface $queue,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * List candidate transcription sources for a meeting + provider availability.
@@ -280,7 +294,7 @@ class TranscriptionController extends Controller {
 
 		$policy = (string)$this->request->getParam('policy', 'delete-both');
 		if (in_array($policy, ['keep', 'delete-recording', 'delete-both'], true) === false) {
-			return new JSONResponse(['message' => 'Invalid retention policy.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'Invalid retention policy.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$days = (int)$this->request->getParam('days', 30);

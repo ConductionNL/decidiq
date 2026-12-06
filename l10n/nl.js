@@ -5087,7 +5087,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Er is geen voorbeeldset met de naam \"%s\".",
         "Could not import the example data: %s": "De voorbeeldgegevens konden niet worden geïmporteerd: %s",
         "Already imported: %s.": "Al geïmporteerd: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Geïmporteerde voorbeeldobjecten: %s. Voorbeeldsets: %s."
+        "Example objects imported: %s. Example sets: %s.": "Geïmporteerde voorbeeldobjecten: %s. Voorbeeldsets: %s.",
+        "Decision recorded successfully": "Besluit vastgelegd",
+        "Invalid retention policy.": "Ongeldig bewaarbeleid."
     },
     "nplurals=2; plural=(n != 1);"
 )

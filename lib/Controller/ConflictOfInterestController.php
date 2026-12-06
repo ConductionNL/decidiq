@@ -103,7 +103,7 @@ class ConflictOfInterestController extends Controller {
 	 * @spec openspec/specs/conflict-of-interest-authorization/spec.md#requirement-req-coi-101-only-the-declaring-member-or-an-authorized-official-may-record-a-declaration
 	 */
 	private function respondFromAuthorizedResult(array $result, string $payloadKey, int $successCode = Http::STATUS_OK): JSONResponse {
-		return (new ForbiddenResult(result: $result))->response()
+		return (new ForbiddenResult(result: $result, l10n: $this->l10n))->response()
 			?? $this->respondFromResult(result: $result, payloadKey: $payloadKey, successCode: $successCode);
 	}//end respondFromAuthorizedResult()
 

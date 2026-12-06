@@ -103,7 +103,7 @@ class ProxyVoteController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-2
 	 */
 	private function respondFromAuthorizedResult(array $result, string $payloadKey, int $successCode = Http::STATUS_OK): JSONResponse {
-		return (new ForbiddenResult(result: $result))->response()
+		return (new ForbiddenResult(result: $result, l10n: $this->l10n))->response()
 			?? $this->respondFromResult(result: $result, payloadKey: $payloadKey, successCode: $successCode);
 	}//end respondFromAuthorizedResult()
 

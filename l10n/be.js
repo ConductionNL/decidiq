@@ -4688,7 +4688,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Няма прыкладнага набору з назвай \"%s\".",
         "Could not import the example data: %s": "Не ўдалося імпартаваць прыкладныя даныя: %s",
         "Already imported: %s.": "Ужо імпартавана: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Імпартавана прыкладных аб'ектаў: %s. Прыкладных набораў: %s."
+        "Example objects imported: %s. Example sets: %s.": "Імпартавана прыкладных аб'ектаў: %s. Прыкладных набораў: %s.",
+        "Decision recorded successfully": "Рашэнне паспяхова зафіксавана",
+        "Invalid retention policy.": "Няправільная палітыка захоўвання."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

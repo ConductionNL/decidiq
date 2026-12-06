@@ -27,6 +27,7 @@ use OCA\Decidiq\Controller\IntegrationController;
 use OCA\Decidiq\Controller\ProxyVoteController;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -58,6 +59,10 @@ final class AuthorizationGuardGoldenTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $who): bool => in_array($who, $admins, true));
 
+		// An English translator: the 403 bodies below are the English source.
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
 			$type = $parameter->getType();
@@ -65,6 +70,7 @@ final class AuthorizationGuardGoldenTest extends TestCase {
 			$args[] = match ($name) {
 				IUserSession::class => $session,
 				IGroupManager::class => $groups,
+				IL10N::class => $l10n,
 				default => $this->createMock($name),
 			};
 		}

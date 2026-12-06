@@ -4717,7 +4717,9 @@ OC.L10N.register(
         "No example set is called \"%s\".": "Δεν υπάρχει σύνολο παραδειγμάτων με όνομα \"%s\".",
         "Could not import the example data: %s": "Δεν ήταν δυνατή η εισαγωγή των δεδομένων παραδείγματος: %s",
         "Already imported: %s.": "Έχουν ήδη εισαχθεί: %s.",
-        "Example objects imported: %s. Example sets: %s.": "Αντικείμενα παραδείγματος που εισήχθησαν: %s. Σύνολα παραδειγμάτων: %s."
+        "Example objects imported: %s. Example sets: %s.": "Αντικείμενα παραδείγματος που εισήχθησαν: %s. Σύνολα παραδειγμάτων: %s.",
+        "Decision recorded successfully": "Η απόφαση καταγράφηκε με επιτυχία",
+        "Invalid retention policy.": "Μη έγκυρη πολιτική διατήρησης."
     },
     "nplurals=2; plural=(n != 1);"
 )
