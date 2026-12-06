@@ -347,7 +347,19 @@
         "No member of this voting group is a participant of the meeting.": "Κανένα μέλος αυτής της ομάδας ψηφοφορίας δεν συμμετέχει στη συνεδρίαση.",
         "The voting group does not exist.": "Η ομάδα ψηφοφορίας δεν υπάρχει.",
         "The voting group is not active.": "Η ομάδα ψηφοφορίας δεν είναι ενεργή.",
-        "The voting group belongs to another body.": "Η ομάδα ψηφοφορίας ανήκει σε άλλο όργανο."
+        "The voting group belongs to another body.": "Η ομάδα ψηφοφορίας ανήκει σε άλλο όργανο.",
+        "The motion must be published before residents can give their advice": "Η πρόταση πρέπει να έχει δημοσιευτεί πριν οι κάτοικοι μπορέσουν να δώσουν τη γνώμη τους",
+        "Citizen voting is not allowed on this motion": "Η ψηφοφορία των πολιτών δεν επιτρέπεται σε αυτή την πρόταση",
+        "An advisory vote by residents supports the simple method only": "Η συμβουλευτική ψηφοφορία των κατοίκων υποστηρίζει μόνο την απλή μέθοδο",
+        "The advisory vote on this motion is already open": "Η συμβουλευτική ψηφοφορία για αυτή την πρόταση έχει ήδη ανοίξει",
+        "The advisory vote on this motion has closed and cannot open again": "Η συμβουλευτική ψηφοφορία για αυτή την πρόταση έχει κλείσει και δεν μπορεί να ανοίξει ξανά",
+        "The advisory vote on this motion is not open": "Η συμβουλευτική ψηφοφορία για αυτή την πρόταση δεν είναι ανοιχτή",
+        "Proposal title must not be empty": "Ο τίτλος της πρότασης δεν μπορεί να είναι κενός",
+        "This budget round is not open for proposal submission": "Αυτός ο γύρος προϋπολογισμού δεν είναι ανοιχτός για υποβολή προτάσεων",
+        "Only a submitted proposal can be validated or rejected": "Μόνο μια υποβληθείσα πρόταση μπορεί να επικυρωθεί ή να απορριφθεί",
+        "Only validated proposals can be voted on": "Μπορείτε να ψηφίσετε μόνο για επικυρωμένες προτάσεις",
+        "Voting is closed for this budget round": "Η ψηφοφορία για αυτόν τον γύρο προϋπολογισμού έχει κλείσει",
+        "This consultation is not open for submissions": "Αυτή η διαβούλευση δεν είναι ανοιχτή για υποβολές"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

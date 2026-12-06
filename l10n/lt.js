@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Nė vienas šios balsavimo grupės narys nėra posėdžio dalyvis.",
         "The voting group does not exist.": "Balsavimo grupė neegzistuoja.",
         "The voting group is not active.": "Balsavimo grupė neaktyvi.",
-        "The voting group belongs to another body.": "Balsavimo grupė priklauso kitam organui."
+        "The voting group belongs to another body.": "Balsavimo grupė priklauso kitam organui.",
+        "The motion must be published before residents can give their advice": "Pasiūlymas turi būti paskelbtas, kad gyventojai galėtų pateikti savo patarimą",
+        "Citizen voting is not allowed on this motion": "Gyventojų balsavimas dėl šio pasiūlymo neleidžiamas",
+        "An advisory vote by residents supports the simple method only": "Patariamasis gyventojų balsavimas palaiko tik paprastąjį metodą",
+        "The advisory vote on this motion is already open": "Patariamasis balsavimas dėl šio pasiūlymo jau pradėtas",
+        "The advisory vote on this motion has closed and cannot open again": "Patariamasis balsavimas dėl šio pasiūlymo baigtas ir negali būti pradėtas iš naujo",
+        "The advisory vote on this motion is not open": "Patariamasis balsavimas dėl šio pasiūlymo nepradėtas",
+        "Proposal title must not be empty": "Siūlymo pavadinimas negali būti tuščias",
+        "This budget round is not open for proposal submission": "Šis biudžeto etapas neatviras siūlymų teikimui",
+        "Only a submitted proposal can be validated or rejected": "Patvirtinti arba atmesti galima tik pateiktą siūlymą",
+        "Only validated proposals can be voted on": "Balsuoti galima tik dėl patvirtintų siūlymų",
+        "Voting is closed for this budget round": "Šio biudžeto etapo balsavimas uždarytas",
+        "This consultation is not open for submissions": "Ši konsultacija neatvira pateikimams"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

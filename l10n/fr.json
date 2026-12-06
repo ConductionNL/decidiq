@@ -331,7 +331,19 @@
         "No member of this voting group is a participant of the meeting.": "Aucun membre de ce groupe de vote n'est participant de la réunion.",
         "The voting group does not exist.": "Le groupe de vote n'existe pas.",
         "The voting group is not active.": "Le groupe de vote n'est pas actif.",
-        "The voting group belongs to another body.": "Le groupe de vote appartient à un autre organe."
+        "The voting group belongs to another body.": "Le groupe de vote appartient à un autre organe.",
+        "The motion must be published before residents can give their advice": "La motion doit être publiée avant que les habitants puissent donner leur avis",
+        "Citizen voting is not allowed on this motion": "Le vote citoyen n'est pas autorisé sur cette motion",
+        "An advisory vote by residents supports the simple method only": "Un vote consultatif des habitants ne prend en charge que la méthode simple",
+        "The advisory vote on this motion is already open": "Le vote consultatif sur cette motion est déjà ouvert",
+        "The advisory vote on this motion has closed and cannot open again": "Le vote consultatif sur cette motion est clos et ne peut pas être rouvert",
+        "The advisory vote on this motion is not open": "Le vote consultatif sur cette motion n'est pas ouvert",
+        "Proposal title must not be empty": "Le titre de la proposition ne doit pas être vide",
+        "This budget round is not open for proposal submission": "Ce tour budgétaire n'est pas ouvert au dépôt de propositions",
+        "Only a submitted proposal can be validated or rejected": "Seule une proposition déposée peut être validée ou rejetée",
+        "Only validated proposals can be voted on": "Seules les propositions validées peuvent être soumises au vote",
+        "Voting is closed for this budget round": "Le vote est clos pour ce tour budgétaire",
+        "This consultation is not open for submissions": "Cette consultation n'est pas ouverte aux contributions"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

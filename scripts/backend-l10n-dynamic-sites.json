@@ -41,6 +41,18 @@
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
+		"lib/Service/BudgetVotingService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/CitizenAdviceService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ParticipationLifecycleService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
 		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences its callers in the same class pass"

@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "L-ebda membru ta' dan il-grupp ta' votazzjoni mhu parteċipant tal-laqgħa.",
         "The voting group does not exist.": "Il-grupp ta' votazzjoni ma jeżistix.",
         "The voting group is not active.": "Il-grupp ta' votazzjoni mhuwiex attiv.",
-        "The voting group belongs to another body.": "Il-grupp ta' votazzjoni jappartjeni għal korp ieħor."
+        "The voting group belongs to another body.": "Il-grupp ta' votazzjoni jappartjeni għal korp ieħor.",
+        "The motion must be published before residents can give their advice": "Il-mozzjoni trid tkun ippubblikata qabel ma r-residenti jkunu jistgħu jagħtu l-parir tagħhom",
+        "Citizen voting is not allowed on this motion": "Il-votazzjoni taċ-ċittadini mhix permessa fuq din il-mozzjoni",
+        "An advisory vote by residents supports the simple method only": "Votazzjoni konsultattiva mir-residenti tappoġġa biss il-metodu sempliċi",
+        "The advisory vote on this motion is already open": "Il-votazzjoni konsultattiva fuq din il-mozzjoni diġà miftuħa",
+        "The advisory vote on this motion has closed and cannot open again": "Il-votazzjoni konsultattiva fuq din il-mozzjoni ngħalqet u ma tistax terġa' tinfetaħ",
+        "The advisory vote on this motion is not open": "Il-votazzjoni konsultattiva fuq din il-mozzjoni mhix miftuħa",
+        "Proposal title must not be empty": "It-titlu tal-proposta ma jistax ikun vojt",
+        "This budget round is not open for proposal submission": "Dan ir-rawnd tal-baġit mhux miftuħ għas-sottomissjoni ta' proposti",
+        "Only a submitted proposal can be validated or rejected": "Proposta sottomessa biss tista' tiġi vvalidata jew miċħuda",
+        "Only validated proposals can be voted on": "Wieħed jista' jivvota biss fuq proposti vvalidati",
+        "Voting is closed for this budget round": "Il-votazzjoni għal dan ir-rawnd tal-baġit hija magħluqa",
+        "This consultation is not open for submissions": "Din il-konsultazzjoni mhix miftuħa għal sottomissjonijiet"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Ни один член этой группы голосования не является участником заседания.",
         "The voting group does not exist.": "Группа голосования не существует.",
         "The voting group is not active.": "Группа голосования неактивна.",
-        "The voting group belongs to another body.": "Группа голосования относится к другому органу."
+        "The voting group belongs to another body.": "Группа голосования относится к другому органу.",
+        "The motion must be published before residents can give their advice": "Предложение должно быть опубликовано, прежде чем жители смогут дать свою рекомендацию",
+        "Citizen voting is not allowed on this motion": "Голосование граждан по этому предложению не разрешено",
+        "An advisory vote by residents supports the simple method only": "Консультативное голосование жителей поддерживает только простой метод",
+        "The advisory vote on this motion is already open": "Консультативное голосование по этому предложению уже открыто",
+        "The advisory vote on this motion has closed and cannot open again": "Консультативное голосование по этому предложению закрыто и не может быть открыто снова",
+        "The advisory vote on this motion is not open": "Консультативное голосование по этому предложению не открыто",
+        "Proposal title must not be empty": "Название предложения не может быть пустым",
+        "This budget round is not open for proposal submission": "Этот бюджетный раунд не открыт для подачи предложений",
+        "Only a submitted proposal can be validated or rejected": "Утвердить или отклонить можно только поданное предложение",
+        "Only validated proposals can be voted on": "Голосовать можно только по утверждённым предложениям",
+        "Voting is closed for this budget round": "Голосование в этом бюджетном раунде закрыто",
+        "This consultation is not open for submissions": "Эта консультация не открыта для материалов"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

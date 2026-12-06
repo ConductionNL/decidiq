@@ -4524,7 +4524,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Nagin commember da questa gruppa da votaziun n'è participant da la sesida.",
         "The voting group does not exist.": "La gruppa da votaziun n'exista betg.",
         "The voting group is not active.": "La gruppa da votaziun n'è betg activa.",
-        "The voting group belongs to another body.": "La gruppa da votaziun appartegna ad in auter organ."
+        "The voting group belongs to another body.": "La gruppa da votaziun appartegna ad in auter organ.",
+        "The motion must be published before residents can give their advice": "La moziun sto esser publitgada avant che las abitantas ed ils abitants pon dar lur cussegl",
+        "Citizen voting is not allowed on this motion": "La votaziun da las burgaisas e dals burgais n'è betg permessa per questa moziun",
+        "An advisory vote by residents supports the simple method only": "Ina votaziun consultativa da las abitantas e dals abitants sustegna mo la metoda simpla",
+        "The advisory vote on this motion is already open": "La votaziun consultativa davart questa moziun è gia averta",
+        "The advisory vote on this motion has closed and cannot open again": "La votaziun consultativa davart questa moziun è serrada e na po betg vegnir averta danovamain",
+        "The advisory vote on this motion is not open": "La votaziun consultativa davart questa moziun n'è betg averta",
+        "Proposal title must not be empty": "Il titel da la proposta na dastga betg esser vid",
+        "This budget round is not open for proposal submission": "Questa runda da budget n'è betg averta per inoltrar propostas",
+        "Only a submitted proposal can be validated or rejected": "Mo ina proposta inoltrada po vegnir validada u refusada",
+        "Only validated proposals can be voted on": "Ins po votar mo davart propostas validadas",
+        "Voting is closed for this budget round": "La votaziun per questa runda da budget è serrada",
+        "This consultation is not open for submissions": "Questa consultaziun n'è betg averta per contribuziuns"
     },
     "nplurals=1; plural=0;"
 )

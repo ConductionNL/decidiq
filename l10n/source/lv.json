@@ -4570,7 +4570,19 @@
         "No member of this voting group is a participant of the meeting.": "Neviens šīs balsošanas grupas loceklis nav sēdes dalībnieks.",
         "The voting group does not exist.": "Balsošanas grupa nepastāv.",
         "The voting group is not active.": "Balsošanas grupa nav aktīva.",
-        "The voting group belongs to another body.": "Balsošanas grupa pieder citai institūcijai."
+        "The voting group belongs to another body.": "Balsošanas grupa pieder citai institūcijai.",
+        "The motion must be published before residents can give their advice": "Priekšlikumam jābūt publicētam, pirms iedzīvotāji var sniegt savu ieteikumu",
+        "Citizen voting is not allowed on this motion": "Iedzīvotāju balsojums par šo priekšlikumu nav atļauts",
+        "An advisory vote by residents supports the simple method only": "Iedzīvotāju konsultatīvais balsojums atbalsta tikai vienkāršo metodi",
+        "The advisory vote on this motion is already open": "Konsultatīvais balsojums par šo priekšlikumu jau ir atvērts",
+        "The advisory vote on this motion has closed and cannot open again": "Konsultatīvais balsojums par šo priekšlikumu ir slēgts, un to nevar atvērt atkārtoti",
+        "The advisory vote on this motion is not open": "Konsultatīvais balsojums par šo priekšlikumu nav atvērts",
+        "Proposal title must not be empty": "Priekšlikuma nosaukums nedrīkst būt tukšs",
+        "This budget round is not open for proposal submission": "Šī budžeta kārta nav atvērta priekšlikumu iesniegšanai",
+        "Only a submitted proposal can be validated or rejected": "Apstiprināt vai noraidīt var tikai iesniegtu priekšlikumu",
+        "Only validated proposals can be voted on": "Balsot var tikai par apstiprinātiem priekšlikumiem",
+        "Voting is closed for this budget round": "Balsošana šajā budžeta kārtā ir slēgta",
+        "This consultation is not open for submissions": "Šī konsultācija nav atvērta iesniegumiem"
     },
     "plurals": null
 }

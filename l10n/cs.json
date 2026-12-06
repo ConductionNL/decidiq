@@ -347,7 +347,19 @@
         "No member of this voting group is a participant of the meeting.": "Žádný člen této hlasovací skupiny není účastníkem zasedání.",
         "The voting group does not exist.": "Hlasovací skupina neexistuje.",
         "The voting group is not active.": "Hlasovací skupina není aktivní.",
-        "The voting group belongs to another body.": "Hlasovací skupina patří k jinému orgánu."
+        "The voting group belongs to another body.": "Hlasovací skupina patří k jinému orgánu.",
+        "The motion must be published before residents can give their advice": "Návrh musí být zveřejněn dříve, než obyvatelé mohou dát své doporučení",
+        "Citizen voting is not allowed on this motion": "Hlasování občanů o tomto návrhu není povoleno",
+        "An advisory vote by residents supports the simple method only": "Poradní hlasování obyvatel podporuje pouze jednoduchou metodu",
+        "The advisory vote on this motion is already open": "Poradní hlasování o tomto návrhu je již otevřené",
+        "The advisory vote on this motion has closed and cannot open again": "Poradní hlasování o tomto návrhu je uzavřené a nelze je znovu otevřít",
+        "The advisory vote on this motion is not open": "Poradní hlasování o tomto návrhu není otevřené",
+        "Proposal title must not be empty": "Název návrhu nesmí být prázdný",
+        "This budget round is not open for proposal submission": "Toto rozpočtové kolo není otevřené pro podávání návrhů",
+        "Only a submitted proposal can be validated or rejected": "Schválit nebo zamítnout lze pouze podaný návrh",
+        "Only validated proposals can be voted on": "Hlasovat lze pouze o schválených návrzích",
+        "Voting is closed for this budget round": "Hlasování v tomto rozpočtovém kole je uzavřené",
+        "This consultation is not open for submissions": "Tato konzultace není otevřená pro příspěvky"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

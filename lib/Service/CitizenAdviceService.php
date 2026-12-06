@@ -40,6 +40,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCP\IL10N;
 
 /**
  * The griffie's side of a residents' advisory vote on a motion.
@@ -86,6 +87,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -93,8 +95,20 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Open the advisory vote on a motion.
@@ -115,24 +129,24 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 		$motion = $this->motion(motionId: $motionId);
 
 		if (($motion['isPublished'] ?? null) !== 'public') {
-			throw new ParticipationValidationException(message: 'The motion must be published before residents can give their advice');
+			throw new ParticipationValidationException(message: $this->translate(text: 'The motion must be published before residents can give their advice'));
 		}
 
 		if (($motion['citizenVotingAllowed'] ?? false) !== true) {
-			throw new ParticipationValidationException(message: 'Citizen voting is not allowed on this motion');
+			throw new ParticipationValidationException(message: $this->translate(text: 'Citizen voting is not allowed on this motion'));
 		}
 
 		if ((string)($motion['citizenVotingMethod'] ?? 'simple') !== 'simple') {
-			throw new ParticipationValidationException(message: 'An advisory vote by residents supports the simple method only');
+			throw new ParticipationValidationException(message: $this->translate(text: 'An advisory vote by residents supports the simple method only'));
 		}
 
 		$status = $this->status(motion: $motion);
 		if ($status === self::STATUS_OPEN) {
-			throw new ParticipationValidationException(message: 'The advisory vote on this motion is already open');
+			throw new ParticipationValidationException(message: $this->translate(text: 'The advisory vote on this motion is already open'));
 		}
 
 		if ($status === self::STATUS_CLOSED) {
-			throw new ParticipationValidationException(message: 'The advisory vote on this motion has closed and cannot open again');
+			throw new ParticipationValidationException(message: $this->translate(text: 'The advisory vote on this motion has closed and cannot open again'));
 		}
 
 		return $this->patch(motionId: $motionId, data: ['citizenVotingStatus' => self::STATUS_OPEN]);
@@ -153,7 +167,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	public function close(string $motionId): array {
 		$motion = $this->motion(motionId: $motionId);
 		if ($this->status(motion: $motion) !== self::STATUS_OPEN) {
-			throw new ParticipationValidationException(message: 'The advisory vote on this motion is not open');
+			throw new ParticipationValidationException(message: $this->translate(text: 'The advisory vote on this motion is not open'));
 		}
 
 		$tally = $this->tally(motionId: $motionId);

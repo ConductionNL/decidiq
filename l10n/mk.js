@@ -4526,7 +4526,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Ниту еден член на оваа група за гласање не е учесник на седницата.",
         "The voting group does not exist.": "Групата за гласање не постои.",
         "The voting group is not active.": "Групата за гласање не е активна.",
-        "The voting group belongs to another body.": "Групата за гласање припаѓа на друго тело."
+        "The voting group belongs to another body.": "Групата за гласање припаѓа на друго тело.",
+        "The motion must be published before residents can give their advice": "Предлогот мора да биде објавен пред жителите да можат да дадат свој совет",
+        "Citizen voting is not allowed on this motion": "Гласањето на граѓаните за овој предлог не е дозволено",
+        "An advisory vote by residents supports the simple method only": "Советодавното гласање на жителите го поддржува само едноставниот метод",
+        "The advisory vote on this motion is already open": "Советодавното гласање за овој предлог е веќе отворено",
+        "The advisory vote on this motion has closed and cannot open again": "Советодавното гласање за овој предлог е затворено и не може повторно да се отвори",
+        "The advisory vote on this motion is not open": "Советодавното гласање за овој предлог не е отворено",
+        "Proposal title must not be empty": "Насловот на предлогот не смее да биде празен",
+        "This budget round is not open for proposal submission": "Овој буџетски круг не е отворен за поднесување предлози",
+        "Only a submitted proposal can be validated or rejected": "Само поднесен предлог може да се потврди или одбие",
+        "Only validated proposals can be voted on": "Може да се гласа само за потврдени предлози",
+        "Voting is closed for this budget round": "Гласањето во овој буџетски круг е затворено",
+        "This consultation is not open for submissions": "Оваа консултација не е отворена за прилози"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

@@ -4566,7 +4566,19 @@
         "No member of this voting group is a participant of the meeting.": "Ükski selle hääletusrühma liige ei ole koosoleku osaleja.",
         "The voting group does not exist.": "Hääletusrühma ei ole olemas.",
         "The voting group is not active.": "Hääletusrühm ei ole aktiivne.",
-        "The voting group belongs to another body.": "Hääletusrühm kuulub teisele organile."
+        "The voting group belongs to another body.": "Hääletusrühm kuulub teisele organile.",
+        "The motion must be published before residents can give their advice": "Ettepanek peab olema avaldatud, enne kui elanikud saavad oma nõu anda",
+        "Citizen voting is not allowed on this motion": "Elanike hääletus ei ole selle ettepaneku puhul lubatud",
+        "An advisory vote by residents supports the simple method only": "Elanike nõuandev hääletus toetab ainult lihtsat meetodit",
+        "The advisory vote on this motion is already open": "Selle ettepaneku nõuandev hääletus on juba avatud",
+        "The advisory vote on this motion has closed and cannot open again": "Selle ettepaneku nõuandev hääletus on suletud ja seda ei saa uuesti avada",
+        "The advisory vote on this motion is not open": "Selle ettepaneku nõuandev hääletus ei ole avatud",
+        "Proposal title must not be empty": "Ettepaneku pealkiri ei tohi olla tühi",
+        "This budget round is not open for proposal submission": "See eelarvering ei ole ettepanekute esitamiseks avatud",
+        "Only a submitted proposal can be validated or rejected": "Kinnitada või tagasi lükata saab ainult esitatud ettepanekut",
+        "Only validated proposals can be voted on": "Hääletada saab ainult kinnitatud ettepanekute üle",
+        "Voting is closed for this budget round": "Selle eelarveringi hääletus on suletud",
+        "This consultation is not open for submissions": "See konsultatsioon ei ole kaastööde jaoks avatud"
     },
     "plurals": null
 }

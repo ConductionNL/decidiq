@@ -349,7 +349,19 @@
         "No member of this voting group is a participant of the meeting.": "Жоден член цієї групи голосування не є учасником засідання.",
         "The voting group does not exist.": "Група голосування не існує.",
         "The voting group is not active.": "Група голосування неактивна.",
-        "The voting group belongs to another body.": "Група голосування належить до іншого органу."
+        "The voting group belongs to another body.": "Група голосування належить до іншого органу.",
+        "The motion must be published before residents can give their advice": "Пропозицію має бути опубліковано, перш ніж мешканці зможуть надати свою пораду",
+        "Citizen voting is not allowed on this motion": "Голосування громадян щодо цієї пропозиції не дозволено",
+        "An advisory vote by residents supports the simple method only": "Дорадче голосування мешканців підтримує лише простий метод",
+        "The advisory vote on this motion is already open": "Дорадче голосування щодо цієї пропозиції вже відкрито",
+        "The advisory vote on this motion has closed and cannot open again": "Дорадче голосування щодо цієї пропозиції закрито, і його не можна відкрити знову",
+        "The advisory vote on this motion is not open": "Дорадче голосування щодо цієї пропозиції не відкрито",
+        "Proposal title must not be empty": "Назва проєкту не може бути порожньою",
+        "This budget round is not open for proposal submission": "Цей бюджетний раунд не відкритий для подання проєктів",
+        "Only a submitted proposal can be validated or rejected": "Затвердити або відхилити можна лише поданий проєкт",
+        "Only validated proposals can be voted on": "Голосувати можна лише за затверджені проєкти",
+        "Voting is closed for this budget round": "Голосування в цьому бюджетному раунді закрито",
+        "This consultation is not open for submissions": "Ця консультація не відкрита для внесків"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

@@ -4537,7 +4537,19 @@
         "No member of this voting group is a participant of the meeting.": "No member of this voting group is a participant of the meeting.",
         "The voting group does not exist.": "The voting group does not exist.",
         "The voting group is not active.": "The voting group is not active.",
-        "The voting group belongs to another body.": "The voting group belongs to another body."
+        "The voting group belongs to another body.": "The voting group belongs to another body.",
+        "The motion must be published before residents can give their advice": "The motion must be published before residents can give their advice",
+        "Citizen voting is not allowed on this motion": "Citizen voting is not allowed on this motion",
+        "An advisory vote by residents supports the simple method only": "An advisory vote by residents supports the simple method only",
+        "The advisory vote on this motion is already open": "The advisory vote on this motion is already open",
+        "The advisory vote on this motion has closed and cannot open again": "The advisory vote on this motion has closed and cannot open again",
+        "The advisory vote on this motion is not open": "The advisory vote on this motion is not open",
+        "Proposal title must not be empty": "Proposal title must not be empty",
+        "This budget round is not open for proposal submission": "This budget round is not open for proposal submission",
+        "Only a submitted proposal can be validated or rejected": "Only a submitted proposal can be validated or rejected",
+        "Only validated proposals can be voted on": "Only validated proposals can be voted on",
+        "Voting is closed for this budget round": "Voting is closed for this budget round",
+        "This consultation is not open for submissions": "This consultation is not open for submissions"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

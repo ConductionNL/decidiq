@@ -4936,7 +4936,19 @@
         "No member of this voting group is a participant of the meeting.": "Geen lid van deze stemgroep is deelnemer van de vergadering.",
         "The voting group does not exist.": "De stemgroep bestaat niet.",
         "The voting group is not active.": "De stemgroep is niet actief.",
-        "The voting group belongs to another body.": "De stemgroep hoort bij een ander orgaan."
+        "The voting group belongs to another body.": "De stemgroep hoort bij een ander orgaan.",
+        "The motion must be published before residents can give their advice": "De motie moet gepubliceerd zijn voordat inwoners hun advies kunnen geven",
+        "Citizen voting is not allowed on this motion": "Inwoners mogen niet stemmen over deze motie",
+        "An advisory vote by residents supports the simple method only": "Een adviserende stemming door inwoners ondersteunt alleen de eenvoudige methode",
+        "The advisory vote on this motion is already open": "De adviserende stemming over deze motie is al geopend",
+        "The advisory vote on this motion has closed and cannot open again": "De adviserende stemming over deze motie is gesloten en kan niet opnieuw worden geopend",
+        "The advisory vote on this motion is not open": "De adviserende stemming over deze motie is niet geopend",
+        "Proposal title must not be empty": "De titel van het voorstel mag niet leeg zijn",
+        "This budget round is not open for proposal submission": "Deze begrotingsronde staat niet open voor het indienen van voorstellen",
+        "Only a submitted proposal can be validated or rejected": "Alleen een ingediend voorstel kan worden goedgekeurd of afgewezen",
+        "Only validated proposals can be voted on": "Alleen over goedgekeurde voorstellen kan worden gestemd",
+        "Voting is closed for this budget round": "Het stemmen voor deze begrotingsronde is gesloten",
+        "This consultation is not open for submissions": "Deze consultatie staat niet open voor inzendingen"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

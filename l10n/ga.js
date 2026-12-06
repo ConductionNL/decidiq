@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Níl aon bhall den ghrúpa vótála seo ina rannpháirtí sa chruinniú.",
         "The voting group does not exist.": "Níl an grúpa vótála ann.",
         "The voting group is not active.": "Níl an grúpa vótála gníomhach.",
-        "The voting group belongs to another body.": "Baineann an grúpa vótála le comhlacht eile."
+        "The voting group belongs to another body.": "Baineann an grúpa vótála le comhlacht eile.",
+        "The motion must be published before residents can give their advice": "Ní mór an rún a fhoilsiú sular féidir le cónaitheoirí a gcomhairle a thabhairt",
+        "Citizen voting is not allowed on this motion": "Ní cheadaítear vótáil saoránach ar an rún seo",
+        "An advisory vote by residents supports the simple method only": "Ní thacaíonn vóta comhairleach ag cónaitheoirí ach leis an modh simplí",
+        "The advisory vote on this motion is already open": "Tá an vóta comhairleach ar an rún seo oscailte cheana féin",
+        "The advisory vote on this motion has closed and cannot open again": "Tá an vóta comhairleach ar an rún seo dúnta agus ní féidir é a oscailt arís",
+        "The advisory vote on this motion is not open": "Níl an vóta comhairleach ar an rún seo oscailte",
+        "Proposal title must not be empty": "Ní féidir le teideal an tograí a bheith folamh",
+        "This budget round is not open for proposal submission": "Níl an babhta buiséid seo oscailte do thograí a chur isteach",
+        "Only a submitted proposal can be validated or rejected": "Ní féidir ach togra a cuireadh isteach a bhailíochtú nó a dhiúltú",
+        "Only validated proposals can be voted on": "Ní féidir vótáil ach ar thograí bailíochtaithe",
+        "Voting is closed for this budget round": "Tá an vótáil dúnta don bhabhta buiséid seo",
+        "This consultation is not open for submissions": "Níl an comhairliúchán seo oscailte d'aighneachtaí"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

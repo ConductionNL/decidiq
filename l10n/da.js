@@ -4555,7 +4555,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Intet medlem af denne stemmegruppe er deltager i mødet.",
         "The voting group does not exist.": "Stemmegruppen findes ikke.",
         "The voting group is not active.": "Stemmegruppen er ikke aktiv.",
-        "The voting group belongs to another body.": "Stemmegruppen hører til et andet organ."
+        "The voting group belongs to another body.": "Stemmegruppen hører til et andet organ.",
+        "The motion must be published before residents can give their advice": "Forslaget skal være offentliggjort, før borgerne kan give deres råd",
+        "Citizen voting is not allowed on this motion": "Borgerafstemning er ikke tilladt for dette forslag",
+        "An advisory vote by residents supports the simple method only": "En rådgivende afstemning blandt borgerne understøtter kun den enkle metode",
+        "The advisory vote on this motion is already open": "Den rådgivende afstemning om dette forslag er allerede åbnet",
+        "The advisory vote on this motion has closed and cannot open again": "Den rådgivende afstemning om dette forslag er lukket og kan ikke åbnes igen",
+        "The advisory vote on this motion is not open": "Den rådgivende afstemning om dette forslag er ikke åben",
+        "Proposal title must not be empty": "Forslagets titel må ikke være tom",
+        "This budget round is not open for proposal submission": "Denne budgetrunde er ikke åben for indsendelse af forslag",
+        "Only a submitted proposal can be validated or rejected": "Kun et indsendt forslag kan godkendes eller afvises",
+        "Only validated proposals can be voted on": "Der kan kun stemmes om godkendte forslag",
+        "Voting is closed for this budget round": "Afstemningen for denne budgetrunde er lukket",
+        "This consultation is not open for submissions": "Denne høring er ikke åben for indsendelser"
     },
     "nplurals=2; plural=(n != 1);"
 )

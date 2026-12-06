@@ -346,7 +346,19 @@
         "No member of this voting group is a participant of the meeting.": "Żaden członek tej grupy głosującej nie jest uczestnikiem posiedzenia.",
         "The voting group does not exist.": "Grupa głosująca nie istnieje.",
         "The voting group is not active.": "Grupa głosująca nie jest aktywna.",
-        "The voting group belongs to another body.": "Grupa głosująca należy do innego organu."
+        "The voting group belongs to another body.": "Grupa głosująca należy do innego organu.",
+        "The motion must be published before residents can give their advice": "Wniosek musi zostać opublikowany, zanim mieszkańcy będą mogli wyrazić swoją opinię",
+        "Citizen voting is not allowed on this motion": "Głosowanie mieszkańców nad tym wnioskiem jest niedozwolone",
+        "An advisory vote by residents supports the simple method only": "Doradcze głosowanie mieszkańców obsługuje tylko metodę prostą",
+        "The advisory vote on this motion is already open": "Doradcze głosowanie nad tym wnioskiem jest już otwarte",
+        "The advisory vote on this motion has closed and cannot open again": "Doradcze głosowanie nad tym wnioskiem zostało zamknięte i nie można go ponownie otworzyć",
+        "The advisory vote on this motion is not open": "Doradcze głosowanie nad tym wnioskiem nie jest otwarte",
+        "Proposal title must not be empty": "Tytuł propozycji nie może być pusty",
+        "This budget round is not open for proposal submission": "Ta runda budżetowa nie jest otwarta na składanie propozycji",
+        "Only a submitted proposal can be validated or rejected": "Tylko złożoną propozycję można zatwierdzić lub odrzucić",
+        "Only validated proposals can be voted on": "Głosować można tylko nad zatwierdzonymi propozycjami",
+        "Voting is closed for this budget round": "Głosowanie w tej rundzie budżetowej jest zamknięte",
+        "This consultation is not open for submissions": "Te konsultacje nie są otwarte na zgłoszenia"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

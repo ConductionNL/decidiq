@@ -349,7 +349,19 @@
         "No member of this voting group is a participant of the meeting.": "Noben član te glasovalne skupine ni udeleženec seje.",
         "The voting group does not exist.": "Glasovalna skupina ne obstaja.",
         "The voting group is not active.": "Glasovalna skupina ni aktivna.",
-        "The voting group belongs to another body.": "Glasovalna skupina pripada drugemu organu."
+        "The voting group belongs to another body.": "Glasovalna skupina pripada drugemu organu.",
+        "The motion must be published before residents can give their advice": "Predlog mora biti objavljen, preden lahko prebivalci podajo svoj nasvet",
+        "Citizen voting is not allowed on this motion": "Glasovanje prebivalcev o tem predlogu ni dovoljeno",
+        "An advisory vote by residents supports the simple method only": "Posvetovalno glasovanje prebivalcev podpira samo preprosto metodo",
+        "The advisory vote on this motion is already open": "Posvetovalno glasovanje o tem predlogu je že odprto",
+        "The advisory vote on this motion has closed and cannot open again": "Posvetovalno glasovanje o tem predlogu je zaprto in ga ni mogoče znova odpreti",
+        "The advisory vote on this motion is not open": "Posvetovalno glasovanje o tem predlogu ni odprto",
+        "Proposal title must not be empty": "Naslov predloga ne sme biti prazen",
+        "This budget round is not open for proposal submission": "Ta proračunski krog ni odprt za oddajo predlogov",
+        "Only a submitted proposal can be validated or rejected": "Potrditi ali zavrniti je mogoče samo oddan predlog",
+        "Only validated proposals can be voted on": "Glasovati je mogoče samo o potrjenih predlogih",
+        "Voting is closed for this budget round": "Glasovanje v tem proračunskem krogu je zaprto",
+        "This consultation is not open for submissions": "To posvetovanje ni odprto za prispevke"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"

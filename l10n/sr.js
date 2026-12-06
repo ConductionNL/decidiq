@@ -4526,7 +4526,19 @@ OC.L10N.register(
         "No member of this voting group is a participant of the meeting.": "Ниједан члан ове групе за гласање није учесник седнице.",
         "The voting group does not exist.": "Група за гласање не постоји.",
         "The voting group is not active.": "Група за гласање није активна.",
-        "The voting group belongs to another body.": "Група за гласање припада другом телу."
+        "The voting group belongs to another body.": "Група за гласање припада другом телу.",
+        "The motion must be published before residents can give their advice": "Предлог мора бити објављен пре него што становници могу дати свој савет",
+        "Citizen voting is not allowed on this motion": "Гласање грађана о овом предлогу није дозвољено",
+        "An advisory vote by residents supports the simple method only": "Саветодавно гласање становника подржава само једноставну методу",
+        "The advisory vote on this motion is already open": "Саветодавно гласање о овом предлогу је већ отворено",
+        "The advisory vote on this motion has closed and cannot open again": "Саветодавно гласање о овом предлогу је затворено и не може се поново отворити",
+        "The advisory vote on this motion is not open": "Саветодавно гласање о овом предлогу није отворено",
+        "Proposal title must not be empty": "Наслов предлога не сме бити празан",
+        "This budget round is not open for proposal submission": "Овај буџетски круг није отворен за подношење предлога",
+        "Only a submitted proposal can be validated or rejected": "Само поднети предлог може се потврдити или одбити",
+        "Only validated proposals can be voted on": "Гласати се може само о потврђеним предлозима",
+        "Voting is closed for this budget round": "Гласање у овом буџетском кругу је затворено",
+        "This consultation is not open for submissions": "Ова консултација није отворена за прилоге"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
