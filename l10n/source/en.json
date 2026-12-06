@@ -4701,7 +4701,13 @@
         "Already imported: %s.": "Already imported: %s.",
         "Example objects imported: %s. Example sets: %s.": "Example objects imported: %s. Example sets: %s.",
         "Decision recorded successfully": "Decision recorded successfully",
-        "Invalid retention policy.": "Invalid retention policy."
+        "Invalid retention policy.": "Invalid retention policy.",
+        "OpenRegister is not available.": "OpenRegister is not available.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "The decision was not published: its confidentiality could not be checked. Try again in a moment.",
+        "This decision is under a confidentiality restriction and is not publishable.": "This decision is under a confidentiality restriction and is not publishable.",
+        "The decision could not be published. Try again.": "The decision could not be published. Try again.",
+        "Only an adopted decision can be published.": "Only an adopted decision can be published.",
+        "This decision is already published.": "This decision is already published."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

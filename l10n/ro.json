@@ -508,7 +508,13 @@
         "Already imported: %s.": "Deja importat: %s.",
         "Example objects imported: %s. Example sets: %s.": "Obiecte de exemplu importate: %s. Seturi de exemple: %s.",
         "Decision recorded successfully": "Decizia a fost înregistrată",
-        "Invalid retention policy.": "Politică de păstrare nevalidă."
+        "Invalid retention policy.": "Politică de păstrare nevalidă.",
+        "OpenRegister is not available.": "OpenRegister nu este disponibil.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Decizia nu a fost publicată: confidențialitatea ei nu a putut fi verificată. Încercați din nou peste câteva momente.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Această decizie face obiectul unei restricții de confidențialitate și nu poate fi publicată.",
+        "The decision could not be published. Try again.": "Decizia nu a putut fi publicată. Încercați din nou.",
+        "Only an adopted decision can be published.": "Poate fi publicată doar o decizie adoptată.",
+        "This decision is already published.": "Această decizie este deja publicată."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

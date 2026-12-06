@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Ya importado: %s.",
         "Example objects imported: %s. Example sets: %s.": "Objetos de ejemplo importados: %s. Conjuntos de ejemplos: %s.",
         "Decision recorded successfully": "Decisión registrada correctamente",
-        "Invalid retention policy.": "La política de conservación no es válida."
+        "Invalid retention policy.": "La política de conservación no es válida.",
+        "OpenRegister is not available.": "OpenRegister no está disponible.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "La decisión no se publicó: no se pudo comprobar su confidencialidad. Vuelva a intentarlo en un momento.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Esta decisión está sujeta a una restricción de confidencialidad y no se puede publicar.",
+        "The decision could not be published. Try again.": "No se pudo publicar la decisión. Vuelva a intentarlo.",
+        "Only an adopted decision can be published.": "Solo se puede publicar una decisión aprobada.",
+        "This decision is already published.": "Esta decisión ya está publicada."
     },
     "nplurals=2; plural=(n != 1);"
 )

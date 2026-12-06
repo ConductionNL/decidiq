@@ -4687,7 +4687,13 @@
         "Already imported: %s.": "Gia importà: %s.",
         "Example objects imported: %s. Example sets: %s.": "Objects d'exempel importads: %s. Sets d'exempels: %s.",
         "Decision recorded successfully": "La decisiun è vegnida registrada",
-        "Invalid retention policy.": "Directiva da conservaziun nunvalaivla."
+        "Invalid retention policy.": "Directiva da conservaziun nunvalaivla.",
+        "OpenRegister is not available.": "OpenRegister n'è betg disponibel.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "La decisiun n'è betg vegnida publitgada: sia confidenzialitad n'ha betg pudì vegnir controllada. Empruvai pli tard anc ina giada.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Questa decisiun è suttamessa ad ina restricziun da confidenzialitad e na po betg vegnir publitgada.",
+        "The decision could not be published. Try again.": "La decisiun n'ha betg pudì vegnir publitgada. Empruvai anc ina giada.",
+        "Only an adopted decision can be published.": "Mo ina decisiun acceptada po vegnir publitgada.",
+        "This decision is already published.": "Questa decisiun è gia publitgada."
     },
     "plurals": null
 }

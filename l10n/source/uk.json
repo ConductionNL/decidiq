@@ -4705,7 +4705,13 @@
         "Already imported: %s.": "Уже імпортовано: %s.",
         "Example objects imported: %s. Example sets: %s.": "Імпортовано прикладових об'єктів: %s. Наборів прикладів: %s.",
         "Decision recorded successfully": "Рішення успішно зафіксовано",
-        "Invalid retention policy.": "Недійсна політика зберігання."
+        "Invalid retention policy.": "Недійсна політика зберігання.",
+        "OpenRegister is not available.": "OpenRegister недоступний.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Рішення не опубліковано: не вдалося перевірити його конфіденційність. Спробуйте ще раз за хвилину.",
+        "This decision is under a confidentiality restriction and is not publishable.": "На це рішення поширюється обмеження конфіденційності, його не можна опублікувати.",
+        "The decision could not be published. Try again.": "Не вдалося опублікувати рішення. Спробуйте ще раз.",
+        "Only an adopted decision can be published.": "Опублікувати можна лише ухвалене рішення.",
+        "This decision is already published.": "Це рішення вже опубліковано."
     },
     "plurals": null
 }

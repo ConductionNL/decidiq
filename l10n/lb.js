@@ -4690,7 +4690,13 @@ OC.L10N.register(
         "Already imported: %s.": "Scho importéiert: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importéiert Beispillobjeten: %s. Beispillsets: %s.",
         "Decision recorded successfully": "Decisioun ass registréiert",
-        "Invalid retention policy.": "Ongülteg Opbewaarungsregel."
+        "Invalid retention policy.": "Ongülteg Opbewaarungsregel.",
+        "OpenRegister is not available.": "OpenRegister ass net disponibel.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "De Beschloss gouf net publizéiert: seng Vertraulechkeet konnt net iwwerpréift ginn. Probéiert et an engem Moment nach eng Kéier.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Fir dëse Beschloss gëllt eng Vertraulechkeetsrestriktioun, en ka net publizéiert ginn.",
+        "The decision could not be published. Try again.": "De Beschloss konnt net publizéiert ginn. Probéiert et nach eng Kéier.",
+        "Only an adopted decision can be published.": "Nëmmen en ugeholle Beschloss ka publizéiert ginn.",
+        "This decision is already published.": "Dëse Beschloss ass scho publizéiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

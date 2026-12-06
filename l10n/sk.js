@@ -4690,7 +4690,13 @@ OC.L10N.register(
         "Already imported: %s.": "Už importované: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importované vzorové objekty: %s. Vzorové sady: %s.",
         "Decision recorded successfully": "Rozhodnutie bolo úspešne zaznamenané",
-        "Invalid retention policy.": "Neplatné pravidlo uchovávania."
+        "Invalid retention policy.": "Neplatné pravidlo uchovávania.",
+        "OpenRegister is not available.": "OpenRegister nie je k dispozícii.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Rozhodnutie nebolo zverejnené: jeho dôvernosť sa nepodarilo overiť. Skúste to o chvíľu znova.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Na toto rozhodnutie sa vzťahuje obmedzenie dôvernosti a nemožno ho zverejniť.",
+        "The decision could not be published. Try again.": "Rozhodnutie sa nepodarilo zverejniť. Skúste to znova.",
+        "Only an adopted decision can be published.": "Zverejniť možno iba prijaté rozhodnutie.",
+        "This decision is already published.": "Toto rozhodnutie je už zverejnené."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

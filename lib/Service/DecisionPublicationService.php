@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -60,6 +61,7 @@ class DecisionPublicationService {
 	 *        that keep a decision out of the public. Null resolves it from the
 	 *        container at publish time; when that fails the publish is refused
 	 *        with a 503, so the check is never skipped.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
 	 */
@@ -68,8 +70,20 @@ class DecisionPublicationService {
 		private readonly LoggerInterface $logger,
 		private readonly LegalRemedyResolver $remedies = new LegalRemedyResolver(),
 		private readonly ?ConfidentialityRestrictions $confidentiality = null,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Publish a Decision.
@@ -89,7 +103,7 @@ class DecisionPublicationService {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		} catch (\Throwable $e) {
-			return $this->envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: 'OpenRegister is not available.');
+			return $this->envelope(status: Http::STATUS_SERVICE_UNAVAILABLE, message: $this->translate(text: 'OpenRegister is not available.'));
 		}
 
 		$objectService->setRegister('decidiq');
@@ -243,7 +257,7 @@ class DecisionPublicationService {
 	 * @return array{status: int, data: array<string, mixed>}|null 422 when restricted, 503 when unreadable.
 	 */
 	private function restrictionRejection(string $decisionId): ?array {
-		$unreadable = 'The decision was not published: its confidentiality could not be checked. Try again in a moment.';
+		$unreadable = $this->translate(text: 'The decision was not published: its confidentiality could not be checked. Try again in a moment.');
 
 		try {
 			$reader = ($this->confidentiality ?? $this->container->get(ConfidentialityRestrictions::class));
@@ -263,7 +277,7 @@ class DecisionPublicationService {
 		if ($restricted === true) {
 			return $this->envelope(
 				status: Http::STATUS_UNPROCESSABLE_ENTITY,
-				message: 'This decision is under a confidentiality restriction and is not publishable.'
+				message: $this->translate(text: 'This decision is under a confidentiality restriction and is not publishable.')
 			);
 		}
 
@@ -314,12 +328,12 @@ class DecisionPublicationService {
 	 */
 	private function resolvePublicationRejection(array $decision): ?string {
 		if (($decision['outcome'] ?? '') !== 'adopted') {
-			return 'Only decisions with outcome "adopted" may be published.';
+			return $this->translate(text: 'Only an adopted decision can be published.');
 		}
 
 		$published = ($decision['isPublished'] ?? 'internal');
 		if (in_array(needle: $published, haystack: ['public', 'confidential', true], strict: true) === true) {
-			return 'Decision is already published.';
+			return $this->translate(text: 'This decision is already published.');
 		}
 
 		return null;
@@ -379,7 +393,7 @@ class DecisionPublicationService {
 			);
 			return $this->envelope(
 				status: Http::STATUS_SERVICE_UNAVAILABLE,
-				message: 'Failed to publish decision. Please try again.'
+				message: $this->translate(text: 'The decision could not be published. Try again.')
 			);
 		}//end try
 

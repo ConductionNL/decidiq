@@ -4730,7 +4730,13 @@
         "Already imported: %s.": "Juba imporditud: %s.",
         "Example objects imported: %s. Example sets: %s.": "Imporditud näidisobjektid: %s. Näidiskomplektid: %s.",
         "Decision recorded successfully": "Otsus on edukalt salvestatud",
-        "Invalid retention policy.": "Säilitamise reegel on vigane."
+        "Invalid retention policy.": "Säilitamise reegel on vigane.",
+        "OpenRegister is not available.": "OpenRegister pole saadaval.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Otsust ei avaldatud: selle konfidentsiaalsust ei õnnestunud kontrollida. Proovige hetke pärast uuesti.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Sellele otsusele kehtib konfidentsiaalsuspiirang ja seda ei saa avaldada.",
+        "The decision could not be published. Try again.": "Otsust ei õnnestunud avaldada. Proovige uuesti.",
+        "Only an adopted decision can be published.": "Avaldada saab ainult vastuvõetud otsust.",
+        "This decision is already published.": "See otsus on juba avaldatud."
     },
     "plurals": null
 }

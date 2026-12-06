@@ -509,7 +509,13 @@
         "Already imported: %s.": "Tashmë të importuara: %s.",
         "Example objects imported: %s. Example sets: %s.": "Objekte shembull të importuara: %s. Grupe shembull: %s.",
         "Decision recorded successfully": "Vendimi u regjistrua me sukses",
-        "Invalid retention policy.": "Politikë e pavlefshme ruajtjeje."
+        "Invalid retention policy.": "Politikë e pavlefshme ruajtjeje.",
+        "OpenRegister is not available.": "OpenRegister nuk është i disponueshëm.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Vendimi nuk u publikua: konfidencialiteti i tij nuk mund të kontrollohej. Provoni përsëri pas pak.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Ky vendim ka një kufizim konfidencialiteti dhe nuk mund të publikohet.",
+        "The decision could not be published. Try again.": "Vendimi nuk mund të publikohej. Provoni përsëri.",
+        "Only an adopted decision can be published.": "Mund të publikohet vetëm një vendim i miratuar.",
+        "This decision is already published.": "Ky vendim është publikuar tashmë."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
