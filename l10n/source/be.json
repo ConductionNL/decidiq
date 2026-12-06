@@ -4792,7 +4792,19 @@
         "The linked decidiq object does not exist.": "Звязаны аб'ект decidiq не існуе.",
         "Log in to handle sync conflicts.": "Увайдзіце, каб вырашаць канфлікты сінхранізацыі.",
         "Only the secretariat handles sync conflicts.": "Канфлікты сінхранізацыі вырашае толькі сакратарыят.",
-        "Name the field as a plain property of the object.": "Пазначце поле як простую ўласцівасць аб'екта."
+        "Name the field as a plain property of the object.": "Пазначце поле як простую ўласцівасць аб'екта.",
+        "Make the item confidential first.": "Спачатку зрабіце пункт канфідэнцыйным.",
+        "This person was not found.": "Гэтага чалавека не знойдзена.",
+        "Log in to change the readers.": "Увайдзіце, каб змяніць чытачоў.",
+        "This agenda item was not found.": "Гэты пункт парадку дня не знойдзены.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Змяняць чытачоў можа толькі сакратарыят або старшыня ці сакратар пасяджэння.",
+        "This is not a valid BSN.": "Гэта несапраўдны BSN.",
+        "This is not a valid KvK number.": "Гэта несапраўдны нумар KvK.",
+        "Give a BSN or a KvK number.": "Пазначце BSN або нумар KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Спачатку ўсталюйце portaliq. У ім захоўваюцца ўліковыя запісы партала чытачоў.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq не стварыў уліковы запіс партала для гэтага чытача.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq не пацвердзіў уліковы запіс партала чытача.",
+        "The readers could not be saved.": "Не ўдалося захаваць чытачоў."
     },
     "plurals": null
 }

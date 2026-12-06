@@ -4821,7 +4821,19 @@
         "The linked decidiq object does not exist.": "Níl an réad decidiq nasctha ann.",
         "Log in to handle sync conflicts.": "Logáil isteach chun coinbhleachtaí sioncronaithe a láimhseáil.",
         "Only the secretariat handles sync conflicts.": "Ní láimhseálann ach an rúnaíocht coinbhleachtaí sioncronaithe.",
-        "Name the field as a plain property of the object.": "Ainmnigh an réimse mar airí simplí den réad."
+        "Name the field as a plain property of the object.": "Ainmnigh an réimse mar airí simplí den réad.",
+        "Make the item confidential first.": "Déan an mhír rúnda ar dtús.",
+        "This person was not found.": "Níor aimsíodh an duine seo.",
+        "Log in to change the readers.": "Logáil isteach chun na léitheoirí a athrú.",
+        "This agenda item was not found.": "Níor aimsíodh an mhír chlár oibre seo.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Ní féidir ach leis an rúnaíocht, nó le cathaoirleach nó rúnaí an chruinnithe, na léitheoirí a athrú.",
+        "This is not a valid BSN.": "Ní BSN bailí é seo.",
+        "This is not a valid KvK number.": "Ní uimhir KvK bhailí í seo.",
+        "Give a BSN or a KvK number.": "Tabhair BSN nó uimhir KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Suiteáil portaliq ar dtús. Coinníonn sé cuntais tairseach na léitheoirí.",
+        "Portaliq did not create a portal account for this reader.": "Níor chruthaigh portaliq cuntas tairseach don léitheoir seo.",
+        "Portaliq did not confirm the reader's portal account.": "Níor dheimhnigh portaliq cuntas tairseach an léitheora.",
+        "The readers could not be saved.": "Níorbh fhéidir na léitheoirí a shábháil."
     },
     "plurals": null
 }

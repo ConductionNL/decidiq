@@ -456,6 +456,10 @@
 		"lib/Controller/SyncConflictController.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences SyncConflictService throws as SyncConflictRefusedException"
+		},
+		"lib/Controller/ConfidentialReaderController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences ConfidentialReaders throws as ConfidentialReaderRefusedException"
 		}
 	}
 }

@@ -4817,7 +4817,19 @@
         "The linked decidiq object does not exist.": "Det tilknyttede decidiq-objekt findes ikke.",
         "Log in to handle sync conflicts.": "Log ind for at håndtere synkroniseringskonflikter.",
         "Only the secretariat handles sync conflicts.": "Kun sekretariatet håndterer synkroniseringskonflikter.",
-        "Name the field as a plain property of the object.": "Angiv feltet som en almindelig egenskab ved objektet."
+        "Name the field as a plain property of the object.": "Angiv feltet som en almindelig egenskab ved objektet.",
+        "Make the item confidential first.": "Gør først punktet fortroligt.",
+        "This person was not found.": "Personen blev ikke fundet.",
+        "Log in to change the readers.": "Log ind for at ændre læserne.",
+        "This agenda item was not found.": "Dagsordenspunktet blev ikke fundet.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Kun sekretariatet eller mødets formand eller sekretær kan ændre læserne.",
+        "This is not a valid BSN.": "Dette er ikke et gyldigt BSN.",
+        "This is not a valid KvK number.": "Dette er ikke et gyldigt KvK-nummer.",
+        "Give a BSN or a KvK number.": "Angiv et BSN eller et KvK-nummer.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installer først portaliq. Den har læsernes portalkonti.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq oprettede ikke en portalkonto til denne læser.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq bekræftede ikke læserens portalkonto.",
+        "The readers could not be saved.": "Læserne kunne ikke gemmes."
     },
     "plurals": null
 }

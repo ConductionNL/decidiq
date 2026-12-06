@@ -4792,7 +4792,19 @@
         "The linked decidiq object does not exist.": "Prepojený objekt decidiq neexistuje.",
         "Log in to handle sync conflicts.": "Prihláste sa, aby ste mohli riešiť konflikty synchronizácie.",
         "Only the secretariat handles sync conflicts.": "Konflikty synchronizácie rieši iba sekretariát.",
-        "Name the field as a plain property of the object.": "Uveďte pole ako jednoduchú vlastnosť objektu."
+        "Name the field as a plain property of the object.": "Uveďte pole ako jednoduchú vlastnosť objektu.",
+        "Make the item confidential first.": "Najprv označte bod ako dôverný.",
+        "This person was not found.": "Táto osoba sa nenašla.",
+        "Log in to change the readers.": "Prihláste sa, aby ste mohli zmeniť čitateľov.",
+        "This agenda item was not found.": "Tento bod programu sa nenašiel.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Čitateľov môže zmeniť iba sekretariát alebo predseda či tajomník schôdze.",
+        "This is not a valid BSN.": "Toto nie je platné BSN.",
+        "This is not a valid KvK number.": "Toto nie je platné číslo KvK.",
+        "Give a BSN or a KvK number.": "Zadajte BSN alebo číslo KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Najprv nainštalujte portaliq. Uchováva portálové účty čitateľov.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq pre tohto čitateľa nevytvoril portálový účet.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nepotvrdil portálový účet čitateľa.",
+        "The readers could not be saved.": "Čitateľov sa nepodarilo uložiť."
     },
     "plurals": null
 }

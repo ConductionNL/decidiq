@@ -4777,7 +4777,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Povezani predmet decidiq ne obstaja.",
         "Log in to handle sync conflicts.": "Prijavite se za obravnavo sporov sinhronizacije.",
         "Only the secretariat handles sync conflicts.": "Spore sinhronizacije obravnava samo tajništvo.",
-        "Name the field as a plain property of the object.": "Navedite polje kot preprosto lastnost predmeta."
+        "Name the field as a plain property of the object.": "Navedite polje kot preprosto lastnost predmeta.",
+        "Make the item confidential first.": "Najprej označite točko kot zaupno.",
+        "This person was not found.": "Te osebe ni bilo mogoče najti.",
+        "Log in to change the readers.": "Prijavite se za spreminjanje bralcev.",
+        "This agenda item was not found.": "Te točke dnevnega reda ni bilo mogoče najti.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Bralce lahko spremeni samo tajništvo ali predsednik oziroma tajnik seje.",
+        "This is not a valid BSN.": "To ni veljavna BSN.",
+        "This is not a valid KvK number.": "To ni veljavna številka KvK.",
+        "Give a BSN or a KvK number.": "Vnesite BSN ali številko KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Najprej namestite portaliq. V njem so portalski računi bralcev.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq za tega bralca ni ustvaril portalskega računa.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq ni potrdil portalskega računa bralca.",
+        "The readers could not be saved.": "Bralcev ni bilo mogoče shraniti."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

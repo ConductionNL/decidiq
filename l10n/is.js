@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Tengdi decidiq-hluturinn er ekki til.",
         "Log in to handle sync conflicts.": "Skráðu þig inn til að sinna samstillingarárekstrum.",
         "Only the secretariat handles sync conflicts.": "Aðeins skrifstofan sinnir samstillingarárekstrum.",
-        "Name the field as a plain property of the object.": "Tilgreindu reitinn sem einfaldan eiginleika hlutarins."
+        "Name the field as a plain property of the object.": "Tilgreindu reitinn sem einfaldan eiginleika hlutarins.",
+        "Make the item confidential first.": "Gerðu dagskrárliðinn fyrst trúnaðarmál.",
+        "This person was not found.": "Þessi einstaklingur fannst ekki.",
+        "Log in to change the readers.": "Skráðu þig inn til að breyta lesendunum.",
+        "This agenda item was not found.": "Þessi dagskrárpunktur fannst ekki.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Aðeins skrifstofan, eða formaður eða ritari fundarins, getur breytt lesendunum.",
+        "This is not a valid BSN.": "Þetta er ekki gilt BSN.",
+        "This is not a valid KvK number.": "Þetta er ekki gilt KvK-númer.",
+        "Give a BSN or a KvK number.": "Gefðu upp BSN eða KvK-númer.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Settu fyrst upp portaliq. Þar eru gáttaraðgangar lesendanna.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq stofnaði ekki gáttaraðgang fyrir þennan lesanda.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq staðfesti ekki gáttaraðgang lesandans.",
+        "The readers could not be saved.": "Ekki tókst að vista lesendurna."
     },
     "nplurals=2; plural=(n != 1);"
 )

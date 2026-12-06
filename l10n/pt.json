@@ -594,7 +594,19 @@
         "The linked decidiq object does not exist.": "O objeto decidiq ligado não existe.",
         "Log in to handle sync conflicts.": "Inicie sessão para tratar conflitos de sincronização.",
         "Only the secretariat handles sync conflicts.": "Só a secretaria trata conflitos de sincronização.",
-        "Name the field as a plain property of the object.": "Indique o campo como uma propriedade simples do objeto."
+        "Name the field as a plain property of the object.": "Indique o campo como uma propriedade simples do objeto.",
+        "Make the item confidential first.": "Torne primeiro o item confidencial.",
+        "This person was not found.": "Esta pessoa não foi encontrada.",
+        "Log in to change the readers.": "Inicie sessão para alterar os leitores.",
+        "This agenda item was not found.": "Este item de agenda não foi encontrado.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Só a secretaria, ou o presidente ou o secretário da reunião, pode alterar os leitores.",
+        "This is not a valid BSN.": "Este BSN não é válido.",
+        "This is not a valid KvK number.": "Este número KvK não é válido.",
+        "Give a BSN or a KvK number.": "Indique um BSN ou um número KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Instale primeiro o portaliq. Ele guarda as contas de portal dos leitores.",
+        "Portaliq did not create a portal account for this reader.": "O portaliq não criou uma conta de portal para este leitor.",
+        "Portaliq did not confirm the reader's portal account.": "O portaliq não confirmou a conta de portal do leitor.",
+        "The readers could not be saved.": "Não foi possível guardar os leitores."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

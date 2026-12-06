@@ -4777,7 +4777,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Пов'язаний об'єкт decidiq не існує.",
         "Log in to handle sync conflicts.": "Увійдіть, щоб розв'язувати конфлікти синхронізації.",
         "Only the secretariat handles sync conflicts.": "Конфлікти синхронізації розв'язує лише секретаріат.",
-        "Name the field as a plain property of the object.": "Вкажіть поле як просту властивість об'єкта."
+        "Name the field as a plain property of the object.": "Вкажіть поле як просту властивість об'єкта.",
+        "Make the item confidential first.": "Спочатку зробіть пункт конфіденційним.",
+        "This person was not found.": "Цю особу не знайдено.",
+        "Log in to change the readers.": "Увійдіть, щоб змінити читачів.",
+        "This agenda item was not found.": "Цей пункт порядку денного не знайдено.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Змінювати читачів може лише секретаріат або голова чи секретар засідання.",
+        "This is not a valid BSN.": "Це недійсний BSN.",
+        "This is not a valid KvK number.": "Це недійсний номер KvK.",
+        "Give a BSN or a KvK number.": "Вкажіть BSN або номер KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Спочатку встановіть portaliq. У ньому зберігаються облікові записи порталу читачів.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq не створив обліковий запис порталу для цього читача.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq не підтвердив обліковий запис порталу читача.",
+        "The readers could not be saved.": "Не вдалося зберегти читачів."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

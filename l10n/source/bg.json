@@ -4817,7 +4817,19 @@
         "The linked decidiq object does not exist.": "Свързаният обект на decidiq не съществува.",
         "Log in to handle sync conflicts.": "Влезте, за да обработвате конфликти при синхронизация.",
         "Only the secretariat handles sync conflicts.": "Само секретариатът обработва конфликти при синхронизация.",
-        "Name the field as a plain property of the object.": "Посочете полето като обикновено свойство на обекта."
+        "Name the field as a plain property of the object.": "Посочете полето като обикновено свойство на обекта.",
+        "Make the item confidential first.": "Първо направете точката поверителна.",
+        "This person was not found.": "Това лице не е намерено.",
+        "Log in to change the readers.": "Влезте, за да промените читателите.",
+        "This agenda item was not found.": "Тази точка от дневния ред не е намерена.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Читателите могат да се променят само от секретариата или от председателя или секретаря на заседанието.",
+        "This is not a valid BSN.": "Това не е валиден BSN.",
+        "This is not a valid KvK number.": "Това не е валиден KvK номер.",
+        "Give a BSN or a KvK number.": "Въведете BSN или KvK номер.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Първо инсталирайте portaliq. В него са порталните профили на читателите.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq не създаде портален профил за този читател.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq не потвърди порталния профил на читателя.",
+        "The readers could not be saved.": "Читателите не можаха да бъдат запазени."
     },
     "plurals": null
 }

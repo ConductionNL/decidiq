@@ -4788,6 +4788,18 @@
         "The linked decidiq object does not exist.": "The linked decidiq object does not exist.",
         "Log in to handle sync conflicts.": "Log in to handle sync conflicts.",
         "Only the secretariat handles sync conflicts.": "Only the secretariat handles sync conflicts.",
-        "Name the field as a plain property of the object.": "Name the field as a plain property of the object."
+        "Name the field as a plain property of the object.": "Name the field as a plain property of the object.",
+        "Make the item confidential first.": "Make the item confidential first.",
+        "This person was not found.": "This person was not found.",
+        "Log in to change the readers.": "Log in to change the readers.",
+        "This agenda item was not found.": "This agenda item was not found.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Only the secretariat, or the chair or secretary of the meeting, can change the readers.",
+        "This is not a valid BSN.": "This is not a valid BSN.",
+        "This is not a valid KvK number.": "This is not a valid KvK number.",
+        "Give a BSN or a KvK number.": "Give a BSN or a KvK number.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Install portaliq first. It keeps the portal accounts of the readers.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq did not create a portal account for this reader.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq did not confirm the reader's portal account.",
+        "The readers could not be saved.": "The readers could not be saved."
     }
 }
