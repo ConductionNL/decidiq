@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Препратката към портален акаунт, създаден за това лице, така че порталът да съпостави влязъл читател с лицето, което посочва точка от дневния ред. Никога BSN или номер на KvK, с който е създаден акаунтът.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Управителният орган на заседанието на точката, копиран от заседанието при всяко запазване. Правилото за четене на непублична точка допуска членовете на органа чрез него.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Управителният орган на точката от дневния ред на материала, копиран от точката при запазване. Правилото за четене на непубличен материал допуска членовете на органа чрез него.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Потребителските идентификатори в Nextcloud, които могат да четат материала, докато не е публичен: упълномощените читатели на точката му, копирани от точката при запазване."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Потребителските идентификатори в Nextcloud, които могат да четат материала, докато не е публичен: упълномощените читатели на точката му, копирани от точката при запазване.",
+        "Withdrawn at": "Оттеглено на",
+        "Withdrawn by": "Оттеглено от",
+        "Vote weight": "Тежест на гласа",
+        "Vote count": "Брой гласове",
+        "Voting deadline": "Срок за гласуване",
+        "Year": "Година",
+        "Vote value": "Стойност на гласа"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Sklic na račun portala, ustvarjen za to osebo, da portal lahko poveže prijavljenega bralca z osebo, ki jo navaja točka dnevnega reda. Nikoli številka BSN ali KvK, s katero je bil račun ustvarjen.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Upravni organ seje točke, ob vsakem shranjevanju prepisan iz seje. Pravilo branja nejavne točke prek njega dopušča člane organa.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Upravni organ točke dnevnega reda dokumenta, ob shranjevanju prepisan iz točke. Pravilo branja nejavnega dokumenta prek njega dopušča člane organa.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-ji uporabnikov Nextcloud, ki smejo brati dokument, dokler ni javen: pooblaščeni bralci njegove točke dnevnega reda, ob shranjevanju prepisani iz točke."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-ji uporabnikov Nextcloud, ki smejo brati dokument, dokler ni javen: pooblaščeni bralci njegove točke dnevnega reda, ob shranjevanju prepisani iz točke.",
+        "Withdrawn at": "Umaknjeno dne",
+        "Withdrawn by": "Umaknil(a)",
+        "Vote weight": "Teža glasu",
+        "Vote count": "Število glasov",
+        "Voting deadline": "Rok za glasovanje",
+        "Year": "Leto",
+        "Vote value": "Vrednost glasu"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

@@ -4507,7 +4507,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Odkaz na účet portálu zriadený pre túto osobu, aby portál mohol priradiť prihláseného čitateľa k osobe, ktorú bod programu uvádza. Nikdy nie BSN ani číslo KvK, s ktorým sa účet zriadil.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Riadiaci orgán zasadnutia bodu, skopírovaný zo zasadnutia pri každom uložení. Prostredníctvom neho pravidlo čítania neverejného bodu pripúšťa členov orgánu.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Riadiaci orgán bodu programu podkladu, skopírovaný z bodu pri uložení. Prostredníctvom neho pravidlo čítania neverejného podkladu pripúšťa členov orgánu.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID používateľov Nextcloud, ktorí môžu čítať podklad, kým nie je verejný: oprávnení čitatelia jeho bodu programu, skopírovaní z bodu pri uložení."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID používateľov Nextcloud, ktorí môžu čítať podklad, kým nie je verejný: oprávnení čitatelia jeho bodu programu, skopírovaní z bodu pri uložení.",
+        "Withdrawn at": "Stiahnuté dňa",
+        "Withdrawn by": "Stiahol(a)",
+        "Vote weight": "Váha hlasu",
+        "Vote count": "Počet hlasov",
+        "Voting deadline": "Termín hlasovania",
+        "Year": "Rok",
+        "Vote value": "Hodnota hlasu"
     },
     "plurals": null
 }

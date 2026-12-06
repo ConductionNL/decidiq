@@ -4528,7 +4528,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Bu kişi için oluşturulan portal hesabının başvurusu; böylece portal, oturum açmış bir okuyucuyu bir gündem maddesinin adlandırdığı kişiyle eşleştirebilir. Hesabın oluşturulduğu BSN veya KvK numarası asla değildir.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Maddenin toplantısının yönetişim organı; her kayıtta toplantıdan kopyalanır. Kamuya açık olmayan bir maddenin okuma kuralı, organın üyelerini bunun üzerinden kabul eder.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Belgenin gündem maddesinin yönetişim organı; kayıtta maddeden kopyalanır. Kamuya açık olmayan bir belgenin okuma kuralı, organın üyelerini bunun üzerinden kabul eder.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Belge kamuya açık olmadığında onu okuyabilen Nextcloud kullanıcı kimlikleri: gündem maddesinin yetkili okuyucuları, kayıtta maddeden kopyalanır."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Belge kamuya açık olmadığında onu okuyabilen Nextcloud kullanıcı kimlikleri: gündem maddesinin yetkili okuyucuları, kayıtta maddeden kopyalanır.",
+        "Withdrawn at": "Geri çekilme tarihi",
+        "Withdrawn by": "Geri çeken",
+        "Vote weight": "Oy ağırlığı",
+        "Vote count": "Oy sayısı",
+        "Voting deadline": "Oylama son tarihi",
+        "Year": "Yıl",
+        "Vote value": "Oy değeri"
     },
     "plurals": null
 }

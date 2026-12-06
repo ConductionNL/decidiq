@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "La référence du compte de portail provisionné pour cette personne, afin que le portail puisse associer un lecteur connecté à la personne que nomme un point de l'ordre du jour. Jamais le BSN ou le numéro KvK avec lequel le compte a été provisionné.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "L'organe de gouvernance de la réunion du point, copié depuis la réunion à chaque enregistrement. La règle de lecture d'un point non public y admet les membres de l'organe.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "L'organe de gouvernance du point de l'ordre du jour du document, copié depuis le point à l'enregistrement. La règle de lecture d'un document non public y admet les membres de l'organe.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Les identifiants d'utilisateurs Nextcloud qui peuvent lire le document tant qu'il n'est pas public : les lecteurs autorisés de son point de l'ordre du jour, copiés depuis le point à l'enregistrement."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Les identifiants d'utilisateurs Nextcloud qui peuvent lire le document tant qu'il n'est pas public : les lecteurs autorisés de son point de l'ordre du jour, copiés depuis le point à l'enregistrement.",
+        "Withdrawn at": "Retiré le",
+        "Withdrawn by": "Retiré par",
+        "Vote weight": "Poids du vote",
+        "Vote count": "Nombre de voix",
+        "Voting deadline": "Date limite du vote",
+        "Year": "Année",
+        "Vote value": "Valeur du vote"
     },
     "nplurals=2; plural=(n > 1);"
 )

@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Tilvísun í gáttaraðganginn sem stofnaður var fyrir þennan einstakling, svo gáttin geti tengt innskráðan lesanda við einstaklinginn sem dagskrárliður nefnir. Aldrei BSN eða KvK númerið sem aðgangurinn var stofnaður með.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Stjórnareining fundar liðarins, afrituð af fundinum við hverja vistun. Lesregla óopinbers liðar veitir meðlimum aðilans aðgang í gegnum hana.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Stjórnareining dagskrárliðar gagnsins, afrituð af liðnum við vistun. Lesregla óopinbers gagns veitir meðlimum aðilans aðgang í gegnum hana.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud notandaauðkennin sem mega lesa gagnið meðan það er ekki opinbert: heimilaðir lesendur dagskrárliðar þess, afritað af liðnum við vistun."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud notandaauðkennin sem mega lesa gagnið meðan það er ekki opinbert: heimilaðir lesendur dagskrárliðar þess, afritað af liðnum við vistun.",
+        "Withdrawn at": "Dregið til baka",
+        "Withdrawn by": "Dregið til baka af",
+        "Vote weight": "Atkvæðavægi",
+        "Vote count": "Fjöldi atkvæða",
+        "Voting deadline": "Frestur til atkvæðagreiðslu",
+        "Year": "Ár",
+        "Vote value": "Gildi atkvæðis"
     },
     "plurals": null
 }

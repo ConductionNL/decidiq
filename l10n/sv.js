@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referensen till det portalkonto som skapats för den här personen, så att portalen kan matcha en inloggad läsare mot den person som en dagordningspunkt namnger. Aldrig det BSN eller KvK-nummer som kontot skapades med.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Det styrande organet för punktens möte, kopierat från mötet vid varje sparning. Läsregeln för en icke offentlig punkt släpper in organets ledamöter genom det.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Det styrande organet för handlingens dagordningspunkt, kopierat från punkten vid sparning. Läsregeln för en icke offentlig handling släpper in organets ledamöter genom det.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-användar-id som får läsa handlingen medan den inte är offentlig: de behöriga läsarna av dess dagordningspunkt, kopierade från punkten vid sparning."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-användar-id som får läsa handlingen medan den inte är offentlig: de behöriga läsarna av dess dagordningspunkt, kopierade från punkten vid sparning.",
+        "Withdrawn at": "Återkallad den",
+        "Withdrawn by": "Återkallad av",
+        "Vote weight": "Röstvikt",
+        "Vote count": "Antal röster",
+        "Voting deadline": "Sista dag för omröstning",
+        "Year": "År",
+        "Vote value": "Röstvärde"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Референца порталског налога отвореног за ову особу, да би портал могао да упари пријављеног читаоца са особом коју тачка дневног реда именује. Никада BSN или KvK број са којим је налог отворен.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Управно тело седнице тачке, копирано са седнице при сваком чувању. Правило читања нејавне тачке преко њега пушта чланове тела.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Управно тело тачке дневног реда материјала, копирано са тачке при чувању. Правило читања нејавног материјала преко њега пушта чланове тела.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud кориснички ИД-ови који могу да читају материјал док није јаван: овлашћени читаоци његове тачке дневног реда, копирани са тачке при чувању."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud кориснички ИД-ови који могу да читају материјал док није јаван: овлашћени читаоци његове тачке дневног реда, копирани са тачке при чувању.",
+        "Withdrawn at": "Повучено",
+        "Withdrawn by": "Повукао/ла",
+        "Vote weight": "Тежина гласа",
+        "Vote count": "Број гласова",
+        "Voting deadline": "Рок за гласање",
+        "Year": "Година",
+        "Vote value": "Вредност гласа"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

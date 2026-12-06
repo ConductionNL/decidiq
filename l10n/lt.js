@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Šiam asmeniui sukurtos portalo paskyros nuoroda, kad portalas galėtų priskirti prisijungusį skaitytoją darbotvarkės punkto nurodytam asmeniui. Niekada nenurodomas BSN ar KvK numeris, su kuriuo paskyra sukurta.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Punkto susirinkimo valdymo organas, kiekvieną kartą išsaugant nukopijuotas iš susirinkimo. Neviešo punkto skaitymo taisyklė per jį įleidžia organo narius.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Dokumento darbotvarkės punkto valdymo organas, išsaugant nukopijuotas iš punkto. Neviešo dokumento skaitymo taisyklė per jį įleidžia organo narius.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud naudotojų ID, kurie gali skaityti dokumentą, kol jis nėra viešas: jo darbotvarkės punkto įgalioti skaitytojai, išsaugant nukopijuoti iš punkto."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud naudotojų ID, kurie gali skaityti dokumentą, kol jis nėra viešas: jo darbotvarkės punkto įgalioti skaitytojai, išsaugant nukopijuoti iš punkto.",
+        "Withdrawn at": "Atšaukta",
+        "Withdrawn by": "Atšaukė",
+        "Vote weight": "Balso svoris",
+        "Vote count": "Balsų skaičius",
+        "Voting deadline": "Balsavimo terminas",
+        "Year": "Metai",
+        "Vote value": "Balso reikšmė"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

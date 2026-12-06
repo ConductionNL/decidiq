@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Ссылка на учётную запись портала, созданную для этого лица, чтобы портал мог сопоставить вошедшего читателя с лицом, названным в пункте повестки. Никогда не BSN и не номер KvK, с которым создана учётная запись.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Орган управления заседания пункта, копируется из заседания при каждом сохранении. Правило чтения непубличного пункта допускает через него членов органа.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Орган управления пункта повестки материала, копируется из пункта при сохранении. Правило чтения непубличного материала допускает через него членов органа.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID пользователей Nextcloud, которые могут читать материал, пока он непубличен: уполномоченные читатели его пункта повестки, копируются из пункта при сохранении."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID пользователей Nextcloud, которые могут читать материал, пока он непубличен: уполномоченные читатели его пункта повестки, копируются из пункта при сохранении.",
+        "Withdrawn at": "Отозвано",
+        "Withdrawn by": "Отозвал(а)",
+        "Vote weight": "Вес голоса",
+        "Vote count": "Число голосов",
+        "Voting deadline": "Срок голосования",
+        "Year": "Год",
+        "Vote value": "Значение голоса"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

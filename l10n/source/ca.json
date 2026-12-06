@@ -4503,7 +4503,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "La referència del compte de portal creat per a aquesta persona, perquè el portal pugui fer coincidir un lector connectat amb la persona que nomena un punt de l'ordre del dia. Mai el BSN ni el número de KvK amb què es va crear el compte.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "L'òrgan de govern de la reunió del punt, copiat de la reunió a cada desament. La regla de lectura d'un punt no públic hi admet els membres de l'òrgan.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "L'òrgan de govern del punt de l'ordre del dia del document, copiat del punt en desar. La regla de lectura d'un document no públic hi admet els membres de l'òrgan.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Els identificadors d'usuari de Nextcloud que poden llegir el document mentre no és públic: els lectors autoritzats del seu punt de l'ordre del dia, copiats del punt en desar."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Els identificadors d'usuari de Nextcloud que poden llegir el document mentre no és públic: els lectors autoritzats del seu punt de l'ordre del dia, copiats del punt en desar.",
+        "Withdrawn at": "Retirat el",
+        "Withdrawn by": "Retirat per",
+        "Vote weight": "Pes del vot",
+        "Vote count": "Nombre de vots",
+        "Voting deadline": "Termini de votació",
+        "Year": "Any",
+        "Vote value": "Valor del vot"
     },
     "plurals": null
 }

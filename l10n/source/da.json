@@ -4532,7 +4532,14 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referencen til den portalkonto, der er oprettet til denne person, så portalen kan matche en indlogget læser med den person, et dagsordenspunkt nævner. Aldrig det BSN- eller KvK-nummer, kontoen blev oprettet med.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Det styrende organ for punktets møde, kopieret fra mødet ved hver lagring. Læseregelen for et ikke-offentligt punkt giver organets medlemmer adgang gennem det.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Det styrende organ for bilagets dagsordenspunkt, kopieret fra punktet ved lagring. Læseregelen for et ikke-offentligt bilag giver organets medlemmer adgang gennem det.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-bruger-id'er, der må læse bilaget, mens det ikke er offentligt: de autoriserede læsere af dets dagsordenspunkt, kopieret fra punktet ved lagring."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-bruger-id'er, der må læse bilaget, mens det ikke er offentligt: de autoriserede læsere af dets dagsordenspunkt, kopieret fra punktet ved lagring.",
+        "Withdrawn at": "Trukket tilbage den",
+        "Withdrawn by": "Trukket tilbage af",
+        "Vote weight": "Stemmevægt",
+        "Vote count": "Antal stemmer",
+        "Voting deadline": "Afstemningsfrist",
+        "Year": "År",
+        "Vote value": "Stemmeværdi"
     },
     "plurals": null
 }

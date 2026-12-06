@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Šai personai izveidotā portāla konta atsauce, lai portāls varētu saskaņot pierakstījušos lasītāju ar personu, ko nosauc darba kārtības punkts. Nekad nav BSN vai KvK numurs, ar ko konts tika izveidots.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Punkta sanāksmes pārvaldības institūcija, nokopēta no sanāksmes katrā saglabāšanā. Nepubliska punkta lasīšanas noteikums caur to ļauj piekļūt institūcijas locekļiem.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Dokumenta darba kārtības punkta pārvaldības institūcija, nokopēta no punkta saglabāšanas brīdī. Nepublisks dokumenta lasīšanas noteikums caur to ļauj piekļūt institūcijas locekļiem.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud lietotāju ID, kas drīkst lasīt dokumentu, kamēr tas nav publisks: tā darba kārtības punkta pilnvarotie lasītāji, nokopēti no punkta saglabāšanas brīdī."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud lietotāju ID, kas drīkst lasīt dokumentu, kamēr tas nav publisks: tā darba kārtības punkta pilnvarotie lasītāji, nokopēti no punkta saglabāšanas brīdī.",
+        "Withdrawn at": "Atsaukts",
+        "Withdrawn by": "Atsauca",
+        "Vote weight": "Balss svars",
+        "Vote count": "Balsu skaits",
+        "Voting deadline": "Balsošanas termiņš",
+        "Year": "Gads",
+        "Vote value": "Balss vērtība"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Посилання на обліковий запис порталу, створений для цієї особи, щоб портал міг зіставити авторизованого читача з особою, названою в пункті порядку денного. Ніколи не BSN і не номер KvK, з якими створено обліковий запис.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Орган управління засідання пункту, скопійований із засідання при кожному збереженні. Правило читання непублічного пункту допускає через нього учасників органу.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Орган управління пункту порядку денного документа, скопійований із пункту при збереженні. Правило читання непублічного документа допускає через нього учасників органу.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ідентифікатори користувачів Nextcloud, які можуть читати документ, доки він не є публічним: уповноважені читачі його пункту порядку денного, скопійовані з пункту при збереженні."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Ідентифікатори користувачів Nextcloud, які можуть читати документ, доки він не є публічним: уповноважені читачі його пункту порядку денного, скопійовані з пункту при збереженні.",
+        "Withdrawn at": "Відкликано",
+        "Withdrawn by": "Відкликав(ла)",
+        "Vote weight": "Вага голосу",
+        "Vote count": "Кількість голосів",
+        "Voting deadline": "Термін голосування",
+        "Year": "Рік",
+        "Vote value": "Значення голосу"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

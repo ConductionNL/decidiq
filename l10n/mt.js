@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Ir-referenza tal-kont tal-portal ipprovvedut għal din il-persuna, biex il-portal ikun jista' jqabbel qarrej illoggjat mal-persuna li ssemmi punt tal-aġenda. Qatt il-BSN jew in-numru KvK li bihom ġie pprovvedut il-kont.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Il-korp ta' governanza tal-laqgħa tal-punt, ikkupjat mil-laqgħa f'kull ħażna. Ir-regola tal-qari ta' punt mhux pubbliku tammetti l-membri tal-korp permezz tiegħu.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Il-korp ta' governanza tal-punt tal-aġenda tal-karta, ikkupjat mill-punt fil-ħażna. Ir-regola tal-qari ta' karta mhux pubblika tammetti l-membri tal-korp permezz tiegħu.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "L-ids tal-utenti Nextcloud li jistgħu jaqraw il-karta waqt li ma tkunx pubblika: il-qarrejja awtorizzati tal-punt tal-aġenda tagħha, ikkupjati mill-punt fil-ħażna."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "L-ids tal-utenti Nextcloud li jistgħu jaqraw il-karta waqt li ma tkunx pubblika: il-qarrejja awtorizzati tal-punt tal-aġenda tagħha, ikkupjati mill-punt fil-ħażna.",
+        "Withdrawn at": "Irtirat fi",
+        "Withdrawn by": "Irtirat minn",
+        "Vote weight": "Piż tal-vot",
+        "Vote count": "Għadd ta' voti",
+        "Voting deadline": "Skadenza tal-votazzjoni",
+        "Year": "Sena",
+        "Vote value": "Valur tal-vot"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

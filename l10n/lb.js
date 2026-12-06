@@ -4492,7 +4492,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "D'Referenz vum Portalkonto, dat fir dës Persoun ageriicht gouf, sou dass de Portal en ugemellte Lieser mat der Persoun zesummebréngt, déi e Punkt vum Dagesuerdnung nennt. Ni d'BSN oder d'KvK-Nummer, mat där de Konto ageriicht gouf.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "D'Verwaltungsorgan vun der Sëtzung vum Punkt, bei all Späichere aus der Sëtzung kopéiert. D'Liesreegel vun engem net ëffentleche Punkt léisst d'Memberen vum Gremium doriwwer zou.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "D'Verwaltungsorgan vum Punkt vum Dagesuerdnung vum Dokument, beim Späichere aus dem Punkt kopéiert. D'Liesreegel vun engem net ëffentleche Dokument léisst d'Memberen vum Gremium doriwwer zou.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "D'Nextcloud-Benotzer-IDen, déi d'Dokument däerfe liesen, soulaang et net ëffentlech ass: déi berechtegt Lieser vu sengem Punkt vum Dagesuerdnung, beim Späichere aus dem Punkt kopéiert."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "D'Nextcloud-Benotzer-IDen, déi d'Dokument däerfe liesen, soulaang et net ëffentlech ass: déi berechtegt Lieser vu sengem Punkt vum Dagesuerdnung, beim Späichere aus dem Punkt kopéiert.",
+        "Withdrawn at": "Zréckgezunn den",
+        "Withdrawn by": "Zréckgezunn vum",
+        "Vote weight": "Stëmmgewiicht",
+        "Vote count": "Zuel vun de Stëmmen",
+        "Voting deadline": "Ofstëmmungsfrist",
+        "Year": "Joer",
+        "Vote value": "Stëmmwäert"
     },
     "nplurals=2; plural=(n != 1);"
 )

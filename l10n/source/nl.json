@@ -4903,7 +4903,13 @@
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Het bestuursorgaan van het agendapunt van het stuk, bij opslaan overgenomen van het punt. De leesregel van een besloten stuk laat de leden van het orgaan erdoor toe.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-gebruikers-id's die het stuk mogen lezen zolang het niet openbaar is: de gemachtigde lezers van het agendapunt, bij opslaan overgenomen van het punt.",
         "Nobody has voted yet": "Nog niemand heeft gestemd",
-        "Nobody has been recorded yet": "Nog niemand geregistreerd"
+        "Nobody has been recorded yet": "Nog niemand geregistreerd",
+        "Withdrawn at": "Ingetrokken op",
+        "Withdrawn by": "Ingetrokken door",
+        "Vote weight": "Stemgewicht",
+        "Vote count": "Aantal stemmen",
+        "Voting deadline": "Stemdeadline",
+        "Vote value": "Stemwaarde"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

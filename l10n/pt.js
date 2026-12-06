@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "A referência da conta de portal criada para esta pessoa, para que o portal possa associar um leitor com sessão iniciada à pessoa que um item de agenda indica. Nunca o BSN nem o número KvK com que a conta foi criada.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "O órgão de governança da reunião do item, copiado da reunião em cada gravação. A regra de leitura de um item não público admite através dele os membros do órgão.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "O órgão de governança do item de agenda do documento, copiado do item ao guardar. A regra de leitura de um documento não público admite através dele os membros do órgão.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Os identificadores de utilizador Nextcloud que podem ler o documento enquanto não for público: os leitores autorizados do seu item de agenda, copiados do item ao guardar."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Os identificadores de utilizador Nextcloud que podem ler o documento enquanto não for público: os leitores autorizados do seu item de agenda, copiados do item ao guardar.",
+        "Withdrawn at": "Retirado em",
+        "Withdrawn by": "Retirado por",
+        "Vote weight": "Peso do voto",
+        "Vote count": "Número de votos",
+        "Voting deadline": "Prazo de votação",
+        "Year": "Ano",
+        "Vote value": "Valor do voto"
     },
     "nplurals=2; plural=(n != 1);"
 )

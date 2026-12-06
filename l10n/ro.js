@@ -4521,7 +4521,14 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "Referința contului de portal creat pentru această persoană, astfel încât portalul să poată asocia un cititor autentificat cu persoana numită de un element de agendă. Niciodată BSN sau numărul KvK cu care a fost creat contul.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Organul de guvernanță al ședinței elementului, copiat din ședință la fiecare salvare. Regula de citire a unui element nepublic admite prin el membrii organului.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Organul de guvernanță al elementului de agendă al documentului, copiat din element la salvare. Regula de citire a unui document nepublic admite prin el membrii organului.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-urile de utilizator Nextcloud care pot citi documentul cât timp nu este public: cititorii autorizați ai elementului său de agendă, copiați din element la salvare."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "ID-urile de utilizator Nextcloud care pot citi documentul cât timp nu este public: cititorii autorizați ai elementului său de agendă, copiați din element la salvare.",
+        "Withdrawn at": "Retras la",
+        "Withdrawn by": "Retras de",
+        "Vote weight": "Ponderea votului",
+        "Vote count": "Număr de voturi",
+        "Voting deadline": "Termen de vot",
+        "Year": "An",
+        "Vote value": "Valoarea votului"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
