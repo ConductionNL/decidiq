@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "M'intix awtorizzat tivverifika l-firem fuq dawn il-minuti.",
         "You cannot see this voting round.": "Ma tistax tara dan ir-rawnd tal-votazzjoni.",
         "You may not scan the papers of this object.": "Ma tistax tiskennja d-dokumenti ta' dan l-oġġett.",
-        "You may only record engagement for your own participant record.": "Tista' tirreġistra l-involviment biss għar-rekord tal-parteċipant tiegħek."
+        "You may only record engagement for your own participant record.": "Tista' tirreġistra l-involviment biss għar-rekord tal-parteċipant tiegħek.",
+        "A built-in template is read-only. Duplicate it to change it.": "Mudell integrat huwa għall-qari biss. Iddupplikah biex tibdlu.",
+        "A built-in template is read-only and cannot be deleted.": "Mudell integrat huwa għall-qari biss u ma jistax jitħassar."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

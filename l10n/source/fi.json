@@ -4722,7 +4722,9 @@
         "You are not authorised to verify signatures on these minutes.": "Sinulla ei ole oikeutta tarkistaa tämän pöytäkirjan allekirjoituksia.",
         "You cannot see this voting round.": "Et voi nähdä tätä äänestyskierrosta.",
         "You may not scan the papers of this object.": "Et saa skannata tämän objektin asiakirjoja.",
-        "You may only record engagement for your own participant record.": "Voit kirjata sitoutumisen vain omaan osallistujatietueeseesi."
+        "You may only record engagement for your own participant record.": "Voit kirjata sitoutumisen vain omaan osallistujatietueeseesi.",
+        "A built-in template is read-only. Duplicate it to change it.": "Sisäänrakennettu malli on vain luku -tilassa. Monista se muuttaaksesi sitä.",
+        "A built-in template is read-only and cannot be deleted.": "Sisäänrakennettu malli on vain luku -tilassa, eikä sitä voi poistaa."
     },
     "plurals": null
 }

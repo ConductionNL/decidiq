@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Nuk jeni i autorizuar të verifikoni nënshkrimet në këtë procesverbal.",
         "You cannot see this voting round.": "Nuk mund ta shihni këtë raund votimi.",
         "You may not scan the papers of this object.": "Nuk mund t'i skanoni dokumentet e këtij objekti.",
-        "You may only record engagement for your own participant record.": "Mund të regjistroni angazhim vetëm për regjistrin tuaj të pjesëmarrësit."
+        "You may only record engagement for your own participant record.": "Mund të regjistroni angazhim vetëm për regjistrin tuaj të pjesëmarrësit.",
+        "A built-in template is read-only. Duplicate it to change it.": "Një shabllon i integruar është vetëm për lexim. Dublikojeni për ta ndryshuar.",
+        "A built-in template is read-only and cannot be deleted.": "Një shabllon i integruar është vetëm për lexim dhe nuk mund të fshihet."
     },
     "nplurals=2; plural=(n != 1);"
 )

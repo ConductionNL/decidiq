@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "No está autorizado para verificar las firmas de estas actas.",
         "You cannot see this voting round.": "No puede ver esta ronda de votación.",
         "You may not scan the papers of this object.": "No puede escanear los documentos de este objeto.",
-        "You may only record engagement for your own participant record.": "Solo puede registrar la participación en su propio registro de participante."
+        "You may only record engagement for your own participant record.": "Solo puede registrar la participación en su propio registro de participante.",
+        "A built-in template is read-only. Duplicate it to change it.": "Una plantilla integrada es de solo lectura. Duplíquela para cambiarla.",
+        "A built-in template is read-only and cannot be deleted.": "Una plantilla integrada es de solo lectura y no se puede eliminar."
     },
     "nplurals=2; plural=(n != 1);"
 )

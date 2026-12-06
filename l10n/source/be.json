@@ -4697,7 +4697,9 @@
         "You are not authorised to verify signatures on these minutes.": "Вы не маеце права правяраць подпісы ў гэтым пратаколе.",
         "You cannot see this voting round.": "Вы не можаце праглядаць гэты тур галасавання.",
         "You may not scan the papers of this object.": "Вы не можаце сканаваць матэрыялы гэтага аб'екта.",
-        "You may only record engagement for your own participant record.": "Вы можаце запісваць удзел толькі для ўласнага запісу ўдзельніка."
+        "You may only record engagement for your own participant record.": "Вы можаце запісваць удзел толькі для ўласнага запісу ўдзельніка.",
+        "A built-in template is read-only. Duplicate it to change it.": "Убудаваны шаблон даступны толькі для чытання. Стварыце яго копію, каб змяніць яго.",
+        "A built-in template is read-only and cannot be deleted.": "Убудаваны шаблон даступны толькі для чытання, і яго нельга выдаліць."
     },
     "plurals": null
 }

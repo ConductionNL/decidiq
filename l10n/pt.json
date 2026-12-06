@@ -500,7 +500,9 @@
         "You are not authorised to verify signatures on these minutes.": "Não tem autorização para verificar as assinaturas destas atas.",
         "You cannot see this voting round.": "Não pode ver esta ronda de votação.",
         "You may not scan the papers of this object.": "Não pode digitalizar os documentos deste objeto.",
-        "You may only record engagement for your own participant record.": "Só pode registar a participação no seu próprio registo de participante."
+        "You may only record engagement for your own participant record.": "Só pode registar a participação no seu próprio registo de participante.",
+        "A built-in template is read-only. Duplicate it to change it.": "Um modelo integrado é só de leitura. Duplique-o para o alterar.",
+        "A built-in template is read-only and cannot be deleted.": "Um modelo integrado é só de leitura e não pode ser eliminado."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

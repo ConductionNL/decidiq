@@ -388,6 +388,10 @@
 		"lib/Controller/WorksCouncilConsultationController.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ProcessTemplateService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
 		}
 	}
 }

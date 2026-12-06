@@ -504,7 +504,9 @@
         "You are not authorised to verify signatures on these minutes.": "Немате овластување да ги проверувате потписите на овој записник.",
         "You cannot see this voting round.": "Не можете да го видите овој круг на гласање.",
         "You may not scan the papers of this object.": "Не смеете да ги скенирате материјалите на овој објект.",
-        "You may only record engagement for your own participant record.": "Ангажираноста може да ја евидентирате само за сопствениот запис на учесник."
+        "You may only record engagement for your own participant record.": "Ангажираноста може да ја евидентирате само за сопствениот запис на учесник.",
+        "A built-in template is read-only. Duplicate it to change it.": "Вградениот шаблон е само за читање. Дуплирајте го за да го промените.",
+        "A built-in template is read-only and cannot be deleted.": "Вградениот шаблон е само за читање и не може да се избрише."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

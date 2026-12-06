@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Vous n'êtes pas autorisé à vérifier les signatures de ce procès-verbal.",
         "You cannot see this voting round.": "Vous ne pouvez pas voir ce tour de vote.",
         "You may not scan the papers of this object.": "Vous ne pouvez pas analyser les documents de cet objet.",
-        "You may only record engagement for your own participant record.": "Vous ne pouvez enregistrer la participation que pour votre propre fiche de participant."
+        "You may only record engagement for your own participant record.": "Vous ne pouvez enregistrer la participation que pour votre propre fiche de participant.",
+        "A built-in template is read-only. Duplicate it to change it.": "Un modèle intégré est en lecture seule. Dupliquez-le pour le modifier.",
+        "A built-in template is read-only and cannot be deleted.": "Un modèle intégré est en lecture seule et ne peut pas être supprimé."
     },
     "nplurals=2; plural=(n > 1);"
 )

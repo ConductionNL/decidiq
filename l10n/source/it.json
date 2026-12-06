@@ -4722,7 +4722,9 @@
         "You are not authorised to verify signatures on these minutes.": "Non sei autorizzato a verificare le firme di questo verbale.",
         "You cannot see this voting round.": "Non puoi vedere questo turno di votazione.",
         "You may not scan the papers of this object.": "Non puoi scansionare i documenti di questo oggetto.",
-        "You may only record engagement for your own participant record.": "Puoi registrare la partecipazione solo per il tuo record di partecipante."
+        "You may only record engagement for your own participant record.": "Puoi registrare la partecipazione solo per il tuo record di partecipante.",
+        "A built-in template is read-only. Duplicate it to change it.": "Un modello predefinito è di sola lettura. Duplicalo per modificarlo.",
+        "A built-in template is read-only and cannot be deleted.": "Un modello predefinito è di sola lettura e non può essere eliminato."
     },
     "plurals": null
 }

@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "У вас нет прав на проверку подписей в этом протоколе.",
         "You cannot see this voting round.": "Вы не можете просматривать этот раунд голосования.",
         "You may not scan the papers of this object.": "Вы не можете сканировать документы этого объекта.",
-        "You may only record engagement for your own participant record.": "Вы можете записывать участие только для своей собственной записи участника."
+        "You may only record engagement for your own participant record.": "Вы можете записывать участие только для своей собственной записи участника.",
+        "A built-in template is read-only. Duplicate it to change it.": "Встроенный шаблон доступен только для чтения. Создайте его копию, чтобы изменить его.",
+        "A built-in template is read-only and cannot be deleted.": "Встроенный шаблон доступен только для чтения и не может быть удалён."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
