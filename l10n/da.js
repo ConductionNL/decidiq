@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Allerede importeret: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importerede eksempelobjekter: %s. Eksempelsæt: %s.",
         "Decision recorded successfully": "Beslutningen er registreret",
-        "Invalid retention policy.": "Ugyldig opbevaringspolitik."
+        "Invalid retention policy.": "Ugyldig opbevaringspolitik.",
+        "OpenRegister is not available.": "OpenRegister er ikke tilgængelig.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Beslutningen blev ikke offentliggjort: dens fortrolighed kunne ikke kontrolleres. Prøv igen om et øjeblik.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Denne beslutning er omfattet af en fortrolighedsbegrænsning og kan ikke offentliggøres.",
+        "The decision could not be published. Try again.": "Beslutningen kunne ikke offentliggøres. Prøv igen.",
+        "Only an adopted decision can be published.": "Kun en vedtaget beslutning kan offentliggøres.",
+        "This decision is already published.": "Denne beslutning er allerede offentliggjort."
     },
     "nplurals=2; plural=(n != 1);"
 )

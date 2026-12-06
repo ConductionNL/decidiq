@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Вече импортирани: %s.",
         "Example objects imported: %s. Example sets: %s.": "Импортирани примерни обекти: %s. Примерни набори: %s.",
         "Decision recorded successfully": "Решението е записано успешно",
-        "Invalid retention policy.": "Невалидна политика за съхранение."
+        "Invalid retention policy.": "Невалидна политика за съхранение.",
+        "OpenRegister is not available.": "OpenRegister не е наличен.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Решението не беше публикувано: поверителността му не можа да бъде проверена. Опитайте отново след малко.",
+        "This decision is under a confidentiality restriction and is not publishable.": "За това решение има ограничение за поверителност и то не може да бъде публикувано.",
+        "The decision could not be published. Try again.": "Решението не можа да бъде публикувано. Опитайте отново.",
+        "Only an adopted decision can be published.": "Може да се публикува само прието решение.",
+        "This decision is already published.": "Това решение вече е публикувано."
     },
     "nplurals=2; plural=(n != 1);"
 )

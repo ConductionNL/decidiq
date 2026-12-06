@@ -4701,7 +4701,13 @@
         "Already imported: %s.": "Redan importerat: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importerade exempelobjekt: %s. Exempeluppsättningar: %s.",
         "Decision recorded successfully": "Beslutet har registrerats",
-        "Invalid retention policy.": "Ogiltig bevarandepolicy."
+        "Invalid retention policy.": "Ogiltig bevarandepolicy.",
+        "OpenRegister is not available.": "OpenRegister är inte tillgängligt.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Beslutet publicerades inte: dess sekretess kunde inte kontrolleras. Försök igen om en stund.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Detta beslut omfattas av en sekretessbegränsning och kan inte publiceras.",
+        "The decision could not be published. Try again.": "Beslutet kunde inte publiceras. Försök igen.",
+        "Only an adopted decision can be published.": "Endast ett antaget beslut kan publiceras.",
+        "This decision is already published.": "Detta beslut är redan publicerat."
     },
     "plurals": null
 }

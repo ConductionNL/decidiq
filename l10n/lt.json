@@ -512,7 +512,13 @@
         "Already imported: %s.": "Jau importuota: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importuota pavyzdinių objektų: %s. Pavyzdinių rinkinių: %s.",
         "Decision recorded successfully": "Sprendimas sėkmingai užregistruotas",
-        "Invalid retention policy.": "Netinkama saugojimo politika."
+        "Invalid retention policy.": "Netinkama saugojimo politika.",
+        "OpenRegister is not available.": "OpenRegister nepasiekiamas.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Sprendimas nepaskelbtas: nepavyko patikrinti jo konfidencialumo. Netrukus bandykite dar kartą.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Šiam sprendimui taikomas konfidencialumo apribojimas, todėl jo negalima paskelbti.",
+        "The decision could not be published. Try again.": "Nepavyko paskelbti sprendimo. Bandykite dar kartą.",
+        "Only an adopted decision can be published.": "Galima paskelbti tik priimtą sprendimą.",
+        "This decision is already published.": "Šis sprendimas jau paskelbtas."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

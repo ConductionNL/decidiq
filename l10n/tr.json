@@ -510,7 +510,13 @@
         "Already imported: %s.": "Zaten içe aktarıldı: %s.",
         "Example objects imported: %s. Example sets: %s.": "İçe aktarılan örnek nesneler: %s. Örnek setler: %s.",
         "Decision recorded successfully": "Karar başarıyla kaydedildi",
-        "Invalid retention policy.": "Geçersiz saklama ilkesi."
+        "Invalid retention policy.": "Geçersiz saklama ilkesi.",
+        "OpenRegister is not available.": "OpenRegister kullanılamıyor.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Karar yayımlanmadı: gizlilik durumu kontrol edilemedi. Biraz sonra yeniden deneyin.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Bu karar bir gizlilik kısıtlamasına tabidir ve yayımlanamaz.",
+        "The decision could not be published. Try again.": "Karar yayımlanamadı. Yeniden deneyin.",
+        "Only an adopted decision can be published.": "Yalnızca kabul edilmiş bir karar yayımlanabilir.",
+        "This decision is already published.": "Bu karar zaten yayımlandı."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

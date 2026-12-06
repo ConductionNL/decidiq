@@ -4734,7 +4734,13 @@
         "Already imported: %s.": "Уже импортировано: %s.",
         "Example objects imported: %s. Example sets: %s.": "Импортировано примерных объектов: %s. Примерных наборов: %s.",
         "Decision recorded successfully": "Решение успешно зафиксировано",
-        "Invalid retention policy.": "Недопустимая политика хранения."
+        "Invalid retention policy.": "Недопустимая политика хранения.",
+        "OpenRegister is not available.": "OpenRegister недоступен.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Решение не опубликовано: не удалось проверить его конфиденциальность. Повторите попытку через минуту.",
+        "This decision is under a confidentiality restriction and is not publishable.": "На это решение распространяется ограничение конфиденциальности, его нельзя опубликовать.",
+        "The decision could not be published. Try again.": "Не удалось опубликовать решение. Повторите попытку.",
+        "Only an adopted decision can be published.": "Опубликовать можно только принятое решение.",
+        "This decision is already published.": "Это решение уже опубликовано."
     },
     "plurals": null
 }

@@ -511,7 +511,13 @@
         "Already imported: %s.": "Jo tuotu: %s.",
         "Example objects imported: %s. Example sets: %s.": "Tuodut esimerkkiobjektit: %s. Esimerkkijoukot: %s.",
         "Decision recorded successfully": "Päätös kirjattiin onnistuneesti",
-        "Invalid retention policy.": "Virheellinen säilytyskäytäntö."
+        "Invalid retention policy.": "Virheellinen säilytyskäytäntö.",
+        "OpenRegister is not available.": "OpenRegister ei ole käytettävissä.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Päätöstä ei julkaistu: sen luottamuksellisuutta ei voitu tarkistaa. Yritä hetken kuluttua uudelleen.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Tähän päätökseen kohdistuu luottamuksellisuusrajoitus, eikä sitä voi julkaista.",
+        "The decision could not be published. Try again.": "Päätöstä ei voitu julkaista. Yritä uudelleen.",
+        "Only an adopted decision can be published.": "Vain hyväksytty päätös voidaan julkaista.",
+        "This decision is already published.": "Tämä päätös on jo julkaistu."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

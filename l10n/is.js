@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Þegar innflutt: %s.",
         "Example objects imported: %s. Example sets: %s.": "Innflutt dæmaatriði: %s. Dæmasöfn: %s.",
         "Decision recorded successfully": "Ákvörðunin var skráð",
-        "Invalid retention policy.": "Ógild varðveislustefna."
+        "Invalid retention policy.": "Ógild varðveislustefna.",
+        "OpenRegister is not available.": "OpenRegister er ekki tiltækt.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Ákvörðunin var ekki birt: ekki tókst að athuga trúnað hennar. Reyndu aftur eftir smástund.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Þessi ákvörðun er háð trúnaðartakmörkun og er ekki hægt að birta hana.",
+        "The decision could not be published. Try again.": "Ekki tókst að birta ákvörðunina. Reyndu aftur.",
+        "Only an adopted decision can be published.": "Aðeins samþykkta ákvörðun er hægt að birta.",
+        "This decision is already published.": "Þessi ákvörðun hefur þegar verið birt."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Έχουν ήδη εισαχθεί: %s.",
         "Example objects imported: %s. Example sets: %s.": "Αντικείμενα παραδείγματος που εισήχθησαν: %s. Σύνολα παραδειγμάτων: %s.",
         "Decision recorded successfully": "Η απόφαση καταγράφηκε με επιτυχία",
-        "Invalid retention policy.": "Μη έγκυρη πολιτική διατήρησης."
+        "Invalid retention policy.": "Μη έγκυρη πολιτική διατήρησης.",
+        "OpenRegister is not available.": "Το OpenRegister δεν είναι διαθέσιμο.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Η απόφαση δεν δημοσιεύτηκε: δεν ήταν δυνατός ο έλεγχος της εμπιστευτικότητάς της. Δοκιμάστε ξανά σε λίγο.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Αυτή η απόφαση υπόκειται σε περιορισμό εμπιστευτικότητας και δεν μπορεί να δημοσιευτεί.",
+        "The decision could not be published. Try again.": "Δεν ήταν δυνατή η δημοσίευση της απόφασης. Δοκιμάστε ξανά.",
+        "Only an adopted decision can be published.": "Μόνο μια εγκεκριμένη απόφαση μπορεί να δημοσιευτεί.",
+        "This decision is already published.": "Αυτή η απόφαση έχει ήδη δημοσιευτεί."
     },
     "nplurals=2; plural=(n != 1);"
 )

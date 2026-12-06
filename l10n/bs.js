@@ -4690,7 +4690,13 @@ OC.L10N.register(
         "Already imported: %s.": "Već uvezeno: %s.",
         "Example objects imported: %s. Example sets: %s.": "Uvezeni primjeri objekata: %s. Skupovi primjera: %s.",
         "Decision recorded successfully": "Odluka je uspješno zabilježena",
-        "Invalid retention policy.": "Nevažeća politika čuvanja."
+        "Invalid retention policy.": "Nevažeća politika čuvanja.",
+        "OpenRegister is not available.": "OpenRegister nije dostupan.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Odluka nije objavljena: njenu povjerljivost nije bilo moguće provjeriti. Pokušajte ponovo za trenutak.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Na ovu odluku primjenjuje se ograničenje povjerljivosti i ne može se objaviti.",
+        "The decision could not be published. Try again.": "Odluku nije bilo moguće objaviti. Pokušajte ponovo.",
+        "Only an adopted decision can be published.": "Može se objaviti samo usvojena odluka.",
+        "This decision is already published.": "Ova odluka je već objavljena."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

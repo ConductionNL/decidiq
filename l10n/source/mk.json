@@ -4701,7 +4701,13 @@
         "Already imported: %s.": "Веќе увезено: %s.",
         "Example objects imported: %s. Example sets: %s.": "Увезени примерни објекти: %s. Примерни сетови: %s.",
         "Decision recorded successfully": "Одлуката е успешно евидентирана",
-        "Invalid retention policy.": "Невалидна политика за чување."
+        "Invalid retention policy.": "Невалидна политика за чување.",
+        "OpenRegister is not available.": "OpenRegister не е достапен.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Одлуката не е објавена: нејзината доверливост не можеше да се провери. Обидете се повторно за момент.",
+        "This decision is under a confidentiality restriction and is not publishable.": "За оваа одлука важи ограничување на доверливоста и не може да се објави.",
+        "The decision could not be published. Try again.": "Одлуката не можеше да се објави. Обидете се повторно.",
+        "Only an adopted decision can be published.": "Може да се објави само усвоена одлука.",
+        "This decision is already published.": "Оваа одлука е веќе објавена."
     },
     "plurals": null
 }

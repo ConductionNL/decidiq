@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Már importálva: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importált mintaobjektumok: %s. Mintakészletek: %s.",
         "Decision recorded successfully": "A döntés rögzítése sikerült",
-        "Invalid retention policy.": "Érvénytelen megőrzési szabály."
+        "Invalid retention policy.": "Érvénytelen megőrzési szabály.",
+        "OpenRegister is not available.": "Az OpenRegister nem érhető el.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "A döntés nem lett közzétéve: a bizalmas jellegét nem sikerült ellenőrizni. Próbálja újra egy pillanat múlva.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Erre a döntésre titoktartási korlátozás vonatkozik, ezért nem tehető közzé.",
+        "The decision could not be published. Try again.": "A döntést nem sikerült közzétenni. Próbálja újra.",
+        "Only an adopted decision can be published.": "Csak elfogadott döntés tehető közzé.",
+        "This decision is already published.": "Ez a döntés már közzé van téve."
     },
     "nplurals=2; plural=(n != 1);"
 )

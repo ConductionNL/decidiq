@@ -4730,7 +4730,13 @@
         "Already imported: %s.": "Bereits importiert: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importierte Beispielobjekte: %s. Beispielsätze: %s.",
         "Decision recorded successfully": "Beschluss erfolgreich erfasst",
-        "Invalid retention policy.": "Ungültige Aufbewahrungsrichtlinie."
+        "Invalid retention policy.": "Ungültige Aufbewahrungsrichtlinie.",
+        "OpenRegister is not available.": "OpenRegister ist nicht verfügbar.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Der Beschluss wurde nicht veröffentlicht: Seine Vertraulichkeit konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Für diesen Beschluss gilt eine Vertraulichkeitsbeschränkung, er kann nicht veröffentlicht werden.",
+        "The decision could not be published. Try again.": "Der Beschluss konnte nicht veröffentlicht werden. Versuchen Sie es erneut.",
+        "Only an adopted decision can be published.": "Nur ein angenommener Beschluss kann veröffentlicht werden.",
+        "This decision is already published.": "Dieser Beschluss ist bereits veröffentlicht."
     },
     "plurals": null
 }

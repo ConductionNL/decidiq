@@ -4701,7 +4701,13 @@
         "Already imported: %s.": "Ja importat: %s.",
         "Example objects imported: %s. Example sets: %s.": "Objectes d'exemple importats: %s. Conjunts d'exemples: %s.",
         "Decision recorded successfully": "La decisió s'ha registrat correctament",
-        "Invalid retention policy.": "La política de conservació no és vàlida."
+        "Invalid retention policy.": "La política de conservació no és vàlida.",
+        "OpenRegister is not available.": "OpenRegister no està disponible.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "La decisió no s'ha publicat: no s'ha pogut comprovar la seva confidencialitat. Torneu-ho a provar d'aquí a un moment.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Aquesta decisió està sotmesa a una restricció de confidencialitat i no es pot publicar.",
+        "The decision could not be published. Try again.": "No s'ha pogut publicar la decisió. Torneu-ho a provar.",
+        "Only an adopted decision can be published.": "Només es pot publicar una decisió aprovada.",
+        "This decision is already published.": "Aquesta decisió ja està publicada."
     },
     "plurals": null
 }

@@ -507,7 +507,13 @@
         "Already imported: %s.": "Al geïmporteerd: %s.",
         "Example objects imported: %s. Example sets: %s.": "Geïmporteerde voorbeeldobjecten: %s. Voorbeeldsets: %s.",
         "Decision recorded successfully": "Besluit vastgelegd",
-        "Invalid retention policy.": "Ongeldig bewaarbeleid."
+        "Invalid retention policy.": "Ongeldig bewaarbeleid.",
+        "OpenRegister is not available.": "OpenRegister is niet beschikbaar.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Het besluit is niet gepubliceerd: de geheimhouding kon niet worden gecontroleerd. Probeer het zo opnieuw.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Op dit besluit rust geheimhouding, het kan niet worden gepubliceerd.",
+        "The decision could not be published. Try again.": "Het besluit kon niet worden gepubliceerd. Probeer het opnieuw.",
+        "Only an adopted decision can be published.": "Alleen een aangenomen besluit kan worden gepubliceerd.",
+        "This decision is already published.": "Dit besluit is al gepubliceerd."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

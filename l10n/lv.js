@@ -4719,7 +4719,13 @@ OC.L10N.register(
         "Already imported: %s.": "Jau importēts: %s.",
         "Example objects imported: %s. Example sets: %s.": "Importētie parauga objekti: %s. Parauga komplekti: %s.",
         "Decision recorded successfully": "Lēmums ir veiksmīgi reģistrēts",
-        "Invalid retention policy.": "Nederīga glabāšanas politika."
+        "Invalid retention policy.": "Nederīga glabāšanas politika.",
+        "OpenRegister is not available.": "OpenRegister nav pieejams.",
+        "The decision was not published: its confidentiality could not be checked. Try again in a moment.": "Lēmums netika publicēts: neizdevās pārbaudīt tā konfidencialitāti. Pēc brīža mēģiniet vēlreiz.",
+        "This decision is under a confidentiality restriction and is not publishable.": "Uz šo lēmumu attiecas konfidencialitātes ierobežojums, un to nevar publicēt.",
+        "The decision could not be published. Try again.": "Lēmumu neizdevās publicēt. Mēģiniet vēlreiz.",
+        "Only an adopted decision can be published.": "Publicēt var tikai pieņemtu lēmumu.",
+        "This decision is already published.": "Šis lēmums jau ir publicēts."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
