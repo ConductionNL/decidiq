@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Tik atviri balsavimai dėl paskelbtų sprendimų. Slapti balsavimai čia nerodomi.",
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Šio susirinkimo darbotvarkė dar nepaskelbta.",
-        "_in %n open vote_::_in %n open votes_": ["%n atvirame balsavime","%n atviruose balsavimuose"],
+        "_in %n open vote_::_in %n open votes_": ["%n atvirame balsavime","%n atviruose balsavimuose","%n atviruose balsavimuose"],
         "Go to": "Eiti į",
         "Selection": "Pasirinkimas",
         "Meeting calendar": "Susirinkimų kalendorius",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Apžvalga",
         "%n sub-goal, of which {achieved} reached": "%n antrinis tikslas, iš jų pasiekta {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n antriniai tikslai, iš jų pasiekta {achieved}",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n antrinis tikslas, iš jų pasiekta {achieved}","%n antriniai tikslai, iš jų pasiekta {achieved}"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n antrinis tikslas, iš jų pasiekta {achieved}","%n antriniai tikslai, iš jų pasiekta {achieved}","%n antrinių tikslų, iš jų pasiekta {achieved}"],
         "This motion has no text yet.": "Šis pasiūlymas dar neturi teksto.",
         "To line": "Iki eilutės",
         "Your recommendation is listed under Recommended changes.": "Jūsų rekomendacija pateikta skiltyje „Rekomenduojami pakeitimai“.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Mano pastabos",
         "My faction": "Mano frakcija",
         "Whole body": "Visas organas",
-        "_{count} note deleted._::_{count} notes deleted._": ["Ištrinta {count} pastaba.","Ištrinta pastabų: {count}."],
-        "_{count} note_::_{count} notes_": ["{count} pastaba","Pastabų: {count}"],
+        "_{count} note deleted._::_{count} notes deleted._": ["Ištrinta {count} pastaba.","Ištrintos {count} pastabos.","Ištrinta {count} pastabų."],
+        "_{count} note_::_{count} notes_": ["{count} pastaba","{count} pastabos","{count} pastabų"],
         "{count} note": "{count} pastaba",
         "{count} notes": "Pastabų: {count}",
         "{count} note deleted.": "Ištrinta {count} pastaba.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Dokumento darbotvarkės punkto valdymo organas, išsaugant nukopijuotas iš punkto. Neviešo dokumento skaitymo taisyklė per jį įleidžia organo narius.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud naudotojų ID, kurie gali skaityti dokumentą, kol jis nėra viešas: jo darbotvarkės punkto įgalioti skaitytojai, išsaugant nukopijuoti iš punkto."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
