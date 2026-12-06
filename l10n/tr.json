@@ -586,7 +586,17 @@
         "Every option of a ranked-choice round needs its own key": "Sıralamalı oylamanın her seçeneğinin kendi anahtarı olmalı",
         "A ranking can only be cast on a ranked-choice round": "Sıralama yalnızca sıralamalı oylamada verilebilir",
         "Every option must be ranked exactly once": "Her seçenek tam olarak bir kez sıralanmalı",
-        "Every option of a ranked-choice round needs a key and a label": "Sıralamalı oylamanın her seçeneğinin bir anahtarı ve etiketi olmalı"
+        "Every option of a ranked-choice round needs a key and a label": "Sıralamalı oylamanın her seçeneğinin bir anahtarı ve etiketi olmalı",
+        "Name the external identifier the conflict is about.": "Çakışmanın ilgili olduğu harici tanımlayıcıyı belirtin.",
+        "This external identifier does not exist.": "Bu harici tanımlayıcı yok.",
+        "Choose local, external or merged.": "Yerel, harici veya birleştirilmiş seçin.",
+        "This sync conflict does not exist.": "Bu eşitleme çakışması yok.",
+        "This sync conflict is already resolved.": "Bu eşitleme çakışması zaten çözüldü.",
+        "The value could not be saved on the object.": "Değer nesneye kaydedilemedi.",
+        "The linked decidiq object does not exist.": "Bağlı decidiq nesnesi yok.",
+        "Log in to handle sync conflicts.": "Eşitleme çakışmalarını ele almak için oturum açın.",
+        "Only the secretariat handles sync conflicts.": "Eşitleme çakışmalarını yalnızca sekreterlik ele alır.",
+        "Name the field as a plain property of the object.": "Alanı nesnenin basit bir özelliği olarak belirtin."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

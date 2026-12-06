@@ -280,7 +280,7 @@ class SyncConflictService {
 			$this->objectService->saveObject(object: $object, options: $asCaller, _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			throw new SyncConflictRefusedException(
-				message: 'The value could not be saved on the object: ' . $e->getMessage(),
+				message: 'The value could not be saved on the object.',
 				status: 403
 			);
 		}
@@ -305,7 +305,7 @@ class SyncConflictService {
 		}
 
 		if ($object === null) {
-			throw new SyncConflictRefusedException(message: 'The bound decidiq object does not exist.', status: 404);
+			throw new SyncConflictRefusedException(message: 'The linked decidiq object does not exist.', status: 404);
 		}
 
 		return $object;

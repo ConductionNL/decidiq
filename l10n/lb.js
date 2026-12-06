@@ -4767,7 +4767,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "All Optioun vun enger Rangfollegofstëmmung brauch en eegene Schlëssel",
         "A ranking can only be cast on a ranked-choice round": "Eng Rangfolleg kann nëmme bei enger Rangfollegofstëmmung ofginn ginn",
         "Every option must be ranked exactly once": "All Optioun muss genee eemol agestuuft ginn",
-        "Every option of a ranked-choice round needs a key and a label": "All Optioun vun enger Rangfollegofstëmmung brauch e Schlëssel an eng Bezeechnung"
+        "Every option of a ranked-choice round needs a key and a label": "All Optioun vun enger Rangfollegofstëmmung brauch e Schlëssel an eng Bezeechnung",
+        "Name the external identifier the conflict is about.": "Nennt den externen Identifiant, ëm deen et am Konflikt geet.",
+        "This external identifier does not exist.": "Dësen externen Identifiant existéiert net.",
+        "Choose local, external or merged.": "Wielt lokal, extern oder zesummegefouert.",
+        "This sync conflict does not exist.": "Dëse Synchronisatiounskonflikt existéiert net.",
+        "This sync conflict is already resolved.": "Dëse Synchronisatiounskonflikt ass schonn geléist.",
+        "The value could not be saved on the object.": "De Wäert konnt net um Objet gespäichert ginn.",
+        "The linked decidiq object does not exist.": "De verlinkten decidiq-Objet existéiert net.",
+        "Log in to handle sync conflicts.": "Mellt Iech un, fir Synchronisatiounskonflikter ze behandelen.",
+        "Only the secretariat handles sync conflicts.": "Nëmmen de Sekretariat behandelt Synchronisatiounskonflikter.",
+        "Name the field as a plain property of the object.": "Nennt d'Feld als einfach Eegeschaft vum Objet."
     },
     "nplurals=2; plural=(n != 1);"
 )

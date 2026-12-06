@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Каждому варианту рейтингового голосования нужен свой ключ",
         "A ranking can only be cast on a ranked-choice round": "Ранжирование можно подать только в рейтинговом голосовании",
         "Every option must be ranked exactly once": "Каждый вариант нужно ранжировать ровно один раз",
-        "Every option of a ranked-choice round needs a key and a label": "Каждому варианту рейтингового голосования нужны ключ и название"
+        "Every option of a ranked-choice round needs a key and a label": "Каждому варианту рейтингового голосования нужны ключ и название",
+        "Name the external identifier the conflict is about.": "Укажите внешний идентификатор, к которому относится конфликт.",
+        "This external identifier does not exist.": "Такого внешнего идентификатора не существует.",
+        "Choose local, external or merged.": "Выберите локальное, внешнее или объединённое.",
+        "This sync conflict does not exist.": "Такого конфликта синхронизации не существует.",
+        "This sync conflict is already resolved.": "Этот конфликт синхронизации уже разрешён.",
+        "The value could not be saved on the object.": "Не удалось сохранить значение в объекте.",
+        "The linked decidiq object does not exist.": "Связанный объект decidiq не существует.",
+        "Log in to handle sync conflicts.": "Войдите, чтобы разбирать конфликты синхронизации.",
+        "Only the secretariat handles sync conflicts.": "Конфликты синхронизации разбирает только секретариат.",
+        "Name the field as a plain property of the object.": "Укажите поле как простое свойство объекта."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

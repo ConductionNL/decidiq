@@ -4782,7 +4782,17 @@
         "Every option of a ranked-choice round needs its own key": "Každá možnost hlasování podle pořadí potřebuje vlastní klíč",
         "A ranking can only be cast on a ranked-choice round": "Pořadí lze odevzdat jen v hlasování podle pořadí",
         "Every option must be ranked exactly once": "Každá možnost musí být seřazena právě jednou",
-        "Every option of a ranked-choice round needs a key and a label": "Každá možnost hlasování podle pořadí potřebuje klíč a popisek"
+        "Every option of a ranked-choice round needs a key and a label": "Každá možnost hlasování podle pořadí potřebuje klíč a popisek",
+        "Name the external identifier the conflict is about.": "Uveďte externí identifikátor, kterého se konflikt týká.",
+        "This external identifier does not exist.": "Tento externí identifikátor neexistuje.",
+        "Choose local, external or merged.": "Vyberte místní, externí nebo sloučenou.",
+        "This sync conflict does not exist.": "Tento konflikt synchronizace neexistuje.",
+        "This sync conflict is already resolved.": "Tento konflikt synchronizace už je vyřešen.",
+        "The value could not be saved on the object.": "Hodnotu se nepodařilo uložit do objektu.",
+        "The linked decidiq object does not exist.": "Propojený objekt decidiq neexistuje.",
+        "Log in to handle sync conflicts.": "Přihlaste se, abyste mohli řešit konflikty synchronizace.",
+        "Only the secretariat handles sync conflicts.": "Konflikty synchronizace řeší jen sekretariát.",
+        "Name the field as a plain property of the object.": "Uveďte pole jako prostou vlastnost objektu."
     },
     "plurals": null
 }

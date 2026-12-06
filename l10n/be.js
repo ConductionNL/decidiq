@@ -4767,7 +4767,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Кожнаму варыянту рэйтынгавага галасавання патрэбны свой ключ",
         "A ranking can only be cast on a ranked-choice round": "Ранжыраванне можна падаць толькі ў рэйтынгавым галасаванні",
         "Every option must be ranked exactly once": "Кожны варыянт трэба ранжыраваць роўна адзін раз",
-        "Every option of a ranked-choice round needs a key and a label": "Кожнаму варыянту рэйтынгавага галасавання патрэбны ключ і назва"
+        "Every option of a ranked-choice round needs a key and a label": "Кожнаму варыянту рэйтынгавага галасавання патрэбны ключ і назва",
+        "Name the external identifier the conflict is about.": "Пазначце знешні ідэнтыфікатар, якога тычыцца канфлікт.",
+        "This external identifier does not exist.": "Такога знешняга ідэнтыфікатара не існуе.",
+        "Choose local, external or merged.": "Выберыце лакальнае, знешняе або аб'яднанае.",
+        "This sync conflict does not exist.": "Такога канфлікту сінхранізацыі не існуе.",
+        "This sync conflict is already resolved.": "Гэты канфлікт сінхранізацыі ўжо вырашаны.",
+        "The value could not be saved on the object.": "Не ўдалося захаваць значэнне ў аб'екце.",
+        "The linked decidiq object does not exist.": "Звязаны аб'ект decidiq не існуе.",
+        "Log in to handle sync conflicts.": "Увайдзіце, каб вырашаць канфлікты сінхранізацыі.",
+        "Only the secretariat handles sync conflicts.": "Канфлікты сінхранізацыі вырашае толькі сакратарыят.",
+        "Name the field as a plain property of the object.": "Пазначце поле як простую ўласцівасць аб'екта."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

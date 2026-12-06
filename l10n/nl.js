@@ -5166,7 +5166,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "Elke optie van een rangordestemming heeft een eigen sleutel nodig",
         "A ranking can only be cast on a ranked-choice round": "Een rangorde kan alleen bij een rangordestemming worden uitgebracht",
         "Every option must be ranked exactly once": "Elke optie moet precies één keer worden gerangschikt",
-        "Every option of a ranked-choice round needs a key and a label": "Elke optie van een rangordestemming heeft een sleutel en een label nodig"
+        "Every option of a ranked-choice round needs a key and a label": "Elke optie van een rangordestemming heeft een sleutel en een label nodig",
+        "Name the external identifier the conflict is about.": "Noem de externe identificatie waar het conflict over gaat.",
+        "This external identifier does not exist.": "Deze externe identificatie bestaat niet.",
+        "Choose local, external or merged.": "Kies lokaal, extern of samengevoegd.",
+        "This sync conflict does not exist.": "Dit synchronisatieconflict bestaat niet.",
+        "This sync conflict is already resolved.": "Dit synchronisatieconflict is al opgelost.",
+        "The value could not be saved on the object.": "De waarde kon niet op het object worden opgeslagen.",
+        "The linked decidiq object does not exist.": "Het gekoppelde decidiq-object bestaat niet.",
+        "Log in to handle sync conflicts.": "Log in om synchronisatieconflicten af te handelen.",
+        "Only the secretariat handles sync conflicts.": "Alleen de griffie handelt synchronisatieconflicten af.",
+        "Name the field as a plain property of the object.": "Noem het veld als gewone eigenschap van het object."
     },
     "nplurals=2; plural=(n != 1);"
 )

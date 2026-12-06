@@ -4796,7 +4796,17 @@ OC.L10N.register(
         "Every option of a ranked-choice round needs its own key": "A rangsoroló szavazás minden lehetőségének saját kulcs kell",
         "A ranking can only be cast on a ranked-choice round": "Rangsort csak rangsoroló szavazásban lehet leadni",
         "Every option must be ranked exactly once": "Minden lehetőséget pontosan egyszer kell rangsorolni",
-        "Every option of a ranked-choice round needs a key and a label": "A rangsoroló szavazás minden lehetőségének kulcs és címke kell"
+        "Every option of a ranked-choice round needs a key and a label": "A rangsoroló szavazás minden lehetőségének kulcs és címke kell",
+        "Name the external identifier the conflict is about.": "Adja meg a külső azonosítót, amelyre az ütközés vonatkozik.",
+        "This external identifier does not exist.": "Ez a külső azonosító nem létezik.",
+        "Choose local, external or merged.": "Válasszon helyit, külsőt vagy egyesítettet.",
+        "This sync conflict does not exist.": "Ez a szinkronizálási ütközés nem létezik.",
+        "This sync conflict is already resolved.": "Ez a szinkronizálási ütközés már megoldódott.",
+        "The value could not be saved on the object.": "Az értéket nem sikerült menteni az objektumba.",
+        "The linked decidiq object does not exist.": "A kapcsolt decidiq-objektum nem létezik.",
+        "Log in to handle sync conflicts.": "Jelentkezzen be a szinkronizálási ütközések kezeléséhez.",
+        "Only the secretariat handles sync conflicts.": "Szinkronizálási ütközéseket csak a titkárság kezel.",
+        "Name the field as a plain property of the object.": "Adja meg a mezőt az objektum egyszerű tulajdonságaként."
     },
     "nplurals=2; plural=(n != 1);"
 )

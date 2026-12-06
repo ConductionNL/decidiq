@@ -4778,6 +4778,16 @@
         "Every option of a ranked-choice round needs its own key": "Every option of a ranked-choice round needs its own key",
         "A ranking can only be cast on a ranked-choice round": "A ranking can only be cast on a ranked-choice round",
         "Every option must be ranked exactly once": "Every option must be ranked exactly once",
-        "Every option of a ranked-choice round needs a key and a label": "Every option of a ranked-choice round needs a key and a label"
+        "Every option of a ranked-choice round needs a key and a label": "Every option of a ranked-choice round needs a key and a label",
+        "Name the external identifier the conflict is about.": "Name the external identifier the conflict is about.",
+        "This external identifier does not exist.": "This external identifier does not exist.",
+        "Choose local, external or merged.": "Choose local, external or merged.",
+        "This sync conflict does not exist.": "This sync conflict does not exist.",
+        "This sync conflict is already resolved.": "This sync conflict is already resolved.",
+        "The value could not be saved on the object.": "The value could not be saved on the object.",
+        "The linked decidiq object does not exist.": "The linked decidiq object does not exist.",
+        "Log in to handle sync conflicts.": "Log in to handle sync conflicts.",
+        "Only the secretariat handles sync conflicts.": "Only the secretariat handles sync conflicts.",
+        "Name the field as a plain property of the object.": "Name the field as a plain property of the object."
     }
 }

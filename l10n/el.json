@@ -587,7 +587,17 @@
         "Every option of a ranked-choice round needs its own key": "Κάθε επιλογή ψηφοφορίας κατάταξης χρειάζεται δικό της κλειδί",
         "A ranking can only be cast on a ranked-choice round": "Κατάταξη μπορεί να δοθεί μόνο σε ψηφοφορία κατάταξης",
         "Every option must be ranked exactly once": "Κάθε επιλογή πρέπει να καταταχθεί ακριβώς μία φορά",
-        "Every option of a ranked-choice round needs a key and a label": "Κάθε επιλογή ψηφοφορίας κατάταξης χρειάζεται κλειδί και ετικέτα"
+        "Every option of a ranked-choice round needs a key and a label": "Κάθε επιλογή ψηφοφορίας κατάταξης χρειάζεται κλειδί και ετικέτα",
+        "Name the external identifier the conflict is about.": "Δηλώστε το εξωτερικό αναγνωριστικό που αφορά η σύγκρουση.",
+        "This external identifier does not exist.": "Αυτό το εξωτερικό αναγνωριστικό δεν υπάρχει.",
+        "Choose local, external or merged.": "Επιλέξτε τοπική, εξωτερική ή συγχωνευμένη.",
+        "This sync conflict does not exist.": "Αυτή η σύγκρουση συγχρονισμού δεν υπάρχει.",
+        "This sync conflict is already resolved.": "Αυτή η σύγκρουση συγχρονισμού έχει ήδη επιλυθεί.",
+        "The value could not be saved on the object.": "Δεν ήταν δυνατή η αποθήκευση της τιμής στο αντικείμενο.",
+        "The linked decidiq object does not exist.": "Το συνδεδεμένο αντικείμενο του decidiq δεν υπάρχει.",
+        "Log in to handle sync conflicts.": "Συνδεθείτε για να χειριστείτε συγκρούσεις συγχρονισμού.",
+        "Only the secretariat handles sync conflicts.": "Μόνο η γραμματεία χειρίζεται συγκρούσεις συγχρονισμού.",
+        "Name the field as a plain property of the object.": "Δηλώστε το πεδίο ως απλή ιδιότητα του αντικειμένου."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

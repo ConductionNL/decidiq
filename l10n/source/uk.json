@@ -4782,7 +4782,17 @@
         "Every option of a ranked-choice round needs its own key": "Кожному варіанту рейтингового голосування потрібен власний ключ",
         "A ranking can only be cast on a ranked-choice round": "Ранжування можна подати лише в рейтинговому голосуванні",
         "Every option must be ranked exactly once": "Кожен варіант треба ранжувати рівно один раз",
-        "Every option of a ranked-choice round needs a key and a label": "Кожному варіанту рейтингового голосування потрібні ключ і назва"
+        "Every option of a ranked-choice round needs a key and a label": "Кожному варіанту рейтингового голосування потрібні ключ і назва",
+        "Name the external identifier the conflict is about.": "Вкажіть зовнішній ідентифікатор, якого стосується конфлікт.",
+        "This external identifier does not exist.": "Такого зовнішнього ідентифікатора не існує.",
+        "Choose local, external or merged.": "Виберіть локальне, зовнішнє або об'єднане.",
+        "This sync conflict does not exist.": "Такого конфлікту синхронізації не існує.",
+        "This sync conflict is already resolved.": "Цей конфлікт синхронізації вже розв'язано.",
+        "The value could not be saved on the object.": "Не вдалося зберегти значення в об'єкті.",
+        "The linked decidiq object does not exist.": "Пов'язаний об'єкт decidiq не існує.",
+        "Log in to handle sync conflicts.": "Увійдіть, щоб розв'язувати конфлікти синхронізації.",
+        "Only the secretariat handles sync conflicts.": "Конфлікти синхронізації розв'язує лише секретаріат.",
+        "Name the field as a plain property of the object.": "Вкажіть поле як просту властивість об'єкта."
     },
     "plurals": null
 }

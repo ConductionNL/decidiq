@@ -579,7 +579,17 @@
         "Every option of a ranked-choice round needs its own key": "Mintga opziun d'ina votaziun da rangaziun dovra in agen clav",
         "A ranking can only be cast on a ranked-choice round": "Ina rangaziun po vegnir dada mo en ina votaziun da rangaziun",
         "Every option must be ranked exactly once": "Mintga opziun sto vegnir rangada exactamain ina giada",
-        "Every option of a ranked-choice round needs a key and a label": "Mintga opziun d'ina votaziun da rangaziun dovra in clav ed ina designaziun"
+        "Every option of a ranked-choice round needs a key and a label": "Mintga opziun d'ina votaziun da rangaziun dovra in clav ed ina designaziun",
+        "Name the external identifier the conflict is about.": "Numna l'identificatur extern che il conflict pertutga.",
+        "This external identifier does not exist.": "Quest identificatur extern n'exista betg.",
+        "Choose local, external or merged.": "Tscherna local, extern u fusiunà.",
+        "This sync conflict does not exist.": "Quest conflict da sincronisaziun n'exista betg.",
+        "This sync conflict is already resolved.": "Quest conflict da sincronisaziun è gia schlià.",
+        "The value could not be saved on the object.": "Impussibel da memorisar la valur en l'object.",
+        "The linked decidiq object does not exist.": "L'object decidiq collià n'exista betg.",
+        "Log in to handle sync conflicts.": "T'annunzia per tractar conflicts da sincronisaziun.",
+        "Only the secretariat handles sync conflicts.": "Mo il secretariat tracta conflicts da sincronisaziun.",
+        "Name the field as a plain property of the object.": "Numna il champ sco simpla caracteristica da l'object."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

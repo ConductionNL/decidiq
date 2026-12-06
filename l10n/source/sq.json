@@ -4807,7 +4807,17 @@
         "Every option of a ranked-choice round needs its own key": "Çdo opsion i një votimi me renditje ka nevojë për çelësin e vet",
         "A ranking can only be cast on a ranked-choice round": "Një renditje mund të jepet vetëm në një votim me renditje",
         "Every option must be ranked exactly once": "Çdo opsion duhet renditur saktësisht një herë",
-        "Every option of a ranked-choice round needs a key and a label": "Çdo opsion i një votimi me renditje ka nevojë për një çelës dhe një etiketë"
+        "Every option of a ranked-choice round needs a key and a label": "Çdo opsion i një votimi me renditje ka nevojë për një çelës dhe një etiketë",
+        "Name the external identifier the conflict is about.": "Emërtoni identifikuesin e jashtëm që ka të bëjë me konfliktin.",
+        "This external identifier does not exist.": "Ky identifikues i jashtëm nuk ekziston.",
+        "Choose local, external or merged.": "Zgjidhni lokalen, të jashtmen ose të bashkuarën.",
+        "This sync conflict does not exist.": "Ky konflikt sinkronizimi nuk ekziston.",
+        "This sync conflict is already resolved.": "Ky konflikt sinkronizimi është zgjidhur tashmë.",
+        "The value could not be saved on the object.": "Vlera nuk mund të ruhej në objekt.",
+        "The linked decidiq object does not exist.": "Objekti decidiq i lidhur nuk ekziston.",
+        "Log in to handle sync conflicts.": "Hyni për të trajtuar konfliktet e sinkronizimit.",
+        "Only the secretariat handles sync conflicts.": "Vetëm sekretaria trajton konfliktet e sinkronizimit.",
+        "Name the field as a plain property of the object.": "Emërtoni fushën si veti të thjeshtë të objektit."
     },
     "plurals": null
 }
