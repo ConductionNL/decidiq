@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Die Erklärung konnte nicht erfasst werden.",
         "Declaration not found.": "Erklärung nicht gefunden.",
         "Action recorded.": "Maßnahme erfasst.",
-        "Failed to record action.": "Die Maßnahme konnte nicht erfasst werden."
+        "Failed to record action.": "Die Maßnahme konnte nicht erfasst werden.",
+        "Chair or secretary role required for this meeting": "Dafür ist die Rolle Vorsitz oder Schriftführung dieser Sitzung erforderlich",
+        "Agenda item not found.": "Tagesordnungspunkt nicht gefunden.",
+        "Governance-body authority required": "Dafür ist eine Befugnis im Gremium erforderlich"
     },
     "nplurals=2; plural=(n != 1);"
 )

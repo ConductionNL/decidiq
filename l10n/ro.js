@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Declarația nu a putut fi înregistrată.",
         "Declaration not found.": "Declarația nu a fost găsită.",
         "Action recorded.": "Acțiune înregistrată.",
-        "Failed to record action.": "Acțiunea nu a putut fi înregistrată."
+        "Failed to record action.": "Acțiunea nu a putut fi înregistrată.",
+        "Chair or secretary role required for this meeting": "Este necesar rolul de președinte sau secretar al acestei ședințe",
+        "Agenda item not found.": "Punctul de pe ordinea de zi nu a fost găsit.",
+        "Governance-body authority required": "Este necesară autoritate în organul de guvernanță"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

@@ -4706,7 +4706,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Prohlášení se nepodařilo zaznamenat.",
         "Declaration not found.": "Prohlášení nebylo nalezeno.",
         "Action recorded.": "Opatření zaznamenáno.",
-        "Failed to record action.": "Opatření se nepodařilo zaznamenat."
+        "Failed to record action.": "Opatření se nepodařilo zaznamenat.",
+        "Chair or secretary role required for this meeting": "Je vyžadována role předsedy nebo tajemníka této schůze",
+        "Agenda item not found.": "Bod programu nebyl nalezen.",
+        "Governance-body authority required": "Je vyžadováno oprávnění v řídicím orgánu"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Id-dikjarazzjoni ma setgħetx tiġi rreġistrata.",
         "Declaration not found.": "Id-dikjarazzjoni ma nstabitx.",
         "Action recorded.": "L-azzjoni ġiet irreġistrata.",
-        "Failed to record action.": "L-azzjoni ma setgħetx tiġi rreġistrata."
+        "Failed to record action.": "L-azzjoni ma setgħetx tiġi rreġistrata.",
+        "Chair or secretary role required for this meeting": "Huwa meħtieġ ir-rwol ta' president jew segretarju ta' din il-laqgħa",
+        "Agenda item not found.": "Il-punt tal-aġenda ma nstabx.",
+        "Governance-body authority required": "Hija meħtieġa awtorità fil-korp ta' governanza"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

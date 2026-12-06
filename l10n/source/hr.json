@@ -4750,7 +4750,10 @@
         "Failed to record declaration.": "Izjavu nije bilo moguće zabilježiti.",
         "Declaration not found.": "Izjava nije pronađena.",
         "Action recorded.": "Radnja je zabilježena.",
-        "Failed to record action.": "Radnju nije bilo moguće zabilježiti."
+        "Failed to record action.": "Radnju nije bilo moguće zabilježiti.",
+        "Chair or secretary role required for this meeting": "Potrebna je uloga predsjednika ili tajnika ove sjednice",
+        "Agenda item not found.": "Točka dnevnog reda nije pronađena.",
+        "Governance-body authority required": "Potrebna je ovlast u upravljačkom tijelu"
     },
     "plurals": null
 }

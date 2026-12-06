@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "No se pudo registrar la declaración.",
         "Declaration not found.": "Declaración no encontrada.",
         "Action recorded.": "Acción registrada.",
-        "Failed to record action.": "No se pudo registrar la acción."
+        "Failed to record action.": "No se pudo registrar la acción.",
+        "Chair or secretary role required for this meeting": "Se requiere el rol de presidente o secretario de esta reunión",
+        "Agenda item not found.": "Punto del orden del día no encontrado.",
+        "Governance-body authority required": "Se requiere autoridad en el órgano de gobierno"
     },
     "nplurals=2; plural=(n != 1);"
 )

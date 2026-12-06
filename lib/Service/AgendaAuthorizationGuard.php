@@ -38,6 +38,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUserSession;
 
 /**
@@ -66,6 +67,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 * @param IUserSession $userSession The current user session
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param ParticipantResolver $participantResolver Participant resolver for meeting-based access checks
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
@@ -74,8 +76,20 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly ParticipantResolver $participantResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Verify a user is authenticated.
@@ -123,7 +137,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		}
 
 		return new JSONResponse(
-			['message' => 'Chair or secretary role required for this meeting'],
+			['message' => $this->translate(text: 'Chair or secretary role required for this meeting')],
 			Http::STATUS_FORBIDDEN
 		);
 
@@ -146,7 +160,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 		// Resolve the meeting for authorization; 404 if item does not exist.
 		$item = $this->objectService->find($agendaItemId);
 		if ($item === null) {
-			return new JSONResponse(['message' => 'Agenda item not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$itemData = (array)$item;

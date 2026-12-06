@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Δεν ήταν δυνατή η καταγραφή της δήλωσης.",
         "Declaration not found.": "Η δήλωση δεν βρέθηκε.",
         "Action recorded.": "Η ενέργεια καταγράφηκε.",
-        "Failed to record action.": "Δεν ήταν δυνατή η καταγραφή της ενέργειας."
+        "Failed to record action.": "Δεν ήταν δυνατή η καταγραφή της ενέργειας.",
+        "Chair or secretary role required for this meeting": "Απαιτείται ο ρόλος προέδρου ή γραμματέα αυτής της συνεδρίασης",
+        "Agenda item not found.": "Το θέμα της ημερήσιας διάταξης δεν βρέθηκε.",
+        "Governance-body authority required": "Απαιτείται αρμοδιότητα στον φορέα διακυβέρνησης"
     },
     "nplurals=2; plural=(n != 1);"
 )

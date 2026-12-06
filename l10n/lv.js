@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Deklarāciju neizdevās reģistrēt.",
         "Declaration not found.": "Deklarācija nav atrasta.",
         "Action recorded.": "Darbība reģistrēta.",
-        "Failed to record action.": "Darbību neizdevās reģistrēt."
+        "Failed to record action.": "Darbību neizdevās reģistrēt.",
+        "Chair or secretary role required for this meeting": "Nepieciešama šīs sēdes priekšsēdētāja vai sekretāra loma",
+        "Agenda item not found.": "Darba kārtības punkts nav atrasts.",
+        "Governance-body authority required": "Nepieciešamas pilnvaras pārvaldes institūcijā"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

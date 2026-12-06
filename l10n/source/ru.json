@@ -4750,7 +4750,10 @@
         "Failed to record declaration.": "Не удалось зарегистрировать декларацию.",
         "Declaration not found.": "Декларация не найдена.",
         "Action recorded.": "Действие зарегистрировано.",
-        "Failed to record action.": "Не удалось зарегистрировать действие."
+        "Failed to record action.": "Не удалось зарегистрировать действие.",
+        "Chair or secretary role required for this meeting": "Требуется роль председателя или секретаря этого заседания",
+        "Agenda item not found.": "Пункт повестки не найден.",
+        "Governance-body authority required": "Требуются полномочия в органе управления"
     },
     "plurals": null
 }

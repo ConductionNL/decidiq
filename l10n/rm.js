@@ -4704,7 +4704,10 @@ OC.L10N.register(
         "Failed to record declaration.": "La decleraziun n'ha betg pudì vegnir registrada.",
         "Declaration not found.": "Decleraziun betg chattada.",
         "Action recorded.": "Acziun registrada.",
-        "Failed to record action.": "L'acziun n'ha betg pudì vegnir registrada."
+        "Failed to record action.": "L'acziun n'ha betg pudì vegnir registrada.",
+        "Chair or secretary role required for this meeting": "I dovra la rolla da president u da secretari da questa sesida",
+        "Agenda item not found.": "Tractandum betg chattà.",
+        "Governance-body authority required": "I dovra ina autorisaziun en l'organ directiv"
     },
     "nplurals=1; plural=0;"
 )

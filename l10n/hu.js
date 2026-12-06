@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "A nyilatkozatot nem sikerült rögzíteni.",
         "Declaration not found.": "A nyilatkozat nem található.",
         "Action recorded.": "Intézkedés rögzítve.",
-        "Failed to record action.": "Az intézkedést nem sikerült rögzíteni."
+        "Failed to record action.": "Az intézkedést nem sikerült rögzíteni.",
+        "Chair or secretary role required for this meeting": "Ehhez az ülés elnöki vagy titkári szerepköre szükséges",
+        "Agenda item not found.": "A napirendi pont nem található.",
+        "Governance-body authority required": "Ehhez jogosultság szükséges a döntéshozó testületben"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Deklaratsiooni ei õnnestunud salvestada.",
         "Declaration not found.": "Deklaratsiooni ei leitud.",
         "Action recorded.": "Toiming salvestatud.",
-        "Failed to record action.": "Toimingut ei õnnestunud salvestada."
+        "Failed to record action.": "Toimingut ei õnnestunud salvestada.",
+        "Chair or secretary role required for this meeting": "Selleks on vaja selle koosoleku juhataja või sekretäri rolli",
+        "Agenda item not found.": "Päevakorrapunkti ei leitud.",
+        "Governance-body authority required": "Selleks on vaja volitusi juhtorganis"
     },
     "nplurals=2; plural=(n != 1);"
 )

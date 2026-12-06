@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Ilmoitusta ei voitu kirjata.",
         "Declaration not found.": "Ilmoitusta ei löytynyt.",
         "Action recorded.": "Toimenpide kirjattu.",
-        "Failed to record action.": "Toimenpidettä ei voitu kirjata."
+        "Failed to record action.": "Toimenpidettä ei voitu kirjata.",
+        "Chair or secretary role required for this meeting": "Tähän tarvitaan tämän kokouksen puheenjohtajan tai sihteerin rooli",
+        "Agenda item not found.": "Esityslistan kohtaa ei löytynyt.",
+        "Governance-body authority required": "Tähän tarvitaan toimivalta hallintoelimessä"
     },
     "nplurals=2; plural=(n != 1);"
 )

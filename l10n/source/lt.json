@@ -4750,7 +4750,10 @@
         "Failed to record declaration.": "Nepavyko užregistruoti deklaracijos.",
         "Declaration not found.": "Deklaracija nerasta.",
         "Action recorded.": "Veiksmas užregistruotas.",
-        "Failed to record action.": "Nepavyko užregistruoti veiksmo."
+        "Failed to record action.": "Nepavyko užregistruoti veiksmo.",
+        "Chair or secretary role required for this meeting": "Reikia šio posėdžio pirmininko arba sekretoriaus vaidmens",
+        "Agenda item not found.": "Darbotvarkės klausimas nerastas.",
+        "Governance-body authority required": "Reikia įgaliojimų valdymo organe"
     },
     "plurals": null
 }

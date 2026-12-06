@@ -4721,7 +4721,10 @@
         "Failed to record declaration.": "Не ўдалося зарэгістраваць дэкларацыю.",
         "Declaration not found.": "Дэкларацыя не знойдзена.",
         "Action recorded.": "Дзеянне зарэгістравана.",
-        "Failed to record action.": "Не ўдалося зарэгістраваць дзеянне."
+        "Failed to record action.": "Не ўдалося зарэгістраваць дзеянне.",
+        "Chair or secretary role required for this meeting": "Патрабуецца роля старшыні або сакратара гэтага пасяджэння",
+        "Agenda item not found.": "Пункт парадку дня не знойдзены.",
+        "Governance-body authority required": "Патрабуюцца паўнамоцтвы ў органе кіравання"
     },
     "plurals": null
 }

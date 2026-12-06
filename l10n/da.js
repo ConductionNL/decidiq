@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Erklæringen kunne ikke registreres.",
         "Declaration not found.": "Erklæringen blev ikke fundet.",
         "Action recorded.": "Handling registreret.",
-        "Failed to record action.": "Handlingen kunne ikke registreres."
+        "Failed to record action.": "Handlingen kunne ikke registreres.",
+        "Chair or secretary role required for this meeting": "Rollen som formand eller sekretær for dette møde er påkrævet",
+        "Agenda item not found.": "Dagsordenspunktet blev ikke fundet.",
+        "Governance-body authority required": "Myndighed i det styrende organ er påkrævet"
     },
     "nplurals=2; plural=(n != 1);"
 )
