@@ -200,7 +200,7 @@ class VotingRoundCloserTest extends TestCase {
 		$closer = $this->closer([]);
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('VotingRound round-x not found');
+		$this->expectExceptionMessage('Voting round not found.');
 
 		$closer->applyChairCastingVote(votingRoundId: 'round-x', chairCasting: 'for');
 	}//end testCastingVoteRejectsAnUnknownRound()

@@ -2405,7 +2405,7 @@
     },
     "missing-round": {
         "throws": "RuntimeException",
-        "message": "VotingRound round-none not found",
+        "message": "Voting round not found.",
         "calls": [
             {
                 "find": {

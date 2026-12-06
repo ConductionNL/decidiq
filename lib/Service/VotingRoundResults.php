@@ -314,7 +314,7 @@ class VotingRoundResults {
 	public function saveShowOfHands(string $votingRoundId, int $votesFor, int $votesAgainst, int $votesAbstain): array {
 		$round = $this->loadRound(votingRoundId: $votingRoundId);
 		if ($round === null) {
-			throw new RuntimeException("VotingRound $votingRoundId not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		if (($round['votingMethod'] ?? '') !== 'show-of-hands') {
