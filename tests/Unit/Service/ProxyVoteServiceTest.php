@@ -572,7 +572,7 @@ class ProxyVoteServiceTest extends TestCase {
 		$result = $svc->suspend('p-1', 'dave', callerUid: 'dave');
 
 		$this->assertFalse($result['success']);
-		$this->assertStringStartsWith('Forbidden:', $result['message']);
+		$this->assertStringStartsWith('Only the person who gave the proxy', $result['message']);
 		$this->assertSame('active', $rows[0]['proxyStatus']);
 		$this->assertCount(0, $saved);
 
