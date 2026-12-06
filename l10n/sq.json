@@ -323,5 +323,6 @@
         "A sync conflict on %s has been open for more than seven days": "Një konflikt sinkronizimi në %s është i hapur për më shumë se shtatë ditë",
         "Enter the merged value.": "Shkruani vlerën e bashkuar."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

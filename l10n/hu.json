@@ -326,5 +326,6 @@
         "A sync conflict on %s has been open for more than seven days": "A(z) %s szinkronütközése több mint hét napja nyitott",
         "Enter the merged value.": "Adja meg az összevont értéket."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

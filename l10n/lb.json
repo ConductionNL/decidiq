@@ -322,5 +322,6 @@
         "A sync conflict on %s has been open for more than seven days": "E Synchronisatiounskonflikt bei %s ass méi wéi siwen Deeg oppen",
         "Enter the merged value.": "Gitt de zesummegeféierte Wäert an."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

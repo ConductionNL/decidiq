@@ -9,5 +9,6 @@
         "Stemronde is nog niet geopend": "Voting round has not been opened yet",
         "Verworpen": "Rejected",
         "Parafering": "Sign-off"
-    }
+    },
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

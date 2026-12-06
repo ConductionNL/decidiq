@@ -323,5 +323,6 @@
         "A sync conflict on %s has been open for more than seven days": "Sünkroonimiskonflikt kirjel %s on olnud avatud üle seitsme päeva",
         "Enter the merged value.": "Sisesta ühendatud väärtus."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -4494,5 +4494,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Управното тело на точката од дневниот ред на материјалот, копирано од точката при зачувување. Правилото за читање на нејавен материјал преку него ги допушта членовите на телото.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud корисничките ID-ја што можат да го читаат материјалот додека не е јавен: овластените читатели на неговата точка од дневниот ред, копирани од точката при зачувување."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )
