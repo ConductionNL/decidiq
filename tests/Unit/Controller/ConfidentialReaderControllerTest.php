@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 use OCA\Decidiq\Controller\ConfidentialReaderController;
 use OCA\Decidiq\Exception\ConfidentialReaderRefusedException;
 use OCA\Decidiq\Service\ConfidentialReaders;
+use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -92,6 +93,28 @@ class ConfidentialReaderControllerTest extends TestCase {
 		self::assertSame(['message' => 'Make the item confidential first.'], $added->getData());
 		self::assertSame(403, $removed->getStatus());
 	}//end testARefusalAnswersItsStatusAndReason()
+
+	/**
+	 * A refusal reaches the reader in their own language.
+	 *
+	 * @return void
+	 */
+	public function testARefusalIsTranslated(): void {
+		$readers = $this->createMock(ConfidentialReaders::class);
+		$readers->method('add')->willThrowException(new ConfidentialReaderRefusedException(message: 'Make the item confidential first.', status: 409));
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->expects(self::once())->method('t')->with('Make the item confidential first.')->willReturn('Maak het punt eerst vertrouwelijk.');
+
+		$controller = new ConfidentialReaderController(
+			request: $this->createMock(IRequest::class),
+			readers: $readers,
+			l10n: $l10n
+		);
+		$response = $controller->create(id: 'item-1');
+
+		self::assertSame(409, $response->getStatus());
+		self::assertSame(['message' => 'Maak het punt eerst vertrouwelijk.'], $response->getData());
+	}//end testARefusalIsTranslated()
 
 	/**
 	 * Removing a reader answers 200 with the readers left.
