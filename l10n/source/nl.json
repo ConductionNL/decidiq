@@ -924,6 +924,11 @@
         "Standard": "Norm",
         "Sample": "Steekproef",
         "{count} pages, {date}": "{count} pagina’s, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} bevinding",
+            "{count} bevindingen"
+        ],
+        "{count} finding": "{count} bevinding",
         "{count} findings": "{count} bevindingen",
         "Finding": "Bevinding",
         "Page": "Pagina",
@@ -3503,6 +3508,11 @@
         "{count} decision": "{count} besluit",
         "{count} decisions": "{count} besluiten",
         "{count} members imported.": "{count} leden geïmporteerd.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} van {total} fase besloten",
+            "{decided} van {total} fasen besloten"
+        ],
+        "{decided} of {total} stage decided": "{decided} van {total} fase besloten",
         "{decided} of {total} stages decided": "{decided} van {total} fasen besloten",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} voor, {against} tegen, {abstain} onthouding",
         "{from} to {to}": "{from} tot {to}",

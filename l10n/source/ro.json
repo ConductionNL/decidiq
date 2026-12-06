@@ -1338,6 +1338,12 @@
         "Standard": "Standard",
         "Sample": "Eșantion",
         "{count} pages, {date}": "{count} pagini, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} constatare",
+            "{count} constatări",
+            "{count} de constatări"
+        ],
+        "{count} finding": "{count} constatare",
         "{count} findings": "{count} constatări",
         "Finding": "Constatare",
         "Page": "Pagină",
@@ -3079,6 +3085,12 @@
         "{actor}, with {substitute} standing in": "{actor}, înlocuit de {substitute}",
         "{count} decision": "{count} decizie",
         "{count} decisions": "{count} decizii",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} din {total} etapă decisă",
+            "{decided} din {total} etape decise",
+            "{decided} din {total} de etape decise"
+        ],
+        "{decided} of {total} stage decided": "{decided} din {total} etapă decisă",
         "{decided} of {total} stages decided": "{decided} din {total} etape decise",
         "{holders} of {required}": "{holders} din {required}",
         "{n} already on Deck": "{n} deja în Deck",

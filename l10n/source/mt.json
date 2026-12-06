@@ -1341,6 +1341,13 @@
         "Standard": "Standard",
         "Sample": "Kampjun",
         "{count} pages, {date}": "{count} paġni, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} sejba",
+            "{count} sejbiet",
+            "{count}-il sejba",
+            "{count} sejba"
+        ],
+        "{count} finding": "{count} sejba",
         "{count} findings": "{count} sejbiet",
         "Finding": "Sejba",
         "Page": "Paġna",
@@ -3082,6 +3089,13 @@
         "{actor}, with {substitute} standing in": "{actor}, b'{substitute} jissostitwixxi",
         "{count} decision": "{count} deċiżjoni",
         "{count} decisions": "{count} deċiżjonijiet",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} minn {total} stadju deċiż",
+            "{decided} minn {total} stadji deċiżi",
+            "{decided} minn {total}-il stadju deċiż",
+            "{decided} minn {total} stadju deċiż"
+        ],
+        "{decided} of {total} stage decided": "{decided} minn {total} stadju deċiż",
         "{decided} of {total} stages decided": "{decided} minn {total} stadji deċiżi",
         "{holders} of {required}": "{holders} minn {required}",
         "{n} already on Deck": "{n} diġà fuq Deck",

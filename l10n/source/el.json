@@ -1335,6 +1335,11 @@
         "Standard": "Πρότυπο",
         "Sample": "Δείγμα",
         "{count} pages, {date}": "{count} σελίδες, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} εύρημα",
+            "{count} ευρήματα"
+        ],
+        "{count} finding": "{count} εύρημα",
         "{count} findings": "{count} ευρήματα",
         "Finding": "Εύρημα",
         "Page": "Σελίδα",
@@ -3076,6 +3081,11 @@
         "{actor}, with {substitute} standing in": "{actor}, με αναπληρωτή {substitute}",
         "{count} decision": "{count} απόφαση",
         "{count} decisions": "{count} αποφάσεις",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} από {total} στάδιο αποφασίστηκε",
+            "{decided} από {total} στάδια αποφασίστηκαν"
+        ],
+        "{decided} of {total} stage decided": "{decided} από {total} στάδιο αποφασίστηκε",
         "{decided} of {total} stages decided": "{decided} από {total} στάδια αποφασίστηκαν",
         "{holders} of {required}": "{holders} από {required}",
         "{n} already on Deck": "{n} ήδη στο Deck",

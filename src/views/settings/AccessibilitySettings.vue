@@ -38,7 +38,7 @@
 				<dt>{{ t('decidiq', 'Result') }}</dt>
 				<dd>
 					{{
-						t('decidiq', '{count} findings', {
+						n('decidiq', '{count} finding', '{count} findings', view.findingCount, {
 							count: view.findingCount,
 						})
 					}}

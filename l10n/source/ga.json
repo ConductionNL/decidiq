@@ -1338,6 +1338,12 @@
         "Standard": "Caighdeán",
         "Sample": "Sampla",
         "{count} pages, {date}": "{count} leathanach, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} torthaí",
+            "{count} torthaí",
+            "{count} torthaí"
+        ],
+        "{count} finding": "{count} torthaí",
         "{count} findings": "{count} torthaí",
         "Finding": "Toradh",
         "Page": "Leathanach",
@@ -3079,6 +3085,12 @@
         "{actor}, with {substitute} standing in": "{actor}, le {substitute} ag seasamh isteach",
         "{count} decision": "{count} cinneadh",
         "{count} decisions": "{count} cinneadh",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} de {total} stáitse cinnte",
+            "{decided} de {total} stáitse cinnte",
+            "{decided} de {total} stáitse cinnte"
+        ],
+        "{decided} of {total} stage decided": "{decided} de {total} stáitse cinnte",
         "{decided} of {total} stages decided": "{decided} de {total} stáitse cinnte",
         "{holders} of {required}": "{holders} de {required}",
         "{n} already on Deck": "{n} ar Deck cheana",

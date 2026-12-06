@@ -1335,6 +1335,11 @@
         "Standard": "Norme",
         "Sample": "Échantillon",
         "{count} pages, {date}": "{count} pages, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} constat",
+            "{count} constats"
+        ],
+        "{count} finding": "{count} constat",
         "{count} findings": "{count} constats",
         "Finding": "Constat",
         "Page": "Page",
@@ -3156,6 +3161,11 @@
         "{actor}, with {substitute} standing in": "{actor}, remplacé par {substitute}",
         "{count} decision": "{count} décision",
         "{count} decisions": "{count} décisions",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} phase décidée sur {total}",
+            "{decided} phases décidées sur {total}"
+        ],
+        "{decided} of {total} stage decided": "{decided} phase décidée sur {total}",
         "{decided} of {total} stages decided": "{decided} phases décidées sur {total}",
         "{n} already on Deck": "{n} déjà dans Deck",
         "_{n} card created_::_{n} cards created_": [

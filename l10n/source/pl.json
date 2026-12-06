@@ -1338,6 +1338,12 @@
         "Standard": "Norma",
         "Sample": "Próba",
         "{count} pages, {date}": "{count} stron, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} ustalenie",
+            "{count} ustalenia",
+            "{count} ustaleń"
+        ],
+        "{count} finding": "{count} ustalenie",
         "{count} findings": "{count} ustaleń",
         "Finding": "Ustalenie",
         "Page": "Strona",
@@ -3079,6 +3085,12 @@
         "{actor}, with {substitute} standing in": "{actor}, w zastępstwie {substitute}",
         "{count} decision": "{count} decyzja",
         "{count} decisions": "Decyzje: {count}",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Rozstrzygnięto {decided} z {total} etapu",
+            "Rozstrzygnięto {decided} z {total} etapów",
+            "Rozstrzygnięto {decided} z {total} etapów"
+        ],
+        "{decided} of {total} stage decided": "Rozstrzygnięto {decided} z {total} etapu",
         "{decided} of {total} stages decided": "Rozstrzygnięto {decided} z {total} etapów",
         "{holders} of {required}": "{holders} z {required}",
         "{n} already on Deck": "Już w Deck: {n}",

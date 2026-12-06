@@ -836,6 +836,12 @@
         "Standard": "Стандарт",
         "Sample": "Вибірка",
         "{count} pages, {date}": "{count} сторінок, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "Зауважень: {count}",
+            "Зауважень: {count}",
+            "Зауважень: {count}"
+        ],
+        "{count} finding": "Зауважень: {count}",
         "{count} findings": "Зауважень: {count}",
         "Finding": "Зауваження",
         "Page": "Сторінка",
@@ -2967,6 +2973,12 @@
         "{count} decision": "{count} рішення",
         "{count} decisions": "Рішень: {count}",
         "{count} members imported.": "Імпортовано членів: {count}.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Вирішено {decided} з {total} етапу",
+            "Вирішено {decided} з {total} етапів",
+            "Вирішено {decided} з {total} етапів"
+        ],
+        "{decided} of {total} stage decided": "Вирішено {decided} з {total} етапу",
         "{decided} of {total} stages decided": "Вирішено {decided} з {total} етапів",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: за {for}, проти {against}, утрималися {abstain}",
         "{from} to {to}": "з {from} по {to}",

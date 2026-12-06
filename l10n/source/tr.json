@@ -1332,6 +1332,11 @@
         "Standard": "Standart",
         "Sample": "Örneklem",
         "{count} pages, {date}": "{count} sayfa, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} bulgu",
+            "{count} bulgu"
+        ],
+        "{count} finding": "{count} bulgu",
         "{count} findings": "{count} bulgu",
         "Finding": "Bulgu",
         "Page": "Sayfa",
@@ -3073,6 +3078,11 @@
         "{actor}, with {substitute} standing in": "{actor}, yerine {substitute} geçiyor",
         "{count} decision": "{count} karar",
         "{count} decisions": "{count} karar",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{total} aşamadan {decided} tanesi karara bağlandı",
+            "{total} aşamadan {decided} tanesi karara bağlandı"
+        ],
+        "{decided} of {total} stage decided": "{total} aşamadan {decided} tanesi karara bağlandı",
         "{decided} of {total} stages decided": "{total} aşamadan {decided} tanesi karara bağlandı",
         "{holders} of {required}": "{required} kişiden {holders}",
         "{n} already on Deck": "{n} tanesi zaten Deck'te",

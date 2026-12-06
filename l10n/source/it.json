@@ -1335,6 +1335,11 @@
         "Standard": "Norma",
         "Sample": "Campione",
         "{count} pages, {date}": "{count} pagine, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} rilievo",
+            "{count} rilievi"
+        ],
+        "{count} finding": "{count} rilievo",
         "{count} findings": "{count} rilievi",
         "Finding": "Rilievo",
         "Page": "Pagina",
@@ -3156,6 +3161,11 @@
         "{actor}, with {substitute} standing in": "{actor}, sostituito da {substitute}",
         "{count} decision": "{count} decisione",
         "{count} decisions": "{count} decisioni",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "{decided} fase decisa su {total}",
+            "{decided} fasi decise su {total}"
+        ],
+        "{decided} of {total} stage decided": "{decided} fase decisa su {total}",
         "{decided} of {total} stages decided": "{decided} fasi decise su {total}",
         "{n} already on Deck": "{n} già su Deck",
         "_{n} card created_::_{n} cards created_": [

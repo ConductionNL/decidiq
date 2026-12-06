@@ -836,6 +836,12 @@
         "Standard": "Стандард",
         "Sample": "Узорак",
         "{count} pages, {date}": "{count} страница, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} налаз",
+            "{count} налаза",
+            "{count} налаза"
+        ],
+        "{count} finding": "{count} налаз",
         "{count} findings": "{count} налаза",
         "Finding": "Налаз",
         "Page": "Страница",
@@ -2967,6 +2973,12 @@
         "{count} decision": "{count} одлука",
         "{count} decisions": "{count} одлука",
         "{count} members imported.": "Увезено чланова: {count}.",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Одлучено {decided} од {total} фазе",
+            "Одлучено {decided} од {total} фазе",
+            "Одлучено {decided} од {total} фаза"
+        ],
+        "{decided} of {total} stage decided": "Одлучено {decided} од {total} фазе",
         "{decided} of {total} stages decided": "Одлучено {decided} од {total} фаза",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} за, {against} против, {abstain} уздржано",
         "{from} to {to}": "од {from} до {to}",

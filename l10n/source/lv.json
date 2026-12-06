@@ -1338,6 +1338,12 @@
         "Standard": "Standarts",
         "Sample": "Izlase",
         "{count} pages, {date}": "{count} lapas, {date}",
+        "_{count} finding_::_{count} findings_": [
+            "{count} konstatējumi",
+            "{count} konstatējums",
+            "{count} konstatējumi"
+        ],
+        "{count} finding": "{count} konstatējums",
         "{count} findings": "{count} konstatējumi",
         "Finding": "Konstatējums",
         "Page": "Lapa",
@@ -3079,6 +3085,12 @@
         "{actor}, with {substitute} standing in": "{actor}, aizvieto {substitute}",
         "{count} decision": "{count} lēmums",
         "{count} decisions": "{count} lēmumi",
+        "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
+            "Izlemti {decided} no {total} posmiem",
+            "Izlemti {decided} no {total} posma",
+            "Izlemti {decided} no {total} posmiem"
+        ],
+        "{decided} of {total} stage decided": "Izlemti {decided} no {total} posma",
         "{decided} of {total} stages decided": "Izlemti {decided} no {total} posmiem",
         "{holders} of {required}": "{holders} no {required}",
         "{n} already on Deck": "{n} jau ir programmā Deck",
