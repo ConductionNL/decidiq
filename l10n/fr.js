@@ -4567,7 +4567,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Seule une proposition déposée peut être validée ou rejetée",
         "Only validated proposals can be voted on": "Seules les propositions validées peuvent être soumises au vote",
         "Voting is closed for this budget round": "Le vote est clos pour ce tour budgétaire",
-        "This consultation is not open for submissions": "Cette consultation n'est pas ouverte aux contributions"
+        "This consultation is not open for submissions": "Cette consultation n'est pas ouverte aux contributions",
+        "Speaking request not found.": "Demande de prise de parole introuvable.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Seule une demande de prise de parole approuvée peut être marquée comme intervenue ou absente.",
+        "A speaking request needs the speaker's name and the topic.": "Une demande de prise de parole nécessite le nom de l'orateur et le sujet.",
+        "Speaking time and order must be at least 1.": "Le temps de parole et l'ordre doivent être d'au moins 1.",
+        "A rejection needs a reason.": "Un refus nécessite un motif.",
+        "The meeting belongs to another body.": "La réunion appartient à un autre organe.",
+        "A speaking request needs the body whose meeting it is.": "Une demande de prise de parole nécessite l'organe auquel appartient la réunion.",
+        "This body takes requests to speak on one agenda item; name the item.": "Cet organe accepte les demandes de prise de parole sur un point de l'ordre du jour ; indiquez le point.",
+        "The agenda item is not on this meeting's agenda.": "Le point de l'ordre du jour ne figure pas à l'ordre du jour de cette réunion.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Seule une demande de prise de parole enregistrée peut être approuvée, refusée ou transmise."
     },
     "nplurals=2; plural=(n > 1);"
 )

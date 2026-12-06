@@ -4578,7 +4578,17 @@
         "Only a submitted proposal can be validated or rejected": "Μόνο μια υποβληθείσα πρόταση μπορεί να επικυρωθεί ή να απορριφθεί",
         "Only validated proposals can be voted on": "Μπορείτε να ψηφίσετε μόνο για επικυρωμένες προτάσεις",
         "Voting is closed for this budget round": "Η ψηφοφορία για αυτόν τον γύρο προϋπολογισμού έχει κλείσει",
-        "This consultation is not open for submissions": "Αυτή η διαβούλευση δεν είναι ανοιχτή για υποβολές"
+        "This consultation is not open for submissions": "Αυτή η διαβούλευση δεν είναι ανοιχτή για υποβολές",
+        "Speaking request not found.": "Το αίτημα λόγου δεν βρέθηκε.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Μόνο ένα εγκεκριμένο αίτημα λόγου μπορεί να σημειωθεί ως ολοκληρωμένο ή ως μη προσέλευση.",
+        "A speaking request needs the speaker's name and the topic.": "Ένα αίτημα λόγου χρειάζεται το όνομα του ομιλητή και το θέμα.",
+        "Speaking time and order must be at least 1.": "Ο χρόνος ομιλίας και η σειρά πρέπει να είναι τουλάχιστον 1.",
+        "A rejection needs a reason.": "Μια απόρριψη χρειάζεται αιτιολόγηση.",
+        "The meeting belongs to another body.": "Η συνεδρίαση ανήκει σε άλλο όργανο.",
+        "A speaking request needs the body whose meeting it is.": "Ένα αίτημα λόγου χρειάζεται το όργανο στο οποίο ανήκει η συνεδρίαση.",
+        "This body takes requests to speak on one agenda item; name the item.": "Αυτό το όργανο δέχεται αιτήματα λόγου για ένα θέμα ημερήσιας διάταξης· ορίστε το θέμα.",
+        "The agenda item is not on this meeting's agenda.": "Το θέμα δεν βρίσκεται στην ημερήσια διάταξη αυτής της συνεδρίασης.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Μόνο ένα καταχωρισμένο αίτημα λόγου μπορεί να εγκριθεί, να απορριφθεί ή να παραπεμφθεί."
     },
     "plurals": null
 }

@@ -4937,7 +4937,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Alleen een ingediend voorstel kan worden goedgekeurd of afgewezen",
         "Only validated proposals can be voted on": "Alleen over goedgekeurde voorstellen kan worden gestemd",
         "Voting is closed for this budget round": "Het stemmen voor deze begrotingsronde is gesloten",
-        "This consultation is not open for submissions": "Deze consultatie staat niet open voor inzendingen"
+        "This consultation is not open for submissions": "Deze consultatie staat niet open voor inzendingen",
+        "Speaking request not found.": "Inspraakverzoek niet gevonden.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Alleen een goedgekeurd inspraakverzoek kan als gesproken of niet verschenen worden gemarkeerd.",
+        "A speaking request needs the speaker's name and the topic.": "Een inspraakverzoek heeft de naam van de spreker en het onderwerp nodig.",
+        "Speaking time and order must be at least 1.": "Spreektijd en volgorde moeten minstens 1 zijn.",
+        "A rejection needs a reason.": "Een afwijzing heeft een reden nodig.",
+        "The meeting belongs to another body.": "De vergadering hoort bij een ander orgaan.",
+        "A speaking request needs the body whose meeting it is.": "Een inspraakverzoek heeft het orgaan nodig waarvan de vergadering is.",
+        "This body takes requests to speak on one agenda item; name the item.": "Dit orgaan neemt inspraakverzoeken aan per agendapunt; noem het agendapunt.",
+        "The agenda item is not on this meeting's agenda.": "Het agendapunt staat niet op de agenda van deze vergadering.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Alleen een geregistreerd inspraakverzoek kan worden goedgekeurd, afgewezen of doorverwezen."
     },
     "nplurals=2; plural=(n != 1);"
 )

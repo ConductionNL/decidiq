@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -60,13 +61,26 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object facade.
 	 * @param ITimeFactory           $time          The clock.
 	 * @param SpeakingSlots|null     $slots         Builds the agenda, public and queue views.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ITimeFactory $time,
 		private readonly ?SpeakingSlots $slots = null,
+		private readonly ?IL10N $l10n = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The internal agenda view of a meeting's speaking requests: per agenda
@@ -152,11 +166,14 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		$request = $this->read(schema: self::SCHEMA, id: $requestId);
 		if ($request === null) {
-			throw new SpeakingRequestRefusedException(message: 'Speaking request not found.', status: 404);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking request not found.'), status: 404);
 		}
 
 		if (($request['lifecycle'] ?? '') !== 'approved') {
-			throw new SpeakingRequestRefusedException(message: 'Only an approved speaking request can be marked as spoken or no-show.', status: 409);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'Only an approved speaking request can be marked as spoken or no-show.'),
+				status: 409
+			);
 		}
 
 		$request['lifecycle'] = $outcome;
@@ -235,7 +252,10 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
 		if (trim((string)($topic['speakerName'] ?? '')) === '' || trim((string)($topic['topicText'] ?? '')) === '') {
-			throw new SpeakingRequestRefusedException(message: 'A speaking request needs the speaker\'s name and the topic.', status: 400);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'A speaking request needs the speaker\'s name and the topic.'),
+				status: 400
+			);
 		}
 
 		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->defaultMinutes(policy: $policy));
@@ -282,7 +302,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	public function approve(string $requestId, ?int $minutes=null, ?int $position=null): array {
 		$request = $this->requireRegistered(requestId: $requestId);
 		if (($minutes !== null && $minutes < 1) || ($position !== null && $position < 1)) {
-			throw new SpeakingRequestRefusedException(message: 'Speaking time and order must be at least 1.', status: 400);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
 		}
 
 		$policy = $this->findPolicy(bodyId: (string)($request['governanceBody'] ?? ''));
@@ -308,7 +328,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 */
 	public function reject(string $requestId, string $reason): array {
 		if (trim($reason) === '') {
-			throw new SpeakingRequestRefusedException(message: 'A rejection needs a reason.', status: 400);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'A rejection needs a reason.'), status: 400);
 		}
 
 		$request = $this->requireRegistered(requestId: $requestId);
@@ -361,7 +381,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	private function requireMeeting(string $meetingId): array {
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
 		if ($meeting === null) {
-			throw new SpeakingRequestRefusedException(message: 'Meeting not found.', status: 404);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Meeting not found.'), status: 404);
 		}
 
 		return $meeting;
@@ -380,7 +400,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	private function bodyOf(array $meeting, string $supplied): string {
 		$own = trim((string)($meeting['governanceBody'] ?? ''));
 		if ($own !== '' && $supplied !== '' && $own !== $supplied) {
-			throw new SpeakingRequestRefusedException(message: 'The meeting belongs to another body.', status: 400);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'The meeting belongs to another body.'), status: 400);
 		}
 
 		$body = $supplied;
@@ -389,7 +409,10 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		}
 
 		if ($body === '') {
-			throw new SpeakingRequestRefusedException(message: 'A speaking request needs the body whose meeting it is.', status: 400);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'A speaking request needs the body whose meeting it is.'),
+				status: 400
+			);
 		}
 
 		return $body;
@@ -466,12 +489,18 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		}
 
 		if ($itemId === '') {
-			throw new SpeakingRequestRefusedException(message: 'This body takes requests to speak on one agenda item; name the item.', status: 400);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'This body takes requests to speak on one agenda item; name the item.'),
+				status: 400
+			);
 		}
 
 		$item = $this->read(schema: 'agenda-item', id: $itemId);
 		if ($item === null || (string)($item['meeting'] ?? '') !== $meetingId) {
-			throw new SpeakingRequestRefusedException(message: 'The agenda item is not on this meeting\'s agenda.', status: 400);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'The agenda item is not on this meeting\'s agenda.'),
+				status: 400
+			);
 		}
 
 		return $itemId;
@@ -560,11 +589,14 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	private function requireRegistered(string $requestId): array {
 		$request = $this->read(schema: self::SCHEMA, id: $requestId);
 		if ($request === null) {
-			throw new SpeakingRequestRefusedException(message: 'Speaking request not found.', status: 404);
+			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking request not found.'), status: 404);
 		}
 
 		if (($request['lifecycle'] ?? '') !== 'registered') {
-			throw new SpeakingRequestRefusedException(message: 'Only a registered speaking request can be approved, rejected or referred.', status: 409);
+			throw new SpeakingRequestRefusedException(
+				message: $this->translate(text: 'Only a registered speaking request can be approved, rejected or referred.'),
+				status: 409
+			);
 		}
 
 		return ['id' => $requestId] + $request;

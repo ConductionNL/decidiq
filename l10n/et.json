@@ -357,7 +357,17 @@
         "Only a submitted proposal can be validated or rejected": "Kinnitada või tagasi lükata saab ainult esitatud ettepanekut",
         "Only validated proposals can be voted on": "Hääletada saab ainult kinnitatud ettepanekute üle",
         "Voting is closed for this budget round": "Selle eelarveringi hääletus on suletud",
-        "This consultation is not open for submissions": "See konsultatsioon ei ole kaastööde jaoks avatud"
+        "This consultation is not open for submissions": "See konsultatsioon ei ole kaastööde jaoks avatud",
+        "Speaking request not found.": "Sõnavõtutaotlust ei leitud.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Sõnavõtuks või mitteilmumiseks saab märkida ainult kinnitatud sõnavõtutaotluse.",
+        "A speaking request needs the speaker's name and the topic.": "Sõnavõtutaotlus vajab kõneleja nime ja teemat.",
+        "Speaking time and order must be at least 1.": "Kõneaeg ja järjekord peavad olema vähemalt 1.",
+        "A rejection needs a reason.": "Tagasilükkamine vajab põhjendust.",
+        "The meeting belongs to another body.": "Koosolek kuulub teisele organile.",
+        "A speaking request needs the body whose meeting it is.": "Sõnavõtutaotlus vajab organit, kelle koosolek see on.",
+        "This body takes requests to speak on one agenda item; name the item.": "See organ võtab sõnavõtutaotlusi vastu ühe päevakorra punkti kohta; nimetage punkt.",
+        "The agenda item is not on this meeting's agenda.": "Päevakorra punkt ei ole selle koosoleku päevakorras.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Kinnitada, tagasi lükata või edasi suunata saab ainult registreeritud sõnavõtutaotlust."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

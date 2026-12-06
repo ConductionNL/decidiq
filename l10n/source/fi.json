@@ -4578,7 +4578,17 @@
         "Only a submitted proposal can be validated or rejected": "Vain jätetty ehdotus voidaan hyväksyä tai hylätä",
         "Only validated proposals can be voted on": "Vain hyväksytyistä ehdotuksista voi äänestää",
         "Voting is closed for this budget round": "Tämän budjettikierroksen äänestys on suljettu",
-        "This consultation is not open for submissions": "Tämä kuuleminen ei ole avoinna lausunnoille"
+        "This consultation is not open for submissions": "Tämä kuuleminen ei ole avoinna lausunnoille",
+        "Speaking request not found.": "Puheenvuoropyyntöä ei löytynyt.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Vain hyväksytyn puheenvuoropyynnön voi merkitä pidetyksi tai saapumatta jääneeksi.",
+        "A speaking request needs the speaker's name and the topic.": "Puheenvuoropyyntöön tarvitaan puhujan nimi ja aihe.",
+        "Speaking time and order must be at least 1.": "Puheajan ja järjestyksen on oltava vähintään 1.",
+        "A rejection needs a reason.": "Hylkäykseen tarvitaan perustelu.",
+        "The meeting belongs to another body.": "Kokous kuuluu toiselle toimielimelle.",
+        "A speaking request needs the body whose meeting it is.": "Puheenvuoropyyntöön tarvitaan toimielin, jonka kokous on.",
+        "This body takes requests to speak on one agenda item; name the item.": "Tämä toimielin ottaa puheenvuoropyyntöjä yhteen esityslistan kohtaan; nimeä kohta.",
+        "The agenda item is not on this meeting's agenda.": "Esityslistan kohta ei ole tämän kokouksen esityslistalla.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Vain kirjatun puheenvuoropyynnön voi hyväksyä, hylätä tai siirtää."
     },
     "plurals": null
 }

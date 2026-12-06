@@ -349,7 +349,17 @@
         "Only a submitted proposal can be validated or rejected": "Kun et indsendt forslag kan godkendes eller afvises",
         "Only validated proposals can be voted on": "Der kan kun stemmes om godkendte forslag",
         "Voting is closed for this budget round": "Afstemningen for denne budgetrunde er lukket",
-        "This consultation is not open for submissions": "Denne høring er ikke åben for indsendelser"
+        "This consultation is not open for submissions": "Denne høring er ikke åben for indsendelser",
+        "Speaking request not found.": "Talerønsket blev ikke fundet.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Kun et godkendt talerønske kan markeres som talt eller udeblevet.",
+        "A speaking request needs the speaker's name and the topic.": "Et talerønske kræver talerens navn og emnet.",
+        "Speaking time and order must be at least 1.": "Taletid og rækkefølge skal være mindst 1.",
+        "A rejection needs a reason.": "Et afslag kræver en begrundelse.",
+        "The meeting belongs to another body.": "Mødet hører til et andet organ.",
+        "A speaking request needs the body whose meeting it is.": "Et talerønske kræver det organ, mødet hører til.",
+        "This body takes requests to speak on one agenda item; name the item.": "Dette organ modtager talerønsker til ét dagsordenspunkt; angiv punktet.",
+        "The agenda item is not on this meeting's agenda.": "Dagsordenspunktet er ikke på dette mødes dagsorden.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Kun et registreret talerønske kan godkendes, afvises eller henvises."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

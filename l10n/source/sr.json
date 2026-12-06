@@ -4553,7 +4553,17 @@
         "Only a submitted proposal can be validated or rejected": "Само поднети предлог може се потврдити или одбити",
         "Only validated proposals can be voted on": "Гласати се може само о потврђеним предлозима",
         "Voting is closed for this budget round": "Гласање у овом буџетском кругу је затворено",
-        "This consultation is not open for submissions": "Ова консултација није отворена за прилоге"
+        "This consultation is not open for submissions": "Ова консултација није отворена за прилоге",
+        "Speaking request not found.": "Захтев за говор није пронађен.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Само одобрени захтев за говор може се означити као одржан или неодазивање.",
+        "A speaking request needs the speaker's name and the topic.": "Захтев за говор треба име говорника и тему.",
+        "Speaking time and order must be at least 1.": "Време говора и редослед морају бити најмање 1.",
+        "A rejection needs a reason.": "Одбијање треба образложење.",
+        "The meeting belongs to another body.": "Седница припада другом телу.",
+        "A speaking request needs the body whose meeting it is.": "Захтев за говор треба тело коме седница припада.",
+        "This body takes requests to speak on one agenda item; name the item.": "Ово тело прима захтеве за говор уз једну тачку дневног реда; наведите тачку.",
+        "The agenda item is not on this meeting's agenda.": "Тачка није на дневном реду ове седнице.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Само регистровани захтев за говор може се одобрити, одбити или проследити."
     },
     "plurals": null
 }

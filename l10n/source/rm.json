@@ -4535,7 +4535,17 @@
         "Only a submitted proposal can be validated or rejected": "Mo ina proposta inoltrada po vegnir validada u refusada",
         "Only validated proposals can be voted on": "Ins po votar mo davart propostas validadas",
         "Voting is closed for this budget round": "La votaziun per questa runda da budget è serrada",
-        "This consultation is not open for submissions": "Questa consultaziun n'è betg averta per contribuziuns"
+        "This consultation is not open for submissions": "Questa consultaziun n'è betg averta per contribuziuns",
+        "Speaking request not found.": "Dumonda da pled betg chattada.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Mo ina dumonda da pled approvada po vegnir marcada sco tegnida u betg cumparida.",
+        "A speaking request needs the speaker's name and the topic.": "Ina dumonda da pled dovra il num da la persuna che discurra ed il tema.",
+        "Speaking time and order must be at least 1.": "Il temp da pled e la successiun ston esser almain 1.",
+        "A rejection needs a reason.": "In refus dovra ina motivaziun.",
+        "The meeting belongs to another body.": "La radunanza appartegna ad in auter organ.",
+        "A speaking request needs the body whose meeting it is.": "Ina dumonda da pled dovra l'organ al qual la radunanza appartegna.",
+        "This body takes requests to speak on one agenda item; name the item.": "Quest organ accepta dumondas da pled per ina tractanda; numnai la tractanda.",
+        "The agenda item is not on this meeting's agenda.": "La tractanda n'è betg sin la glista da tractandas da questa radunanza.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Mo ina dumonda da pled registrada po vegnir approvada, refusada u surdada."
     },
     "plurals": null
 }

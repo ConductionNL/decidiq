@@ -4538,7 +4538,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Затвердити або відхилити можна лише поданий проєкт",
         "Only validated proposals can be voted on": "Голосувати можна лише за затверджені проєкти",
         "Voting is closed for this budget round": "Голосування в цьому бюджетному раунді закрито",
-        "This consultation is not open for submissions": "Ця консультація не відкрита для внесків"
+        "This consultation is not open for submissions": "Ця консультація не відкрита для внесків",
+        "Speaking request not found.": "Запит на виступ не знайдено.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Позначити як виступ або неявку можна лише схвалений запит на виступ.",
+        "A speaking request needs the speaker's name and the topic.": "Для запиту на виступ потрібні ім'я промовця і тема.",
+        "Speaking time and order must be at least 1.": "Час виступу й порядок мають бути не менше 1.",
+        "A rejection needs a reason.": "Для відхилення потрібна причина.",
+        "The meeting belongs to another body.": "Засідання належить до іншого органу.",
+        "A speaking request needs the body whose meeting it is.": "Для запиту на виступ потрібен орган, якому належить засідання.",
+        "This body takes requests to speak on one agenda item; name the item.": "Цей орган приймає запити на виступ щодо одного пункту порядку денного; укажіть пункт.",
+        "The agenda item is not on this meeting's agenda.": "Цього пункту немає в порядку денному цього засідання.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Схвалити, відхилити або перенаправити можна лише зареєстрований запит на виступ."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4538,7 +4538,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Nëmmen en agereechte Propos kann validéiert oder refuséiert ginn",
         "Only validated proposals can be voted on": "Et kann nëmmen iwwer validéiert Propose ofgestëmmt ginn",
         "Voting is closed for this budget round": "D'Ofstëmmung fir dës Budgetsronn ass zou",
-        "This consultation is not open for submissions": "Dës Konsultatioun ass net op fir Bäiträg"
+        "This consultation is not open for submissions": "Dës Konsultatioun ass net op fir Bäiträg",
+        "Speaking request not found.": "Riedufro net fonnt.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Nëmmen eng guttgeheescht Riedufro kann als geschwat oder net komm markéiert ginn.",
+        "A speaking request needs the speaker's name and the topic.": "Eng Riedufro brauch den Numm vum Riedner an d'Thema.",
+        "Speaking time and order must be at least 1.": "Riedzäit an Uerdnung musse mindestens 1 sinn.",
+        "A rejection needs a reason.": "En Refus brauch e Grond.",
+        "The meeting belongs to another body.": "D'Sëtzung gehéiert zu engem anere Gremium.",
+        "A speaking request needs the body whose meeting it is.": "Eng Riedufro brauch d'Gremium, zu deem d'Sëtzung gehéiert.",
+        "This body takes requests to speak on one agenda item; name the item.": "Dëst Gremium hëlt Riedufroen zu engem Punkt vum Dagesuerdnung un; nennt de Punkt.",
+        "The agenda item is not on this meeting's agenda.": "De Punkt steet net um Dagesuerdnung vun dëser Sëtzung.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Nëmmen eng registréiert Riedufro kann guttgeheescht, refuséiert oder weidergeleet ginn."
     },
     "nplurals=2; plural=(n != 1);"
 )

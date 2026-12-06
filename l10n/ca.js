@@ -4538,7 +4538,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Només una proposta presentada es pot validar o rebutjar",
         "Only validated proposals can be voted on": "Només es pot votar sobre propostes validades",
         "Voting is closed for this budget round": "La votació d'aquesta ronda pressupostària està tancada",
-        "This consultation is not open for submissions": "Aquesta consulta no està oberta a contribucions"
+        "This consultation is not open for submissions": "Aquesta consulta no està oberta a contribucions",
+        "Speaking request not found.": "No s'ha trobat la sol·licitud de paraula.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Només una sol·licitud de paraula aprovada es pot marcar com a intervinguda o no presentada.",
+        "A speaking request needs the speaker's name and the topic.": "Una sol·licitud de paraula necessita el nom de qui parla i el tema.",
+        "Speaking time and order must be at least 1.": "El temps de paraula i l'ordre han de ser com a mínim 1.",
+        "A rejection needs a reason.": "Un rebuig necessita un motiu.",
+        "The meeting belongs to another body.": "La reunió pertany a un altre òrgan.",
+        "A speaking request needs the body whose meeting it is.": "Una sol·licitud de paraula necessita l'òrgan al qual pertany la reunió.",
+        "This body takes requests to speak on one agenda item; name the item.": "Aquest òrgan accepta sol·licituds de paraula sobre un punt de l'ordre del dia; indiqueu el punt.",
+        "The agenda item is not on this meeting's agenda.": "El punt no és a l'ordre del dia d'aquesta reunió.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Només una sol·licitud de paraula registrada es pot aprovar, rebutjar o remetre."
     },
     "nplurals=2; plural=(n != 1);"
 )

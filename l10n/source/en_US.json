@@ -4549,6 +4549,16 @@
         "Only a submitted proposal can be validated or rejected": "Only a submitted proposal can be validated or rejected",
         "Only validated proposals can be voted on": "Only validated proposals can be voted on",
         "Voting is closed for this budget round": "Voting is closed for this budget round",
-        "This consultation is not open for submissions": "This consultation is not open for submissions"
+        "This consultation is not open for submissions": "This consultation is not open for submissions",
+        "Speaking request not found.": "Speaking request not found.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Only an approved speaking request can be marked as spoken or no-show.",
+        "A speaking request needs the speaker's name and the topic.": "A speaking request needs the speaker's name and the topic.",
+        "Speaking time and order must be at least 1.": "Speaking time and order must be at least 1.",
+        "A rejection needs a reason.": "A rejection needs a reason.",
+        "The meeting belongs to another body.": "The meeting belongs to another body.",
+        "A speaking request needs the body whose meeting it is.": "A speaking request needs the body whose meeting it is.",
+        "This body takes requests to speak on one agenda item; name the item.": "This body takes requests to speak on one agenda item; name the item.",
+        "The agenda item is not on this meeting's agenda.": "The agenda item is not on this meeting's agenda.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Only a registered speaking request can be approved, rejected or referred."
     }
 }

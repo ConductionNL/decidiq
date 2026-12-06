@@ -360,7 +360,17 @@
         "Only a submitted proposal can be validated or rejected": "Apstiprināt vai noraidīt var tikai iesniegtu priekšlikumu",
         "Only validated proposals can be voted on": "Balsot var tikai par apstiprinātiem priekšlikumiem",
         "Voting is closed for this budget round": "Balsošana šajā budžeta kārtā ir slēgta",
-        "This consultation is not open for submissions": "Šī konsultācija nav atvērta iesniegumiem"
+        "This consultation is not open for submissions": "Šī konsultācija nav atvērta iesniegumiem",
+        "Speaking request not found.": "Runas pieteikums nav atrasts.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Kā runātu vai neieradušos var atzīmēt tikai apstiprinātu runas pieteikumu.",
+        "A speaking request needs the speaker's name and the topic.": "Runas pieteikumam vajadzīgs runātāja vārds un temats.",
+        "Speaking time and order must be at least 1.": "Runas laikam un secībai jābūt vismaz 1.",
+        "A rejection needs a reason.": "Noraidījumam vajadzīgs iemesls.",
+        "The meeting belongs to another body.": "Sanāksme pieder citai institūcijai.",
+        "A speaking request needs the body whose meeting it is.": "Runas pieteikumam vajadzīga institūcija, kuras sanāksme tā ir.",
+        "This body takes requests to speak on one agenda item; name the item.": "Šī institūcija pieņem runas pieteikumus par vienu darba kārtības punktu; norādiet punktu.",
+        "The agenda item is not on this meeting's agenda.": "Darba kārtības punkts nav šīs sanāksmes darba kārtībā.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Apstiprināt, noraidīt vai pāradresēt var tikai reģistrētu runas pieteikumu."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

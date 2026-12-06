@@ -358,7 +358,17 @@
         "Only a submitted proposal can be validated or rejected": "Solo una proposta presentata può essere convalidata o respinta",
         "Only validated proposals can be voted on": "Si può votare solo sulle proposte convalidate",
         "Voting is closed for this budget round": "La votazione per questo turno di bilancio è chiusa",
-        "This consultation is not open for submissions": "Questa consultazione non è aperta ai contributi"
+        "This consultation is not open for submissions": "Questa consultazione non è aperta ai contributi",
+        "Speaking request not found.": "Richiesta di intervento non trovata.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Solo una richiesta di intervento approvata può essere segnata come intervenuta o assente.",
+        "A speaking request needs the speaker's name and the topic.": "Una richiesta di intervento richiede il nome di chi interviene e l'argomento.",
+        "Speaking time and order must be at least 1.": "Il tempo di intervento e l'ordine devono essere almeno 1.",
+        "A rejection needs a reason.": "Un rifiuto richiede una motivazione.",
+        "The meeting belongs to another body.": "La riunione appartiene a un altro organo.",
+        "A speaking request needs the body whose meeting it is.": "Una richiesta di intervento richiede l'organo a cui appartiene la riunione.",
+        "This body takes requests to speak on one agenda item; name the item.": "Questo organo accetta richieste di intervento su un punto all'ordine del giorno; indichi il punto.",
+        "The agenda item is not on this meeting's agenda.": "Il punto non è all'ordine del giorno di questa riunione.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Solo una richiesta di intervento registrata può essere approvata, respinta o inoltrata."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

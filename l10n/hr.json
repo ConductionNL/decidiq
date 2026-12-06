@@ -356,7 +356,17 @@
         "Only a submitted proposal can be validated or rejected": "Samo podneseni prijedlog može se potvrditi ili odbiti",
         "Only validated proposals can be voted on": "Glasati se može samo o potvrđenim prijedlozima",
         "Voting is closed for this budget round": "Glasanje u ovom proračunskom krugu je zatvoreno",
-        "This consultation is not open for submissions": "Ovo savjetovanje nije otvoreno za priloge"
+        "This consultation is not open for submissions": "Ovo savjetovanje nije otvoreno za priloge",
+        "Speaking request not found.": "Zahtjev za govor nije pronađen.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Samo odobreni zahtjev za govor može se označiti kao održan ili nepojavljivanje.",
+        "A speaking request needs the speaker's name and the topic.": "Zahtjev za govor treba ime govornika i temu.",
+        "Speaking time and order must be at least 1.": "Vrijeme govora i redoslijed moraju biti najmanje 1.",
+        "A rejection needs a reason.": "Odbijanje treba obrazloženje.",
+        "The meeting belongs to another body.": "Sastanak pripada drugom tijelu.",
+        "A speaking request needs the body whose meeting it is.": "Zahtjev za govor treba tijelo kojemu sastanak pripada.",
+        "This body takes requests to speak on one agenda item; name the item.": "Ovo tijelo prima zahtjeve za govor uz jednu točku dnevnog reda; navedite točku.",
+        "The agenda item is not on this meeting's agenda.": "Točka nije na dnevnom redu ovog sastanka.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Samo registrirani zahtjev za govor može se odobriti, odbiti ili proslijediti."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
