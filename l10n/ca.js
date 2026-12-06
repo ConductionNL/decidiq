@@ -4813,7 +4813,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Els subtítols es publiquen quan la retransmissió ha acabat",
         "Make the subtitles first": "Creeu primer els subtítols",
         "The language must be a language code such as nl": "L'idioma ha de ser un codi d'idioma, com ara nl",
-        "There is no finished transcript of this meeting": "No hi ha cap transcripció acabada d'aquesta reunió"
+        "There is no finished transcript of this meeting": "No hi ha cap transcripció acabada d'aquesta reunió",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Una ratificació es registra a la decisió que ratifica. Indiqueu la decisió.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Una restricció només s'aixeca amb una decisió d'aixecament. Indiqueu la decisió.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Una restricció necessita un abast, un objecte, un fonament, l'òrgan que la imposa i el seu cos.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Aquest fonament no existeix. Una restricció necessita un dels fonaments legals configurats.",
+        "Only an imposed restriction can be ratified.": "Només es pot ratificar una restricció imposada.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Només la presidència, la vicepresidència o la secretaria de l'òrgan que imposa o ratifica, la secretaria general o un administrador poden registrar la ratificació.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Només la presidència, la vicepresidència o la secretaria de l'òrgan que imposa, la secretaria general o un administrador poden imposar la confidencialitat.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Només la presidència, la vicepresidència o la secretaria de l'òrgan que imposa, la secretaria general o un administrador poden aixecar aquesta restricció.",
+        "The audit trail could not be read.": "No s'ha pogut llegir el registre d'auditoria.",
+        "The ground of this restriction needs no ratification.": "El fonament d'aquesta restricció no necessita ratificació.",
+        "The imposing organ must be body, chair or executive-board.": "L'òrgan que imposa ha de ser body, chair o executive-board.",
+        "The lifting decision was not found.": "No s'ha trobat la decisió d'aixecament.",
+        "The object to restrict was not found.": "No s'ha trobat l'objecte que es vol restringir.",
+        "The ratifying decision was not found.": "No s'ha trobat la decisió que ratifica.",
+        "The restriction was not found.": "No s'ha trobat la restricció.",
+        "The scope must be document, item or decision.": "L'abast ha de ser document, item o decision.",
+        "This ground is no longer in use. Choose another ground.": "Aquest fonament ja no s'utilitza. Trieu-ne un altre.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Aquest fonament necessita la ratificació de l'òrgan abans de poder aixecar la restricció.",
+        "This restriction is no longer in force.": "Aquesta restricció ja no és vigent."
     },
     "nplurals=2; plural=(n != 1);"
 )

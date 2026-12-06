@@ -4857,7 +4857,26 @@
         "Subtitles are released after the broadcast has ended": "Scaoiltear fotheidil tar éis don chraoladh críochnú",
         "Make the subtitles first": "Déan na fotheidil ar dtús",
         "The language must be a language code such as nl": "Caithfidh an teanga a bheith ina cód teanga, mar shampla nl",
-        "There is no finished transcript of this meeting": "Níl tras-scríbhinn chríochnaithe den chruinniú seo ann"
+        "There is no finished transcript of this meeting": "Níl tras-scríbhinn chríochnaithe den chruinniú seo ann",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Taifeadtar daingniú ar an gcinneadh daingnithe. Ainmnigh an cinneadh.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ní ardaítear srian ach le cinneadh ardaithe. Ainmnigh an cinneadh.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Tá raon, sprioc, foras, an t-orgán a fhorchuireann é agus a chomhlacht de dhíth ar shrian.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Níl an foras sin ann. Tá ceann de na forais dlí cumraithe de dhíth ar shrian.",
+        "Only an imposed restriction can be ratified.": "Ní féidir ach srian forchurtha a dhaingniú.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Ní féidir ach le cathaoirleach, leas-chathaoirleach nó rúnaí an chomhlachta a fhorchuireann nó a dhaingníonn, leis an rúnaíocht nó le riarthóir an daingniú a thaifeadadh.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Ní féidir ach le cathaoirleach, leas-chathaoirleach nó rúnaí an chomhlachta a fhorchuireann, leis an rúnaíocht nó le riarthóir rúndacht a fhorchur.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Ní féidir ach le cathaoirleach, leas-chathaoirleach nó rúnaí an chomhlachta a d'fhorchuir é, leis an rúnaíocht nó le riarthóir an srian seo a ardú.",
+        "The audit trail could not be read.": "Níorbh fhéidir an rian iniúchta a léamh.",
+        "The ground of this restriction needs no ratification.": "Níl daingniú de dhíth ar fhoras an tsriain seo.",
+        "The imposing organ must be body, chair or executive-board.": "Caithfidh an t-orgán a fhorchuireann a bheith body, chair nó executive-board.",
+        "The lifting decision was not found.": "Níor aimsíodh an cinneadh ardaithe.",
+        "The object to restrict was not found.": "Níor aimsíodh an réad atá le srianadh.",
+        "The ratifying decision was not found.": "Níor aimsíodh an cinneadh daingnithe.",
+        "The restriction was not found.": "Níor aimsíodh an srian.",
+        "The scope must be document, item or decision.": "Caithfidh an raon a bheith document, item nó decision.",
+        "This ground is no longer in use. Choose another ground.": "Níl an foras seo in úsáid a thuilleadh. Roghnaigh foras eile.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Caithfidh an comhlacht an foras seo a dhaingniú sular féidir an srian a ardú.",
+        "This restriction is no longer in force.": "Níl an srian seo i bhfeidhm a thuilleadh."
     },
     "plurals": null
 }

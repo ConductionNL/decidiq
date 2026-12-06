@@ -4853,7 +4853,26 @@
         "Subtitles are released after the broadcast has ended": "Subtiitrid avaldatakse pärast ülekande lõppu",
         "Make the subtitles first": "Looge esmalt subtiitrid",
         "The language must be a language code such as nl": "Keel peab olema keelekood, näiteks nl",
-        "There is no finished transcript of this meeting": "Selle koosoleku kohta pole valmis transkriptsiooni"
+        "There is no finished transcript of this meeting": "Selle koosoleku kohta pole valmis transkriptsiooni",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Kinnitamine registreeritakse kinnitava otsuse juures. Nimetage otsus.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Piirang tühistatakse ainult tühistamisotsusega. Nimetage otsus.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Piirangul peab olema ulatus, sihtmärk, alus, selle kehtestav organ ja selle kogu.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Sellist alust pole. Piirangul peab olema üks seadistatud õiguslikest alustest.",
+        "Only an imposed restriction can be ratified.": "Kinnitada saab ainult kehtestatud piirangut.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Kinnitamise saab registreerida ainult kehtestava või kinnitava kogu esimees, aseesimees või sekretär, sekretariaat või administraator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Konfidentsiaalsust saab kehtestada ainult kehtestava kogu esimees, aseesimees või sekretär, sekretariaat või administraator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Selle piirangu saab tühistada ainult kehtestava kogu esimees, aseesimees või sekretär, sekretariaat või administraator.",
+        "The audit trail could not be read.": "Auditijälge ei õnnestunud lugeda.",
+        "The ground of this restriction needs no ratification.": "Selle piirangu alus ei vaja kinnitamist.",
+        "The imposing organ must be body, chair or executive-board.": "Kehtestav organ peab olema body, chair või executive-board.",
+        "The lifting decision was not found.": "Tühistamisotsust ei leitud.",
+        "The object to restrict was not found.": "Piiratavat objekti ei leitud.",
+        "The ratifying decision was not found.": "Kinnitavat otsust ei leitud.",
+        "The restriction was not found.": "Piirangut ei leitud.",
+        "The scope must be document, item or decision.": "Ulatus peab olema document, item või decision.",
+        "This ground is no longer in use. Choose another ground.": "Seda alust enam ei kasutata. Valige muu alus.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Kogu peab selle aluse kinnitama, enne kui piirangu saab tühistada.",
+        "This restriction is no longer in force.": "See piirang ei kehti enam."
     },
     "plurals": null
 }

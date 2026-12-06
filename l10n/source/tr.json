@@ -4849,7 +4849,26 @@
         "Subtitles are released after the broadcast has ended": "Altyazılar yayın sona erdikten sonra yayımlanır",
         "Make the subtitles first": "Önce altyazıları oluşturun",
         "The language must be a language code such as nl": "Dil, nl gibi bir dil kodu olmalıdır",
-        "There is no finished transcript of this meeting": "Bu toplantının tamamlanmış bir dökümü yok"
+        "There is no finished transcript of this meeting": "Bu toplantının tamamlanmış bir dökümü yok",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Onay, onaylayan kararda kaydedilir. Kararı belirtin.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Bir kısıtlama yalnızca kaldırma kararıyla kaldırılır. Kararı belirtin.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Bir kısıtlamanın kapsamı, hedefi, gerekçesi, onu koyan organ ve kurulu olmalıdır.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Böyle bir gerekçe yok. Bir kısıtlamanın yapılandırılmış yasal gerekçelerden biri olmalıdır.",
+        "Only an imposed restriction can be ratified.": "Yalnızca konulmuş bir kısıtlama onaylanabilir.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Onayı yalnızca koyan veya onaylayan kurulun başkanı, başkan yardımcısı veya sekreteri, sekreterlik ya da bir yönetici kaydedebilir.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Gizliliği yalnızca koyan kurulun başkanı, başkan yardımcısı veya sekreteri, sekreterlik ya da bir yönetici koyabilir.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Bu kısıtlamayı yalnızca koyan kurulun başkanı, başkan yardımcısı veya sekreteri, sekreterlik ya da bir yönetici kaldırabilir.",
+        "The audit trail could not be read.": "Denetim kaydı okunamadı.",
+        "The ground of this restriction needs no ratification.": "Bu kısıtlamanın gerekçesi onay gerektirmez.",
+        "The imposing organ must be body, chair or executive-board.": "Koyan organ body, chair veya executive-board olmalıdır.",
+        "The lifting decision was not found.": "Kaldırma kararı bulunamadı.",
+        "The object to restrict was not found.": "Kısıtlanacak nesne bulunamadı.",
+        "The ratifying decision was not found.": "Onaylayan karar bulunamadı.",
+        "The restriction was not found.": "Kısıtlama bulunamadı.",
+        "The scope must be document, item or decision.": "Kapsam document, item veya decision olmalıdır.",
+        "This ground is no longer in use. Choose another ground.": "Bu gerekçe artık kullanılmıyor. Başka bir gerekçe seçin.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Kısıtlamanın kaldırılabilmesi için bu gerekçenin kurul tarafından onaylanması gerekir.",
+        "This restriction is no longer in force.": "Bu kısıtlama artık yürürlükte değil."
     },
     "plurals": null
 }

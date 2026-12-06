@@ -4853,7 +4853,26 @@
         "Subtitles are released after the broadcast has ended": "Titrat publikohen pasi përfundon transmetimi",
         "Make the subtitles first": "Fillimisht krijoni titrat",
         "The language must be a language code such as nl": "Gjuha duhet të jetë një kod gjuhe, si nl",
-        "There is no finished transcript of this meeting": "Nuk ka transkript të përfunduar të kësaj mbledhjeje"
+        "There is no finished transcript of this meeting": "Nuk ka transkript të përfunduar të kësaj mbledhjeje",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Ratifikimi regjistrohet te vendimi ratifikues. Emërtoni vendimin.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Një kufizim hiqet vetëm me një vendim heqjeje. Emërtoni vendimin.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Një kufizim ka nevojë për fushë, objekt, bazë, organin që e vendos dhe trupin e tij.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Kjo bazë nuk ekziston. Një kufizim ka nevojë për një nga bazat ligjore të konfiguruara.",
+        "Only an imposed restriction can be ratified.": "Mund të ratifikohet vetëm një kufizim i vendosur.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Ratifikimin mund ta regjistrojë vetëm kryetari, nënkryetari ose sekretari i trupit që vendos ose ratifikon, sekretaria ose një administrator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Konfidencialitetin mund ta vendosë vetëm kryetari, nënkryetari ose sekretari i trupit që e vendos, sekretaria ose një administrator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Këtë kufizim mund ta heqë vetëm kryetari, nënkryetari ose sekretari i trupit që e vendosi, sekretaria ose një administrator.",
+        "The audit trail could not be read.": "Gjurma e auditimit nuk mund të lexohej.",
+        "The ground of this restriction needs no ratification.": "Baza e këtij kufizimi nuk ka nevojë për ratifikim.",
+        "The imposing organ must be body, chair or executive-board.": "Organi që vendos duhet të jetë body, chair ose executive-board.",
+        "The lifting decision was not found.": "Vendimi i heqjes nuk u gjet.",
+        "The object to restrict was not found.": "Objekti për t'u kufizuar nuk u gjet.",
+        "The ratifying decision was not found.": "Vendimi ratifikues nuk u gjet.",
+        "The restriction was not found.": "Kufizimi nuk u gjet.",
+        "The scope must be document, item or decision.": "Fusha duhet të jetë document, item ose decision.",
+        "This ground is no longer in use. Choose another ground.": "Kjo bazë nuk përdoret më. Zgjidhni një bazë tjetër.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Kjo bazë duhet të ratifikohet nga trupi përpara se kufizimi të mund të hiqet.",
+        "This restriction is no longer in force.": "Ky kufizim nuk është më në fuqi."
     },
     "plurals": null
 }

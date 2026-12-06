@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Undertekster frigives, når transmissionen er slut",
         "Make the subtitles first": "Lav først underteksterne",
         "The language must be a language code such as nl": "Sproget skal være en sprogkode, fx nl",
-        "There is no finished transcript of this meeting": "Der er ingen færdig transskription af dette møde"
+        "There is no finished transcript of this meeting": "Der er ingen færdig transskription af dette møde",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "En ratifikation registreres på den ratificerende beslutning. Angiv beslutningen.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "En begrænsning ophæves kun ved en ophævelsesbeslutning. Angiv beslutningen.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "En begrænsning kræver et omfang, et mål, en hjemmel, det pålæggende organ og dets forsamling.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Den hjemmel findes ikke. En begrænsning kræver en af de konfigurerede retlige hjemler.",
+        "Only an imposed restriction can be ratified.": "Kun en pålagt begrænsning kan ratificeres.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Kun formanden, næstformanden eller sekretæren for den pålæggende eller ratificerende forsamling, sekretariatet eller en administrator må registrere ratifikationen.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Kun formanden, næstformanden eller sekretæren for den pålæggende forsamling, sekretariatet eller en administrator må pålægge fortrolighed.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Kun formanden, næstformanden eller sekretæren for den pålæggende forsamling, sekretariatet eller en administrator må ophæve denne begrænsning.",
+        "The audit trail could not be read.": "Revisionssporet kunne ikke læses.",
+        "The ground of this restriction needs no ratification.": "Hjemlen for denne begrænsning kræver ingen ratifikation.",
+        "The imposing organ must be body, chair or executive-board.": "Det pålæggende organ skal være body, chair eller executive-board.",
+        "The lifting decision was not found.": "Ophævelsesbeslutningen blev ikke fundet.",
+        "The object to restrict was not found.": "Objektet, der skal begrænses, blev ikke fundet.",
+        "The ratifying decision was not found.": "Den ratificerende beslutning blev ikke fundet.",
+        "The restriction was not found.": "Begrænsningen blev ikke fundet.",
+        "The scope must be document, item or decision.": "Omfanget skal være document, item eller decision.",
+        "This ground is no longer in use. Choose another ground.": "Denne hjemmel bruges ikke længere. Vælg en anden hjemmel.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Denne hjemmel skal ratificeres af forsamlingen, før begrænsningen kan ophæves.",
+        "This restriction is no longer in force.": "Denne begrænsning er ikke længere gældende."
     },
     "nplurals=2; plural=(n != 1);"
 )

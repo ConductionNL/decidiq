@@ -4813,7 +4813,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Titlovi se objavljuju nakon završetka prijenosa",
         "Make the subtitles first": "Prvo napravite titlove",
         "The language must be a language code such as nl": "Jezik mora biti jezički kod, na primjer nl",
-        "There is no finished transcript of this meeting": "Ne postoji završeni transkript ove sjednice"
+        "There is no finished transcript of this meeting": "Ne postoji završeni transkript ove sjednice",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Potvrda se bilježi uz odluku o potvrdi. Navedite odluku.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ograničenje se ukida samo odlukom o ukidanju. Navedite odluku.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Ograničenje treba obim, cilj, osnov, organ koji ga nameće i njegovo vijeće.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Takav osnov ne postoji. Ograničenje treba jedan od postavljenih pravnih osnova.",
+        "Only an imposed restriction can be ratified.": "Potvrditi se može samo nametnuto ograničenje.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Potvrdu mogu zabilježiti samo predsjedavajući, zamjenik predsjedavajućeg ili sekretar vijeća koje nameće ili potvrđuje, sekretarijat ili administrator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Povjerljivost mogu nametnuti samo predsjedavajući, zamjenik predsjedavajućeg ili sekretar vijeća koje je nameće, sekretarijat ili administrator.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Ovo ograničenje mogu ukinuti samo predsjedavajući, zamjenik predsjedavajućeg ili sekretar vijeća koje ga je nametnulo, sekretarijat ili administrator.",
+        "The audit trail could not be read.": "Revizijski trag nije bilo moguće pročitati.",
+        "The ground of this restriction needs no ratification.": "Osnov ovog ograničenja ne treba potvrdu.",
+        "The imposing organ must be body, chair or executive-board.": "Organ koji nameće mora biti body, chair ili executive-board.",
+        "The lifting decision was not found.": "Odluka o ukidanju nije pronađena.",
+        "The object to restrict was not found.": "Objekat koji treba ograničiti nije pronađen.",
+        "The ratifying decision was not found.": "Odluka o potvrdi nije pronađena.",
+        "The restriction was not found.": "Ograničenje nije pronađeno.",
+        "The scope must be document, item or decision.": "Obim mora biti document, item ili decision.",
+        "This ground is no longer in use. Choose another ground.": "Ovaj osnov se više ne koristi. Odaberite drugi osnov.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Vijeće mora potvrditi ovaj osnov prije nego što se ograničenje može ukinuti.",
+        "This restriction is no longer in force.": "Ovo ograničenje više nije na snazi."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

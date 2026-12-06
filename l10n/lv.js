@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Subtitri tiek publiskoti pēc tiešraides beigām",
         "Make the subtitles first": "Vispirms izveidojiet subtitrus",
         "The language must be a language code such as nl": "Valodai jābūt valodas kodam, piemēram, nl",
-        "There is no finished transcript of this meeting": "Šai sanāksmei nav pabeigta atšifrējuma"
+        "There is no finished transcript of this meeting": "Šai sanāksmei nav pabeigta atšifrējuma",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Apstiprinājumu reģistrē pie apstiprinošā lēmuma. Norādiet lēmumu.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ierobežojumu atceļ tikai ar atcelšanas lēmumu. Norādiet lēmumu.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Ierobežojumam vajag tvērumu, mērķi, pamatu, to noteicošo orgānu un tā institūciju.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Šāda pamata nav. Ierobežojumam vajag vienu no konfigurētajiem tiesiskajiem pamatiem.",
+        "Only an imposed restriction can be ratified.": "Apstiprināt var tikai noteiktu ierobežojumu.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Apstiprinājumu var reģistrēt tikai noteicošās vai apstiprinošās institūcijas priekšsēdētājs, priekšsēdētāja vietnieks vai sekretārs, sekretariāts vai administrators.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Konfidencialitāti var noteikt tikai noteicošās institūcijas priekšsēdētājs, priekšsēdētāja vietnieks vai sekretārs, sekretariāts vai administrators.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Šo ierobežojumu var atcelt tikai noteicošās institūcijas priekšsēdētājs, priekšsēdētāja vietnieks vai sekretārs, sekretariāts vai administrators.",
+        "The audit trail could not be read.": "Audita pierakstus neizdevās nolasīt.",
+        "The ground of this restriction needs no ratification.": "Šī ierobežojuma pamatam nav vajadzīgs apstiprinājums.",
+        "The imposing organ must be body, chair or executive-board.": "Noteicošajam orgānam jābūt body, chair vai executive-board.",
+        "The lifting decision was not found.": "Atcelšanas lēmums netika atrasts.",
+        "The object to restrict was not found.": "Ierobežojamais objekts netika atrasts.",
+        "The ratifying decision was not found.": "Apstiprinošais lēmums netika atrasts.",
+        "The restriction was not found.": "Ierobežojums netika atrasts.",
+        "The scope must be document, item or decision.": "Tvērumam jābūt document, item vai decision.",
+        "This ground is no longer in use. Choose another ground.": "Šis pamats vairs netiek izmantots. Izvēlieties citu pamatu.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Institūcijai šis pamats jāapstiprina, pirms ierobežojumu var atcelt.",
+        "This restriction is no longer in force.": "Šis ierobežojums vairs nav spēkā."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

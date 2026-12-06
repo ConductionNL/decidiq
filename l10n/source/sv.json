@@ -4824,7 +4824,26 @@
         "Subtitles are released after the broadcast has ended": "Undertexter släpps när sändningen har avslutats",
         "Make the subtitles first": "Skapa undertexterna först",
         "The language must be a language code such as nl": "Språket måste vara en språkkod, till exempel nl",
-        "There is no finished transcript of this meeting": "Det finns ingen färdig transkription av det här mötet"
+        "There is no finished transcript of this meeting": "Det finns ingen färdig transkription av det här mötet",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "En ratificering registreras på det ratificerande beslutet. Ange beslutet.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "En begränsning hävs bara genom ett hävningsbeslut. Ange beslutet.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "En begränsning behöver en omfattning, ett mål, en grund, det organ som beslutar den och dess församling.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Den grunden finns inte. En begränsning behöver en av de konfigurerade rättsliga grunderna.",
+        "Only an imposed restriction can be ratified.": "Endast en beslutad begränsning kan ratificeras.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Endast ordföranden, vice ordföranden eller sekreteraren i den beslutande eller ratificerande församlingen, sekretariatet eller en administratör får registrera ratificeringen.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Endast ordföranden, vice ordföranden eller sekreteraren i den beslutande församlingen, sekretariatet eller en administratör får besluta om sekretess.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Endast ordföranden, vice ordföranden eller sekreteraren i den beslutande församlingen, sekretariatet eller en administratör får häva denna begränsning.",
+        "The audit trail could not be read.": "Granskningsloggen kunde inte läsas.",
+        "The ground of this restriction needs no ratification.": "Grunden för denna begränsning behöver ingen ratificering.",
+        "The imposing organ must be body, chair or executive-board.": "Det beslutande organet måste vara body, chair eller executive-board.",
+        "The lifting decision was not found.": "Hävningsbeslutet hittades inte.",
+        "The object to restrict was not found.": "Objektet som ska begränsas hittades inte.",
+        "The ratifying decision was not found.": "Det ratificerande beslutet hittades inte.",
+        "The restriction was not found.": "Begränsningen hittades inte.",
+        "The scope must be document, item or decision.": "Omfattningen måste vara document, item eller decision.",
+        "This ground is no longer in use. Choose another ground.": "Den här grunden används inte längre. Välj en annan grund.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Den här grunden måste ratificeras av församlingen innan begränsningen kan hävas.",
+        "This restriction is no longer in force.": "Denna begränsning gäller inte längre."
     },
     "plurals": null
 }

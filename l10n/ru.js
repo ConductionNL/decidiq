@@ -4842,7 +4842,26 @@ OC.L10N.register(
         "Subtitles are released after the broadcast has ended": "Субтитры публикуются после окончания трансляции",
         "Make the subtitles first": "Сначала создайте субтитры",
         "The language must be a language code such as nl": "Язык должен быть кодом языка, например nl",
-        "There is no finished transcript of this meeting": "Готовой стенограммы этого заседания нет"
+        "There is no finished transcript of this meeting": "Готовой стенограммы этого заседания нет",
+        "A ratification is recorded on the ratifying decision. Name the decision.": "Утверждение фиксируется в утверждающем решении. Укажите решение.",
+        "A restriction is lifted only on a lifting decision. Name the decision.": "Ограничение снимается только решением о снятии. Укажите решение.",
+        "A restriction needs a scope, a target, a ground, the imposing organ and its body.": "Ограничению нужны охват, объект, основание, налагающий орган и его коллегия.",
+        "No such ground. A restriction needs one of the configured legal grounds.": "Такого основания нет. Ограничению нужно одно из настроенных правовых оснований.",
+        "Only an imposed restriction can be ratified.": "Утвердить можно только наложенное ограничение.",
+        "Only the chair, vice-chair or secretary of the imposing or ratifying body, the secretariat or an administrator may record the ratification.": "Зафиксировать утверждение может только председатель, заместитель председателя или секретарь налагающей или утверждающей коллегии, секретариат или администратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may impose confidentiality.": "Наложить конфиденциальность может только председатель, заместитель председателя или секретарь налагающей коллегии, секретариат или администратор.",
+        "Only the chair, vice-chair or secretary of the imposing body, the secretariat or an administrator may lift this restriction.": "Снять это ограничение может только председатель, заместитель председателя или секретарь налагающей коллегии, секретариат или администратор.",
+        "The audit trail could not be read.": "Не удалось прочитать журнал аудита.",
+        "The ground of this restriction needs no ratification.": "Основание этого ограничения не требует утверждения.",
+        "The imposing organ must be body, chair or executive-board.": "Налагающий орган должен быть body, chair или executive-board.",
+        "The lifting decision was not found.": "Решение о снятии не найдено.",
+        "The object to restrict was not found.": "Объект для ограничения не найден.",
+        "The ratifying decision was not found.": "Утверждающее решение не найдено.",
+        "The restriction was not found.": "Ограничение не найдено.",
+        "The scope must be document, item or decision.": "Охват должен быть document, item или decision.",
+        "This ground is no longer in use. Choose another ground.": "Это основание больше не используется. Выберите другое основание.",
+        "This ground needs ratification by the body before the restriction can be lifted.": "Это основание должна утвердить коллегия, прежде чем ограничение можно будет снять.",
+        "This restriction is no longer in force.": "Это ограничение больше не действует."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
