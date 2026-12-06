@@ -307,7 +307,7 @@ class MotionServiceCoSignTest extends TestCase {
 		$this->notifier->expects($this->never())->method('notify');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Motion amend-1 not found');
+		$this->expectExceptionMessage('Motion not found.');
 
 		$service->requestCoSignature('amend-1', ['p-1']);
 
@@ -399,7 +399,7 @@ class MotionServiceCoSignTest extends TestCase {
 			$service->saveBudgetImpact('gone', 'L', 1.0, 'R');
 			self::fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
-			self::assertSame('Motion gone not found', $e->getMessage());
+			self::assertSame('Motion not found.', $e->getMessage());
 		}
 
 		self::assertCount(0, $this->saves);

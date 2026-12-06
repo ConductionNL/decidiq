@@ -468,6 +468,10 @@
 		"lib/Controller/BroadcastController.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences MeetingBroadcastService, BroadcastCaptionService and StreamingClient throw as BroadcastRefusedException (a message built at runtime, or relayed from the streaming service, has no catalogue entry and stays English)"
+		},
+		"lib/Controller/MotionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MotionService, MotionAmendmentService, MotionForwardingService and AmendmentOrderService throw (a message built at runtime has no catalogue entry and stays English)"
 		}
 	}
 }
