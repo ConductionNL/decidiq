@@ -5237,7 +5237,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "De passage is gewijzigd sinds deze aanbeveling is gedaan",
         "This recommendation has already been decided": "Over deze aanbeveling is al besloten",
         "This recommendation is already in the motion text": "Deze aanbeveling staat al in de motietekst",
-        "This recommendation names no passage to replace": "Deze aanbeveling noemt geen passage om te vervangen"
+        "This recommendation names no passage to replace": "Deze aanbeveling noemt geen passage om te vervangen",
+        "Approve the minutes before sending the meeting file": "Stel de notulen vast voordat je het vergaderdossier verstuurt",
+        "Exchange record not found": "Uitwisselingsrecord niet gevonden",
+        "Nothing failed, so there is nothing to send again": "Er is niets mislukt, dus er is niets om opnieuw te versturen",
+        "The case system did not create a case for the meeting": "Het zaaksysteem heeft geen zaak voor de vergadering aangemaakt",
+        "No case system is connected": "Er is geen zaaksysteem gekoppeld",
+        "The document could not be produced": "Het document kon niet worden gemaakt"
     },
     "nplurals=2; plural=(n != 1);"
 )

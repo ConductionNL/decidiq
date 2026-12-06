@@ -659,7 +659,13 @@
         "The passage has changed since this recommendation was made": "Kohta on muuttunut tämän suosituksen antamisen jälkeen",
         "This recommendation has already been decided": "Tästä suosituksesta on jo päätetty",
         "This recommendation is already in the motion text": "Tämä suositus on jo ehdotuksen tekstissä",
-        "This recommendation names no passage to replace": "Tämä suositus ei nimeä korvattavaa kohtaa"
+        "This recommendation names no passage to replace": "Tämä suositus ei nimeä korvattavaa kohtaa",
+        "Approve the minutes before sending the meeting file": "Hyväksy pöytäkirja ennen kuin lähetät kokousasiakirjat",
+        "Exchange record not found": "Vaihtotietuetta ei löytynyt",
+        "Nothing failed, so there is nothing to send again": "Mikään ei epäonnistunut, joten uudelleen lähetettävää ei ole",
+        "The case system did not create a case for the meeting": "Asianhallintajärjestelmä ei luonut asiaa kokoukselle",
+        "No case system is connected": "Asianhallintajärjestelmää ei ole yhdistetty",
+        "The document could not be produced": "Asiakirjaa ei voitu tuottaa"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

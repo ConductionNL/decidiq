@@ -658,7 +658,13 @@
         "The passage has changed since this recommendation was made": "Fragment zmienił się od czasu wydania tego zalecenia",
         "This recommendation has already been decided": "O tym zaleceniu już zdecydowano",
         "This recommendation is already in the motion text": "To zalecenie jest już w tekście wniosku",
-        "This recommendation names no passage to replace": "To zalecenie nie wskazuje fragmentu do zastąpienia"
+        "This recommendation names no passage to replace": "To zalecenie nie wskazuje fragmentu do zastąpienia",
+        "Approve the minutes before sending the meeting file": "Zatwierdź protokół przed wysłaniem akt posiedzenia",
+        "Exchange record not found": "Nie znaleziono rekordu wymiany",
+        "Nothing failed, so there is nothing to send again": "Nic nie zakończyło się niepowodzeniem, więc nie ma czego wysyłać ponownie",
+        "The case system did not create a case for the meeting": "System spraw nie utworzył sprawy dla posiedzenia",
+        "No case system is connected": "Nie połączono systemu spraw",
+        "The document could not be produced": "Nie udało się utworzyć dokumentu"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

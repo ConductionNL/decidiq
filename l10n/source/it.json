@@ -4878,7 +4878,13 @@
         "The passage has changed since this recommendation was made": "Il passaggio è cambiato da quando è stata fatta questa raccomandazione",
         "This recommendation has already been decided": "Su questa raccomandazione si è già deciso",
         "This recommendation is already in the motion text": "Questa raccomandazione è già nel testo della mozione",
-        "This recommendation names no passage to replace": "Questa raccomandazione non indica alcun passaggio da sostituire"
+        "This recommendation names no passage to replace": "Questa raccomandazione non indica alcun passaggio da sostituire",
+        "Approve the minutes before sending the meeting file": "Approva il verbale prima di inviare il fascicolo della riunione",
+        "Exchange record not found": "Record di scambio non trovato",
+        "Nothing failed, so there is nothing to send again": "Non è fallito nulla, quindi non c'è nulla da reinviare",
+        "The case system did not create a case for the meeting": "Il sistema delle pratiche non ha creato una pratica per la riunione",
+        "No case system is connected": "Nessun sistema delle pratiche è collegato",
+        "The document could not be produced": "Non è stato possibile produrre il documento"
     },
     "plurals": null
 }

@@ -4849,6 +4849,12 @@
         "The passage has changed since this recommendation was made": "The passage has changed since this recommendation was made",
         "This recommendation has already been decided": "This recommendation has already been decided",
         "This recommendation is already in the motion text": "This recommendation is already in the motion text",
-        "This recommendation names no passage to replace": "This recommendation names no passage to replace"
+        "This recommendation names no passage to replace": "This recommendation names no passage to replace",
+        "Approve the minutes before sending the meeting file": "Approve the minutes before sending the meeting file",
+        "Exchange record not found": "Exchange record not found",
+        "Nothing failed, so there is nothing to send again": "Nothing failed, so there is nothing to send again",
+        "The case system did not create a case for the meeting": "The case system did not create a case for the meeting",
+        "No case system is connected": "No case system is connected",
+        "The document could not be produced": "The document could not be produced"
     }
 }

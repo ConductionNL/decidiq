@@ -4882,7 +4882,13 @@
         "The passage has changed since this recommendation was made": "Tá an sliocht athraithe ó rinneadh an moladh seo",
         "This recommendation has already been decided": "Tá cinneadh déanta cheana faoin moladh seo",
         "This recommendation is already in the motion text": "Tá an moladh seo i dtéacs an rúin cheana",
-        "This recommendation names no passage to replace": "Ní ainmníonn an moladh seo sliocht le hathsholáthar"
+        "This recommendation names no passage to replace": "Ní ainmníonn an moladh seo sliocht le hathsholáthar",
+        "Approve the minutes before sending the meeting file": "Ceadaigh na miontuairiscí sula seolann tú comhad an chruinnithe",
+        "Exchange record not found": "Níor aimsíodh an taifead malartaithe",
+        "Nothing failed, so there is nothing to send again": "Níor theip aon rud, mar sin níl aon rud le hathsheoladh",
+        "The case system did not create a case for the meeting": "Níor chruthaigh an córas cásanna cás don chruinniú",
+        "No case system is connected": "Níl aon chóras cásanna nasctha",
+        "The document could not be produced": "Níorbh fhéidir an doiciméad a tháirgeadh"
     },
     "plurals": null
 }

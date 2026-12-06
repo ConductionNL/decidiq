@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Пасусот се промени откако е дадена оваа препорака",
         "This recommendation has already been decided": "За оваа препорака веќе е одлучено",
         "This recommendation is already in the motion text": "Оваа препорака веќе е во текстот на предлогот",
-        "This recommendation names no passage to replace": "Оваа препорака не наведува пасус за замена"
+        "This recommendation names no passage to replace": "Оваа препорака не наведува пасус за замена",
+        "Approve the minutes before sending the meeting file": "Усвојте го записникот пред да го испратите досието на седницата",
+        "Exchange record not found": "Записот за размена не е пронајден",
+        "Nothing failed, so there is nothing to send again": "Ништо не пропадна, па нема што повторно да се испрати",
+        "The case system did not create a case for the meeting": "Системот за предмети не создаде предмет за седницата",
+        "No case system is connected": "Не е поврзан систем за предмети",
+        "The document could not be produced": "Документот не можеше да се изработи"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "De Passage huet sech geännert, zënter dës Empfeelung gemaach gouf",
         "This recommendation has already been decided": "Iwwer dës Empfeelung gouf schonn decidéiert",
         "This recommendation is already in the motion text": "Dës Empfeelung steet schonn am Text vun der Motioun",
-        "This recommendation names no passage to replace": "Dës Empfeelung nennt kee Passage, deen ersat soll ginn"
+        "This recommendation names no passage to replace": "Dës Empfeelung nennt kee Passage, deen ersat soll ginn",
+        "Approve the minutes before sending the meeting file": "Approuvéiert d'Protokoll, ier Dir d'Sëtzungsakt verschéckt",
+        "Exchange record not found": "Austauschrecord net fonnt",
+        "Nothing failed, so there is nothing to send again": "Näischt ass feelgeschloen, also gëtt et näischt nach eng Kéier ze schécken",
+        "The case system did not create a case for the meeting": "De Fallsystem huet kee Fall fir d'Sëtzung ugeluecht",
+        "No case system is connected": "Et ass kee Fallsystem verbonnen",
+        "The document could not be produced": "D'Dokument konnt net erstallt ginn"
     },
     "nplurals=2; plural=(n != 1);"
 )

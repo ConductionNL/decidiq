@@ -659,7 +659,13 @@
         "The passage has changed since this recommendation was made": "Pasáž se od vydání tohoto doporučení změnila",
         "This recommendation has already been decided": "O tomto doporučení už bylo rozhodnuto",
         "This recommendation is already in the motion text": "Toto doporučení už je v textu návrhu",
-        "This recommendation names no passage to replace": "Toto doporučení neuvádí žádnou pasáž k nahrazení"
+        "This recommendation names no passage to replace": "Toto doporučení neuvádí žádnou pasáž k nahrazení",
+        "Approve the minutes before sending the meeting file": "Před odesláním spisu schůze schvalte zápis",
+        "Exchange record not found": "Záznam výměny nebyl nalezen",
+        "Nothing failed, so there is nothing to send again": "Nic neselhalo, takže není co odeslat znovu",
+        "The case system did not create a case for the meeting": "Spisový systém nevytvořil pro schůzi žádný případ",
+        "No case system is connected": "Není připojen žádný spisový systém",
+        "The document could not be produced": "Dokument se nepodařilo vytvořit"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

@@ -659,7 +659,13 @@
         "The passage has changed since this recommendation was made": "Το απόσπασμα έχει αλλάξει από τότε που έγινε αυτή η σύσταση",
         "This recommendation has already been decided": "Για αυτή τη σύσταση έχει ήδη αποφασιστεί",
         "This recommendation is already in the motion text": "Αυτή η σύσταση υπάρχει ήδη στο κείμενο της πρότασης",
-        "This recommendation names no passage to replace": "Αυτή η σύσταση δεν ορίζει απόσπασμα προς αντικατάσταση"
+        "This recommendation names no passage to replace": "Αυτή η σύσταση δεν ορίζει απόσπασμα προς αντικατάσταση",
+        "Approve the minutes before sending the meeting file": "Εγκρίνετε τα πρακτικά πριν στείλετε τον φάκελο της συνεδρίασης",
+        "Exchange record not found": "Η εγγραφή ανταλλαγής δεν βρέθηκε",
+        "Nothing failed, so there is nothing to send again": "Τίποτα δεν απέτυχε, οπότε δεν υπάρχει κάτι να σταλεί ξανά",
+        "The case system did not create a case for the meeting": "Το σύστημα υποθέσεων δεν δημιούργησε υπόθεση για τη συνεδρίαση",
+        "No case system is connected": "Δεν έχει συνδεθεί σύστημα υποθέσεων",
+        "The document could not be produced": "Δεν ήταν δυνατή η παραγωγή του εγγράφου"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

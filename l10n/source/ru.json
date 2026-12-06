@@ -4882,7 +4882,13 @@
         "The passage has changed since this recommendation was made": "Фрагмент изменился с момента этой рекомендации",
         "This recommendation has already been decided": "По этой рекомендации уже принято решение",
         "This recommendation is already in the motion text": "Эта рекомендация уже есть в тексте ходатайства",
-        "This recommendation names no passage to replace": "Эта рекомендация не указывает фрагмент для замены"
+        "This recommendation names no passage to replace": "Эта рекомендация не указывает фрагмент для замены",
+        "Approve the minutes before sending the meeting file": "Утвердите протокол перед отправкой дела заседания",
+        "Exchange record not found": "Запись обмена не найдена",
+        "Nothing failed, so there is nothing to send again": "Ничего не сорвалось, поэтому повторно отправлять нечего",
+        "The case system did not create a case for the meeting": "Система дел не создала дело для заседания",
+        "No case system is connected": "Система дел не подключена",
+        "The document could not be produced": "Не удалось сформировать документ"
     },
     "plurals": null
 }

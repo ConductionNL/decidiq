@@ -4867,7 +4867,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Il-silta nbidlet minn meta saret din ir-rakkomandazzjoni",
         "This recommendation has already been decided": "Fuq din ir-rakkomandazzjoni diġà ttieħdet deċiżjoni",
         "This recommendation is already in the motion text": "Din ir-rakkomandazzjoni diġà tinsab fit-test tal-mozzjoni",
-        "This recommendation names no passage to replace": "Din ir-rakkomandazzjoni ma ssemmi l-ebda silta x'tissostitwixxi"
+        "This recommendation names no passage to replace": "Din ir-rakkomandazzjoni ma ssemmi l-ebda silta x'tissostitwixxi",
+        "Approve the minutes before sending the meeting file": "Approva l-minuti qabel ma tibgħat il-fajl tal-laqgħa",
+        "Exchange record not found": "Ir-rekord tal-iskambju ma nstabx",
+        "Nothing failed, so there is nothing to send again": "Xejn ma falla, għalhekk m'hemm xejn x'jintbagħat mill-ġdid",
+        "The case system did not create a case for the meeting": "Is-sistema tal-każijiet ma ħolqitx każ għal-laqgħa",
+        "No case system is connected": "L-ebda sistema tal-każijiet mhi konnessa",
+        "The document could not be produced": "Id-dokument ma setax jiġi prodott"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -4882,7 +4882,13 @@
         "The passage has changed since this recommendation was made": "Pasajul s-a schimbat de când a fost făcută această recomandare",
         "This recommendation has already been decided": "S-a decis deja asupra acestei recomandări",
         "This recommendation is already in the motion text": "Această recomandare este deja în textul moțiunii",
-        "This recommendation names no passage to replace": "Această recomandare nu indică niciun pasaj de înlocuit"
+        "This recommendation names no passage to replace": "Această recomandare nu indică niciun pasaj de înlocuit",
+        "Approve the minutes before sending the meeting file": "Aprobați procesul-verbal înainte de a trimite dosarul ședinței",
+        "Exchange record not found": "Înregistrarea de schimb nu a fost găsită",
+        "Nothing failed, so there is nothing to send again": "Nimic nu a eșuat, deci nu este nimic de retrimis",
+        "The case system did not create a case for the meeting": "Sistemul de dosare nu a creat un dosar pentru ședință",
+        "No case system is connected": "Niciun sistem de dosare nu este conectat",
+        "The document could not be produced": "Documentul nu a putut fi generat"
     },
     "plurals": null
 }

@@ -4874,7 +4874,13 @@
         "The passage has changed since this recommendation was made": "Bu öneri yapıldığından beri pasaj değişti",
         "This recommendation has already been decided": "Bu öneri hakkında zaten karar verildi",
         "This recommendation is already in the motion text": "Bu öneri zaten önerge metninde",
-        "This recommendation names no passage to replace": "Bu öneri değiştirilecek bir pasaj belirtmiyor"
+        "This recommendation names no passage to replace": "Bu öneri değiştirilecek bir pasaj belirtmiyor",
+        "Approve the minutes before sending the meeting file": "Toplantı dosyasını göndermeden önce tutanağı onaylayın",
+        "Exchange record not found": "Değişim kaydı bulunamadı",
+        "Nothing failed, so there is nothing to send again": "Hiçbir şey başarısız olmadı, bu yüzden yeniden gönderilecek bir şey yok",
+        "The case system did not create a case for the meeting": "Dosya sistemi toplantı için bir dosya oluşturmadı",
+        "No case system is connected": "Bağlı bir dosya sistemi yok",
+        "The document could not be produced": "Belge oluşturulamadı"
     },
     "plurals": null
 }

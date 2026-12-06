@@ -4867,7 +4867,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "A szakasz megváltozott a javaslat óta",
         "This recommendation has already been decided": "Erről a javaslatról már döntöttek",
         "This recommendation is already in the motion text": "Ez a javaslat már szerepel az indítvány szövegében",
-        "This recommendation names no passage to replace": "Ez a javaslat nem nevez meg cserélendő szakaszt"
+        "This recommendation names no passage to replace": "Ez a javaslat nem nevez meg cserélendő szakaszt",
+        "Approve the minutes before sending the meeting file": "Hagyja jóvá a jegyzőkönyvet, mielőtt elküldi az ülés iratanyagát",
+        "Exchange record not found": "A csererekord nem található",
+        "Nothing failed, so there is nothing to send again": "Semmi sem hiúsult meg, így nincs mit újraküldeni",
+        "The case system did not create a case for the meeting": "Az ügykezelő rendszer nem hozott létre ügyet az üléshez",
+        "No case system is connected": "Nincs csatlakoztatott ügykezelő rendszer",
+        "The document could not be produced": "A dokumentumot nem sikerült elkészíteni"
     },
     "nplurals=2; plural=(n != 1);"
 )

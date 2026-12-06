@@ -644,7 +644,13 @@
         "The passage has changed since this recommendation was made": "Le passage a changé depuis que cette recommandation a été faite",
         "This recommendation has already been decided": "Cette recommandation a déjà été tranchée",
         "This recommendation is already in the motion text": "Cette recommandation figure déjà dans le texte de la motion",
-        "This recommendation names no passage to replace": "Cette recommandation n'indique aucun passage à remplacer"
+        "This recommendation names no passage to replace": "Cette recommandation n'indique aucun passage à remplacer",
+        "Approve the minutes before sending the meeting file": "Approuvez le procès-verbal avant d'envoyer le dossier de réunion",
+        "Exchange record not found": "Enregistrement d'échange introuvable",
+        "Nothing failed, so there is nothing to send again": "Rien n'a échoué, il n'y a donc rien à renvoyer",
+        "The case system did not create a case for the meeting": "Le système de dossiers n'a pas créé de dossier pour la réunion",
+        "No case system is connected": "Aucun système de dossiers n'est connecté",
+        "The document could not be produced": "Le document n'a pas pu être produit"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

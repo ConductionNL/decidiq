@@ -178,7 +178,7 @@ class CaseSystemController extends Controller {
 		try {
 			$meetingId = (string)($this->records->find(recordId: $id)['meeting'] ?? '');
 		} catch (CaseSystemException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: $meetingId);
@@ -240,7 +240,7 @@ class CaseSystemController extends Controller {
 		try {
 			return new JSONResponse($action(), $status);
 		} catch (CaseSystemException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 	}//end run()
 }//end class

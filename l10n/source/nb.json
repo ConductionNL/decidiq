@@ -4878,7 +4878,13 @@
         "The passage has changed since this recommendation was made": "Avsnittet er endret siden denne anbefalingen ble gitt",
         "This recommendation has already been decided": "Denne anbefalingen er allerede avgjort",
         "This recommendation is already in the motion text": "Denne anbefalingen står allerede i forslagsteksten",
-        "This recommendation names no passage to replace": "Denne anbefalingen angir ikke noe avsnitt som skal erstattes"
+        "This recommendation names no passage to replace": "Denne anbefalingen angir ikke noe avsnitt som skal erstattes",
+        "Approve the minutes before sending the meeting file": "Godkjenn referatet før du sender møtesaken",
+        "Exchange record not found": "Utvekslingsposten ble ikke funnet",
+        "Nothing failed, so there is nothing to send again": "Ingenting mislyktes, så det er ingenting å sende på nytt",
+        "The case system did not create a case for the meeting": "Sakssystemet opprettet ingen sak for møtet",
+        "No case system is connected": "Ingen sakssystem er tilkoblet",
+        "The document could not be produced": "Dokumentet kunne ikke lages"
     },
     "plurals": null
 }

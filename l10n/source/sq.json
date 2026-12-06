@@ -4878,7 +4878,13 @@
         "The passage has changed since this recommendation was made": "Pasazhi ka ndryshuar që kur u bë ky rekomandim",
         "This recommendation has already been decided": "Për këtë rekomandim është vendosur tashmë",
         "This recommendation is already in the motion text": "Ky rekomandim është tashmë në tekstin e mocionit",
-        "This recommendation names no passage to replace": "Ky rekomandim nuk tregon asnjë pasazh për t'u zëvendësuar"
+        "This recommendation names no passage to replace": "Ky rekomandim nuk tregon asnjë pasazh për t'u zëvendësuar",
+        "Approve the minutes before sending the meeting file": "Miratoni procesverbalin përpara se të dërgoni dosjen e mbledhjes",
+        "Exchange record not found": "Regjistri i shkëmbimit nuk u gjet",
+        "Nothing failed, so there is nothing to send again": "Asgjë nuk dështoi, ndaj nuk ka asgjë për ta ridërguar",
+        "The case system did not create a case for the meeting": "Sistemi i rasteve nuk krijoi një rast për mbledhjen",
+        "No case system is connected": "Nuk është lidhur asnjë sistem rastesh",
+        "The document could not be produced": "Dokumenti nuk mund të prodhohej"
     },
     "plurals": null
 }
