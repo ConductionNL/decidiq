@@ -10,7 +10,7 @@
  @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-003-the-griffier-fetches-case-documents-onto-the-item-once-each
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Fetch documents from the case')"
 		size="normal"
 		data-testid="case-documents-dialog"
@@ -55,15 +55,15 @@
 				{{ t('decidiq', 'Fetch') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import { apiUrl, toFetch } from '../utils/caseSystem.js'
@@ -71,7 +71,7 @@ import { apiUrl, toFetch } from '../utils/caseSystem.js'
 export default {
 	name: 'CaseDocumentsModal',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcLoadingIcon },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon },
 
 	props: {
 		itemId: { type: String, required: true },

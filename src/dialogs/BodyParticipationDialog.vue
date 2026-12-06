@@ -11,7 +11,7 @@
  @spec openspec/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			participation
 				? t('decidiq', 'Edit participation')
@@ -78,14 +78,14 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -102,7 +102,7 @@ export default {
 	components: {
 		NcButton,
 		NcDateTimePickerNative,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},

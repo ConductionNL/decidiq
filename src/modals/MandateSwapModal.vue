@@ -10,7 +10,7 @@
  @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Swap with substitute')"
 		size="normal"
 		data-testid="mandate-swap-modal"
@@ -53,17 +53,18 @@
 				{{ t('decidiq', 'Swap') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { seatsRequest } from '../utils/meetingSeats.js'
 
 export default {
 	name: 'MandateSwapModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The meeting. */

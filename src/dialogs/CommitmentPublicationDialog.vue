@@ -9,7 +9,7 @@
  @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-005-public-toezeggingenlijst-via-the-or-published-predicate
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			withdraw
 				? t('decidiq', 'Withdraw commitment')
@@ -47,16 +47,17 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'CommitmentPublicationDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** True to withdraw, false to publish */

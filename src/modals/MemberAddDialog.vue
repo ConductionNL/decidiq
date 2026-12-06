@@ -24,7 +24,7 @@
  @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add member')"
 		size="normal"
 		data-testid="member-add-dialog"
@@ -108,14 +108,14 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -140,7 +140,7 @@ export default {
 	components: {
 		NcButton,
 		NcDateTimePickerNative,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},

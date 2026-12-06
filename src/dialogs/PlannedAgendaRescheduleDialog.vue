@@ -10,7 +10,7 @@
  @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-004-every-reschedule-records-a-mandatory-reason-and-preserves-full-shift-history
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Reschedule')"
 		data-testid="planned-agenda-reschedule-dialog"
 		@closing="$emit('close')">
@@ -61,16 +61,17 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { isValidPeriod } from '../utils/plannedAgenda.js'
 
 export default {
 	name: 'PlannedAgendaRescheduleDialog',
-	components: { NcButton, NcDialog, NcTextArea, NcTextField },
+	components: { NcButton, CnDialog, NcTextArea, NcTextField },
 	props: {
 		item: { type: Object, required: true },
 		initialPeriod: { type: String, default: '' },

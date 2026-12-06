@@ -11,7 +11,7 @@
  @spec openspec/specs/document-metadata-fields/spec.md#requirement-req-dmf-003-the-clerk-fills-in-document-details-on-the-meeting-and-agenda-item-pages
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			t('decidiq', 'Details of {name}', {
 				name: file.name || file.title || '',
@@ -57,11 +57,12 @@
 				{{ t('decidiq', 'Save details') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import AgendaItemTypeFields from '../components/AgendaItemTypeFields.vue'
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import {
@@ -74,7 +75,7 @@ import { saveOrThrow } from '../utils/saveOrThrow.js'
 export default {
 	name: 'DocumentMetadataModal',
 
-	components: { AgendaItemTypeFields, NcButton, NcDialog, NcSelect },
+	components: { AgendaItemTypeFields, NcButton, CnDialog, NcSelect },
 
 	props: {
 		/** The file (id, name, mimetype). */

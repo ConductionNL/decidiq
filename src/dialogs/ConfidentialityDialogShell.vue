@@ -10,7 +10,7 @@
   @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="name"
 		:data-testid="`confidentiality-${testId}-dialog`"
 		@closing="$emit('close')">
@@ -29,17 +29,17 @@
 				{{ button.label }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'ConfidentialityDialogShell',
 
-	components: { CnNoteCard, NcButton, NcDialog },
+	components: { CnNoteCard, NcButton, CnDialog },
 
 	props: {
 		/** The dialog's title, also the confirm button's label */

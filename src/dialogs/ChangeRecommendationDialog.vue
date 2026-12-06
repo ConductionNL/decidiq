@@ -9,7 +9,7 @@
  @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-002-a-recommendation-names-its-lines-its-passage-and-its-new-wording
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Recommend a change')"
 		data-testid="change-recommendation-dialog"
 		@closing="$emit('close')">
@@ -62,17 +62,18 @@
 				{{ t('decidiq', 'Recommend') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
 import { numberLines, passageOf } from '../utils/lineNumbering.js'
 
 export default {
 	name: 'ChangeRecommendationDialog',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextArea },
+	components: { NcButton, CnDialog, NcSelect, NcTextArea },
 
 	props: {
 		/** The motion text, numbered the same way as the line view */

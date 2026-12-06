@@ -9,7 +9,7 @@
  @spec openspec/specs/public-publication/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Withdraw publication')"
 		data-testid="publication-withdraw-modal"
 		@closing="$emit('close')">
@@ -46,15 +46,16 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'PublicationWithdrawModal',
-	components: { NcButton, NcDialog, NcTextArea },
+	components: { NcButton, CnDialog, NcTextArea },
 	data() {
 		return {
 			reason: '',

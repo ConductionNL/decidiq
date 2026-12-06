@@ -10,7 +10,7 @@
  @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add competence')"
 		size="normal"
 		data-testid="board-competence-modal"
@@ -48,17 +48,18 @@
 				{{ t('decidiq', 'Add competence') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { competencePath, competenceRequest } from '../utils/competenceApi.js'
 
 export default {
 	name: 'BoardCompetenceModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** The body that needs the competence. */

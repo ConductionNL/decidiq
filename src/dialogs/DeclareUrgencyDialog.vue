@@ -10,7 +10,7 @@
   @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-020-the-declaration-records-the-declaring-body-or-office
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Declare urgent')"
 		data-testid="declare-urgency-dialog"
 		@closing="$emit('close')">
@@ -54,14 +54,13 @@
 				{{ t('decidiq', 'Declare urgent') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcSelect,
 	NcTextArea,
 	NcTextField,
@@ -74,7 +73,7 @@ export default {
 	components: {
 		CnNoteCard,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextArea,
 		NcTextField,

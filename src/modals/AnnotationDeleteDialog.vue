@@ -9,7 +9,7 @@
  @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-006-author-can-delete-and-export-their-own-annotations-gdpr
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		data-testid="annotation-delete-dialog"
 		@closing="$emit('close')">
@@ -29,16 +29,17 @@
 				{{ t('decidiq', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'AnnotationDeleteDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** The dialog title. */

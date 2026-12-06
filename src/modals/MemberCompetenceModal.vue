@@ -11,7 +11,7 @@
  @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Record competence')"
 		size="normal"
 		data-testid="member-competence-modal"
@@ -60,17 +60,18 @@
 				{{ t('decidiq', 'Record competence') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { competencePath, competenceRequest } from '../utils/competenceApi.js'
 
 export default {
 	name: 'MemberCompetenceModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The matrix rows: {seat, name}. */

@@ -11,7 +11,7 @@
  @spec openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-002-the-chair-or-secretary-records-each-members-choice
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Record votes by name')"
 		size="normal"
 		data-testid="recorded-votes-modal"
@@ -93,11 +93,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import {
 	activeMembers,
 	applyPartyChoice,
@@ -110,7 +111,7 @@ import {
 export default {
 	name: 'RecordedVotesModal',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcSelect },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcSelect },
 
 	props: {
 		/** OR object id of the open roll call round. */

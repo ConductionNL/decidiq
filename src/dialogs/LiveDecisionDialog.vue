@@ -10,7 +10,7 @@
  @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-003-a-decision-is-recorded-when-it-is-taken
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Record a decision')"
 		data-testid="live-decision-dialog"
 		@closing="$emit('close')">
@@ -54,14 +54,14 @@
 				{{ t('decidiq', 'Record decision') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcSelect,
 	NcTextArea,
 	NcTextField,
@@ -71,7 +71,7 @@ import { liveDecisionBody } from '../utils/liveMeeting.js'
 export default {
 	name: 'LiveDecisionDialog',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextArea, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextArea, NcTextField },
 
 	props: {
 		/** The meeting in session */

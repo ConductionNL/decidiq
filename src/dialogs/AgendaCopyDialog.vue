@@ -14,7 +14,7 @@
  @spec openspec/specs/agenda-builder/spec.md#requirement-req-atc-002-copy-items-or-a-whole-agenda-from-an-earlier-meeting
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add agenda items')"
 		data-testid="agenda-copy-dialog"
 		@closing="$emit('close')">
@@ -114,11 +114,12 @@
 				{{ t('decidiq', 'Add to the agenda') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 
 export default {
 	name: 'AgendaCopyDialog',
@@ -126,7 +127,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 	},
 

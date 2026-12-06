@@ -11,7 +11,7 @@
  @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-001-the-griffie-gathers-a-long-running-topic-in-a-theme
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add to theme')"
 		data-testid="add-to-theme-modal"
 		@closing="$emit('close')">
@@ -53,16 +53,16 @@
 				{{ t('decidiq', 'Add to theme') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 
 export default {
 	name: 'AddToThemeModal',
-	components: { CnNoteCard, NcButton, NcDialog, NcSelect },
+	components: { CnNoteCard, NcButton, CnDialog, NcSelect },
 	props: {
 		/** The themes the object is not in yet: [{ id, title, … }]. */
 		themes: { type: Array, default: () => [] },
