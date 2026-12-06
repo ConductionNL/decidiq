@@ -4512,7 +4512,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Kolo hlasovania ešte nebolo otvorené.",
         "This participant is not a member of the meeting.": "Tento účastník nie je členom zasadnutia.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nenašlo sa platné splnomocnenie: účastník od tohto splnomocniteľa nedostal splnomocnenie.",
-        "The voting round was closed, but the motion could not be updated: %s": "Kolo hlasovania bolo uzavreté, ale návrh sa nepodarilo aktualizovať: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Kolo hlasovania bolo uzavreté, ale návrh sa nepodarilo aktualizovať: %s",
+        "A member cannot be swapped for themselves.": "Člena nemožno vymeniť za neho samého.",
+        "Only members can be substituted.": "Nahradiť možno len členov.",
+        "This member's seat is already held by a substitute.": "Miesto tohto člena už zaujíma náhradník.",
+        "The substitute is not a participant of the meeting's body.": "Náhradník nie je účastníkom orgánu zasadnutia.",
+        "The substitute already votes in this body.": "Náhradník už v tomto orgáne hlasuje.",
+        "The substitute already holds another seat.": "Náhradník už zaujíma iné miesto.",
+        "This meeting has no such substitution.": "Toto zasadnutie takéto zastúpenie nemá.",
+        "This substitution has already ended.": "Toto zastúpenie už skončilo.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Miesta môže vymeniť iba predseda alebo tajomník zasadnutia.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Na tomto zasadnutí prebieha hlasovanie. Vymeňte miesta po uzavretí kola.",
+        "No member of this voting group is a participant of the meeting.": "Žiadny člen tejto hlasovacej skupiny nie je účastníkom zasadnutia.",
+        "The voting group does not exist.": "Hlasovacia skupina neexistuje.",
+        "The voting group is not active.": "Hlasovacia skupina nie je aktívna.",
+        "The voting group belongs to another body.": "Hlasovacia skupina patrí inému orgánu."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

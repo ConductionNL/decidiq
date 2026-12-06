@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "Äänestyskierrosta ei ole vielä avattu.",
         "This participant is not a member of the meeting.": "Tämä osallistuja ei ole kokouksen jäsen.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Kelvollista valtakirjaa ei löytynyt: osallistuja ei ole saanut valtakirjaa tältä valtuuttajalta.",
-        "The voting round was closed, but the motion could not be updated: %s": "Äänestyskierros suljettiin, mutta ehdotusta ei voitu päivittää: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Äänestyskierros suljettiin, mutta ehdotusta ei voitu päivittää: %s",
+        "A member cannot be swapped for themselves.": "Jäsentä ei voi vaihtaa itseensä.",
+        "Only members can be substituted.": "Vain jäsenille voi asettaa varahenkilön.",
+        "This member's seat is already held by a substitute.": "Tämän jäsenen paikalla on jo varahenkilö.",
+        "The substitute is not a participant of the meeting's body.": "Varahenkilö ei ole kokouksen toimielimen osallistuja.",
+        "The substitute already votes in this body.": "Varahenkilö äänestää jo tässä toimielimessä.",
+        "The substitute already holds another seat.": "Varahenkilöllä on jo toinen paikka.",
+        "This meeting has no such substitution.": "Tässä kokouksessa ei ole tällaista sijaisuutta.",
+        "This substitution has already ended.": "Tämä sijaisuus on jo päättynyt.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Vain kokouksen puheenjohtaja tai sihteeri voi vaihtaa paikkoja.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Tässä kokouksessa on äänestys käynnissä. Vaihda paikkoja, kun kierros on suljettu.",
+        "No member of this voting group is a participant of the meeting.": "Yksikään tämän äänestysryhmän jäsen ei ole kokouksen osallistuja.",
+        "The voting group does not exist.": "Äänestysryhmää ei ole olemassa.",
+        "The voting group is not active.": "Äänestysryhmä ei ole aktiivinen.",
+        "The voting group belongs to another body.": "Äänestysryhmä kuuluu toiseen toimielimeen."
     },
     "plurals": null
 }

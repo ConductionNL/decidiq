@@ -335,7 +335,21 @@
         "The voting round has not been opened yet.": "Тур галасавання яшчэ не адкрыты.",
         "This participant is not a member of the meeting.": "Гэты ўдзельнік не ўваходзіць у склад пасяджэння.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Сапраўдная даверанасць не знойдзена: удзельнік не атрымліваў даверанасці ад гэтага давяральніка.",
-        "The voting round was closed, but the motion could not be updated: %s": "Тур галасавання закрыты, але прапанову не ўдалося абнавіць: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Тур галасавання закрыты, але прапанову не ўдалося абнавіць: %s",
+        "A member cannot be swapped for themselves.": "Члена нельга замяніць ім самім.",
+        "Only members can be substituted.": "Замяняць можна толькі членаў.",
+        "This member's seat is already held by a substitute.": "Месца гэтага члена ўжо займае замяшчальнік.",
+        "The substitute is not a participant of the meeting's body.": "Замяшчальнік не з’яўляецца ўдзельнікам органа гэтага пасяджэння.",
+        "The substitute already votes in this body.": "Замяшчальнік ужо галасуе ў гэтым органе.",
+        "The substitute already holds another seat.": "Замяшчальнік ужо займае іншае месца.",
+        "This meeting has no such substitution.": "На гэтым пасяджэнні няма такога замяшчэння.",
+        "This substitution has already ended.": "Гэта замяшчэнне ўжо скончылася.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Мяняцца месцамі можа толькі старшыня або сакратар пасяджэння.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "На гэтым пасяджэнні ідзе галасаванне. Мяняйце месцы пасля закрыцця тура.",
+        "No member of this voting group is a participant of the meeting.": "Ніводзін член гэтай групы галасавання не ўдзельнічае ў пасяджэнні.",
+        "The voting group does not exist.": "Група галасавання не існуе.",
+        "The voting group is not active.": "Група галасавання неактыўная.",
+        "The voting group belongs to another body.": "Група галасавання належыць іншаму органу."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

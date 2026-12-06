@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "Hääletusringi ei ole veel avatud.",
         "This participant is not a member of the meeting.": "See osaleja ei ole koosoleku liige.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Kehtivat volikirja ei leitud: osaleja ei ole sellelt volitajalt volikirja saanud.",
-        "The voting round was closed, but the motion could not be updated: %s": "Hääletusring suleti, kuid ettepanekut ei õnnestunud uuendada: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Hääletusring suleti, kuid ettepanekut ei õnnestunud uuendada: %s",
+        "A member cannot be swapped for themselves.": "Liiget ei saa iseendaga vahetada.",
+        "Only members can be substituted.": "Asendada saab ainult liikmeid.",
+        "This member's seat is already held by a substitute.": "Selle liikme kohal on juba asendaja.",
+        "The substitute is not a participant of the meeting's body.": "Asendaja ei ole koosoleku organi osaleja.",
+        "The substitute already votes in this body.": "Asendaja hääletab juba selles organis.",
+        "The substitute already holds another seat.": "Asendajal on juba teine koht.",
+        "This meeting has no such substitution.": "Sellel koosolekul ei ole sellist asendust.",
+        "This substitution has already ended.": "See asendus on juba lõppenud.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Kohti saab vahetada ainult koosoleku esimees või sekretär.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Sellel koosolekul käib hääletus. Vahetage kohad pärast ringi sulgemist.",
+        "No member of this voting group is a participant of the meeting.": "Ükski selle hääletusrühma liige ei ole koosoleku osaleja.",
+        "The voting group does not exist.": "Hääletusrühma ei ole olemas.",
+        "The voting group is not active.": "Hääletusrühm ei ole aktiivne.",
+        "The voting group belongs to another body.": "Hääletusrühm kuulub teisele organile."
     },
     "plurals": null
 }

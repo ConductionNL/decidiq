@@ -4527,7 +4527,21 @@
         "The voting round has not been opened yet.": "Hlasovací kolo ještě nebylo otevřeno.",
         "This participant is not a member of the meeting.": "Tento účastník není členem zasedání.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nebyla nalezena platná plná moc: účastník od tohoto zmocnitele neobdržel plnou moc.",
-        "The voting round was closed, but the motion could not be updated: %s": "Hlasovací kolo bylo uzavřeno, ale návrh se nepodařilo aktualizovat: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Hlasovací kolo bylo uzavřeno, ale návrh se nepodařilo aktualizovat: %s",
+        "A member cannot be swapped for themselves.": "Člena nelze vyměnit za něj samotného.",
+        "Only members can be substituted.": "Nahradit lze pouze členy.",
+        "This member's seat is already held by a substitute.": "Místo tohoto člena již zaujímá náhradník.",
+        "The substitute is not a participant of the meeting's body.": "Náhradník není účastníkem orgánu zasedání.",
+        "The substitute already votes in this body.": "Náhradník již v tomto orgánu hlasuje.",
+        "The substitute already holds another seat.": "Náhradník již zaujímá jiné místo.",
+        "This meeting has no such substitution.": "Toto zasedání takové zastoupení nemá.",
+        "This substitution has already ended.": "Toto zastoupení již skončilo.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Místa může vyměnit pouze předseda nebo tajemník zasedání.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Na tomto zasedání probíhá hlasování. Vyměňte místa po uzavření kola.",
+        "No member of this voting group is a participant of the meeting.": "Žádný člen této hlasovací skupiny není účastníkem zasedání.",
+        "The voting group does not exist.": "Hlasovací skupina neexistuje.",
+        "The voting group is not active.": "Hlasovací skupina není aktivní.",
+        "The voting group belongs to another body.": "Hlasovací skupina patří k jinému orgánu."
     },
     "plurals": null
 }

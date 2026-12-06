@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Ο γύρος ψηφοφορίας δεν έχει ανοίξει ακόμη.",
         "This participant is not a member of the meeting.": "Αυτός ο συμμετέχων δεν είναι μέλος της συνεδρίασης.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Δεν βρέθηκε έγκυρη εξουσιοδότηση: ο συμμετέχων δεν έχει λάβει εξουσιοδότηση από αυτόν τον εξουσιοδοτούντα.",
-        "The voting round was closed, but the motion could not be updated: %s": "Ο γύρος ψηφοφορίας έκλεισε, αλλά η πρόταση δεν ήταν δυνατό να ενημερωθεί: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Ο γύρος ψηφοφορίας έκλεισε, αλλά η πρόταση δεν ήταν δυνατό να ενημερωθεί: %s",
+        "A member cannot be swapped for themselves.": "Ένα μέλος δεν μπορεί να αντικατασταθεί από τον εαυτό του.",
+        "Only members can be substituted.": "Μόνο μέλη μπορούν να αναπληρωθούν.",
+        "This member's seat is already held by a substitute.": "Τη θέση αυτού του μέλους την κατέχει ήδη αναπληρωτής.",
+        "The substitute is not a participant of the meeting's body.": "Ο αναπληρωτής δεν είναι συμμετέχων στο όργανο της συνεδρίασης.",
+        "The substitute already votes in this body.": "Ο αναπληρωτής ψηφίζει ήδη σε αυτό το όργανο.",
+        "The substitute already holds another seat.": "Ο αναπληρωτής κατέχει ήδη άλλη θέση.",
+        "This meeting has no such substitution.": "Αυτή η συνεδρίαση δεν έχει τέτοια αναπλήρωση.",
+        "This substitution has already ended.": "Αυτή η αναπλήρωση έχει ήδη λήξει.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Μόνο ο πρόεδρος ή ο γραμματέας της συνεδρίασης μπορεί να ανταλλάξει θέσεις.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Σε αυτή τη συνεδρίαση διεξάγεται ψηφοφορία. Ανταλλάξτε θέσεις αφού κλείσει ο γύρος.",
+        "No member of this voting group is a participant of the meeting.": "Κανένα μέλος αυτής της ομάδας ψηφοφορίας δεν συμμετέχει στη συνεδρίαση.",
+        "The voting group does not exist.": "Η ομάδα ψηφοφορίας δεν υπάρχει.",
+        "The voting group is not active.": "Η ομάδα ψηφοφορίας δεν είναι ενεργή.",
+        "The voting group belongs to another body.": "Η ομάδα ψηφοφορίας ανήκει σε άλλο όργανο."
     },
     "nplurals=2; plural=(n != 1);"
 )

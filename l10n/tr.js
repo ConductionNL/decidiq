@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Oylama turu henüz açılmadı.",
         "This participant is not a member of the meeting.": "Bu katılımcı toplantının üyesi değil.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Geçerli vekâlet bulunamadı: katılımcı bu vekâlet verenden vekâlet almamış.",
-        "The voting round was closed, but the motion could not be updated: %s": "Oylama turu kapatıldı, ancak önerge güncellenemedi: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Oylama turu kapatıldı, ancak önerge güncellenemedi: %s",
+        "A member cannot be swapped for themselves.": "Bir üye kendisiyle değiştirilemez.",
+        "Only members can be substituted.": "Yalnızca üyelerin yerine başkası atanabilir.",
+        "This member's seat is already held by a substitute.": "Bu üyenin koltuğunda zaten bir yedek oturuyor.",
+        "The substitute is not a participant of the meeting's body.": "Yedek, toplantının organının bir katılımcısı değil.",
+        "The substitute already votes in this body.": "Yedek bu organda zaten oy kullanıyor.",
+        "The substitute already holds another seat.": "Yedek zaten başka bir koltukta oturuyor.",
+        "This meeting has no such substitution.": "Bu toplantıda böyle bir yedeklik yok.",
+        "This substitution has already ended.": "Bu yedeklik zaten sona erdi.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Koltukları yalnızca toplantının başkanı veya sekreteri değiştirebilir.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Bu toplantıda bir oylama sürüyor. Koltukları tur kapandıktan sonra değiştirin.",
+        "No member of this voting group is a participant of the meeting.": "Bu oylama grubunun hiçbir üyesi toplantının katılımcısı değil.",
+        "The voting group does not exist.": "Oylama grubu mevcut değil.",
+        "The voting group is not active.": "Oylama grubu etkin değil.",
+        "The voting group belongs to another body.": "Oylama grubu başka bir organa ait."
     },
     "nplurals=1; plural=0;"
 )

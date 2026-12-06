@@ -4523,7 +4523,21 @@
         "The voting round has not been opened yet.": "Кругот на гласање сè уште не е отворен.",
         "This participant is not a member of the meeting.": "Овој учесник не е член на седницата.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Не е пронајдено важечко полномошно: учесникот не примил полномошно од овој полномошнодавач.",
-        "The voting round was closed, but the motion could not be updated: %s": "Кругот на гласање е затворен, но предлогот не можеше да се ажурира: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Кругот на гласање е затворен, но предлогот не можеше да се ажурира: %s",
+        "A member cannot be swapped for themselves.": "Член не може да се замени со самиот себе.",
+        "Only members can be substituted.": "Може да се заменуваат само членови.",
+        "This member's seat is already held by a substitute.": "Местото на овој член веќе го зазема заменик.",
+        "The substitute is not a participant of the meeting's body.": "Заменикот не е учесник во телото на седницата.",
+        "The substitute already votes in this body.": "Заменикот веќе гласа во ова тело.",
+        "The substitute already holds another seat.": "Заменикот веќе зазема друго место.",
+        "This meeting has no such substitution.": "Оваа седница нема таква замена.",
+        "This substitution has already ended.": "Оваа замена веќе заврши.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Само претседавачот или секретарот на седницата може да менува места.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "На оваа седница е во тек гласање. Сменете места откако кругот ќе се затвори.",
+        "No member of this voting group is a participant of the meeting.": "Ниту еден член на оваа група за гласање не е учесник на седницата.",
+        "The voting group does not exist.": "Групата за гласање не постои.",
+        "The voting group is not active.": "Групата за гласање не е активна.",
+        "The voting group belongs to another body.": "Групата за гласање припаѓа на друго тело."
     },
     "plurals": null
 }

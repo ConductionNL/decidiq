@@ -117,7 +117,7 @@ class VotingRoundOpener {
 		$this->normaliser = new SavedObjectNormaliser();
 		$this->rankedRules = new RankedBallotRules();
 		$this->ruleSource = new MeetingRuleSource(objectService: $objectService, participantResolver: $participantResolver);
-		$this->votingGroups = ($votingGroups ?? new VotingGroupResolver(participants: $participantResolver, objectService: $objectService));
+		$this->votingGroups = ($votingGroups ?? new VotingGroupResolver(participants: $participantResolver, objectService: $objectService, l10n: $l10n));
 
 	}//end __construct()
 

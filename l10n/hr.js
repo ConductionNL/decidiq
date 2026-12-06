@@ -4541,7 +4541,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "Krug glasanja još nije otvoren.",
         "This participant is not a member of the meeting.": "Ovaj sudionik nije član sjednice.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nije pronađena valjana punomoć: sudionik nije primio punomoć od ovog davatelja punomoći.",
-        "The voting round was closed, but the motion could not be updated: %s": "Krug glasanja je zatvoren, ali prijedlog nije bilo moguće ažurirati: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Krug glasanja je zatvoren, ali prijedlog nije bilo moguće ažurirati: %s",
+        "A member cannot be swapped for themselves.": "Član se ne može zamijeniti samim sobom.",
+        "Only members can be substituted.": "Zamijeniti se mogu samo članovi.",
+        "This member's seat is already held by a substitute.": "Mjesto ovog člana već zauzima zamjenik.",
+        "The substitute is not a participant of the meeting's body.": "Zamjenik nije sudionik tijela sjednice.",
+        "The substitute already votes in this body.": "Zamjenik već glasa u ovom tijelu.",
+        "The substitute already holds another seat.": "Zamjenik već zauzima drugo mjesto.",
+        "This meeting has no such substitution.": "Ova sjednica nema takvu zamjenu.",
+        "This substitution has already ended.": "Ova zamjena već je završila.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Mjesta može zamijeniti samo predsjedavajući ili tajnik sjednice.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Na ovoj sjednici je u tijeku glasanje. Zamijenite mjesta nakon zatvaranja kruga.",
+        "No member of this voting group is a participant of the meeting.": "Nijedan član ove glasačke skupine nije sudionik sjednice.",
+        "The voting group does not exist.": "Glasačka skupina ne postoji.",
+        "The voting group is not active.": "Glasačka skupina nije aktivna.",
+        "The voting group belongs to another body.": "Glasačka skupina pripada drugom tijelu."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IL10N;
 use Throwable;
 
 /**
@@ -58,14 +59,27 @@ class VotingGroupResolver {
 	 *
 	 * @param ParticipantResolver    $participants  The meeting's participants and body.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object contract, for the group and its persons.
+	 * @param IL10N|null             $l10n          Translates the refusals.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-002-chair-can-select-a-voting-group-preset-when-opening-a-votinground
 	 */
 	public function __construct(
 		private readonly ParticipantResolver $participants,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The participants of a meeting a voting group stands for, and the members it left out.
@@ -102,7 +116,7 @@ class VotingGroupResolver {
 		}
 
 		if ($participantIds === []) {
-			throw new InvalidArgumentException('No member of this voting group is a participant of the meeting.');
+			throw new InvalidArgumentException($this->translate(text: 'No member of this voting group is a participant of the meeting.'));
 		}
 
 		return ['participantIds' => array_values($participantIds), 'excluded' => $excluded];
@@ -121,15 +135,15 @@ class VotingGroupResolver {
 	private function usableGroup(string $groupId, ?string $bodyId): array {
 		$group = $this->read(id: $groupId, schema: 'voting-group');
 		if ($group === null) {
-			throw new InvalidArgumentException('The voting group does not exist.');
+			throw new InvalidArgumentException($this->translate(text: 'The voting group does not exist.'));
 		}
 
 		if (($group['active'] ?? true) === false) {
-			throw new InvalidArgumentException('The voting group is not active.');
+			throw new InvalidArgumentException($this->translate(text: 'The voting group is not active.'));
 		}
 
 		if ($bodyId === null || self::refOf(value: ($group['governanceBody'] ?? null)) !== $bodyId) {
-			throw new InvalidArgumentException('The voting group belongs to another body.');
+			throw new InvalidArgumentException($this->translate(text: 'The voting group belongs to another body.'));
 		}
 
 		return $group;

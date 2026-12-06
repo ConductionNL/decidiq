@@ -335,7 +335,21 @@
         "The voting round has not been opened yet.": "Níor osclaíodh an babhta vótála fós.",
         "This participant is not a member of the meeting.": "Ní ball den chruinniú é an rannpháirtí seo.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Níor aimsíodh seachvóta bailí: ní bhfuair an rannpháirtí seachvóta ón deontóir seo.",
-        "The voting round was closed, but the motion could not be updated: %s": "Dúnadh an babhta vótála, ach níorbh fhéidir an rún a nuashonrú: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Dúnadh an babhta vótála, ach níorbh fhéidir an rún a nuashonrú: %s",
+        "A member cannot be swapped for themselves.": "Ní féidir ball a mhalartú leis féin.",
+        "Only members can be substituted.": "Ní féidir ionadaí a chur ach in áit ball.",
+        "This member's seat is already held by a substitute.": "Tá ionadaí i suíochán an bhaill seo cheana féin.",
+        "The substitute is not a participant of the meeting's body.": "Ní rannpháirtí de chomhlacht an chruinnithe é an t-ionadaí.",
+        "The substitute already votes in this body.": "Vótálann an t-ionadaí sa chomhlacht seo cheana féin.",
+        "The substitute already holds another seat.": "Tá suíochán eile ag an ionadaí cheana féin.",
+        "This meeting has no such substitution.": "Níl a leithéid d'ionadaíocht ag an gcruinniú seo.",
+        "This substitution has already ended.": "Tá deireadh leis an ionadaíocht seo cheana féin.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Ní féidir ach le cathaoirleach nó rúnaí an chruinnithe suíocháin a mhalartú.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Tá vótáil ar siúl ag an gcruinniú seo. Malartaigh suíocháin tar éis don bhabhta dúnadh.",
+        "No member of this voting group is a participant of the meeting.": "Níl aon bhall den ghrúpa vótála seo ina rannpháirtí sa chruinniú.",
+        "The voting group does not exist.": "Níl an grúpa vótála ann.",
+        "The voting group is not active.": "Níl an grúpa vótála gníomhach.",
+        "The voting group belongs to another body.": "Baineann an grúpa vótála le comhlacht eile."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -4510,7 +4510,21 @@ OC.L10N.register(
         "The voting round has not been opened yet.": "La runda da votaziun n'è anc betg vegnida averta.",
         "This participant is not a member of the meeting.": "Quest participant n'è betg commember da la sesida.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Nagina procura valaivla chattada: il participant n'ha retschavì nagina procura da quest mandant.",
-        "The voting round was closed, but the motion could not be updated: %s": "La runda da votaziun è vegnida serrada, ma la moziun n'ha betg pudì vegnir actualisada: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "La runda da votaziun è vegnida serrada, ma la moziun n'ha betg pudì vegnir actualisada: %s",
+        "A member cannot be swapped for themselves.": "In commember na po betg vegnir barattà cun sasez.",
+        "Only members can be substituted.": "Mo commembers pon vegnir substituids.",
+        "This member's seat is already held by a substitute.": "Il sez da quest commember occupa gia in substitut.",
+        "The substitute is not a participant of the meeting's body.": "Il substitut n'è betg participant da l'organ da la sesida.",
+        "The substitute already votes in this body.": "Il substitut vota gia en quest organ.",
+        "The substitute already holds another seat.": "Il substitut occupa gia in auter sez.",
+        "This meeting has no such substitution.": "Questa sesida n'ha betg ina tala substituziun.",
+        "This substitution has already ended.": "Questa substituziun è gia terminada.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Mo il president u il secretari da la sesida po barattar ils sezs.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "En questa sesida è ina votaziun en curs. Barattai ils sezs suenter che la runda è serrada.",
+        "No member of this voting group is a participant of the meeting.": "Nagin commember da questa gruppa da votaziun n'è participant da la sesida.",
+        "The voting group does not exist.": "La gruppa da votaziun n'exista betg.",
+        "The voting group is not active.": "La gruppa da votaziun n'è betg activa.",
+        "The voting group belongs to another body.": "La gruppa da votaziun appartegna ad in auter organ."
     },
     "nplurals=1; plural=0;"
 )

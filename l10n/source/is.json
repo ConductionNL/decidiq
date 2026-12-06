@@ -4552,7 +4552,21 @@
         "The voting round has not been opened yet.": "Atkvæðagreiðslulotan hefur ekki enn verið opnuð.",
         "This participant is not a member of the meeting.": "Þessi þátttakandi er ekki aðili að fundinum.",
         "No valid proxy found: the participant has not received a proxy from this grantor.": "Ekkert gilt umboð fannst: þátttakandinn hefur ekki fengið umboð frá þessum umboðsveitanda.",
-        "The voting round was closed, but the motion could not be updated: %s": "Atkvæðagreiðslulotunni var lokað, en ekki tókst að uppfæra tillöguna: %s"
+        "The voting round was closed, but the motion could not be updated: %s": "Atkvæðagreiðslulotunni var lokað, en ekki tókst að uppfæra tillöguna: %s",
+        "A member cannot be swapped for themselves.": "Ekki er hægt að skipta meðlimi út fyrir sjálfan sig.",
+        "Only members can be substituted.": "Aðeins er hægt að setja staðgengil fyrir meðlimi.",
+        "This member's seat is already held by a substitute.": "Staðgengill situr þegar í sæti þessa meðlims.",
+        "The substitute is not a participant of the meeting's body.": "Staðgengillinn er ekki þátttakandi í aðila fundarins.",
+        "The substitute already votes in this body.": "Staðgengillinn greiðir þegar atkvæði í þessum aðila.",
+        "The substitute already holds another seat.": "Staðgengillinn situr þegar í öðru sæti.",
+        "This meeting has no such substitution.": "Þessi fundur hefur enga slíka staðgengd.",
+        "This substitution has already ended.": "Þessari staðgengd er þegar lokið.",
+        "Only the chair or the secretary of the meeting can swap seats.": "Aðeins formaður eða ritari fundarins getur skipt um sæti.",
+        "A vote is in progress in this meeting. Swap seats after the round closes.": "Atkvæðagreiðsla stendur yfir á þessum fundi. Skiptu um sæti eftir að lotunni lýkur.",
+        "No member of this voting group is a participant of the meeting.": "Enginn meðlimur þessa atkvæðahóps er þátttakandi í fundinum.",
+        "The voting group does not exist.": "Atkvæðahópurinn er ekki til.",
+        "The voting group is not active.": "Atkvæðahópurinn er ekki virkur.",
+        "The voting group belongs to another body.": "Atkvæðahópurinn tilheyrir öðrum aðila."
     },
     "plurals": null
 }
