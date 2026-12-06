@@ -460,10 +460,10 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 	 */
 	public static function missingSourceProvider(): array {
 		return [
-			'consultation' => ['publishConsultationResults', 'PublicConsultation x-1 not found'],
-			'budget' => ['publishBudgetResults', 'ParticipatoryBudget x-1 not found'],
+			'consultation' => ['publishConsultationResults', 'The consultation was not found.'],
+			'budget' => ['publishBudgetResults', 'The participatory budget was not found.'],
 			'evaluation' => ['publishEvaluationResults', 'The board evaluation was not found.'],
-			'reaction' => ['publishReaction', 'ConsultationReaction x-1 not found'],
+			'reaction' => ['publishReaction', 'The reaction was not found.'],
 		];
 
 	}//end missingSourceProvider()

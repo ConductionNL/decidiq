@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Izvješće o evaluaciji nije bilo moguće spremiti jer Datoteke nisu dostupne.",
         "The consultation was not found.": "Savjetovanje nije pronađeno.",
         "The reaction was not found.": "Reakcija nije pronađena.",
-        "Your reaction could not be saved.": "Vaša reakcija nije mogla biti spremljena."
+        "Your reaction could not be saved.": "Vaša reakcija nije mogla biti spremljena.",
+        "The participatory budget was not found.": "Participativni proračun nije pronađen.",
+        "The budget proposal was not found.": "Proračunski prijedlog nije pronađen."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Arviointiraporttia ei voitu tallentaa, koska Tiedostot ei ole käytettävissä.",
         "The consultation was not found.": "Kuulemista ei löytynyt.",
         "The reaction was not found.": "Palautetta ei löytynyt.",
-        "Your reaction could not be saved.": "Palautettasi ei voitu tallentaa."
+        "Your reaction could not be saved.": "Palautettasi ei voitu tallentaa.",
+        "The participatory budget was not found.": "Osallistuvaa budjettia ei löytynyt.",
+        "The budget proposal was not found.": "Budjettiehdotusta ei löytynyt."
     },
     "nplurals=2; plural=(n != 1);"
 )

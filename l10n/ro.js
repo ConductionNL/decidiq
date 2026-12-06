@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Raportul de evaluare nu a putut fi salvat deoarece Fișiere nu este disponibil.",
         "The consultation was not found.": "Consultarea nu a fost găsită.",
         "The reaction was not found.": "Reacția nu a fost găsită.",
-        "Your reaction could not be saved.": "Reacția dvs. nu a putut fi salvată."
+        "Your reaction could not be saved.": "Reacția dvs. nu a putut fi salvată.",
+        "The participatory budget was not found.": "Bugetul participativ nu a fost găsit.",
+        "The budget proposal was not found.": "Propunerea de buget nu a fost găsită."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

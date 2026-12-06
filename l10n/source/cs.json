@@ -4870,7 +4870,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Zprávu o hodnocení se nepodařilo uložit, protože Soubory nejsou dostupné.",
         "The consultation was not found.": "Konzultace nebyla nalezena.",
         "The reaction was not found.": "Reakce nebyla nalezena.",
-        "Your reaction could not be saved.": "Vaši reakci se nepodařilo uložit."
+        "Your reaction could not be saved.": "Vaši reakci se nepodařilo uložit.",
+        "The participatory budget was not found.": "Participativní rozpočet nebyl nalezen.",
+        "The budget proposal was not found.": "Rozpočtový návrh nebyl nalezen."
     },
     "plurals": null
 }

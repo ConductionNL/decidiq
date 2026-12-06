@@ -675,7 +675,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Dosyalar kullanılamadığı için değerlendirme raporu kaydedilemedi.",
         "The consultation was not found.": "Danışma bulunamadı.",
         "The reaction was not found.": "Tepki bulunamadı.",
-        "Your reaction could not be saved.": "Tepkiniz kaydedilemedi."
+        "Your reaction could not be saved.": "Tepkiniz kaydedilemedi.",
+        "The participatory budget was not found.": "Katılımcı bütçe bulunamadı.",
+        "The budget proposal was not found.": "Bütçe önerisi bulunamadı."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

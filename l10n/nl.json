@@ -672,7 +672,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Het evaluatierapport kon niet worden opgeslagen omdat Bestanden niet beschikbaar is.",
         "The consultation was not found.": "De consultatie is niet gevonden.",
         "The reaction was not found.": "De reactie is niet gevonden.",
-        "Your reaction could not be saved.": "Uw reactie kon niet worden opgeslagen."
+        "Your reaction could not be saved.": "Uw reactie kon niet worden opgeslagen.",
+        "The participatory budget was not found.": "Het participatiebudget is niet gevonden.",
+        "The budget proposal was not found.": "Het begrotingsvoorstel is niet gevonden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

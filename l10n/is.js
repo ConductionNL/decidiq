@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Ekki tókst að vista matsskýrsluna því Skrár er ekki tiltækt.",
         "The consultation was not found.": "Samráðið fannst ekki.",
         "The reaction was not found.": "Viðbrögðin fundust ekki.",
-        "Your reaction could not be saved.": "Ekki tókst að vista viðbrögðin þín."
+        "Your reaction could not be saved.": "Ekki tókst að vista viðbrögðin þín.",
+        "The participatory budget was not found.": "Þátttökufjárhagsáætlunin fannst ekki.",
+        "The budget proposal was not found.": "Fjárhagstillagan fannst ekki."
     },
     "nplurals=2; plural=(n != 1);"
 )

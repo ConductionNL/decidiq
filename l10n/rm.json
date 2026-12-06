@@ -668,7 +668,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Il rapport d'evaluaziun n'ha betg pudì vegnir memorisà, perquai che Datotecas n'è betg disponibel.",
         "The consultation was not found.": "La consultaziun n'è betg vegnida chattada.",
         "The reaction was not found.": "La reacziun n'è betg vegnida chattada.",
-        "Your reaction could not be saved.": "Vossa reacziun n'ha betg pudì vegnir memorisada."
+        "Your reaction could not be saved.": "Vossa reacziun n'ha betg pudì vegnir memorisada.",
+        "The participatory budget was not found.": "Il budget participativ n'è betg vegnì chattà.",
+        "The budget proposal was not found.": "La proposta da budget n'è betg vegnida chattada."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

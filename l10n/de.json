@@ -674,7 +674,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Der Evaluationsbericht konnte nicht gespeichert werden, weil Dateien nicht verfügbar ist.",
         "The consultation was not found.": "Die Konsultation wurde nicht gefunden.",
         "The reaction was not found.": "Die Reaktion wurde nicht gefunden.",
-        "Your reaction could not be saved.": "Ihre Reaktion konnte nicht gespeichert werden."
+        "Your reaction could not be saved.": "Ihre Reaktion konnte nicht gespeichert werden.",
+        "The participatory budget was not found.": "Der Bürgerhaushalt wurde nicht gefunden.",
+        "The budget proposal was not found.": "Der Haushaltsvorschlag wurde nicht gefunden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

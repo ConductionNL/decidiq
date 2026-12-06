@@ -677,7 +677,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Novērtējuma ziņojumu neizdevās saglabāt, jo Datnes nav pieejamas.",
         "The consultation was not found.": "Konsultācija netika atrasta.",
         "The reaction was not found.": "Reakcija netika atrasta.",
-        "Your reaction could not be saved.": "Jūsu reakciju neizdevās saglabāt."
+        "Your reaction could not be saved.": "Jūsu reakciju neizdevās saglabāt.",
+        "The participatory budget was not found.": "Līdzdalības budžets netika atrasts.",
+        "The budget proposal was not found.": "Budžeta priekšlikums netika atrasts."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

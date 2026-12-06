@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Správu o hodnotení sa nepodarilo uložiť, pretože Súbory nie sú dostupné.",
         "The consultation was not found.": "Konzultácia sa nenašla.",
         "The reaction was not found.": "Reakcia sa nenašla.",
-        "Your reaction could not be saved.": "Vašu reakciu sa nepodarilo uložiť."
+        "Your reaction could not be saved.": "Vašu reakciu sa nepodarilo uložiť.",
+        "The participatory budget was not found.": "Participatívny rozpočet sa nenašiel.",
+        "The budget proposal was not found.": "Rozpočtový návrh sa nenašiel."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

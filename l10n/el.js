@@ -4884,7 +4884,9 @@ OC.L10N.register(
         "The evaluation report could not be stored because Files is unavailable.": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς αξιολόγησης, επειδή τα Αρχεία δεν είναι διαθέσιμα.",
         "The consultation was not found.": "Η διαβούλευση δεν βρέθηκε.",
         "The reaction was not found.": "Η αντίδραση δεν βρέθηκε.",
-        "Your reaction could not be saved.": "Η αντίδρασή σας δεν ήταν δυνατό να αποθηκευτεί."
+        "Your reaction could not be saved.": "Η αντίδρασή σας δεν ήταν δυνατό να αποθηκευτεί.",
+        "The participatory budget was not found.": "Ο συμμετοχικός προϋπολογισμός δεν βρέθηκε.",
+        "The budget proposal was not found.": "Η πρόταση προϋπολογισμού δεν βρέθηκε."
     },
     "nplurals=2; plural=(n != 1);"
 )

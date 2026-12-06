@@ -4899,7 +4899,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Níorbh fhéidir an tuarascáil mheastóireachta a shábháil mar níl Comhaid ar fáil.",
         "The consultation was not found.": "Níor aimsíodh an comhairliúchán.",
         "The reaction was not found.": "Níor aimsíodh an freagra.",
-        "Your reaction could not be saved.": "Níorbh fhéidir do fhreagra a shábháil."
+        "Your reaction could not be saved.": "Níorbh fhéidir do fhreagra a shábháil.",
+        "The participatory budget was not found.": "Níor aimsíodh an buiséad rannpháirtíochta.",
+        "The budget proposal was not found.": "Níor aimsíodh an togra buiséid."
     },
     "plurals": null
 }

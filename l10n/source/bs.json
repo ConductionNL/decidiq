@@ -4870,7 +4870,9 @@
         "The evaluation report could not be stored because Files is unavailable.": "Izvještaj o evaluaciji nije bilo moguće sačuvati jer Datoteke nisu dostupne.",
         "The consultation was not found.": "Konsultacija nije pronađena.",
         "The reaction was not found.": "Reakcija nije pronađena.",
-        "Your reaction could not be saved.": "Vaša reakcija nije mogla biti sačuvana."
+        "Your reaction could not be saved.": "Vaša reakcija nije mogla biti sačuvana.",
+        "The participatory budget was not found.": "Participativni budžet nije pronađen.",
+        "The budget proposal was not found.": "Budžetski prijedlog nije pronađen."
     },
     "plurals": null
 }
