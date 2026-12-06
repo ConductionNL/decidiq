@@ -269,6 +269,7 @@
         "The agenda of this meeting has not been published yet.": "Porządek obrad tego spotkania nie został jeszcze opublikowany.",
         "_in %n open vote_::_in %n open votes_": [
             "w %n otwartym głosowaniu",
+            "w %n otwartych głosowaniach",
             "w %n otwartych głosowaniach"
         ],
         "Regular meeting": "Spotkanie zwyczajne",
@@ -323,5 +324,6 @@
         "A sync conflict on %s has been open for more than seven days": "Konflikt synchronizacji w %s jest otwarty od ponad siedmiu dni",
         "Enter the merged value.": "Wprowadź scaloną wartość."
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 }

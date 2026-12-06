@@ -3344,6 +3344,7 @@
         "The agenda of this meeting has not been published yet.": "Porządek obrad tego spotkania nie został jeszcze opublikowany.",
         "_in %n open vote_::_in %n open votes_": [
             "w %n otwartym głosowaniu",
+            "w %n otwartych głosowaniach",
             "w %n otwartych głosowaniach"
         ],
         "Go to": "Przejdź do",
@@ -3525,6 +3526,7 @@
         "%n sub-goals, of which {achieved} reached": "%n podcelów, z czego osiągnięto {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n podcel, z czego osiągnięto {achieved}",
+            "%n podcele, z czego osiągnięto {achieved}",
             "%n podcelów, z czego osiągnięto {achieved}"
         ],
         "This motion has no text yet.": "Ten wniosek nie ma jeszcze treści.",
@@ -3953,10 +3955,12 @@
         "Whole body": "Cały organ",
         "_{count} note deleted._::_{count} notes deleted._": [
             "{count} notatka usunięta.",
-            "{count} notatek usuniętych."
+            "{count} notatki usunięte.",
+            "Usunięto {count} notatek."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} notatka",
+            "{count} notatki",
             "{count} notatek"
         ],
         "{count} note": "{count} notatka",

@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Tylko jawne głosowania w opublikowanych decyzjach. Głosowania tajne nie są tu pokazywane.",
         "No.": "Nr",
         "The agenda of this meeting has not been published yet.": "Porządek obrad tego spotkania nie został jeszcze opublikowany.",
-        "_in %n open vote_::_in %n open votes_": ["w %n otwartym głosowaniu","w %n otwartych głosowaniach"],
+        "_in %n open vote_::_in %n open votes_": ["w %n otwartym głosowaniu","w %n otwartych głosowaniach","w %n otwartych głosowaniach"],
         "Go to": "Przejdź do",
         "Selection": "Wybór",
         "Meeting calendar": "Kalendarz spotkań",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Przegląd",
         "%n sub-goal, of which {achieved} reached": "%n podcel, z czego osiągnięto {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n podcelów, z czego osiągnięto {achieved}",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n podcel, z czego osiągnięto {achieved}","%n podcelów, z czego osiągnięto {achieved}"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n podcel, z czego osiągnięto {achieved}","%n podcele, z czego osiągnięto {achieved}","%n podcelów, z czego osiągnięto {achieved}"],
         "This motion has no text yet.": "Ten wniosek nie ma jeszcze treści.",
         "To line": "Do wiersza",
         "Your recommendation is listed under Recommended changes.": "Twoje zalecenie znajduje się w sekcji Zalecane zmiany.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Moje notatki",
         "My faction": "Moja frakcja",
         "Whole body": "Cały organ",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} notatka usunięta.","{count} notatek usuniętych."],
-        "_{count} note_::_{count} notes_": ["{count} notatka","{count} notatek"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} notatka usunięta.","{count} notatki usunięte.","Usunięto {count} notatek."],
+        "_{count} note_::_{count} notes_": ["{count} notatka","{count} notatki","{count} notatek"],
         "{count} note": "{count} notatka",
         "{count} notes": "{count} notatek",
         "{count} note deleted.": "{count} notatka usunięta.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Organ zarządczy punktu porządku obrad dokumentu, kopiowany z punktu przy zapisie. Reguła odczytu dokumentu niepublicznego dopuszcza przez niego członków organu.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Identyfikatory użytkowników Nextcloud, którzy mogą czytać dokument, dopóki nie jest publiczny: uprawnieni czytelnicy jego punktu porządku obrad, kopiowani z punktu przy zapisie."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )
