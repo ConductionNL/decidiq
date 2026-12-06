@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ * @spec openspec/changes/p4-integration/tasks.md#task-11
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
+use Throwable;
 
 /**
  * ORI 1.4 JSON-LD serialization for Decidiq register objects.
@@ -39,32 +39,19 @@ use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
  * the rule tables below: each ORI target key lists the source properties to try,
  * in order, and the first one present wins.
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ * @spec openspec/changes/p4-integration/tasks.md#task-11
  */
-class OriSerializer implements OriSerializerInterface {
+class OriSerializer {
 
 	/**
-	 * The allow-list a commitment adds to the shared fields (status, text).
-	 * Who made it, the meeting and body it was made to, the settlement
-	 * evidence link and the migration reference stay internal. `progress` is
-	 * narrowed entry by entry in serialize().
-	 *
-	 * @var array<string, list<string>>
+	 * ORI JSON-LD context URL.
 	 */
-	private const COMMITMENT_FIELD_RULES = [
-		'deadline' => ['deadline'],
-		'progress' => ['progress'],
-		'settlement_notes' => ['settlementNotes'],
-		'motion' => ['relatedMotion'],
-		'published_at' => ['publicationDate'],
-	];
+	public const ORI_CONTEXT = 'https://argu.co/ns/core';
 
 	/**
-	 * The keys of one public progress entry.
-	 *
-	 * @var list<string>
+	 * The ORI resource slug whose items are PublicationPayload objects.
 	 */
-	private const PROGRESS_ENTRY_KEYS = ['date', 'note'];
+	public const PUBLICATIONS_RESOURCE = 'publications';
 
 	/**
 	 * Core ORI field rules: target key => ordered list of source properties.
@@ -101,12 +88,6 @@ class OriSerializer implements OriSerializerInterface {
 		'outcome' => ['outcome'],
 		'decision_date' => ['decisionDate'],
 		'legal_basis' => ['legalBasis'],
-		// 🔴 THE SECOND WHITELIST. Widening the payload builder alone is not
-		// enough: this table is what an ANONYMOUS reader receives from the ORI
-		// harvest feed, and a field the payload carries but this table omits
-		// never reaches them. A besluit that names its legal ground and not the
-		// way to object to it is the gap REQ-DWP-007 exists to close.
-		'legal_remedy_clause' => ['legalRemedyClause'],
 		'vote_totals' => ['voteTotals'],
 		'meeting_date' => ['meetingDate'],
 		'agenda_items' => ['agendaItems'],
@@ -141,7 +122,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return list<array<string, mixed>> The serialized ORI items
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	public function serializeCollection(string $resource, string $type, iterable $objects): array {
@@ -149,20 +130,15 @@ class OriSerializer implements OriSerializerInterface {
 		foreach ($objects as $object) {
 			$objectArray = $this->normalise(object: $object);
 
-			if (in_array(needle: $resource, haystack: self::WINDOWED_RESOURCES, strict: true) === false) {
+			if ($resource !== self::PUBLICATIONS_RESOURCE) {
 				$items[] = $this->serialize(type: $type, object: $objectArray);
 				continue;
 			}
 
 			// Defence-in-depth published-predicate window: only emit payloads
-			// and commitments that are live RIGHT NOW. A future-dated or
-			// already-depublished one must never appear in the feed.
+			// that are live RIGHT NOW. A future-dated or already-depublished
+			// payload must never appear in the harvest feed.
 			if ($this->isPayloadLive(object: $objectArray) === false) {
-				continue;
-			}
-
-			if ($resource === self::COMMITMENTS_RESOURCE) {
-				$items[] = $this->serialize(type: $type, object: $objectArray);
 				continue;
 			}
 
@@ -202,7 +178,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return array<string, mixed> The serialized ORI resource
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 */
 	public function serialize(string $type, array $object): array {
 		$self = ($object['@self'] ?? []);
@@ -222,10 +198,6 @@ class OriSerializer implements OriSerializerInterface {
 			$payload += $this->applyRules(object: $object, rules: ['email' => ['email']]);
 		}
 
-		if ($type === self::COMMITMENT_TYPE) {
-			return ($payload + $this->commitmentFields(object: $object));
-		}
-
 		// Publish-decisions-via-opencatalogi task 5.2 — the payload self-declares
 		// its ORI @type via oriType (Besluit / Vergadering / Verslag); its presence
 		// also selects the PublicationPayload-specific field set.
@@ -238,27 +210,6 @@ class OriSerializer implements OriSerializerInterface {
 
 		return ($payload + $this->applyRules(object: $object, rules: self::PAYLOAD_FIELD_RULES));
 	}//end serialize()
-
-	/**
-	 * Wrap fields a publication rule already allow-listed in the ORI envelope.
-	 *
-	 * Votes and vote events are not mapped through FIELD_RULES: their fields
-	 * come from OriVotePublicationRule, which names exactly what an anonymous
-	 * caller may read, so nothing of the stored ballot is added here.
-	 *
-	 * @param string               $type   The ORI @type label
-	 * @param array<string, mixed> $fields The allow-listed fields, `id` first
-	 *
-	 * @return array<string, mixed> The serialized ORI resource
-	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
-	 */
-	public function serializeAllowed(string $type, array $fields): array {
-		return ([
-			'@context' => self::ORI_CONTEXT,
-			'@type' => $type,
-		] + $fields);
-	}//end serializeAllowed()
 
 	/**
 	 * Evaluate the RBAC published-predicate window for a PublicationPayload.
@@ -290,36 +241,6 @@ class OriSerializer implements OriSerializerInterface {
 	}//end isPayloadLive()
 
 	/**
-	 * The commitment allow-list, with each progress entry narrowed to its
-	 * date and note.
-	 *
-	 * @param array<string, mixed> $object The commitment
-	 *
-	 * @return array<string, mixed> The public commitment fields
-	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-001-the-public-sees-commitment-and-motion-progress
-	 */
-	private function commitmentFields(array $object): array {
-		$fields = $this->applyRules(object: $object, rules: self::COMMITMENT_FIELD_RULES);
-		if (isset($fields['progress']) === false) {
-			return $fields;
-		}
-
-		$entries = [];
-		foreach ((array)$fields['progress'] as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
-
-			$entries[] = array_intersect_key($entry, array_flip(self::PROGRESS_ENTRY_KEYS));
-		}
-
-		$fields['progress'] = $entries;
-
-		return $fields;
-	}//end commitmentFields()
-
-	/**
 	 * Apply an ordered target => sources rule table to an object payload.
 	 *
 	 * For every target key the first source property that is set on the object
@@ -330,7 +251,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return array<string, mixed> The mapped subset, in rule order
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 */
 	private function applyRules(array $object, array $rules): array {
 		$mapped = [];
@@ -357,7 +278,7 @@ class OriSerializer implements OriSerializerInterface {
 	 *
 	 * @return array<string, mixed> The flat property map
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 */
 	private function normalise(mixed $object): array {
 		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
@@ -377,6 +298,15 @@ class OriSerializer implements OriSerializerInterface {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	private function parseDate(mixed $value): ?DateTimeImmutable {
-		return (new DateValueParser())->parse(value: $value);
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($value);
+		} catch (Throwable) {
+			return null;
+		}
+
 	}//end parseDate()
 }//end class

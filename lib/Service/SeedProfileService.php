@@ -41,9 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\SeedProfileServiceInterface;
-use OCA\Decidiq\Service\Records\MeetingDossierBackfill;
+use OCA\Decidiq\AppInfo\Application;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -52,9 +50,9 @@ use RuntimeException;
 /**
  * Lists the example sets this app ships and imports the one an operator picked.
  *
- * @spec openspec/specs/seed-profiles/spec.md
+ * @spec openspec/changes/seed-profiles/specs/seed-profiles/spec.md
  */
-class SeedProfileService implements SeedProfileServiceInterface {
+class SeedProfileService {
 	/**
 	 * App-relative directory holding the example-set descriptors.
 	 *
@@ -83,6 +81,17 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	public const GENERATED_PROFILE = 'generated';
 
 	/**
+	 * The answer that means "plant nothing".
+	 *
+	 * 🔴 NOT THE ABSENCE OF AN ANSWER. An operator who declines has FINISHED the
+	 * step; a step that can never be marked done reopens the wizard over every
+	 * page (nextcloud-vue#806).
+	 *
+	 * @var string
+	 */
+	public const NONE_PROFILE = 'none';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager        $appManager Resolves this app's path and version.
@@ -107,9 +116,9 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * source of truth, so a set that ships without being listed here is
 	 * impossible by construction.
 	 *
-	 * @return array<int, array{id: string, label: string, description: string, objectCount: integer, icon: string}> The sets.
+	 * @return array<int, array{id: string, label: string, description: string, objectCount: integer}> The sets.
 	 *
-	 * @spec openspec/specs/seed-profiles/spec.md#requirement-list-example-sets
+	 * @spec openspec/changes/seed-profiles/specs/seed-profiles/spec.md#requirement-list-example-sets
 	 */
 	public function listProfiles(): array {
 		$profiles = [];
@@ -152,7 +161,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @return array<int, array{id: string, label: string, description: string, objectCount: integer, icon: string}> The answers.
 	 *
-	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
+	 * @spec openspec/changes/example-set-cards/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
 	public function listChoices(): array {
 		$choices = [
@@ -176,7 +185,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @return boolean True when the id is importable.
 	 *
-	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
+	 * @spec openspec/changes/example-set-cards/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
 	public function isKnown(string $profileId): bool {
 		if ($profileId === self::GENERATED_PROFILE) {
@@ -208,9 +217,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @throws RuntimeException When the id is unknown or OpenRegister is absent.
 	 *
-	 * @spec openspec/specs/seed-profiles/spec.md#requirement-import-one-example-set
-	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
-	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
+	 * @spec openspec/changes/seed-profiles/specs/seed-profiles/spec.md#requirement-import-one-example-set
 	 */
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
@@ -236,36 +243,17 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			}
 		}
 
-		$importer = $this->configurationService();
-		$version  = $this->appManager->getAppVersion(AppIdentity::APP_ID);
-		$import   = static fn (): mixed => $importer->importFromApp(
-			appId: AppIdentity::APP_ID . '.profile.' . $profileId,
+		$this->configurationService()->importFromApp(
+			appId: Application::APP_ID . '.profile.' . $profileId,
 			data: $data,
-			version: $version,
+			version: $this->appManager->getAppVersion(Application::APP_ID),
 			force: true
 		);
 
-		// The set's own urgent decisions pass the urgency field guard while it
-		// is imported; without that service the import runs as is.
-		(new UrgentSeedImport())->run(container: $this->container, descriptor: $data, import: $import);
-
 		$this->logger->info(
 			'[SeedProfileService] imported example set "' . $profileId . '": ' . $objects . ' object(s).',
-			['app' => AppIdentity::APP_ID]
+			['app' => Application::APP_ID]
 		);
-
-		// An example set writes each archival dossier's `meeting` but not the
-		// meeting's `archivalDossier`, so its meetings are pointed at their
-		// dossiers now, as the app does when it forms one. A failure is logged
-		// and never fails the import.
-		try {
-			$this->container->get(MeetingDossierBackfill::class)->fill();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[SeedProfileService] example set "' . $profileId . '" imported, its meetings not pointed at their dossier: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID]
-			);
-		}
 
 		return [
 			'objects' => $objects,
@@ -280,7 +268,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @return array<int, string> The paths, sorted.
 	 */
 	private function descriptorFiles(): array {
-		$dir = ($this->appManager->getAppPath(AppIdentity::APP_ID) . self::PROFILE_DIR);
+		$dir = ($this->appManager->getAppPath(Application::APP_ID) . self::PROFILE_DIR);
 		if (is_dir($dir) === false) {
 			return [];
 		}

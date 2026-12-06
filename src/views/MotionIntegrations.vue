@@ -13,7 +13,7 @@
 
  Registered in src/manifest.json at `/motions/:id/integrations`.
 
- @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-1.3
+ @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-1.3
 -->
 <template>
 	<CnDetailPage
@@ -21,7 +21,7 @@
 		:description="
 			t(
 				'decidiq',
-				'External integrations linked to this motion. Open the sidebar to browse the Discussion (Talk), files, notes, tags, tasks and the audit trail.',
+				'External integrations linked to this motion — open the sidebar to browse the Discussion (Talk), files, notes, tags, tasks and the audit trail.',
 			)
 		"
 		icon="PuzzleOutline"
@@ -33,7 +33,7 @@
 				{{
 					t(
 						'decidiq',
-						'This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration. Messages posted there are linked to this motion and visible to all participants.',
+						'This page is backed by the pluggable integration registry. The Discussion tab is provided by the Talk integration leaf — messages posted there are linked to this motion object and visible to all participants.',
 					)
 				}}
 			</p>
@@ -64,7 +64,7 @@ export default {
 		/**
 		 * Motion object UUID — captured from the `:id` route param.
 		 *
-		 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-1.3
+		 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-1.3
 		 * @type {string}
 		 */
 		id: {
@@ -81,8 +81,8 @@ export default {
 		 * conversation. The Talk tab is hidden automatically when Talk is absent
 		 * (ADR-019 stage-1 filter — graceful degradation).
 		 *
-		 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-1.3
-		 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-1.4
+		 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-1.3
+		 * @spec openspec/changes/migrate-comments-to-talk-leaf/tasks.md#task-1.4
 		 * @return {object} CnDetailPage `sidebar` prop value.
 		 */
 		sidebarConfig() {

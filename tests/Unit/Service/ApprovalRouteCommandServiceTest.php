@@ -26,9 +26,6 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Covers the cross-app approval-route command seam.
@@ -210,11 +207,13 @@ class ApprovalRouteCommandServiceTest extends TestCase {
 		$state = $this->objectService;
 		$facade = $this->createMock(ObjectServiceInterface::class);
 		$facade->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($state): ObjectEntityInterface {
-				$extend = $options->extend ?? [];
-				$register = $options->target->register;
-				$schema = $options->target->schema;
-				$uuid = $options->uuid;
+			function (
+				array $object,
+				?array $extend = [],
+				string|int|null $register = null,
+				string|int|null $schema = null,
+				?string $uuid = null,
+			) use ($state): ObjectEntityInterface {
 				$row = $state->saveObject($object, (string)$register, (string)$schema, $uuid);
 
 				$entity = $this->createMock(ObjectEntityInterface::class);
@@ -224,11 +223,12 @@ class ApprovalRouteCommandServiceTest extends TestCase {
 			}
 		);
 		$facade->method('patchObject')->willReturnCallback(
-			function (ObjectPatch $patch) use ($state): ObjectEntityInterface {
-				$objectId = $patch->objectId;
-				$data = $patch->data;
-				$register = $patch->target->register;
-				$schema = $patch->target->schema;
+			function (
+				string $objectId,
+				array $data,
+				string|int|null $register = null,
+				string|int|null $schema = null,
+			) use ($state): ObjectEntityInterface {
 				$row = $state->patchObject($objectId, $data, (string)$register, (string)$schema);
 
 				$entity = $this->createMock(ObjectEntityInterface::class);
@@ -243,11 +243,13 @@ class ApprovalRouteCommandServiceTest extends TestCase {
 		// find() resolves by uuid, as live OpenRegister does — the resolving
 		// form a top-level 'id' filter never was.
 		$facade->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use ($state): ?ObjectEntityInterface {
-				$_extend = $options?->extend ?? [];
-				$files = $options?->files ?? false;
-				$register = $options?->register;
-				$schema = $options?->schema;
+			function (
+				int|string $id,
+				?array $_extend = [],
+				bool $files = false,
+				string|int|null $register = null,
+				string|int|null $schema = null,
+			) use ($state): ?ObjectEntityInterface {
 				$row = ($state->rows[(string)$schema][(string)$id] ?? null);
 				if ($row === null) {
 					return null;

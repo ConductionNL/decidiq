@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Lifecycle;
 
-use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
-
 /**
  * Guard for meeting lifecycle transitions.
  *
@@ -35,7 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
  *
  * @spec openspec/changes/archive/2026-05-11-quorum-guard-rewrite/tasks.md#task-1
  */
-class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
+class MeetingTransitionGuard {
 	/**
 	 * Check whether the open transition is allowed for the given meeting.
 	 *

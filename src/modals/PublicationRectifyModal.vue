@@ -10,7 +10,7 @@
  @spec openspec/specs/public-publication/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Rectify publication')"
 		data-testid="publication-rectify-modal"
 		@closing="$emit('close')">
@@ -41,16 +41,15 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcTextArea } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'PublicationRectifyModal',
-	components: { NcButton, CnDialog, NcTextArea },
+	components: { NcButton, NcDialog, NcTextArea },
 	data() {
 		return {
 			reason: '',

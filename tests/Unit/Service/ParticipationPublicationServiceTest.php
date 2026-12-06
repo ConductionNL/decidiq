@@ -30,7 +30,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests the PII-free reaction digest, setting the RBAC published predicate
@@ -99,7 +98,7 @@ class ParticipationPublicationServiceTest extends TestCase {
 	 * @return ParticipationPublicationService
 	 */
 	private function makeService(bool $openCatalogi): ParticipationPublicationService {
-		$this->appManager->method('isEnabledForAnyone')->willReturn($openCatalogi);
+		$this->appManager->method('isInstalled')->willReturn($openCatalogi);
 		return new ParticipationPublicationService(
 			container: $this->container,
 			logger: $this->createMock(LoggerInterface::class),
@@ -173,7 +172,6 @@ class ParticipationPublicationServiceTest extends TestCase {
 		$captured = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$captured) {
-				$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				$captured = $args[0] ?? [];
 				return $this->entity($captured);
 			}
@@ -267,7 +265,6 @@ class ParticipationPublicationServiceTest extends TestCase {
 		$captured = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$captured) {
-				$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				$captured = $args[0] ?? [];
 				return $this->entity($captured);
 			}

@@ -4,7 +4,6 @@
 import {
 	buildManifest,
 	CnPageRenderer,
-	createLeanWebHistory,
 	defaultPageTypes,
 	installIntegrationRegistry,
 	registerBuiltinIntegrations,
@@ -12,8 +11,6 @@ import {
 	registerLeafIntegrations,
 	registerTranslations,
 } from '@conduction/nextcloud-vue'
-import { getCapabilities } from '@nextcloud/capabilities'
-import { loadState } from '@nextcloud/initial-state'
 import {
 	loadTranslations,
 	translatePlural as n,
@@ -25,29 +22,16 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import { registerDetailWidgets } from './components/widgets/registerDetailWidgets.js'
-import { registerReportWidgets } from './components/widgets/registerReportWidgets.js'
 import appIcons from './icons.js'
 import { registerDecisionsLeaf } from './integrations/registerDecisionsLeaf.js'
 import bundledManifest from './manifest.json'
-import menuLayoutFull from './menu-layout.json'
-import menuLayoutSimple from './menu-layout.simple.json'
+import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { initializeStores } from './store/store.js'
-import { permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
-import { currentPermissions } from './utils/permissions.js'
-import {
-	buildProfiledManifest,
-	navTheming,
-	resolveStructureProfile,
-	STRUCTURE_FULL,
-	STRUCTURE_SETTING,
-} from './utils/structureProfile.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
-// Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
-// webpack.config.js), so the sheet stays parsed between page loads instead of being
-// inserted from this bundle as text.
+import '@conduction/nextcloud-vue/css/index.css'
 // NL Design System token mapping (ADR-010)
 import './assets/nl-design.css'
 // Global (unscoped) app styles
@@ -114,6 +98,15 @@ function tryLoadTranslations() {
 	}
 }
 
+/**
+ * Build the vue-router config from the manifest. Each manifest page becomes
+ * one route; the route's `name` IS `page.id` (per the lib's manifest contract).
+ * `LiveMeeting` carries `:id`, so we pass `props: true` for any route whose
+ * path declares a `:` parameter — generic, schema-agnostic.
+ *
+ * @param {object} manifest The bundled manifest (with `pages[]`).
+ * @return {Array<object>} vue-router 3 routes config.
+ */
 // Shallow-clone CnPageRenderer because the lib's barrel exports are
 // non-extensible (webpack ESM module records). Vue 2's `Vue.extend()`
 // adds an internal `_Ctor` cache to the component definition; mutating
@@ -136,36 +129,26 @@ const fragments = fragmentCtx
 	.keys()
 	.sort()
 	.map((key) => fragmentCtx(key))
+const mergedManifest = buildManifest(bundledManifest, fragments, menuLayout)
 
-// THE STRUCTURE PROFILE picks the layout file. The page controller provides
-// `menu_structure` as initial state: `simple` (the default) or `full` (the
-// navigation and pages as they were). Both are built from the same manifest
-// and the same fragments, so every page stays routable in either. See
-// `utils/structureProfile.js` for what a profile file may hold.
-const structureProfile = resolveStructureProfile(
-	loadState('decidiq', STRUCTURE_SETTING, ''),
-)
-const menuLayout =
-	structureProfile === STRUCTURE_FULL ? menuLayoutFull : menuLayoutSimple
-// The simple profile's brand block names the instance through its theming
-// capabilities (`@theming.name`, `@theming.logo`), so the navigation shows the
-// municipality the instance belongs to without the app naming one.
-const mergedManifest = buildProfiledManifest(
-	buildManifest,
-	bundledManifest,
-	fragments,
-	menuLayout,
-	{ theming: navTheming(getCapabilities()) },
-)
-
-// The permissions this account holds, from the server's own answer rather than
-// from `window`. `DashboardController` pushes `isAdmin` into initial state and
-// `loadState`'s fallback is `false`, so an instance that has not deployed the
-// key yet denies rather than permits. ONE list, read by BOTH surfaces: the nav
-// filter (via App.vue's `permissions` prop) and the route guard below. They
-// used to disagree because the nav's list was `window.OC?.currentUser?.
-// permissions ?? []`, which is always `[]`, and the routes had no guard at all.
-const permissions = currentPermissions(loadState('decidiq', 'isAdmin', false))
+/**
+ * Build the vue-router routes array from the merged manifest's pages.
+ *
+ * @param {object} manifest The merged manifest (with `pages[]`).
+ * @return {Array<object>} vue-router 3 routes config.
+ */
+function routesFromManifest(manifest) {
+	const routes = manifest.pages.map((page) => ({
+		name: page.id,
+		path: page.route,
+		component: RoutePageRenderer,
+		props: page.route.includes(':'),
+	}))
+	// Catch-all redirect to dashboard, preserving prior router behaviour.
+	// vue-router 4 syntax: the bare '*' catch-all became a named param matcher.
+	routes.push({ path: '/:pathMatch(.*)*', redirect: '/' })
+	return routes
+}
 
 /**
  * The router base for THIS page load.
@@ -195,16 +178,9 @@ function routerBase() {
 }
 
 const router = createRouter({
-	// The lean history saves the scroll position without a forced layout when the page is left.
-	history: createLeanWebHistory(createWebHistory, routerBase()),
-	routes: routesFromManifest(mergedManifest, RoutePageRenderer),
+	history: createWebHistory(routerBase()),
+	routes: routesFromManifest(mergedManifest),
 })
-
-// The route half of `permission`. Without it, hiding the nav entry is the whole
-// gate and a typed URL walks straight past it. No page in the shipped manifests
-// declares a `permission` today, so this refuses nothing yet — it is here so the
-// first page that declares one is gated on arrival rather than silently not.
-router.beforeEach((to) => permissionGuard(to, permissions))
 
 /**
  * User-settings spec — "Set default landing page": when the user lands on the
@@ -319,16 +295,6 @@ setActivePinia(pinia)
 		console.error('Boot: registerDetailWidgets() failed', e)
 	}
 
-	try {
-		// The report dashboards' own widgets (document-accessibility-check:
-		// the accessibility report's CSV export). Same timing as above.
-		await registerReportWidgets()
-	} catch (e) {
-		// Non-fatal: only the export button is missing from its report.
-		// eslint-disable-next-line no-console
-		console.error('Boot: registerReportWidgets() failed', e)
-	}
-
 	// Vue 3 (ADR-066): mount App as the root component directly and pass the
 	// bootstrap props as root props (second arg). decidiq's manifest is static
 	// (no backend /api/manifest delta), so App can receive it straight — no
@@ -337,7 +303,6 @@ setActivePinia(pinia)
 		manifest: mergedManifest,
 		registry: registryProp,
 		pageTypes: pageTypesProp,
-		permissions,
 	})
 
 	// Surface any render/lifecycle error that Vue would otherwise swallow into a

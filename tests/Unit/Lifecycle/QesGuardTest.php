@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,12 +29,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for QesGuard.
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-3.1
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-3.1
  */
 class QesGuardTest extends TestCase {
 
@@ -55,11 +54,7 @@ class QesGuardTest extends TestCase {
 		$resolutionEntity->method('getObject')->willReturn($resolution);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use ($resolutionEntity) {
-				$_extend = $options?->extend ?? [];
-				$files = $options?->files ?? false;
-				$register = $options?->register;
-				$schema = $options?->schema;
+			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null) use ($resolutionEntity) {
 				if ($schema === 'decision') {
 					return $resolutionEntity;
 				}

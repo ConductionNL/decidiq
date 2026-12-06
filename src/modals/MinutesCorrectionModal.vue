@@ -10,7 +10,7 @@
  @spec openspec/specs/resolution-minutes/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Suggest a correction')"
 		data-testid="minutes-correction-modal"
 		@closing="$emit('close')">
@@ -47,16 +47,15 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcTextArea } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'MinutesCorrectionModal',
-	components: { NcButton, CnDialog, NcTextArea },
+	components: { NcButton, NcDialog, NcTextArea },
 	data() {
 		return {
 			text: '',

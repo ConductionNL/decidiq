@@ -176,11 +176,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			testIgnore: [
-				'**/docs-screenshots.spec.ts',
-				'**/visual/**',
-				'**/a11y/**',
-			],
+			testIgnore: ['**/docs-screenshots.spec.ts', '**/visual/**'],
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],

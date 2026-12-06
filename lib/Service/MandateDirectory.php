@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/parafering-route-runtime/spec.md
+ * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
  */
 
 declare(strict_types=1);
@@ -51,16 +51,20 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use OCP\IL10N;
 use RuntimeException;
 use Throwable;
 
 /**
  * Judges a presented mandate reference against the local toedeling register.
  *
- * @spec openspec/specs/parafering-route-runtime/spec.md
+ * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
  */
 class MandateDirectory {
+
+	/**
+	 * Schema slug of the local mandate register.
+	 */
+	private const SCHEMA_TOEDELING = 'bevoegdheidstoedeling';
 
 	/**
 	 * The one status under which a toedeling grants anything.
@@ -70,25 +74,12 @@ class MandateDirectory {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterObjectStore $store Reads the authority-delegation rows.
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param RegisterObjectStore $store Reads the bevoegdheidstoedeling rows.
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Refuse a delegate whose LOCAL mandate does not actually authorise them.
@@ -100,7 +91,7 @@ class MandateDirectory {
 	 *
 	 * @throws RuntimeException When the reference resolves locally and the row refuses.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	public function assertMayActUnder(string $mandate, string $actor): void {
 		$row = $this->resolve(mandate: $mandate);
@@ -111,14 +102,14 @@ class MandateDirectory {
 		}
 
 		if ((string)($row['status'] ?? '') !== self::STATUS_EFFECTIVE) {
-			throw new RuntimeException($this->translate(text: 'This mandate is not effective, so nobody may sign under it.'));
+			throw new RuntimeException('This mandate is not effective, so nobody may sign under it.');
 		}
 
 		$this->assertWithinWindow(row: $row);
 
 		$delegate = trim((string)($row['delegatePerson'] ?? ''));
 		if ($delegate !== '' && $delegate !== $actor) {
-			throw new RuntimeException($this->translate(text: 'This mandate names a different delegate.'));
+			throw new RuntimeException('This mandate names a different delegate.');
 		}
 	}//end assertMayActUnder()
 
@@ -139,12 +130,12 @@ class MandateDirectory {
 
 		$from = trim((string)($row['validFrom'] ?? ''));
 		if ($from !== '' && $this->parse(date: $from) > $now) {
-			throw new RuntimeException($this->translate(text: 'This mandate is not yet in force.'));
+			throw new RuntimeException('This mandate is not yet in force.');
 		}
 
 		$to = trim((string)($row['validTo'] ?? ''));
 		if ($to !== '' && $this->parse(date: $to) < $now) {
-			throw new RuntimeException($this->translate(text: 'This mandate has expired.'));
+			throw new RuntimeException('This mandate has expired.');
 		}
 	}//end assertWithinWindow()
 
@@ -161,7 +152,7 @@ class MandateDirectory {
 		try {
 			return new DateTimeImmutable($date);
 		} catch (Throwable) {
-			throw new RuntimeException($this->translate(text: 'This mandate carries an unreadable validity date, so it cannot authorise anyone.'));
+			throw new RuntimeException('This mandate carries an unreadable validity date, so it cannot authorise anyone.');
 		}
 	}//end parse()
 
@@ -181,8 +172,6 @@ class MandateDirectory {
 	 * @param string $mandate The mandate reference.
 	 *
 	 * @return array<string, mixed>|null The row.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md
 	 */
 	private function resolve(string $mandate): ?array {
 		$mandate = trim($mandate);
@@ -191,7 +180,7 @@ class MandateDirectory {
 		}
 
 		try {
-			return (new AuthorityDelegationRows(store: $this->store))->find(uuid: $mandate);
+			return $this->store->find(schema: self::SCHEMA_TOEDELING, uuid: $mandate);
 		} catch (Throwable) {
 			return null;
 		}

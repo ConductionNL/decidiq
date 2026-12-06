@@ -35,12 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Repair;
 
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
-use OCA\Decidiq\Service\ObjectResultNormaliser;
+use OCA\Decidiq\Service\ParticipantToPersonMembershipResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -82,12 +78,12 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param ParticipantToPersonMembershipResolverInterface $resolver Shared crosswalk resolver
+	 * @param ParticipantToPersonMembershipResolver $resolver Shared crosswalk resolver
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ParticipantToPersonMembershipResolverInterface $resolver,
+		private readonly ParticipantToPersonMembershipResolver $resolver,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -134,104 +130,73 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 			return;
 		}
 
-		$counts = ['resolved' => 0, 'alreadyMigrated' => 0, 'skipped' => 0];
+		$resolved = 0;
+		$alreadyMigrated = 0;
+		$skipped = 0;
 
-		foreach ($rows as $entity) {
-			$counts[$this->repointRow(entity: $entity, output: $output)]++;
-		}
+		foreach ((array)$rows as $entity) {
+			$keys = $this->rowKeys(entity: $entity);
+			if ($keys === null) {
+				$skipped++;
+				continue;
+			}
+
+			[$id, $boardMember, $row] = $keys;
+
+			$stillParticipant = $this->isParticipant(id: $boardMember);
+			if ($stillParticipant === null) {
+				// Unknown — the lookup itself failed. Count as skipped so the
+				// row stays eligible on the next run; never as already-migrated.
+				$skipped++;
+				continue;
+			}
+
+			if ($stillParticipant === false) {
+				// Already migrated to a Membership UUID, or otherwise not a live
+				// Participant. Either way there is nothing this step can safely
+				// do — leave it alone.
+				$alreadyMigrated++;
+				continue;
+			}
+
+			$resolution = $this->resolver->resolve(participantId: $boardMember);
+			if ($resolution === null) {
+				$skipped++;
+				$this->logger->warning(
+					'Decidiq: RepointConflictOfInterestBoardMember could not resolve boardMember',
+					['id' => $id, 'boardMember' => $boardMember]
+				);
+				continue;
+			}
+
+			try {
+				$this->objectService->saveObject(
+					object: array_merge($row, ['boardMember' => $resolution['membership']]),
+					register: self::REGISTER,
+					schema: self::SCHEMA,
+					uuid: $id
+				);
+				$resolved++;
+				$this->logger->info(
+					'Decidiq: RepointConflictOfInterestBoardMember repointed boardMember',
+					['id' => $id, 'fromParticipant' => $boardMember, 'toMembership' => $resolution['membership']]
+				);
+			} catch (Throwable $e) {
+				$skipped++;
+				$output->warning('Failed to repoint conflict-of-interest ' . $id . ': ' . $e->getMessage());
+				$this->logger->warning(
+					'Decidiq: RepointConflictOfInterestBoardMember failed to save one object',
+					['id' => $id, 'exception' => $e->getMessage()]
+				);
+			}//end try
+		}//end foreach
 
 		$output->info(
-			'RepointConflictOfInterestBoardMember: ' . $counts['resolved'] . ' resolved, '
-			. $counts['alreadyMigrated'] . ' already migrated, ' . $counts['skipped'] . ' skipped.'
+			'RepointConflictOfInterestBoardMember: ' . $resolved . ' resolved, '
+			. $alreadyMigrated . ' already migrated, ' . $skipped . ' skipped.'
 		);
 
 	}//end run()
-
-	/**
-	 * Repoint one row's boardMember from its Participant to the Membership.
-	 *
-	 * @param mixed   $entity One row as returned by ObjectService::findAll().
-	 * @param IOutput $output Repair output.
-	 *
-	 * @return string Which counter the row lands in: resolved, alreadyMigrated or skipped.
-	 *
-	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
-	 */
-	private function repointRow(mixed $entity, IOutput $output): string {
-		$keys = $this->rowKeys(entity: $entity);
-		if ($keys === null) {
-			return 'skipped';
-		}
-
-		[$id, $boardMember, $row] = $keys;
-
-		$stillParticipant = $this->isParticipant(id: $boardMember);
-		if ($stillParticipant === null) {
-			// Unknown — the lookup itself failed. Count as skipped so the
-			// row stays eligible on the next run; never as already-migrated.
-			return 'skipped';
-		}
-
-		if ($stillParticipant === false) {
-			// Already migrated to a Membership UUID, or otherwise not a live
-			// Participant. Either way there is nothing this step can safely
-			// do — leave it alone.
-			return 'alreadyMigrated';
-		}
-
-		$resolution = $this->resolver->resolve(participantId: $boardMember);
-		if ($resolution === null) {
-			$this->logger->warning(
-				'Decidiq: RepointConflictOfInterestBoardMember could not resolve boardMember',
-				['id' => $id, 'boardMember' => $boardMember]
-			);
-			return 'skipped';
-		}
-
-		return $this->saveRepointed(
-			change: ['id' => $id, 'row' => $row, 'from' => $boardMember, 'to' => $resolution['membership']],
-			output: $output
-		);
-
-	}//end repointRow()
-
-	/**
-	 * Save one row with its boardMember pointing at the Membership.
-	 *
-	 * @param array{id: string, row: array<string, mixed>, from: string, to: mixed} $change The row's UUID, the
-	 *        row as stored, the participant and the membership replacing it.
-	 * @param IOutput                                                             $output Repair output.
-	 *
-	 * @return string resolved when saved, skipped when the save failed.
-	 *
-	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
-	 */
-	private function saveRepointed(array $change, IOutput $output): string {
-		$id = $change['id'];
-
-		try {
-			$this->objectService->saveObject(
-				object: array_merge($change['row'], ['boardMember' => $change['to']]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $id
-				)
-			);
-			$this->logger->info(
-				'Decidiq: RepointConflictOfInterestBoardMember repointed boardMember',
-				['id' => $id, 'fromParticipant' => $change['from'], 'toMembership' => $change['to']]
-			);
-			return 'resolved';
-		} catch (Throwable $e) {
-			$output->warning('Failed to repoint conflict-of-interest ' . $id . ': ' . $e->getMessage());
-			$this->logger->warning(
-				'Decidiq: RepointConflictOfInterestBoardMember failed to save one object',
-				['id' => $id, 'exception' => $e->getMessage()]
-			);
-			return 'skipped';
-		}//end try
-
-	}//end saveRepointed()
 
 	/**
 	 * Normalise one row and pull the two keys this step needs.
@@ -266,7 +231,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 */
 	private function isParticipant(string $id): ?bool {
 		try {
-			$entity = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: self::PARTICIPANT_SCHEMA));
+			$entity = $this->objectService->find(id: $id, register: self::REGISTER, schema: self::PARTICIPANT_SCHEMA);
 		} catch (Throwable $e) {
 			// Null means UNKNOWN, not "no". A transient OpenRegister failure
 			// here used to be indistinguishable from "already migrated", so a
@@ -292,6 +257,28 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 * @return array<string, mixed>|null
 	 */
 	private function toArray(mixed $entity): ?array {
-		return (new ObjectResultNormaliser())->toArray(entity: $entity);
+		if ($entity === null) {
+			return null;
+		}
+
+		if (is_array($entity) === true) {
+			return $entity;
+		}
+
+		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+			$serialized = $entity->jsonSerialize();
+			if (is_array($serialized) === true) {
+				return $serialized;
+			}
+		}
+
+		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+			$object = $entity->getObject();
+			if (is_array($object) === true) {
+				return $object;
+			}
+		}
+
+		return null;
 	}//end toArray()
 }//end class

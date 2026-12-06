@@ -10,12 +10,19 @@
  @spec openspec/specs/process-configuration/spec.md
 -->
 <template>
-	<CnDialog
-		:name="isEdit ? t('decidiq', 'Edit process template') : t('decidiq', 'Create process template')"
+	<NcModal
 		size="large"
 		data-testid="process-template-modal"
-		@closing="$emit('close')">
+		@close="$emit('close')">
 		<div class="process-template-modal">
+			<h2>
+				{{
+					isEdit
+						? t('decidiq', 'Edit process template')
+						: t('decidiq', 'Create process template')
+				}}
+			</h2>
+
 			<div class="form-group">
 				<label for="pt-name">{{ t('decidiq', 'Name') }}</label>
 				<input
@@ -87,33 +94,32 @@
 				data-testid="process-template-errors">
 				<p v-for="(err, i) in validation.errors" :key="i">{{ err }}</p>
 			</div>
-		</div>
 
-		<template #actions>
-			<NcButton @click="$emit('close')">
-				{{ t('decidiq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				data-testid="process-template-save"
-				:disabled="saving || !validation.valid || !form.name"
-				@click="save">
-				{{ saving ? t('decidiq', 'Saving...') : t('decidiq', 'Save') }}
-			</NcButton>
-		</template>
-	</CnDialog>
+			<div class="modal-actions">
+				<NcButton
+					variant="primary"
+					data-testid="process-template-save"
+					:disabled="saving || !validation.valid || !form.name"
+					@click="save">
+					{{ saving ? t('decidiq', 'Saving...') : t('decidiq', 'Save') }}
+				</NcButton>
+				<NcButton @click="$emit('close')">
+					{{ t('decidiq', 'Cancel') }}
+				</NcButton>
+			</div>
+		</div>
+	</NcModal>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcModal, NcSelect } from '@nextcloud/vue'
 import StateMachineEditor from '../components/processTemplates/StateMachineEditor.vue'
 import { validateStateMachineGraph } from '../services/processTemplateGraph.js'
 import { useProcessTemplatesStore } from '../store/modules/processTemplates.js'
 
 export default {
 	name: 'ProcessTemplateEditModal',
-	components: { CnDialog, NcButton, NcSelect, StateMachineEditor },
+	components: { NcButton, NcModal, NcSelect, StateMachineEditor },
 	props: {
 		template: {
 			type: Object,
@@ -235,6 +241,12 @@ export default {
 </script>
 
 <style scoped>
+.process-template-modal {
+	padding: 16px;
+	max-height: 80vh;
+	overflow-y: auto;
+}
+
 .form-group {
 	margin-bottom: 12px;
 }
@@ -258,5 +270,11 @@ export default {
 .validation-errors {
 	color: var(--color-error);
 	margin: 8px 0;
+}
+
+.modal-actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 16px;
 }
 </style>

@@ -27,17 +27,16 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Exception\MissingObjectException;
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
-use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Service\MinutesDraftService;
+use OCA\Decidiq\Service\TranscriptionQueue;
+use OCA\Decidiq\Service\TranscriptionService;
+use OCA\Decidiq\Service\TranscriptionStaffGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -55,36 +54,23 @@ class TranscriptionController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
-	 * @param TranscriptionServiceInterface $transcriptionService Transcription orchestration.
-	 * @param MinutesDraftServiceInterface $minutesDraftService AI draft generation.
-	 * @param TranscriptionStaffGuardInterface $staffGuard Per-object staff authorization.
-	 * @param TranscriptionQueueInterface $queue Asynchronous transcription hand-off.
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param TranscriptionService $transcriptionService Transcription orchestration.
+	 * @param MinutesDraftService $minutesDraftService AI draft generation.
+	 * @param TranscriptionStaffGuard $staffGuard Per-object staff authorization.
+	 * @param TranscriptionQueue $queue Asynchronous transcription hand-off.
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly TranscriptionServiceInterface $transcriptionService,
-		private readonly MinutesDraftServiceInterface $minutesDraftService,
-		private readonly TranscriptionStaffGuardInterface $staffGuard,
-		private readonly TranscriptionQueueInterface $queue,
-		private readonly ?IL10N $l10n=null,
+		private readonly TranscriptionService $transcriptionService,
+		private readonly MinutesDraftService $minutesDraftService,
+		private readonly TranscriptionStaffGuard $staffGuard,
+		private readonly TranscriptionQueue $queue,
 	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * List candidate transcription sources for a meeting + provider availability.
@@ -294,7 +280,7 @@ class TranscriptionController extends Controller {
 
 		$policy = (string)$this->request->getParam('policy', 'delete-both');
 		if (in_array($policy, ['keep', 'delete-recording', 'delete-both'], true) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Invalid retention policy.')], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => 'Invalid retention policy.'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$days = (int)$this->request->getParam('days', 30);

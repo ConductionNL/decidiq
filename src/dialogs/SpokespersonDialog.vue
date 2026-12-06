@@ -11,7 +11,7 @@
  @spec openspec/specs/agenda-management/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Assign spokesperson')"
 		data-testid="spokesperson-dialog"
 		@closing="$emit('close')">
@@ -40,17 +40,16 @@
 				{{ t('decidiq', 'Remove spokesperson') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton } from '@nextcloud/vue'
+import { NcButton, NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'SpokespersonDialog',
 
-	components: { NcButton, CnDialog },
+	components: { NcButton, NcDialog },
 
 	props: {
 		/** Participants available for spokesperson assignment */

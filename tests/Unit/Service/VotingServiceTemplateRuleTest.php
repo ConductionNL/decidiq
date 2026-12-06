@@ -52,8 +52,6 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/process-configuration/spec.md
  */
 class VotingServiceTemplateRuleTest extends TestCase {
-	use VotingFacadeCalls;
-
 
 	/**
 	 * Captured saved voting-round objects.
@@ -147,7 +145,6 @@ class VotingServiceTemplateRuleTest extends TestCase {
 				relationFilter: $relationFilter,
 				objectService: $objectService,
 				container: $container,
-				recusal: $this->createMock(\OCA\Decidiq\Service\RecusalGuard::class),
 			),
 			closer: new VotingRoundCloser(
 				logger: $logger,
@@ -187,7 +184,8 @@ class VotingServiceTemplateRuleTest extends TestCase {
 			]
 		);
 
-		$this->openRoundOn($service, motionId: 'motion-1',
+		$service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -216,7 +214,8 @@ class VotingServiceTemplateRuleTest extends TestCase {
 	public function testExplicitCallerValueWinsOverTemplate(): void {
 		$service = $this->buildService(['voteThreshold' => 'qualified-majority-two-thirds']);
 
-		$this->openRoundOn($service, motionId: 'motion-1',
+		$service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -236,7 +235,8 @@ class VotingServiceTemplateRuleTest extends TestCase {
 	public function testNoTemplateFallsBackToBuiltInDefaults(): void {
 		$service = $this->buildService(null);
 
-		$this->openRoundOn($service, motionId: 'motion-1',
+		$service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,

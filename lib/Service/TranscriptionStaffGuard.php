@@ -27,9 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -43,18 +41,8 @@ use Throwable;
  * to at least one meeting, access is denied with 403 rather than allowed.
  *
  * @spec openspec/specs/meeting-transcription/spec.md
- *
- * Declarative expression tried (object-access-contract): the chair/secretary `$memberOf` rule of
- * MinutesAccessGuard on the transcript schema.
- * Why it fails:
- * - participant rows link to the governance body, not to the meeting, and a transcript carries only its
- *   meeting, so the rule needs two hops (a transcript -> meeting -> body) where `$memberOf` compares one
- *   property of the object itself.
- * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
- *   express.
- * - `forBody()` authorises a body-level action before any object exists to carry a block.
  */
-class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
+class TranscriptionStaffGuard {
 
 	/**
 	 * Meeting participant roles that count as transcription staff.
@@ -143,25 +131,6 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	}//end forTranscript()
 
 	/**
-	 * Listener guard for a transcript's recording: any participant of the
-	 * transcript's meeting may play it, besides the chair, secretary and admins.
-	 *
-	 * @param string $transcriptId Transcript UUID.
-	 *
-	 * @return JSONResponse|null Null when authorised; a 401/403 response otherwise.
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
-	 */
-	public function forTranscriptListener(string $transcriptId): ?JSONResponse {
-		return $this->authorize(
-			resolveMeetings: fn (): ?array => $this->meetingsOfTranscript(transcriptId: $transcriptId),
-			roleMessage: 'Forbidden: only participants of this meeting can play its recording.',
-			admits: $this->isListener(...)
-		);
-
-	}//end forTranscriptListener()
-
-	/**
 	 * Staff guard for a governance body id.
 	 *
 	 * Non-admins must hold a chair/secretary role on at least one meeting of the
@@ -197,13 +166,12 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @param callable $resolveMeetings Lazily yields the candidate meeting ids, or null.
 	 * @param string $roleMessage Denial message when no staff role matches.
-	 * @param callable|null $admits Whether a user may act on a meeting; staff when null.
 	 *
 	 * @return JSONResponse|null Null when authorised; a 401/403 response otherwise.
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	private function authorize(callable $resolveMeetings, string $roleMessage, ?callable $admits=null): ?JSONResponse {
+	private function authorize(callable $resolveMeetings, string $roleMessage): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
@@ -219,44 +187,14 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 			return new JSONResponse(['message' => self::UNRESOLVED_MESSAGE], Http::STATUS_FORBIDDEN);
 		}
 
-		$admits ??= $this->isStaff(...);
 		foreach ($meetingIds as $meetingId) {
-			if ($admits($meetingId, $userId) === true) {
+			if ($this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: self::STAFF_ROLES) === true) {
 				return null;
 			}
 		}
 
 		return new JSONResponse(['message' => $roleMessage], Http::STATUS_FORBIDDEN);
 	}//end authorize()
-
-	/**
-	 * Whether a user is chair or secretary of a meeting.
-	 *
-	 * @param string $meetingId Meeting UUID.
-	 * @param string $userId Nextcloud user id.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function isStaff(string $meetingId, string $userId): bool {
-		return $this->participantResolver->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: self::STAFF_ROLES);
-	}//end isStaff()
-
-	/**
-	 * Whether a user may play a meeting's recording: staff or any participant.
-	 *
-	 * @param string $meetingId Meeting UUID.
-	 * @param string $userId Nextcloud user id.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
-	 */
-	private function isListener(string $meetingId, string $userId): bool {
-		return $this->isStaff(meetingId: $meetingId, userId: $userId) === true
-			|| $this->participantResolver->isParticipant(meetingId: $meetingId, nextcloudUid: $userId) === true;
-	}//end isListener()
 
 	/**
 	 * Resolve the meeting a transcript belongs to.
@@ -268,7 +206,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
 	private function meetingsOfTranscript(string $transcriptId): ?array {
-		$entity = $this->objectService->find(id: $transcriptId, options: new ObjectFindOptions(register: 'decidiq', schema: 'transcript'));
+		$entity = $this->objectService->find(id: $transcriptId, register: 'decidiq', schema: 'transcript');
 		if ($entity === null) {
 			// Fail closed: do not leak existence to non-staff.
 			return null;

@@ -23,12 +23,11 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The rename of the commitment schema into plain words.
  *
- * @spec openspec/specs/commitment-in-plain-words/spec.md
+ * @spec openspec/changes/commitment-in-plain-words/specs/commitment-in-plain-words/spec.md
  */
 class MigrateCommitmentsTest extends TestCase {
 
@@ -72,7 +71,7 @@ class MigrateCommitmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
+	 * @spec openspec/changes/commitment-in-plain-words/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
 	 */
 	public function testTheValuesSurviveAndReferencesAreResolved(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -82,7 +81,7 @@ class MigrateCommitmentsTest extends TestCase {
 				[
 					'id' => 'tz-1',
 					'text' => 'Het college stuurt de raad een memo over de parkeertarieven.',
-					'madeBy' => 'wieteke-doornbos',
+					'madeBy' => 'femke-halsema',
 					'meeting' => 'raadsvergadering-2025-01-15',
 					'directedTo' => 'gemeenteraad-amsterdam',
 					'deadline' => '2026-09-01',
@@ -106,7 +105,7 @@ class MigrateCommitmentsTest extends TestCase {
 		self::assertSame(expected: '2026-09-01', actual: $commitment['deadline']);
 
 		// Resolved, not copied.
-		self::assertSame(expected: 'uuid-of-wieteke-doornbos', actual: $commitment['madeBy']);
+		self::assertSame(expected: 'uuid-of-femke-halsema', actual: $commitment['madeBy']);
 		self::assertSame(expected: 'uuid-of-raadsvergadering-2025-01-15', actual: $commitment['meeting']);
 		self::assertSame(expected: 'uuid-of-gemeenteraad-amsterdam', actual: $commitment['directedTo']);
 		self::assertSame(expected: 'tz-1', actual: $commitment['migratedFromObject']);
@@ -118,7 +117,7 @@ class MigrateCommitmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
+	 * @spec openspec/changes/commitment-in-plain-words/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -279,9 +278,7 @@ class MigrateCommitmentsTest extends TestCase {
 			 *
 			 * @return array<string,mixed> The saved object.
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			public function saveObject(string $register, string $schema, array $object): array {
 				$id = 'new-' . $schema . '-' . (count($this->saves) + 1);
 				$this->saves[] = [$schema, $object, $id];
 

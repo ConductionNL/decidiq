@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
@@ -43,16 +42,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/decision-management/spec.md
  */
 class DecisionContextResolver {
-	/**
-	 * Domain reported when a decision's governance domain cannot be resolved
-	 * from its governance body. Deliberately NOT a key of
-	 * DecisionTransitionGuard::DOMAIN_POLICIES, so the guard applies its
-	 * restricted default-deny policy (#1291).
-	 *
-	 * @var string
-	 */
-	public const UNRESOLVED_DOMAIN = 'restricted';
-
 	/**
 	 * Constructor for DecisionContextResolver.
 	 *
@@ -76,7 +65,7 @@ class DecisionContextResolver {
 	 */
 	public function loadDecision(object $objectService, string $decisionId): ?array {
 		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+			$entity = $objectService->find(id: $decisionId, register: 'decidiq', schema: 'decision');
 		} catch (DoesNotExistException) {
 			return null;
 		}
@@ -109,7 +98,7 @@ class DecisionContextResolver {
 		}
 
 		try {
-			$entity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+			$entity = $objectService->find(id: $meetingId, register: 'decidiq', schema: 'meeting');
 		} catch (DoesNotExistException) {
 			return null;
 		}
@@ -160,79 +149,23 @@ class DecisionContextResolver {
 	/**
 	 * Resolve the governance domain for policy lookup.
 	 *
-	 * The domain is declared on exactly one schema: GovernanceBody.domain.
-	 * Neither Decision nor Meeting declares a `domain` property, so the body
-	 * is the only source read here (#1291). The body is found through
-	 * resolveGovernanceBodyId(), the same body whose process template
-	 * supplies the policy override, so domain and override always describe
-	 * the same body. It is loaded through ObjectService (RBAC applies) and
-	 * its `domain` is returned verbatim.
+	 * Resolution chain: decision.domain → linked meeting.domain →
+	 * 'operations' — the same chain MeetingService uses. Unknown values are
+	 * mapped to the restricted default-deny policy inside the guard.
 	 *
-	 * FAILS CLOSED: when no body is linked, the body cannot be read, or it
-	 * carries no domain, UNRESOLVED_DOMAIN is returned. That value is not a
-	 * key of DecisionTransitionGuard's domain-policy table, so the guard
-	 * applies its restricted default-deny policy (quorum enforced, sensitive
-	 * transitions chair-only, no decide-without-vote). The permissive
-	 * `operations` policy only applies to a body that declares it. Body
-	 * domain presets outside the policy table (e.g. `municipal`) likewise
-	 * map to the restricted policy inside the guard.
-	 *
-	 * @param object $objectService OpenRegister ObjectService instance
 	 * @param array<string, mixed> $decision Decision object array
 	 * @param array<string, mixed>|null $meeting Linked meeting object array, when any
 	 *
 	 * @spec openspec/specs/decision-management/spec.md
 	 *
-	 * @return string The governance body's domain, or UNRESOLVED_DOMAIN
+	 * @return string
 	 */
-	public function resolveDomain(object $objectService, array $decision, ?array $meeting): string {
-		$bodyId = $this->resolveGovernanceBodyId(decision: $decision, meeting: $meeting);
-		if ($bodyId === null) {
-			return self::UNRESOLVED_DOMAIN;
-		}
-
-		try {
-			$entity = $objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (DoesNotExistException) {
-			return self::UNRESOLVED_DOMAIN;
-		}
-
-		if ($entity === null) {
-			$this->logger->warning(
-				'Decidiq DecisionLifecycleService: governance body not readable, applying restricted policy',
-				['governanceBodyId' => $bodyId]
-			);
-			return self::UNRESOLVED_DOMAIN;
-		}
-
-		$body = (array)$entity->jsonSerialize();
-
-		return ($this->firstNonEmptyString(candidates: [($body['domain'] ?? null)]) ?? self::UNRESOLVED_DOMAIN);
+	public function resolveDomain(array $decision, ?array $meeting): string {
+		return ($this->firstNonEmptyString(
+			candidates: [($decision['domain'] ?? null), ($meeting['domain'] ?? null)]
+		) ?? 'operations');
 
 	}//end resolveDomain()
-
-	/**
-	 * The sentence for a transition the domain policy refuses on this decision.
-	 *
-	 * When the decision (or its meeting) names no governance body, the
-	 * sentence says so and who has to name it (REQ-DDE-009).
-	 *
-	 * @param string                    $action   The refused transition action
-	 * @param string                    $domain   The domain the decision resolved to
-	 * @param array<string, mixed>      $decision Decision object array
-	 * @param array<string, mixed>|null $meeting  Linked meeting object array, if any
-	 *
-	 * @spec openspec/specs/decidesk-decision-events/spec.md
-	 *
-	 * @return string The refusal sentence
-	 */
-	public function domainRefusal(string $action, string $domain, array $decision, ?array $meeting): string {
-		return (new DomainRefusalSentence())->sentence(
-			action: $action,
-			domain: $domain,
-			bodyId: $this->resolveGovernanceBodyId(decision: $decision, meeting: $meeting)
-		);
-	}//end domainRefusal()
 
 	/**
 	 * Resolve the governance body a decision belongs to (process-configuration).
@@ -250,10 +183,7 @@ class DecisionContextResolver {
 	 */
 	public function resolveGovernanceBodyId(array $decision, ?array $meeting): ?string {
 		return $this->firstNonEmptyString(
-			candidates: [
-				$this->resolveRelationId(value: ($decision['governanceBody'] ?? null)),
-				$this->resolveRelationId(value: ($meeting['governanceBody'] ?? null)),
-			]
+			candidates: [($decision['governanceBody'] ?? null), ($meeting['governanceBody'] ?? null)]
 		);
 
 	}//end resolveGovernanceBodyId()
@@ -283,7 +213,8 @@ class DecisionContextResolver {
 		try {
 			$chairParticipant = $objectService->find(
 				id: $chairId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'participant')
+				register: 'decidiq',
+				schema: 'participant'
 			);
 		} catch (DoesNotExistException) {
 			return null;

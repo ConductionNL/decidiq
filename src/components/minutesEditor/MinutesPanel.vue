@@ -52,7 +52,7 @@
 				{{
 					t(
 						'decidiq',
-						'The minutes are no longer in draft. Editing is locked.',
+						'The minutes are no longer in draft — editing is locked.',
 					)
 				}}
 			</p>
@@ -139,14 +139,8 @@
 <script>
 import { NcButton, NcLoadingIcon, NcTextArea } from '@nextcloud/vue'
 import ActionItemCaptureModal from '../../modals/ActionItemCaptureModal.vue'
-import { saveOrThrow } from '../../utils/saveOrThrow.js'
 import { ensureRelationType } from '../tabs/useRelationStore.js'
-import {
-	createAutosaver,
-	getItemNote,
-	mergeItemNote,
-	pickMinutesRecord,
-} from './minutesEditor.js'
+import { createAutosaver, getItemNote, mergeItemNote } from './minutesEditor.js'
 
 export default {
 	name: 'MinutesPanel',
@@ -155,10 +149,6 @@ export default {
 		meetingId: { type: String, required: true },
 		agendaItems: { type: Array, default: () => [] },
 		participants: { type: Array, default: () => [] },
-		// The minutes record to edit. The minutes page passes its own id so
-		// the panel writes to that record; the live screen passes none and
-		// gets the meeting's draft (agenda-meeting-page-item-tools).
-		minutesId: { type: String, default: '' },
 	},
 
 	data() {
@@ -198,7 +188,7 @@ export default {
 				case 'error':
 					return this.t(
 						'decidiq',
-						'Autosave failed, retrying on the next edit',
+						'Autosave failed — retrying on next edit',
 					)
 				default:
 					return ''
@@ -238,7 +228,8 @@ export default {
 					_limit: 100,
 				})
 				const list = items || []
-				this.minutes = pickMinutesRecord(list, this.minutesId)
+				this.minutes =
+					list.find((m) => m.lifecycle === 'draft') || list[0] || null
 				this.itemNotes = Array.isArray(this.minutes?.itemNotes)
 					? this.minutes.itemNotes
 					: []
@@ -261,7 +252,7 @@ export default {
 			this.error = ''
 			try {
 				const store = ensureRelationType('minutes')
-				await saveOrThrow(store, 'minutes', {
+				await store.saveObject('minutes', {
 					title: this.t('decidiq', 'Minutes'),
 					lifecycle: 'draft',
 					version: 1,
@@ -313,12 +304,11 @@ export default {
 		async persist(itemNotes) {
 			if (!this.minutes) return
 			const store = ensureRelationType('minutes')
-			// A refused save throws, so the autosaver shows its error state
-			// instead of "saved".
-			this.minutes = await saveOrThrow(store, 'minutes', {
+			const saved = await store.saveObject('minutes', {
 				...this.minutes,
 				itemNotes,
 			})
+			if (saved) this.minutes = saved
 		},
 	},
 }

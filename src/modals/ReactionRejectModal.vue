@@ -9,7 +9,7 @@
  @spec openspec/specs/citizen-participation/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Reject reaction')"
 		data-testid="reaction-reject-modal"
 		@closing="$emit('close')">
@@ -41,16 +41,15 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcTextArea } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'ReactionRejectModal',
-	components: { NcButton, CnDialog, NcTextArea },
+	components: { NcButton, NcDialog, NcTextArea },
 	data() {
 		return {
 			reason: '',

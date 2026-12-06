@@ -16,7 +16,7 @@
  what actually prevents one). Registered as type "delegation-chain"
  (renderer-only, surfaces: ['detail-page']) by registerDetailWidgets.js.
 
- @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+ @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 -->
 <template>
 	<CnWidgetWrapper
@@ -73,11 +73,6 @@
 				</nav>
 
 				<div class="cn-delegation-chain__meta">
-					<span
-						class="cn-delegation-chain__depth"
-						data-testid="delegation-chain-depth">
-						{{ t('decidiq', 'Depth {depth}', { depth }) }}
-					</span>
 					<span v-if="subject" class="cn-delegation-chain__subject">{{
 						subject
 					}}</span>
@@ -143,24 +138,7 @@ import {
 	useObjectStore,
 } from '@conduction/nextcloud-vue'
 import { NcButton } from '@nextcloud/vue'
-import {
-	contentWithDefaults,
-	detailObjectId,
-	plainObject,
-	resolveObjectLabel,
-} from './registerDetailWidgets.js'
-
-/**
- * The slug of a record: its own, or the one under its self block.
- *
- * @param {object|null} record The record.
- * @return {string} The slug, or an empty string.
- */
-function slugOf(record) {
-	if (!record) return ''
-	const self = record['@self'] || {}
-	return self.slug || record.slug || ''
-}
+import { resolveObjectLabel } from './registerDetailWidgets.js'
 
 export default {
 	name: 'DelegationChainWidget',
@@ -201,16 +179,17 @@ export default {
 	computed: {
 		/** @spec exclude config-merge helper (schema/route defaults), no behavioural requirement of its own */
 		cfg() {
-			return contentWithDefaults(this.content, {
-				register: this.register || 'decidiq',
-				schema: this.schema || 'bevoegdheidstoedeling',
-				parentRefField: 'parentAllocation',
-				decisionRefField: 'decision',
-				subjectField: 'subject',
-				labelField: 'subject',
-				detailRoute: 'BevoegdheidstoedelingDetail',
-				decisionRoute: 'DecisionDetail',
-			})
+			const c = this.content || {}
+			return {
+				register: c.register || this.register || 'decidiq',
+				schema: c.schema || this.schema || 'bevoegdheidstoedeling',
+				parentRefField: c.parentRefField || 'parentAllocation',
+				decisionRefField: c.decisionRefField || 'decision',
+				subjectField: c.subjectField || 'subject',
+				labelField: c.labelField || 'subject',
+				detailRoute: c.detailRoute || 'BevoegdheidstoedelingDetail',
+				decisionRoute: c.decisionRoute || 'DecisionDetail',
+			}
 		},
 
 		/** @spec exclude widget-id plumbing for CnWidgetWrapper, no behavioural requirement of its own */
@@ -220,12 +199,19 @@ export default {
 
 		/** @spec exclude defensive object-id accessor, no behavioural requirement of its own */
 		resolvedObjectId() {
-			return detailObjectId(this.objectId, this.objectData)
+			const data =
+				this.objectData && typeof this.objectData === 'object'
+					? this.objectData
+					: {}
+			const self = data['@self'] || {}
+			return this.objectId || data.id || self.id || ''
 		},
 
 		/** @spec exclude defensive objectData accessor, no behavioural requirement of its own */
 		safeObjectData() {
-			return plainObject(this.objectData)
+			return this.objectData && typeof this.objectData === 'object'
+				? this.objectData
+				: {}
 		},
 
 		/** @spec exclude presentation field display, not itself named by REQ-DMR-008 */
@@ -234,27 +220,16 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 */
 		decisionId() {
 			return this.safeObjectData[this.cfg.decisionRefField] || null
 		},
 
 		/**
-		 * The toedeling's depth in its chain: the number of ancestors above
-		 * it, so a hoofdmandaat is depth 0 and its ondermandaat depth 1.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free
-		 * @return {number} The depth.
-		 */
-		depth() {
-			return this.ancestors.length
-		},
-
-		/**
 		 * Root → … → current, current LAST (REQ-DMR-008 breadcrumb order).
 		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 */
 		breadcrumb() {
 			const current = {
@@ -269,7 +244,7 @@ export default {
 		resolvedObjectId: {
 			immediate: true,
 			/**
-			 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+			 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 			 */
 			handler() {
 				this.load()
@@ -306,7 +281,7 @@ export default {
 		 * A display label for a toedeling row: prefer the configured
 		 * `labelField` (default `subject`), fall back to the raw id.
 		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 * @param {object} obj The toedeling record.
 		 * @return {string}
 		 */
@@ -321,7 +296,7 @@ export default {
 		 * visited ids so a defensive cycle terminates instead of hanging
 		 * (REQ-DMR-008 scenario "never infinite-loops on malformed data").
 		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 * @param {object} store The object store.
 		 * @param {string} typeSlug The registered type slug.
 		 * @param {object} startObj The current toedeling record.
@@ -344,7 +319,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 */
 		async load() {
 			const id = this.resolvedObjectId
@@ -361,9 +336,60 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const current = await this.loadChain(store, id)
-				await this.resolveParties(store, current)
-				await this.resolveDecision(store, current)
+				this.ensureRegistered(store)
+				const { schema, parentRefField, decisionRefField, register } =
+					this.cfg
+				let current = this.safeObjectData
+				if (!current || !current.id) {
+					current = await store.fetchObject(schema, id)
+				}
+				const parentSlug =
+					(current && current['@self'] && current['@self'].slug)
+					|| (current && current.slug)
+					|| ''
+				const [ancestorObjs, childObjsById] = await Promise.all([
+					this.walkAncestorsAsync(store, schema, current),
+					store.fetchCollection(schema, {
+						[parentRefField]: id,
+						_limit: 100,
+					}),
+				])
+				// OpenRegister's seed importer stores `$ref` values as raw
+				// SLUG strings rather than resolved UUIDs, so a seeded
+				// ondermandaat points at its parent's slug, not its id.
+				// Live-verified 2026-08-19 on the sibling version-timeline
+				// widget: filtering on the id alone returned nothing and the
+				// widget rendered an empty shell. Retry once on the slug.
+				let childObjs = childObjsById
+				if (
+					Array.isArray(childObjs)
+					&& childObjs.length === 0
+					&& parentSlug
+				) {
+					childObjs = await store.fetchCollection(schema, {
+						[parentRefField]: parentSlug,
+						_limit: 100,
+					})
+				}
+				this.ancestors = ancestorObjs.map((obj) => ({
+					id: obj.id,
+					label: this.rowLabel(obj),
+				}))
+				this.children = (childObjs || [])
+					.filter((c) => String(c.id) !== String(id))
+					.map((obj) => ({ id: obj.id, label: this.rowLabel(obj) }))
+
+				await this.resolveParties(store, current, register)
+				if (decisionRefField && current && current[decisionRefField]) {
+					this.decisionLabel = await resolveObjectLabel(
+						store,
+						'decision',
+						'decision',
+						register,
+						current[decisionRefField],
+						'title',
+					)
+				}
 			} catch (e) {
 				this.error =
 					e?.message
@@ -375,164 +401,60 @@ export default {
 		},
 
 		/**
-		 * Load the current toedeling, its ancestors and its children, and
-		 * return the current record.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
-		 * @param {object} store The object store.
-		 * @param {string} id The current toedeling id.
-		 * @return {Promise<object>} The current toedeling record.
-		 */
-		async loadChain(store, id) {
-			this.ensureRegistered(store)
-			const { schema, parentRefField } = this.cfg
-			const current = await this.currentRecord(store, id)
-			const [ancestorObjs, childObjsById] = await Promise.all([
-				this.walkAncestorsAsync(store, schema, current),
-				store.fetchCollection(schema, {
-					[parentRefField]: id,
-					_limit: 100,
-				}),
-			])
-			// OpenRegister's seed importer stores `$ref` values as raw
-			// SLUG strings rather than resolved UUIDs, so a seeded
-			// ondermandaat points at its parent's slug, not its id.
-			// Live-verified 2026-08-19 on the sibling version-timeline
-			// widget: filtering on the id alone returned nothing and the
-			// widget rendered an empty shell. Retry once on the slug.
-			let childObjs = childObjsById
-			const parentSlug = slugOf(current)
-			if (Array.isArray(childObjs) && childObjs.length === 0 && parentSlug) {
-				childObjs = await store.fetchCollection(schema, {
-					[parentRefField]: parentSlug,
-					_limit: 100,
-				})
-			}
-			this.ancestors = ancestorObjs.map((obj) => ({
-				id: obj.id,
-				label: this.rowLabel(obj),
-			}))
-			this.children = (childObjs || [])
-				.filter((c) => String(c.id) !== String(id))
-				.map((obj) => ({ id: obj.id, label: this.rowLabel(obj) }))
-			return current
-		},
-
-		/**
-		 * The current toedeling: the loaded object data, else fetched by id.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
-		 * @param {object} store The object store.
-		 * @param {string} id The current toedeling id.
-		 * @return {Promise<object>} The current toedeling record.
-		 */
-		async currentRecord(store, id) {
-			const current = this.safeObjectData
-			if (current && current.id) {
-				return current
-			}
-			return store.fetchObject(this.cfg.schema, id)
-		},
-
-		/**
-		 * Resolve the label of the decision the toedeling rests on.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
-		 * @param {object} store The object store.
-		 * @param {object} current The current toedeling record.
-		 * @return {Promise<void>}
-		 */
-		async resolveDecision(store, current) {
-			const { decisionRefField, register } = this.cfg
-			if (decisionRefField && current && current[decisionRefField]) {
-				this.decisionLabel = await resolveObjectLabel(store, {
-					typeSlug: 'decision',
-					schemaSlug: 'decision',
-					registerSlug: register,
-					id: current[decisionRefField],
-					labelField: 'title',
-				})
-			}
-		},
-
-		/**
 		 * Resolve the delegans / delegataris display: a referenced
 		 * GovernanceBody/Person label where set, else the plain-text
 		 * description/function field (bevoegdheidstoedeling's own anyOf).
 		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 * @param {object} store The object store.
 		 * @param {object} current The current toedeling record.
+		 * @param {string} register The register slug.
 		 * @return {Promise<void>}
 		 */
-		async resolveParties(store, current) {
+		async resolveParties(store, current, register) {
 			if (!current) {
 				this.delegansLabel = ''
 				this.delegatarisLabel = ''
 				return
 			}
-			this.delegansLabel = await this.delegansOf(store, current)
-			this.delegatarisLabel = await this.delegatarisOf(store, current)
-		},
+			this.delegansLabel = current.delegans
+				? await resolveObjectLabel(
+						store,
+						'governance-body',
+						'governance-body',
+						register,
+						current.delegans,
+						'name',
+					)
+				: current.delegansDescription || ''
 
-		/**
-		 * The delegans: the referenced body, else its description.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
-		 * @param {object} store The object store.
-		 * @param {object} current The current toedeling record.
-		 * @return {Promise<string>}
-		 */
-		async delegansOf(store, current) {
-			if (!current.delegans) {
-				return current.delegansDescription || ''
-			}
-			return resolveObjectLabel(store, {
-				typeSlug: 'governance-body',
-				schemaSlug: 'governance-body',
-				registerSlug: this.cfg.register,
-				id: current.delegans,
-				labelField: 'name',
-			})
-		},
-
-		/**
-		 * The delegataris: the referenced body, the role, the referenced
-		 * person, or nothing, in that order.
-		 *
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
-		 * @param {object} store The object store.
-		 * @param {object} current The current toedeling record.
-		 * @return {Promise<string>}
-		 */
-		async delegatarisOf(store, current) {
-			const { register } = this.cfg
 			if (current.delegatarisBody) {
-				return resolveObjectLabel(store, {
-					typeSlug: 'governance-body',
-					schemaSlug: 'governance-body',
-					registerSlug: register,
-					id: current.delegatarisBody,
-					labelField: 'name',
-				})
+				this.delegatarisLabel = await resolveObjectLabel(
+					store,
+					'governance-body',
+					'governance-body',
+					register,
+					current.delegatarisBody,
+					'name',
+				)
+			} else if (current.delegateRole) {
+				this.delegatarisLabel = current.delegateRole
+			} else if (current.delegatePerson) {
+				this.delegatarisLabel = await resolveObjectLabel(
+					store,
+					'person',
+					'person',
+					register,
+					current.delegatePerson,
+					'name',
+				)
+			} else {
+				this.delegatarisLabel = ''
 			}
-			if (current.delegateRole) {
-				return current.delegateRole
-			}
-			if (current.delegatePerson) {
-				return resolveObjectLabel(store, {
-					typeSlug: 'person',
-					schemaSlug: 'person',
-					registerSlug: register,
-					id: current.delegatePerson,
-					labelField: 'name',
-				})
-			}
-			return ''
 		},
 
 		/**
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 * @param {string} id Toedeling id to navigate to.
 		 * @return {void}
 		 */
@@ -542,7 +464,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/delegatie-mandaatregister/spec.md#req-dmr-008-ondermandaat-chain-widget-on-bevoegdheidstoedelingdetail
 		 * @param {string} id Decision id to navigate to.
 		 * @return {void}
 		 */
@@ -584,11 +506,6 @@ export default {
 	align-items: center;
 	gap: 12px;
 	padding: calc(2 * var(--default-grid-baseline, 4px));
-}
-
-.cn-delegation-chain__depth {
-	font-size: 0.9rem;
-	color: var(--color-text-maxcontrast);
 }
 
 .cn-delegation-chain__subject {

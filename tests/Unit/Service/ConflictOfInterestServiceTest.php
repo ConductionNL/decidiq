@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,7 +24,6 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\AuditLogService;
 use OCA\Decidiq\Service\ConflictOfInterestAuthorizationGuard;
-use OCA\Decidiq\Service\ConflictDeclaration;
 use OCA\Decidiq\Service\ConflictOfInterestService;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCA\Decidiq\Service\ParticipantToPersonMembershipResolver;
@@ -32,13 +31,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ConflictOfInterestService.
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.2
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-2.2
  */
 class ConflictOfInterestServiceTest extends TestCase {
 
@@ -108,11 +105,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$rows): ObjectEntity {
-				$extend = $options->extend ?? [];
-				$register = $options->target->register;
-				$schema = $options->target->schema;
-				$uuid = $options->uuid;
+			function (array $object, ?array $extend = [], string|int|null $register = null, string|int|null $schema = null, ?string $uuid = null) use (&$rows): ObjectEntity {
 				$row = array_merge(['id' => $uuid ?? ('decl-' . count($rows))], $object);
 				$rows[] = $row;
 				$entity = $this->createMock(ObjectEntity::class);
@@ -122,11 +115,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use (&$rows, $agendaItems): ?ObjectEntity {
-				$_extend = $options?->extend ?? [];
-				$files = $options?->files ?? false;
-				$register = $options?->register;
-				$schema = $options?->schema;
+			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null) use (&$rows, $agendaItems): ?ObjectEntity {
 				foreach ($rows as $row) {
 					if (is_array($row) === true && ($row['id'] ?? null) === $id) {
 						$entity = $this->createMock(ObjectEntity::class);
@@ -217,7 +206,13 @@ class ConflictOfInterestServiceTest extends TestCase {
 		$audited = [];
 		$service = $this->makeService($rows, $audited);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'member-1', agendaItemId: 'agenda-1', type: 'financial-interest', description: 'Holds shares in proposed counterparty.'));
+		$result = $service->declare(
+			membershipId: 'member-1',
+			agendaItemId: 'agenda-1',
+			type: 'financial-interest',
+			description: 'Holds shares in proposed counterparty.',
+			severity: 'material'
+		);
 
 		$this->assertTrue($result['success']);
 		$this->assertCount(1, $audited);
@@ -236,7 +231,13 @@ class ConflictOfInterestServiceTest extends TestCase {
 		$audited = [];
 		$service = $this->makeService($rows, $audited);
 
-		$result = $service->declare((new ConflictDeclaration(membershipId: 'member-2', agendaItemId: 'agenda-2', type: 'personal-relationship', description: 'Distant family member tangentially involved.'))->assessed(severity: 'non-material', initialAction: 'no-action-needed'));
+		$result = $service->declare(
+			membershipId: 'member-2',
+			agendaItemId: 'agenda-2',
+			type: 'personal-relationship',
+			description: 'Distant family member tangentially involved.',
+			severity: 'non-material'
+		);
 
 		$this->assertTrue($result['success']);
 		$this->assertSame([], $audited);
@@ -253,7 +254,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 		$audited = [];
 		$service = $this->makeService($rows, $audited);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'm', agendaItemId: 'a', type: 'astrology', description: 'because'));
+		$result = $service->declare('m', 'a', 'astrology', 'because');
 
 		$this->assertFalse($result['success']);
 		$this->assertSame([], $rows);
@@ -326,7 +327,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 		$audited = [];
 		$service = $this->makeService($rows, $audited);
 
-		$result = $service->declare((new ConflictDeclaration(membershipId: 'm', agendaItemId: 'a', type: 'financial-interest', description: 'because'))->assessed(severity: 'extremely-material', initialAction: 'no-action-needed'));
+		$result = $service->declare('m', 'a', 'financial-interest', 'because', 'extremely-material');
 
 		$this->assertFalse($result['success']);
 		$this->assertSame('Unknown severity: extremely-material', $result['message']);
@@ -355,7 +356,13 @@ class ConflictOfInterestServiceTest extends TestCase {
 			authorizationGuard: $this->createMock(ConflictOfInterestAuthorizationGuard::class),
 		);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'member-9', agendaItemId: 'agenda-9', type: 'financial-interest', description: 'Boom.'));
+		$result = $service->declare(
+			membershipId: 'member-9',
+			agendaItemId: 'agenda-9',
+			type: 'financial-interest',
+			description: 'Boom.',
+			severity: 'material'
+		);
 
 		$this->assertFalse($result['success']);
 		$this->assertNull($result['declaration']);
@@ -396,7 +403,13 @@ class ConflictOfInterestServiceTest extends TestCase {
 			authorizationGuard: $this->createMock(ConflictOfInterestAuthorizationGuard::class),
 		);
 
-		$service->declare(new ConflictDeclaration(membershipId: 'member-3', agendaItemId: 'agenda-3', type: 'financial-interest', description: 'No id key on the persisted row.'));
+		$service->declare(
+			membershipId: 'member-3',
+			agendaItemId: 'agenda-3',
+			type: 'financial-interest',
+			description: 'No id key on the persisted row.',
+			severity: 'material'
+		);
 
 		$this->assertSame('u-99', $audited[0][0]);
 
@@ -546,13 +559,12 @@ class ConflictOfInterestServiceTest extends TestCase {
 	}//end testFindDeclarationsConvertsJsonSerializableRowObjects()
 
 	/**
-	 * A thrown exception from findAll() fails closed: getActiveConflicts()
-	 * throws instead of answering null, which would read as "no declaration"
-	 * and let a recused member vote.
+	 * A thrown exception from findAll() is caught inside findDeclarations():
+	 * getActiveConflicts() degrades to null instead of propagating.
 	 *
 	 * @return void
 	 */
-	public function testGetActiveConflictsThrowsWhenFindAllThrows(): void {
+	public function testGetActiveConflictsReturnsNullWhenFindAllThrows(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willThrowException(new \RuntimeException('OpenRegister unavailable'));
@@ -566,11 +578,9 @@ class ConflictOfInterestServiceTest extends TestCase {
 			authorizationGuard: $this->createMock(ConflictOfInterestAuthorizationGuard::class),
 		);
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('could not be read');
-		$service->getActiveConflicts('m1', 'a1');
+		$this->assertNull($service->getActiveConflicts('m1', 'a1'));
 
-	}//end testGetActiveConflictsThrowsWhenFindAllThrows()
+	}//end testGetActiveConflictsReturnsNullWhenFindAllThrows()
 
 	/**
 	 * declare() allows the caller to record a declaration about themselves —
@@ -592,7 +602,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 			agendaItems: [['id' => 'agenda-1', 'meeting' => 'meet-1']],
 		);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'membership-alice', agendaItemId: 'agenda-1', type: 'financial-interest', description: 'shares'), callerUid: 'alice');
+		$result = $service->declare('membership-alice', 'agenda-1', 'financial-interest', 'shares', 'material', callerUid: 'alice');
 
 		$this->assertTrue($result['success']);
 
@@ -616,7 +626,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 			agendaItems: [['id' => 'agenda-1', 'meeting' => 'meet-1']],
 		);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'membership-alice', agendaItemId: 'agenda-1', type: 'financial-interest', description: 'shares'), callerUid: 'chair-carol');
+		$result = $service->declare('membership-alice', 'agenda-1', 'financial-interest', 'shares', 'material', callerUid: 'chair-carol');
 
 		$this->assertTrue($result['success']);
 
@@ -645,7 +655,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 			agendaItems: [['id' => 'agenda-1', 'meeting' => 'meet-1']],
 		);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'membership-alice', agendaItemId: 'agenda-1', type: 'financial-interest', description: 'shares'), callerUid: 'dave');
+		$result = $service->declare('membership-alice', 'agenda-1', 'financial-interest', 'shares', 'material', callerUid: 'dave');
 
 		$this->assertFalse($result['success']);
 		$this->assertStringStartsWith('Forbidden:', $result['message']);
@@ -663,7 +673,7 @@ class ConflictOfInterestServiceTest extends TestCase {
 		$audited = [];
 		$service = $this->makeService($rows, $audited);
 
-		$result = $service->declare(new ConflictDeclaration(membershipId: 'membership-alice', agendaItemId: 'agenda-1', type: 'financial-interest', description: 'shares'), callerUid: null);
+		$result = $service->declare('membership-alice', 'agenda-1', 'financial-interest', 'shares', 'material', callerUid: null);
 
 		$this->assertTrue($result['success']);
 

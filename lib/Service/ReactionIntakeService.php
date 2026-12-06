@@ -27,14 +27,9 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
+use OCA\Decidiq\AppInfo\Application;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -49,7 +44,7 @@ use Throwable;
  *
  * @spec openspec/specs/citizen-participation/spec.md
  */
-class ReactionIntakeService implements ReactionIntakeServiceInterface {
+class ReactionIntakeService {
 
 	/**
 	 * Maximum reaction body length in bytes (server-side payload cap).
@@ -63,7 +58,6 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @param IAppConfig $appConfig App config (pseudonym secret)
 	 * @param ParticipationLifecycleService $lifecycleService Deadline/status guards
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -74,21 +68,8 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ParticipationLifecycleService $lifecycleService,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -112,7 +93,15 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
+		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
+			return $saved->jsonSerialize();
+		}
+
+		if (is_array($saved) === true) {
+			return $saved;
+		}
+
+		return $fallback;
 	}//end normaliseSaved()
 
 	/**
@@ -131,29 +120,42 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @return array<string, mixed> The created ConsultationReaction object.
 	 *
-	 * @throws RuntimeException When the consultation is not found, or closed or past its
-	 *                          deadline (then the lifecycle service's window exception, a
-	 *                          RuntimeException the responder answers with 400).
+	 * @throws RuntimeException When the consultation is not found or closed.
 	 * @throws InvalidArgumentException When the body is empty/oversized or anonymous intake is not enabled.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
-		$body = $this->validBody(body: $body);
+		$body = trim($body);
+		if ($body === '') {
+			throw new InvalidArgumentException('Reaction body must not be empty');
+		}
+
+		if (strlen($body) > self::MAX_BODY_BYTES) {
+			throw new InvalidArgumentException(
+				sprintf('Reaction body exceeds the maximum of %d bytes', self::MAX_BODY_BYTES)
+			);
+		}
 
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		$entity = $objectService->find(id: $consultationId, register: 'decidiq', schema: 'public-consultation');
 		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
+			throw new RuntimeException("PublicConsultation {$consultationId} not found");
 		}
 
 		$consultation = $entity->jsonSerialize();
 
 		// Server-side window guard (open + future deadline), independent of stored status.
-		$this->lifecycleService->assertConsultationAcceptsSubmissions(consultation: $consultation);
+		if ($this->lifecycleService->consultationAcceptsSubmissions(consultation: $consultation) === false) {
+			throw new RuntimeException('This consultation is not open for submissions');
+		}
 
-		$isAnonymous = $this->anonymousAllowedOrRefused(consultation: $consultation, ncUid: $ncUid);
+		$isAnonymous = ($ncUid === null || $ncUid === '');
+
+		// Anonymous intake is allowed only when staff enabled it on this consultation.
+		if ($isAnonymous === true && ($consultation['anonymousReactionsAllowed'] ?? false) !== true) {
+			throw new InvalidArgumentException('Anonymous reactions are not enabled for this consultation');
+		}
 
 		$policy = (string)($consultation['moderationPolicy'] ?? 'pre-moderation');
 
@@ -175,172 +177,11 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			],
 		];
 
-		$saved = $objectService->saveObject(
-			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'consultation-reaction', object: $reaction);
 		$result = $this->normaliseSaved(saved: $saved, fallback: $reaction);
 
 		return $result;
 	}//end submitReaction()
-
-	/**
-	 * Import one response of the consultation's intake form as a reaction.
-	 *
-	 * An imported response always starts as `pending`, whatever the
-	 * consultation's moderation policy: it enters the moderation queue like an
-	 * anonymous reaction and is never public before a moderator approves it.
-	 * The reaction's id is derived from the source key, so importing the same
-	 * response again finds it and creates nothing.
-	 *
-	 * @param string      $consultationId The consultation UUID.
-	 * @param string      $body           The response text.
-	 * @param string      $sourceKey      A key unique to the response, e.g. `forms:<formId>:<submissionId>`.
-	 * @param string|null $submitter      The Nextcloud UID of a named respondent; null, empty or an
-	 *                                    `anon-` id for an anonymous one (then stored pseudonymously).
-	 * @param int         $submittedAt    When the response was given, epoch seconds (0: now).
-	 *
-	 * @return array<string, mixed>|null The created reaction, or null when it was imported before.
-	 *
-	 * @throws RuntimeException When the consultation is not found.
-	 * @throws InvalidArgumentException When the body is empty or too long.
-	 *
-	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
-	 */
-	public function importReaction(string $consultationId, string $body, string $sourceKey, ?string $submitter, int $submittedAt): ?array {
-		$body = $this->validBody(body: $body);
-
-		$objectService = $this->objectService();
-		if ($objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation')) === null) {
-			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
-		}
-
-		$uuid = self::importedReactionId(consultationId: $consultationId, sourceKey: $sourceKey);
-		if ($objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction')) !== null) {
-			return null;
-		}
-
-		$reaction = [
-			'body' => $body,
-			'moderationStatus' => 'pending',
-			'submitterId' => $this->importedSubmitterId(consultationId: $consultationId, submitter: $submitter, sourceKey: $sourceKey),
-			'submittedAt' => self::atomOf(epoch: $submittedAt),
-			'consultation' => $consultationId,
-			'relations' => [
-				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
-			],
-		];
-
-		$saved = $objectService->saveObject(
-			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'), uuid: $uuid)
-		);
-
-		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
-	}//end importReaction()
-
-	/**
-	 * The stable reaction id of an imported response: a UUID derived from the consultation and the source key.
-	 *
-	 * @param string $consultationId The consultation UUID.
-	 * @param string $sourceKey      The response's source key.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
-	 */
-	public static function importedReactionId(string $consultationId, string $sourceKey): string {
-		$hex = sha1('decidiq:consultation-reaction:' . $consultationId . ':' . $sourceKey);
-		$hex = substr($hex, 0, 12) . '5' . substr($hex, 13, 3) . dechex((hexdec($hex[16]) & 0x3) | 0x8) . substr($hex, 17, 15);
-
-		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
-	}//end importedReactionId()
-
-	/**
-	 * The submitter id of an imported response: the UID of a named respondent, else a pseudonym.
-	 *
-	 * @param string      $consultationId The consultation UUID.
-	 * @param string|null $submitter      The respondent as the source names them.
-	 * @param string      $sourceKey      The response's source key, the pseudonym seed of an unnamed respondent.
-	 *
-	 * @return string
-	 */
-	private function importedSubmitterId(string $consultationId, ?string $submitter, string $sourceKey): string {
-		$submitter = (string)$submitter;
-		if ($submitter !== '' && str_starts_with($submitter, 'anon-') === false) {
-			return $submitter;
-		}
-
-		$seed = $submitter;
-		if ($seed === '') {
-			$seed = $sourceKey;
-		}
-
-		return $this->pseudonymousId(consultationId: $consultationId, seed: 'import:' . $seed);
-	}//end importedSubmitterId()
-
-	/**
-	 * An epoch as an ATOM date, now for 0 or less.
-	 *
-	 * @param int $epoch Epoch seconds.
-	 *
-	 * @return string
-	 */
-	private static function atomOf(int $epoch): string {
-		if ($epoch <= 0) {
-			return (new DateTimeImmutable())->format(\DateTimeInterface::ATOM);
-		}
-
-		return (new DateTimeImmutable('@' . $epoch))->format(\DateTimeInterface::ATOM);
-	}//end atomOf()
-
-	/**
-	 * The trimmed reaction body; refused when empty or longer than MAX_BODY_BYTES.
-	 *
-	 * @param string $body The submitted body.
-	 *
-	 * @return string
-	 *
-	 * @throws InvalidArgumentException When the body is empty or too long.
-	 *
-	 * @spec openspec/specs/p3-citizen-participation/spec.md
-	 */
-	private function validBody(string $body): string {
-		$body = trim($body);
-		if ($body === '') {
-			throw new InvalidArgumentException($this->translate(text: 'Write your reaction before sending it.'));
-		}
-
-		if (strlen($body) > self::MAX_BODY_BYTES) {
-			throw new InvalidArgumentException(
-				$this->translate(text: 'Your reaction is too long: the maximum is %d bytes.', parameters: [self::MAX_BODY_BYTES])
-			);
-		}
-
-		return $body;
-	}//end validBody()
-
-	/**
-	 * Whether the reaction is anonymous. Anonymous intake is allowed only when staff
-	 * enabled it on this consultation.
-	 *
-	 * @param array<string, mixed> $consultation The consultation.
-	 * @param string|null          $ncUid        The submitting user, or null/'' when anonymous.
-	 *
-	 * @return bool
-	 *
-	 * @throws InvalidArgumentException When an anonymous reaction is not allowed.
-	 *
-	 * @spec openspec/specs/p3-citizen-participation/spec.md
-	 */
-	private function anonymousAllowedOrRefused(array $consultation, ?string $ncUid): bool {
-		$isAnonymous = ($ncUid === null || $ncUid === '');
-		if ($isAnonymous === true && ($consultation['anonymousReactionsAllowed'] ?? false) !== true) {
-			throw new InvalidArgumentException($this->translate(text: 'This consultation does not accept anonymous reactions.'));
-		}
-
-		return $isAnonymous;
-	}//end anonymousAllowedOrRefused()
 
 	/**
 	 * Approve a pending reaction (staff action).
@@ -359,9 +200,9 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	public function approveReaction(string $reactionId, ?string $reason = null): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, register: 'decidiq', schema: 'consultation-reaction');
 		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
+			throw new RuntimeException("ConsultationReaction {$reactionId} not found");
 		}
 
 		$reaction = $entity->jsonSerialize();
@@ -371,10 +212,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			$reaction['moderationReason'] = $reason;
 		}
 
-		$saved = $objectService->saveObject(
-			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'consultation-reaction', object: $reaction);
 
 		// Increment the parent consultation's submissionCount when a reaction is
 		// approved (pre-moderation: reactions start as pending and only count
@@ -414,20 +252,14 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		}
 
 		try {
-			$consultationEntity = $objectService->find(
-				id: $consultationId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation')
-			);
+			$consultationEntity = $objectService->find(id: $consultationId, register: 'decidiq', schema: 'public-consultation');
 			if ($consultationEntity === null) {
 				return;
 			}
 
 			$consultation = $consultationEntity->jsonSerialize();
 			$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
-			$objectService->saveObject(
-				object: $consultation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation'))
-			);
+			$objectService->saveObject(register: 'decidiq', schema: 'public-consultation', object: $consultation);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ReactionIntakeService: could not increment consultation submissionCount: ' . $e->getMessage()
@@ -456,23 +288,20 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new InvalidArgumentException($this->translate(text: 'A rejection reason is required.'));
+			throw new InvalidArgumentException('A rejection reason is required');
 		}
 
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, register: 'decidiq', schema: 'consultation-reaction');
 		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
+			throw new RuntimeException("ConsultationReaction {$reactionId} not found");
 		}
 
 		$reaction = $entity->jsonSerialize();
 		$reaction['moderationStatus'] = 'rejected';
 		$reaction['moderationReason'] = $reason;
 
-		$saved = $objectService->saveObject(
-			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'consultation-reaction', object: $reaction);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
 	}//end rejectReaction()
@@ -502,7 +331,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			return $ncUid;
 		}
 
-		return $this->pseudonymousId(consultationId: $consultationId, seed: ($clientSeed ?? ''));
+		return $this->pseudonymousId(consultationId: $consultationId, seed: (string)($clientSeed ?? ''));
 	}//end resolveSubmitterId()
 
 	/**
@@ -543,10 +372,10 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function pseudonymousId(string $consultationId, string $seed): string {
-		$secret = $this->appConfig->getValueString(AppIdentity::APP_ID, 'participation_pseudonym_secret', '');
+		$secret = $this->appConfig->getValueString(Application::APP_ID, 'participation_pseudonym_secret', '');
 		if ($secret === '') {
 			$secret = bin2hex(random_bytes(32));
-			$this->appConfig->setValueString(AppIdentity::APP_ID, 'participation_pseudonym_secret', $secret);
+			$this->appConfig->setValueString(Application::APP_ID, 'participation_pseudonym_secret', $secret);
 		}
 
 		return 'anon-' . hash_hmac('sha256', $consultationId . ':' . $seed, $secret);

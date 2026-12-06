@@ -25,7 +25,6 @@ import {
 	getMinutes,
 	getMotions,
 	getParticipants,
-	getPendingVotingRounds,
 	getVotes,
 	getVotingRounds,
 } from '../../../src/services/dashboardData.js'
@@ -103,74 +102,5 @@ describe('dashboardData fetch helpers', () => {
 	it('resolves to the store result array', async () => {
 		fetchCollection.mockResolvedValue([{ id: 'm1' }])
 		await expect(getMeetings()).resolves.toEqual([{ id: 'm1' }])
-	})
-})
-
-describe('dashboardData shares reads in flight', () => {
-	it('the KPI card and the list asking the same question send one request', async () => {
-		fetchCollection.mockResolvedValue([{ id: 'm1' }])
-		const [a, b] = await Promise.all([
-			getMeetings({ lifecycle: 'scheduled' }),
-			getMeetings({ lifecycle: 'scheduled' }),
-		])
-		expect(fetchCollection).toHaveBeenCalledTimes(1)
-		expect(a).toEqual([{ id: 'm1' }])
-		expect(b).toBe(a)
-	})
-
-	it('different params are different reads', async () => {
-		await Promise.all([getMeetings({ lifecycle: 'scheduled' }), getMeetings()])
-		expect(fetchCollection).toHaveBeenCalledTimes(2)
-	})
-
-	it('a settled read is not reused: the next call reads afresh', async () => {
-		await getDecisions()
-		await getDecisions()
-		expect(fetchCollection).toHaveBeenCalledTimes(2)
-	})
-
-	it('a failed read is not kept', async () => {
-		fetchCollection.mockRejectedValueOnce(new Error('boom'))
-		await expect(getMotions()).rejects.toThrow('boom')
-		fetchCollection.mockResolvedValueOnce([{ id: 'x' }])
-		await expect(getMotions()).resolves.toEqual([{ id: 'x' }])
-	})
-})
-
-describe('getPendingVotingRounds', () => {
-	it('reads only the user\'s participant and only their votes', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve({
-			participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
-			'voting-round': [{ id: 'r1' }, { id: 'r2' }],
-			vote: [{ participant: 'p1', votingRound: 'r1' }],
-		}[type]))
-		const pending = await getPendingVotingRounds('wouter')
-		expect(pending).toEqual([{ id: 'r2' }])
-		expect(fetchCollection).toHaveBeenCalledWith('participant', { nextcloudUserId: 'wouter' })
-		expect(fetchCollection).toHaveBeenCalledWith('voting-round', { lifecycle: 'open' })
-		expect(fetchCollection).toHaveBeenCalledWith('vote', { participant: 'p1' })
-	})
-
-	it('a user who is no voting member costs no vote read', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve(
-			type === 'voting-round' ? [{ id: 'r1' }] : [],
-		))
-		expect(await getPendingVotingRounds('hans')).toEqual([])
-		expect(fetchCollection).not.toHaveBeenCalledWith('vote', expect.anything())
-	})
-
-	it('two widgets asking at once share every read', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve({
-			participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
-			'voting-round': [{ id: 'r1' }],
-			vote: [],
-		}[type]))
-		await Promise.all([getPendingVotingRounds('wouter'), getPendingVotingRounds('wouter')])
-		expect(fetchCollection).toHaveBeenCalledTimes(3)
-	})
-
-	it('no signed-in user reads nothing', async () => {
-		expect(await getPendingVotingRounds(undefined)).toEqual([])
-		expect(fetchCollection).not.toHaveBeenCalled()
 	})
 })

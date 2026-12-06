@@ -1,6 +1,6 @@
 {
 	"_note": "hand-woo-diwoo-to-integriq — the last Dutch-specific schemas in this app, and the only ones this programme retires WITHOUT a generic replacement here. Woo (Wet open overheid) informatiecategorieën, TOOI bestuursorgaan identifiers and DROP/STOP-TPOD delivery packages are not a governance concept an organisation has; they are the wire format of one country's publication regime. Mapping an object onto a publication standard is integriq's responsibility, which is where the fleet's other mappings live. Retired here so decidiq stops shipping them, non-destructively so nothing is lost while integriq's side is built: every row stays readable under its original schema, and the handover is written up in the change's proposal.",
-	"_spec": "openspec/changes/archive/2026-11-29-hand-woo-diwoo-to-integriq/specs/hand-woo-diwoo-to-integriq/spec.md",
+	"_spec": "openspec/changes/hand-woo-diwoo-to-integriq/specs/hand-woo-diwoo-to-integriq/spec.md",
 	"components": {
 		"schemas": {
 			"WooCategorieMapping": {

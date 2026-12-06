@@ -46,7 +46,7 @@
 				{{
 					t(
 						'decidiq',
-						'No hourly rate configured on this governance body. Set one to see the running cost.',
+						'No hourly rate configured on this governance body — set one to see the running cost.',
 					)
 				}}
 			</p>

@@ -16,17 +16,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Stateless service computing voting behaviour statistics on-demand from Vote objects.
@@ -40,91 +37,22 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * to a governance-body), and votes are linked to a round and a participant via
  * their relations array — there are no scalar foreign-key fields.
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
  */
-class VotingBehaviourService implements VotingBehaviourServiceInterface {
-
-	/**
-	 * The canonical slug of the register this service reads.
-	 *
-	 * Canonical, and not what the reads use. The four `setRegister()` calls
-	 * below named `'decidiq'` directly, which is the CURRENT slug and therefore
-	 * wrong on every instance that has not yet run this app's own
-	 * `Repair\MigrateRegisterSlug`. That is the same defect as pinning the old
-	 * slug, pointed at the other half of the estate: the read matches nothing
-	 * and returns an empty set, and empty statistics are what a participant who
-	 * has never voted legitimately has.
-	 *
-	 * @var string
-	 */
-	private const BEHAVIOUR_REGISTER = 'decidiq';
-
+class VotingBehaviourService {
 	/**
 	 * Constructor for VotingBehaviourService.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers
-	 *                                                    to on THIS instance
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly RegisterSlugResolverInterface $slugResolver,
 	) {
 	}//end __construct()
-
-	/**
-	 * The slug the behaviour register answers to here.
-	 *
-	 * Throws rather than returning a default, because every caller of this
-	 * service is reporting counts. A default would put a wrong slug into a read
-	 * whose empty result is indistinguishable from an honest zero, which is the
-	 * whole reason the resolution exists. `DoesNotExistException` is what
-	 * `VotingBehaviourController` already translates into a status the caller
-	 * can act on.
-	 *
-	 * @return string The register slug to read with.
-	 *
-	 * @throws DoesNotExistException When the register is not on this instance
-	 *                               under any slug it has answered to.
-	 */
-	private function registerSlug(): string {
-		$resolution = $this->slugResolver->resolve(canonical: self::BEHAVIOUR_REGISTER);
-
-		// Both halves are deliberate. `isResolved()` is the contract's own way
-		// of asking the question and is what a reader should see. The explicit
-		// null check is for the analyser: `isResolved()` is DEFINED as
-		// `slug !== null`, but psalm cannot see through the method call, so
-		// without it `$resolution->slug` stays `?string` against a `string`
-		// return. Suppressing that instead would have hidden a real nullable,
-		// which is the one thing this contract exists to make impossible to
-		// ignore.
-		//
-		// WHEN THIS CAN BE SIMPLIFIED, and what it needs. openregister#3582
-		// proposes `@psalm-assert-if-true !null $this->slug` on `isResolved()`,
-		// which makes the narrowing real. Measured against a patched contract:
-		// it narrows for `if (isResolved() === false) { throw; }` followed by a
-		// read, and it does NOT narrow a copy taken BEFORE the branch, because
-		// nothing can narrow a value retroactively.
-		//
-		// So the annotation alone will not be enough here. The line below reads
-		// the property before the check, and deleting `|| $slug === null` while
-		// leaving that order would simply move the nullable somewhere psalm has
-		// stopped looking. Move the read AFTER the branch first, then re-run the
-		// trace, then delete.
-		$slug = $resolution->slug;
-		if ($resolution->isResolved() === false || $slug === null) {
-			throw new DoesNotExistException(
-				'The decidiq register is not on this instance under any of its known slugs ('
-				. implode(', ', $resolution->candidates) . ').'
-			);
-		}
-
-		return $slug;
-	}//end registerSlug()
 
 	/**
 	 * Resolve OpenRegister ObjectService.
@@ -153,12 +81,39 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 * @return array<string,mixed> Statistics array with totalRounds, participated, participationRate,
 	 *                             votesFor, votesAgainst, votesAbstain, proxiesGiven, proxiesReceived
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function getStats(string $participantId, string $governanceBodyId): array {
 		$closedRounds = $this->closedRoundsForBody(governanceBodyId: $governanceBodyId);
 		$totalRounds = count($closedRounds);
-		$tally = $this->tallyRounds(rounds: $closedRounds, participantId: $participantId);
+
+		$tally = [
+			'participated' => 0,
+			'votesFor' => 0,
+			'votesAgainst' => 0,
+			'votesAbstain' => 0,
+			'proxiesGiven' => 0,
+			'proxiesReceived' => 0,
+		];
+
+		foreach ($closedRounds as $round) {
+			$roundId = ($round['id'] ?? ($round['uuid'] ?? null));
+			if ($roundId === null) {
+				continue;
+			}
+
+			$this->accumulateRound(
+				tally: $tally,
+				roundId: (string)$roundId,
+				participantId: $participantId
+			);
+		}
+
+		// Participation rate as percentage.
+		$participationRate = 0.0;
+		if ($totalRounds > 0) {
+			$participationRate = round((($tally['participated'] / $totalRounds) * 100), 1);
+		}
 
 		return array_merge(
 			[
@@ -166,7 +121,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 				'governanceBodyId' => $governanceBodyId,
 				'totalRounds' => $totalRounds,
 				'participated' => $tally['participated'],
-				'participationRate' => self::participationRate(participated: $tally['participated'], totalRounds: $totalRounds),
+				'participationRate' => $participationRate,
 			],
 			[
 				'votesFor' => $tally['votesFor'],
@@ -180,57 +135,6 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	}//end getStats()
 
 	/**
-	 * The participant's tally over the closed rounds; a round without an id
-	 * is skipped.
-	 *
-	 * @param array<int, array<string, mixed>> $rounds        The closed rounds.
-	 * @param string                           $participantId The participant.
-	 *
-	 * @return array<string, int> The tally.
-	 */
-	private function tallyRounds(array $rounds, string $participantId): array {
-		$tally = [
-			'participated' => 0,
-			'votesFor' => 0,
-			'votesAgainst' => 0,
-			'votesAbstain' => 0,
-			'proxiesGiven' => 0,
-			'proxiesReceived' => 0,
-		];
-
-		foreach ($rounds as $round) {
-			$roundId = ($round['id'] ?? ($round['uuid'] ?? null));
-			if ($roundId === null) {
-				continue;
-			}
-
-			$this->accumulateRound(
-				tally: $tally,
-				roundId: (string)$roundId,
-				participantId: $participantId
-			);
-		}
-
-		return $tally;
-	}//end tallyRounds()
-
-	/**
-	 * Participation as a percentage of the closed rounds, to one decimal.
-	 *
-	 * @param int $participated The rounds the participant took part in.
-	 * @param int $totalRounds  The closed rounds.
-	 *
-	 * @return float The rate, 0 without closed rounds.
-	 */
-	private static function participationRate(int $participated, int $totalRounds): float {
-		if ($totalRounds === 0) {
-			return 0.0;
-		}
-
-		return round((($participated / $totalRounds) * 100), 1);
-	}//end participationRate()
-
-	/**
 	 * Collect every closed voting round of a governance body.
 	 *
 	 * Walks governance-body -> motion -> voting-round, keeping only rounds that
@@ -240,14 +144,14 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return array<int, array<string,mixed>> The closed rounds.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function closedRoundsForBody(string $governanceBodyId): array {
 		$objectService = $this->objectService();
 
 		// Step 1: Fetch all motions for this governance body. ADR-005: motions
 		// are `decision` objects selected by the decisionType discriminator.
-		$objectService->setRegister($this->registerSlug());
+		$objectService->setRegister('decidiq');
 		$objectService->setSchema('decision');
 		$motionEntities = $objectService->findAll(
 			[
@@ -283,11 +187,11 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return array<int, array<string,mixed>> The closed rounds.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function closedRoundsForMotion(string $motionId): array {
 		$objectService = $this->objectService();
-		$objectService->setRegister($this->registerSlug());
+		$objectService->setRegister('decidiq');
 		$objectService->setSchema('voting-round');
 		$roundEntities = $objectService->findAll(
 			['filters' => ['_relations.motion' => $motionId]]
@@ -315,7 +219,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function accumulateRound(array &$tally, string $roundId, string $participantId): void {
 		$votes = $this->participantVotes(roundId: $roundId, participantId: $participantId);
@@ -343,7 +247,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function accumulateVote(array &$tally, array $vote): void {
 		$countKey = match (($vote['value'] ?? null)) {
@@ -373,11 +277,11 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return array<int, array<string,mixed>> The ballots.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function participantVotes(string $roundId, string $participantId): array {
 		$objectService = $this->objectService();
-		$objectService->setRegister($this->registerSlug());
+		$objectService->setRegister('decidiq');
 		$objectService->setSchema('vote');
 		$voteEntities = $objectService->findAll(
 			[
@@ -399,11 +303,11 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return int The number of proxies received.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function proxiesReceived(string $roundId, string $participantId): int {
 		$objectService = $this->objectService();
-		$objectService->setRegister($this->registerSlug());
+		$objectService->setRegister('decidiq');
 		$objectService->setSchema('vote');
 		$proxyVoteEntities = $objectService->findAll(
 			[
@@ -433,7 +337,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @return bool True when the participant is the delegator.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	private function namesDelegator(mixed $relations, string $participantId): bool {
 		foreach (($relations ?? []) as $rel) {

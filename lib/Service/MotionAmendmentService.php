@@ -29,8 +29,6 @@ namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -244,10 +242,9 @@ class MotionAmendmentService {
 			$objectService->setSchema('decision');
 			$objectService->saveObject(
 				object: $amendment,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $amendmentId
-				)
+				register: 'decidiq',
+				schema: 'decision',
+				uuid: $amendmentId,
 			);
 			$updated[] = $amendment;
 		}
@@ -273,7 +270,7 @@ class MotionAmendmentService {
 	 * @param string $motionId UUID of the parent Motion
 	 * @param string $newAmendmentId UUID of the newly submitted Amendment
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.1
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 *
 	 * @return void
@@ -322,10 +319,9 @@ class MotionAmendmentService {
 					'decisionType' => 'amendment',
 				]
 			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $newAmendmentId
-			)
+			register: 'decidiq',
+			schema: 'decision',
+			uuid: $newAmendmentId,
 		);
 
 		$this->logger->info("Decidiq: Amendment conflict detected for amendment $newAmendmentId on motion $motionId");
@@ -402,17 +398,15 @@ class MotionAmendmentService {
 	}//end significantWords()
 
 	/**
-	 * Apply an adopted amendment to its parent motion's wording.
+	 * Apply an amendment to its parent motion by appending the amendment text.
 	 *
-	 * Replaces the amendment's `targetPassage` with its `proposedText`, or,
-	 * without a passage, replaces the whole text (AmendmentTextMerger). The
-	 * motion keeps its first wording in `originalText` and a before/after
-	 * entry per amendment in `amendmentHistory`. Saves via ObjectService.
+	 * Reads the Amendment text and appends it as an annotation to the Motion
+	 * `text` field. Saves the updated Motion via ObjectService.
 	 *
 	 * @param string $motionId UUID of the parent Motion
 	 * @param string $amendmentId UUID of the Amendment to apply
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-1.1
 	 *
 	 * @return void
 	 */
@@ -432,8 +426,11 @@ class MotionAmendmentService {
 		if ($amendmentObject === null
 			|| ($amendmentData['decisionType'] ?? null) !== 'amendment'
 		) {
-			throw new RuntimeException('Amendment not found.');
+			throw new RuntimeException("Amendment $amendmentId not found");
 		}
+
+		$amendTitle = $amendmentData['title'] ?? 'Amendement';
+		$amendText = $amendmentData['text'] ?? '';
 
 		$objectService->setRegister('decidiq');
 		$objectService->setSchema('decision');
@@ -446,27 +443,17 @@ class MotionAmendmentService {
 		if ($motionObject === null
 			|| ($motionData['decisionType'] ?? null) !== 'motion'
 		) {
-			throw new RuntimeException('Motion not found.');
+			throw new RuntimeException("Motion $motionId not found");
 		}
 
-		// #1394: work the amendment's structured change into the wording and
-		// keep the original plus a before/after history, instead of pasting the
-		// amendment under a `---` line. Null means it was already applied.
-		$merged = (new AmendmentTextMerger())->merge(
-			motionData: $motionData,
-			amendmentData: $amendmentData,
-			amendmentId: $amendmentId
-		);
-		if ($merged === null) {
-			return;
-		}
+		$currentText = $motionData['text'] ?? '';
+		$updatedText = $currentText . "\n\n---\n**Amendement: $amendTitle**\n$amendText";
 
 		$objectService->saveObject(
-			object: array_merge($motionData, $merged),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $motionId
-			)
+			object: array_merge($motionData, ['text' => $updatedText]),
+			register: 'decidiq',
+			schema: 'decision',
+			uuid: $motionId,
 		);
 
 	}//end applyAmendment()

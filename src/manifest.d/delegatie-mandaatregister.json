@@ -16,17 +16,13 @@
 			"route": "/authority-delegations",
 			"type": "index",
 			"title": "Delegations & mandates",
-			"_note": "spec: openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export",
+			"_note": "spec: openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-004-register-views-per-delegans-per-delegataris-in-force-on-date-search-csv-export",
 			"config": {
 				"register": "decidiq",
 				"schema": "authority-delegation",
 				"sortKey": "@self.created",
 				"sortOrder": "desc",
 				"subscribe": false,
-				"importTemplate": true,
-				"importMapping": true,
-				"importCheckFirst": true,
-				"_importNote": "spec: openspec/changes/archive/2026-11-28-delegated-authority-check/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first. A mandate matrix (one row per delegation: who, which acts, which ceiling, from when) is imported through OpenRegister's import: the empty template carries the schema's columns, each column of the file is mapped to a field or left out, and the file can be checked first (dryRun) before anything is saved.",
 				"_note": "Delegatie- en mandaatregister index (REQ-DMR-004). Columns type/delegans/delegataris/onderwerp/geldigVanaf/geldigTot/status; quick filters on status and type. Per-delegans (body or role), per-delegataris (body, function, or person), full-text search over onderwerp/beperkingen/delegataris description, and the 'geldig op' in-force-on-date filter (status van-kracht AND geldigVanaf <= X AND (geldigTot empty OR geldigTot >= X)) are wired as a pure OR list query by Task 4 — no per-row resolution service, no N+1. CSV export via the shared ExportService + CnMassExportDialog (mass-export exposed by the index chrome) includes type, delegans, delegataris, onderwerp, financieelPlafond, wettelijke grondslag, besluit, geldigheid, and status.",
 				"quickFilterMode": "dropdown",
 				"quickFilterMultiple": true,
@@ -42,17 +38,7 @@
 						"label": "Volmacht",
 						"filter": { "type": "power-of-attorney" }
 					},
-					{ "label": "Machtiging", "filter": { "type": "authorisation" } },
-					{
-						"label": "In force today",
-						"_note": "REQ-DMR-004 'geldig op' for today as one OR list query: in force, valid from today or earlier, and valid until today or later or open-ended (validTo[orNull]). Any other date: the In force on date choice above the list (InForceOnDateFilter) writes the same four keys for that day.",
-						"filter": {
-							"status": "effective",
-							"validFrom[lte]": "@today",
-							"validTo[gte]": "@today",
-							"validTo[orNull]": true
-						}
-					}
+					{ "label": "Machtiging", "filter": { "type": "authorisation" } }
 				],
 				"columns": [
 					{ "key": "type", "label": "Type", "widget": "badge" },
@@ -73,14 +59,6 @@
 						"primary": true
 					}
 				],
-				"statRow": [
-					{
-						"id": "in-force-on-date",
-						"type": "InForceOnDateFilter",
-						"title": "",
-						"_note": "REQ-DMR-004 'geldig op' for any day: choosing a day writes status effective, validFrom[lte], validTo[gte] and validTo[orNull] for that day into the address, which the index merges into its list fetch (one OpenRegister query). Clearing it takes the four keys off and keeps the other filters."
-					}
-				],
 				"showMassExport": true,
 				"sidebar": { "enabled": true, "showMetadata": true },
 				"documentationUrl": "https://decidiq.conduction.nl"
@@ -91,45 +69,11 @@
 			"route": "/authority-delegations/:id",
 			"type": "detail",
 			"title": "Delegation / mandate",
-			"_note": "spec: openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free",
+			"_note": "spec: openspec/changes/delegatie-mandaatregister/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-003-ondermandaat-chains-are-permitted-displayed-and-cycle-free",
 			"config": {
 				"register": "decidiq",
 				"schema": "authority-delegation",
-				"actionsFrom": "openregister",
-				"actionsInclude": [ "revoke" ],
-				"_note": "BevoegdheidstoedelingDetail (REQ-DMR-003/004/005/006). Toedeling data leads 8-wide, publication stacked right; the linked delegans/delegatarisBody/delegatarisPersoon/besluit/ingetrokkenDoor/parentToedeling render as resolved references in the data + Related widgets. The Related widget also surfaces the ondermandaat chain (parent link + list of ondermandaten, keyboard-navigable, depth walked from the loaded chain, never stored) and the reverse lookup of decisions referencing this toedeling as bevoegdheidsgrondslag (REQ-DMR-006). Files leaf for the scanned mandaatbesluit PDF. Audit trail is a sidebar tab. The publish/withdraw header actions PATCH publicationDate/depublicationDate on the live object (REQ-DMR-005); the decisions list is the REQ-DMR-006 reverse lookup. Revoke (REQ-DMR-002) is the OpenRegister action `revoke` (register fragment 148): offered while the delegation is in force, it asks for the revoking decision and saves status withdrawn with withdrawnBy in one write.",
-				"headerActions": [
-					{
-						"id": "publish",
-						"type": "api-call",
-						"label": "Publish",
-						"icon": "Earth",
-						"method": "PATCH",
-						"url": "/apps/openregister/api/objects/decidiq/authority-delegation/@objectId",
-						"payload": { "publicationDate": "@now", "depublicationDate": null },
-						"confirm": true,
-						"confirmTitle": "Publish this delegation or mandate?",
-						"confirmMessage": "Anyone can then read it on the public register, including later changes such as a withdrawal.",
-						"successMessage": "Published on the public register.",
-						"errorMessage": "Could not publish it.",
-						"visibleWhen": { "any": [ { "field": "publicationDate", "op": "empty" }, { "field": "depublicationDate", "op": "notEmpty" } ] }
-					},
-					{
-						"id": "withdraw-publication",
-						"type": "api-call",
-						"label": "Withdraw from the public register",
-						"icon": "EarthOff",
-						"method": "PATCH",
-						"url": "/apps/openregister/api/objects/decidiq/authority-delegation/@objectId",
-						"payload": { "depublicationDate": "@now" },
-						"confirm": true,
-						"confirmTitle": "Withdraw it from the public register?",
-						"confirmMessage": "The public can no longer read it. Its record and status stay as they are.",
-						"successMessage": "Withdrawn from the public register.",
-						"errorMessage": "Could not withdraw it.",
-						"visibleWhen": { "all": [ { "field": "publicationDate", "op": "notEmpty" }, { "field": "depublicationDate", "op": "empty" } ] }
-					}
-				],
+				"_note": "BevoegdheidstoedelingDetail (REQ-DMR-003/004/005/006). Toedeling data leads 8-wide, publication stacked right; the linked delegans/delegatarisBody/delegatarisPersoon/besluit/ingetrokkenDoor/parentToedeling render as resolved references in the data + Related widgets. The Related widget also surfaces the ondermandaat chain (parent link + list of ondermandaten, keyboard-navigable, depth walked from the loaded chain — never stored) and the reverse lookup of decisions referencing this toedeling as bevoegdheidsgrondslag (REQ-DMR-006). Files leaf for the scanned mandaatbesluit PDF. Audit trail is a sidebar tab. The publish/withdraw actions (setting publicationDate/depublicationDate) and the chain display are wired by Tasks 4-5.",
 				"widgets": [
 					{
 						"id": "toedeling-data",
@@ -169,27 +113,6 @@
 							"detailRoute": "AuthorityDelegationDetail",
 							"decisionRoute": "DecisionDetail"
 						}
-					},
-					{
-						"id": "toedeling-decisions",
-						"type": "object-list",
-						"title": "Decisions taken under it",
-						"icon": "Gavel",
-						"_note": "REQ-DMR-006 reverse lookup: the decisions that name this delegation or mandate as their authorityBasis ('genomen krachtens'). Documentation only.",
-						"content": {
-							"register": "decidiq",
-							"schema": "decision",
-							"filter": { "authorityBasis": "@objectId" },
-							"sort": { "field": "decisionDate", "dir": "desc" },
-							"columns": [
-								{ "key": "title", "label": "Title", "widget": "link" },
-								{ "key": "decisionDate", "label": "Date", "widget": "date" },
-								{ "key": "lifecycle", "label": "Status", "widget": "badge" }
-							],
-							"limit": 10,
-							"emptyText": "No decision names this delegation or mandate as the authority it was taken under.",
-							"rowRoute": "DecisionDetail"
-						}
 					}
 				],
 				"layout": [
@@ -222,14 +145,6 @@
 						"widgetId": "toedeling-chain",
 						"gridX": 0,
 						"gridY": 9,
-						"gridWidth": 12,
-						"gridHeight": 4
-					},
-					{
-						"id": "5",
-						"widgetId": "toedeling-decisions",
-						"gridX": 0,
-						"gridY": 13,
 						"gridWidth": 12,
 						"gridHeight": 4
 					}

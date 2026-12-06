@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
+ * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -26,11 +26,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
+use OCA\Decidiq\AppInfo\Application;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -42,9 +39,9 @@ use Throwable;
  * Stateless service that sends voting round results to the ORI 1.0 API endpoint
  * as JSON-LD. Publication is skipped silently when no endpoint is configured.
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
+ * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3
  */
-class OriPublicationService implements OriPublicationServiceInterface {
+class OriPublicationService {
 	/**
 	 * Construct the OriPublicationService.
 	 *
@@ -54,7 +51,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 * @param LoggerInterface $logger Logger interface
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -68,12 +65,12 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	/**
 	 * Get the configured ORI endpoint URL.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3
 	 *
 	 * @return string|null The URL or null if not configured
 	 */
 	private function getEndpoint(): ?string {
-		$endpoint = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ori_endpoint', '');
+		$endpoint = $this->appConfig->getValueString(Application::APP_ID, 'ori_endpoint', '');
 		if (empty($endpoint) === false) {
 			return $endpoint;
 		}
@@ -126,17 +123,35 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @param string $votingRoundId UUID of the VotingRound to publish
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3.1
 	 *
 	 * @return void
 	 */
 	public function publish(string $votingRoundId): void {
-		if ($this->passesDenyList() === false) {
+		// Structural publication deny-list (meeting-transcription-ai-minutes
+		// task 2.7): refuse before any payload is built if the target type is
+		// never publishable. VotingRound is publishable today; the guard is the
+		// single enforcement seam so the deny-list home stays exercised and the
+		// publish-decisions change extends the same list.
+		// @spec openspec/specs/meeting-transcription/spec.md
+		try {
+			$eligibility = $this->container->get(\OCA\Decidiq\Service\PublicationEligibilityService::class);
+			$eligibility->assertPublishable(schemaSlug: 'voting-round');
+		} catch (\DomainException $e) {
+			$this->logger->warning('Decidiq ORI: publication refused by deny-list — ' . $e->getMessage());
+			return;
+		} catch (Throwable) {
+			// Eligibility service unavailable (very old container): do not block
+			// the existing publish path on a missing optional guard.
+		}
+
+		$endpoint = $this->getEndpoint();
+		if ($endpoint === null) {
 			return;
 		}
 
-		$endpoint = $this->publishEndpoint();
-		if ($endpoint === null) {
+		if ($this->isValidOriEndpoint(url: $endpoint) === false) {
+			$this->logger->warning("Decidiq ORI: endpoint '$endpoint' failed safety validation — publication skipped");
 			return;
 		}
 
@@ -152,8 +167,26 @@ class OriPublicationService implements OriPublicationServiceInterface {
 
 			$roundData = $roundObject->getObject();
 
-			$body = $this->oriBody(votingRoundId: $votingRoundId, roundData: $roundData);
-			$headers = $this->oriHeaders();
+			$payload = $this->buildJsonLd(votingRoundId: $votingRoundId, roundData: $roundData);
+
+			$body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			if ($body === false) {
+				throw new RuntimeException('JSON encoding of ORI payload failed: ' . json_last_error_msg());
+			}
+
+			// #320: Attach the configurable ORI bearer token when set.
+			// The secret is stored in IAppConfig under key 'ori_bearer_secret'.
+			// When not configured the Authorization header is omitted (ORI endpoints
+			// that require auth will return 401, surfacing a configuration gap).
+			$headers = [
+				'Content-Type' => 'application/ld+json',
+				'Accept' => 'application/json',
+			];
+
+			$bearerSecret = $this->appConfig->getValueString(Application::APP_ID, 'ori_bearer_secret', '');
+			if ($bearerSecret !== '') {
+				$headers['Authorization'] = 'Bearer ' . $bearerSecret;
+			}
 
 			$client = $this->clientService->newClient();
 			$client->post(
@@ -168,10 +201,9 @@ class OriPublicationService implements OriPublicationServiceInterface {
 			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
 			$this->objectService->saveObject(
 				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-					uuid: $votingRoundId
-				)
+				register: 'decidiq',
+				schema: 'voting-round',
+				uuid: $votingRoundId,
 			);
 
 			$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
@@ -187,109 +219,12 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	}//end publish()
 
 	/**
-	 * Whether the publication deny-list lets a voting round be published.
-	 *
-	 * Structural publication deny-list (meeting-transcription-ai-minutes task 2.7):
-	 * refuse before any payload is built if the target type is never publishable.
-	 * VotingRound is publishable today; the guard is the single enforcement seam so
-	 * the deny-list home stays exercised and the publish-decisions change extends
-	 * the same list. When the eligibility service is unavailable (very old
-	 * container) the existing publish path is not blocked on a missing optional guard.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/meeting-transcription/spec.md
-	 */
-	private function passesDenyList(): bool {
-		try {
-			$eligibility = $this->container->get(\OCA\Decidiq\Service\PublicationEligibilityService::class);
-			$eligibility->assertPublishable(schemaSlug: 'voting-round');
-		} catch (\DomainException $e) {
-			$this->logger->warning('Decidiq ORI: publication refused by deny-list — ' . $e->getMessage());
-			return false;
-		} catch (Throwable) {
-			return true;
-		}
-
-		return true;
-	}//end passesDenyList()
-
-	/**
-	 * The configured ORI endpoint when it passes the safety validation, else null.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
-	 */
-	private function publishEndpoint(): ?string {
-		$endpoint = $this->getEndpoint();
-		if ($endpoint === null) {
-			return null;
-		}
-
-		if ($this->isValidOriEndpoint(url: $endpoint) === false) {
-			$this->logger->warning("Decidiq ORI: endpoint '$endpoint' failed safety validation — publication skipped");
-			return null;
-		}
-
-		return $endpoint;
-	}//end publishEndpoint()
-
-	/**
-	 * The JSON-LD body for a voting round.
-	 *
-	 * @param string               $votingRoundId The round.
-	 * @param array<string, mixed> $roundData     Its data.
-	 *
-	 * @return string
-	 *
-	 * @throws RuntimeException When the payload cannot be encoded.
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
-	 */
-	private function oriBody(string $votingRoundId, array $roundData): string {
-		$payload = $this->buildJsonLd(votingRoundId: $votingRoundId, roundData: $roundData);
-
-		$body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-		if ($body === false) {
-			throw new RuntimeException('JSON encoding of ORI payload failed: ' . json_last_error_msg());
-		}
-
-		return $body;
-	}//end oriBody()
-
-	/**
-	 * The request headers, with the configurable ORI bearer token when set (#320).
-	 *
-	 * The secret is stored in IAppConfig under key 'ori_bearer_secret'. When not
-	 * configured the Authorization header is omitted (ORI endpoints that require
-	 * auth will return 401, surfacing a configuration gap).
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
-	 */
-	private function oriHeaders(): array {
-		$headers = [
-			'Content-Type' => 'application/ld+json',
-			'Accept' => 'application/json',
-		];
-
-		$bearerSecret = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ori_bearer_secret', '');
-		if ($bearerSecret !== '') {
-			$headers['Authorization'] = 'Bearer ' . $bearerSecret;
-		}
-
-		return $headers;
-	}//end oriHeaders()
-
-	/**
 	 * Build a JSON-LD payload following the ORI 1.0 standard for a VotingRound.
 	 *
 	 * @param string $votingRoundId UUID of the VotingRound
 	 * @param array<string,mixed> $roundData VotingRound object data
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3.1
 	 *
 	 * @return array<string,mixed> JSON-LD payload
 	 */
@@ -324,7 +259,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @param string $votingRoundId UUID of the VotingRound
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-3.1
 	 *
 	 * @return string 'not_configured' | 'published' | 'pending'
 	 */

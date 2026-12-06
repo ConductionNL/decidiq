@@ -33,12 +33,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -47,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
  */
-class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterface {
+class BoardEvaluationScoreService {
 
 	/**
 	 * Default minimum-respondent threshold when a BoardEvaluation does not
@@ -102,26 +97,13 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @param ContainerInterface $container The DI container (lazy ObjectService lookup)
 	 * @param LoggerInterface $logger Diagnostic logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Pure computation: per-dimension Likert means, overall score, free-text
@@ -134,10 +116,12 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @param int $invitedMemberCount Number of invited members (roster size)
 	 * @param int $minRespondents Minimum respondents required to expose breakdowns
 	 *
-	 * @return array<string, mixed> Keys: overallScore (float|null), respondentCount,
-	 *                              invitedMemberCount, minRespondentThreshold (int), thresholdMet,
-	 *                              suppressed (bool), dimensionScores (float per dimension, or null),
-	 *                              themes (word counts per dimension, or null), computedAt (string).
+	 * @return array<string, mixed> {
+	 *                              overallScore: float|null, respondentCount: int, invitedMemberCount: int,
+	 *                              minRespondentThreshold: int, thresholdMet: bool, suppressed: bool,
+	 *                              dimensionScores: array<string,float>|null, themes: array<string,array<int,array{word:string,count:int}>>|null,
+	 *                              computedAt: string
+	 *                              }
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
@@ -185,8 +169,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @param string $evaluationId UUID of the BoardEvaluation
 	 *
-	 * @return array<string, mixed> Keys: success (bool), and optionally message (string)
-	 *                              and evaluation (array).
+	 * @return array<string, mixed> {success: bool, message?: string, evaluation?: array}
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
@@ -197,14 +180,14 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+			$entity = $objectService->find(id: $evaluationId, register: 'decidiq', schema: 'board-evaluation');
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
 
 			$evaluation = $entity->jsonSerialize();
 			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-				return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
+				return ['success' => false, 'message' => 'Only an open evaluation can be closed.'];
 			}
 
 			$objectService->setRegister('decidiq');
@@ -260,10 +243,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 			$evaluation['respondedCount'] = $summary['respondentCount'];
 
-			$saved = $objectService->saveObject(
-				object: $evaluation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
-			);
+			$saved = $objectService->saveObject(register: 'decidiq', schema: 'board-evaluation', object: $evaluation);
 
 			return [
 				'success' => true,
@@ -437,7 +417,15 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @return array<string, mixed>
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
+		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
+			return $saved->jsonSerialize();
+		}
+
+		if (is_array($saved) === true) {
+			return $saved;
+		}
+
+		return $fallback;
 	}//end normaliseSaved()
 
 	/**

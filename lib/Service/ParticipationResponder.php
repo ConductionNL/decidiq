@@ -40,24 +40,19 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Exception\ParticipationValidationException;
-use OCA\Decidiq\Exception\ParticipationWindowClosedException;
-use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 
 /**
  * Guards and response-maps citizen-participation service calls.
  *
  * @spec openspec/specs/citizen-participation/spec.md
  */
-class ParticipationResponder implements ParticipationResponderInterface {
+class ParticipationResponder {
 	/**
 	 * Constructor for ParticipationResponder.
 	 *
 	 * @param ParticipationStaffGuard $staffGuard Actor + staff authority
-	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -65,21 +60,9 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 */
 	public function __construct(
 		private readonly ParticipationStaffGuard $staffGuard,
-		private readonly ?IL10N $l10n=null,
 	) {
 
 	}//end __construct()
-
-	/**
-	 * A message in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Run a staff-guarded service call and map its outcome to a response.
@@ -111,7 +94,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @return string|null The acting UID, or null when no user is signed in.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function currentUid(): ?string {
 		return $this->staffGuard->currentUid();
@@ -128,7 +111,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
+	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
 	public function citizenAction(callable $operation, ?string $uid, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {
 		if ($uid === null) {
@@ -153,7 +136,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 		}
 
 		if ($this->staffGuard->isStaff() === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Governance-body authority required')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => 'Governance-body authority required'], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
@@ -178,12 +161,8 @@ class ParticipationResponder implements ParticipationResponderInterface {
 			}
 
 			return new JSONResponse($payload, $status);
-		} catch (\RuntimeException | \InvalidArgumentException $e) {
-			// A refusal the service worded for the reader: relay it.
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $this->statusForException(e: $e));
 		} catch (\Throwable $e) {
-			// Anything else is a failure, not a refusal: never relay its own text.
-			return new JSONResponse(['message' => $this->translate(text: 'The action could not be completed.')], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => $e->getMessage()], $this->statusForException(e: $e));
 		}
 
 	}//end respond()
@@ -191,25 +170,14 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	/**
 	 * Map a service exception to an HTTP status code.
 	 *
-	 * The two participation exceptions are checked first because each extends
-	 * one of the generic classes below it: a value that fails validation is 422
-	 * and an action outside its window is 400, as the p3-citizen-participation
-	 * scenarios state. Every other \InvalidArgumentException stays 400 and
-	 * everything else stays 409.
-	 *
 	 * @param \Throwable $e The thrown exception.
 	 *
 	 * @return int The HTTP status.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
 	private function statusForException(\Throwable $e): int {
-		if ($e instanceof ParticipationValidationException) {
-			return Http::STATUS_UNPROCESSABLE_ENTITY;
-		}
-
-		if ($e instanceof ParticipationWindowClosedException || $e instanceof \InvalidArgumentException) {
+		if ($e instanceof \InvalidArgumentException) {
 			return Http::STATUS_BAD_REQUEST;
 		}
 

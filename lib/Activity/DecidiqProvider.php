@@ -25,12 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Activity;
 
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\DecidiqProviderInterface;
+use OCA\Decidiq\AppInfo\Application;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\Activity\IProvider;
-use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 
@@ -44,7 +42,7 @@ use OCP\L10N\IFactory;
  *
  * @spec openspec/specs/nextcloud-integration/spec.md
  */
-class DecidiqProvider implements IProvider, DecidiqProviderInterface {
+class DecidiqProvider implements IProvider {
 
 	/**
 	 * Subject identifier: a decision was recorded in a live meeting.
@@ -52,6 +50,13 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 * @var string
 	 */
 	public const SUBJECT_DECISION_RECORDED = 'decision_recorded';
+
+	/**
+	 * Subject identifier: a decision status changed to published.
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_DECISION_PUBLISHED = 'decision_published';
 
 	/**
 	 * Subject identifier: a meeting lifecycle transition completed.
@@ -102,52 +107,18 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null) {
-		if ($event->getApp() !== AppIdentity::APP_ID
+		if ($event->getApp() !== Application::APP_ID
 			|| $event->getType() !== GovernanceSetting::TYPE_GOVERNANCE
 		) {
 			throw new UnknownActivityException('Not a Decidiq governance event');
 		}
 
-		$l10n = $this->languageFactory->get(AppIdentity::APP_ID, $language);
-		[$plain, $rich] = $this->subjectLines(l10n: $l10n, event: $event);
-
-		$params = $event->getSubjectParameters();
-		$link = $this->buildDeepLink(params: $params);
-
-		$event->setParsedSubject($plain);
-		$event->setRichSubject($rich, $this->richParameters(params: $params, link: $link));
-
-		if ($link !== '') {
-			$event->setLink($link);
-		}
-
-		$event->setIcon(
-			$this->urlGenerator->getAbsoluteURL(
-				$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')
-			)
-		);
-
-		return $event;
-	}//end parse()
-
-	/**
-	 * The plain and the rich subject line of a governance event, translated.
-	 *
-	 * @param IL10N  $l10n  The translator for the reader's language
-	 * @param IEvent $event The event
-	 *
-	 * @return array{0: string, 1: string} The plain and the rich line.
-	 *
-	 * @throws UnknownActivityException When the subject is not one of Decidiq's
-	 *
-	 * @spec openspec/specs/nextcloud-integration/spec.md
-	 */
-	private function subjectLines(IL10N $l10n, IEvent $event): array {
+		$l10n = $this->languageFactory->get(Application::APP_ID, $language);
 		$params = $event->getSubjectParameters();
 		$title = (string)($params['title'] ?? '');
 		$status = (string)($params['status'] ?? '');
 
-		return match ($event->getSubject()) {
+		[$plain, $rich] = match ($event->getSubject()) {
 			self::SUBJECT_DECISION_RECORDED => [
 				$l10n->t('Decision "%1$s" was recorded', [$title]),
 				$l10n->t('Decision {object} was recorded'),
@@ -172,28 +143,34 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 				'Unknown Decidiq activity subject: ' . $event->getSubject()
 			),
 		};// End match.
-	}//end subjectLines()
 
-	/**
-	 * The rich subject's `object` parameter: the highlighted record and its link.
-	 *
-	 * @param array<string,mixed> $params The event subject parameters
-	 * @param string              $link   The deep link, or ''
-	 *
-	 * @return array<string, array<string, string>> The rich parameters.
-	 *
-	 * @spec openspec/specs/nextcloud-integration/spec.md
-	 */
-	private function richParameters(array $params, string $link): array {
-		return [
-			'object' => [
-				'type' => 'highlight',
-				'id' => (string)($params['uuid'] ?? ''),
-				'name' => (string)($params['title'] ?? ''),
-				'link' => $link,
-			],
-		];
-	}//end richParameters()
+		$link = $this->buildDeepLink(params: $params);
+
+		$event->setParsedSubject($plain);
+		$event->setRichSubject(
+			$rich,
+			[
+				'object' => [
+					'type' => 'highlight',
+					'id' => (string)($params['uuid'] ?? ''),
+					'name' => $title,
+					'link' => $link,
+				],
+			]
+		);
+
+		if ($link !== '') {
+			$event->setLink($link);
+		}
+
+		$event->setIcon(
+			$this->urlGenerator->getAbsoluteURL(
+				$this->urlGenerator->imagePath(Application::APP_ID, 'app-dark.svg')
+			)
+		);
+
+		return $event;
+	}//end parse()
 
 	/**
 	 * Build the absolute deep link into the Decidiq SPA for an event.
@@ -212,7 +189,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 		}
 
 		return $this->urlGenerator->getAbsoluteURL(
-			'/apps/' . AppIdentity::APP_ID . '/#/' . $segment . '/' . $uuid
+			'/apps/' . Application::APP_ID . '/#/' . $segment . '/' . $uuid
 		);
 
 	}//end buildDeepLink()

@@ -26,10 +26,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Container\ContainerInterface;
@@ -200,10 +196,9 @@ class TranscriptRetentionJob extends TimedJob {
 		$transcript['retentionState'] = $currentState;
 		$objectService->saveObject(
 			object: $transcript,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'transcript'),
-				uuid: $this->objectId(object: $transcript)
-			)
+			register: 'decidiq',
+			schema: 'transcript',
+			uuid: $this->objectId(object: $transcript)
 		);
 
 		$this->appendAudit(meetingId: $meetingId, deleted: $deleted, policy: $policy);
@@ -275,12 +270,12 @@ class TranscriptRetentionJob extends TimedJob {
 			$body = $this->fetchObject(objectService: $objectService, id: (string)$bodyId, schema: 'governance-body');
 		}
 
-		$policy = (string)($body['transcriptRetentionPolicy'] ?? self::DEFAULT_POLICY);
+		$policy = (string)(($body['transcriptRetentionPolicy'] ?? null) ?? self::DEFAULT_POLICY);
 		if (in_array($policy, self::POLICIES, true) === false) {
 			$policy = self::DEFAULT_POLICY;
 		}
 
-		$days = (int)($body['transcriptRetentionDays'] ?? self::DEFAULT_DAYS);
+		$days = (int)(($body['transcriptRetentionDays'] ?? null) ?? self::DEFAULT_DAYS);
 		if ($days < 0) {
 			$days = self::DEFAULT_DAYS;
 		}
@@ -402,7 +397,7 @@ class TranscriptRetentionJob extends TimedJob {
 	 */
 	private function appendAudit(string $meetingId, array $deleted, string $policy): void {
 		try {
-			$auditLog = $this->container->get(AuditLogServiceInterface::class);
+			$auditLog = $this->container->get(\OCA\Decidiq\Service\AuditLogService::class);
 			// 'transcript-retention-purge' is a member of AuditLogService::ACTIONS;
 			// the dotted 'transcript.retention.purge' this used to send never was,
 			// so every retention purge audit append failed with "Unknown action".
@@ -434,7 +429,7 @@ class TranscriptRetentionJob extends TimedJob {
 	 */
 	private function fetchObject(object $objectService, string $id, string $schema): ?array {
 		try {
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $objectService->find(id: $id, register: 'decidiq', schema: $schema);
 		} catch (\Throwable) {
 			return null;
 		}
@@ -506,7 +501,7 @@ class TranscriptRetentionJob extends TimedJob {
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
 	private function objectId(array $object): ?string {
-		$id = (string)($object['id'] ?? $object['@self']['id'] ?? '');
+		$id = (string)(($object['id'] ?? ($object['@self']['id'] ?? null)) ?? '');
 		if ($id === '') {
 			return null;
 		}

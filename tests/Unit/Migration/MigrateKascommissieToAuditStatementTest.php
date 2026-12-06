@@ -23,8 +23,6 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The copy from `vve-configuration` onto `body-governance-configuration`.
@@ -367,9 +365,7 @@ class MigrateKascommissieToAuditStatementTest extends TestCase {
 			 *
 			 * @return array<string,mixed> The payload.
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			public function saveObject(string $register, string $schema, array $object): array {
 				$this->saved[] = $object;
 
 				return $object;
@@ -385,10 +381,7 @@ class MigrateKascommissieToAuditStatementTest extends TestCase {
 			 *
 			 * @return void
 			 */
-			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): void {
-				$register = $deletion->target->register;
-				$schema = $deletion->target->schema;
-				$uuid = $deletion->uuid;
+			public function deleteObject(string $register, string $schema, string $uuid): void {
 				$this->deleteCalls++;
 
 			}//end deleteObject()

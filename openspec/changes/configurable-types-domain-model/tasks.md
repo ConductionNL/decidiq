@@ -41,7 +41,7 @@ collapsing 24 schemas in one commit would do the same.
 - [x] 1.21 `RunningProcessesWidget` margin — fixed as a **defect class**: every decidiq-local dashboard widget insets 0px where shared-lib widgets inset ~17px
 - [x] 1.22 Dashboard reorder — the two KPI-shaped widgets stranded at `gridY 14`/`18` move into the KPI band at the top
 - [x] 1.23 Meeting index calendar view — decidiq-local toggle, no shared-library edit
-- [x] 1.24 (settled by the board and the shared library, 5 Dec: `DcDashboard` on design-system main draws the KPI cards and the dashboard widgets without icons, so nothing on decidiq's dashboard asks for a colour; a widget that does show a header icon gets the theme colour from nextcloud-vue `CnWidgetWrapper` `titleIconVariant`, default `primary`, already in the pinned 2.312.0-dev.7. No decidiq code. Seen live on NC 34 + PostgreSQL 16 with the municipality set.) Coloured widget icons — **not done here.** Comes free from the shared `nextcloud-vue` change owned by another agent this wave
+- [ ] 1.24 Coloured widget icons — **not done here.** Comes free from the shared `nextcloud-vue` change owned by another agent this wave
 
 ### Nav
 
@@ -49,33 +49,33 @@ collapsing 24 schemas in one commit would do the same.
 
 ## Stage 2 — collapse the agenda-item schemas (follow-up)
 
-- [x] 2.1 (delivered by `questions-as-agenda-items` and `documents-as-agenda-items`: the types are seeded per example set in `lib/Settings/profiles/`; the audit-committee report went to `AuditStatement` through `generic-audit-statement` instead) Seed five `AgendaItemType` objects replacing `MondelingeVraag`, `Interpellatieverzoek`, `IngekomenStuk`, `Raadsinformatiebrief`, `KascommissieVerklaring`
-- [x] 2.2 (delivered: `MigrateQuestionsToAgendaItems`, `MigrateDocumentsToAgendaItems` and `MigrateKascommissieToAuditStatement`, each counted and registered in `appinfo/info.xml`) Migrate existing objects of those five schemas onto `AgendaItem` + type; report a **count**, treat `0` as failure
-- [x] 2.3 (delivered: the five schemas are superseded non-destructively in fragments 75, 76 and 85 and their menu leaves are gone from `src/manifest.json` and `src/menu-layout.simple.json`) Retire the five schemas and their five menu leaves; keep every route resolvable (gate-53 / ADR-044)
-- [x] 2.4 (delivered by `questions-as-agenda-items`, fragment 76) Retire `VragenuurConfiguratie` into `AgendaItemType`
+- [ ] 2.1 Seed five `AgendaItemType` objects replacing `MondelingeVraag`, `Interpellatieverzoek`, `IngekomenStuk`, `Raadsinformatiebrief`, `KascommissieVerklaring`
+- [ ] 2.2 Migrate existing objects of those five schemas onto `AgendaItem` + type; report a **count**, treat `0` as failure
+- [ ] 2.3 Retire the five schemas and their five menu leaves; keep every route resolvable (gate-53 / ADR-044)
+- [ ] 2.4 Retire `VragenuurConfiguratie` into `AgendaItemType`
 
 ## Stage 3 — retire the retirement schedule (follow-up)
 
-- [x] 3.1 (delivered by `bodies-term-of-office-and-step-down`: `src/utils/stepDownSchedule.js` and `StepDownScheduleWidget` compute it on read from memberships and position holds, nothing stored) Build the derived retirement-schedule view over `Membership.endDate` ∪ `PositionHold.endDate`
-- [x] 3.2 (decided otherwise by `retire-the-unbuilt-rooster`: `RoosterRegel` was a projection no writer ever filled, so its rows are not copied; the term rules it derived from moved onto `PositionType` through `MigrateTermRulesToPositionTypes`) Migrate `RoosterRegel` rows onto `PositionHold`, counted
-- [x] 3.3 (delivered by `retire-the-unbuilt-rooster`, fragment 80) Retire `RoosterVanAftreden`, `RoosterRegel`, `TermijnRegeling`
-- [ ] 3.4 (left: no stored schedule carries these dates any more, but there is no exported schedule artifact yet to move them onto; this waits on a schedule export) Move `publicationDate`/`depublicationDate` onto the export artifact
-- [x] 3.5 (done: `BodyParticipation` is superseded in fragment 99-participations-are-compositions, its rows copied by the counted `MigrateParticipationsToCompositions`, and `BodyParticipationsTab`, `BodyParticipationDialog`, `MemberAddDialog` and `src/utils/bodyParticipations.js` now read and write `representation` compositions; the municipality example set seeds compositions. 22 Nov: the writer is repointed and the migration is written. Fragment `99-positions-replace-posts` points `Decision.targetPosts` at `position-type` and marks `Post` superseded; enacting an appointment no longer writes `Membership.post` but a `position-hold` per paired membership (`AppointmentPositionHolds`, from the enactment day, appointed by the decision); the counted repair step `MigratePostsToPositions` copies each post onto a position type, each membership's post onto a hold (no start date invented) and repoints an appointment's targets only when every entry maps. Tests: `AppointmentPositionHoldsTest`, `MigratePostsToPositionsTest`, `PositionsReplacePostsRegisterTest`, `DecisionLifecycleServiceTest`. 22 Nov, second PR: the corporate, municipality and works-council profiles and the Zuiddrecht example set seed position types and position holds instead of `post` rows and `Membership.post`, and `Post` is inactive (`hardDelete: false`, so stored rows stay readable). `Membership.post` stays declared for the rows the migration reads) Supersede `Post` and `BodyParticipation`
+- [ ] 3.1 Build the derived retirement-schedule view over `Membership.endDate` ∪ `PositionHold.endDate`
+- [ ] 3.2 Migrate `RoosterRegel` rows onto `PositionHold`, counted
+- [ ] 3.3 Retire `RoosterVanAftreden`, `RoosterRegel`, `TermijnRegeling`
+- [ ] 3.4 Move `publicationDate`/`depublicationDate` onto the export artifact
+- [ ] 3.5 Supersede `Post` and `BodyParticipation`
 
 ## Stage 4 — competence enforcement (follow-up, security-reviewed)
 
-- [x] 4.1 `DecisionCompetenceGuard::assertCompetent()` — throws, never returns nullable
-- [x] 4.2 Invoke it from the decision write path **before** persistence
-- [x] 4.3 Test that fails when the *call* is removed, not only when the guard is
-- [x] 4.4 Run `hydra-gate-orphan-auth`, `hydra-gate-unsafe-auth-resolver`, `hydra-gate-no-admin-idor`, `hydra-gate-semantic-auth`
-- [x] 4.5 No implicit competence: a type with no `competentBody` falls back to the meeting's body, else refuses
+- [ ] 4.1 `DecisionCompetenceGuard::assertCompetent()` — throws, never returns nullable
+- [ ] 4.2 Invoke it from the decision write path **before** persistence
+- [ ] 4.3 Test that fails when the *call* is removed, not only when the guard is
+- [ ] 4.4 Run `hydra-gate-orphan-auth`, `hydra-gate-unsafe-auth-resolver`, `hydra-gate-no-admin-idor`, `hydra-gate-semantic-auth`
+- [ ] 4.5 No implicit competence: a type with no `competentBody` falls back to the meeting's body, else refuses
 
 ## Stage 5 — humaniq handoff (not implemented here)
 
 - [x] 5.1 Inventory what decidiq holds and what humaniq already ships
 - [x] 5.2 Write `humaniq-handoff.md` — adopt onboarding/offboarding, move terms, delete the rooster
-- [x] 5.3 (cancelled 29 Nov 2026, FINISH-ORDER.md DECISIONS "configurable-types-domain-model 5.3/5.4 humaniq handoff" option (a): council seat onboarding is governance, not employment; decidiq keeps `OnboardingTraject`/`OffboardingTraject`, built and archived as member-onboarding on 24 Nov, and humaniq keeps Onboarding for employees. Nothing deleted, no humaniq proposal opened) ~~Open the proposal on humaniq's backlog, sequenced after `humaniq-rule-compliance-enforcement`~~
-- [x] 5.4 (cancelled with 5.3, same decision: nothing is deleted) ~~Delete decidiq's `OnboardingTraject` / `OffboardingTraject` once humaniq accepts~~
+- [ ] 5.3 Open the proposal on humaniq's backlog, sequenced after `humaniq-rule-compliance-enforcement`
+- [ ] 5.4 Delete decidiq's `OnboardingTraject` / `OffboardingTraject` once humaniq accepts
 
 ## Cancelled
 

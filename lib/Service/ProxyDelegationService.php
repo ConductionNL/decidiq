@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+ * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,15 +33,9 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\IAppConfig;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
-use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -50,9 +44,9 @@ use Throwable;
 /**
  * Proxy (volmacht) delegation on a VotingRound.
  *
- * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+ * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
  */
-class ProxyDelegationService implements ProxyDelegationServiceInterface {
+class ProxyDelegationService {
 	/**
 	 * Participant roles that may never receive a proxy.
 	 *
@@ -61,61 +55,29 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	private const NON_VOTING_ROLES = ['observer', 'guest'];
 
 	/**
-	 * App config key holding how many proxies one holder may hold.
-	 *
-	 * @var string
-	 */
-	public const MAX_PROXIES_CONFIG_KEY = 'max_proxies_per_holder';
-
-	/**
-	 * NL governance default: a member may hold at most 2 proxies.
-	 *
-	 * @var int
-	 */
-	public const MAX_PROXIES_DEFAULT = 2;
-
-	/**
 	 * Constructor for ProxyDelegationService.
 	 *
 	 * @param ContainerInterface $container The DI container (OpenRegister is resolved lazily)
 	 * @param LoggerInterface $logger Logger for fail-soft notification failures
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IAppConfig $appConfig App config holding the per-holder proxy cap
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
-		private readonly ?IL10N $l10n=null,
 	) {
 
 	}//end __construct()
 
 	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
 	 * Grant proxy: delegate voting right from one participant to another for a VotingRound.
 	 *
-	 * Validates that the receiver has a voting role (not observer/guest) and
-	 * holds fewer proxies in the round's meeting than the configured cap
-	 * (`decidiq`/`max_proxies_per_holder`, default 2); a round without a
-	 * meeting counts its own proxies only. Sends notification to the delegate.
+	 * Validates that the receiver has a voting role (not observer/guest).
+	 * Sends notification to the delegate.
 	 *
 	 * @param string $votingRoundId The voting round UUID
 	 * @param string $fromParticipantId The delegating participant UUID
@@ -123,20 +85,31 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
-	 * @throws \RuntimeException When the voting round does not exist
+	 * @throws \InvalidArgumentException When the receiver cannot receive proxies
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
-	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
 	 */
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
-			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
+			throw new InvalidArgumentException('Een deelnemer kan geen volmacht aan zichzelf verlenen');
 		}
 
 		$objectService = $this->objectService();
 
-		$toParticipant = $this->eligibleDelegate(objectService: $objectService, toParticipantId: $toParticipantId);
+		$toParticipantEntity = $objectService->find(id: $toParticipantId, register: 'decidiq', schema: 'participant');
+		$toParticipant = null;
+		if ($toParticipantEntity !== null) {
+			$toParticipant = $toParticipantEntity->jsonSerialize();
+		}
+
+		if ($toParticipant !== null) {
+			$role = strtolower($toParticipant['role'] ?? '');
+			if (in_array($role, self::NON_VOTING_ROLES, true) === true) {
+				throw new InvalidArgumentException(
+					"Deelnemer met rol '{$role}' kan geen volmacht ontvangen"
+				);
+			}
+		}
 
 		$proxyRecord = [
 			'fromParticipantId' => $fromParticipantId,
@@ -145,31 +118,22 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		];
 
-		// Store proxy as a structured note on the VotingRound. Without the round
-		// the held proxies cannot be counted, so the grant is refused.
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
-		if ($roundEntity === null) {
-			throw new RuntimeException('Voting round not found.');
+		// Store proxy as a structured note on the VotingRound.
+		$roundEntity = $objectService->find(id: $votingRoundId, register: 'decidiq', schema: 'voting-round');
+		$round = null;
+		if ($roundEntity !== null) {
+			$round = $roundEntity->jsonSerialize();
 		}
 
-		$round = $roundEntity->jsonSerialize();
-		$notes = ($round['notes'] ?? []);
-
-		$this->assertBelowProxyCap(
-			notes: $this->notesInMeeting(round: $round, votingRoundId: $votingRoundId),
-			fromParticipantId: $fromParticipantId,
-			toParticipantId: $toParticipantId
-		);
-
-		$notes[] = [
-			'title' => 'Proxy',
-			'body' => json_encode($proxyRecord),
-		];
-		$round['notes'] = $notes;
-		$objectService->saveObject(
-			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
-		);
+		if ($round !== null) {
+			$notes = ($round['notes'] ?? []);
+			$notes[] = [
+				'title' => 'Proxy',
+				'body' => json_encode($proxyRecord),
+			];
+			$round['notes'] = $notes;
+			$objectService->saveObject(register: 'decidiq', schema: 'voting-round', object: $round);
+		}
 
 		if ($toParticipant !== null) {
 			$this->notifyDelegate(
@@ -182,150 +146,6 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	}//end grantProxy()
 
 	/**
-	 * The receiving participant, or null when it does not exist. Refused when its
-	 * role cannot vote.
-	 *
-	 * @param object $objectService   OpenRegister's object service.
-	 * @param string $toParticipantId The participant receiving the proxy.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @throws InvalidArgumentException When the participant's role cannot vote.
-	 *
-	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
-	 */
-	private function eligibleDelegate(object $objectService, string $toParticipantId): ?array {
-		$toParticipantEntity = $objectService->find(id: $toParticipantId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participant'));
-		if ($toParticipantEntity === null) {
-			return null;
-		}
-
-		$toParticipant = $toParticipantEntity->jsonSerialize();
-		$role = strtolower($toParticipant['role'] ?? '');
-		if (in_array($role, self::NON_VOTING_ROLES, true) === true) {
-			throw new InvalidArgumentException(
-				$this->translate(text: "A participant with the role '%s' cannot receive a proxy.", parameters: [$role])
-			);
-		}
-
-		return $toParticipant;
-	}//end eligibleDelegate()
-
-	/**
-	 * Refuse the grant when the holder already holds the maximum number of proxies.
-	 *
-	 * Counts the distinct grantors whose proxy note names the holder; the
-	 * grantor of this request is left out, so a repeated grant does not count
-	 * twice.
-	 *
-	 * @param array<int,mixed> $notes The notes of every round the cap spans
-	 * @param string $fromParticipantId The delegating participant UUID
-	 * @param string $toParticipantId The receiving participant UUID
-	 *
-	 * @return void
-	 *
-	 * @throws \InvalidArgumentException When the holder has reached the cap
-	 *
-	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
-	 */
-	private function assertBelowProxyCap(array $notes, string $fromParticipantId, string $toParticipantId): void {
-		$grantors = [];
-		foreach ($notes as $note) {
-			if (is_array($note) === false || ($note['title'] ?? '') !== 'Proxy') {
-				continue;
-			}
-
-			$body = json_decode((string)($note['body'] ?? '{}'), true);
-			if (is_array($body) === false || ($body['toParticipantId'] ?? '') !== $toParticipantId) {
-				continue;
-			}
-
-			$grantor = (string)($body['fromParticipantId'] ?? '');
-			if ($grantor !== $fromParticipantId) {
-				$grantors[$grantor] = true;
-			}
-		}
-
-		$held = count($grantors);
-		$maxProxies = $this->maxProxiesPerHolder();
-		if ($held >= $maxProxies) {
-			throw new InvalidArgumentException(
-				$this->translate(
-					text: 'Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.',
-					parameters: [(string)$held, (string)$maxProxies]
-				)
-			);
-		}
-
-	}//end assertBelowProxyCap()
-
-	/**
-	 * The notes of the round and of every other round of its meeting.
-	 *
-	 * A round without a meeting contributes its own notes only. The other
-	 * rounds are read without RBAC or organisation scoping, so a round the
-	 * granting user cannot see still counts towards the cap.
-	 *
-	 * @param array<string,mixed> $round The voting round the proxy is granted on
-	 * @param string $votingRoundId The voting round UUID
-	 *
-	 * @return array<int,mixed> The notes the cap counts
-	 *
-	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
-	 */
-	private function notesInMeeting(array $round, string $votingRoundId): array {
-		$notes = ($round['notes'] ?? []);
-		$meetingId = ($round['meeting'] ?? '');
-		if (is_string($meetingId) === false || $meetingId === '') {
-			return $notes;
-		}
-
-		$rounds = $this->objectService->findAll(
-			config: ['filters' => ['register' => 'decidiq', 'schema' => 'voting-round', 'meeting' => $meetingId], 'limit' => 1000],
-			_rbac: false,
-			_multitenancy: false
-		);
-		foreach ($rounds as $entity) {
-			$other = $entity->jsonSerialize();
-			if (($other['id'] ?? '') === $votingRoundId || ($other['meeting'] ?? '') !== $meetingId) {
-				continue;
-			}
-
-			$notes = array_merge($notes, ($other['notes'] ?? []));
-		}
-
-		return $notes;
-
-	}//end notesInMeeting()
-
-	/**
-	 * Resolve the configured per-holder proxy cap.
-	 *
-	 * Values below 1 and lookup failures fall back to the default of 2, so a
-	 * misconfigured cap never disables the limit.
-	 *
-	 * @return int The maximum number of proxies one holder may hold
-	 *
-	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
-	 */
-	private function maxProxiesPerHolder(): int {
-		try {
-			$value = $this->appConfig->getValueInt('decidiq', self::MAX_PROXIES_CONFIG_KEY, self::MAX_PROXIES_DEFAULT);
-			if ($value >= 1) {
-				return $value;
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: max_proxies_per_holder config lookup failed, using default',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		return self::MAX_PROXIES_DEFAULT;
-
-	}//end maxProxiesPerHolder()
-
-	/**
 	 * Revoke proxy: remove proxy delegation before the round opens.
 	 *
 	 * @param string $votingRoundId The voting round UUID
@@ -335,22 +155,22 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @throws \RuntimeException When the round is already open
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
 	 */
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $objectService->find(id: $votingRoundId, register: 'decidiq', schema: 'voting-round');
 		$round = null;
 		if ($roundEntity !== null) {
 			$round = $roundEntity->jsonSerialize();
 		}
 
 		if ($round === null) {
-			throw new RuntimeException('Voting round not found.');
+			throw new RuntimeException("VotingRound {$votingRoundId} not found");
 		}
 
 		if (($round['openedAt'] ?? null) !== null) {
-			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
+			throw new RuntimeException('Stemronde is al geopend — volmacht kan niet meer worden ingetrokken');
 		}
 
 		$notes = ($round['notes'] ?? []);
@@ -369,10 +189,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		);
 
 		$round['notes'] = $filtered;
-		$objectService->saveObject(
-			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
-		);
+		$objectService->saveObject(register: 'decidiq', schema: 'voting-round', object: $round);
 
 	}//end revokeProxy()
 
@@ -388,7 +205,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
 	 */
 	private function notifyDelegate(array $toParticipant, string $votingRoundId, string $fromParticipantId): void {
 		try {
@@ -428,7 +245,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return object The OpenRegister ObjectService
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
+	 * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
 	 */
 	private function objectService(): object {
 		return $this->objectService;

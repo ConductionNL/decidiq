@@ -22,15 +22,9 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\AppInfo\Application;
 use OCA\Decidiq\Controller\DashboardController;
-use OCA\Decidiq\Service\Settings\MenuStructure;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\AppFramework\Services\IInitialState;
-use OCP\IConfig;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,27 +54,6 @@ class DashboardControllerTest extends TestCase {
 	private DashboardController $controller;
 
 	/**
-	 * Initial-state writer, asserted against for the `isAdmin` key.
-	 *
-	 * @var IInitialState&\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private $initialState;
-
-	/**
-	 * The session the controller reads the acting user from.
-	 *
-	 * @var IUserSession&\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private $userSession;
-
-	/**
-	 * Group manager, mocked to answer the admin test either way.
-	 *
-	 * @var IGroupManager&\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private $groupManager;
-
-	/**
 	 * Set up the controller.
 	 *
 	 * @return void
@@ -88,77 +61,9 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->initialState = $this->createMock(IInitialState::class);
-		$this->userSession  = $this->createMock(IUserSession::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
-
-		$this->controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->initialState,
-			$this->userSession,
-			$this->groupManager,
-			$this->appConfigThatNeverSetAnything(),
-		);
+		$this->controller = new DashboardController($this->createMock(IRequest::class));
 
 	}//end setUp()
-
-	/**
-	 * An app config that answers every read with the default it was asked for.
-	 *
-	 * That is what an instance that never set a key does. A bare mock would
-	 * answer an empty string too, but by accident of the mock, not by contract.
-	 *
-	 * @return \OCP\IAppConfig The app config.
-	 */
-	private function appConfigThatNeverSetAnything(): \OCP\IAppConfig {
-		$appConfig = $this->createMock(\OCP\IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $default
-		);
-
-		return $appConfig;
-
-	}//end appConfigThatNeverSetAnything()
-
-	/**
-	 * Record every key the controller publishes as initial state.
-	 *
-	 * The page publishes more than one key, so a test that counted the calls
-	 * would break each time a key was added. This hands back the map, and each
-	 * test asserts the value it is about.
-	 *
-	 * @return \ArrayObject<string,mixed> The published keys, filled as the page renders.
-	 */
-	private function capturePublished(): \ArrayObject {
-		$published = new \ArrayObject();
-		$this->initialState->method('provideInitialState')->willReturnCallback(
-			static function (string $key, mixed $value) use ($published): void {
-				$published[$key] = $value;
-			}
-		);
-
-		return $published;
-
-	}//end capturePublished()
-
-	/**
-	 * Point the session at a user with the given uid, or at no user at all.
-	 *
-	 * @param string|null $uid The uid to sign in as, or null for no session.
-	 *
-	 * @return void
-	 */
-	private function signInAs(?string $uid): void {
-		if ($uid === null) {
-			$this->userSession->method('getUser')->willReturn(null);
-			return;
-		}
-
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn($uid);
-		$this->userSession->method('getUser')->willReturn($user);
-
-	}//end signInAs()
 
 	/**
 	 * page() renders the decidiq `index` template with HTTP 200.
@@ -196,130 +101,4 @@ class DashboardControllerTest extends TestCase {
 
 	}//end testCatchAllServesTheSameSpaShell()
 
-	/**
-	 * An administrator is published to the SPA as `isAdmin: true`.
-	 *
-	 * 🔴 THIS IS THE ONLY INPUT TO THE FRONTEND'S PERMISSION LIST.
-	 *
-	 * `src/utils/permissions.js` turns this boolean into the list read by BOTH
-	 * the CnAppNav filter and the router's permission guard. If this key stops
-	 * being published, `loadState`'s fallback denies — which is the safe
-	 * direction, and is asserted separately below.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Bootstrap wiring for the manifest permission gate; no behavioural spec yet.
-	 */
-	public function testAdminIsPublishedAsIsAdminTrue(): void {
-		$this->signInAs('alice');
-		$this->groupManager->method('isAdmin')->with('alice')->willReturn(true);
-
-		$published = $this->capturePublished();
-
-		$this->controller->page();
-
-		self::assertSame(true, $published['isAdmin']);
-		self::assertSame(MenuStructure::SIMPLE, $published[MenuStructure::KEY]);
-
-	}//end testAdminIsPublishedAsIsAdminTrue()
-
-	/**
-	 * An ordinary account is published as `isAdmin: false`.
-	 *
-	 * The assertion that matters is the VALUE, not the call. Publishing the key
-	 * with a truthy value for a non-admin is precisely the failure this pair
-	 * exists to catch, and it would be invisible from the nav: the entry would
-	 * simply be there.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Bootstrap wiring for the manifest permission gate; no behavioural spec yet.
-	 */
-	public function testOrdinaryAccountIsPublishedAsIsAdminFalse(): void {
-		$this->signInAs('bob');
-		$this->groupManager->method('isAdmin')->with('bob')->willReturn(false);
-
-		$published = $this->capturePublished();
-
-		$this->controller->page();
-
-		self::assertSame(false, $published['isAdmin']);
-		self::assertSame(MenuStructure::SIMPLE, $published[MenuStructure::KEY]);
-
-	}//end testOrdinaryAccountIsPublishedAsIsAdminFalse()
-
-	/**
-	 * With no session the controller denies rather than consulting the group
-	 * manager with a null uid.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Bootstrap wiring for the manifest permission gate; no behavioural spec yet.
-	 */
-	public function testNoSessionDenies(): void {
-		$this->signInAs(null);
-		$this->groupManager->expects(self::never())->method('isAdmin');
-
-		$published = $this->capturePublished();
-
-		$this->controller->page();
-
-		self::assertSame(false, $published['isAdmin']);
-		self::assertSame(MenuStructure::SIMPLE, $published[MenuStructure::KEY]);
-
-	}//end testNoSessionDenies()
-
-	/**
-	 * The page carries the two walkthrough preferences lazily, as the preferences endpoint keeps them.
-	 *
-	 * @return void
-	 */
-	public function testThePageCarriesTheWalkthroughPreferences(): void {
-		$lazy = [];
-		$this->initialState->method('provideLazyInitialState')->willReturnCallback(
-			static function (string $key, \Closure $data) use (&$lazy): void {
-				$lazy[$key] = $data;
-			}
-		);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('griffier');
-		$this->userSession->method('getUser')->willReturn($user);
-		$config = $this->createMock(IConfig::class);
-		$config->method('getUserValue')->willReturnMap(
-			[
-				['griffier', 'decidiq', 'pref_walkthroughcompletedversion', '', '0.5.1'],
-				['griffier', 'decidiq', 'pref_walkthroughcompletedversion-progress', '', ''],
-			]
-		);
-		$controller = new DashboardController(
-			$this->createMock(IRequest::class),
-			$this->initialState,
-			$this->userSession,
-			$this->groupManager,
-			$this->appConfigThatNeverSetAnything(),
-			$config,
-		);
-
-		$controller->page();
-
-		$this->assertSame(['seen' => '0.5.1', 'progress' => null], $lazy['walkthrough_preferences']());
-	}//end testThePageCarriesTheWalkthroughPreferences()
-
-	/**
-	 * Without the config the page carries nothing, so the shell asks the endpoint as before.
-	 *
-	 * @return void
-	 */
-	public function testWithoutTheConfigThePageCarriesNoPreferences(): void {
-		$lazy = [];
-		$this->initialState->method('provideLazyInitialState')->willReturnCallback(
-			static function (string $key, \Closure $data) use (&$lazy): void {
-				$lazy[$key] = $data;
-			}
-		);
-
-		$this->controller->page();
-
-		$this->assertSame([], $lazy['walkthrough_preferences']());
-	}//end testWithoutTheConfigThePageCarriesNoPreferences()
 }//end class

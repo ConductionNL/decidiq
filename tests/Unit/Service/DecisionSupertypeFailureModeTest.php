@@ -65,8 +65,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The two HTTP failure modes the half-done ADR-005 migration turned into 500s.
@@ -355,11 +353,13 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 		);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use ($double): ?ObjectEntity {
-				$_extend = $options?->extend ?? [];
-				$files = $options?->files ?? false;
-				$register = $options?->register;
-				$schema = $options?->schema;
+			function (
+				int|string $id,
+				?array $_extend = [],
+				bool $files = false,
+				string|int|null $register = null,
+				string|int|null $schema = null,
+			) use ($double): ?ObjectEntity {
 				$row = $double->find($id, $register, $schema);
 				if ($row === null) {
 					return null;
@@ -379,10 +379,12 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($double): ObjectEntity {
-				$extend = $options->extend ?? [];
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			function (
+				array $object,
+				?array $extend = [],
+				string|int|null $register = null,
+				string|int|null $schema = null,
+			) use ($double): ObjectEntity {
 				return $this->wrapObject($double->saveObject($object, (string)$register, (string)$schema));
 			}
 		);
@@ -601,12 +603,6 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 			groupManager: $groupManager,
 			appConfig: $appConfig,
 			participantResolver: $this->createMock(ParticipantResolver::class),
-			motionStages: $this->createMock(\OCA\Decidiq\Service\MotionStages::class),
-			l10n: (function () {
-				$l10n = $this->createMock(\OCP\IL10N::class);
-				$l10n->method('t')->willReturnArgument(0);
-				return $l10n;
-			})(),
 		);
 
 		return $controller->amendmentOrder(id: $motionId);
