@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Il-punti informattivi tal-aġenda m'għandhomx fażi BOB.",
         "This agenda item is already in its final phase.": "Dan il-punt tal-aġenda diġà jinsab fl-aħħar fażi tiegħu.",
         "The board evaluation was not found.": "L-evalwazzjoni tal-bord ma nstabitx.",
-        "The evaluation report could not be stored because Files is unavailable.": "Ir-rapport tal-evalwazzjoni ma setax jiġi ssejvjat għax Fajls mhux disponibbli."
+        "The evaluation report could not be stored because Files is unavailable.": "Ir-rapport tal-evalwazzjoni ma setax jiġi ssejvjat għax Fajls mhux disponibbli.",
+        "The consultation was not found.": "Il-konsultazzjoni ma nstabitx.",
+        "The reaction was not found.": "Ir-reazzjoni ma nstabitx.",
+        "Your reaction could not be saved.": "Ir-reazzjoni tiegħek ma setgħetx tiġi ssejvjata."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

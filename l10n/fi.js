@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Tiedoksi annettavilla esityslistan kohdilla ei ole BOB-vaihetta.",
         "This agenda item is already in its final phase.": "Tämä esityslistan kohta on jo viimeisessä vaiheessaan.",
         "The board evaluation was not found.": "Toimielimen arviointia ei löytynyt.",
-        "The evaluation report could not be stored because Files is unavailable.": "Arviointiraporttia ei voitu tallentaa, koska Tiedostot ei ole käytettävissä."
+        "The evaluation report could not be stored because Files is unavailable.": "Arviointiraporttia ei voitu tallentaa, koska Tiedostot ei ole käytettävissä.",
+        "The consultation was not found.": "Kuulemista ei löytynyt.",
+        "The reaction was not found.": "Palautetta ei löytynyt.",
+        "Your reaction could not be saved.": "Palautettasi ei voitu tallentaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

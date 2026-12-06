@@ -145,7 +145,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
 		if ($entity === null) {
-			throw new RuntimeException("PublicConsultation {$consultationId} not found");
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
 
 		$consultation = $entity->jsonSerialize();
@@ -212,7 +212,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$objectService = $this->objectService();
 		if ($objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation')) === null) {
-			throw new RuntimeException("PublicConsultation {$consultationId} not found");
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
 
 		$uuid = self::importedReactionId(consultationId: $consultationId, sourceKey: $sourceKey);
@@ -361,7 +361,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
 		if ($entity === null) {
-			throw new RuntimeException("ConsultationReaction {$reactionId} not found");
+			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
 
 		$reaction = $entity->jsonSerialize();
@@ -462,7 +462,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
 		if ($entity === null) {
-			throw new RuntimeException("ConsultationReaction {$reactionId} not found");
+			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
 
 		$reaction = $entity->jsonSerialize();

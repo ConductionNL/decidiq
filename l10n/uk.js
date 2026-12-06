@@ -4852,7 +4852,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Інформаційні пункти порядку денного не мають етапу BOB.",
         "This agenda item is already in its final phase.": "Цей пункт порядку денного вже на останньому етапі.",
         "The board evaluation was not found.": "Оцінювання органу не знайдено.",
-        "The evaluation report could not be stored because Files is unavailable.": "Не вдалося зберегти звіт про оцінювання, бо Файли недоступні."
+        "The evaluation report could not be stored because Files is unavailable.": "Не вдалося зберегти звіт про оцінювання, бо Файли недоступні.",
+        "The consultation was not found.": "Консультацію не знайдено.",
+        "The reaction was not found.": "Відгук не знайдено.",
+        "Your reaction could not be saved.": "Не вдалося зберегти ваш відгук."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

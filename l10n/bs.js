@@ -4852,7 +4852,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Informativne tačke dnevnog reda nemaju BOB fazu.",
         "This agenda item is already in its final phase.": "Ova tačka dnevnog reda je već u svojoj posljednjoj fazi.",
         "The board evaluation was not found.": "Evaluacija organa nije pronađena.",
-        "The evaluation report could not be stored because Files is unavailable.": "Izvještaj o evaluaciji nije bilo moguće sačuvati jer Datoteke nisu dostupne."
+        "The evaluation report could not be stored because Files is unavailable.": "Izvještaj o evaluaciji nije bilo moguće sačuvati jer Datoteke nisu dostupne.",
+        "The consultation was not found.": "Konsultacija nije pronađena.",
+        "The reaction was not found.": "Reakcija nije pronađena.",
+        "Your reaction could not be saved.": "Vaša reakcija nije mogla biti sačuvana."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

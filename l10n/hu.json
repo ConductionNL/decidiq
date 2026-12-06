@@ -674,7 +674,10 @@
         "Informational agenda items do not have a BOB phase.": "A tájékoztató napirendi pontoknak nincs BOB szakasza.",
         "This agenda item is already in its final phase.": "Ez a napirendi pont már az utolsó szakaszában van.",
         "The board evaluation was not found.": "A testület értékelése nem található.",
-        "The evaluation report could not be stored because Files is unavailable.": "Az értékelési jelentést nem sikerült menteni, mert a Fájlok nem érhető el."
+        "The evaluation report could not be stored because Files is unavailable.": "Az értékelési jelentést nem sikerült menteni, mert a Fájlok nem érhető el.",
+        "The consultation was not found.": "A konzultáció nem található.",
+        "The reaction was not found.": "A reakció nem található.",
+        "Your reaction could not be saved.": "A reakcióját nem sikerült menteni."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4896,7 +4896,10 @@
         "Informational agenda items do not have a BOB phase.": "У информационных пунктов повестки нет этапа BOB.",
         "This agenda item is already in its final phase.": "Этот пункт повестки уже на последнем этапе.",
         "The board evaluation was not found.": "Оценка органа не найдена.",
-        "The evaluation report could not be stored because Files is unavailable.": "Не удалось сохранить отчёт об оценке, потому что Файлы недоступны."
+        "The evaluation report could not be stored because Files is unavailable.": "Не удалось сохранить отчёт об оценке, потому что Файлы недоступны.",
+        "The consultation was not found.": "Консультация не найдена.",
+        "The reaction was not found.": "Отзыв не найден.",
+        "Your reaction could not be saved.": "Не удалось сохранить ваш отзыв."
     },
     "plurals": null
 }

@@ -4867,7 +4867,10 @@
         "Informational agenda items do not have a BOB phase.": "Информативне тачке дневног реда немају BOB фазу.",
         "This agenda item is already in its final phase.": "Ова тачка дневног реда је већ у својој последњој фази.",
         "The board evaluation was not found.": "Евалуација органа није пронађена.",
-        "The evaluation report could not be stored because Files is unavailable.": "Извештај о евалуацији није било могуће сачувати јер Датотеке нису доступне."
+        "The evaluation report could not be stored because Files is unavailable.": "Извештај о евалуацији није било могуће сачувати јер Датотеке нису доступне.",
+        "The consultation was not found.": "Консултација није пронађена.",
+        "The reaction was not found.": "Реакција није пронађена.",
+        "Your reaction could not be saved.": "Ваша реакција није могла бити сачувана."
     },
     "plurals": null
 }

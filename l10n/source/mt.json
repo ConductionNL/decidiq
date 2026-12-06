@@ -4900,7 +4900,10 @@
         "Informational agenda items do not have a BOB phase.": "Il-punti informattivi tal-aġenda m'għandhomx fażi BOB.",
         "This agenda item is already in its final phase.": "Dan il-punt tal-aġenda diġà jinsab fl-aħħar fażi tiegħu.",
         "The board evaluation was not found.": "L-evalwazzjoni tal-bord ma nstabitx.",
-        "The evaluation report could not be stored because Files is unavailable.": "Ir-rapport tal-evalwazzjoni ma setax jiġi ssejvjat għax Fajls mhux disponibbli."
+        "The evaluation report could not be stored because Files is unavailable.": "Ir-rapport tal-evalwazzjoni ma setax jiġi ssejvjat għax Fajls mhux disponibbli.",
+        "The consultation was not found.": "Il-konsultazzjoni ma nstabitx.",
+        "The reaction was not found.": "Ir-reazzjoni ma nstabitx.",
+        "Your reaction could not be saved.": "Ir-reazzjoni tiegħek ma setgħetx tiġi ssejvjata."
     },
     "plurals": null
 }

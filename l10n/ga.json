@@ -675,7 +675,10 @@
         "Informational agenda items do not have a BOB phase.": "Níl céim BOB ag míreanna faisnéise ar an gclár oibre.",
         "This agenda item is already in its final phase.": "Tá an mhír chlár oibre seo ina céim dheireanach cheana.",
         "The board evaluation was not found.": "Níor aimsíodh meastóireacht an bhoird.",
-        "The evaluation report could not be stored because Files is unavailable.": "Níorbh fhéidir an tuarascáil mheastóireachta a shábháil mar níl Comhaid ar fáil."
+        "The evaluation report could not be stored because Files is unavailable.": "Níorbh fhéidir an tuarascáil mheastóireachta a shábháil mar níl Comhaid ar fáil.",
+        "The consultation was not found.": "Níor aimsíodh an comhairliúchán.",
+        "The reaction was not found.": "Níor aimsíodh an freagra.",
+        "Your reaction could not be saved.": "Níorbh fhéidir do fhreagra a shábháil."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

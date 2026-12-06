@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Orienteringspunkter på dagsordenen har ingen BOB-fase.",
         "This agenda item is already in its final phase.": "Dette dagsordenspunkt er allerede i sin sidste fase.",
         "The board evaluation was not found.": "Bestyrelsesevalueringen blev ikke fundet.",
-        "The evaluation report could not be stored because Files is unavailable.": "Evalueringsrapporten kunne ikke gemmes, fordi Filer ikke er tilgængelig."
+        "The evaluation report could not be stored because Files is unavailable.": "Evalueringsrapporten kunne ikke gemmes, fordi Filer ikke er tilgængelig.",
+        "The consultation was not found.": "Høringen blev ikke fundet.",
+        "The reaction was not found.": "Reaktionen blev ikke fundet.",
+        "Your reaction could not be saved.": "Din reaktion kunne ikke gemmes."
     },
     "nplurals=2; plural=(n != 1);"
 )

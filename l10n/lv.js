@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Informatīviem darba kārtības punktiem nav BOB posma.",
         "This agenda item is already in its final phase.": "Šis darba kārtības punkts jau ir savā pēdējā posmā.",
         "The board evaluation was not found.": "Institūcijas novērtējums netika atrasts.",
-        "The evaluation report could not be stored because Files is unavailable.": "Novērtējuma ziņojumu neizdevās saglabāt, jo Datnes nav pieejamas."
+        "The evaluation report could not be stored because Files is unavailable.": "Novērtējuma ziņojumu neizdevās saglabāt, jo Datnes nav pieejamas.",
+        "The consultation was not found.": "Konsultācija netika atrasta.",
+        "The reaction was not found.": "Reakcija netika atrasta.",
+        "Your reaction could not be saved.": "Jūsu reakciju neizdevās saglabāt."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

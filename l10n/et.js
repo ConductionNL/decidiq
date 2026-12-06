@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Teavitavatel päevakorrapunktidel pole BOB-etappi.",
         "This agenda item is already in its final phase.": "See päevakorra punkt on juba oma viimases etapis.",
         "The board evaluation was not found.": "Kogu hindamist ei leitud.",
-        "The evaluation report could not be stored because Files is unavailable.": "Hindamisaruannet ei õnnestunud salvestada, sest Failid pole saadaval."
+        "The evaluation report could not be stored because Files is unavailable.": "Hindamisaruannet ei õnnestunud salvestada, sest Failid pole saadaval.",
+        "The consultation was not found.": "Konsultatsiooni ei leitud.",
+        "The reaction was not found.": "Reaktsiooni ei leitud.",
+        "Your reaction could not be saved.": "Sinu reaktsiooni ei õnnestunud salvestada."
     },
     "nplurals=2; plural=(n != 1);"
 )

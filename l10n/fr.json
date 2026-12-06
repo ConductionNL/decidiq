@@ -658,7 +658,10 @@
         "Informational agenda items do not have a BOB phase.": "Les points d'information de l'ordre du jour n'ont pas de phase BOB.",
         "This agenda item is already in its final phase.": "Ce point de l'ordre du jour est déjà dans sa dernière phase.",
         "The board evaluation was not found.": "L'évaluation de l'instance est introuvable.",
-        "The evaluation report could not be stored because Files is unavailable.": "Le rapport d'évaluation n'a pas pu être enregistré, car Fichiers n'est pas disponible."
+        "The evaluation report could not be stored because Files is unavailable.": "Le rapport d'évaluation n'a pas pu être enregistré, car Fichiers n'est pas disponible.",
+        "The consultation was not found.": "La consultation est introuvable.",
+        "The reaction was not found.": "La réaction est introuvable.",
+        "Your reaction could not be saved.": "Votre réaction n'a pas pu être enregistrée."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"
