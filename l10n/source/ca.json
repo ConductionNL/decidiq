@@ -4890,7 +4890,11 @@
         "The participatory budget was not found.": "No s'ha trobat el pressupost participatiu.",
         "The budget proposal was not found.": "No s'ha trobat la proposta pressupostària.",
         "Amendment not found.": "No s'ha trobat l'esmena.",
-        "This amendment has already been decided.": "Aquesta esmena ja s'ha decidit."
+        "This amendment has already been decided.": "Aquesta esmena ja s'ha decidit.",
+        "The action could not be completed.": "No s'ha pogut completar l'acció.",
+        "The person forwarding the motion was not found.": "No s'ha trobat la persona que reenvia la moció.",
+        "This amendment carries no replacement text.": "Aquesta esmena no conté cap text de substitució.",
+        "The passage this amendment replaces does not occur in the motion text.": "El passatge que substitueix aquesta esmena no apareix al text de la moció."
     },
     "plurals": null
 }

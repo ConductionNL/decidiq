@@ -178,8 +178,12 @@ class ParticipationResponder implements ParticipationResponderInterface {
 			}
 
 			return new JSONResponse($payload, $status);
+		} catch (\RuntimeException | \InvalidArgumentException $e) {
+			// A refusal the service worded for the reader: relay it.
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $this->statusForException(e: $e));
 		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $this->statusForException(e: $e));
+			// Anything else is a failure, not a refusal: never relay its own text.
+			return new JSONResponse(['message' => $this->translate(text: 'The action could not be completed.')], Http::STATUS_CONFLICT);
 		}
 
 	}//end respond()

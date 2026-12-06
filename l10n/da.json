@@ -671,7 +671,11 @@
         "The participatory budget was not found.": "Borgerbudgettet blev ikke fundet.",
         "The budget proposal was not found.": "Budgetforslaget blev ikke fundet.",
         "Amendment not found.": "Ændringsforslaget blev ikke fundet.",
-        "This amendment has already been decided.": "Der er allerede truffet beslutning om dette ændringsforslag."
+        "This amendment has already been decided.": "Der er allerede truffet beslutning om dette ændringsforslag.",
+        "The action could not be completed.": "Handlingen kunne ikke gennemføres.",
+        "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
+        "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
+        "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

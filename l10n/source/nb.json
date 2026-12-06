@@ -4919,7 +4919,11 @@
         "The participatory budget was not found.": "Innbyggerbudsjettet ble ikke funnet.",
         "The budget proposal was not found.": "Budsjettforslaget ble ikke funnet.",
         "Amendment not found.": "Endringsforslaget ble ikke funnet.",
-        "This amendment has already been decided.": "Det er allerede tatt stilling til dette endringsforslaget."
+        "This amendment has already been decided.": "Det er allerede tatt stilling til dette endringsforslaget.",
+        "The action could not be completed.": "Handlingen kunne ikke fullføres.",
+        "The person forwarding the motion was not found.": "Personen som videresender forslaget, ble ikke funnet.",
+        "This amendment carries no replacement text.": "Dette endringsforslaget inneholder ingen erstatningstekst.",
+        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet dette endringsforslaget erstatter, finnes ikke i forslagets tekst."
     },
     "plurals": null
 }

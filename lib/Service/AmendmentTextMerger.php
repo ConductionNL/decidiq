@@ -84,7 +84,7 @@ class AmendmentTextMerger {
 		}
 
 		$before = (string) ($motionData['text'] ?? '');
-		[$mode, $after] = $this->applyChange(before: $before, amendmentData: $amendmentData, amendmentId: $amendmentId);
+		[$mode, $after] = $this->applyChange(before: $before, amendmentData: $amendmentData);
 
 		$original = (string) ($motionData['originalText'] ?? '');
 		if ($original === '') {
@@ -140,13 +140,12 @@ class AmendmentTextMerger {
 	 *
 	 * @param string $before The motion text before this amendment
 	 * @param array<string, mixed> $amendmentData The amendment's object data
-	 * @param string $amendmentId UUID of the amendment, for the error message
 	 *
 	 * @throws RuntimeException When there is no replacement, or the passage is not in the text
 	 *
 	 * @return array{0: string, 1: string} The mode (passage or full) and the new text
 	 */
-	private function applyChange(string $before, array $amendmentData, string $amendmentId): array {
+	private function applyChange(string $before, array $amendmentData): array {
 		$passage = (string) ($amendmentData['targetPassage'] ?? '');
 		$replace = (string) ($amendmentData['proposedText'] ?? '');
 
@@ -156,7 +155,7 @@ class AmendmentTextMerger {
 			}
 
 			if ($replace === '') {
-				throw new RuntimeException("Amendment $amendmentId carries no replacement text");
+				throw new RuntimeException('This amendment carries no replacement text.');
 			}
 
 			return ['full', $replace];
@@ -164,7 +163,7 @@ class AmendmentTextMerger {
 
 		$position = mb_strpos($before, $passage);
 		if ($position === false) {
-			throw new RuntimeException("Amendment $amendmentId: the passage to replace does not occur in the motion text");
+			throw new RuntimeException('The passage this amendment replaces does not occur in the motion text.');
 		}
 
 		$after = mb_substr($before, 0, $position).$replace.mb_substr($before, ($position + mb_strlen($passage)));

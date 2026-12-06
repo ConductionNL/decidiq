@@ -84,13 +84,13 @@ class AmendmentTextMergerTest extends TestCase {
 
 	public function testRefusesAnAmendmentWithoutReplacementText(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment am-9 carries no replacement text');
+		$this->expectExceptionMessage('This amendment carries no replacement text.');
 		(new AmendmentTextMerger())->merge(['text' => 'Old'], [], 'am-9');
 	}
 
 	public function testRefusesAPassageThatDoesNotOccur(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment am-9: the passage to replace does not occur in the motion text');
+		$this->expectExceptionMessage('The passage this amendment replaces does not occur in the motion text.');
 		(new AmendmentTextMerger())->merge(['text' => 'Old'], ['targetPassage' => 'missing', 'proposedText' => 'x'], 'am-9');
 	}
 

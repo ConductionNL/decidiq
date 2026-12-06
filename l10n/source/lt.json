@@ -4927,7 +4927,11 @@
         "The participatory budget was not found.": "Dalyvaujamasis biudžetas nerastas.",
         "The budget proposal was not found.": "Biudžeto pasiūlymas nerastas.",
         "Amendment not found.": "Pataisa nerasta.",
-        "This amendment has already been decided.": "Dėl šios pataisos jau priimtas sprendimas."
+        "This amendment has already been decided.": "Dėl šios pataisos jau priimtas sprendimas.",
+        "The action could not be completed.": "Veiksmo nepavyko užbaigti.",
+        "The person forwarding the motion was not found.": "Pasiūlymą persiunčiantis asmuo nerastas.",
+        "This amendment carries no replacement text.": "Šiame pakeitime nėra pakeičiamojo teksto.",
+        "The passage this amendment replaces does not occur in the motion text.": "Ištraukos, kurią keičia šis pakeitimas, pasiūlymo tekste nėra."
     },
     "plurals": null
 }

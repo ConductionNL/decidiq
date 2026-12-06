@@ -672,7 +672,11 @@
         "The participatory budget was not found.": "Il budget participativ n'è betg vegnì chattà.",
         "The budget proposal was not found.": "La proposta da budget n'è betg vegnida chattada.",
         "Amendment not found.": "L'amendament n'è betg vegnì chattà.",
-        "This amendment has already been decided.": "Davart quest amendament è gia vegnì decidì."
+        "This amendment has already been decided.": "Davart quest amendament è gia vegnì decidì.",
+        "The action could not be completed.": "L'acziun n'ha betg pudì vegnir terminada.",
+        "The person forwarding the motion was not found.": "La persuna che transmetta la moziun n'è betg vegnida chattada.",
+        "This amendment carries no replacement text.": "Quest amendament na cuntegna nagin text da remplazzament.",
+        "The passage this amendment replaces does not occur in the motion text.": "Il passus che quest amendament remplazza na cumpara betg en il text da la moziun."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

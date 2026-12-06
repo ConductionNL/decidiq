@@ -681,7 +681,11 @@
         "The participatory budget was not found.": "Партиципативниот буџет не е пронајден.",
         "The budget proposal was not found.": "Буџетскиот предлог не е пронајден.",
         "Amendment not found.": "Амандманот не е пронајден.",
-        "This amendment has already been decided.": "За овој амандман веќе е одлучено."
+        "This amendment has already been decided.": "За овој амандман веќе е одлучено.",
+        "The action could not be completed.": "Дејството не можеше да се заврши.",
+        "The person forwarding the motion was not found.": "Лицето што го препраќа предлогот не е пронајдено.",
+        "This amendment carries no replacement text.": "Овој амандман не содржи заменски текст.",
+        "The passage this amendment replaces does not occur in the motion text.": "Пасусот што го заменува овој амандман не се наоѓа во текстот на предлогот."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

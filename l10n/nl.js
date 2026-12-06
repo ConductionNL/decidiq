@@ -5266,7 +5266,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Het participatiebudget is niet gevonden.",
         "The budget proposal was not found.": "Het begrotingsvoorstel is niet gevonden.",
         "Amendment not found.": "Amendement niet gevonden.",
-        "This amendment has already been decided.": "Over dit amendement is al besloten."
+        "This amendment has already been decided.": "Over dit amendement is al besloten.",
+        "The action could not be completed.": "De actie kon niet worden voltooid.",
+        "The person forwarding the motion was not found.": "De persoon die de motie doorstuurt is niet gevonden.",
+        "This amendment carries no replacement text.": "Dit amendement bevat geen vervangende tekst.",
+        "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie."
     },
     "nplurals=2; plural=(n != 1);"
 )

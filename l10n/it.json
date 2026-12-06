@@ -679,7 +679,11 @@
         "The participatory budget was not found.": "Il bilancio partecipativo non è stato trovato.",
         "The budget proposal was not found.": "La proposta di bilancio non è stata trovata.",
         "Amendment not found.": "Emendamento non trovato.",
-        "This amendment has already been decided.": "Su questo emendamento è già stata presa una decisione."
+        "This amendment has already been decided.": "Su questo emendamento è già stata presa una decisione.",
+        "The action could not be completed.": "Non è stato possibile completare l'azione.",
+        "The person forwarding the motion was not found.": "La persona che inoltra la mozione non è stata trovata.",
+        "This amendment carries no replacement text.": "Questo emendamento non contiene testo sostitutivo.",
+        "The passage this amendment replaces does not occur in the motion text.": "Il passaggio che questo emendamento sostituisce non compare nel testo della mozione."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

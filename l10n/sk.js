@@ -4867,7 +4867,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Participatívny rozpočet sa nenašiel.",
         "The budget proposal was not found.": "Rozpočtový návrh sa nenašiel.",
         "Amendment not found.": "Pozmeňujúci návrh sa nenašiel.",
-        "This amendment has already been decided.": "O tomto pozmeňujúcom návrhu sa už rozhodlo."
+        "This amendment has already been decided.": "O tomto pozmeňujúcom návrhu sa už rozhodlo.",
+        "The action could not be completed.": "Akciu sa nepodarilo dokončiť.",
+        "The person forwarding the motion was not found.": "Osoba, ktorá návrh postupuje, sa nenašla.",
+        "This amendment carries no replacement text.": "Tento pozmeňujúci návrh neobsahuje žiadny náhradný text.",
+        "The passage this amendment replaces does not occur in the motion text.": "Pasáž, ktorú tento pozmeňujúci návrh nahrádza, sa v texte návrhu nenachádza."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

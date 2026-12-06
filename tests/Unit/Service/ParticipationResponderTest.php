@@ -27,6 +27,7 @@ use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Service\ParticipationResponder;
 use OCA\Decidiq\Service\ParticipationStaffGuard;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,7 +59,7 @@ class ParticipationResponderTest extends TestCase {
 				new \InvalidArgumentException('Proposal title must not be empty'),
 				Http::STATUS_BAD_REQUEST,
 			],
-			'any other failure stays 409' => [
+			'any other refusal stays 409' => [
 				new \RuntimeException('Citizen has already voted on this proposal'),
 				Http::STATUS_CONFLICT,
 			],
@@ -91,4 +92,31 @@ class ParticipationResponderTest extends TestCase {
 		self::assertSame($status, $response->getStatus());
 		self::assertSame(['message' => $refusal->getMessage()], $response->getData());
 	}//end testCitizenActionMapsTheRefusal()
+
+	/**
+	 * A failure that is not a refusal never relays its own text: a staff
+	 * action whose service hits an unexpected error answers 409 with a fixed
+	 * sentence in the reader's language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public function testAnUnexpectedFailureRelaysNoInternals(): void {
+		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard->method('currentUid')->willReturn('alice');
+		$guard->method('isStaff')->willReturn(true);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
+		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
+
+		$response = $responder->staffAction(
+			operation: static function (): array {
+				throw new \TypeError(message: 'Argument #1 ($id) must be of type string, null given in /var/www/lib/Service/X.php');
+			}
+		);
+
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'NL:The action could not be completed.'], actual: $response->getData());
+	}//end testAnUnexpectedFailureRelaysNoInternals()
 }//end class

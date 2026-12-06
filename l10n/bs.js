@@ -4867,7 +4867,11 @@ OC.L10N.register(
         "The participatory budget was not found.": "Participativni budžet nije pronađen.",
         "The budget proposal was not found.": "Budžetski prijedlog nije pronađen.",
         "Amendment not found.": "Amandman nije pronađen.",
-        "This amendment has already been decided.": "O ovom amandmanu je već odlučeno."
+        "This amendment has already been decided.": "O ovom amandmanu je već odlučeno.",
+        "The action could not be completed.": "Radnju nije bilo moguće završiti.",
+        "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
+        "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
+        "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

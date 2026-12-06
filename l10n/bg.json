@@ -681,7 +681,11 @@
         "The participatory budget was not found.": "Бюджетът за участие не е намерен.",
         "The budget proposal was not found.": "Бюджетното предложение не е намерено.",
         "Amendment not found.": "Изменението не е намерено.",
-        "This amendment has already been decided.": "По това изменение вече е взето решение."
+        "This amendment has already been decided.": "По това изменение вече е взето решение.",
+        "The action could not be completed.": "Действието не можа да бъде завършено.",
+        "The person forwarding the motion was not found.": "Лицето, което препраща предложението, не е намерено.",
+        "This amendment carries no replacement text.": "Тази поправка не съдържа заместващ текст.",
+        "The passage this amendment replaces does not occur in the motion text.": "Пасажът, който тази поправка заменя, не се среща в текста на предложението."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
