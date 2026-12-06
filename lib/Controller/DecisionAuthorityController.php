@@ -32,6 +32,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -55,14 +56,27 @@ class DecisionAuthorityController extends Controller {
 	 * @param IRequest          $request     HTTP request
 	 * @param IUserSession      $userSession Nextcloud user session
 	 * @param DecisionAuthorityInterface $authority   Answers the authority question
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly DecisionAuthorityInterface $authority,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Whether a decision's drafter may take it.
@@ -91,7 +105,7 @@ class DecisionAuthorityController extends Controller {
 
 		$answer = $this->authority->forDecision(decisionId: $decisionId);
 		if ($answer === null) {
-			return new JSONResponse(['message' => 'Decision not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Decision not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);

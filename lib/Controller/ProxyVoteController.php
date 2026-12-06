@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -51,15 +52,28 @@ class ProxyVoteController extends Controller {
 	 * @param ProxyVoteServiceInterface $proxyService Proxy service
 	 * @param IUserSession $userSession User session
 	 * @param IGroupManager $groupManager Group manager (for admin bypass on the authorization guard)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ProxyVoteServiceInterface $proxyService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve the caller's UID for the authorization guard: null when the
@@ -128,7 +142,7 @@ class ProxyVoteController extends Controller {
 		if ($callerUid !== null
 			&& $this->proxyService->isAuthorizedToList(meetingId: $meetingId, callerUid: $callerUid) === false
 		) {
-			return new JSONResponse(['message' => 'Forbidden.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate('Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$status = (string)$this->request->getParam('status', '');

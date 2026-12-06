@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -69,6 +70,7 @@ class BoardBookController extends Controller {
 	 * @param MeetingRoleGateInterface     $roleGate     Chair or secretary of the meeting (fails closed).
 	 * @param ParticipantResolverInterface $participants Whether the caller takes part in the meeting.
 	 * @param IUserSession                 $userSession  The caller.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
@@ -78,9 +80,21 @@ class BoardBookController extends Controller {
 		private readonly MeetingRoleGateInterface $roleGate,
 		private readonly ParticipantResolverInterface $participants,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Queue the compilation of the meeting's next pack version.
@@ -106,7 +120,7 @@ class BoardBookController extends Controller {
 		}
 
 		if ($this->state->inFlight(meetingId: $id) === true) {
-			return new JSONResponse(['message' => 'A meeting pack is already being compiled for this meeting.'], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => $this->translate('A meeting pack is already being compiled for this meeting.')], Http::STATUS_CONFLICT);
 		}
 
 		$changeNote = $this->request->getParam('changeNote', '');
@@ -147,12 +161,12 @@ class BoardBookController extends Controller {
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $uid) === false
 			&& $this->participants->isParticipant(meetingId: $id, nextcloudUid: $uid) === false
 		) {
-			return new JSONResponse(['message' => 'Forbidden: only the meeting\'s participants may see its pack status.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate('Forbidden: only the meeting\'s participants may see its pack status.')], Http::STATUS_FORBIDDEN);
 		}
 
 		$freshness = $this->boardBooks->freshness(meetingId: $id);
 		if ($freshness === null) {
-			return new JSONResponse(['message' => 'Meeting not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Meeting not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$state = $this->state->get(meetingId: $id);

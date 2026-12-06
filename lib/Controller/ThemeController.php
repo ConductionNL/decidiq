@@ -33,6 +33,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -53,6 +54,7 @@ class ThemeController extends Controller {
 	 * @param ObjectServiceInterface $objectService OpenRegister's objects, read with the caller's rights.
 	 * @param ThemeTimelineBuilder   $timeline      Turns the links into dated entries.
 	 * @param LoggerInterface        $logger        The logger.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -64,10 +66,22 @@ class ThemeController extends Controller {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ThemeTimelineBuilder $timeline,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The theme's timeline for staff: every linked item, oldest first, with whether it is published.
@@ -89,7 +103,7 @@ class ThemeController extends Controller {
 
 		$theme = $this->readableTheme(id: $id);
 		if ($theme === null) {
-			return new JSONResponse(['message' => 'Theme not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Theme not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		$entries = [];

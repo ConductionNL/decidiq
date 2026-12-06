@@ -38,6 +38,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -59,6 +60,7 @@ class BoardEvaluationController extends Controller {
 	 * @param ParticipationPublicationServiceInterface $publicationService Publication of the aggregate summary
 	 * @param IUserSession $userSession User session
 	 * @param BoardEvaluationAccessGuardInterface $accessGuard Per-object authorisation for the action endpoints
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
@@ -68,9 +70,21 @@ class BoardEvaluationController extends Controller {
 		private readonly ParticipationPublicationServiceInterface $publicationService,
 		private readonly IUserSession $userSession,
 		private readonly BoardEvaluationAccessGuardInterface $accessGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Submit the authenticated user's anonymous response to an evaluation
@@ -103,7 +117,7 @@ class BoardEvaluationController extends Controller {
 		);
 		if ($participantId === null) {
 			return new JSONResponse(
-				['message' => 'No participant profile for the logged-in user on this evaluation\'s governance body.'],
+				['message' => $this->translate('No participant profile for the logged-in user on this evaluation\'s governance body.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

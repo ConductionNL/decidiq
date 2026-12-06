@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,7 @@ class CitizenAdviceController extends Controller {
 	 * @param IUserSession $userSession The user session.
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param LoggerInterface $logger The logger.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -81,9 +83,21 @@ class CitizenAdviceController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Open the advisory vote on a motion.
@@ -158,7 +172,7 @@ class CitizenAdviceController extends Controller {
 		}
 
 		return new JSONResponse(
-			['message' => 'Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote'],
+			['message' => $this->translate('Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote')],
 			Http::STATUS_FORBIDDEN
 		);
 	}//end requireMotionManager()
@@ -181,7 +195,7 @@ class CitizenAdviceController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'The advisory vote could not be changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate('The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

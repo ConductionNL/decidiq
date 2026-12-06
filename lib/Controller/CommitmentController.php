@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -53,6 +54,7 @@ class CommitmentController extends Controller {
 	 * @param CommitmentProgressServiceInterface $progress    Progress entries and who may add them
 	 * @param IUserSession              $userSession The session
 	 * @param LoggerInterface           $logger      The logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -61,9 +63,21 @@ class CommitmentController extends Controller {
 		private readonly CommitmentProgressServiceInterface $progress,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * POST /api/commitments/{id}/progress: add a progress entry dated today.
@@ -82,7 +96,7 @@ class CommitmentController extends Controller {
 		try {
 			if ($this->progress->canAddProgress(commitmentId: $id, uid: $uid) === false) {
 				return new JSONResponse(
-					['message' => 'Only the chair or secretary of the meeting can add progress.'],
+					['message' => $this->translate('Only the chair or secretary of the meeting can add progress.')],
 					Http::STATUS_FORBIDDEN
 				);
 			}
@@ -95,13 +109,13 @@ class CommitmentController extends Controller {
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (DoesNotExistException) {
-			return new JSONResponse(['message' => 'Commitment not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Commitment not found.')], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Adding progress to commitment {id} failed: {error}',
 				['id' => $id, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => 'An internal error occurred.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate('An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end addProgress()
 }//end class

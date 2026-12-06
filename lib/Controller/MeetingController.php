@@ -36,6 +36,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -81,6 +82,7 @@ class MeetingController extends Controller {
 	 * @param IUserSession $userSession The user session
 	 * @param MeetingRoleGateInterface $roleGate Chair/secretary authorization (NC-admin fallback)
 	 * @param ProofPackageServiceInterface $proofPackageService Notarial proof package assembly
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -92,9 +94,21 @@ class MeetingController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly MeetingRoleGateInterface $roleGate,
 		private readonly ProofPackageServiceInterface $proofPackageService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Apply a lifecycle transition to a meeting.
@@ -136,7 +150,7 @@ class MeetingController extends Controller {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $userId) === false) {
 			return new JSONResponse(
-				['message' => 'Only the chair or secretary of the meeting may change its stage.'],
+				['message' => $this->translate('Only the chair or secretary of the meeting may change its stage.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -176,7 +190,7 @@ class MeetingController extends Controller {
 		$userId = $user->getUID();
 		$answer = $this->meetingService->availableActionsFor(meetingId: $id, userId: $userId);
 		if ($answer === null) {
-			return new JSONResponse(['message' => 'Meeting not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Meeting not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->roleGate->isChairOrSecretary(meetingId: $id, userId: $userId) === false) {

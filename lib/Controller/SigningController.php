@@ -33,6 +33,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -51,15 +52,28 @@ class SigningController extends Controller {
 	 * @param SigningRoundServiceInterface $rounds Sends records for signature and stores the signed copy
 	 * @param IUserSession $userSession User session
 	 * @param GovernanceScopeGuardInterface $scopeGuard Consumes the OR-projected signatory scope
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly SigningRoundServiceInterface $rounds,
 		private readonly IUserSession $userSession,
 		private readonly GovernanceScopeGuardInterface $scopeGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Send a record for signature with its signers in order.
@@ -143,13 +157,13 @@ class SigningController extends Controller {
 
 		$schema = (SigningRoundServiceInterface::SUBJECTS[$subjectType] ?? null);
 		if ($schema === null) {
-			return new JSONResponse(['message' => 'This record cannot be sent for signature.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('This record cannot be sent for signature.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->scopeGuard->isSignatoryForSubject(userId: $userId, schema: $schema, subjectId: $subjectId) === false) {
 			return new JSONResponse(
-				['message' => 'Only the signatories of this body can send it for signature.'],
+				['message' => $this->translate('Only the signatories of this body can send it for signature.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

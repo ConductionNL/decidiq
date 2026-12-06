@@ -35,6 +35,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -51,6 +52,7 @@ class VotingRoundLiveController extends Controller {
 	 * @param VotingRoundResults $results Running counts of an open round
 	 * @param IUserSession $userSession The user session
 	 * @param VotingRoundGuard $guard Per-meeting authorisation guard
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -61,10 +63,22 @@ class VotingRoundLiveController extends Controller {
 		private readonly VotingRoundResults $results,
 		private readonly IUserSession $userSession,
 		private readonly VotingRoundGuard $guard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The running tally of an open VotingRound (vot-14, #1375).
@@ -92,7 +106,7 @@ class VotingRoundLiveController extends Controller {
 
 		$counts = $this->results->liveCounts(votingRoundId: $id);
 		if ($counts === null) {
-			return new JSONResponse(['message' => 'VotingRound not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Voting round not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$meetingId = $this->guard->resolveMeetingIdFromVotingRound(votingRoundId: $id);

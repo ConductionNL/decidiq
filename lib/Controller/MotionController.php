@@ -321,7 +321,7 @@ class MotionController extends Controller {
 
 		$answer = $this->motionStages->forCaller(motionId: $id, uid: $user->getUID());
 		if ($answer === null) {
-			return new JSONResponse(['message' => 'Motion not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);

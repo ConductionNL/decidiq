@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -60,6 +61,7 @@ class OnboardingController extends Controller {
 	 * @param IGroupManager                 $groupManager The administrator check.
 	 * @param GovernanceScopeGuardInterface $scopeGuard   The body's signatory scope.
 	 * @param OnboardingChecklistService    $checklist    Marks the step.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
@@ -69,9 +71,21 @@ class OnboardingController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly GovernanceScopeGuardInterface $scopeGuard,
 		private readonly OnboardingChecklistService $checklist,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * PUT /api/onboarding/{kind}/{id}/steps/{index}: mark a step completed or skipped.
@@ -94,7 +108,7 @@ class OnboardingController extends Controller {
 		try {
 			$record = $this->checklist->record(kind: $kind, id: $id);
 			if ($this->maySteer(userId: $user->getUID(), bodyId: OnboardingChecklistService::bodyOf(kind: $kind, record: $record)) === false) {
-				return new JSONResponse(['message' => 'Only the secretary, the chair or an administrator may change this checklist.'], Http::STATUS_FORBIDDEN);
+				return new JSONResponse(['message' => $this->translate('Only the secretary, the chair or an administrator may change this checklist.')], Http::STATUS_FORBIDDEN);
 			}
 
 			$saved = $this->checklist->completeStep(kind: $kind, id: $id, index: $index, outcome: $this->outcomeParam());

@@ -30,6 +30,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,6 +47,7 @@ class ExportBundleController extends Controller {
 	 * @param IRequest            $request The request.
 	 * @param ExportBundleServiceInterface $exports The export.
 	 * @param LoggerInterface     $logger  Diagnostics.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
 	 */
@@ -53,9 +55,21 @@ class ExportBundleController extends Controller {
 		IRequest $request,
 		private readonly ExportBundleServiceInterface $exports,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The formats this instance can make: a ZIP always, one PDF with filinq.
@@ -97,7 +111,7 @@ class ExportBundleController extends Controller {
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq export: the export failed', ['exception' => $e]);
 			return new JSONResponse(
-				['message' => 'The export failed. Try again, or read the Nextcloud log for the cause.'],
+				['message' => $this->translate('The export failed. Try again, or read the Nextcloud log for the cause.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}

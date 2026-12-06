@@ -44,6 +44,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -60,6 +61,7 @@ class MinutesCorrectionController extends Controller {
 	 * @param MinutesAccessGuardInterface $accessGuard Per-object minutes authorisation
 	 * @param ObjectServiceInterface $objectService OR object service
 	 * @param IUserSession $userSession The current user session
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -70,10 +72,22 @@ class MinutesCorrectionController extends Controller {
 		private readonly MinutesAccessGuardInterface $accessGuard,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Submit a correction suggestion on a Minutes record.
@@ -170,7 +184,7 @@ class MinutesCorrectionController extends Controller {
 		$lifecycle = ($minutes['lifecycle'] ?? 'draft');
 		if (in_array($lifecycle, ['draft', 'review'], true) === false) {
 			return new JSONResponse(
-				['message' => 'Corrections can only be suggested while the minutes are in draft or review.'],
+				['message' => $this->translate('Corrections can only be suggested while the minutes are in draft or review.')],
 				Http::STATUS_CONFLICT
 			);
 		}
@@ -284,14 +298,14 @@ class MinutesCorrectionController extends Controller {
 		$index = $this->findCorrectionIndex(corrections: $corrections, correctionId: $correctionId);
 		if ($index === null) {
 			return new JSONResponse(
-				['message' => 'Correction not found.'],
+				['message' => $this->translate('Correction not found.')],
 				Http::STATUS_NOT_FOUND
 			);
 		}
 
 		if (($corrections[$index]['status'] ?? 'proposed') !== 'proposed') {
 			return new JSONResponse(
-				['message' => 'This correction has already been resolved.'],
+				['message' => $this->translate('This correction has already been resolved.')],
 				Http::STATUS_CONFLICT
 			);
 		}
@@ -364,7 +378,7 @@ class MinutesCorrectionController extends Controller {
 			return $this->minutesNotFound();
 		} catch (Exception $e) {
 			return new JSONResponse(
-				['message' => 'Internal server error.'],
+				['message' => $this->translate('Internal server error.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
@@ -379,7 +393,7 @@ class MinutesCorrectionController extends Controller {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function minutesNotFound(): JSONResponse {
-		return new JSONResponse(['message' => 'Minutes not found.'], Http::STATUS_NOT_FOUND);
+		return new JSONResponse(['message' => $this->translate('Minutes not found.')], Http::STATUS_NOT_FOUND);
 	}//end minutesNotFound()
 
 	/**

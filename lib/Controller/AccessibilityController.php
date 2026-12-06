@@ -33,6 +33,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -58,6 +59,7 @@ class AccessibilityController extends Controller {
 	 * @param OpenRegisterFiles                $files          OpenRegister's files, to list the object's papers.
 	 * @param DocumentAccessibilityScanService $scanner        The scanner.
 	 * @param LoggerInterface                  $logger         The logger.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
 	 */
@@ -69,9 +71,21 @@ class AccessibilityController extends Controller {
 		private readonly OpenRegisterFiles $files,
 		private readonly DocumentAccessibilityScanService $scanner,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Scan one paper now.
@@ -97,11 +111,11 @@ class AccessibilityController extends Controller {
 
 		$source = $this->readableSource(objectId: $sourceObject);
 		if ($source === null) {
-			return new JSONResponse(['message' => 'You may not scan the papers of this object.'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate('You may not scan the papers of this object.')], Http::STATUS_FORBIDDEN);
 		}
 
 		if ($this->holdsPaper(objectId: $sourceObject, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => 'This file is not a paper of this object.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('This file is not a paper of this object.')], Http::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -113,7 +127,7 @@ class AccessibilityController extends Controller {
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Decidiq: an on-demand accessibility scan broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'The paper could not be scanned.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate('The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse($report, $this->statusOf(report: $report));

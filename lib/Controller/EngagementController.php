@@ -32,6 +32,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -51,6 +52,7 @@ class EngagementController extends Controller {
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param ContainerInterface $container DI container for ObjectService access
 	 * @param ParticipantResolverInterface $participantResolver Resolves meeting chair/secretary roles (meeting-efficiency)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-8.2
 	 * @spec openspec/specs/meeting-efficiency/spec.md
@@ -62,9 +64,21 @@ class EngagementController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ContainerInterface $container,
 		private readonly ParticipantResolverInterface $participantResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister participant UUID for the given Nextcloud UID.
@@ -210,7 +224,7 @@ class EngagementController extends Controller {
 		$callerParticipantId = $this->resolveParticipantUuid(nextcloudUid: $callerUid);
 		if ($callerParticipantId === null || $callerParticipantId !== $participant) {
 			return new JSONResponse(
-				['message' => 'You may only record engagement for your own participant record.'],
+				['message' => $this->translate('You may only record engagement for your own participant record.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

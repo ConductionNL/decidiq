@@ -36,6 +36,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -53,14 +54,27 @@ class GoverningDocumentController extends Controller {
 	 * @param IRequest                                       $request       HTTP request
 	 * @param GoverningDocumentConsolidationServiceInterface $consolidation In-force resolution
 	 * @param IUserSession                                   $userSession   User session
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly GoverningDocumentConsolidationServiceInterface $consolidation,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The version in force on a date. Whether the document can be read is
@@ -93,7 +107,7 @@ class GoverningDocumentController extends Controller {
 		}
 
 		if ($this->consolidation->readableDocument(documentId: $id) === null) {
-			return new JSONResponse(['message' => 'Governing document not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$version = $this->consolidation->inForceOn(documentId: $id, date: $day);
@@ -132,7 +146,7 @@ class GoverningDocumentController extends Controller {
 		}
 
 		if ($this->consolidation->readableDocument(documentId: $id) === null) {
-			return new JSONResponse(['message' => 'Governing document not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		$decisions = $this->consolidation->citingDecisions(documentId: $id);
@@ -161,7 +175,7 @@ class GoverningDocumentController extends Controller {
 	public function publicView(string $id): JSONResponse {
 		$view = $this->consolidation->publicView(documentId: $id, today: new DateTimeImmutable('today'));
 		if ($view === null) {
-			return new JSONResponse(['message' => 'Governing document not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Governing document not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($view);

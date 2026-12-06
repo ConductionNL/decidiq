@@ -34,6 +34,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -52,15 +53,28 @@ class EIDASSignatureController extends Controller {
 	 * @param IEIDASSignatureService $signatureService eIDAS adapter
 	 * @param IUserSession $userSession User session
 	 * @param GovernanceScopeGuardInterface $scopeGuard Consumes the OR-projected signatory scope (R-4)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IEIDASSignatureService $signatureService,
 		private readonly IUserSession $userSession,
 		private readonly GovernanceScopeGuardInterface $scopeGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Initialise a QES signing request for a Minutes record.
@@ -87,7 +101,7 @@ class EIDASSignatureController extends Controller {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->scopeGuard->canInitiateSigning(userId: $userId, minutesId: $minutesId) === false) {
 			return new JSONResponse(
-				['message' => 'You are not authorised to initiate a signing request for these minutes.'],
+				['message' => $this->translate('You are not authorised to initiate a signing request for these minutes.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -142,7 +156,7 @@ class EIDASSignatureController extends Controller {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->scopeGuard->isSignatoryForMinutes(userId: $userId, minutesId: $minutesId) === false) {
 			return new JSONResponse(
-				['message' => 'You are not authorised to verify signatures on these minutes.'],
+				['message' => $this->translate('You are not authorised to verify signatures on these minutes.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -202,7 +216,7 @@ class EIDASSignatureController extends Controller {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->scopeGuard->isSignatoryForMinutes(userId: $userId, minutesId: $minutesId) === false) {
 			return new JSONResponse(
-				['message' => 'You are not authorised to finalise the signing of these minutes.'],
+				['message' => $this->translate('You are not authorised to finalise the signing of these minutes.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}

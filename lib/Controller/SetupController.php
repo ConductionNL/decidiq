@@ -36,6 +36,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -86,6 +87,7 @@ class SetupController extends Controller {
 	 * @param IAppConfig         $appConfig    Records the operator's answer.
 	 * @param LoggerInterface    $logger       Records a failed import.
 	 * @param SeedProfileServiceInterface $seedProfiles Lists and imports the example sets.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -94,10 +96,22 @@ class SetupController extends Controller {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly SeedProfileServiceInterface $seedProfiles,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Report per-step setup status for the wizard.
@@ -315,7 +329,7 @@ class SetupController extends Controller {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, SeedProfileServiceInterface::NONE_PROFILE);
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
 
-			return new JSONResponse(data: ['success' => true, 'message' => 'No example data was loaded.']);
+			return new JSONResponse(data: ['success' => true, 'message' => $this->translate('No example data was loaded.')]);
 		}
 
 		return new JSONResponse(
@@ -406,7 +420,7 @@ class SetupController extends Controller {
 		// which is the exact failure this whole change exists to remove.
 		if ($profileIds === []) {
 			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Pick an example set first.'],
+				data: ['success' => false, 'message' => $this->translate('Pick an example set first.')],
 				statusCode: Http::STATUS_BAD_REQUEST,
 			);
 		}
@@ -430,7 +444,7 @@ class SetupController extends Controller {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, SeedProfileServiceInterface::NONE_PROFILE);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
 
-		return new JSONResponse(data: ['success' => true, 'message' => 'No example data was loaded.']);
+		return new JSONResponse(data: ['success' => true, 'message' => $this->translate('No example data was loaded.')]);
 	}//end recordNoExampleData()
 
 	/**

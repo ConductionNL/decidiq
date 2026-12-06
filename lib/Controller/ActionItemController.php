@@ -28,6 +28,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -44,6 +45,7 @@ class ActionItemController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param ActionItemWriterInterface $writer The VTODO write path.
 	 * @param IUserSession $userSession The user session (CalDAV writes are user-scoped).
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -52,9 +54,21 @@ class ActionItemController extends Controller {
 		IRequest $request,
 		private readonly ActionItemWriterInterface $writer,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Create an action item (as a VTODO).
@@ -83,7 +97,7 @@ class ActionItemController extends Controller {
 		unset($payload['_route']);
 		$created = $this->writer->create(item: $payload);
 		if ($created === null) {
-			return new JSONResponse(['error' => 'Could not create action item'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['error' => $this->translate('Could not create action item')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $created], Http::STATUS_CREATED);
@@ -122,7 +136,7 @@ class ActionItemController extends Controller {
 		unset($changes['_route'], $changes['uid']);
 		$updated = $this->writer->update(uid: $uid, changes: $changes);
 		if ($updated === null) {
-			return new JSONResponse(['error' => 'Action item not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate('Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true, 'actionItem' => $updated]);
@@ -152,7 +166,7 @@ class ActionItemController extends Controller {
 		}
 
 		if ($this->writer->delete(uid: $uid) === false) {
-			return new JSONResponse(['error' => 'Action item not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['error' => $this->translate('Action item not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(['success' => true]);

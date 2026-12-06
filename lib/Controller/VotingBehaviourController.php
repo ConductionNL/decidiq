@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -66,6 +67,7 @@ class VotingBehaviourController extends Controller {
 	 * @param IGroupManager $groupManager The group manager
 	 * @param ObjectServiceInterface $objectService OpenRegister object service for participant lookup
 	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers to on THIS
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *                                                    instance. Not nullable: the only fallback a null would
 	 *                                                    leave is a literal, and both literals are wrong on half
 	 *                                                    the estate.
@@ -81,10 +83,22 @@ class VotingBehaviourController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Get voting behaviour statistics for a participant.
@@ -198,7 +212,7 @@ class VotingBehaviourController extends Controller {
 			);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(
-				['message' => 'Governance body or participant not found.'],
+				['message' => $this->translate('Governance body or participant not found.')],
 				Http::STATUS_NOT_FOUND
 			);
 		} catch (InvalidArgumentException $e) {

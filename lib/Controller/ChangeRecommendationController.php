@@ -36,6 +36,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -53,6 +54,7 @@ class ChangeRecommendationController extends Controller {
 	 * @param MotionServiceInterface               $motions         Resolves a motion's meeting
 	 * @param VotingRoundGuardInterface            $guard           The chair-or-secretary check
 	 * @param IUserSession                         $userSession     The signed-in user
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -62,9 +64,21 @@ class ChangeRecommendationController extends Controller {
 		private readonly MotionServiceInterface $motions,
 		private readonly VotingRoundGuardInterface $guard,
 		private readonly IUserSession $userSession,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Accept a recommendation into the motion text.
@@ -127,7 +141,7 @@ class ChangeRecommendationController extends Controller {
 
 		$motionId = $this->recommendations->motionIdOf(recommendationId: $recommendationId);
 		if ($motionId === null) {
-			return new JSONResponse(['message' => 'Recommendation not found'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate('Recommendation not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $this->guard->requireChairOrSecretary(meetingId: $this->motions->resolveMeetingId(motionId: $motionId));
