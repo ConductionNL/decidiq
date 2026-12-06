@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Lifecycle\UrgencyTriggerGuard;
 use OCP\AppFramework\Http;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,6 +59,7 @@ class ExpeditedRoundService {
 	 * @param UrgencyTriggerGuard             $guard       Who may open the round.
 	 * @param ExpeditedRoundWriter            $writer      Saves the round on the stage.
 	 * @param LoggerInterface                 $logger      Logs a failed save.
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -66,8 +68,20 @@ class ExpeditedRoundService {
 		private readonly UrgencyTriggerGuard $guard,
 		private readonly ExpeditedRoundWriter $writer,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Open the expedited written round.
@@ -145,11 +159,14 @@ class ExpeditedRoundService {
 			userId: $userId
 		);
 		if ($allowed === false) {
-			return ['status' => Http::STATUS_FORBIDDEN, 'message' => 'Only the chair or a role the urgency policy allows may open the expedited round.'];
+			return [
+				'status'  => Http::STATUS_FORBIDDEN,
+				'message' => $this->translate(text: 'Only the chair or a role the urgency policy allows may open the expedited round.'),
+			];
 		}
 
 		if (($decision['isUrgent'] ?? false) !== true) {
-			return ['status' => Http::STATUS_UNPROCESSABLE_ENTITY, 'message' => 'Only an urgent decision has an expedited round.'];
+			return ['status' => Http::STATUS_UNPROCESSABLE_ENTITY, 'message' => $this->translate(text: 'Only an urgent decision has an expedited round.')];
 		}
 
 		return null;
