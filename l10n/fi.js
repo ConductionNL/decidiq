@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Sisäänrakennettu malli on vain luku -tilassa, eikä sitä voi poistaa.",
         "No example set is called \"%s\".": "Esimerkkijoukkoa nimeltä \"%s\" ei ole.",
         "Could not import the example data: %s": "Esimerkkitietoja ei voitu tuoda: %s",
-        "Already imported: %s.": "Jo tuotu: %s."
+        "Already imported: %s.": "Jo tuotu: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Tuodut esimerkkiobjektit: %s. Esimerkkijoukot: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

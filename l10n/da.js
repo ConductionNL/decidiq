@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "En indbygget skabelon er skrivebeskyttet og kan ikke slettes.",
         "No example set is called \"%s\".": "Der findes intet eksempelsæt med navnet \"%s\".",
         "Could not import the example data: %s": "Eksempeldataene kunne ikke importeres: %s",
-        "Already imported: %s.": "Allerede importeret: %s."
+        "Already imported: %s.": "Allerede importeret: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Importerede eksempelobjekter: %s. Eksempelsæt: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

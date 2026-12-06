@@ -488,7 +488,10 @@ class SetupController extends Controller {
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'message' => 'Imported ' . $objects . ' example object(s) from ' . count($imported) . ' set(s).',
+				'message' => $this->translate(
+					text: 'Example objects imported: %s. Example sets: %s.',
+					params: [(string)$objects, (string)count($imported)]
+				),
 			]
 		);
 	}//end importExampleSets()

@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "En inbyggd mall är skrivskyddad och kan inte tas bort.",
         "No example set is called \"%s\".": "Det finns ingen exempeluppsättning som heter \"%s\".",
         "Could not import the example data: %s": "Exempeldata kunde inte importeras: %s",
-        "Already imported: %s.": "Redan importerat: %s."
+        "Already imported: %s.": "Redan importerat: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Importerade exempelobjekt: %s. Exempeluppsättningar: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

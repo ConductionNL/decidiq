@@ -500,7 +500,8 @@
         "A built-in template is read-only and cannot be deleted.": "In model integrà po mo vegnir legì e na po betg vegnir stizzà.",
         "No example set is called \"%s\".": "I na dat nagin set d'exempels cun il num \"%s\".",
         "Could not import the example data: %s": "Las datas d'exempel n'han betg pudì vegnir importadas: %s",
-        "Already imported: %s.": "Gia importà: %s."
+        "Already imported: %s.": "Gia importà: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Objects d'exempel importads: %s. Sets d'exempels: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

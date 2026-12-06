@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Vestavěná šablona je jen pro čtení a nelze ji smazat.",
         "No example set is called \"%s\".": "Žádná ukázková sada se nejmenuje \"%s\".",
         "Could not import the example data: %s": "Ukázková data nebylo možné importovat: %s",
-        "Already imported: %s.": "Již importováno: %s."
+        "Already imported: %s.": "Již importováno: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Importované ukázkové objekty: %s. Ukázkové sady: %s."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

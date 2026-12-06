@@ -4727,7 +4727,8 @@
         "A built-in template is read-only and cannot be deleted.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση και δεν μπορεί να διαγραφεί.",
         "No example set is called \"%s\".": "Δεν υπάρχει σύνολο παραδειγμάτων με όνομα \"%s\".",
         "Could not import the example data: %s": "Δεν ήταν δυνατή η εισαγωγή των δεδομένων παραδείγματος: %s",
-        "Already imported: %s.": "Έχουν ήδη εισαχθεί: %s."
+        "Already imported: %s.": "Έχουν ήδη εισαχθεί: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Αντικείμενα παραδείγματος που εισήχθησαν: %s. Σύνολα παραδειγμάτων: %s."
     },
     "plurals": null
 }

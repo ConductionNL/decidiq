@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Уграђени шаблон је само за читање и не може се избрисати.",
         "No example set is called \"%s\".": "Не постоји скуп примера под називом \"%s\".",
         "Could not import the example data: %s": "Примери података нису могли да се увезу: %s",
-        "Already imported: %s.": "Већ увезено: %s."
+        "Already imported: %s.": "Већ увезено: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Увезени објекти примера: %s. Скупови примера: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "A beépített sablon csak olvasható, és nem törölhető.",
         "No example set is called \"%s\".": "Nincs \"%s\" nevű mintakészlet.",
         "Could not import the example data: %s": "A mintaadatokat nem sikerült importálni: %s",
-        "Already imported: %s.": "Már importálva: %s."
+        "Already imported: %s.": "Már importálva: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Importált mintaobjektumok: %s. Mintakészletek: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

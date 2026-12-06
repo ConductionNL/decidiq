@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Yerleşik bir şablon salt okunurdur ve silinemez.",
         "No example set is called \"%s\".": "\"%s\" adında bir örnek set yok.",
         "Could not import the example data: %s": "Örnek veriler içe aktarılamadı: %s",
-        "Already imported: %s.": "Zaten içe aktarıldı: %s."
+        "Already imported: %s.": "Zaten içe aktarıldı: %s.",
+        "Example objects imported: %s. Example sets: %s.": "İçe aktarılan örnek nesneler: %s. Örnek setler: %s."
     },
     "nplurals=1; plural=0;"
 )

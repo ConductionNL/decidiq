@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Вбудований шаблон доступний лише для читання, і його не можна видалити.",
         "No example set is called \"%s\".": "Набору прикладів із назвою \"%s\" немає.",
         "Could not import the example data: %s": "Не вдалося імпортувати прикладові дані: %s",
-        "Already imported: %s.": "Уже імпортовано: %s."
+        "Already imported: %s.": "Уже імпортовано: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Імпортовано прикладових об'єктів: %s. Наборів прикладів: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
