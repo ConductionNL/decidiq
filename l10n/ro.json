@@ -619,7 +619,19 @@
         "Only the agenda of a public meeting can be published.": "Doar ordinea de zi a unei ședințe publice poate fi publicată.",
         "Send the convocation of the meeting before you publish the agenda.": "Trimiteți convocarea ședinței înainte de a publica ordinea de zi.",
         "Only approved minutes can be published.": "Doar procesele-verbale aprobate pot fi publicate.",
-        "The item was not found.": "Elementul nu a fost găsit."
+        "The item was not found.": "Elementul nu a fost găsit.",
+        "A test result is ok or problems": "Un rezultat de test este ok sau problems",
+        "No test is running for this broadcast": "Nu rulează niciun test pentru această transmisiune",
+        "Only a public meeting can be broadcast": "Doar o ședință publică poate fi transmisă",
+        "The broadcast has ended": "Transmisiunea s-a încheiat",
+        "Broadcast not found": "Transmisiune negăsită",
+        "Align the transcript with the agenda first": "Aliniați mai întâi transcrierea cu ordinea de zi",
+        "The caption file could not be written": "Fișierul de subtitrări nu a putut fi scris",
+        "Only the subtitles of a public meeting can be released": "Doar subtitrările unei ședințe publice pot fi publicate",
+        "Subtitles are released after the broadcast has ended": "Subtitrările sunt publicate după încheierea transmisiunii",
+        "Make the subtitles first": "Creați mai întâi subtitrările",
+        "The language must be a language code such as nl": "Limba trebuie să fie un cod de limbă, de exemplu nl",
+        "There is no finished transcript of this meeting": "Nu există o transcriere finalizată a acestei ședințe"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

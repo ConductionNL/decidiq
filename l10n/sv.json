@@ -617,7 +617,19 @@
         "Only the agenda of a public meeting can be published.": "Endast dagordningen för ett offentligt möte kan publiceras.",
         "Send the convocation of the meeting before you publish the agenda.": "Skicka kallelsen till mötet innan du publicerar dagordningen.",
         "Only approved minutes can be published.": "Endast godkända protokoll kan publiceras.",
-        "The item was not found.": "Objektet hittades inte."
+        "The item was not found.": "Objektet hittades inte.",
+        "A test result is ok or problems": "Ett testresultat är ok eller problems",
+        "No test is running for this broadcast": "Inget test pågår för den här sändningen",
+        "Only a public meeting can be broadcast": "Endast ett offentligt möte kan sändas",
+        "The broadcast has ended": "Sändningen har avslutats",
+        "Broadcast not found": "Sändningen hittades inte",
+        "Align the transcript with the agenda first": "Koppla först transkriptionen till dagordningen",
+        "The caption file could not be written": "Undertextfilen kunde inte skrivas",
+        "Only the subtitles of a public meeting can be released": "Endast undertexterna för ett offentligt möte kan släppas",
+        "Subtitles are released after the broadcast has ended": "Undertexter släpps när sändningen har avslutats",
+        "Make the subtitles first": "Skapa undertexterna först",
+        "The language must be a language code such as nl": "Språket måste vara en språkkod, till exempel nl",
+        "There is no finished transcript of this meeting": "Det finns ingen färdig transkription av det här mötet"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

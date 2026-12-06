@@ -4830,7 +4830,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Може да се публикува само дневният ред на открито заседание.",
         "Send the convocation of the meeting before you publish the agenda.": "Изпратете поканата за заседанието, преди да публикувате дневния ред.",
         "Only approved minutes can be published.": "Могат да се публикуват само одобрени протоколи.",
-        "The item was not found.": "Елементът не е намерен."
+        "The item was not found.": "Елементът не е намерен.",
+        "A test result is ok or problems": "Резултатът от теста е ok или problems",
+        "No test is running for this broadcast": "За това излъчване не тече тест",
+        "Only a public meeting can be broadcast": "Може да се излъчва само открито заседание",
+        "The broadcast has ended": "Излъчването приключи",
+        "Broadcast not found": "Излъчването не е намерено",
+        "Align the transcript with the agenda first": "Първо съгласувайте преписа с дневния ред",
+        "The caption file could not be written": "Файлът със субтитри не можа да бъде записан",
+        "Only the subtitles of a public meeting can be released": "Могат да се публикуват само субтитрите на открито заседание",
+        "Subtitles are released after the broadcast has ended": "Субтитрите се публикуват след края на излъчването",
+        "Make the subtitles first": "Първо създайте субтитрите",
+        "The language must be a language code such as nl": "Езикът трябва да е езиков код, например nl",
+        "There is no finished transcript of this meeting": "Няма завършен препис на това заседание"
     },
     "nplurals=2; plural=(n != 1);"
 )

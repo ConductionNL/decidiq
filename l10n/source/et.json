@@ -4841,7 +4841,19 @@
         "Only the agenda of a public meeting can be published.": "Avaldada saab ainult avaliku koosoleku päevakorda.",
         "Send the convocation of the meeting before you publish the agenda.": "Saatke koosoleku kutse enne päevakorra avaldamist.",
         "Only approved minutes can be published.": "Avaldada saab ainult kinnitatud protokolle.",
-        "The item was not found.": "Üksust ei leitud."
+        "The item was not found.": "Üksust ei leitud.",
+        "A test result is ok or problems": "Testi tulemus on ok või problems",
+        "No test is running for this broadcast": "Selle ülekande jaoks ei käi ühtegi testi",
+        "Only a public meeting can be broadcast": "Üle kanda saab ainult avalikku koosolekut",
+        "The broadcast has ended": "Ülekanne on lõppenud",
+        "Broadcast not found": "Ülekannet ei leitud",
+        "Align the transcript with the agenda first": "Seostage esmalt transkriptsioon päevakorraga",
+        "The caption file could not be written": "Subtiitrifaili ei õnnestunud kirjutada",
+        "Only the subtitles of a public meeting can be released": "Avaldada saab ainult avaliku koosoleku subtiitreid",
+        "Subtitles are released after the broadcast has ended": "Subtiitrid avaldatakse pärast ülekande lõppu",
+        "Make the subtitles first": "Looge esmalt subtiitrid",
+        "The language must be a language code such as nl": "Keel peab olema keelekood, näiteks nl",
+        "There is no finished transcript of this meeting": "Selle koosoleku kohta pole valmis transkriptsiooni"
     },
     "plurals": null
 }

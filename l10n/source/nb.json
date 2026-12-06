@@ -4841,7 +4841,19 @@
         "Only the agenda of a public meeting can be published.": "Bare agendaen for et offentlig møte kan publiseres.",
         "Send the convocation of the meeting before you publish the agenda.": "Send innkallingen til møtet før du publiserer agendaen.",
         "Only approved minutes can be published.": "Bare godkjente referater kan publiseres.",
-        "The item was not found.": "Elementet ble ikke funnet."
+        "The item was not found.": "Elementet ble ikke funnet.",
+        "A test result is ok or problems": "Et testresultat er ok eller problems",
+        "No test is running for this broadcast": "Ingen test kjører for denne sendingen",
+        "Only a public meeting can be broadcast": "Bare et offentlig møte kan sendes",
+        "The broadcast has ended": "Sendingen er avsluttet",
+        "Broadcast not found": "Sending ikke funnet",
+        "Align the transcript with the agenda first": "Knytt først transkripsjonen til agendaen",
+        "The caption file could not be written": "Undertekstfilen kunne ikke skrives",
+        "Only the subtitles of a public meeting can be released": "Bare undertekstene til et offentlig møte kan frigis",
+        "Subtitles are released after the broadcast has ended": "Undertekster frigis etter at sendingen er avsluttet",
+        "Make the subtitles first": "Lag undertekstene først",
+        "The language must be a language code such as nl": "Språket må være en språkkode, for eksempel nl",
+        "There is no finished transcript of this meeting": "Det finnes ingen ferdig transkripsjon av dette møtet"
     },
     "plurals": null
 }

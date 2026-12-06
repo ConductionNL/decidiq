@@ -4830,7 +4830,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Mund të publikohet vetëm rendi i ditës i një mbledhjeje publike.",
         "Send the convocation of the meeting before you publish the agenda.": "Dërgoni thirrjen e mbledhjes përpara se të publikoni rendin e ditës.",
         "Only approved minutes can be published.": "Mund të publikohen vetëm procesverbalet e miratuara.",
-        "The item was not found.": "Elementi nuk u gjet."
+        "The item was not found.": "Elementi nuk u gjet.",
+        "A test result is ok or problems": "Një rezultat testi është ok ose problems",
+        "No test is running for this broadcast": "Për këtë transmetim nuk po kryhet asnjë test",
+        "Only a public meeting can be broadcast": "Mund të transmetohet vetëm një mbledhje publike",
+        "The broadcast has ended": "Transmetimi ka përfunduar",
+        "Broadcast not found": "Transmetimi nuk u gjet",
+        "Align the transcript with the agenda first": "Fillimisht përputhni transkriptin me rendin e ditës",
+        "The caption file could not be written": "Skedari i titrave nuk mund të shkruhej",
+        "Only the subtitles of a public meeting can be released": "Mund të publikohen vetëm titrat e një mbledhjeje publike",
+        "Subtitles are released after the broadcast has ended": "Titrat publikohen pasi përfundon transmetimi",
+        "Make the subtitles first": "Fillimisht krijoni titrat",
+        "The language must be a language code such as nl": "Gjuha duhet të jetë një kod gjuhe, si nl",
+        "There is no finished transcript of this meeting": "Nuk ka transkript të përfunduar të kësaj mbledhjeje"
     },
     "nplurals=2; plural=(n != 1);"
 )

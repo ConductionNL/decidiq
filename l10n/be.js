@@ -4801,7 +4801,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Апублікаваць можна толькі парадак дня адкрытага пасяджэння.",
         "Send the convocation of the meeting before you publish the agenda.": "Адпраўце скліканне пасяджэння, перш чым публікаваць парадак дня.",
         "Only approved minutes can be published.": "Апублікаваць можна толькі зацверджаныя пратаколы.",
-        "The item was not found.": "Элемент не знойдзены."
+        "The item was not found.": "Элемент не знойдзены.",
+        "A test result is ok or problems": "Вынік тэсту: ok або problems",
+        "No test is running for this broadcast": "Для гэтай трансляцыі тэст не ідзе",
+        "Only a public meeting can be broadcast": "Трансляваць можна толькі адкрытае пасяджэнне",
+        "The broadcast has ended": "Трансляцыя скончылася",
+        "Broadcast not found": "Трансляцыя не знойдзена",
+        "Align the transcript with the agenda first": "Спачатку супастаўце стэнаграму з парадкам дня",
+        "The caption file could not be written": "Не ўдалося запісаць файл субтытраў",
+        "Only the subtitles of a public meeting can be released": "Апублікаваць можна толькі субтытры адкрытага пасяджэння",
+        "Subtitles are released after the broadcast has ended": "Субтытры публікуюцца пасля заканчэння трансляцыі",
+        "Make the subtitles first": "Спачатку стварыце субтытры",
+        "The language must be a language code such as nl": "Мова павінна быць кодам мовы, напрыклад nl",
+        "There is no finished transcript of this meeting": "Гатовай стэнаграмы гэтага пасяджэння няма"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4830,7 +4830,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Solo l'ordine del giorno di una riunione pubblica può essere pubblicato.",
         "Send the convocation of the meeting before you publish the agenda.": "Invia la convocazione della riunione prima di pubblicare l'ordine del giorno.",
         "Only approved minutes can be published.": "Solo i verbali approvati possono essere pubblicati.",
-        "The item was not found.": "L'elemento non è stato trovato."
+        "The item was not found.": "L'elemento non è stato trovato.",
+        "A test result is ok or problems": "Un risultato del test è ok o problems",
+        "No test is running for this broadcast": "Nessun test è in corso per questa trasmissione",
+        "Only a public meeting can be broadcast": "Solo una riunione pubblica può essere trasmessa",
+        "The broadcast has ended": "La trasmissione è terminata",
+        "Broadcast not found": "Trasmissione non trovata",
+        "Align the transcript with the agenda first": "Allinea prima la trascrizione all'ordine del giorno",
+        "The caption file could not be written": "Non è stato possibile scrivere il file dei sottotitoli",
+        "Only the subtitles of a public meeting can be released": "Solo i sottotitoli di una riunione pubblica possono essere pubblicati",
+        "Subtitles are released after the broadcast has ended": "I sottotitoli vengono pubblicati dopo la fine della trasmissione",
+        "Make the subtitles first": "Crea prima i sottotitoli",
+        "The language must be a language code such as nl": "La lingua deve essere un codice lingua, ad esempio nl",
+        "There is no finished transcript of this meeting": "Non esiste una trascrizione completata di questa riunione"
     },
     "nplurals=2; plural=(n != 1);"
 )

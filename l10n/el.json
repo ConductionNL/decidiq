@@ -622,7 +622,19 @@
         "Only the agenda of a public meeting can be published.": "Μόνο η ημερήσια διάταξη μιας δημόσιας συνεδρίασης μπορεί να δημοσιευτεί.",
         "Send the convocation of the meeting before you publish the agenda.": "Στείλτε την πρόσκληση της συνεδρίασης πριν δημοσιεύσετε την ημερήσια διάταξη.",
         "Only approved minutes can be published.": "Μόνο εγκεκριμένα πρακτικά μπορούν να δημοσιευτούν.",
-        "The item was not found.": "Το στοιχείο δεν βρέθηκε."
+        "The item was not found.": "Το στοιχείο δεν βρέθηκε.",
+        "A test result is ok or problems": "Ένα αποτέλεσμα δοκιμής είναι ok ή problems",
+        "No test is running for this broadcast": "Δεν εκτελείται δοκιμή για αυτή τη μετάδοση",
+        "Only a public meeting can be broadcast": "Μόνο μια δημόσια συνεδρίαση μπορεί να μεταδοθεί",
+        "The broadcast has ended": "Η μετάδοση έχει τελειώσει",
+        "Broadcast not found": "Η μετάδοση δεν βρέθηκε",
+        "Align the transcript with the agenda first": "Αντιστοιχίστε πρώτα την απομαγνητοφώνηση με την ημερήσια διάταξη",
+        "The caption file could not be written": "Δεν ήταν δυνατή η εγγραφή του αρχείου υποτίτλων",
+        "Only the subtitles of a public meeting can be released": "Μόνο οι υπότιτλοι μιας δημόσιας συνεδρίασης μπορούν να δημοσιευτούν",
+        "Subtitles are released after the broadcast has ended": "Οι υπότιτλοι δημοσιεύονται μετά το τέλος της μετάδοσης",
+        "Make the subtitles first": "Δημιουργήστε πρώτα τους υπότιτλους",
+        "The language must be a language code such as nl": "Η γλώσσα πρέπει να είναι κωδικός γλώσσας, όπως nl",
+        "There is no finished transcript of this meeting": "Δεν υπάρχει ολοκληρωμένη απομαγνητοφώνηση αυτής της συνεδρίασης"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

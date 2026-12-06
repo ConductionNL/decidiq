@@ -4830,7 +4830,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Kun dagsordenen for et offentligt møde kan offentliggøres.",
         "Send the convocation of the meeting before you publish the agenda.": "Send indkaldelsen til mødet, før du offentliggør dagsordenen.",
         "Only approved minutes can be published.": "Kun godkendte referater kan offentliggøres.",
-        "The item was not found.": "Elementet blev ikke fundet."
+        "The item was not found.": "Elementet blev ikke fundet.",
+        "A test result is ok or problems": "Et testresultat er ok eller problems",
+        "No test is running for this broadcast": "Der kører ingen test for denne transmission",
+        "Only a public meeting can be broadcast": "Kun et offentligt møde kan transmitteres",
+        "The broadcast has ended": "Transmissionen er slut",
+        "Broadcast not found": "Transmission ikke fundet",
+        "Align the transcript with the agenda first": "Tilpas først transskriptionen til dagsordenen",
+        "The caption file could not be written": "Undertekstfilen kunne ikke skrives",
+        "Only the subtitles of a public meeting can be released": "Kun underteksterne til et offentligt møde kan frigives",
+        "Subtitles are released after the broadcast has ended": "Undertekster frigives, når transmissionen er slut",
+        "Make the subtitles first": "Lav først underteksterne",
+        "The language must be a language code such as nl": "Sproget skal være en sprogkode, fx nl",
+        "There is no finished transcript of this meeting": "Der er ingen færdig transskription af dette møde"
     },
     "nplurals=2; plural=(n != 1);"
 )

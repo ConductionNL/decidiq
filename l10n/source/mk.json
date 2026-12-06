@@ -4812,7 +4812,19 @@
         "Only the agenda of a public meeting can be published.": "Може да се објави само дневниот ред на јавна седница.",
         "Send the convocation of the meeting before you publish the agenda.": "Испратете го повикот за седницата пред да го објавите дневниот ред.",
         "Only approved minutes can be published.": "Може да се објават само усвоени записници.",
-        "The item was not found.": "Ставката не е пронајдена."
+        "The item was not found.": "Ставката не е пронајдена.",
+        "A test result is ok or problems": "Резултатот од тестот е ok или problems",
+        "No test is running for this broadcast": "За овој пренос не тече ниеден тест",
+        "Only a public meeting can be broadcast": "Може да се пренесува само јавна седница",
+        "The broadcast has ended": "Преносот заврши",
+        "Broadcast not found": "Преносот не е пронајден",
+        "Align the transcript with the agenda first": "Прво усогласете го транскриптот со дневниот ред",
+        "The caption file could not be written": "Датотеката со титлови не можеше да се запише",
+        "Only the subtitles of a public meeting can be released": "Може да се објават само титловите на јавна седница",
+        "Subtitles are released after the broadcast has ended": "Титловите се објавуваат откако ќе заврши преносот",
+        "Make the subtitles first": "Прво направете ги титловите",
+        "The language must be a language code such as nl": "Јазикот мора да биде јазичен код, на пример nl",
+        "There is no finished transcript of this meeting": "Нема завршен транскрипт од оваа седница"
     },
     "plurals": null
 }

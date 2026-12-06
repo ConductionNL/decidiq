@@ -4845,7 +4845,19 @@
         "Only the agenda of a public meeting can be published.": "Publicēt var tikai atklātas sēdes darba kārtību.",
         "Send the convocation of the meeting before you publish the agenda.": "Nosūtiet sēdes sasaukumu, pirms publicējat darba kārtību.",
         "Only approved minutes can be published.": "Publicēt var tikai apstiprinātus protokolus.",
-        "The item was not found.": "Vienums netika atrasts."
+        "The item was not found.": "Vienums netika atrasts.",
+        "A test result is ok or problems": "Testa rezultāts ir ok vai problems",
+        "No test is running for this broadcast": "Šai tiešraidei netiek veikts neviens tests",
+        "Only a public meeting can be broadcast": "Tiešraidē var pārraidīt tikai atklātu sanāksmi",
+        "The broadcast has ended": "Tiešraide ir beigusies",
+        "Broadcast not found": "Tiešraide nav atrasta",
+        "Align the transcript with the agenda first": "Vispirms saskaņojiet atšifrējumu ar darba kārtību",
+        "The caption file could not be written": "Subtitru failu neizdevās ierakstīt",
+        "Only the subtitles of a public meeting can be released": "Publiskot var tikai atklātas sanāksmes subtitrus",
+        "Subtitles are released after the broadcast has ended": "Subtitri tiek publiskoti pēc tiešraides beigām",
+        "Make the subtitles first": "Vispirms izveidojiet subtitrus",
+        "The language must be a language code such as nl": "Valodai jābūt valodas kodam, piemēram, nl",
+        "There is no finished transcript of this meeting": "Šai sanāksmei nav pabeigta atšifrējuma"
     },
     "plurals": null
 }

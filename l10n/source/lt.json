@@ -4845,7 +4845,19 @@
         "Only the agenda of a public meeting can be published.": "Paskelbti galima tik viešo posėdžio darbotvarkę.",
         "Send the convocation of the meeting before you publish the agenda.": "Išsiųskite kvietimą į posėdį prieš skelbdami darbotvarkę.",
         "Only approved minutes can be published.": "Paskelbti galima tik patvirtintus protokolus.",
-        "The item was not found.": "Elementas nerastas."
+        "The item was not found.": "Elementas nerastas.",
+        "A test result is ok or problems": "Testo rezultatas yra ok arba problems",
+        "No test is running for this broadcast": "Šiai transliacijai nevyksta joks testas",
+        "Only a public meeting can be broadcast": "Transliuoti galima tik viešą susirinkimą",
+        "The broadcast has ended": "Transliacija baigėsi",
+        "Broadcast not found": "Transliacija nerasta",
+        "Align the transcript with the agenda first": "Pirmiausia susiekite stenogramą su darbotvarke",
+        "The caption file could not be written": "Subtitrų failo nepavyko įrašyti",
+        "Only the subtitles of a public meeting can be released": "Paskelbti galima tik viešo susirinkimo subtitrus",
+        "Subtitles are released after the broadcast has ended": "Subtitrai paskelbiami pasibaigus transliacijai",
+        "Make the subtitles first": "Pirmiausia sukurkite subtitrus",
+        "The language must be a language code such as nl": "Kalba turi būti kalbos kodas, pavyzdžiui, nl",
+        "There is no finished transcript of this meeting": "Nėra baigtos šio susirinkimo stenogramos"
     },
     "plurals": null
 }

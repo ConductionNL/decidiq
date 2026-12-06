@@ -4830,7 +4830,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Csak nyilvános ülés napirendje tehető közzé.",
         "Send the convocation of the meeting before you publish the agenda.": "Küldje el az ülés meghívóját, mielőtt közzéteszi a napirendet.",
         "Only approved minutes can be published.": "Csak jóváhagyott jegyzőkönyvek tehetők közzé.",
-        "The item was not found.": "Az elem nem található."
+        "The item was not found.": "Az elem nem található.",
+        "A test result is ok or problems": "A teszt eredménye ok vagy problems",
+        "No test is running for this broadcast": "Ehhez a közvetítéshez nem fut teszt",
+        "Only a public meeting can be broadcast": "Csak nyilvános ülés közvetíthető",
+        "The broadcast has ended": "A közvetítés véget ért",
+        "Broadcast not found": "A közvetítés nem található",
+        "Align the transcript with the agenda first": "Először igazítsa az átiratot a napirendhez",
+        "The caption file could not be written": "A feliratfájlt nem sikerült írni",
+        "Only the subtitles of a public meeting can be released": "Csak nyilvános ülés feliratai tehetők közzé",
+        "Subtitles are released after the broadcast has ended": "A feliratokat a közvetítés vége után teszik közzé",
+        "Make the subtitles first": "Először készítse el a feliratokat",
+        "The language must be a language code such as nl": "A nyelvnek nyelvkódnak kell lennie, például nl",
+        "There is no finished transcript of this meeting": "Ennek az ülésnek nincs kész átirata"
     },
     "nplurals=2; plural=(n != 1);"
 )

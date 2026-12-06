@@ -4816,7 +4816,19 @@
         "Only the agenda of a public meeting can be published.": "Опублікувати можна лише порядок денний відкритого засідання.",
         "Send the convocation of the meeting before you publish the agenda.": "Надішліть скликання засідання, перш ніж публікувати порядок денний.",
         "Only approved minutes can be published.": "Опублікувати можна лише затверджені протоколи.",
-        "The item was not found.": "Елемент не знайдено."
+        "The item was not found.": "Елемент не знайдено.",
+        "A test result is ok or problems": "Результат тесту: ok або problems",
+        "No test is running for this broadcast": "Для цієї трансляції тест не триває",
+        "Only a public meeting can be broadcast": "Транслювати можна лише відкрите засідання",
+        "The broadcast has ended": "Трансляцію завершено",
+        "Broadcast not found": "Трансляцію не знайдено",
+        "Align the transcript with the agenda first": "Спочатку зіставте стенограму з порядком денним",
+        "The caption file could not be written": "Не вдалося записати файл субтитрів",
+        "Only the subtitles of a public meeting can be released": "Оприлюднити можна лише субтитри відкритого засідання",
+        "Subtitles are released after the broadcast has ended": "Субтитри оприлюднюються після завершення трансляції",
+        "Make the subtitles first": "Спочатку створіть субтитри",
+        "The language must be a language code such as nl": "Мова має бути кодом мови, наприклад nl",
+        "There is no finished transcript of this meeting": "Готової стенограми цього засідання немає"
     },
     "plurals": null
 }

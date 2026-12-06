@@ -460,6 +460,10 @@
 		"lib/Controller/ConfidentialReaderController.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences ConfidentialReaders throws as ConfidentialReaderRefusedException"
+		},
+		"lib/Controller/BroadcastController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MeetingBroadcastService, BroadcastCaptionService and StreamingClient throw as BroadcastRefusedException (a message built at runtime, or relayed from the streaming service, has no catalogue entry and stays English)"
 		}
 	}
 }

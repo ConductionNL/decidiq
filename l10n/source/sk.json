@@ -4816,7 +4816,19 @@
         "Only the agenda of a public meeting can be published.": "Zverejniť možno iba program verejného zasadnutia.",
         "Send the convocation of the meeting before you publish the agenda.": "Pred zverejnením programu odošlite pozvánku na zasadnutie.",
         "Only approved minutes can be published.": "Zverejniť možno iba schválené zápisnice.",
-        "The item was not found.": "Položka sa nenašla."
+        "The item was not found.": "Položka sa nenašla.",
+        "A test result is ok or problems": "Výsledok testu je ok alebo problems",
+        "No test is running for this broadcast": "Pre tento prenos neprebieha žiadny test",
+        "Only a public meeting can be broadcast": "Prenášať možno iba verejné zasadnutie",
+        "The broadcast has ended": "Prenos sa skončil",
+        "Broadcast not found": "Prenos sa nenašiel",
+        "Align the transcript with the agenda first": "Najprv zosúlaďte prepis s programom",
+        "The caption file could not be written": "Súbor titulkov sa nepodarilo zapísať",
+        "Only the subtitles of a public meeting can be released": "Zverejniť možno iba titulky verejného zasadnutia",
+        "Subtitles are released after the broadcast has ended": "Titulky sa zverejňujú po skončení prenosu",
+        "Make the subtitles first": "Najprv vytvorte titulky",
+        "The language must be a language code such as nl": "Jazyk musí byť kód jazyka, napríklad nl",
+        "There is no finished transcript of this meeting": "Neexistuje hotový prepis tohto zasadnutia"
     },
     "plurals": null
 }

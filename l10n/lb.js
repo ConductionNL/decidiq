@@ -4801,7 +4801,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Nëmmen den Dagesuerdnung vun enger ëffentlecher Sëtzung kann publizéiert ginn.",
         "Send the convocation of the meeting before you publish the agenda.": "Verschéckt d'Convocatioun vun der Sëtzung, ier Dir den Dagesuerdnung publizéiert.",
         "Only approved minutes can be published.": "Nëmmen approuvéiert Protokoller kënne publizéiert ginn.",
-        "The item was not found.": "D'Element gouf net fonnt."
+        "The item was not found.": "D'Element gouf net fonnt.",
+        "A test result is ok or problems": "En Testresultat ass ok oder problems",
+        "No test is running for this broadcast": "Fir dës Iwwerdroung leeft keen Test",
+        "Only a public meeting can be broadcast": "Nëmmen eng ëffentlech Sëtzung kann iwwerdroe ginn",
+        "The broadcast has ended": "D'Iwwerdroung ass eriwwer",
+        "Broadcast not found": "Iwwerdroung net fonnt",
+        "Align the transcript with the agenda first": "Ordnt d'Transkript fir d'éischt dem Dagesuerdnung zou",
+        "The caption file could not be written": "D'Ënnertitelfichier konnt net geschriwwe ginn",
+        "Only the subtitles of a public meeting can be released": "Nëmmen d'Ënnertitele vun enger ëffentlecher Sëtzung kënne fräigi ginn",
+        "Subtitles are released after the broadcast has ended": "Ënnertitele ginn no der Iwwerdroung fräigi",
+        "Make the subtitles first": "Maacht fir d'éischt d'Ënnertitelen",
+        "The language must be a language code such as nl": "D'Sprooch muss e Sproochcode sinn, zum Beispill nl",
+        "There is no finished transcript of this meeting": "Et gëtt keen fäerdegt Transkript vun dëser Sëtzung"
     },
     "nplurals=2; plural=(n != 1);"
 )
