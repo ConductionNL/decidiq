@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Una plantilla integrada és només de lectura i no es pot suprimir.",
         "No example set is called \"%s\".": "No hi ha cap conjunt d'exemples anomenat \"%s\".",
         "Could not import the example data: %s": "No s'han pogut importar les dades d'exemple: %s",
-        "Already imported: %s.": "Ja importat: %s."
+        "Already imported: %s.": "Ja importat: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Objectes d'exemple importats: %s. Conjunts d'exemples: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

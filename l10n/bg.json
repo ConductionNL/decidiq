@@ -509,7 +509,8 @@
         "A built-in template is read-only and cannot be deleted.": "Вграденият шаблон е само за четене и не може да бъде изтрит.",
         "No example set is called \"%s\".": "Няма примерен набор с име \"%s\".",
         "Could not import the example data: %s": "Примерните данни не можаха да бъдат импортирани: %s",
-        "Already imported: %s.": "Вече импортирани: %s."
+        "Already imported: %s.": "Вече импортирани: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Импортирани примерни обекти: %s. Примерни набори: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Um modelo integrado é só de leitura e não pode ser eliminado.",
         "No example set is called \"%s\".": "Não existe nenhum conjunto de exemplos chamado \"%s\".",
         "Could not import the example data: %s": "Não foi possível importar os dados de exemplo: %s",
-        "Already imported: %s.": "Já importado: %s."
+        "Already imported: %s.": "Já importado: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Objetos de exemplo importados: %s. Conjuntos de exemplos: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

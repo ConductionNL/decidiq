@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Mudell integrat huwa għall-qari biss u ma jistax jitħassar.",
         "No example set is called \"%s\".": "M'hemm l-ebda sett ta' eżempju msejjaħ \"%s\".",
         "Could not import the example data: %s": "Id-data ta' eżempju ma setgħetx tiġi importata: %s",
-        "Already imported: %s.": "Diġà importat: %s."
+        "Already imported: %s.": "Diġà importat: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Oġġetti ta' eżempju importati: %s. Settijiet ta' eżempju: %s."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

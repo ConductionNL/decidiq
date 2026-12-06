@@ -506,7 +506,8 @@
         "A built-in template is read-only and cannot be deleted.": "Sisseehitatud mall on kirjutuskaitstud ja seda ei saa kustutada.",
         "No example set is called \"%s\".": "Näidiskomplekti nimega \"%s\" ei ole.",
         "Could not import the example data: %s": "Näidisandmeid ei õnnestunud importida: %s",
-        "Already imported: %s.": "Juba imporditud: %s."
+        "Already imported: %s.": "Juba imporditud: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Imporditud näidisobjektid: %s. Näidiskomplektid: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

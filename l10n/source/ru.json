@@ -4731,7 +4731,8 @@
         "A built-in template is read-only and cannot be deleted.": "Встроенный шаблон доступен только для чтения и не может быть удалён.",
         "No example set is called \"%s\".": "Примерного набора с названием \"%s\" нет.",
         "Could not import the example data: %s": "Не удалось импортировать примерные данные: %s",
-        "Already imported: %s.": "Уже импортировано: %s."
+        "Already imported: %s.": "Уже импортировано: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Импортировано примерных объектов: %s. Примерных наборов: %s."
     },
     "plurals": null
 }

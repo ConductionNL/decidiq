@@ -4687,7 +4687,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "A built-in template is read-only and cannot be deleted.",
         "No example set is called \"%s\".": "No example set is called \"%s\".",
         "Could not import the example data: %s": "Could not import the example data: %s",
-        "Already imported: %s.": "Already imported: %s."
+        "Already imported: %s.": "Already imported: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Example objects imported: %s. Example sets: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

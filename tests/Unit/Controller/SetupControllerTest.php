@@ -275,7 +275,7 @@ class SetupControllerTest extends TestCase {
 		// 244, not 199: a message naming only the first set's count is how a
 		// half-finished import reads as a whole one.
 		$this->assertStringContainsString('244', $data['message']);
-		$this->assertStringContainsString('2 set', $data['message']);
+		$this->assertStringContainsString('Example sets: 2.', $data['message']);
 	}
 
 	public function testAFailureHalfwayThroughSaysWhatAlreadyLanded(): void {

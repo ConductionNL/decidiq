@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Një shabllon i integruar është vetëm për lexim dhe nuk mund të fshihet.",
         "No example set is called \"%s\".": "Nuk ka asnjë grup shembull me emrin \"%s\".",
         "Could not import the example data: %s": "Të dhënat shembull nuk mund të importoheshin: %s",
-        "Already imported: %s.": "Tashmë të importuara: %s."
+        "Already imported: %s.": "Tashmë të importuara: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Objekte shembull të importuara: %s. Grupe shembull: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

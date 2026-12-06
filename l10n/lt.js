@@ -4716,7 +4716,8 @@ OC.L10N.register(
         "A built-in template is read-only and cannot be deleted.": "Integruotas šablonas skirtas tik skaityti ir jo negalima ištrinti.",
         "No example set is called \"%s\".": "Pavyzdinio rinkinio pavadinimu \"%s\" nėra.",
         "Could not import the example data: %s": "Nepavyko importuoti pavyzdinių duomenų: %s",
-        "Already imported: %s.": "Jau importuota: %s."
+        "Already imported: %s.": "Jau importuota: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Importuota pavyzdinių objektų: %s. Pavyzdinių rinkinių: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

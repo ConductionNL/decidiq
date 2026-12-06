@@ -508,7 +508,8 @@
         "A built-in template is read-only and cannot be deleted.": "Innbyggt sniðmát er skrifvarið og ekki er hægt að eyða því.",
         "No example set is called \"%s\".": "Ekkert dæmasafn heitir \"%s\".",
         "Could not import the example data: %s": "Ekki tókst að flytja inn dæmagögnin: %s",
-        "Already imported: %s.": "Þegar innflutt: %s."
+        "Already imported: %s.": "Þegar innflutt: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Innflutt dæmaatriði: %s. Dæmasöfn: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

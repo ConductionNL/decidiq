@@ -504,7 +504,8 @@
         "A built-in template is read-only and cannot be deleted.": "Een ingebouwd sjabloon is alleen-lezen en kan niet worden verwijderd.",
         "No example set is called \"%s\".": "Er is geen voorbeeldset met de naam \"%s\".",
         "Could not import the example data: %s": "De voorbeeldgegevens konden niet worden geïmporteerd: %s",
-        "Already imported: %s.": "Al geïmporteerd: %s."
+        "Already imported: %s.": "Al geïmporteerd: %s.",
+        "Example objects imported: %s. Example sets: %s.": "Geïmporteerde voorbeeldobjecten: %s. Voorbeeldsets: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
