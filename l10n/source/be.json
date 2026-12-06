@@ -4712,7 +4712,16 @@
         "The decision could not be published. Try again.": "Не ўдалося апублікаваць рашэнне. Паспрабуйце яшчэ раз.",
         "Only an adopted decision can be published.": "Апублікаваць можна толькі прынятае рашэнне.",
         "This decision is already published.": "Гэтае рашэнне ўжо апублікавана.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Парадак дня не апублікаваны: не ўдалося праверыць канфідэнцыйныя пункты. Паспрабуйце яшчэ раз праз хвіліну."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Парадак дня не апублікаваны: не ўдалося праверыць канфідэнцыйныя пункты. Паспрабуйце яшчэ раз праз хвіліну.",
+        "Only an open evaluation can be closed.": "Закрыць можна толькі адкрытую ацэнку.",
+        "At least one answer is required.": "Патрабуецца хаця б адзін адказ.",
+        "This evaluation is not open for responses.": "Гэтая ацэнка не прымае адказаў.",
+        "This participant is not invited to this evaluation cycle.": "Гэты ўдзельнік не запрошаны ў гэты цыкл ацэнкі.",
+        "Declaration recorded.": "Дэкларацыя зарэгістравана.",
+        "Failed to record declaration.": "Не ўдалося зарэгістраваць дэкларацыю.",
+        "Declaration not found.": "Дэкларацыя не знойдзена.",
+        "Action recorded.": "Дзеянне зарэгістравана.",
+        "Failed to record action.": "Не ўдалося зарэгістраваць дзеянне."
     },
     "plurals": null
 }

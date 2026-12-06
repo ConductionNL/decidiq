@@ -515,7 +515,16 @@
         "The decision could not be published. Try again.": "De Beschloss konnt net publizéiert ginn. Probéiert et nach eng Kéier.",
         "Only an adopted decision can be published.": "Nëmmen en ugeholle Beschloss ka publizéiert ginn.",
         "This decision is already published.": "Dëse Beschloss ass scho publizéiert.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "D'Dagesuerdnung gouf net publizéiert: déi vertraulech Punkten konnten net iwwerpréift ginn. Probéiert et an engem Moment nach eng Kéier."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "D'Dagesuerdnung gouf net publizéiert: déi vertraulech Punkten konnten net iwwerpréift ginn. Probéiert et an engem Moment nach eng Kéier.",
+        "Only an open evaluation can be closed.": "Nëmmen eng oppen Evaluatioun ka zougemaach ginn.",
+        "At least one answer is required.": "Mindestens eng Äntwert ass néideg.",
+        "This evaluation is not open for responses.": "Dës Evaluatioun ass net fir Äntwerten op.",
+        "This participant is not invited to this evaluation cycle.": "Dësen Participant ass net op dësen Evaluatiounszyklus invitéiert.",
+        "Declaration recorded.": "Erklärung registréiert.",
+        "Failed to record declaration.": "D'Erklärung konnt net registréiert ginn.",
+        "Declaration not found.": "Erklärung net fonnt.",
+        "Action recorded.": "Moossnam registréiert.",
+        "Failed to record action.": "D'Moossnam konnt net registréiert ginn."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

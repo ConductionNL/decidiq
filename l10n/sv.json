@@ -513,7 +513,16 @@
         "The decision could not be published. Try again.": "Beslutet kunde inte publiceras. Försök igen.",
         "Only an adopted decision can be published.": "Endast ett antaget beslut kan publiceras.",
         "This decision is already published.": "Detta beslut är redan publicerat.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagordningen publicerades inte: de sekretessbelagda punkterna kunde inte kontrolleras. Försök igen om en stund."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagordningen publicerades inte: de sekretessbelagda punkterna kunde inte kontrolleras. Försök igen om en stund.",
+        "Only an open evaluation can be closed.": "Endast en öppen utvärdering kan stängas.",
+        "At least one answer is required.": "Minst ett svar krävs.",
+        "This evaluation is not open for responses.": "Den här utvärderingen är inte öppen för svar.",
+        "This participant is not invited to this evaluation cycle.": "Den här deltagaren är inte inbjuden till den här utvärderingsomgången.",
+        "Declaration recorded.": "Deklaration registrerad.",
+        "Failed to record declaration.": "Deklarationen kunde inte registreras.",
+        "Declaration not found.": "Deklarationen hittades inte.",
+        "Action recorded.": "Åtgärd registrerad.",
+        "Failed to record action.": "Åtgärden kunde inte registreras."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

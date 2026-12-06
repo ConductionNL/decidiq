@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Id-deċiżjoni ma setgħetx tiġi ppubblikata. Erġa' pprova.",
         "Only an adopted decision can be published.": "Deċiżjoni adottata biss tista' tiġi ppubblikata.",
         "This decision is already published.": "Din id-deċiżjoni diġà ġiet ippubblikata.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L-aġenda ma ġietx ippubblikata: il-punti kunfidenzjali ma setgħux jiġu ċċekkjati. Erġa' pprova ftit wara."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L-aġenda ma ġietx ippubblikata: il-punti kunfidenzjali ma setgħux jiġu ċċekkjati. Erġa' pprova ftit wara.",
+        "Only an open evaluation can be closed.": "Evalwazzjoni miftuħa biss tista' tingħalaq.",
+        "At least one answer is required.": "Hija meħtieġa mill-inqas tweġiba waħda.",
+        "This evaluation is not open for responses.": "Din l-evalwazzjoni mhix miftuħa għat-tweġibiet.",
+        "This participant is not invited to this evaluation cycle.": "Dan il-parteċipant mhuwiex mistieden għal dan iċ-ċiklu ta' evalwazzjoni.",
+        "Declaration recorded.": "Id-dikjarazzjoni ġiet irreġistrata.",
+        "Failed to record declaration.": "Id-dikjarazzjoni ma setgħetx tiġi rreġistrata.",
+        "Declaration not found.": "Id-dikjarazzjoni ma nstabitx.",
+        "Action recorded.": "L-azzjoni ġiet irreġistrata.",
+        "Failed to record action.": "L-azzjoni ma setgħetx tiġi rreġistrata."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

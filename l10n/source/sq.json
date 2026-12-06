@@ -4737,7 +4737,16 @@
         "The decision could not be published. Try again.": "Vendimi nuk mund të publikohej. Provoni përsëri.",
         "Only an adopted decision can be published.": "Mund të publikohet vetëm një vendim i miratuar.",
         "This decision is already published.": "Ky vendim është publikuar tashmë.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Rendi i ditës nuk u publikua: pikat konfidenciale nuk mund të kontrolloheshin. Provoni përsëri pas pak."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Rendi i ditës nuk u publikua: pikat konfidenciale nuk mund të kontrolloheshin. Provoni përsëri pas pak.",
+        "Only an open evaluation can be closed.": "Mund të mbyllet vetëm një vlerësim i hapur.",
+        "At least one answer is required.": "Kërkohet të paktën një përgjigje.",
+        "This evaluation is not open for responses.": "Ky vlerësim nuk është i hapur për përgjigje.",
+        "This participant is not invited to this evaluation cycle.": "Ky pjesëmarrës nuk është i ftuar në këtë cikël vlerësimi.",
+        "Declaration recorded.": "Deklarata u regjistrua.",
+        "Failed to record declaration.": "Deklarata nuk mund të regjistrohej.",
+        "Declaration not found.": "Deklarata nuk u gjet.",
+        "Action recorded.": "Veprimi u regjistrua.",
+        "Failed to record action.": "Veprimi nuk mund të regjistrohej."
     },
     "plurals": null
 }

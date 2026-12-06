@@ -38,6 +38,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -101,13 +102,26 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 * @param ContainerInterface $container The DI container (lazy ObjectService lookup)
 	 * @param LoggerInterface $logger Diagnostic logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Pure computation: per-dimension Likert means, overall score, free-text
@@ -190,7 +204,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 			$evaluation = $entity->jsonSerialize();
 			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-				return ['success' => false, 'message' => 'Only an open evaluation can be closed.'];
+				return ['success' => false, 'message' => $this->translate(text: 'Only an open evaluation can be closed.')];
 			}
 
 			$objectService->setRegister('decidiq');

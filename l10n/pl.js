@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Nie udało się opublikować decyzji. Spróbuj ponownie.",
         "Only an adopted decision can be published.": "Opublikować można tylko przyjętą decyzję.",
         "This decision is already published.": "Ta decyzja jest już opublikowana.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Porządek obrad nie został opublikowany: nie udało się sprawdzić punktów poufnych. Spróbuj ponownie za chwilę."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Porządek obrad nie został opublikowany: nie udało się sprawdzić punktów poufnych. Spróbuj ponownie za chwilę.",
+        "Only an open evaluation can be closed.": "Zamknąć można tylko otwartą ocenę.",
+        "At least one answer is required.": "Wymagana jest co najmniej jedna odpowiedź.",
+        "This evaluation is not open for responses.": "Ta ocena nie przyjmuje odpowiedzi.",
+        "This participant is not invited to this evaluation cycle.": "Ten uczestnik nie został zaproszony do tego cyklu oceny.",
+        "Declaration recorded.": "Oświadczenie zapisane.",
+        "Failed to record declaration.": "Nie udało się zapisać oświadczenia.",
+        "Declaration not found.": "Nie znaleziono oświadczenia.",
+        "Action recorded.": "Działanie zapisane.",
+        "Failed to record action.": "Nie udało się zapisać działania."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

@@ -4697,7 +4697,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Одлуката не можеше да се објави. Обидете се повторно.",
         "Only an adopted decision can be published.": "Може да се објави само усвоена одлука.",
         "This decision is already published.": "Оваа одлука е веќе објавена.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Дневниот ред не е објавен: доверливите точки не можеа да се проверат. Обидете се повторно за момент."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Дневниот ред не е објавен: доверливите точки не можеа да се проверат. Обидете се повторно за момент.",
+        "Only an open evaluation can be closed.": "Може да се затвори само отворена евалуација.",
+        "At least one answer is required.": "Потребен е барем еден одговор.",
+        "This evaluation is not open for responses.": "Оваа евалуација не е отворена за одговори.",
+        "This participant is not invited to this evaluation cycle.": "Овој учесник не е поканет во овој циклус на евалуација.",
+        "Declaration recorded.": "Изјавата е евидентирана.",
+        "Failed to record declaration.": "Изјавата не можеше да се евидентира.",
+        "Declaration not found.": "Изјавата не е пронајдена.",
+        "Action recorded.": "Активноста е евидентирана.",
+        "Failed to record action.": "Активноста не можеше да се евидентира."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

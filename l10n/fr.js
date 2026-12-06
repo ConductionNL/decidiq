@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "La décision n'a pas pu être publiée. Réessayez.",
         "Only an adopted decision can be published.": "Seule une décision adoptée peut être publiée.",
         "This decision is already published.": "Cette décision est déjà publiée.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L'ordre du jour n'a pas été publié : les points confidentiels n'ont pas pu être vérifiés. Réessayez dans un instant."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L'ordre du jour n'a pas été publié : les points confidentiels n'ont pas pu être vérifiés. Réessayez dans un instant.",
+        "Only an open evaluation can be closed.": "Seule une évaluation ouverte peut être clôturée.",
+        "At least one answer is required.": "Au moins une réponse est requise.",
+        "This evaluation is not open for responses.": "Cette évaluation n'est pas ouverte aux réponses.",
+        "This participant is not invited to this evaluation cycle.": "Ce participant n'est pas invité à ce cycle d'évaluation.",
+        "Declaration recorded.": "Déclaration enregistrée.",
+        "Failed to record declaration.": "La déclaration n'a pas pu être enregistrée.",
+        "Declaration not found.": "Déclaration introuvable.",
+        "Action recorded.": "Action enregistrée.",
+        "Failed to record action.": "L'action n'a pas pu être enregistrée."
     },
     "nplurals=2; plural=(n > 1);"
 )

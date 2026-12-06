@@ -4737,7 +4737,16 @@
         "The decision could not be published. Try again.": "Não foi possível publicar a decisão. Tente novamente.",
         "Only an adopted decision can be published.": "Só uma decisão aprovada pode ser publicada.",
         "This decision is already published.": "Esta decisão já está publicada.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "A ordem de trabalhos não foi publicada: não foi possível verificar os pontos confidenciais. Tente novamente dentro de momentos."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "A ordem de trabalhos não foi publicada: não foi possível verificar os pontos confidenciais. Tente novamente dentro de momentos.",
+        "Only an open evaluation can be closed.": "Só uma avaliação aberta pode ser encerrada.",
+        "At least one answer is required.": "É necessária pelo menos uma resposta.",
+        "This evaluation is not open for responses.": "Esta avaliação não está aberta a respostas.",
+        "This participant is not invited to this evaluation cycle.": "Este participante não foi convidado para este ciclo de avaliação.",
+        "Declaration recorded.": "Declaração registada.",
+        "Failed to record declaration.": "Não foi possível registar a declaração.",
+        "Declaration not found.": "Declaração não encontrada.",
+        "Action recorded.": "Ação registada.",
+        "Failed to record action.": "Não foi possível registar a ação."
     },
     "plurals": null
 }

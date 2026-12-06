@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Vedtaket kunne ikke publiseres. Prøv igjen.",
         "Only an adopted decision can be published.": "Bare et vedtatt vedtak kan publiseres.",
         "This decision is already published.": "Dette vedtaket er allerede publisert.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Sakslisten ble ikke publisert: de konfidensielle sakene kunne ikke kontrolleres. Prøv igjen om et øyeblikk."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Sakslisten ble ikke publisert: de konfidensielle sakene kunne ikke kontrolleres. Prøv igjen om et øyeblikk.",
+        "Only an open evaluation can be closed.": "Bare en åpen evaluering kan lukkes.",
+        "At least one answer is required.": "Minst ett svar er påkrevd.",
+        "This evaluation is not open for responses.": "Denne evalueringen er ikke åpen for svar.",
+        "This participant is not invited to this evaluation cycle.": "Denne deltakeren er ikke invitert til denne evalueringsrunden.",
+        "Declaration recorded.": "Erklæring registrert.",
+        "Failed to record declaration.": "Erklæringen kunne ikke registreres.",
+        "Declaration not found.": "Erklæringen ble ikke funnet.",
+        "Action recorded.": "Tiltak registrert.",
+        "Failed to record action.": "Tiltaket kunne ikke registreres."
     },
     "nplurals=2; plural=(n != 1);"
 )
