@@ -48,6 +48,27 @@ class FlowRun {
 	private ?array $context = null;
 
 	/**
+	 * @var string|null
+	 */
+	private ?string $error = null;
+
+	/**
+	 * @param string|null $error Why the run failed.
+	 *
+	 * @return void
+	 */
+	public function setError(?string $error): void {
+		$this->error = $error;
+	}
+
+	/**
+	 * @return string|null Why the run failed.
+	 */
+	public function getError(): ?string {
+		return $this->error;
+	}
+
+	/**
 	 * @param string|null $uuid The run uuid.
 	 *
 	 * @return void

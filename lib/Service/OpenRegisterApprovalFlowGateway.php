@@ -43,6 +43,13 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const RUN_SERVICE     = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunService';
 	private const QUEUE_OPTIONS   = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunQueueOptions';
 	private const PUBLISH_OPTIONS = 'OCA\\OpenRegister\\Service\\Flow\\FlowPublishOptions';
+	private const ADVANCER        = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunAdvancerInterface';
+
+	/**
+	 * The run states this gateway reads back from its first pass.
+	 */
+	private const STATUS_QUEUED = 'queued';
+	private const STATUS_FAILED = 'failed';
 
 	/**
 	 * Constructor.
@@ -85,12 +92,26 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end publishedFlowFor()
 
 	/**
-	 * Queue one run of a flow with a decision as its subject.
+	 * Queue one run of a flow with a decision as its subject, and walk it to
+	 * its first step now.
+	 *
+	 * Queued and then advanced inline, the way OpenRegister's own synchronous
+	 * run does: the run record exists first, so the run log and retry see it.
+	 * Left to the 60-second flow worker, the first approver's task appeared up
+	 * to a minute (or, with no cron, never) after Send; the sender saw a route
+	 * running with nobody asked. The first pass stops at the first user task,
+	 * so this stays one short request.
+	 *
+	 * A run parked by OpenRegister (a delegation awaiting consent) is left
+	 * parked. A first pass that fails is refused here, before the decision is
+	 * marked running, so the proposal can be sent again.
 	 *
 	 * @param string $flowId   The flow.
 	 * @param string $decision The decision's uuid.
 	 *
 	 * @return string The run's uuid.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the run or its first pass fails.
 	 *
 	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 */
@@ -103,7 +124,16 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			user: $this->userSession->getUser()?->getUID()
 		);
 
-		return (string)$this->service(name: self::RUN_SERVICE)->queueRun(flowId: $flowId, options: $options)->getUuid();
+		$run = $this->service(name: self::RUN_SERVICE)->queueRun(flowId: $flowId, options: $options);
+		if ((string)$run->getStatus() === self::STATUS_QUEUED) {
+			$run = $this->service(name: self::ADVANCER)->advance(run: $run, rethrow: false);
+		}
+
+		if ((string)$run->getStatus() === self::STATUS_FAILED) {
+			throw new RuntimeException(sprintf('The approval route could not start: %s', (string)$run->getError()));
+		}
+
+		return (string)$run->getUuid();
 	}//end startRun()
 
 	/**
