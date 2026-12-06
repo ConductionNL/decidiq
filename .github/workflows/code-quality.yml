@@ -138,8 +138,10 @@ jobs:
       enable-playwright: true
       playwright-test-path: tests/e2e
       # The WCAG 2.1 AA audit (platform-accessibility-audit-report task 6):
-      # on tags, a push to main or a dispatch, the shared Playwright job runs
-      # it against its Nextcloud and uploads the report as wcag-audit-report.
+      # the shared Playwright job runs it only when the ref is a tag or main,
+      # and uploads the report as wcag-audit-report. This workflow has no tag
+      # trigger and a dispatch on development is skipped, so the report comes
+      # from a push to main (a release) or a dispatch on main.
       wcag-audit-command: npm run a11y:audit
 
       # OpenRegister being INSTALLED is not the same as decidesk's register

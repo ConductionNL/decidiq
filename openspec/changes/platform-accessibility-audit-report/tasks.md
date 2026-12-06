@@ -50,7 +50,7 @@
   - GIVEN the command exits non-zero WHEN the step ends THEN the artefact is still uploaded and the step reports the failure
 - [x] Implement (ConductionNL/.github#1027; guard test and positive control green locally)
 - [ ] Test
-  (waits: the first tag build of a caller with the input, after .github#1027 merges)
+  (waits: the first Code Quality run of a caller on a tag or main; .github#1027 is merged. decidiq's unstable tags (v1.2.43-unstable.*) come from Release dispatches and run no Code Quality, so the first run is the next push to decidiq main)
 
 ### Task 6: decidiq's caller runs the audit on tags
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-004-each-release-has-a-readable-wcag-21-aa-audit-report`
@@ -60,7 +60,7 @@
   - GIVEN the next tag WHEN its workflow run ends THEN the report is an artefact of that run (read once at the end, not polled)
 - [x] Implement
 - [ ] Test
-  (waits: read the wcag-audit-report artefact of the first tag build after this lands; ConductionNL/.github#1027 must be on main first)
+  (waits: read the wcag-audit-report artefact of the next push to decidiq main (a release promotion); .github#1027 and #2652 are merged, unstable tags do not run Code Quality)
 
 ### Task 7: The first tester pass on the manual checklist
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-003-criteria-axe-cannot-decide-are-checked-by-hand-and-never-assumed`
