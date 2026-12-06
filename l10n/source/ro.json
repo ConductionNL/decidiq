@@ -3344,7 +3344,8 @@
         "The agenda of this meeting has not been published yet.": "Agenda acestei ședințe nu a fost publicată încă.",
         "_in %n open vote_::_in %n open votes_": [
             "în %n vot deschis",
-            "în %n voturi deschise"
+            "în %n voturi deschise",
+            "în %n de voturi deschise"
         ],
         "Go to": "Mergi la",
         "Selection": "Selecție",
@@ -3525,6 +3526,7 @@
         "%n sub-goals, of which {achieved} reached": "%n de sub-obiective, din care {achieved} atinse",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n sub-obiectiv, din care {achieved} atins",
+            "%n sub-obiective, din care {achieved} atinse",
             "%n de sub-obiective, din care {achieved} atinse"
         ],
         "This motion has no text yet.": "Această moțiune nu are încă text.",
@@ -3953,11 +3955,13 @@
         "Whole body": "Întregul organ",
         "_{count} note deleted._::_{count} notes deleted._": [
             "{count} notă ștearsă.",
-            "{count} note șterse."
+            "{count} note șterse.",
+            "{count} de note șterse."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} notă",
-            "{count} note"
+            "{count} note",
+            "{count} de note"
         ],
         "{count} note": "{count} notă",
         "{count} notes": "{count} note",
