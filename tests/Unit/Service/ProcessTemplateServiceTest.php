@@ -420,6 +420,40 @@ class ProcessTemplateServiceTest extends TestCase {
 	}//end testDeleteRefusesBuiltIn()
 
 	/**
+	 * update(), duplicate() and delete() refuse a missing template in the reader's
+	 * language, without the template id.
+	 *
+	 * @return void
+	 */
+	public function testMissingTemplateRefusalIsTranslatedWithoutId(): void {
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnMap([['Process template not found.', [], 'Processjabloon niet gevonden.']]);
+		$this->objectService->method('find')->willReturn(null);
+		$service = new ProcessTemplateService(
+			logger: $this->createMock(LoggerInterface::class),
+			resolver: new ProcessTemplatePolicyResolver(),
+			container: $this->container,
+			objectService: $this->objectService,
+			l10n: $l10n,
+		);
+
+		$calls = [
+			static fn () => $service->update(templateId: 'tpl-404', template: []),
+			static fn () => $service->duplicate(templateId: 'tpl-404'),
+			static fn () => $service->delete(templateId: 'tpl-404'),
+		];
+		foreach ($calls as $call) {
+			try {
+				$call();
+				self::fail('A missing template must be refused.');
+			} catch (\RuntimeException $e) {
+				self::assertSame('Processjabloon niet gevonden.', $e->getMessage());
+			}
+		}
+
+	}//end testMissingTemplateRefusalIsTranslatedWithoutId()
+
+	/**
 	 * duplicate() copies a built-in into an editable (builtIn=false) copy with a
 	 * fresh identity; the original is untouched.
 	 *
