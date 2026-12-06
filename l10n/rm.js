@@ -4498,7 +4498,19 @@ OC.L10N.register(
         "Voting deadline": "Termin da votar",
         "Year": "Onn",
         "Vote value": "Valur da la vusch",
-        "You were not invited to co-sign this motion.": "Vus n'essas betg vegnì envidà da suttascriver communablamain questa moziun."
+        "You were not invited to co-sign this motion.": "Vus n'essas betg vegnì envidà da suttascriver communablamain questa moziun.",
+        "A participant cannot grant a proxy to themselves.": "In participant na po betg conceder ina procura a sasez.",
+        "A participant with the role '%s' cannot receive a proxy.": "In participant cun la rolla '%s' na po betg retschaiver ina procura.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Il dumber maximal da procuras è cuntanschì: quest participant ha gia %1$s da %2$s procuras permessas.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "La runda da votaziun è gia averta, perquai na po la procura betg pli vegnir revocada.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Voss sez en questa sesida occupa Voss substitut, perquai na pudais Vus betg votar uschè ditg che la substituziun cuzza.",
+        "This participant has no voting right in this meeting.": "Quest participant n'ha nagin dretg da votar en questa sesida.",
+        "A proxy vote is already registered for this participant in this voting round.": "Per quest participant è gia registrà in vot per procura en questa runda da votaziun.",
+        "The voting round is closed.": "La runda da votaziun è serrada.",
+        "The voting round has not been opened yet.": "La runda da votaziun n'è anc betg vegnida averta.",
+        "This participant is not a member of the meeting.": "Quest participant n'è betg commember da la sesida.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nagina procura valaivla chattada: il participant n'ha retschavì nagina procura da quest mandant.",
+        "The voting round was closed, but the motion could not be updated: %s": "La runda da votaziun è vegnida serrada, ma la moziun n'ha betg pudì vegnir actualisada: %s"
     },
     "nplurals=1; plural=0;"
 )

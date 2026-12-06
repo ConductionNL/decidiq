@@ -164,7 +164,7 @@
         "calls": []
     },
     "open opener refuses": {
-        "throws": "Quorum niet bereikt",
+        "throws": "Quorum not reached",
         "calls": [
             {
                 "open": {

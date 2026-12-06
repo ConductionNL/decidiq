@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Plazo de votación",
         "Year": "Año",
         "Vote value": "Valor del voto",
-        "You were not invited to co-sign this motion.": "No ha sido invitado a firmar conjuntamente esta moción."
+        "You were not invited to co-sign this motion.": "No ha sido invitado a firmar conjuntamente esta moción.",
+        "A participant cannot grant a proxy to themselves.": "Un participante no puede otorgarse un poder a sí mismo.",
+        "A participant with the role '%s' cannot receive a proxy.": "Un participante con el rol '%s' no puede recibir un poder.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Se ha alcanzado el número máximo de poderes: este participante ya tiene %1$s de los %2$s poderes permitidos.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "La ronda de votación ya está abierta, por lo que el poder ya no se puede revocar.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Su escaño en esta reunión lo ocupa su suplente, por lo que no puede votar mientras dure la suplencia.",
+        "This participant has no voting right in this meeting.": "Este participante no tiene derecho a voto en esta reunión.",
+        "A proxy vote is already registered for this participant in this voting round.": "Ya hay un voto por poder registrado para este participante en esta ronda de votación.",
+        "The voting round is closed.": "La ronda de votación está cerrada.",
+        "The voting round has not been opened yet.": "La ronda de votación aún no se ha abierto.",
+        "This participant is not a member of the meeting.": "Este participante no es miembro de la reunión.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "No se ha encontrado ningún poder válido: el participante no ha recibido ningún poder de este poderdante.",
+        "The voting round was closed, but the motion could not be updated: %s": "La ronda de votación se ha cerrado, pero no se ha podido actualizar la moción: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

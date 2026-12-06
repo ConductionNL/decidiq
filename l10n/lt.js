@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Balsavimo terminas",
         "Year": "Metai",
         "Vote value": "Balso reikšmė",
-        "You were not invited to co-sign this motion.": "Jūsų nepakvietė pasirašyti šio pasiūlymo kartu."
+        "You were not invited to co-sign this motion.": "Jūsų nepakvietė pasirašyti šio pasiūlymo kartu.",
+        "A participant cannot grant a proxy to themselves.": "Dalyvis negali suteikti įgaliojimo pats sau.",
+        "A participant with the role '%s' cannot receive a proxy.": "Dalyvis, kurio vaidmuo '%s', negali gauti įgaliojimo.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Pasiektas didžiausias įgaliojimų skaičius: šis dalyvis jau turi %1$s iš %2$s leidžiamų įgaliojimų.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Balsavimo etapas jau pradėtas, todėl įgaliojimo nebegalima atšaukti.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Jūsų vietą šiame posėdyje užima jūsų pavaduotojas, todėl negalite balsuoti, kol trunka pavadavimas.",
+        "This participant has no voting right in this meeting.": "Šis dalyvis neturi balsavimo teisės šiame posėdyje.",
+        "A proxy vote is already registered for this participant in this voting round.": "Šiam dalyviui šiame balsavimo etape jau užregistruotas balsas pagal įgaliojimą.",
+        "The voting round is closed.": "Balsavimo etapas uždarytas.",
+        "The voting round has not been opened yet.": "Balsavimo etapas dar nepradėtas.",
+        "This participant is not a member of the meeting.": "Šis dalyvis nėra posėdžio narys.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Galiojančio įgaliojimo nerasta: dalyvis negavo įgaliojimo iš šio įgaliotojo.",
+        "The voting round was closed, but the motion could not be updated: %s": "Balsavimo etapas uždarytas, bet pasiūlymo atnaujinti nepavyko: %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

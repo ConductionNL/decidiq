@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Balsošanas termiņš",
         "Year": "Gads",
         "Vote value": "Balss vērtība",
-        "You were not invited to co-sign this motion.": "Jūs neesat uzaicināts līdzparakstīt šo priekšlikumu."
+        "You were not invited to co-sign this motion.": "Jūs neesat uzaicināts līdzparakstīt šo priekšlikumu.",
+        "A participant cannot grant a proxy to themselves.": "Dalībnieks nevar piešķirt pilnvaru pats sev.",
+        "A participant with the role '%s' cannot receive a proxy.": "Dalībnieks ar lomu '%s' nevar saņemt pilnvaru.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Sasniegts maksimālais pilnvaru skaits: šim dalībniekam jau ir %1$s no %2$s atļautajām pilnvarām.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Balsošanas kārta jau ir atvērta, tāpēc pilnvaru vairs nevar atsaukt.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Jūsu vietu šajā sēdē ieņem jūsu aizstājējs, tāpēc jūs nevarat balsot, kamēr aizstāšana turpinās.",
+        "This participant has no voting right in this meeting.": "Šim dalībniekam šajā sēdē nav balsstiesību.",
+        "A proxy vote is already registered for this participant in this voting round.": "Šim dalībniekam šajā balsošanas kārtā jau ir reģistrēta balss ar pilnvaru.",
+        "The voting round is closed.": "Balsošanas kārta ir slēgta.",
+        "The voting round has not been opened yet.": "Balsošanas kārta vēl nav atvērta.",
+        "This participant is not a member of the meeting.": "Šis dalībnieks nav sēdes loceklis.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nav atrasta derīga pilnvara: dalībnieks nav saņēmis pilnvaru no šī pilnvarotāja.",
+        "The voting round was closed, but the motion could not be updated: %s": "Balsošanas kārta tika slēgta, bet priekšlikumu neizdevās atjaunināt: %s"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -4540,7 +4540,19 @@
         "Voting deadline": "Prazo de votação",
         "Year": "Ano",
         "Vote value": "Valor do voto",
-        "You were not invited to co-sign this motion.": "Não foi convidado a subscrever esta moção."
+        "You were not invited to co-sign this motion.": "Não foi convidado a subscrever esta moção.",
+        "A participant cannot grant a proxy to themselves.": "Um participante não pode conceder uma procuração a si próprio.",
+        "A participant with the role '%s' cannot receive a proxy.": "Um participante com a função '%s' não pode receber uma procuração.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Número máximo de procurações atingido: este participante já detém %1$s das %2$s procurações permitidas.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "A ronda de votação já está aberta, pelo que a procuração já não pode ser revogada.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "O seu lugar nesta reunião está ocupado pelo seu substituto, pelo que não pode votar enquanto durar a substituição.",
+        "This participant has no voting right in this meeting.": "Este participante não tem direito de voto nesta reunião.",
+        "A proxy vote is already registered for this participant in this voting round.": "Já existe um voto por procuração registado para este participante nesta ronda de votação.",
+        "The voting round is closed.": "A ronda de votação está encerrada.",
+        "The voting round has not been opened yet.": "A ronda de votação ainda não foi aberta.",
+        "This participant is not a member of the meeting.": "Este participante não é membro da reunião.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nenhuma procuração válida encontrada: o participante não recebeu nenhuma procuração deste mandante.",
+        "The voting round was closed, but the motion could not be updated: %s": "A ronda de votação foi encerrada, mas não foi possível atualizar a moção: %s"
     },
     "plurals": null
 }

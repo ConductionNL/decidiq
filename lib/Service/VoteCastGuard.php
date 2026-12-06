@@ -32,6 +32,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -62,7 +63,7 @@ class VoteCastGuard {
 	 *
 	 * @var string
 	 */
-	private const ALREADY_REGISTERED = 'Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde';
+	private const ALREADY_REGISTERED = 'A proxy vote is already registered for this participant in this voting round.';
 
 	/**
 	 * Constructor for the VoteCastGuard.
@@ -74,6 +75,7 @@ class VoteCastGuard {
 	 * @param ParticipantResolver $participantResolver Resolves a meeting's participants
 	 * @param AmendmentOrderService $amendmentOrder Resolves the meeting behind a round
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -85,8 +87,21 @@ class VoteCastGuard {
 		private readonly ParticipantResolver $participantResolver,
 		private readonly AmendmentOrderService $amendmentOrder,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string                 $text       The English source string.
+	 * @param array<int, string|int> $parameters The placeholder values.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Check a ballot against its round's voting method and answer the value
@@ -130,11 +145,11 @@ class VoteCastGuard {
 		}
 
 		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) < time()) {
-			throw new RuntimeException('Stemronde is gesloten');
+			throw new RuntimeException($this->translate('The voting round is closed.'));
 		}
 
 		if (($round['openedAt'] ?? null) === null) {
-			throw new RuntimeException('Stemronde is nog niet geopend');
+			throw new RuntimeException($this->translate('The voting round has not been opened yet.'));
 		}
 
 		// A written round is answered by its electorate snapshot only and never
@@ -172,7 +187,7 @@ class VoteCastGuard {
 		$meetingParticipants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		$memberIds = array_column($meetingParticipants, 'id');
 		if (in_array($participantId, $memberIds, true) === false) {
-			throw new RuntimeException('Deelnemer is geen lid van de vergadering');
+			throw new RuntimeException($this->translate('This participant is not a member of the meeting.'));
 		}
 
 	}//end assertMeetingMembership()
@@ -205,13 +220,13 @@ class VoteCastGuard {
 
 		if ($this->hasAbsenceDelegation(delegatorId: $delegatorId, participantId: $participantId, callerUid: $callerUid) === true) {
 			throw new RuntimeException(
-				'Delegation does not include voting rights. A formal proxy (volmacht) is required for voting. '
-				. 'Grant one via the voting round proxy process (POST /apps/decidiq/api/voting-rounds/{id}/proxy).'
+				$this->translate('Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.')
+				. ' Grant one via the voting round proxy process (POST /apps/decidiq/api/voting-rounds/{id}/proxy).'
 			);
 		}
 
 		throw new RuntimeException(
-			'Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever'
+			$this->translate('No valid proxy found: the participant has not received a proxy from this grantor.')
 		);
 
 	}//end assertGrant()
@@ -246,7 +261,7 @@ class VoteCastGuard {
 			);
 
 			if (empty($existing) === false) {
-				throw new RuntimeException(self::ALREADY_REGISTERED);
+				throw new RuntimeException($this->translate(self::ALREADY_REGISTERED));
 			}
 
 			return;
@@ -257,7 +272,7 @@ class VoteCastGuard {
 			$proxyVote = $proxyVoteEntity->jsonSerialize();
 			foreach (($proxyVote['relations'] ?? []) as $rel) {
 				if ($this->isDelegatorRelation(relation: $rel, delegatorId: $delegatorId) === true) {
-					throw new RuntimeException(self::ALREADY_REGISTERED);
+					throw new RuntimeException($this->translate(self::ALREADY_REGISTERED));
 				}
 			}
 		}

@@ -4500,7 +4500,19 @@ OC.L10N.register(
         "Voting deadline": "Voting deadline",
         "Year": "Year",
         "Vote value": "Vote value",
-        "You were not invited to co-sign this motion.": "You were not invited to co-sign this motion."
+        "You were not invited to co-sign this motion.": "You were not invited to co-sign this motion.",
+        "A participant cannot grant a proxy to themselves.": "A participant cannot grant a proxy to themselves.",
+        "A participant with the role '%s' cannot receive a proxy.": "A participant with the role '%s' cannot receive a proxy.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "The voting round is already open, so the proxy can no longer be revoked.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.",
+        "This participant has no voting right in this meeting.": "This participant has no voting right in this meeting.",
+        "A proxy vote is already registered for this participant in this voting round.": "A proxy vote is already registered for this participant in this voting round.",
+        "The voting round is closed.": "The voting round is closed.",
+        "The voting round has not been opened yet.": "The voting round has not been opened yet.",
+        "This participant is not a member of the meeting.": "This participant is not a member of the meeting.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "No valid proxy found: the participant has not received a proxy from this grantor.",
+        "The voting round was closed, but the motion could not be updated: %s": "The voting round was closed, but the motion could not be updated: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

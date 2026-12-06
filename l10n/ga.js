@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Spriocdháta vótála",
         "Year": "Bliain",
         "Vote value": "Luach vóta",
-        "You were not invited to co-sign this motion.": "Níor tugadh cuireadh duit an tairiscint seo a chomhshíniú."
+        "You were not invited to co-sign this motion.": "Níor tugadh cuireadh duit an tairiscint seo a chomhshíniú.",
+        "A participant cannot grant a proxy to themselves.": "Ní féidir le rannpháirtí seachvóta a dheonú dó féin.",
+        "A participant with the role '%s' cannot receive a proxy.": "Ní féidir le rannpháirtí a bhfuil an ról '%s' aige seachvóta a fháil.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Tá an líon uasta seachvótaí bainte amach: tá %1$s as %2$s seachvóta ceadaithe ag an rannpháirtí seo cheana féin.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Tá an babhta vótála oscailte cheana féin, mar sin ní féidir an seachvóta a chúlghairm a thuilleadh.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Tá d'ionadaí i do shuíochán ag an gcruinniú seo, mar sin ní féidir leat vótáil fad a mhaireann an ionadaíocht.",
+        "This participant has no voting right in this meeting.": "Níl ceart vótála ag an rannpháirtí seo ag an gcruinniú seo.",
+        "A proxy vote is already registered for this participant in this voting round.": "Tá seachvóta cláraithe cheana féin don rannpháirtí seo sa bhabhta vótála seo.",
+        "The voting round is closed.": "Tá an babhta vótála dúnta.",
+        "The voting round has not been opened yet.": "Níor osclaíodh an babhta vótála fós.",
+        "This participant is not a member of the meeting.": "Ní ball den chruinniú é an rannpháirtí seo.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Níor aimsíodh seachvóta bailí: ní bhfuair an rannpháirtí seachvóta ón deontóir seo.",
+        "The voting round was closed, but the motion could not be updated: %s": "Dúnadh an babhta vótála, ach níorbh fhéidir an rún a nuashonrú: %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

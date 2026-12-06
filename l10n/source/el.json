@@ -4540,7 +4540,19 @@
         "Voting deadline": "Προθεσμία ψηφοφορίας",
         "Year": "Έτος",
         "Vote value": "Τιμή ψήφου",
-        "You were not invited to co-sign this motion.": "Δεν έχετε προσκληθεί να συνυπογράψετε αυτή την πρόταση."
+        "You were not invited to co-sign this motion.": "Δεν έχετε προσκληθεί να συνυπογράψετε αυτή την πρόταση.",
+        "A participant cannot grant a proxy to themselves.": "Ένας συμμετέχων δεν μπορεί να δώσει εξουσιοδότηση στον εαυτό του.",
+        "A participant with the role '%s' cannot receive a proxy.": "Ένας συμμετέχων με τον ρόλο '%s' δεν μπορεί να λάβει εξουσιοδότηση.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Συμπληρώθηκε ο μέγιστος αριθμός εξουσιοδοτήσεων: αυτός ο συμμετέχων έχει ήδη %1$s από τις %2$s επιτρεπόμενες εξουσιοδοτήσεις.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Ο γύρος ψηφοφορίας έχει ήδη ανοίξει, οπότε η εξουσιοδότηση δεν μπορεί πλέον να ανακληθεί.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Τη θέση σας σε αυτή τη συνεδρίαση την κατέχει ο αναπληρωτής σας, οπότε δεν μπορείτε να ψηφίσετε όσο διαρκεί η αναπλήρωση.",
+        "This participant has no voting right in this meeting.": "Αυτός ο συμμετέχων δεν έχει δικαίωμα ψήφου σε αυτή τη συνεδρίαση.",
+        "A proxy vote is already registered for this participant in this voting round.": "Για αυτόν τον συμμετέχοντα έχει ήδη καταχωριστεί ψήφος με εξουσιοδότηση σε αυτόν τον γύρο ψηφοφορίας.",
+        "The voting round is closed.": "Ο γύρος ψηφοφορίας έχει κλείσει.",
+        "The voting round has not been opened yet.": "Ο γύρος ψηφοφορίας δεν έχει ανοίξει ακόμη.",
+        "This participant is not a member of the meeting.": "Αυτός ο συμμετέχων δεν είναι μέλος της συνεδρίασης.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Δεν βρέθηκε έγκυρη εξουσιοδότηση: ο συμμετέχων δεν έχει λάβει εξουσιοδότηση από αυτόν τον εξουσιοδοτούντα.",
+        "The voting round was closed, but the motion could not be updated: %s": "Ο γύρος ψηφοφορίας έκλεισε, αλλά η πρόταση δεν ήταν δυνατό να ενημερωθεί: %s"
     },
     "plurals": null
 }

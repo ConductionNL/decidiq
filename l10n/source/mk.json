@@ -4511,7 +4511,19 @@
         "Voting deadline": "Рок за гласање",
         "Year": "Година",
         "Vote value": "Вредност на гласот",
-        "You were not invited to co-sign this motion.": "Не сте поканети да го потпишете овој предлог како сопотписник."
+        "You were not invited to co-sign this motion.": "Не сте поканети да го потпишете овој предлог како сопотписник.",
+        "A participant cannot grant a proxy to themselves.": "Учесник не може да додели полномошно на самиот себе.",
+        "A participant with the role '%s' cannot receive a proxy.": "Учесник со улога '%s' не може да прими полномошно.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Достигнат е најголемиот број полномошна: овој учесник веќе има %1$s од %2$s дозволени полномошна.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Кругот на гласање е веќе отворен, па полномошното повеќе не може да се повлече.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Вашето место на оваа седница го зазема вашиот заменик, па не можете да гласате додека трае замената.",
+        "This participant has no voting right in this meeting.": "Овој учесник нема право на глас на оваа седница.",
+        "A proxy vote is already registered for this participant in this voting round.": "За овој учесник во овој круг на гласање веќе е регистриран глас преку полномошно.",
+        "The voting round is closed.": "Кругот на гласање е затворен.",
+        "The voting round has not been opened yet.": "Кругот на гласање сè уште не е отворен.",
+        "This participant is not a member of the meeting.": "Овој учесник не е член на седницата.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Не е пронајдено важечко полномошно: учесникот не примил полномошно од овој полномошнодавач.",
+        "The voting round was closed, but the motion could not be updated: %s": "Кругот на гласање е затворен, но предлогот не можеше да се ажурира: %s"
     },
     "plurals": null
 }

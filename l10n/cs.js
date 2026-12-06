@@ -4500,7 +4500,19 @@ OC.L10N.register(
         "Voting deadline": "Termín hlasování",
         "Year": "Rok",
         "Vote value": "Hodnota hlasu",
-        "You were not invited to co-sign this motion.": "Nebyli jste pozváni ke spolupodepsání tohoto návrhu."
+        "You were not invited to co-sign this motion.": "Nebyli jste pozváni ke spolupodepsání tohoto návrhu.",
+        "A participant cannot grant a proxy to themselves.": "Účastník nemůže udělit plnou moc sám sobě.",
+        "A participant with the role '%s' cannot receive a proxy.": "Účastník s rolí '%s' nemůže obdržet plnou moc.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Bylo dosaženo maximálního počtu plných mocí: tento účastník již drží %1$s z %2$s povolených plných mocí.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Hlasovací kolo je již otevřené, takže plnou moc už nelze odvolat.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Vaše místo na tomto zasedání zaujímá váš náhradník, takže nemůžete hlasovat, dokud zastoupení trvá.",
+        "This participant has no voting right in this meeting.": "Tento účastník nemá na tomto zasedání hlasovací právo.",
+        "A proxy vote is already registered for this participant in this voting round.": "Pro tohoto účastníka je v tomto hlasovacím kole již zaregistrován hlas na základě plné moci.",
+        "The voting round is closed.": "Hlasovací kolo je uzavřené.",
+        "The voting round has not been opened yet.": "Hlasovací kolo ještě nebylo otevřeno.",
+        "This participant is not a member of the meeting.": "Tento účastník není členem zasedání.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Nebyla nalezena platná plná moc: účastník od tohoto zmocnitele neobdržel plnou moc.",
+        "The voting round was closed, but the motion could not be updated: %s": "Hlasovací kolo bylo uzavřeno, ale návrh se nepodařilo aktualizovat: %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

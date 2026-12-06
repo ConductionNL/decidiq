@@ -4899,7 +4899,19 @@ OC.L10N.register(
         "Vote count": "Aantal stemmen",
         "Voting deadline": "Stemdeadline",
         "Vote value": "Stemwaarde",
-        "You were not invited to co-sign this motion.": "U bent niet uitgenodigd om deze motie mede te ondertekenen."
+        "You were not invited to co-sign this motion.": "U bent niet uitgenodigd om deze motie mede te ondertekenen.",
+        "A participant cannot grant a proxy to themselves.": "Een deelnemer kan geen volmacht aan zichzelf verlenen.",
+        "A participant with the role '%s' cannot receive a proxy.": "Een deelnemer met de rol '%s' kan geen volmacht ontvangen.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Maximaal aantal volmachten bereikt: deze deelnemer heeft al %1$s van de %2$s toegestane volmachten.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "De stemronde is al geopend, dus de volmacht kan niet meer worden ingetrokken.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Uw zetel wordt in deze vergadering ingenomen door uw vervanger, dus u kunt niet stemmen zolang de vervanging loopt.",
+        "This participant has no voting right in this meeting.": "Deze deelnemer heeft geen stemrecht in deze vergadering.",
+        "A proxy vote is already registered for this participant in this voting round.": "Er is al een volmachtstem geregistreerd voor deze deelnemer in deze stemronde.",
+        "The voting round is closed.": "De stemronde is gesloten.",
+        "The voting round has not been opened yet.": "De stemronde is nog niet geopend.",
+        "This participant is not a member of the meeting.": "Deze deelnemer is geen lid van de vergadering.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever.",
+        "The voting round was closed, but the motion could not be updated: %s": "De stemronde is gesloten, maar de motie kon niet worden bijgewerkt: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

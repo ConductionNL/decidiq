@@ -226,7 +226,7 @@ class VotingFacadeBoundaryGoldenTest extends TestCase {
 					'rules' => [$rules->voteThreshold, $rules->abstentionHandling, $rules->tieBreakRule, $rules->subjectType, $rules->governanceBodyId, $rules->options],
 				]];
 				if ($request->motionId === 'mo-refused') {
-					throw new RuntimeException('Quorum niet bereikt');
+					throw new RuntimeException('Quorum not reached');
 				}
 
 				return ['id' => 'round-new'];

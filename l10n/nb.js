@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Frist for avstemning",
         "Year": "År",
         "Vote value": "Stemmeverdi",
-        "You were not invited to co-sign this motion.": "Du er ikke invitert til å medundertegne dette forslaget."
+        "You were not invited to co-sign this motion.": "Du er ikke invitert til å medundertegne dette forslaget.",
+        "A participant cannot grant a proxy to themselves.": "En deltaker kan ikke gi fullmakt til seg selv.",
+        "A participant with the role '%s' cannot receive a proxy.": "En deltaker med rollen '%s' kan ikke motta fullmakt.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Maksimalt antall fullmakter er nådd: denne deltakeren har allerede %1$s av %2$s tillatte fullmakter.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Avstemningsrunden er allerede åpnet, så fullmakten kan ikke lenger trekkes tilbake.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Plassen din i dette møtet er tatt av stedfortrederen din, så du kan ikke stemme så lenge stedfortredelsen varer.",
+        "This participant has no voting right in this meeting.": "Denne deltakeren har ikke stemmerett i dette møtet.",
+        "A proxy vote is already registered for this participant in this voting round.": "Det er allerede registrert en fullmaktsstemme for denne deltakeren i denne avstemningsrunden.",
+        "The voting round is closed.": "Avstemningsrunden er lukket.",
+        "The voting round has not been opened yet.": "Avstemningsrunden er ikke åpnet ennå.",
+        "This participant is not a member of the meeting.": "Denne deltakeren er ikke medlem av møtet.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Ingen gyldig fullmakt funnet: deltakeren har ikke mottatt fullmakt fra denne fullmaktsgiveren.",
+        "The voting round was closed, but the motion could not be updated: %s": "Avstemningsrunden ble lukket, men forslaget kunne ikke oppdateres: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

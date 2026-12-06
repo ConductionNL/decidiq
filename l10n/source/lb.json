@@ -4511,7 +4511,19 @@
         "Voting deadline": "Ofstëmmungsfrist",
         "Year": "Joer",
         "Vote value": "Stëmmwäert",
-        "You were not invited to co-sign this motion.": "Dir gouft net invitéiert, dës Motioun mat ze ënnerschreiwen."
+        "You were not invited to co-sign this motion.": "Dir gouft net invitéiert, dës Motioun mat ze ënnerschreiwen.",
+        "A participant cannot grant a proxy to themselves.": "En Deelnehmer kann sech selwer keng Vollmuecht ginn.",
+        "A participant with the role '%s' cannot receive a proxy.": "En Deelnehmer mat der Roll '%s' kann keng Vollmuecht kréien.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Maximal Zuel vu Vollmuechte erreecht: Dësen Deelnehmer huet schonn %1$s vun %2$s erlaabte Vollmuechten.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "D'Ofstëmmungsronn ass schonn opgemaach, dofir kann d'Vollmuecht net méi zréckgezu ginn.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Äre Sëtz an dëser Sëtzung gëtt vun Ärem Stellvertrieder ageholl, dofir kënnt Dir net ofstëmmen, soulaang d'Vertriedung dauert.",
+        "This participant has no voting right in this meeting.": "Dësen Deelnehmer huet an dëser Sëtzung kee Stëmmrecht.",
+        "A proxy vote is already registered for this participant in this voting round.": "Fir dësen Deelnehmer ass an dëser Ofstëmmungsronn schonn eng Stëmm per Vollmuecht registréiert.",
+        "The voting round is closed.": "D'Ofstëmmungsronn ass zou.",
+        "The voting round has not been opened yet.": "D'Ofstëmmungsronn ass nach net opgemaach.",
+        "This participant is not a member of the meeting.": "Dësen Deelnehmer ass kee Member vun der Sëtzung.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Keng gülteg Vollmuecht fonnt: Den Deelnehmer huet vun dësem Vollmuechtgeber keng Vollmuecht kritt.",
+        "The voting round was closed, but the motion could not be updated: %s": "D'Ofstëmmungsronn gouf zougemaach, mee d'Motioun konnt net aktualiséiert ginn: %s"
     },
     "plurals": null
 }

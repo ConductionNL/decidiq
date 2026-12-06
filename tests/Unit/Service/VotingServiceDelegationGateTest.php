@@ -249,7 +249,7 @@ class VotingServiceDelegationGateTest extends TestCase {
 		$service = $this->buildService(delegationActive: false);
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('Geen geldige volmacht gevonden');
+		$this->expectExceptionMessage('No valid proxy found');
 
 		$this->castVoteOn($service, votingRoundId: 'round-1',
 			participantId: 'participant-b',

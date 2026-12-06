@@ -4519,7 +4519,19 @@
         "Voting deadline": "Rok za glasovanje",
         "Year": "Leto",
         "Vote value": "Vrednost glasu",
-        "You were not invited to co-sign this motion.": "Niste bili povabljeni k sopodpisu tega predloga."
+        "You were not invited to co-sign this motion.": "Niste bili povabljeni k sopodpisu tega predloga.",
+        "A participant cannot grant a proxy to themselves.": "Udeleženec ne more podeliti pooblastila samemu sebi.",
+        "A participant with the role '%s' cannot receive a proxy.": "Udeleženec z vlogo '%s' ne more prejeti pooblastila.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Doseženo je največje število pooblastil: ta udeleženec ima že %1$s od %2$s dovoljenih pooblastil.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Krog glasovanja je že odprt, zato pooblastila ni več mogoče preklicati.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Vaše mesto na tej seji zaseda vaš namestnik, zato ne morete glasovati, dokler traja nadomeščanje.",
+        "This participant has no voting right in this meeting.": "Ta udeleženec na tej seji nima glasovalne pravice.",
+        "A proxy vote is already registered for this participant in this voting round.": "Za tega udeleženca je v tem krogu glasovanja že zabeležen glas po pooblastilu.",
+        "The voting round is closed.": "Krog glasovanja je zaprt.",
+        "The voting round has not been opened yet.": "Krog glasovanja še ni odprt.",
+        "This participant is not a member of the meeting.": "Ta udeleženec ni član seje.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Veljavnega pooblastila ni bilo mogoče najti: udeleženec od tega pooblastitelja ni prejel pooblastila.",
+        "The voting round was closed, but the motion could not be updated: %s": "Krog glasovanja je bil zaprt, vendar predloga ni bilo mogoče posodobiti: %s"
     },
     "plurals": null
 }

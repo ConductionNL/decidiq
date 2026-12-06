@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Frestur til atkvæðagreiðslu",
         "Year": "Ár",
         "Vote value": "Gildi atkvæðis",
-        "You were not invited to co-sign this motion.": "Þér var ekki boðið að vera meðflutningsmaður þessarar tillögu."
+        "You were not invited to co-sign this motion.": "Þér var ekki boðið að vera meðflutningsmaður þessarar tillögu.",
+        "A participant cannot grant a proxy to themselves.": "Þátttakandi getur ekki veitt sjálfum sér umboð.",
+        "A participant with the role '%s' cannot receive a proxy.": "Þátttakandi með hlutverkið '%s' getur ekki tekið við umboði.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Hámarksfjölda umboða er náð: þessi þátttakandi hefur þegar %1$s af %2$s leyfilegum umboðum.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Atkvæðagreiðslulotan er þegar opin, svo ekki er lengur hægt að afturkalla umboðið.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Varamaður þinn situr í sæti þínu á þessum fundi, svo þú getur ekki greitt atkvæði á meðan hann situr í þinn stað.",
+        "This participant has no voting right in this meeting.": "Þessi þátttakandi hefur ekki atkvæðisrétt á þessum fundi.",
+        "A proxy vote is already registered for this participant in this voting round.": "Atkvæði með umboði hefur þegar verið skráð fyrir þennan þátttakanda í þessari atkvæðagreiðslulotu.",
+        "The voting round is closed.": "Atkvæðagreiðslulotunni er lokið.",
+        "The voting round has not been opened yet.": "Atkvæðagreiðslulotan hefur ekki enn verið opnuð.",
+        "This participant is not a member of the meeting.": "Þessi þátttakandi er ekki aðili að fundinum.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Ekkert gilt umboð fannst: þátttakandinn hefur ekki fengið umboð frá þessum umboðsveitanda.",
+        "The voting round was closed, but the motion could not be updated: %s": "Atkvæðagreiðslulotunni var lokað, en ekki tókst að uppfæra tillöguna: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -217,7 +217,7 @@ class VotingServicePhase0RegressionTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('Quorum niet bereikt');
+		$this->expectExceptionMessage('Quorum not reached');
 
 		$this->openRoundOn($this->service, motionId: 'm1',
 			meetingId: 'mt1',

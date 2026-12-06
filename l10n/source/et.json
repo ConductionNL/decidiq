@@ -4540,7 +4540,19 @@
         "Voting deadline": "Hääletuse tähtaeg",
         "Year": "Aasta",
         "Vote value": "Hääle väärtus",
-        "You were not invited to co-sign this motion.": "Teid ei ole kutsutud seda ettepanekut kaasallkirjastama."
+        "You were not invited to co-sign this motion.": "Teid ei ole kutsutud seda ettepanekut kaasallkirjastama.",
+        "A participant cannot grant a proxy to themselves.": "Osaleja ei saa anda volikirja iseendale.",
+        "A participant with the role '%s' cannot receive a proxy.": "Osaleja rolliga '%s' ei saa volikirja vastu võtta.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Volikirjade enimarv on täis: sellel osalejal on juba %1$s volikirja %2$s lubatust.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Hääletusring on juba avatud, seega ei saa volikirja enam tühistada.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Teie kohta sellel koosolekul täidab teie asendaja, seega ei saa te asendamise ajal hääletada.",
+        "This participant has no voting right in this meeting.": "Sellel osalejal ei ole sellel koosolekul hääleõigust.",
+        "A proxy vote is already registered for this participant in this voting round.": "Sellele osalejale on selles hääletusringis juba registreeritud volikirja alusel antud hääl.",
+        "The voting round is closed.": "Hääletusring on suletud.",
+        "The voting round has not been opened yet.": "Hääletusringi ei ole veel avatud.",
+        "This participant is not a member of the meeting.": "See osaleja ei ole koosoleku liige.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Kehtivat volikirja ei leitud: osaleja ei ole sellelt volitajalt volikirja saanud.",
+        "The voting round was closed, but the motion could not be updated: %s": "Hääletusring suleti, kuid ettepanekut ei õnnestunud uuendada: %s"
     },
     "plurals": null
 }

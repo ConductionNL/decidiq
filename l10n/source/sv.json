@@ -4511,7 +4511,19 @@
         "Voting deadline": "Sista dag för omröstning",
         "Year": "År",
         "Vote value": "Röstvärde",
-        "You were not invited to co-sign this motion.": "Du har inte bjudits in att skriva under den här motionen."
+        "You were not invited to co-sign this motion.": "Du har inte bjudits in att skriva under den här motionen.",
+        "A participant cannot grant a proxy to themselves.": "En deltagare kan inte ge fullmakt till sig själv.",
+        "A participant with the role '%s' cannot receive a proxy.": "En deltagare med rollen '%s' kan inte ta emot en fullmakt.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Högsta antal fullmakter har nåtts: deltagaren har redan %1$s av %2$s tillåtna fullmakter.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Röstningsomgången är redan öppnad, så fullmakten kan inte längre återkallas.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Din plats på det här mötet har tagits av din ersättare, så du kan inte rösta så länge ersättningen pågår.",
+        "This participant has no voting right in this meeting.": "Deltagaren har ingen rösträtt på det här mötet.",
+        "A proxy vote is already registered for this participant in this voting round.": "En röst genom fullmakt är redan registrerad för deltagaren i den här röstningsomgången.",
+        "The voting round is closed.": "Röstningsomgången är stängd.",
+        "The voting round has not been opened yet.": "Röstningsomgången har inte öppnats än.",
+        "This participant is not a member of the meeting.": "Deltagaren är inte medlem i mötet.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Ingen giltig fullmakt hittades: deltagaren har inte fått någon fullmakt från den här fullmaktsgivaren.",
+        "The voting round was closed, but the motion could not be updated: %s": "Röstningsomgången stängdes, men motionen kunde inte uppdateras: %s"
     },
     "plurals": null
 }

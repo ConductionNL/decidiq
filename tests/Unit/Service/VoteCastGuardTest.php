@@ -175,8 +175,8 @@ class VoteCastGuardTest extends TestCase {
 
 		self::assertSame($rounds['open'], $guard->loadOpenRound(votingRoundId: 'open'));
 		$this->assertRefused('VotingRound nope not found', fn () => $guard->loadOpenRound(votingRoundId: 'nope'));
-		$this->assertRefused('Stemronde is gesloten', fn () => $guard->loadOpenRound(votingRoundId: 'closed'));
-		$this->assertRefused('Stemronde is nog niet geopend', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
+		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'closed'));
+		$this->assertRefused('The voting round has not been opened yet.', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
 	}//end testLoadOpenRoundRefusesUnknownClosedAndUnopenedRounds()
 
 	/**
@@ -198,7 +198,7 @@ class VoteCastGuardTest extends TestCase {
 		$guard->assertMeetingMembership(round: [], participantId: 'outsider');
 		$guard->assertMeetingMembership(round: ['meeting' => 'm-1'], participantId: 'p-2');
 		$this->assertRefused(
-			'Deelnemer is geen lid van de vergadering',
+			'This participant is not a member of the meeting.',
 			fn () => $guard->assertMeetingMembership(round: ['meeting' => 'm-1'], participantId: 'outsider')
 		);
 	}//end testMeetingMembership()
@@ -245,7 +245,7 @@ class VoteCastGuardTest extends TestCase {
 		}
 
 		$this->assertRefused(
-			'Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever',
+			'No valid proxy found: the participant has not received a proxy from this grantor.',
 			fn () => $guard->assertGrant(round: $round, participantId: 'p-1', delegatorId: 'd-1', callerUid: '')
 		);
 	}//end testAnAbsenceDelegationIsNotAGrant()
@@ -265,7 +265,7 @@ class VoteCastGuardTest extends TestCase {
 			['error' => 'container down']
 		);
 		$guard = $this->guard();
-		$plain = 'Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever';
+		$plain = 'No valid proxy found: the participant has not received a proxy from this grantor.';
 
 		$this->assertRefused($plain, fn () => $guard->assertGrant(round: [], participantId: 'p-1', delegatorId: 'd-1', callerUid: 'caller'));
 		$this->assertRefused($plain, fn () => $guard->assertGrant(round: [], participantId: 'p-1', delegatorId: 'd-1', callerUid: 'caller'));
@@ -290,7 +290,7 @@ class VoteCastGuardTest extends TestCase {
 		$guard = $this->guard();
 
 		$this->assertRefused(
-			'Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde',
+			'A proxy vote is already registered for this participant in this voting round.',
 			fn () => $guard->assertNotAlreadyRegistered(votingRoundId: 'r-1', delegatorId: 'd-1', isSecret: true)
 		);
 		$guard->assertNotAlreadyRegistered(votingRoundId: 'r-1', delegatorId: 'd-1', isSecret: true);
@@ -316,7 +316,7 @@ class VoteCastGuardTest extends TestCase {
 
 		$guard->assertNotAlreadyRegistered(votingRoundId: 'r-1', delegatorId: 'd-1', isSecret: false);
 		$this->assertRefused(
-			'Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde',
+			'A proxy vote is already registered for this participant in this voting round.',
 			fn () => $guard->assertNotAlreadyRegistered(votingRoundId: 'r-1', delegatorId: 'd-1', isSecret: false)
 		);
 	}//end testAnOpenRoundFindsAnEarlierProxyByDelegatorRelation()

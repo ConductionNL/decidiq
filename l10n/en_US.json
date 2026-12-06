@@ -2,11 +2,6 @@
     "translations": {
         "Aangenomen": "Adopted",
         "Besluitvorming": "Decision making",
-        "Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde": "A proxy has already been registered for this participant in this voting round",
-        "Quorum niet bereikt": "Quorum not met",
-        "Stemronde is al geopend — volmacht kan niet meer worden ingetrokken": "Voting round already opened — proxy can no longer be revoked",
-        "Stemronde is gesloten": "Voting round is closed",
-        "Stemronde is nog niet geopend": "Voting round has not been opened yet",
         "Verworpen": "Rejected",
         "Parafering": "Sign-off"
     },

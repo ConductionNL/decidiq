@@ -4529,7 +4529,19 @@ OC.L10N.register(
         "Voting deadline": "Date limite du vote",
         "Year": "Année",
         "Vote value": "Valeur du vote",
-        "You were not invited to co-sign this motion.": "Vous n'avez pas été invité à cosigner cette motion."
+        "You were not invited to co-sign this motion.": "Vous n'avez pas été invité à cosigner cette motion.",
+        "A participant cannot grant a proxy to themselves.": "Un participant ne peut pas se donner procuration à lui-même.",
+        "A participant with the role '%s' cannot receive a proxy.": "Un participant ayant le rôle '%s' ne peut pas recevoir de procuration.",
+        "Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.": "Nombre maximal de procurations atteint : ce participant détient déjà %1$s des %2$s procurations autorisées.",
+        "The voting round is already open, so the proxy can no longer be revoked.": "Le tour de vote est déjà ouvert, la procuration ne peut donc plus être révoquée.",
+        "Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.": "Votre siège dans cette réunion est occupé par votre suppléant, vous ne pouvez donc pas voter tant que la suppléance dure.",
+        "This participant has no voting right in this meeting.": "Ce participant n'a pas de droit de vote dans cette réunion.",
+        "A proxy vote is already registered for this participant in this voting round.": "Un vote par procuration est déjà enregistré pour ce participant dans ce tour de vote.",
+        "The voting round is closed.": "Le tour de vote est clos.",
+        "The voting round has not been opened yet.": "Le tour de vote n'a pas encore été ouvert.",
+        "This participant is not a member of the meeting.": "Ce participant n'est pas membre de la réunion.",
+        "No valid proxy found: the participant has not received a proxy from this grantor.": "Aucune procuration valide trouvée : le participant n'a reçu aucune procuration de ce mandant.",
+        "The voting round was closed, but the motion could not be updated: %s": "Le tour de vote a été clos, mais la motion n'a pas pu être mise à jour : %s"
     },
     "nplurals=2; plural=(n > 1);"
 )

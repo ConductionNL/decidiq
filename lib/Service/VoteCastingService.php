@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -76,6 +77,7 @@ class VoteCastingService {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service (ADR-084)
 	 * @param ContainerInterface $container DI container — VoterTokenSecret, VoteBallotFactory and VoteCastGuard still resolve through it
 	 * @param RecusalGuard $recusal Keeps a member recused on the matter out of the vote (bod-10)
+	 * @param IL10N|null $l10n Translates the guards' refusals
 	 *
 	 * @return void
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
@@ -88,6 +90,7 @@ class VoteCastingService {
 		private readonly ObjectServiceInterface $objectService,
 		ContainerInterface $container,
 		private readonly RecusalGuard $recusal,
+		?IL10N $l10n=null,
 	) {
 		// The ballot factory owns the token secret; the guard and the dedup
 		// lookup below use the same one.
@@ -99,13 +102,15 @@ class VoteCastingService {
 			tokens: $this->ballots->tokens(),
 			participantResolver: $participantResolver,
 			amendmentOrder: $amendmentOrder,
-			objectService: $objectService
+			objectService: $objectService,
+			l10n: $l10n
 		);
 		$this->seats = new SeatHolderGuard(
 			amendmentOrder: $amendmentOrder,
 			participantResolver: $participantResolver,
 			objectService: $objectService,
-			logger: $logger
+			logger: $logger,
+			l10n: $l10n
 		);
 
 	}//end __construct()

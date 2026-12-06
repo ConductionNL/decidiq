@@ -324,7 +324,7 @@ class ProxyDelegationServiceEdgesTest extends TestCase {
 			->with('Decidiq: max_proxies_per_holder config lookup failed, using default', ['exception' => 'appconfig table locked']);
 
 		$this->expectException(\InvalidArgumentException::class);
-		$this->expectExceptionMessage('Maximaal aantal volmachten bereikt: deze deelnemer heeft al 2 van de 2 toegestane volmachten');
+		$this->expectExceptionMessage('Maximum number of proxies reached: this participant already holds 2 of the 2 allowed proxies.');
 
 		$this->makeService()->grantProxy(votingRoundId: 'round-uuid', fromParticipantId: 'granter-uuid', toParticipantId: 'delegate-uuid');
 
