@@ -4757,7 +4757,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Ti n'es commember d'ina fracziun, perquai na pos ti betg partir cun ina.",
         "To share with the whole body, the document must belong to a meeting.": "Per partir cun l'entir organ sto il document appartegnair ad ina radunanza.",
         "The quote can be at most %s characters.": "La citaziun dastga avair maximalmain %s caracters.",
-        "The note can be at most %s characters.": "La notizia dastga avair maximalmain %s caracters."
+        "The note can be at most %s characters.": "La notizia dastga avair maximalmain %s caracters.",
+        "Options can only be given for a ranked-choice round": "Opziuns pon vegnir indicadas mo per ina votaziun da rangaziun",
+        "In a ranked-choice round the chair cannot break a tie": "En ina votaziun da rangaziun na po il president betg decider in pari",
+        "A ranked-choice round needs at least two options": "Ina votaziun da rangaziun dovra almain duas opziuns",
+        "A ranked-choice round can have at most twenty options": "Ina votaziun da rangaziun po avair maximalmain ventg opziuns",
+        "Every option of a ranked-choice round needs its own key": "Mintga opziun d'ina votaziun da rangaziun dovra in agen clav",
+        "A ranking can only be cast on a ranked-choice round": "Ina rangaziun po vegnir dada mo en ina votaziun da rangaziun",
+        "Every option must be ranked exactly once": "Mintga opziun sto vegnir rangada exactamain ina giada",
+        "Every option of a ranked-choice round needs a key and a label": "Mintga opziun d'ina votaziun da rangaziun dovra in clav ed ina designaziun"
     },
     "nplurals=1; plural=0;"
 )

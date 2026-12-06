@@ -579,7 +579,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Nejste členem žádné frakce, takže s frakcí sdílet nemůžete.",
         "To share with the whole body, the document must belong to a meeting.": "Ke sdílení s celým orgánem musí dokument patřit ke schůzi.",
         "The quote can be at most %s characters.": "Citace může mít nejvýše %s znaků.",
-        "The note can be at most %s characters.": "Poznámka může mít nejvýše %s znaků."
+        "The note can be at most %s characters.": "Poznámka může mít nejvýše %s znaků.",
+        "Options can only be given for a ranked-choice round": "Možnosti lze zadat jen u hlasování podle pořadí",
+        "In a ranked-choice round the chair cannot break a tie": "Při hlasování podle pořadí nemůže předseda rozhodnout rovnost hlasů",
+        "A ranked-choice round needs at least two options": "Hlasování podle pořadí potřebuje alespoň dvě možnosti",
+        "A ranked-choice round can have at most twenty options": "Hlasování podle pořadí může mít nejvýše dvacet možností",
+        "Every option of a ranked-choice round needs its own key": "Každá možnost hlasování podle pořadí potřebuje vlastní klíč",
+        "A ranking can only be cast on a ranked-choice round": "Pořadí lze odevzdat jen v hlasování podle pořadí",
+        "Every option must be ranked exactly once": "Každá možnost musí být seřazena právě jednou",
+        "Every option of a ranked-choice round needs a key and a label": "Každá možnost hlasování podle pořadí potřebuje klíč a popisek"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

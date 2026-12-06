@@ -4759,7 +4759,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Не сте член на ниту една фракција, па не можете да споделите со фракција.",
         "To share with the whole body, the document must belong to a meeting.": "За да споделите со целото тело, документот мора да припаѓа на седница.",
         "The quote can be at most %s characters.": "Цитатот може да има најмногу %s знаци.",
-        "The note can be at most %s characters.": "Листчето може да има најмногу %s знаци."
+        "The note can be at most %s characters.": "Листчето може да има најмногу %s знаци.",
+        "Options can only be given for a ranked-choice round": "Опциите може да се зададат само за гласање со рангирање",
+        "In a ranked-choice round the chair cannot break a tie": "При гласање со рангирање претседавачот не може да одлучи нерешен резултат",
+        "A ranked-choice round needs at least two options": "Гласањето со рангирање треба да има барем две опции",
+        "A ranked-choice round can have at most twenty options": "Гласањето со рангирање може да има најмногу дваесет опции",
+        "Every option of a ranked-choice round needs its own key": "Секоја опција од гласањето со рангирање треба свој клуч",
+        "A ranking can only be cast on a ranked-choice round": "Рангирање може да се даде само при гласање со рангирање",
+        "Every option must be ranked exactly once": "Секоја опција мора да се рангира точно еднаш",
+        "Every option of a ranked-choice round needs a key and a label": "Секоја опција од гласањето со рангирање треба клуч и ознака"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

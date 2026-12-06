@@ -4799,7 +4799,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Não é membro de nenhuma fação, por isso não pode partilhar com uma.",
         "To share with the whole body, the document must belong to a meeting.": "Para partilhar com todo o órgão, o documento tem de pertencer a uma reunião.",
         "The quote can be at most %s characters.": "A citação pode ter no máximo %s caracteres.",
-        "The note can be at most %s characters.": "A nota pode ter no máximo %s caracteres."
+        "The note can be at most %s characters.": "A nota pode ter no máximo %s caracteres.",
+        "Options can only be given for a ranked-choice round": "Só é possível indicar opções numa votação por ordem de preferência",
+        "In a ranked-choice round the chair cannot break a tie": "Numa votação por ordem de preferência o presidente não pode desempatar",
+        "A ranked-choice round needs at least two options": "Uma votação por ordem de preferência precisa de pelo menos duas opções",
+        "A ranked-choice round can have at most twenty options": "Uma votação por ordem de preferência pode ter no máximo vinte opções",
+        "Every option of a ranked-choice round needs its own key": "Cada opção de uma votação por ordem de preferência precisa da sua própria chave",
+        "A ranking can only be cast on a ranked-choice round": "Só é possível dar uma ordenação numa votação por ordem de preferência",
+        "Every option must be ranked exactly once": "Cada opção tem de ser ordenada exatamente uma vez",
+        "Every option of a ranked-choice round needs a key and a label": "Cada opção de uma votação por ordem de preferência precisa de uma chave e de um rótulo"
     },
     "plurals": null
 }

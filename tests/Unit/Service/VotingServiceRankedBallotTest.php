@@ -421,7 +421,7 @@ class VotingServiceRankedBallotTest extends TestCase {
 			'at most twenty options' => ['ranked-choice', $many, 'rejected'],
 			'its own key' => ['ranked-choice', [self::options()[0], self::options()[0]], 'rejected'],
 			'only be given for a ranked-choice round' => ['for-against-abstain', self::options(), 'rejected'],
-			'cannot use the tie-break rule chair-decides' => ['ranked-choice', self::options(), 'chair-decides'],
+			'the chair cannot break a tie' => ['ranked-choice', self::options(), 'chair-decides'],
 		];
 
 		foreach ($cases as $reason => [$method, $options, $tieBreak]) {

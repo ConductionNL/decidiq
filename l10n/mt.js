@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "M'intix membru ta' fazzjon, għalhekk ma tistax taqsam ma' wieħed.",
         "To share with the whole body, the document must belong to a meeting.": "Biex taqsam mal-korp kollu, id-dokument irid ikun jappartjeni għal laqgħa.",
         "The quote can be at most %s characters.": "Iċ-ċitazzjoni tista' jkollha mhux aktar minn %s karattru.",
-        "The note can be at most %s characters.": "In-nota tista' jkollha mhux aktar minn %s karattru."
+        "The note can be at most %s characters.": "In-nota tista' jkollha mhux aktar minn %s karattru.",
+        "Options can only be given for a ranked-choice round": "L-għażliet jistgħu jingħataw biss għal votazzjoni b'klassifika",
+        "In a ranked-choice round the chair cannot break a tie": "F'votazzjoni b'klassifika l-president ma jistax jiddeċiedi parità",
+        "A ranked-choice round needs at least two options": "Votazzjoni b'klassifika teħtieġ mill-inqas żewġ għażliet",
+        "A ranked-choice round can have at most twenty options": "Votazzjoni b'klassifika jista' jkollha mhux aktar minn għoxrin għażla",
+        "Every option of a ranked-choice round needs its own key": "Kull għażla ta' votazzjoni b'klassifika teħtieġ ċavetta tagħha",
+        "A ranking can only be cast on a ranked-choice round": "Klassifika tista' tingħata biss f'votazzjoni b'klassifika",
+        "Every option must be ranked exactly once": "Kull għażla trid tiġi kklassifikata eżatt darba",
+        "Every option of a ranked-choice round needs a key and a label": "Kull għażla ta' votazzjoni b'klassifika teħtieġ ċavetta u tikketta"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

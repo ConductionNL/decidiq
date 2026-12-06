@@ -4774,7 +4774,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Ви не входите до жодної фракції, тому не можете поділитися з нею.",
         "To share with the whole body, the document must belong to a meeting.": "Щоб поділитися з усім органом, документ має належати до засідання.",
         "The quote can be at most %s characters.": "Цитата може містити не більше %s символів.",
-        "The note can be at most %s characters.": "Нотатка може містити не більше %s символів."
+        "The note can be at most %s characters.": "Нотатка може містити не більше %s символів.",
+        "Options can only be given for a ranked-choice round": "Варіанти можна задати лише для рейтингового голосування",
+        "In a ranked-choice round the chair cannot break a tie": "У рейтинговому голосуванні голова не може вирішити нічию",
+        "A ranked-choice round needs at least two options": "Для рейтингового голосування потрібно щонайменше два варіанти",
+        "A ranked-choice round can have at most twenty options": "Рейтингове голосування може мати не більше двадцяти варіантів",
+        "Every option of a ranked-choice round needs its own key": "Кожному варіанту рейтингового голосування потрібен власний ключ",
+        "A ranking can only be cast on a ranked-choice round": "Ранжування можна подати лише в рейтинговому голосуванні",
+        "Every option must be ranked exactly once": "Кожен варіант треба ранжувати рівно один раз",
+        "Every option of a ranked-choice round needs a key and a label": "Кожному варіанту рейтингового голосування потрібні ключ і назва"
     },
     "plurals": null
 }

@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Вы не состоите во фракции, поэтому не можете поделиться с ней.",
         "To share with the whole body, the document must belong to a meeting.": "Чтобы поделиться со всем органом, документ должен относиться к заседанию.",
         "The quote can be at most %s characters.": "Цитата может содержать не более %s символов.",
-        "The note can be at most %s characters.": "Заметка может содержать не более %s символов."
+        "The note can be at most %s characters.": "Заметка может содержать не более %s символов.",
+        "Options can only be given for a ranked-choice round": "Варианты можно задать только для рейтингового голосования",
+        "In a ranked-choice round the chair cannot break a tie": "В рейтинговом голосовании председатель не может решить ничью",
+        "A ranked-choice round needs at least two options": "Для рейтингового голосования нужно не менее двух вариантов",
+        "A ranked-choice round can have at most twenty options": "В рейтинговом голосовании может быть не более двадцати вариантов",
+        "Every option of a ranked-choice round needs its own key": "Каждому варианту рейтингового голосования нужен свой ключ",
+        "A ranking can only be cast on a ranked-choice round": "Ранжирование можно подать только в рейтинговом голосовании",
+        "Every option must be ranked exactly once": "Каждый вариант нужно ранжировать ровно один раз",
+        "Every option of a ranked-choice round needs a key and a label": "Каждому варианту рейтингового голосования нужны ключ и название"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

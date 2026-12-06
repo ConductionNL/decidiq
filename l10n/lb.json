@@ -576,7 +576,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Dir sidd a kenger Fraktioun, dofir kënnt Dir net mat enger deelen.",
         "To share with the whole body, the document must belong to a meeting.": "Fir mam ganze Gremium ze deelen, muss d'Dokument zu enger Sëtzung gehéieren.",
         "The quote can be at most %s characters.": "D'Zitat däerf héchstens %s Zeeche laang sinn.",
-        "The note can be at most %s characters.": "De Klebzëttel däerf héchstens %s Zeeche laang sinn."
+        "The note can be at most %s characters.": "De Klebzëttel däerf héchstens %s Zeeche laang sinn.",
+        "Options can only be given for a ranked-choice round": "Optioune kënnen nëmme fir eng Rangfollegofstëmmung uginn ginn",
+        "In a ranked-choice round the chair cannot break a tie": "Bei enger Rangfollegofstëmmung kann de President keng Stëmmegläichheet entscheeden",
+        "A ranked-choice round needs at least two options": "Eng Rangfollegofstëmmung brauch mindestens zwou Optiounen",
+        "A ranked-choice round can have at most twenty options": "Eng Rangfollegofstëmmung kann héchstens zwanzeg Optiounen hunn",
+        "Every option of a ranked-choice round needs its own key": "All Optioun vun enger Rangfollegofstëmmung brauch en eegene Schlëssel",
+        "A ranking can only be cast on a ranked-choice round": "Eng Rangfolleg kann nëmme bei enger Rangfollegofstëmmung ofginn ginn",
+        "Every option must be ranked exactly once": "All Optioun muss genee eemol agestuuft ginn",
+        "Every option of a ranked-choice round needs a key and a label": "All Optioun vun enger Rangfollegofstëmmung brauch e Schlëssel an eng Bezeechnung"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

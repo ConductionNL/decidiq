@@ -581,7 +581,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Нисте члан ниједне одборничке групе, па не можете да делите са групом.",
         "To share with the whole body, the document must belong to a meeting.": "Да бисте делили са целим телом, документ мора припадати седници.",
         "The quote can be at most %s characters.": "Цитат може имати највише %s знакова.",
-        "The note can be at most %s characters.": "Белешка може имати највише %s знакова."
+        "The note can be at most %s characters.": "Белешка може имати највише %s знакова.",
+        "Options can only be given for a ranked-choice round": "Опције се могу задати само за гласање рангирањем",
+        "In a ranked-choice round the chair cannot break a tie": "У гласању рангирањем председавајући не може да одлучи нерешен резултат",
+        "A ranked-choice round needs at least two options": "Гласање рангирањем мора имати бар две опције",
+        "A ranked-choice round can have at most twenty options": "Гласање рангирањем може имати највише двадесет опција",
+        "Every option of a ranked-choice round needs its own key": "Свака опција гласања рангирањем мора имати свој кључ",
+        "A ranking can only be cast on a ranked-choice round": "Рангирање се може дати само у гласању рангирањем",
+        "Every option must be ranked exactly once": "Свака опција мора бити рангирана тачно једном",
+        "Every option of a ranked-choice round needs a key and a label": "Свака опција гласања рангирањем мора имати кључ и ознаку"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
