@@ -4696,7 +4696,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Fir dëse Beschloss gëllt eng Vertraulechkeetsrestriktioun, en ka net publizéiert ginn.",
         "The decision could not be published. Try again.": "De Beschloss konnt net publizéiert ginn. Probéiert et nach eng Kéier.",
         "Only an adopted decision can be published.": "Nëmmen en ugeholle Beschloss ka publizéiert ginn.",
-        "This decision is already published.": "Dëse Beschloss ass scho publizéiert."
+        "This decision is already published.": "Dëse Beschloss ass scho publizéiert.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "D'Dagesuerdnung gouf net publizéiert: déi vertraulech Punkten konnten net iwwerpréift ginn. Probéiert et an engem Moment nach eng Kéier."
     },
     "nplurals=2; plural=(n != 1);"
 )

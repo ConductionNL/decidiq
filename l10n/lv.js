@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Uz šo lēmumu attiecas konfidencialitātes ierobežojums, un to nevar publicēt.",
         "The decision could not be published. Try again.": "Lēmumu neizdevās publicēt. Mēģiniet vēlreiz.",
         "Only an adopted decision can be published.": "Publicēt var tikai pieņemtu lēmumu.",
-        "This decision is already published.": "Šis lēmums jau ir publicēts."
+        "This decision is already published.": "Šis lēmums jau ir publicēts.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darba kārtība netika publicēta: neizdevās pārbaudīt konfidenciālos punktus. Pēc brīža mēģiniet vēlreiz."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

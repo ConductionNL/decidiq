@@ -510,7 +510,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Dette vedtaket er underlagt en konfidensialitetsbegrensning og kan ikke publiseres.",
         "The decision could not be published. Try again.": "Vedtaket kunne ikke publiseres. Prøv igjen.",
         "Only an adopted decision can be published.": "Bare et vedtatt vedtak kan publiseres.",
-        "This decision is already published.": "Dette vedtaket er allerede publisert."
+        "This decision is already published.": "Dette vedtaket er allerede publisert.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Sakslisten ble ikke publisert: de konfidensielle sakene kunne ikke kontrolleres. Prøv igjen om et øyeblikk."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Din id-deċiżjoni għandha restrizzjoni ta' kunfidenzjalità u ma tistax tiġi ppubblikata.",
         "The decision could not be published. Try again.": "Id-deċiżjoni ma setgħetx tiġi ppubblikata. Erġa' pprova.",
         "Only an adopted decision can be published.": "Deċiżjoni adottata biss tista' tiġi ppubblikata.",
-        "This decision is already published.": "Din id-deċiżjoni diġà ġiet ippubblikata."
+        "This decision is already published.": "Din id-deċiżjoni diġà ġiet ippubblikata.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L-aġenda ma ġietx ippubblikata: il-punti kunfidenzjali ma setgħux jiġu ċċekkjati. Erġa' pprova ftit wara."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

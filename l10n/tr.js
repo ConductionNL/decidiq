@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Bu karar bir gizlilik kısıtlamasına tabidir ve yayımlanamaz.",
         "The decision could not be published. Try again.": "Karar yayımlanamadı. Yeniden deneyin.",
         "Only an adopted decision can be published.": "Yalnızca kabul edilmiş bir karar yayımlanabilir.",
-        "This decision is already published.": "Bu karar zaten yayımlandı."
+        "This decision is already published.": "Bu karar zaten yayımlandı.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Gündem yayımlanmadı: gizli maddeler kontrol edilemedi. Biraz sonra yeniden deneyin."
     },
     "nplurals=1; plural=0;"
 )

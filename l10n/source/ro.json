@@ -4740,7 +4740,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Această decizie face obiectul unei restricții de confidențialitate și nu poate fi publicată.",
         "The decision could not be published. Try again.": "Decizia nu a putut fi publicată. Încercați din nou.",
         "Only an adopted decision can be published.": "Poate fi publicată doar o decizie adoptată.",
-        "This decision is already published.": "Această decizie este deja publicată."
+        "This decision is already published.": "Această decizie este deja publicată.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Ordinea de zi nu a fost publicată: punctele confidențiale nu au putut fi verificate. Încercați din nou peste câteva momente."
     },
     "plurals": null
 }

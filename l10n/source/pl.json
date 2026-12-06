@@ -4740,7 +4740,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Ta decyzja podlega ograniczeniu poufności i nie można jej opublikować.",
         "The decision could not be published. Try again.": "Nie udało się opublikować decyzji. Spróbuj ponownie.",
         "Only an adopted decision can be published.": "Opublikować można tylko przyjętą decyzję.",
-        "This decision is already published.": "Ta decyzja jest już opublikowana."
+        "This decision is already published.": "Ta decyzja jest już opublikowana.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Porządek obrad nie został opublikowany: nie udało się sprawdzić punktów poufnych. Spróbuj ponownie za chwilę."
     },
     "plurals": null
 }

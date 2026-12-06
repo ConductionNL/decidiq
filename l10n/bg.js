@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "За това решение има ограничение за поверителност и то не може да бъде публикувано.",
         "The decision could not be published. Try again.": "Решението не можа да бъде публикувано. Опитайте отново.",
         "Only an adopted decision can be published.": "Може да се публикува само прието решение.",
-        "This decision is already published.": "Това решение вече е публикувано."
+        "This decision is already published.": "Това решение вече е публикувано.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Дневният ред не беше публикуван: поверителните точки не можаха да бъдат проверени. Опитайте отново след малко."
     },
     "nplurals=2; plural=(n != 1);"
 )

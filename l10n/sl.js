@@ -4696,7 +4696,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Za to odločitev velja omejitev zaupnosti, zato je ni mogoče objaviti.",
         "The decision could not be published. Try again.": "Odločitve ni bilo mogoče objaviti. Poskusite znova.",
         "Only an adopted decision can be published.": "Objaviti je mogoče le sprejeto odločitev.",
-        "This decision is already published.": "Ta odločitev je že objavljena."
+        "This decision is already published.": "Ta odločitev je že objavljena.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dnevni red ni bil objavljen: zaupnih točk ni bilo mogoče preveriti. Poskusite znova čez trenutek."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

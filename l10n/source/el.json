@@ -4736,7 +4736,8 @@
         "This decision is under a confidentiality restriction and is not publishable.": "Αυτή η απόφαση υπόκειται σε περιορισμό εμπιστευτικότητας και δεν μπορεί να δημοσιευτεί.",
         "The decision could not be published. Try again.": "Δεν ήταν δυνατή η δημοσίευση της απόφασης. Δοκιμάστε ξανά.",
         "Only an adopted decision can be published.": "Μόνο μια εγκεκριμένη απόφαση μπορεί να δημοσιευτεί.",
-        "This decision is already published.": "Αυτή η απόφαση έχει ήδη δημοσιευτεί."
+        "This decision is already published.": "Αυτή η απόφαση έχει ήδη δημοσιευτεί.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Η ημερήσια διάταξη δεν δημοσιεύτηκε: δεν ήταν δυνατός ο έλεγχος των εμπιστευτικών θεμάτων. Δοκιμάστε ξανά σε λίγο."
     },
     "plurals": null
 }

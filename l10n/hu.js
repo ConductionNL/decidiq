@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Erre a döntésre titoktartási korlátozás vonatkozik, ezért nem tehető közzé.",
         "The decision could not be published. Try again.": "A döntést nem sikerült közzétenni. Próbálja újra.",
         "Only an adopted decision can be published.": "Csak elfogadott döntés tehető közzé.",
-        "This decision is already published.": "Ez a döntés már közzé van téve."
+        "This decision is already published.": "Ez a döntés már közzé van téve.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "A napirend nem lett közzétéve: a bizalmas napirendi pontokat nem sikerült ellenőrizni. Próbálja újra egy pillanat múlva."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -309,7 +309,13 @@ class PublicationController extends Controller {
 	private function failureResponse(\Throwable $failure, array $statuses): JSONResponse {
 		foreach ($statuses as $class => $status) {
 			if ($failure instanceof $class) {
-				return new JSONResponse(['message' => $failure->getMessage()], $status);
+				$message = $failure->getMessage();
+				if ($failure instanceof ConfidentialityUnreadableException) {
+					// Its two messages are literals in AgendaPapers and ConfidentialityRestrictions.
+					$message = $this->translate(text: $message);
+				}
+
+				return new JSONResponse(['message' => $message], $status);
 			}
 		}
 

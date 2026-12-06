@@ -4725,7 +4725,8 @@ OC.L10N.register(
         "This decision is under a confidentiality restriction and is not publishable.": "Esta decisión está sujeta a una restricción de confidencialidad y no se puede publicar.",
         "The decision could not be published. Try again.": "No se pudo publicar la decisión. Vuelva a intentarlo.",
         "Only an adopted decision can be published.": "Solo se puede publicar una decisión aprobada.",
-        "This decision is already published.": "Esta decisión ya está publicada."
+        "This decision is already published.": "Esta decisión ya está publicada.",
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "El orden del día no se publicó: no se pudieron comprobar los puntos confidenciales. Vuelva a intentarlo en un momento."
     },
     "nplurals=2; plural=(n != 1);"
 )
