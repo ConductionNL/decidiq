@@ -414,6 +414,11 @@
         "Import from CSV": "Импортиране от CSV",
         "Import from Nextcloud group": "Импортиране от Nextcloud група",
         "Import members": "Импортиране на членове",
+        "_Import {count} member_::_Import {count} members_": [
+            "Импортиране на {count} член",
+            "Импортиране на {count} членове"
+        ],
+        "Import {count} member": "Импортиране на {count} член",
         "Import {count} members": "Импортиране на {count} членове",
         "Importing...": "Импортиране...",
         "Importing…": "Импортиране…",
@@ -1044,6 +1049,11 @@
         "votes": "гласове",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} от {total} точки от дневния ред са изпълнени ({percent}%)",
         "{count} attendees × {rate}/h": "{count} присъстващи × {rate}/ч",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} член е внесен.",
+            "{count} членове са внесени."
+        ],
+        "{count} member imported.": "{count} член е внесен.",
         "{count} members imported.": "{count} членове са внесени.",
         "{level} signed at {when}": "{level} подписано в {when}",
         "{m} min": "{m} мин",

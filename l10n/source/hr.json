@@ -414,6 +414,12 @@
         "Import from CSV": "Uvezi iz CSV",
         "Import from Nextcloud group": "Uvezi iz Nextcloud grupe",
         "Import members": "Uvezi članove",
+        "_Import {count} member_::_Import {count} members_": [
+            "Uvezi {count} člana",
+            "Uvezi {count} člana",
+            "Uvezi {count} članova"
+        ],
+        "Import {count} member": "Uvezi {count} člana",
         "Import {count} members": "Uvezi {count} članova",
         "Importing...": "Uvoz...",
         "Importing…": "Uvoz…",
@@ -1045,6 +1051,12 @@
         "votes": "glasovi",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} od {total} točaka dnevnog reda dovršeno ({percent}%)",
         "{count} attendees × {rate}/h": "{count} polaznika × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} član uvezen.",
+            "{count} člana uvezena.",
+            "{count} članova uvezeno."
+        ],
+        "{count} member imported.": "{count} član uvezen.",
         "{count} members imported.": "{count} članova uvezeno.",
         "{level} signed at {when}": "{level} potpisano u {when}",
         "{m} min": "{m} min",

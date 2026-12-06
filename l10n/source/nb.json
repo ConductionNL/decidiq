@@ -414,6 +414,11 @@
         "Import from CSV": "Importer fra CSV",
         "Import from Nextcloud group": "Importer fra Nextcloud-gruppe",
         "Import members": "Importer medlemmer",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importer {count} medlem",
+            "Importer {count} medlemmer"
+        ],
+        "Import {count} member": "Importer {count} medlem",
         "Import {count} members": "Importer {count} medlemmer",
         "Importing...": "Importerer...",
         "Importing…": "Importerer…",
@@ -1044,6 +1049,11 @@
         "votes": "stemmer",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} av {total} agendapunkter fullført ({percent}%)",
         "{count} attendees × {rate}/h": "{count} deltakere × {rate}/t",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} medlem importert.",
+            "{count} medlemmer importert."
+        ],
+        "{count} member imported.": "{count} medlem importert.",
         "{count} members imported.": "{count} medlemmer importert.",
         "{level} signed at {when}": "{level} signert {when}",
         "{m} min": "{m} min",

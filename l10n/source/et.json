@@ -414,6 +414,11 @@
         "Import from CSV": "Impordi CSV-st",
         "Import from Nextcloud group": "Impordi Nextcloud'i grupist",
         "Import members": "Impordi liikmeid",
+        "_Import {count} member_::_Import {count} members_": [
+            "Impordi {count} liiget",
+            "Impordi {count} liiget"
+        ],
+        "Import {count} member": "Impordi {count} liiget",
         "Import {count} members": "Impordi {count} liiget",
         "Importing...": "Importimine...",
         "Importing…": "Importimine…",
@@ -1044,6 +1049,11 @@
         "votes": "hääled",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} / {total} päevakorra punktist lõpetatud ({percent}%)",
         "{count} attendees × {rate}/h": "{count} osalejat × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} liiget imporditud.",
+            "{count} liiget imporditud."
+        ],
+        "{count} member imported.": "{count} liiget imporditud.",
         "{count} members imported.": "{count} liiget imporditud.",
         "{level} signed at {when}": "{level} allkirjastatud {when}",
         "{m} min": "{m} min",

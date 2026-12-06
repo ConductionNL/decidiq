@@ -90,7 +90,7 @@
 				{{
 					importing
 						? t('decidiq', 'Importing…')
-						: t('decidiq', 'Import {count} members', {
+						: n('decidiq', 'Import {count} member', 'Import {count} members', importableCount, {
 								count: importableCount,
 							})
 				}}

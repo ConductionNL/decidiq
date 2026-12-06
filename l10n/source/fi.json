@@ -414,6 +414,11 @@
         "Import from CSV": "Tuo CSV:stä",
         "Import from Nextcloud group": "Tuo Nextcloud-ryhmästä",
         "Import members": "Tuo jäsenet",
+        "_Import {count} member_::_Import {count} members_": [
+            "Tuo {count} jäsentä",
+            "Tuo {count} jäsentä"
+        ],
+        "Import {count} member": "Tuo {count} jäsentä",
         "Import {count} members": "Tuo {count} jäsentä",
         "Importing...": "Tuodaan...",
         "Importing…": "Tuodaan…",
@@ -1044,6 +1049,11 @@
         "votes": "äänet",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} / {total} esityslistan kohdasta valmis ({percent}%)",
         "{count} attendees × {rate}/h": "{count} osallistujaa × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} jäsentä tuotu.",
+            "{count} jäsentä tuotu."
+        ],
+        "{count} member imported.": "{count} jäsentä tuotu.",
         "{count} members imported.": "{count} jäsentä tuotu.",
         "{level} signed at {when}": "{level} allekirjoitettu {when}",
         "{m} min": "{m} min",

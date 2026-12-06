@@ -414,6 +414,11 @@
         "Import from CSV": "Importer depuis un CSV",
         "Import from Nextcloud group": "Importer depuis un groupe Nextcloud",
         "Import members": "Importer des membres",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importer {count} membre",
+            "Importer {count} membres"
+        ],
+        "Import {count} member": "Importer {count} membre",
         "Import {count} members": "Importer {count} membres",
         "Importing...": "Importation...",
         "Importing…": "Importation…",
@@ -1044,6 +1049,11 @@
         "votes": "votes",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} sur {total} points de l'ordre du jour complétés ({percent}%)",
         "{count} attendees × {rate}/h": "{count} participants × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} membre importé.",
+            "{count} membres importés."
+        ],
+        "{count} member imported.": "{count} membre importé.",
         "{count} members imported.": "{count} membres importés.",
         "{level} signed at {when}": "{level} signé le {when}",
         "{m} min": "{m} min",
