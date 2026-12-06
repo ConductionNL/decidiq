@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Δεν έχετε συνδεθεί.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Μόνο ο πρόεδρος ή ο γραμματέας της συνεδρίασης τηρεί τον αρχειακό φάκελό της.",
         "Informational agenda items do not have a BOB phase.": "Τα ενημερωτικά θέματα της ημερήσιας διάταξης δεν έχουν φάση BOB.",
-        "This agenda item is already in its final phase.": "Αυτό το θέμα της ημερήσιας διάταξης βρίσκεται ήδη στην τελευταία του φάση."
+        "This agenda item is already in its final phase.": "Αυτό το θέμα της ημερήσιας διάταξης βρίσκεται ήδη στην τελευταία του φάση.",
+        "The board evaluation was not found.": "Η αξιολόγηση του οργάνου δεν βρέθηκε.",
+        "The evaluation report could not be stored because Files is unavailable.": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς αξιολόγησης, επειδή τα Αρχεία δεν είναι διαθέσιμα."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4861,7 +4861,9 @@
         "Not signed in.": "Not signed in.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Only the chair or secretary of the meeting keeps its archival dossier.",
         "Informational agenda items do not have a BOB phase.": "Informational agenda items do not have a BOB phase.",
-        "This agenda item is already in its final phase.": "This agenda item is already in its final phase."
+        "This agenda item is already in its final phase.": "This agenda item is already in its final phase.",
+        "The board evaluation was not found.": "The board evaluation was not found.",
+        "The evaluation report could not be stored because Files is unavailable.": "The evaluation report could not be stored because Files is unavailable."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

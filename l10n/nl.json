@@ -667,7 +667,9 @@
         "Not signed in.": "Niet ingelogd.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Alleen de voorzitter of secretaris van de vergadering beheert het archiefdossier.",
         "Informational agenda items do not have a BOB phase.": "Informatieve agendapunten hebben geen BOB-fase.",
-        "This agenda item is already in its final phase.": "Dit agendapunt staat al in de laatste fase."
+        "This agenda item is already in its final phase.": "Dit agendapunt staat al in de laatste fase.",
+        "The board evaluation was not found.": "De bestuursevaluatie is niet gevonden.",
+        "The evaluation report could not be stored because Files is unavailable.": "Het evaluatierapport kon niet worden opgeslagen omdat Bestanden niet beschikbaar is."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

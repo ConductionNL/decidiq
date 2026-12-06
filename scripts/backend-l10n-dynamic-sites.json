@@ -231,7 +231,7 @@
 		},
 		"lib/Controller/BoardEvaluationController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences BoardEvaluationReportService and ParticipationPublicationService throw (a sentence already translated, or relayed from another app, passes through unchanged)"
 		},
 		"lib/Controller/CaseSystemController.php::translate::$text": {
 			"source": "tree",

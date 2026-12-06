@@ -667,7 +667,9 @@
         "Not signed in.": "No ha iniciado sesión.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Solo la presidencia o la secretaría de la reunión lleva su expediente de archivo.",
         "Informational agenda items do not have a BOB phase.": "Los puntos informativos del orden del día no tienen fase BOB.",
-        "This agenda item is already in its final phase.": "Este punto del orden del día ya está en su última fase."
+        "This agenda item is already in its final phase.": "Este punto del orden del día ya está en su última fase.",
+        "The board evaluation was not found.": "No se encontró la evaluación del órgano.",
+        "The evaluation report could not be stored because Files is unavailable.": "No se pudo guardar el informe de evaluación porque Archivos no está disponible."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Engin innskráning.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Aðeins formaður eða ritari fundarins heldur skjalasafnsmöppu hans.",
         "Informational agenda items do not have a BOB phase.": "Upplýsingaliðir á dagskrá hafa engan BOB-áfanga.",
-        "This agenda item is already in its final phase.": "Þessi dagskrárpunktur er þegar í síðasta áfanga sínum."
+        "This agenda item is already in its final phase.": "Þessi dagskrárpunktur er þegar í síðasta áfanga sínum.",
+        "The board evaluation was not found.": "Mat ráðsins fannst ekki.",
+        "The evaluation report could not be stored because Files is unavailable.": "Ekki tókst að vista matsskýrsluna því Skrár er ekki tiltækt."
     },
     "nplurals=2; plural=(n != 1);"
 )

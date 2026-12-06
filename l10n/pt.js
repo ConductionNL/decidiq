@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Sessão não iniciada.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Só o presidente ou o secretário da reunião mantém o seu processo de arquivo.",
         "Informational agenda items do not have a BOB phase.": "Os itens informativos da agenda não têm fase BOB.",
-        "This agenda item is already in its final phase.": "Este item de agenda já está na sua última fase."
+        "This agenda item is already in its final phase.": "Este item de agenda já está na sua última fase.",
+        "The board evaluation was not found.": "A avaliação do órgão não foi encontrada.",
+        "The evaluation report could not be stored because Files is unavailable.": "Não foi possível guardar o relatório de avaliação porque Ficheiros não está disponível."
     },
     "nplurals=2; plural=(n != 1);"
 )

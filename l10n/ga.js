@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Níl tú logáilte isteach.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Ní choinníonn ach cathaoirleach nó rúnaí an chruinnithe a chomhad cartlainne.",
         "Informational agenda items do not have a BOB phase.": "Níl céim BOB ag míreanna faisnéise ar an gclár oibre.",
-        "This agenda item is already in its final phase.": "Tá an mhír chlár oibre seo ina céim dheireanach cheana."
+        "This agenda item is already in its final phase.": "Tá an mhír chlár oibre seo ina céim dheireanach cheana.",
+        "The board evaluation was not found.": "Níor aimsíodh meastóireacht an bhoird.",
+        "The evaluation report could not be stored because Files is unavailable.": "Níorbh fhéidir an tuarascáil mheastóireachta a shábháil mar níl Comhaid ar fáil."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

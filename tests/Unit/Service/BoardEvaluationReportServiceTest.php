@@ -228,7 +228,7 @@ class BoardEvaluationReportServiceTest extends TestCase {
 		$this->filinqPdf->expects($this->never())->method('fromHtml');
 
 		$this->expectException(MissingObjectException::class);
-		$this->expectExceptionMessage('BoardEvaluation eval-missing not found.');
+		$this->expectExceptionMessage('The board evaluation was not found.');
 
 		$this->service()->generate('eval-missing');
 
@@ -479,7 +479,7 @@ class BoardEvaluationReportServiceTest extends TestCase {
 			$this->fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
 			$this->assertSame(503, $e->getCode());
-			$this->assertSame('The evaluation report could not be stored: the Files backend is unavailable.', $e->getMessage());
+			$this->assertSame('The evaluation report could not be stored because Files is unavailable.', $e->getMessage());
 		}
 
 		$this->assertSame(

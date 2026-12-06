@@ -4898,7 +4898,9 @@
         "Not signed in.": "Mhux idħolt.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Il-president jew is-segretarju tal-laqgħa biss iżomm id-dossier tal-arkivju tagħha.",
         "Informational agenda items do not have a BOB phase.": "Il-punti informattivi tal-aġenda m'għandhomx fażi BOB.",
-        "This agenda item is already in its final phase.": "Dan il-punt tal-aġenda diġà jinsab fl-aħħar fażi tiegħu."
+        "This agenda item is already in its final phase.": "Dan il-punt tal-aġenda diġà jinsab fl-aħħar fażi tiegħu.",
+        "The board evaluation was not found.": "L-evalwazzjoni tal-bord ma nstabitx.",
+        "The evaluation report could not be stored because Files is unavailable.": "Ir-rapport tal-evalwazzjoni ma setax jiġi ssejvjat għax Fajls mhux disponibbli."
     },
     "plurals": null
 }

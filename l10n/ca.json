@@ -663,7 +663,9 @@
         "Not signed in.": "No heu iniciat la sessió.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Només la presidència o la secretaria de la reunió porta el seu expedient d'arxiu.",
         "Informational agenda items do not have a BOB phase.": "Els punts informatius de l'ordre del dia no tenen fase BOB.",
-        "This agenda item is already in its final phase.": "Aquest punt de l'ordre del dia ja és a la seva darrera fase."
+        "This agenda item is already in its final phase.": "Aquest punt de l'ordre del dia ja és a la seva darrera fase.",
+        "The board evaluation was not found.": "No s'ha trobat l'avaluació de l'òrgan.",
+        "The evaluation report could not be stored because Files is unavailable.": "No s'ha pogut desar l'informe d'avaluació perquè Fitxers no està disponible."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

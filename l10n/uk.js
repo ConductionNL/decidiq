@@ -4850,7 +4850,9 @@ OC.L10N.register(
         "Not signed in.": "Ви не ввійшли в систему.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Архівну справу засідання веде лише голова або секретар засідання.",
         "Informational agenda items do not have a BOB phase.": "Інформаційні пункти порядку денного не мають етапу BOB.",
-        "This agenda item is already in its final phase.": "Цей пункт порядку денного вже на останньому етапі."
+        "This agenda item is already in its final phase.": "Цей пункт порядку денного вже на останньому етапі.",
+        "The board evaluation was not found.": "Оцінювання органу не знайдено.",
+        "The evaluation report could not be stored because Files is unavailable.": "Не вдалося зберегти звіт про оцінювання, бо Файли недоступні."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

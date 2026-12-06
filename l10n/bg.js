@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Не сте влезли.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивната преписка на заседанието се води само от председателя или секретаря на заседанието.",
         "Informational agenda items do not have a BOB phase.": "Информационните точки от дневния ред нямат BOB фаза.",
-        "This agenda item is already in its final phase.": "Тази точка от дневния ред вече е в последната си фаза."
+        "This agenda item is already in its final phase.": "Тази точка от дневния ред вече е в последната си фаза.",
+        "The board evaluation was not found.": "Оценката на органа не е намерена.",
+        "The evaluation report could not be stored because Files is unavailable.": "Докладът от оценката не можа да бъде запазен, защото Файлове не е налично."
     },
     "nplurals=2; plural=(n != 1);"
 )

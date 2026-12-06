@@ -79,7 +79,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
 		if ($entity === null) {
-			throw new MissingObjectException(message: "BoardEvaluation {$evaluationId} not found.");
+			throw new MissingObjectException(message: 'The board evaluation was not found.');
 		}
 
 		$evaluation = $entity->jsonSerialize();
@@ -107,7 +107,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 		}
 
 		if ($path === null) {
-			throw new RuntimeException('The evaluation report could not be stored: the Files backend is unavailable.', 503);
+			throw new RuntimeException('The evaluation report could not be stored because Files is unavailable.', 503);
 		}
 
 		$result = ['path' => $path, 'format' => $format, 'docudesk' => $docudesk];

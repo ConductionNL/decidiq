@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Oturum açılmadı.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Toplantının arşiv dosyasını yalnızca toplantının başkanı veya sekreteri tutar.",
         "Informational agenda items do not have a BOB phase.": "Bilgilendirme amaçlı gündem maddelerinin BOB aşaması yoktur.",
-        "This agenda item is already in its final phase.": "Bu gündem maddesi zaten son aşamasında."
+        "This agenda item is already in its final phase.": "Bu gündem maddesi zaten son aşamasında.",
+        "The board evaluation was not found.": "Kurul değerlendirmesi bulunamadı.",
+        "The evaluation report could not be stored because Files is unavailable.": "Dosyalar kullanılamadığı için değerlendirme raporu kaydedilemedi."
     },
     "nplurals=1; plural=0;"
 )

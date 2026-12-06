@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Nav pieteicies.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Sēdes arhīva lietu kārto tikai sēdes vadītājs vai sekretārs.",
         "Informational agenda items do not have a BOB phase.": "Informatīviem darba kārtības punktiem nav BOB posma.",
-        "This agenda item is already in its final phase.": "Šis darba kārtības punkts jau ir savā pēdējā posmā."
+        "This agenda item is already in its final phase.": "Šis darba kārtības punkts jau ir savā pēdējā posmā.",
+        "The board evaluation was not found.": "Institūcijas novērtējums netika atrasts.",
+        "The evaluation report could not be stored because Files is unavailable.": "Novērtējuma ziņojumu neizdevās saglabāt, jo Datnes nav pieejamas."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
