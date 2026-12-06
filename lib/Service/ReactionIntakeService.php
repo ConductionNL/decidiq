@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -62,6 +63,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @param IAppConfig $appConfig App config (pseudonym secret)
 	 * @param ParticipationLifecycleService $lifecycleService Deadline/status guards
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -72,8 +74,21 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ParticipationLifecycleService $lifecycleService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -293,12 +308,12 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	private function validBody(string $body): string {
 		$body = trim($body);
 		if ($body === '') {
-			throw new InvalidArgumentException('Reaction body must not be empty');
+			throw new InvalidArgumentException($this->translate(text: 'Write your reaction before sending it.'));
 		}
 
 		if (strlen($body) > self::MAX_BODY_BYTES) {
 			throw new InvalidArgumentException(
-				sprintf('Reaction body exceeds the maximum of %d bytes', self::MAX_BODY_BYTES)
+				$this->translate(text: 'Your reaction is too long: the maximum is %d bytes.', parameters: [self::MAX_BODY_BYTES])
 			);
 		}
 
@@ -321,7 +336,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	private function anonymousAllowedOrRefused(array $consultation, ?string $ncUid): bool {
 		$isAnonymous = ($ncUid === null || $ncUid === '');
 		if ($isAnonymous === true && ($consultation['anonymousReactionsAllowed'] ?? false) !== true) {
-			throw new InvalidArgumentException('Anonymous reactions are not enabled for this consultation');
+			throw new InvalidArgumentException($this->translate(text: 'This consultation does not accept anonymous reactions.'));
 		}
 
 		return $isAnonymous;
@@ -441,7 +456,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
-			throw new InvalidArgumentException('A rejection reason is required');
+			throw new InvalidArgumentException($this->translate(text: 'A rejection reason is required.'));
 		}
 
 		$objectService = $this->objectService();

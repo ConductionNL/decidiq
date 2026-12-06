@@ -4582,7 +4582,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Nova votaziun refusada: runda %s betg chattada",
         "Revote refused: the referenced round is not tied": "Nova votaziun refusada: la runda numnada n'è betg finida cun paritad",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nova votaziun refusada: ina paritad en la runda numnada na vegn betg decidida cun ina nova votaziun",
-        "Revote refused: this round has already been revoted once": "Nova votaziun refusada: davart questa runda è gia vegnì votà ina giada da nov"
+        "Revote refused: this round has already been revoted once": "Nova votaziun refusada: davart questa runda è gia vegnì votà ina giada da nov",
+        "A source file path is required.": "In percurs a la datoteca da funtauna è necessari.",
+        "A consent confirmation is required.": "Ina confirmaziun dal consentiment è necessaria.",
+        "Consent is required before a transcription can be requested.": "Il consentiment è necessari avant che ina transcripziun po vegnir dumandada.",
+        "No speech-to-text provider is available on this server.": "Sin quest server n'è nagin servetsch da plaid en text disponibel.",
+        "Write your reaction before sending it.": "Scrivai Vossa reacziun avant che la trametter.",
+        "Your reaction is too long: the maximum is %d bytes.": "Vossa reacziun è memia lunga: il maximum è %d bytes.",
+        "This consultation does not accept anonymous reactions.": "Questa consultaziun n'accepta naginas reacziuns anonimas.",
+        "A rejection reason is required.": "Ina motivaziun per il refus è necessaria.",
+        "Cannot save action items for published minutes.": "Incumbensas na pon betg vegnir memorisadas per in protocol publitgà.",
+        "Only draft minutes can be submitted for approval.": "Mo in sboz da protocol po vegnir inoltrà per l'approvaziun.",
+        "Minutes not found.": "Protocol betg chattà.",
+        "Write what happened before adding the entry.": "Scrivai tge ch'è capità avant che agiuntar l'endataziun.",
+        "The note is too long.": "La notizia è memia lunga.",
+        "A batch label is required.": "Ina designaziun per la gruppa è necessaria.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Per commembers che partan è necessaria ina data da fin (AAAA-MM-DD).",
+        "Only a closed evaluation can be published.": "Mo ina evaluaziun serrada po vegnir publitgada.",
+        "Only approved reactions can be published.": "Mo reacziuns approvadas pon vegnir publitgadas.",
+        "Every decision type must be text.": "Mintga tip da decisiun sto esser text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» n'è betg in tip da decisiun valid. Utilisai bustabs pitschens, cifras e lingiettas.",
+        "Keep at least one decision type.": "Mantegnai almain in tip da decisiun."
     },
     "nplurals=1; plural=0;"
 )

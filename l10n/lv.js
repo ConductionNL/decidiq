@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Atkārtota balsošana noraidīta: kārta %s nav atrasta",
         "Revote refused: the referenced round is not tied": "Atkārtota balsošana noraidīta: norādītā kārta nebeidzās neizšķirti",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Atkārtota balsošana noraidīta: neizšķirtu norādītajā kārtā neatrisina ar atkārtotu balsošanu",
-        "Revote refused: this round has already been revoted once": "Atkārtota balsošana noraidīta: par šo kārtu jau vienreiz balsots atkārtoti"
+        "Revote refused: this round has already been revoted once": "Atkārtota balsošana noraidīta: par šo kārtu jau vienreiz balsots atkārtoti",
+        "A source file path is required.": "Nepieciešams ceļš uz avota failu.",
+        "A consent confirmation is required.": "Nepieciešams piekrišanas apstiprinājums.",
+        "Consent is required before a transcription can be requested.": "Pirms transkripcijas pieprasīšanas nepieciešama piekrišana.",
+        "No speech-to-text provider is available on this server.": "Šajā serverī nav pieejams neviens runas pārveidošanas tekstā pakalpojums.",
+        "Write your reaction before sending it.": "Uzrakstiet savu reakciju pirms tās nosūtīšanas.",
+        "Your reaction is too long: the maximum is %d bytes.": "Jūsu reakcija ir pārāk gara: maksimums ir %d baiti.",
+        "This consultation does not accept anonymous reactions.": "Šī apspriešana nepieņem anonīmas reakcijas.",
+        "A rejection reason is required.": "Nepieciešams noraidīšanas iemesls.",
+        "Cannot save action items for published minutes.": "Publicētam protokolam nevar saglabāt uzdevumus.",
+        "Only draft minutes can be submitted for approval.": "Apstiprināšanai var iesniegt tikai protokola melnrakstu.",
+        "Minutes not found.": "Protokols nav atrasts.",
+        "Write what happened before adding the entry.": "Uzrakstiet, kas notika, pirms ieraksta pievienošanas.",
+        "The note is too long.": "Piezīme ir pārāk gara.",
+        "A batch label is required.": "Nepieciešams grupas nosaukums.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Aizejošiem locekļiem nepieciešams beigu datums (GGGG-MM-DD).",
+        "Only a closed evaluation can be published.": "Publicēt var tikai noslēgtu novērtējumu.",
+        "Only approved reactions can be published.": "Publicēt var tikai apstiprinātas reakcijas.",
+        "Every decision type must be text.": "Katram lēmuma veidam jābūt tekstam.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "“%s” nav derīgs lēmuma veids. Izmantojiet mazos burtus, ciparus un defises.",
+        "Keep at least one decision type.": "Saglabājiet vismaz vienu lēmuma veidu."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

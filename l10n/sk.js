@@ -4584,7 +4584,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Opakované hlasovanie zamietnuté: kolo %s sa nenašlo",
         "Revote refused: the referenced round is not tied": "Opakované hlasovanie zamietnuté: uvedené kolo neskončilo nerozhodne",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Opakované hlasovanie zamietnuté: rovnosť hlasov v uvedenom kole sa nerieši opakovaným hlasovaním",
-        "Revote refused: this round has already been revoted once": "Opakované hlasovanie zamietnuté: o tomto kole sa už raz hlasovalo znova"
+        "Revote refused: this round has already been revoted once": "Opakované hlasovanie zamietnuté: o tomto kole sa už raz hlasovalo znova",
+        "A source file path is required.": "Vyžaduje sa cesta k zdrojovému súboru.",
+        "A consent confirmation is required.": "Vyžaduje sa potvrdenie súhlasu.",
+        "Consent is required before a transcription can be requested.": "Pred vyžiadaním prepisu sa vyžaduje súhlas.",
+        "No speech-to-text provider is available on this server.": "Na tomto serveri nie je dostupná žiadna služba prevodu reči na text.",
+        "Write your reaction before sending it.": "Napíšte svoju reakciu, skôr než ju odošlete.",
+        "Your reaction is too long: the maximum is %d bytes.": "Vaša reakcia je príliš dlhá: maximum je %d bajtov.",
+        "This consultation does not accept anonymous reactions.": "Táto konzultácia neprijíma anonymné reakcie.",
+        "A rejection reason is required.": "Vyžaduje sa dôvod zamietnutia.",
+        "Cannot save action items for published minutes.": "K zverejnenej zápisnici nemožno ukladať úlohy.",
+        "Only draft minutes can be submitted for approval.": "Na schválenie možno predložiť iba koncept zápisnice.",
+        "Minutes not found.": "Zápisnica sa nenašla.",
+        "Write what happened before adding the entry.": "Skôr než pridáte záznam, napíšte, čo sa stalo.",
+        "The note is too long.": "Poznámka je príliš dlhá.",
+        "A batch label is required.": "Vyžaduje sa názov skupiny.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Pre odchádzajúcich členov sa vyžaduje dátum ukončenia (RRRR-MM-DD).",
+        "Only a closed evaluation can be published.": "Zverejniť možno iba uzavreté hodnotenie.",
+        "Only approved reactions can be published.": "Zverejniť možno iba schválené reakcie.",
+        "Every decision type must be text.": "Každý typ rozhodnutia musí byť text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ nie je platný typ rozhodnutia. Použite malé písmená, číslice a spojovníky.",
+        "Keep at least one decision type.": "Ponechajte aspoň jeden typ rozhodnutia."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -32,6 +32,7 @@ use OCA\Decidiq\Service\Pathway\TurnoverPathwayWriter;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 
 /**
  * The incoming roster is the list the member import reads (a CSV or a
@@ -114,15 +115,29 @@ class RosterTurnoverService {
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param ITimeFactory           $time          The clock.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ITimeFactory $time,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->pathwaySteps = new PathwaySteps();
 		$this->matcher      = new RosterMatcher();
 		$this->writer       = new TurnoverPathwayWriter(objectService: $objectService);
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Whether the governance body exists (and the caller may read it).
@@ -238,12 +253,12 @@ class RosterTurnoverService {
 	private function batchOf(array $request): array {
 		$batch = trim((string) ($request['batch'] ?? ''));
 		if ($batch === '') {
-			throw new InvalidArgumentException('A batch label is required.');
+			throw new InvalidArgumentException($this->translate(text: 'A batch label is required.'));
 		}
 
 		$endDate = (string) ($request['endDate'] ?? '');
 		if (($request['leaving'] ?? []) !== [] && $this->isDate(value: $endDate) === false) {
-			throw new InvalidArgumentException('An end date (YYYY-MM-DD) is required for leaving members.');
+			throw new InvalidArgumentException($this->translate(text: 'An end date (YYYY-MM-DD) is required for leaving members.'));
 		}
 
 		$endReason = trim((string) ($request['endReason'] ?? ''));

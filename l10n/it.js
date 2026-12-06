@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Nuova votazione rifiutata: turno %s non trovato",
         "Revote refused: the referenced round is not tied": "Nuova votazione rifiutata: il turno indicato non è in parità",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nuova votazione rifiutata: una parità nel turno indicato non si risolve con una nuova votazione",
-        "Revote refused: this round has already been revoted once": "Nuova votazione rifiutata: questo turno è già stato rivotato una volta"
+        "Revote refused: this round has already been revoted once": "Nuova votazione rifiutata: questo turno è già stato rivotato una volta",
+        "A source file path is required.": "È richiesto un percorso al file di origine.",
+        "A consent confirmation is required.": "È richiesta una conferma del consenso.",
+        "Consent is required before a transcription can be requested.": "Il consenso è richiesto prima di poter richiedere una trascrizione.",
+        "No speech-to-text provider is available on this server.": "Su questo server non è disponibile alcun servizio di sintesi da voce a testo.",
+        "Write your reaction before sending it.": "Scrivi la tua reazione prima di inviarla.",
+        "Your reaction is too long: the maximum is %d bytes.": "La tua reazione è troppo lunga: il massimo è %d byte.",
+        "This consultation does not accept anonymous reactions.": "Questa consultazione non accetta reazioni anonime.",
+        "A rejection reason is required.": "È richiesto un motivo del rifiuto.",
+        "Cannot save action items for published minutes.": "Impossibile salvare le azioni per un verbale pubblicato.",
+        "Only draft minutes can be submitted for approval.": "Solo una bozza di verbale può essere inviata per l'approvazione.",
+        "Minutes not found.": "Verbale non trovato.",
+        "Write what happened before adding the entry.": "Scrivi cosa è successo prima di aggiungere la voce.",
+        "The note is too long.": "La nota è troppo lunga.",
+        "A batch label is required.": "È richiesta un'etichetta per il gruppo.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Per i membri uscenti è richiesta una data di fine (AAAA-MM-GG).",
+        "Only a closed evaluation can be published.": "Solo una valutazione chiusa può essere pubblicata.",
+        "Only approved reactions can be published.": "Solo le reazioni approvate possono essere pubblicate.",
+        "Every decision type must be text.": "Ogni tipo di decisione deve essere testo.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» non è un tipo di decisione valido. Usa lettere minuscole, cifre e trattini.",
+        "Keep at least one decision type.": "Mantieni almeno un tipo di decisione."
     },
     "nplurals=2; plural=(n != 1);"
 )

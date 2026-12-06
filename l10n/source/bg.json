@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Повторното гласуване е отказано: кръг %s не е намерен",
         "Revote refused: the referenced round is not tied": "Повторното гласуване е отказано: посоченият кръг не е завършил наравно",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторното гласуване е отказано: равенство в посочения кръг не се решава с повторно гласуване",
-        "Revote refused: this round has already been revoted once": "Повторното гласуване е отказано: по този кръг вече веднъж е гласувано повторно"
+        "Revote refused: this round has already been revoted once": "Повторното гласуване е отказано: по този кръг вече веднъж е гласувано повторно",
+        "A source file path is required.": "Изисква се път до изходния файл.",
+        "A consent confirmation is required.": "Изисква се потвърждение на съгласието.",
+        "Consent is required before a transcription can be requested.": "Преди да се поиска транскрипция, се изисква съгласие.",
+        "No speech-to-text provider is available on this server.": "На този сървър не е налична услуга за преобразуване на реч в текст.",
+        "Write your reaction before sending it.": "Напишете реакцията си, преди да я изпратите.",
+        "Your reaction is too long: the maximum is %d bytes.": "Реакцията ви е твърде дълга: максимумът е %d байта.",
+        "This consultation does not accept anonymous reactions.": "Тази консултация не приема анонимни реакции.",
+        "A rejection reason is required.": "Изисква се причина за отхвърлянето.",
+        "Cannot save action items for published minutes.": "Не могат да се запазват задачи към публикуван протокол.",
+        "Only draft minutes can be submitted for approval.": "За одобрение може да се внесе само проект на протокол.",
+        "Minutes not found.": "Протоколът не е намерен.",
+        "Write what happened before adding the entry.": "Напишете какво се е случило, преди да добавите записа.",
+        "The note is too long.": "Бележката е твърде дълга.",
+        "A batch label is required.": "Изисква се етикет за групата.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "За напускащите членове се изисква крайна дата (ГГГГ-ММ-ДД).",
+        "Only a closed evaluation can be published.": "Може да се публикува само приключила оценка.",
+        "Only approved reactions can be published.": "Могат да се публикуват само одобрени реакции.",
+        "Every decision type must be text.": "Всеки вид решение трябва да е текст.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ не е валиден вид решение. Използвайте малки букви, цифри и тирета.",
+        "Keep at least one decision type.": "Запазете поне един вид решение."
     },
     "plurals": null
 }

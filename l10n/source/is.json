@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Endurtekinni atkvæðagreiðslu hafnað: umferð %s fannst ekki",
         "Revote refused: the referenced round is not tied": "Endurtekinni atkvæðagreiðslu hafnað: tilgreind umferð endaði ekki með jöfnum atkvæðum",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Endurtekinni atkvæðagreiðslu hafnað: jöfn atkvæði í tilgreindri umferð eru ekki leyst með nýrri atkvæðagreiðslu",
-        "Revote refused: this round has already been revoted once": "Endurtekinni atkvæðagreiðslu hafnað: þegar hefur verið kosið aftur einu sinni um þessa umferð"
+        "Revote refused: this round has already been revoted once": "Endurtekinni atkvæðagreiðslu hafnað: þegar hefur verið kosið aftur einu sinni um þessa umferð",
+        "A source file path is required.": "Slóð að upprunaskrá er nauðsynleg.",
+        "A consent confirmation is required.": "Staðfesting á samþykki er nauðsynleg.",
+        "Consent is required before a transcription can be requested.": "Samþykki er nauðsynlegt áður en hægt er að biðja um uppskrift.",
+        "No speech-to-text provider is available on this server.": "Engin tal-í-texta þjónusta er tiltæk á þessum þjóni.",
+        "Write your reaction before sending it.": "Skrifaðu viðbrögðin þín áður en þú sendir þau.",
+        "Your reaction is too long: the maximum is %d bytes.": "Viðbrögðin þín eru of löng: hámarkið er %d bæti.",
+        "This consultation does not accept anonymous reactions.": "Þetta samráð tekur ekki við nafnlausum viðbrögðum.",
+        "A rejection reason is required.": "Ástæða höfnunar er nauðsynleg.",
+        "Cannot save action items for published minutes.": "Ekki er hægt að vista aðgerðaatriði fyrir birta fundargerð.",
+        "Only draft minutes can be submitted for approval.": "Aðeins drög að fundargerð er hægt að senda til samþykktar.",
+        "Minutes not found.": "Fundargerð fannst ekki.",
+        "Write what happened before adding the entry.": "Skrifaðu hvað gerðist áður en þú bætir færslunni við.",
+        "The note is too long.": "Athugasemdin er of löng.",
+        "A batch label is required.": "Heiti hópsins er nauðsynlegt.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Lokadagsetning (ÁÁÁÁ-MM-DD) er nauðsynleg fyrir meðlimi sem hætta.",
+        "Only a closed evaluation can be published.": "Aðeins lokið mat er hægt að birta.",
+        "Only approved reactions can be published.": "Aðeins samþykkt viðbrögð er hægt að birta.",
+        "Every decision type must be text.": "Sérhver ákvörðunartegund verður að vera texti.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ er ekki gild ákvörðunartegund. Notaðu lágstafi, tölustafi og bandstrik.",
+        "Keep at least one decision type.": "Haltu að minnsta kosti einni ákvörðunartegund."
     },
     "plurals": null
 }

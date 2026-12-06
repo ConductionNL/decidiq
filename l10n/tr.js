@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Yeniden oylama reddedildi: %s turu bulunamadı",
         "Revote refused: the referenced round is not tied": "Yeniden oylama reddedildi: belirtilen tur berabere bitmedi",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Yeniden oylama reddedildi: belirtilen turdaki eşitlik yeniden oylamayla çözülmez",
-        "Revote refused: this round has already been revoted once": "Yeniden oylama reddedildi: bu tur zaten bir kez yeniden oylandı"
+        "Revote refused: this round has already been revoted once": "Yeniden oylama reddedildi: bu tur zaten bir kez yeniden oylandı",
+        "A source file path is required.": "Kaynak dosya yolu gereklidir.",
+        "A consent confirmation is required.": "Onay teyidi gereklidir.",
+        "Consent is required before a transcription can be requested.": "Döküm istenmeden önce onay gereklidir.",
+        "No speech-to-text provider is available on this server.": "Bu sunucuda konuşmayı metne dönüştüren bir hizmet yok.",
+        "Write your reaction before sending it.": "Göndermeden önce tepkinizi yazın.",
+        "Your reaction is too long: the maximum is %d bytes.": "Tepkiniz çok uzun: en fazla %d bayt olabilir.",
+        "This consultation does not accept anonymous reactions.": "Bu danışma anonim tepki kabul etmiyor.",
+        "A rejection reason is required.": "Bir ret gerekçesi gereklidir.",
+        "Cannot save action items for published minutes.": "Yayımlanmış tutanak için eylem maddeleri kaydedilemez.",
+        "Only draft minutes can be submitted for approval.": "Onaya yalnızca taslak tutanak gönderilebilir.",
+        "Minutes not found.": "Tutanak bulunamadı.",
+        "Write what happened before adding the entry.": "Kaydı eklemeden önce ne olduğunu yazın.",
+        "The note is too long.": "Not çok uzun.",
+        "A batch label is required.": "Grup için bir etiket gereklidir.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Ayrılan üyeler için bir bitiş tarihi (YYYY-AA-GG) gereklidir.",
+        "Only a closed evaluation can be published.": "Yalnızca kapanmış bir değerlendirme yayımlanabilir.",
+        "Only approved reactions can be published.": "Yalnızca onaylanmış tepkiler yayımlanabilir.",
+        "Every decision type must be text.": "Her karar türü metin olmalıdır.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" geçerli bir karar türü değil. Küçük harf, rakam ve kısa çizgi kullanın.",
+        "Keep at least one decision type.": "En az bir karar türü bırakın."
     },
     "nplurals=1; plural=0;"
 )

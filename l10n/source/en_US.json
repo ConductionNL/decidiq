@@ -4595,6 +4595,26 @@
         "Revote refused: round %s not found": "Revote refused: round %s not found",
         "Revote refused: the referenced round is not tied": "Revote refused: the referenced round is not tied",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Revote refused: the referenced round's tie-break rule is not 'revote'",
-        "Revote refused: this round has already been revoted once": "Revote refused: this round has already been revoted once"
+        "Revote refused: this round has already been revoted once": "Revote refused: this round has already been revoted once",
+        "A source file path is required.": "A source file path is required.",
+        "A consent confirmation is required.": "A consent confirmation is required.",
+        "Consent is required before a transcription can be requested.": "Consent is required before a transcription can be requested.",
+        "No speech-to-text provider is available on this server.": "No speech-to-text provider is available on this server.",
+        "Write your reaction before sending it.": "Write your reaction before sending it.",
+        "Your reaction is too long: the maximum is %d bytes.": "Your reaction is too long: the maximum is %d bytes.",
+        "This consultation does not accept anonymous reactions.": "This consultation does not accept anonymous reactions.",
+        "A rejection reason is required.": "A rejection reason is required.",
+        "Cannot save action items for published minutes.": "Cannot save action items for published minutes.",
+        "Only draft minutes can be submitted for approval.": "Only draft minutes can be submitted for approval.",
+        "Minutes not found.": "Minutes not found.",
+        "Write what happened before adding the entry.": "Write what happened before adding the entry.",
+        "The note is too long.": "The note is too long.",
+        "A batch label is required.": "A batch label is required.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "An end date (YYYY-MM-DD) is required for leaving members.",
+        "Only a closed evaluation can be published.": "Only a closed evaluation can be published.",
+        "Only approved reactions can be published.": "Only approved reactions can be published.",
+        "Every decision type must be text.": "Every decision type must be text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.",
+        "Keep at least one decision type.": "Keep at least one decision type."
     }
 }

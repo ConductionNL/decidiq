@@ -498,7 +498,7 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Only a closed evaluation may be published');
+		$this->expectExceptionMessage('Only a closed evaluation can be published.');
 
 		$this->makeService()->publishEvaluationResults(evaluationId: 'be-1');
 

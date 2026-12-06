@@ -39,6 +39,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -53,6 +54,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param ActionItemExtractionService $extractionService Extracts and persists action items
 	 * @param MinutesService $minutesService Sends the approval notifications
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 */
@@ -60,8 +62,21 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ActionItemExtractionService $extractionService,
 		private readonly MinutesService $minutesService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Extract action item candidates from the minutes content.
@@ -97,7 +112,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 		$minutes = $this->requireMinutes(minutesId: $minutesId);
 
 		if (($minutes['lifecycle'] ?? null) === 'published') {
-			throw new RuntimeException('Cannot save action items for published minutes.', 400);
+			throw new RuntimeException($this->translate(text: 'Cannot save action items for published minutes.'), 400);
 		}
 
 		return $this->extractionService->saveExtracted(
@@ -123,7 +138,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 		$minutes = $this->requireMinutes(minutesId: $minutesId);
 
 		if (($minutes['lifecycle'] ?? null) !== 'draft') {
-			throw new RuntimeException('Minutes must be in draft state to submit for approval.', 409);
+			throw new RuntimeException($this->translate(text: 'Only draft minutes can be submitted for approval.'), 409);
 		}
 
 		$minutes['lifecycle'] = 'review';
@@ -155,7 +170,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	private function requireMinutes(string $minutesId): array {
 		$entity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
 		if ($entity === null) {
-			throw new MissingObjectException(message: 'Minutes not found.');
+			throw new MissingObjectException(message: $this->translate(text: 'Minutes not found.'));
 		}
 
 		return $entity->jsonSerialize();

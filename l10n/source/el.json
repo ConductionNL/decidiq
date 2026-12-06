@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Η επανάληψη της ψηφοφορίας απορρίφθηκε: ο γύρος %s δεν βρέθηκε",
         "Revote refused: the referenced round is not tied": "Η επανάληψη της ψηφοφορίας απορρίφθηκε: ο αναφερόμενος γύρος δεν έληξε με ισοψηφία",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Η επανάληψη της ψηφοφορίας απορρίφθηκε: η ισοψηφία στον αναφερόμενο γύρο δεν λύνεται με επανάληψη της ψηφοφορίας",
-        "Revote refused: this round has already been revoted once": "Η επανάληψη της ψηφοφορίας απορρίφθηκε: ο γύρος αυτός έχει ήδη επαναληφθεί μία φορά"
+        "Revote refused: this round has already been revoted once": "Η επανάληψη της ψηφοφορίας απορρίφθηκε: ο γύρος αυτός έχει ήδη επαναληφθεί μία φορά",
+        "A source file path is required.": "Απαιτείται διαδρομή προς το αρχείο προέλευσης.",
+        "A consent confirmation is required.": "Απαιτείται επιβεβαίωση της συγκατάθεσης.",
+        "Consent is required before a transcription can be requested.": "Απαιτείται συγκατάθεση πριν ζητηθεί απομαγνητοφώνηση.",
+        "No speech-to-text provider is available on this server.": "Δεν υπάρχει διαθέσιμη υπηρεσία μετατροπής ομιλίας σε κείμενο σε αυτόν τον διακομιστή.",
+        "Write your reaction before sending it.": "Γράψτε την αντίδρασή σας πριν τη στείλετε.",
+        "Your reaction is too long: the maximum is %d bytes.": "Η αντίδρασή σας είναι πολύ μεγάλη: το μέγιστο είναι %d byte.",
+        "This consultation does not accept anonymous reactions.": "Αυτή η διαβούλευση δεν δέχεται ανώνυμες αντιδράσεις.",
+        "A rejection reason is required.": "Απαιτείται αιτιολογία απόρριψης.",
+        "Cannot save action items for published minutes.": "Δεν είναι δυνατή η αποθήκευση ενεργειών για δημοσιευμένα πρακτικά.",
+        "Only draft minutes can be submitted for approval.": "Μόνο πρόχειρα πρακτικά μπορούν να υποβληθούν για έγκριση.",
+        "Minutes not found.": "Τα πρακτικά δεν βρέθηκαν.",
+        "Write what happened before adding the entry.": "Γράψτε τι συνέβη πριν προσθέσετε την καταχώριση.",
+        "The note is too long.": "Η σημείωση είναι πολύ μεγάλη.",
+        "A batch label is required.": "Απαιτείται ετικέτα για την ομάδα.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Για τα μέλη που αποχωρούν απαιτείται ημερομηνία λήξης (ΕΕΕΕ-ΜΜ-ΗΗ).",
+        "Only a closed evaluation can be published.": "Μόνο μια ολοκληρωμένη αξιολόγηση μπορεί να δημοσιευτεί.",
+        "Only approved reactions can be published.": "Μόνο εγκεκριμένες αντιδράσεις μπορούν να δημοσιευτούν.",
+        "Every decision type must be text.": "Κάθε τύπος απόφασης πρέπει να είναι κείμενο.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "Το «%s» δεν είναι έγκυρος τύπος απόφασης. Χρησιμοποιήστε πεζά γράμματα, ψηφία και ενωτικά.",
+        "Keep at least one decision type.": "Κρατήστε τουλάχιστον έναν τύπο απόφασης."
     },
     "plurals": null
 }

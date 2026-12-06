@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Wiederholung der Abstimmung abgelehnt: Runde %s nicht gefunden",
         "Revote refused: the referenced round is not tied": "Wiederholung der Abstimmung abgelehnt: die genannte Runde endete nicht mit Stimmengleichheit",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Wiederholung der Abstimmung abgelehnt: bei Stimmengleichheit in der genannten Runde wird nicht erneut abgestimmt",
-        "Revote refused: this round has already been revoted once": "Wiederholung der Abstimmung abgelehnt: über diese Runde wurde bereits einmal erneut abgestimmt"
+        "Revote refused: this round has already been revoted once": "Wiederholung der Abstimmung abgelehnt: über diese Runde wurde bereits einmal erneut abgestimmt",
+        "A source file path is required.": "Ein Pfad zur Quelldatei ist erforderlich.",
+        "A consent confirmation is required.": "Eine Bestätigung der Einwilligung ist erforderlich.",
+        "Consent is required before a transcription can be requested.": "Eine Einwilligung ist erforderlich, bevor eine Transkription angefordert werden kann.",
+        "No speech-to-text provider is available on this server.": "Auf diesem Server ist kein Sprache-zu-Text-Dienst verfügbar.",
+        "Write your reaction before sending it.": "Schreiben Sie Ihre Reaktion, bevor Sie sie senden.",
+        "Your reaction is too long: the maximum is %d bytes.": "Ihre Reaktion ist zu lang: das Maximum beträgt %d Bytes.",
+        "This consultation does not accept anonymous reactions.": "Diese Konsultation nimmt keine anonymen Reaktionen an.",
+        "A rejection reason is required.": "Ein Ablehnungsgrund ist erforderlich.",
+        "Cannot save action items for published minutes.": "Aufgaben können für veröffentlichte Protokolle nicht gespeichert werden.",
+        "Only draft minutes can be submitted for approval.": "Nur Protokollentwürfe können zur Genehmigung eingereicht werden.",
+        "Minutes not found.": "Protokoll nicht gefunden.",
+        "Write what happened before adding the entry.": "Schreiben Sie, was geschehen ist, bevor Sie den Eintrag hinzufügen.",
+        "The note is too long.": "Die Notiz ist zu lang.",
+        "A batch label is required.": "Eine Bezeichnung für den Stapel ist erforderlich.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Für ausscheidende Mitglieder ist ein Enddatum (JJJJ-MM-TT) erforderlich.",
+        "Only a closed evaluation can be published.": "Nur eine abgeschlossene Evaluation kann veröffentlicht werden.",
+        "Only approved reactions can be published.": "Nur genehmigte Reaktionen können veröffentlicht werden.",
+        "Every decision type must be text.": "Jeder Beschlusstyp muss Text sein.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ ist kein gültiger Beschlusstyp. Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche.",
+        "Keep at least one decision type.": "Behalten Sie mindestens einen Beschlusstyp."
     },
     "nplurals=2; plural=(n != 1);"
 )

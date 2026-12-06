@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Nova votação recusada: ronda %s não encontrada",
         "Revote refused: the referenced round is not tied": "Nova votação recusada: a ronda indicada não terminou empatada",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nova votação recusada: um empate na ronda indicada não se resolve com nova votação",
-        "Revote refused: this round has already been revoted once": "Nova votação recusada: esta ronda já foi votada de novo uma vez"
+        "Revote refused: this round has already been revoted once": "Nova votação recusada: esta ronda já foi votada de novo uma vez",
+        "A source file path is required.": "É necessário um caminho para o ficheiro de origem.",
+        "A consent confirmation is required.": "É necessária uma confirmação do consentimento.",
+        "Consent is required before a transcription can be requested.": "É necessário consentimento antes de se poder pedir uma transcrição.",
+        "No speech-to-text provider is available on this server.": "Não há nenhum serviço de voz para texto disponível neste servidor.",
+        "Write your reaction before sending it.": "Escreva a sua reação antes de a enviar.",
+        "Your reaction is too long: the maximum is %d bytes.": "A sua reação é demasiado longa: o máximo é de %d bytes.",
+        "This consultation does not accept anonymous reactions.": "Esta consulta não aceita reações anónimas.",
+        "A rejection reason is required.": "É necessário um motivo de rejeição.",
+        "Cannot save action items for published minutes.": "Não é possível guardar ações para uma ata publicada.",
+        "Only draft minutes can be submitted for approval.": "Só uma ata em rascunho pode ser submetida para aprovação.",
+        "Minutes not found.": "Ata não encontrada.",
+        "Write what happened before adding the entry.": "Escreva o que aconteceu antes de adicionar a entrada.",
+        "The note is too long.": "A nota é demasiado longa.",
+        "A batch label is required.": "É necessária uma etiqueta para o lote.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "É necessária uma data de fim (AAAA-MM-DD) para os membros que saem.",
+        "Only a closed evaluation can be published.": "Só uma avaliação encerrada pode ser publicada.",
+        "Only approved reactions can be published.": "Só as reações aprovadas podem ser publicadas.",
+        "Every decision type must be text.": "Cada tipo de decisão tem de ser texto.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" não é um tipo de decisão válido. Use letras minúsculas, dígitos e hífenes.",
+        "Keep at least one decision type.": "Mantenha pelo menos um tipo de decisão."
     },
     "plurals": null
 }

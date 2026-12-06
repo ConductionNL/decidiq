@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Ponowne głosowanie odrzucone: nie znaleziono rundy %s",
         "Revote refused: the referenced round is not tied": "Ponowne głosowanie odrzucone: wskazana runda nie zakończyła się remisem",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Ponowne głosowanie odrzucone: remisu we wskazanej rundzie nie rozstrzyga się ponownym głosowaniem",
-        "Revote refused: this round has already been revoted once": "Ponowne głosowanie odrzucone: nad tą rundą już raz głosowano ponownie"
+        "Revote refused: this round has already been revoted once": "Ponowne głosowanie odrzucone: nad tą rundą już raz głosowano ponownie",
+        "A source file path is required.": "Wymagana jest ścieżka do pliku źródłowego.",
+        "A consent confirmation is required.": "Wymagane jest potwierdzenie zgody.",
+        "Consent is required before a transcription can be requested.": "Przed zamówieniem transkrypcji wymagana jest zgoda.",
+        "No speech-to-text provider is available on this server.": "Na tym serwerze nie jest dostępna żadna usługa zamiany mowy na tekst.",
+        "Write your reaction before sending it.": "Napisz swoją reakcję przed jej wysłaniem.",
+        "Your reaction is too long: the maximum is %d bytes.": "Twoja reakcja jest za długa: maksimum to %d bajtów.",
+        "This consultation does not accept anonymous reactions.": "Te konsultacje nie przyjmują anonimowych reakcji.",
+        "A rejection reason is required.": "Wymagany jest powód odrzucenia.",
+        "Cannot save action items for published minutes.": "Nie można zapisać zadań dla opublikowanego protokołu.",
+        "Only draft minutes can be submitted for approval.": "Do zatwierdzenia można przesłać tylko projekt protokołu.",
+        "Minutes not found.": "Nie znaleziono protokołu.",
+        "Write what happened before adding the entry.": "Opisz, co się stało, zanim dodasz wpis.",
+        "The note is too long.": "Notatka jest za długa.",
+        "A batch label is required.": "Wymagana jest nazwa grupy.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Dla odchodzących członków wymagana jest data zakończenia (RRRR-MM-DD).",
+        "Only a closed evaluation can be published.": "Opublikować można tylko zamkniętą ocenę.",
+        "Only approved reactions can be published.": "Opublikować można tylko zatwierdzone reakcje.",
+        "Every decision type must be text.": "Każdy typ decyzji musi być tekstem.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” nie jest prawidłowym typem decyzji. Użyj małych liter, cyfr i łączników.",
+        "Keep at least one decision type.": "Zachowaj co najmniej jeden typ decyzji."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

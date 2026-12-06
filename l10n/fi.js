@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Uusintaäänestys hylätty: kierrosta %s ei löytynyt",
         "Revote refused: the referenced round is not tied": "Uusintaäänestys hylätty: mainittu kierros ei päättynyt tasan",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Uusintaäänestys hylätty: mainitun kierroksen tasatulosta ei ratkaista uusintaäänestyksellä",
-        "Revote refused: this round has already been revoted once": "Uusintaäänestys hylätty: tästä kierroksesta on jo äänestetty uudelleen kerran"
+        "Revote refused: this round has already been revoted once": "Uusintaäänestys hylätty: tästä kierroksesta on jo äänestetty uudelleen kerran",
+        "A source file path is required.": "Lähdetiedoston polku vaaditaan.",
+        "A consent confirmation is required.": "Suostumuksen vahvistus vaaditaan.",
+        "Consent is required before a transcription can be requested.": "Suostumus vaaditaan ennen kuin litterointia voi pyytää.",
+        "No speech-to-text provider is available on this server.": "Tällä palvelimella ei ole saatavilla puheentunnistuspalvelua.",
+        "Write your reaction before sending it.": "Kirjoita reaktiosi ennen kuin lähetät sen.",
+        "Your reaction is too long: the maximum is %d bytes.": "Reaktiosi on liian pitkä: enimmäispituus on %d tavua.",
+        "This consultation does not accept anonymous reactions.": "Tämä kuuleminen ei ota vastaan nimettömiä reaktioita.",
+        "A rejection reason is required.": "Hylkäyksen syy vaaditaan.",
+        "Cannot save action items for published minutes.": "Toimenpiteitä ei voi tallentaa julkaistuun pöytäkirjaan.",
+        "Only draft minutes can be submitted for approval.": "Vain pöytäkirjaluonnoksen voi lähettää hyväksyttäväksi.",
+        "Minutes not found.": "Pöytäkirjaa ei löytynyt.",
+        "Write what happened before adding the entry.": "Kirjoita, mitä tapahtui, ennen kuin lisäät merkinnän.",
+        "The note is too long.": "Muistiinpano on liian pitkä.",
+        "A batch label is required.": "Erän nimi vaaditaan.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Lähteville jäsenille vaaditaan päättymispäivä (VVVV-KK-PP).",
+        "Only a closed evaluation can be published.": "Vain päättyneen arvioinnin voi julkaista.",
+        "Only approved reactions can be published.": "Vain hyväksytyt reaktiot voi julkaista.",
+        "Every decision type must be text.": "Jokaisen päätöstyypin on oltava tekstiä.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" ei ole kelvollinen päätöstyyppi. Käytä pieniä kirjaimia, numeroita ja yhdysmerkkejä.",
+        "Keep at least one decision type.": "Säilytä vähintään yksi päätöstyyppi."
     },
     "nplurals=2; plural=(n != 1);"
 )
