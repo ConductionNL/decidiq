@@ -258,7 +258,7 @@ class VotingRoundCloser {
 			// State-machine violation: re-throw so the caller can surface it.
 			// #318: Previously swallowed silently.
 			throw new RuntimeException(
-				$this->translate('The voting round was closed, but the motion could not be updated: %s', [$e->getMessage()]),
+				$this->translate(text: 'The voting round was closed, but the motion could not be updated: %s', parameters: [$e->getMessage()]),
 				0,
 				$e
 			);

@@ -277,7 +277,7 @@ class VotingRoundOpener {
 	private function quorumOrRefuse(string $meetingId): mixed {
 		$quorumWith = $this->checkQuorum(meetingId: $meetingId);
 		if ($quorumWith === false) {
-			throw new RuntimeException($this->translate('Quorum not reached'));
+			throw new RuntimeException($this->translate(text: 'Quorum not reached'));
 		}
 
 		return $quorumWith;

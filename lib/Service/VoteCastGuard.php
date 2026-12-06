@@ -145,11 +145,11 @@ class VoteCastGuard {
 		}
 
 		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) < time()) {
-			throw new RuntimeException($this->translate('The voting round is closed.'));
+			throw new RuntimeException($this->translate(text: 'The voting round is closed.'));
 		}
 
 		if (($round['openedAt'] ?? null) === null) {
-			throw new RuntimeException($this->translate('The voting round has not been opened yet.'));
+			throw new RuntimeException($this->translate(text: 'The voting round has not been opened yet.'));
 		}
 
 		// A written round is answered by its electorate snapshot only and never
@@ -187,7 +187,7 @@ class VoteCastGuard {
 		$meetingParticipants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		$memberIds = array_column($meetingParticipants, 'id');
 		if (in_array($participantId, $memberIds, true) === false) {
-			throw new RuntimeException($this->translate('This participant is not a member of the meeting.'));
+			throw new RuntimeException($this->translate(text: 'This participant is not a member of the meeting.'));
 		}
 
 	}//end assertMeetingMembership()
@@ -220,13 +220,13 @@ class VoteCastGuard {
 
 		if ($this->hasAbsenceDelegation(delegatorId: $delegatorId, participantId: $participantId, callerUid: $callerUid) === true) {
 			throw new RuntimeException(
-				$this->translate('Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.')
+				$this->translate(text: 'Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.')
 				. ' Grant one via the voting round proxy process (POST /apps/decidiq/api/voting-rounds/{id}/proxy).'
 			);
 		}
 
 		throw new RuntimeException(
-			$this->translate('No valid proxy found: the participant has not received a proxy from this grantor.')
+			$this->translate(text: 'No valid proxy found: the participant has not received a proxy from this grantor.')
 		);
 
 	}//end assertGrant()
@@ -261,7 +261,7 @@ class VoteCastGuard {
 			);
 
 			if (empty($existing) === false) {
-				throw new RuntimeException($this->translate(self::ALREADY_REGISTERED));
+				throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
 			}
 
 			return;
@@ -272,7 +272,7 @@ class VoteCastGuard {
 			$proxyVote = $proxyVoteEntity->jsonSerialize();
 			foreach (($proxyVote['relations'] ?? []) as $rel) {
 				if ($this->isDelegatorRelation(relation: $rel, delegatorId: $delegatorId) === true) {
-					throw new RuntimeException($this->translate(self::ALREADY_REGISTERED));
+					throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
 				}
 			}
 		}

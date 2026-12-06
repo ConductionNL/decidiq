@@ -131,7 +131,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 */
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
-			throw new InvalidArgumentException($this->translate('A participant cannot grant a proxy to themselves.'));
+			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
 		}
 
 		$objectService = $this->objectService();
@@ -204,7 +204,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$role = strtolower($toParticipant['role'] ?? '');
 		if (in_array($role, self::NON_VOTING_ROLES, true) === true) {
 			throw new InvalidArgumentException(
-				$this->translate("A participant with the role '%s' cannot receive a proxy.", [$role])
+				$this->translate(text: "A participant with the role '%s' cannot receive a proxy.", parameters: [$role])
 			);
 		}
 
@@ -251,8 +251,8 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		if ($held >= $maxProxies) {
 			throw new InvalidArgumentException(
 				$this->translate(
-					'Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.',
-					[(string)$held, (string)$maxProxies]
+					text: 'Maximum number of proxies reached: this participant already holds %1$s of the %2$s allowed proxies.',
+					parameters: [(string)$held, (string)$maxProxies]
 				)
 			);
 		}
@@ -350,7 +350,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		}
 
 		if (($round['openedAt'] ?? null) !== null) {
-			throw new RuntimeException($this->translate('The voting round is already open, so the proxy can no longer be revoked.'));
+			throw new RuntimeException($this->translate(text: 'The voting round is already open, so the proxy can no longer be revoked.'));
 		}
 
 		$notes = ($round['notes'] ?? []);

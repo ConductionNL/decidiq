@@ -102,7 +102,9 @@ final class SeatHolderGuard {
 
 		$substitutions = new SubstitutionResolver(objectService: $this->objectService, logger: $this->logger);
 		if ($substitutions->isSubstitutedOut(meetingId: $meetingId, participantId: $participantId) === true) {
-			throw new RuntimeException($this->translate('Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.'));
+			throw new RuntimeException(
+				$this->translate(text: 'Your seat in this meeting is held by your substitute, so you cannot vote while the substitution lasts.')
+			);
 		}
 
 		$roles = [];
@@ -113,7 +115,7 @@ final class SeatHolderGuard {
 		if (in_array(($roles[$participantId] ?? ''), self::NON_VOTING_ROLES, true) === true
 			&& in_array($participantId, $substitutions->activeSubstitutes(meetingId: $meetingId), true) === false
 		) {
-			throw new RuntimeException($this->translate('This participant has no voting right in this meeting.'));
+			throw new RuntimeException($this->translate(text: 'This participant has no voting right in this meeting.'));
 		}
 	}//end assertHoldsSeat()
 }//end class

@@ -217,7 +217,7 @@ class SubstitutionResolverTest extends TestCase {
 	 */
 	public function testTheSubstituteCastsAndTheMemberWhoLeftCannot(): void {
 		self::assertNull($this->refusalFor('p-dewit'));
-		self::assertStringContainsString('plaatsvervanger', (string)$this->refusalFor('p-bos'));
+		self::assertStringContainsString('held by your substitute', (string)$this->refusalFor('p-bos'));
 		self::assertNull($this->refusalFor('p-kaya'), 'A substitution of an earlier meeting does not follow Mrs Kaya here');
 
 		$this->endTheSwap();
@@ -245,7 +245,7 @@ class SubstitutionResolverTest extends TestCase {
 		);
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('plaatsvervanger');
+		$this->expectExceptionMessage('held by your substitute');
 		$caster->castVote(cast: new VoteCast(votingRoundId: 'r-1', participantId: 'p-bos', value: 'for'));
 	}//end testTheCastingPathRefusesTheMemberWhoLeft()
 
