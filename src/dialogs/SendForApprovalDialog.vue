@@ -11,7 +11,7 @@
  @spec openspec/changes/archive/2026-11-20-routes-send-proposal-along-route/specs/approval-routes/spec.md#requirement-req-rspr-001-a-proposal-is-sent-along-a-route-from-its-page
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Send for approval')"
 		data-testid="send-for-approval-dialog"
 		@closing="$emit('close')">
@@ -48,14 +48,14 @@
 				{{ t('decidiq', 'Send for approval') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 } from '@nextcloud/vue'
 import {
@@ -68,7 +68,7 @@ import {
 export default {
 	name: 'SendForApprovalDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcNoteCard },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcNoteCard },
 
 	props: {
 		/** The decision to send. */

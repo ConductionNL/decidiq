@@ -8,7 +8,7 @@
  @spec openspec/specs/motion-management/spec.md#requirement-req-mxp-001-motions-export-as-one-pdf-with-their-attachments
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Export with attachments')"
 		data-testid="export-bundle-modal"
 		@closing="$emit('close')">
@@ -111,23 +111,23 @@
 				{{ result ? t('decidiq', 'Close') : t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 } from '@nextcloud/vue'
 import { exportRequest } from '../utils/exportBundle.js'
 
 export default {
 	name: 'ExportBundleModal',
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcNoteCard },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcNoteCard },
 	props: {
 		list: { type: String, default: 'Decisions' },
 		selectedIds: { type: Array, default: () => [] },

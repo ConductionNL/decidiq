@@ -10,7 +10,7 @@
  @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Approve speaking request')"
 		data-testid="speaking-request-approve-dialog"
 		@closing="$emit('close')">
@@ -46,11 +46,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { approveSpeakingRequest } from '../services/speakingRequestApi.js'
 import {
 	optionalPositiveInt,
@@ -60,7 +61,7 @@ import {
 
 export default {
 	name: 'SpeakingRequestApproveDialog',
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 	props: {
 		object: { type: Object, default: null },
 		objectId: { type: [String, Number], default: '' },

@@ -12,7 +12,7 @@
  @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Documents that may not be accessible')"
 		data-testid="accessibility-gate-dialog"
 		@closing="$emit('close')">
@@ -73,11 +73,12 @@
 				{{ t('decidiq', 'Publish anyway') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea } from '@nextcloud/vue'
 import AccessibilityBadge from '../components/AccessibilityBadge.vue'
 import {
 	canPublishPastGate,
@@ -88,7 +89,7 @@ import {
 export default {
 	name: 'AccessibilityGateDialog',
 
-	components: { AccessibilityBadge, NcButton, NcDialog, NcTextArea },
+	components: { AccessibilityBadge, NcButton, CnDialog, NcTextArea },
 
 	props: {
 		/** `warn` or `block`, as the server answered. */

@@ -10,7 +10,7 @@
  @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-006-realisation-linkage-to-the-actual-agenda-item-or-decision
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Mark as realised')"
 		data-testid="planned-agenda-realise-dialog"
 		@closing="$emit('close')">
@@ -79,15 +79,16 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
 export default {
 	name: 'PlannedAgendaRealiseDialog',
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog },
 	props: {
 		agendaItems: { type: Array, default: () => [] },
 		decisions: { type: Array, default: () => [] },

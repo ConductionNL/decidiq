@@ -13,7 +13,7 @@
  @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-001-a-members-term-is-entered-when-the-member-is-added
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Change term')"
 		size="small"
 		data-testid="member-term-dialog"
@@ -56,11 +56,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDateTimePickerNative, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcDateTimePickerNative } from '@nextcloud/vue'
 import {
 	buildMembershipPayload,
 	ensureRelationType,
@@ -70,7 +71,7 @@ import { pickedTerm } from '../utils/stepDownSchedule.js'
 
 export default {
 	name: 'MemberTermDialog',
-	components: { NcButton, NcDateTimePickerNative, NcDialog },
+	components: { NcButton, NcDateTimePickerNative, CnDialog },
 	props: {
 		/** The joined membership row (body member) whose term is edited. */
 		member: { type: Object, required: true },

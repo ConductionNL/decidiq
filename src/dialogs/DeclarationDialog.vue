@@ -10,7 +10,7 @@
  @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-010-self-service-register-pages-compliance-view-and-dashboard-kpi
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:data-testid="`declaration-${kind}-dialog`"
 		@closing="$emit('close')">
@@ -72,14 +72,14 @@
 				{{ button.label }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -93,7 +93,7 @@ import {
 export default {
 	name: 'DeclarationDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** Which form: position, gift or end */

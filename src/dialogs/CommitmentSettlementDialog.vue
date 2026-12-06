@@ -9,7 +9,7 @@
  @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/toezeggingen-register/spec.md#requirement-req-002-lifecycle-is-declarative-with-four-states
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Record settlement')"
 		data-testid="commitment-settlement-dialog"
 		@closing="$emit('close')">
@@ -40,11 +40,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea, NcTextField } from '@nextcloud/vue'
 import {
 	MAX_SETTLEMENT_NOTE_LENGTH,
 	settlementNoteIsValid,
@@ -53,7 +54,7 @@ import {
 export default {
 	name: 'CommitmentSettlementDialog',
 
-	components: { NcButton, NcDialog, NcTextArea, NcTextField },
+	components: { NcButton, CnDialog, NcTextArea, NcTextField },
 
 	props: {
 		/** True while the parent saves */

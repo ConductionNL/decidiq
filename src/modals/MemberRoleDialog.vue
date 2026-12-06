@@ -15,7 +15,7 @@
  @spec openspec/specs/admin-settings/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Change role')"
 		size="small"
 		data-testid="member-role-dialog"
@@ -50,11 +50,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import {
 	buildMembershipPayload,
 	ensureRelationType,
@@ -64,7 +65,7 @@ import { saveOrThrow } from '../utils/saveOrThrow.js'
 
 export default {
 	name: 'MemberRoleDialog',
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 	props: {
 		/** The joined membership row (body member) whose role is being changed. */
 		member: { type: Object, required: true },

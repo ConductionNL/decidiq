@@ -17,7 +17,7 @@
  @spec openspec/specs/admin-settings/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Import from CSV')"
 		size="large"
 		data-testid="member-csv-import-dialog"
@@ -120,13 +120,14 @@
 				{{ t('decidiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import {
 	MAX_IMPORT_ROWS,
 	parseMemberCsv,
@@ -136,7 +137,7 @@ import { memberImportRunMixin } from './memberImportRun.js'
 
 export default {
 	name: 'MemberCsvImportDialog',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 	mixins: [memberImportRunMixin],
 	props: {
 		/** OR object id of the governance body to import into. */

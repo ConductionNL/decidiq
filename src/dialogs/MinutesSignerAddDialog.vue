@@ -11,7 +11,7 @@
  @spec openspec/specs/relation-tab-ui/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add signer')"
 		data-testid="minutes-signer-add-dialog"
 		@closing="$emit('close')">
@@ -33,16 +33,17 @@
 				{{ t('decidiq', 'All participants already added as signers.') }}
 			</p>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'MinutesSignerAddDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** Participants not yet linked as signers */

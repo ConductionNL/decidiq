@@ -16,7 +16,7 @@
  @spec openspec/specs/admin-settings/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Import from Nextcloud group')"
 		size="normal"
 		data-testid="member-group-import-dialog"
@@ -99,19 +99,20 @@
 				{{ t('decidiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getRequestToken } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import { DEFAULT_ROLE, markGroupDuplicates } from '../utils/memberImport.js'
 import { memberImportRunMixin } from './memberImportRun.js'
 
 export default {
 	name: 'MemberGroupImportDialog',
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 	mixins: [memberImportRunMixin],
 	props: {
 		/** OR object id of the governance body to import into. */

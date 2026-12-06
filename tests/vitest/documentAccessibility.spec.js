@@ -156,7 +156,7 @@ describe('the publication gate', () => {
 			expect(source, tab).toContain('@confirm="answerAccessibilityGate"')
 		}
 		expect(read('src', 'dialogs', 'AccessibilityGateDialog.vue')).toContain(
-			'<NcDialog',
+			'<CnDialog',
 		)
 	})
 })

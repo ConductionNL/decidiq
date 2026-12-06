@@ -8,7 +8,7 @@
  @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-003-lifecycle-is-declarative-with-shift-and-settle-states
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Mark as lapsed')"
 		data-testid="planned-agenda-lapse-dialog"
 		@closing="$emit('close')">
@@ -39,15 +39,16 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea } from '@nextcloud/vue'
 
 export default {
 	name: 'PlannedAgendaLapseDialog',
-	components: { NcButton, NcDialog, NcTextArea },
+	components: { NcButton, CnDialog, NcTextArea },
 	emits: ['close', 'confirm'],
 	data() {
 		return { reason: '' }

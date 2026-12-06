@@ -240,8 +240,8 @@ describe('the wiring', () => {
 		)
 		expect(tab).toContain("method: 'PUT'")
 		expect(tab).toContain('withLink(theme, this.kind, String(this.objectId))')
-		expect(source('src/modals/AddToThemeModal.vue')).toContain('<NcDialog')
-		expect(tab).not.toContain('<NcDialog')
+		expect(source('src/modals/AddToThemeModal.vue')).toContain('<CnDialog')
+		expect(tab).not.toMatch(/<(Nc|Cn)Dialog/)
 		expect(source('src/components/tabs/DecisionThemesTab.vue')).toContain(
 			'kind="decision"',
 		)

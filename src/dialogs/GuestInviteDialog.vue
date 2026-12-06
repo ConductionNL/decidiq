@@ -12,7 +12,7 @@
  @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Invite a guest')"
 		size="normal"
 		data-testid="guest-invite-dialog"
@@ -58,17 +58,18 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { inviteGuest } from '../utils/guestInvitation.js'
 
 export default {
 	name: 'GuestInviteDialog',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** OR object id of the meeting; empty to stage the guest for a meeting not yet created. */

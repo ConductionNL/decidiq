@@ -9,7 +9,7 @@
   @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-003-expedited-variant-b--written-round-with-an-hours-based-response-deadline
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Open expedited written round')"
 		data-testid="expedited-round-dialog"
 		@closing="$emit('close')">
@@ -35,17 +35,17 @@
 				{{ t('decidiq', 'Open round') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'ExpeditedRoundDialog',
 
-	components: { CnNoteCard, NcButton, NcDialog, NcTextField },
+	components: { CnNoteCard, NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** Shortest allowed deadline in hours, null when unknown */

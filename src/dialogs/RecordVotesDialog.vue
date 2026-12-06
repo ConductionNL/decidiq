@@ -8,7 +8,7 @@
  member who does not sit in the meeting or is recused is refused and named.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Enter paper votes')"
 		size="normal"
 		data-testid="record-votes-dialog"
@@ -56,17 +56,18 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import { paperVoteRows, recordPaperVotes } from '../utils/paperVotes.js'
 
 export default {
 	name: 'RecordVotesDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog },
 
 	props: {
 		/** OR object id of the open voting round. */

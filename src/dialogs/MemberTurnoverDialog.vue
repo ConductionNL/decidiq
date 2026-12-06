@@ -14,7 +14,7 @@
  @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Member turnover')"
 		size="large"
 		data-testid="member-turnover-dialog"
@@ -128,15 +128,15 @@
 				{{ t('decidiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcTextField,
 } from '@nextcloud/vue'
 import { parseMemberCsv } from '../utils/memberImport.js'
@@ -154,7 +154,7 @@ export default {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcDateTimePickerNative,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

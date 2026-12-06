@@ -9,7 +9,7 @@
   @spec openspec/changes/agenda-incoming-documents-list/specs/agenda-management/spec.md#scenario-putting-a-letter-on-the-agenda
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Put on agenda')"
 		data-testid="put-on-agenda-dialog"
 		@closing="$emit('close')">
@@ -40,17 +40,17 @@
 				{{ t('decidiq', 'Put on agenda') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 
 export default {
 	name: 'PutOnAgendaDialog',
 
-	components: { CnNoteCard, NcButton, NcDialog, NcSelect },
+	components: { CnNoteCard, NcButton, CnDialog, NcSelect },
 
 	props: {
 		/** Title of the incoming document (for the dialog copy) */

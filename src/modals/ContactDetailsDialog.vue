@@ -9,7 +9,7 @@
  @spec openspec/specs/governance-bodies/spec.md#requirement-req-bmt-002-contact-details-for-members-and-bodies
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			name
 				? t('decidiq', 'Contact details of {name}', { name })
@@ -75,11 +75,12 @@
 				{{ t('decidiq', 'Add contact detail') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import { contactDetailPayload } from '../utils/bodyMembership.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
@@ -87,7 +88,7 @@ import { saveOrThrow } from '../utils/saveOrThrow.js'
 export default {
 	name: 'ContactDetailsDialog',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The person whose details these are (a member). */

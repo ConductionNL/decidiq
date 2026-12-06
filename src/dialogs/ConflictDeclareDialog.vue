@@ -17,7 +17,7 @@
  @spec openspec/changes/archive/2026-11-25-interests-and-integrity/specs/interests-and-integrity/spec.md#requirement-req-int-007-assistive-nevenfuncties-context-on-the-coi-surfaces
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Declare a conflict of interest')"
 		data-testid="conflict-declare-dialog"
 		@closing="$emit('close')">
@@ -90,14 +90,14 @@
 				{{ t('decidiq', 'Declare') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextArea,
 } from '@nextcloud/vue'
@@ -109,7 +109,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextArea,
 	},

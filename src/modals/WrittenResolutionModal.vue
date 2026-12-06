@@ -10,7 +10,7 @@
  @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Decide in writing')"
 		size="normal"
 		data-testid="written-resolution-modal"
@@ -74,17 +74,18 @@
 				{{ t('decidiq', 'Send to the members') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDateTimePickerNative, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import { openWrittenRound, refusalOf } from '../utils/writtenRound.js'
 
 export default {
 	name: 'WrittenResolutionModal',
 
-	components: { NcButton, NcDateTimePickerNative, NcDialog, NcSelect },
+	components: { NcButton, NcDateTimePickerNative, CnDialog, NcSelect },
 
 	props: {
 		/** The decision put in writing. */

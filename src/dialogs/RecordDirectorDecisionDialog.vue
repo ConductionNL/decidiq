@@ -9,7 +9,7 @@
   @spec openspec/changes/archive/2026-11-24-works-council-consultation/specs/works-council-consultation/spec.md#requirement-req-wcc-006-bestuurder-decision-recording-and-art-25-lid-6-opschortingstermijn
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Record the director\'s decision')"
 		data-testid="record-director-decision-dialog"
 		@closing="$emit('close')">
@@ -58,12 +58,12 @@
 				{{ t('decidiq', 'Record the decision') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect, NcTextArea } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
 import {
 	decisionIsComplete,
 	decisionOutcomes,
@@ -79,7 +79,7 @@ const OUTCOME_LABELS = {
 
 export default {
 	name: 'RecordDirectorDecisionDialog',
-	components: { CnNoteCard, NcButton, NcDialog, NcSelect, NcTextArea },
+	components: { CnNoteCard, NcButton, CnDialog, NcSelect, NcTextArea },
 	props: {
 		/** The request type: adviceRequest or consent-request */
 		type: { type: String, required: true },
