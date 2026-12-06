@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Formato di esportazione non supportato: %s",
         "Report exported.": "Relazione esportata.",
         "Report not found.": "Relazione non trovata.",
-        "The report could not be loaded.": "Impossibile caricare la relazione."
+        "The report could not be loaded.": "Impossibile caricare la relazione.",
+        "The data is not available right now.": "I dati non sono disponibili al momento.",
+        "The data for this export could not be collected.": "Impossibile raccogliere i dati per questa esportazione.",
+        "Export generated.": "Esportazione generata.",
+        "Choose a board.": "Scegli un organo.",
+        "Unsupported scope: %s": "Ambito non supportato: %s",
+        "Unsupported format: %s": "Formato non supportato: %s",
+        "Choose an export.": "Scegli un'esportazione.",
+        "Export not found.": "Esportazione non trovata.",
+        "The export could not be loaded.": "Impossibile caricare l'esportazione.",
+        "Export ready.": "Esportazione pronta."
     },
     "plurals": null
 }

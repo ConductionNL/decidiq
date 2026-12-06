@@ -4731,7 +4731,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Непадтрымліваемы фармат экспарту: %s",
         "Report exported.": "Справаздача экспартавана.",
         "Report not found.": "Справаздача не знойдзена.",
-        "The report could not be loaded.": "Не ўдалося загрузіць справаздачу."
+        "The report could not be loaded.": "Не ўдалося загрузіць справаздачу.",
+        "The data is not available right now.": "Даныя зараз недаступныя.",
+        "The data for this export could not be collected.": "Не ўдалося сабраць даныя для гэтага экспарту.",
+        "Export generated.": "Экспарт створаны.",
+        "Choose a board.": "Выберыце орган.",
+        "Unsupported scope: %s": "Непадтрымліваемы аб'ём: %s",
+        "Unsupported format: %s": "Непадтрымліваемы фармат: %s",
+        "Choose an export.": "Выберыце экспарт.",
+        "Export not found.": "Экспарт не знойдзены.",
+        "The export could not be loaded.": "Не ўдалося загрузіць экспарт.",
+        "Export ready.": "Экспарт гатовы."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

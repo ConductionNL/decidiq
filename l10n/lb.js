@@ -4731,7 +4731,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Exportformat net ënnerstëtzt: %s",
         "Report exported.": "Bericht exportéiert.",
         "Report not found.": "Bericht net fonnt.",
-        "The report could not be loaded.": "De Bericht konnt net geluede ginn."
+        "The report could not be loaded.": "De Bericht konnt net geluede ginn.",
+        "The data is not available right now.": "D'Donnéeë sinn elo net disponibel.",
+        "The data for this export could not be collected.": "D'Donnéeë fir dësen Export konnten net gesammelt ginn.",
+        "Export generated.": "Export erstallt.",
+        "Choose a board.": "Wielt e Gremium.",
+        "Unsupported scope: %s": "Ëmfang net ënnerstëtzt: %s",
+        "Unsupported format: %s": "Format net ënnerstëtzt: %s",
+        "Choose an export.": "Wielt en Export.",
+        "Export not found.": "Export net fonnt.",
+        "The export could not be loaded.": "Den Export konnt net geluede ginn.",
+        "Export ready.": "Export prett."
     },
     "nplurals=2; plural=(n != 1);"
 )

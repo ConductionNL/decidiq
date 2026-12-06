@@ -4731,7 +4731,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Формат извоза није подржан: %s",
         "Report exported.": "Извештај је извезен.",
         "Report not found.": "Извештај није пронађен.",
-        "The report could not be loaded.": "Извештај није могуће учитати."
+        "The report could not be loaded.": "Извештај није могуће учитати.",
+        "The data is not available right now.": "Подаци тренутно нису доступни.",
+        "The data for this export could not be collected.": "Подаци за овај извоз нису могли да се прикупе.",
+        "Export generated.": "Извоз је направљен.",
+        "Choose a board.": "Изаберите орган.",
+        "Unsupported scope: %s": "Опсег није подржан: %s",
+        "Unsupported format: %s": "Формат није подржан: %s",
+        "Choose an export.": "Изаберите извоз.",
+        "Export not found.": "Извоз није пронађен.",
+        "The export could not be loaded.": "Извоз није могуће учитати.",
+        "Export ready.": "Извоз је спреман."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

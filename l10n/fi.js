@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Vientimuotoa ei tueta: %s",
         "Report exported.": "Raportti viety.",
         "Report not found.": "Raporttia ei löytynyt.",
-        "The report could not be loaded.": "Raporttia ei voitu ladata."
+        "The report could not be loaded.": "Raporttia ei voitu ladata.",
+        "The data is not available right now.": "Tiedot eivät ole juuri nyt saatavilla.",
+        "The data for this export could not be collected.": "Tämän viennin tietoja ei voitu kerätä.",
+        "Export generated.": "Vienti luotu.",
+        "Choose a board.": "Valitse toimielin.",
+        "Unsupported scope: %s": "Laajuutta ei tueta: %s",
+        "Unsupported format: %s": "Muotoa ei tueta: %s",
+        "Choose an export.": "Valitse vienti.",
+        "Export not found.": "Vientiä ei löytynyt.",
+        "The export could not be loaded.": "Vientiä ei voitu ladata.",
+        "Export ready.": "Vienti valmis."
     },
     "nplurals=2; plural=(n != 1);"
 )

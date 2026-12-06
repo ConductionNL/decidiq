@@ -4731,7 +4731,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Nepodporovaný formát exportu: %s",
         "Report exported.": "Zpráva byla exportována.",
         "Report not found.": "Zpráva nebyla nalezena.",
-        "The report could not be loaded.": "Zprávu se nepodařilo načíst."
+        "The report could not be loaded.": "Zprávu se nepodařilo načíst.",
+        "The data is not available right now.": "Data teď nejsou k dispozici.",
+        "The data for this export could not be collected.": "Data pro tento export se nepodařilo shromáždit.",
+        "Export generated.": "Export byl vytvořen.",
+        "Choose a board.": "Vyberte orgán.",
+        "Unsupported scope: %s": "Nepodporovaný rozsah: %s",
+        "Unsupported format: %s": "Nepodporovaný formát: %s",
+        "Choose an export.": "Vyberte export.",
+        "Export not found.": "Export nebyl nalezen.",
+        "The export could not be loaded.": "Export se nepodařilo načíst.",
+        "Export ready.": "Export je připraven."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

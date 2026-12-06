@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Toetamata ekspordivorming: %s",
         "Report exported.": "Aruanne on eksporditud.",
         "Report not found.": "Aruannet ei leitud.",
-        "The report could not be loaded.": "Aruannet ei õnnestunud laadida."
+        "The report could not be loaded.": "Aruannet ei õnnestunud laadida.",
+        "The data is not available right now.": "Andmed pole praegu saadaval.",
+        "The data for this export could not be collected.": "Selle ekspordi andmeid ei õnnestunud koguda.",
+        "Export generated.": "Eksport on loodud.",
+        "Choose a board.": "Valige organ.",
+        "Unsupported scope: %s": "Toetamata ulatus: %s",
+        "Unsupported format: %s": "Toetamata vorming: %s",
+        "Choose an export.": "Valige eksport.",
+        "Export not found.": "Eksporti ei leitud.",
+        "The export could not be loaded.": "Eksporti ei õnnestunud laadida.",
+        "Export ready.": "Eksport on valmis."
     },
     "nplurals=2; plural=(n != 1);"
 )

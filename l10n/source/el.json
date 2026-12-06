@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Μη υποστηριζόμενη μορφή εξαγωγής: %s",
         "Report exported.": "Η έκθεση εξήχθη.",
         "Report not found.": "Η έκθεση δεν βρέθηκε.",
-        "The report could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της έκθεσης."
+        "The report could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της έκθεσης.",
+        "The data is not available right now.": "Τα δεδομένα δεν είναι διαθέσιμα αυτή τη στιγμή.",
+        "The data for this export could not be collected.": "Δεν ήταν δυνατή η συλλογή των δεδομένων για αυτήν την εξαγωγή.",
+        "Export generated.": "Η εξαγωγή δημιουργήθηκε.",
+        "Choose a board.": "Επιλέξτε όργανο.",
+        "Unsupported scope: %s": "Μη υποστηριζόμενο εύρος: %s",
+        "Unsupported format: %s": "Μη υποστηριζόμενη μορφή: %s",
+        "Choose an export.": "Επιλέξτε εξαγωγή.",
+        "Export not found.": "Η εξαγωγή δεν βρέθηκε.",
+        "The export could not be loaded.": "Δεν ήταν δυνατή η φόρτωση της εξαγωγής.",
+        "Export ready.": "Η εξαγωγή είναι έτοιμη."
     },
     "plurals": null
 }

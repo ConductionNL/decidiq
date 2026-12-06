@@ -4760,7 +4760,17 @@ OC.L10N.register(
         "Unsupported export format: %s": "Útflutningssnið ekki stutt: %s",
         "Report exported.": "Skýrsla flutt út.",
         "Report not found.": "Skýrsla fannst ekki.",
-        "The report could not be loaded.": "Ekki tókst að hlaða inn skýrslunni."
+        "The report could not be loaded.": "Ekki tókst að hlaða inn skýrslunni.",
+        "The data is not available right now.": "Gögnin eru ekki tiltæk eins og er.",
+        "The data for this export could not be collected.": "Ekki tókst að safna gögnum fyrir þennan útflutning.",
+        "Export generated.": "Útflutningur búinn til.",
+        "Choose a board.": "Veldu stjórn.",
+        "Unsupported scope: %s": "Umfang ekki stutt: %s",
+        "Unsupported format: %s": "Snið ekki stutt: %s",
+        "Choose an export.": "Veldu útflutning.",
+        "Export not found.": "Útflutningur fannst ekki.",
+        "The export could not be loaded.": "Ekki tókst að hlaða inn útflutningnum.",
+        "Export ready.": "Útflutningur tilbúinn."
     },
     "nplurals=2; plural=(n != 1);"
 )

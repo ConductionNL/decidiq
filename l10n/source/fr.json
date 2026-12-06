@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Format d'export non pris en charge : %s",
         "Report exported.": "Rapport exporté.",
         "Report not found.": "Rapport introuvable.",
-        "The report could not be loaded.": "Le rapport n'a pas pu être chargé."
+        "The report could not be loaded.": "Le rapport n'a pas pu être chargé.",
+        "The data is not available right now.": "Les données ne sont pas disponibles pour le moment.",
+        "The data for this export could not be collected.": "Les données de cet export n'ont pas pu être collectées.",
+        "Export generated.": "Export généré.",
+        "Choose a board.": "Choisissez un organe.",
+        "Unsupported scope: %s": "Périmètre non pris en charge : %s",
+        "Unsupported format: %s": "Format non pris en charge : %s",
+        "Choose an export.": "Choisissez un export.",
+        "Export not found.": "Export introuvable.",
+        "The export could not be loaded.": "L'export n'a pas pu être chargé.",
+        "Export ready.": "Export prêt."
     },
     "plurals": null
 }

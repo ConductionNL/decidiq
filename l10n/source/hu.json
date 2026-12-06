@@ -4771,7 +4771,17 @@
         "Unsupported export format: %s": "Nem támogatott exportformátum: %s",
         "Report exported.": "A jelentés exportálva.",
         "Report not found.": "A jelentés nem található.",
-        "The report could not be loaded.": "A jelentést nem sikerült betölteni."
+        "The report could not be loaded.": "A jelentést nem sikerült betölteni.",
+        "The data is not available right now.": "Az adatok jelenleg nem érhetők el.",
+        "The data for this export could not be collected.": "Az exporthoz szükséges adatokat nem sikerült összegyűjteni.",
+        "Export generated.": "Az export elkészült.",
+        "Choose a board.": "Válasszon testületet.",
+        "Unsupported scope: %s": "Nem támogatott hatókör: %s",
+        "Unsupported format: %s": "Nem támogatott formátum: %s",
+        "Choose an export.": "Válasszon exportot.",
+        "Export not found.": "Az export nem található.",
+        "The export could not be loaded.": "Az exportot nem sikerült betölteni.",
+        "Export ready.": "Az export kész."
     },
     "plurals": null
 }

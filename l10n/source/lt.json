@@ -4775,7 +4775,17 @@
         "Unsupported export format: %s": "Nepalaikomas eksporto formatas: %s",
         "Report exported.": "Ataskaita eksportuota.",
         "Report not found.": "Ataskaita nerasta.",
-        "The report could not be loaded.": "Nepavyko įkelti ataskaitos."
+        "The report could not be loaded.": "Nepavyko įkelti ataskaitos.",
+        "The data is not available right now.": "Duomenys šiuo metu nepasiekiami.",
+        "The data for this export could not be collected.": "Nepavyko surinkti šio eksporto duomenų.",
+        "Export generated.": "Eksportas sukurtas.",
+        "Choose a board.": "Pasirinkite organą.",
+        "Unsupported scope: %s": "Nepalaikoma apimtis: %s",
+        "Unsupported format: %s": "Nepalaikomas formatas: %s",
+        "Choose an export.": "Pasirinkite eksportą.",
+        "Export not found.": "Eksportas nerastas.",
+        "The export could not be loaded.": "Nepavyko įkelti eksporto.",
+        "Export ready.": "Eksportas paruoštas."
     },
     "plurals": null
 }

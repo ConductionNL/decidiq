@@ -551,7 +551,17 @@
         "Unsupported export format: %s": "Nieobsługiwany format eksportu: %s",
         "Report exported.": "Raport został wyeksportowany.",
         "Report not found.": "Nie znaleziono raportu.",
-        "The report could not be loaded.": "Nie udało się wczytać raportu."
+        "The report could not be loaded.": "Nie udało się wczytać raportu.",
+        "The data is not available right now.": "Dane są teraz niedostępne.",
+        "The data for this export could not be collected.": "Nie udało się zebrać danych do tego eksportu.",
+        "Export generated.": "Utworzono eksport.",
+        "Choose a board.": "Wybierz organ.",
+        "Unsupported scope: %s": "Nieobsługiwany zakres: %s",
+        "Unsupported format: %s": "Nieobsługiwany format: %s",
+        "Choose an export.": "Wybierz eksport.",
+        "Export not found.": "Nie znaleziono eksportu.",
+        "The export could not be loaded.": "Nie udało się wczytać eksportu.",
+        "Export ready.": "Eksport jest gotowy."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

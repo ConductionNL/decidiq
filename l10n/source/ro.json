@@ -4775,7 +4775,17 @@
         "Unsupported export format: %s": "Format de export neacceptat: %s",
         "Report exported.": "Raportul a fost exportat.",
         "Report not found.": "Raportul nu a fost găsit.",
-        "The report could not be loaded.": "Raportul nu a putut fi încărcat."
+        "The report could not be loaded.": "Raportul nu a putut fi încărcat.",
+        "The data is not available right now.": "Datele nu sunt disponibile acum.",
+        "The data for this export could not be collected.": "Datele pentru acest export nu au putut fi colectate.",
+        "Export generated.": "Exportul a fost generat.",
+        "Choose a board.": "Alegeți un organ.",
+        "Unsupported scope: %s": "Domeniu neacceptat: %s",
+        "Unsupported format: %s": "Format neacceptat: %s",
+        "Choose an export.": "Alegeți un export.",
+        "Export not found.": "Exportul nu a fost găsit.",
+        "The export could not be loaded.": "Exportul nu a putut fi încărcat.",
+        "Export ready.": "Exportul este gata."
     },
     "plurals": null
 }
