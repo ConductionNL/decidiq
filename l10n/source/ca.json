@@ -1037,6 +1037,11 @@
         "Import from CSV": "Importa des d'un CSV",
         "Import from Nextcloud group": "Importa des d'un grup de Nextcloud",
         "Import members": "Importa membres",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importa {count} membre",
+            "Importa {count} membres"
+        ],
+        "Import {count} member": "Importa {count} membre",
         "Import {count} members": "Importa {count} membres",
         "Importing...": "S'està important...",
         "Importing…": "S'està important…",
@@ -2965,6 +2970,11 @@
         "{count} attendees × {rate}/h": "{count} assistents × {rate}/h",
         "{count} decision": "{count} decisió",
         "{count} decisions": "{count} decisions",
+        "_{count} member imported._::_{count} members imported._": [
+            "S'ha importat {count} membre.",
+            "S'han importat {count} membres."
+        ],
+        "{count} member imported.": "S'ha importat {count} membre.",
         "{count} members imported.": "S'han importat {count} membres.",
         "{decided} of {total} stages decided": "{decided} de {total} fases decidides",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: {for} a favor, {against} en contra, {abstain} abstencions",

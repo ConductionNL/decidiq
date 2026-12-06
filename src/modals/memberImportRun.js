@@ -34,7 +34,7 @@ export const memberImportRunMixin = {
 					// Sequential on purpose: predictable ordering + no API hammering.
 					await this.importPerson(person, { personStore, membershipStore })
 				}
-				this.doneMessage = this.t('decidiq', '{count} members imported.', {
+				this.doneMessage = this.n('decidiq', '{count} member imported.', '{count} members imported.', people.length, {
 					count: people.length,
 				})
 				this.$emit('imported')

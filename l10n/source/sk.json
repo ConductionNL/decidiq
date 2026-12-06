@@ -1037,6 +1037,12 @@
         "Import from CSV": "Importovať z CSV",
         "Import from Nextcloud group": "Importovať zo skupiny Nextcloud",
         "Import members": "Importovať členov",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importovať {count} člena",
+            "Importovať {count} členov",
+            "Importovať {count} členov"
+        ],
+        "Import {count} member": "Importovať {count} člena",
         "Import {count} members": "Importovať {count} členov",
         "Importing...": "Importuje sa...",
         "Importing…": "Importuje sa…",
@@ -2966,6 +2972,12 @@
         "{count} attendees × {rate}/h": "{count} účastníkov × {rate}/h",
         "{count} decision": "{count} rozhodnutie",
         "{count} decisions": "Rozhodnutia: {count}",
+        "_{count} member imported._::_{count} members imported._": [
+            "Importovaní členovia: {count}.",
+            "Importovaní členovia: {count}.",
+            "Importovaní členovia: {count}."
+        ],
+        "{count} member imported.": "Importovaní členovia: {count}.",
         "{count} members imported.": "Importovaní členovia: {count}.",
         "{decided} of {total} stages decided": "Rozhodnuté fázy: {decided} z {total}",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: za {for}, proti {against}, zdržali sa {abstain}",

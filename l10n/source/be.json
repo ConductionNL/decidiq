@@ -1037,6 +1037,12 @@
         "Import from CSV": "Імпартаваць з CSV",
         "Import from Nextcloud group": "Імпартаваць з групы Nextcloud",
         "Import members": "Імпартаваць удзельнікаў",
+        "_Import {count} member_::_Import {count} members_": [
+            "Імпартаваць удзельнікаў: {count}",
+            "Імпартаваць удзельнікаў: {count}",
+            "Імпартаваць удзельнікаў: {count}"
+        ],
+        "Import {count} member": "Імпартаваць удзельнікаў: {count}",
         "Import {count} members": "Імпартаваць удзельнікаў: {count}",
         "Importing...": "Імпарт...",
         "Importing…": "Імпарт…",
@@ -2966,6 +2972,12 @@
         "{count} attendees × {rate}/h": "{count} удзельнікаў × {rate}/г",
         "{count} decision": "Рашэнняў: {count}",
         "{count} decisions": "Рашэнняў: {count}",
+        "_{count} member imported._::_{count} members imported._": [
+            "Імпартавана членаў: {count}.",
+            "Імпартавана членаў: {count}.",
+            "Імпартавана членаў: {count}."
+        ],
+        "{count} member imported.": "Імпартавана членаў: {count}.",
         "{count} members imported.": "Імпартавана членаў: {count}.",
         "{decided} of {total} stages decided": "Вырашана {decided} з {total} этапаў",
         "{faction}: {for} for, {against} against, {abstain} abstain": "{faction}: за {for}, супраць {against}, устрымаліся {abstain}",
