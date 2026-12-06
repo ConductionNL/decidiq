@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Dan il-mandat isemmi delegat ieħor.",
         "This mandate is not yet in force.": "Dan il-mandat għadu mhux fis-seħħ.",
         "This mandate has expired.": "Dan il-mandat skada.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dan il-mandat għandu data ta' validità li ma tinqarax, għalhekk ma jista' jawtorizza lil ħadd."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dan il-mandat għandu data ta' validità li ma tinqarax, għalhekk ma jista' jawtorizza lil ħadd.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Il-president, il-viċi president jew is-segretarju tal-korp biss jista' jressaq deċiżjoni quddiemu bil-miktub.",
+        "These members have no Nextcloud account and cannot answer: %s": "Dawn il-membri m'għandhomx kont Nextcloud u ma jistgħux iwieġbu: %s",
+        "The body has no active members who can answer in writing.": "Il-korp m'għandux membri attivi li jistgħu jwieġbu bil-miktub.",
+        "The deadline of a written round must be in the future.": "L-iskadenza ta' rawnd bil-miktub trid tkun fil-futur.",
+        "The decision does not exist.": "Id-deċiżjoni ma teżistix.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Din id-deċiżjoni tappartjeni għal laqgħa; ivvota fuqha fil-laqgħa.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Deċiżjoni proposta jew li qed tiġi diskussa biss tista' titressaq quddiem il-korp bil-miktub.",
+        "Written voting round not found": "Ir-rawnd tal-votazzjoni bil-miktub ma nstabx",
+        "You are not one of the members this decision was put to.": "Inti m'intix wieħed mill-membri li quddiemhom tressqet din id-deċiżjoni.",
+        "This written round is closed.": "Dan ir-rawnd bil-miktub huwa magħluq.",
+        "This stage is assigned to someone else.": "Dan il-pass huwa assenjat lil xi ħadd ieħor.",
+        "A return needs a reason.": "Ritorn jeħtieġ raġuni.",
+        "An advisory stage needs the advice text.": "Pass konsultattiv jeħtieġ it-test tal-parir.",
+        "A return must name a step before the active one.": "Ritorn irid isemmi pass qabel dak attiv.",
+        "Cannot open voting round: the governance body could not be read": "Ir-rawnd tal-votazzjoni ma jistax jinfetaħ: il-korp ma setax jinqara",
+        "Revote refused: round %s not found": "Votazzjoni mill-ġdid miċħuda: ir-rawnd %s ma nstabx",
+        "Revote refused: the referenced round is not tied": "Votazzjoni mill-ġdid miċħuda: ir-rawnd imsemmi ma ntemmx fi ndaqs",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Votazzjoni mill-ġdid miċħuda: indaqs fir-rawnd imsemmi ma jissolviex b'votazzjoni mill-ġdid",
+        "Revote refused: this round has already been revoted once": "Votazzjoni mill-ġdid miċħuda: dan ir-rawnd diġà ġie vvotat mill-ġdid darba"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

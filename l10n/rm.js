@@ -4563,7 +4563,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Quest mandat numna in auter delegà.",
         "This mandate is not yet in force.": "Quest mandat n'è anc betg en vigur.",
         "This mandate has expired.": "Quest mandat è scadì.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Quest mandat ha ina data da validitad illegibla, perquai na po el autorisar nagin."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Quest mandat ha ina data da validitad illegibla, perquai na po el autorisar nagin.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Mo il president, il vicepresident u il secretari da l'organ po al suttametter ina decisiun en scrit.",
+        "These members have no Nextcloud account and cannot answer: %s": "Quests commembers n'han nagin conto da Nextcloud e na pon betg respunder: %s",
+        "The body has no active members who can answer in writing.": "L'organ n'ha nagins commembers activs che pon respunder en scrit.",
+        "The deadline of a written round must be in the future.": "Il termin d'ina runda en scrit sto esser en il futur.",
+        "The decision does not exist.": "La decisiun n'exista betg.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Questa decisiun tutga tar ina sesida; votai davart ella en la sesida.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Mo ina decisiun proponida u en deliberaziun po vegnir suttamessa a l'organ en scrit.",
+        "Written voting round not found": "Runda da votaziun en scrit betg chattada",
+        "You are not one of the members this decision was put to.": "Vus na tutgais betg tar ils commembers als quals questa decisiun è vegnida suttamessa.",
+        "This written round is closed.": "Questa runda en scrit è serrada.",
+        "This stage is assigned to someone else.": "Quest pass è attribuì ad insatgi auter.",
+        "A return needs a reason.": "In return dovra ina motivaziun.",
+        "An advisory stage needs the advice text.": "In pass consultativ dovra il text da la posiziun.",
+        "A return must name a step before the active one.": "In return sto numnar in pass avant l'activ.",
+        "Cannot open voting round: the governance body could not be read": "La runda da votaziun na po betg vegnir averta: l'organ n'ha betg pudì vegnir legì",
+        "Revote refused: round %s not found": "Nova votaziun refusada: runda %s betg chattada",
+        "Revote refused: the referenced round is not tied": "Nova votaziun refusada: la runda numnada n'è betg finida cun paritad",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nova votaziun refusada: ina paritad en la runda numnada na vegn betg decidida cun ina nova votaziun",
+        "Revote refused: this round has already been revoted once": "Nova votaziun refusada: davart questa runda è gia vegnì votà ina giada da nov"
     },
     "nplurals=1; plural=0;"
 )

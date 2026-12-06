@@ -4565,7 +4565,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Овој мандат наведува друг ополномоштеник.",
         "This mandate is not yet in force.": "Овој мандат сè уште не стапил во сила.",
         "This mandate has expired.": "Овој мандат е истечен.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Овој мандат има нечитлив датум на важење, па не може никого да овласти."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Овој мандат има нечитлив датум на важење, па не може никого да овласти.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Само претседателот, потпретседателот или секретарот на телото може да му поднесе одлука писмено.",
+        "These members have no Nextcloud account and cannot answer: %s": "Овие членови немаат сметка на Nextcloud и не можат да одговорат: %s",
+        "The body has no active members who can answer in writing.": "Телото нема активни членови што можат да одговорат писмено.",
+        "The deadline of a written round must be in the future.": "Рокот на писмениот круг мора да биде во иднина.",
+        "The decision does not exist.": "Одлуката не постои.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Оваа одлука припаѓа на седница; гласајте за неа на седницата.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Писмено на телото може да му се поднесе само предложена одлука или одлука во расправа.",
+        "Written voting round not found": "Писмениот круг на гласање не е пронајден",
+        "You are not one of the members this decision was put to.": "Не сте меѓу членовите на кои им е поднесена оваа одлука.",
+        "This written round is closed.": "Овој писмен круг е затворен.",
+        "This stage is assigned to someone else.": "Овој чекор е доделен на некој друг.",
+        "A return needs a reason.": "Враќањето бара причина.",
+        "An advisory stage needs the advice text.": "Советодавниот чекор бара текст на мислењето.",
+        "A return must name a step before the active one.": "Враќањето мора да наведе чекор пред активниот.",
+        "Cannot open voting round: the governance body could not be read": "Кругот на гласање не може да се отвори: телото не можеше да се прочита",
+        "Revote refused: round %s not found": "Повторното гласање е одбиено: кругот %s не е пронајден",
+        "Revote refused: the referenced round is not tied": "Повторното гласање е одбиено: наведениот круг не заврши нерешено",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторното гласање е одбиено: нерешен исход во наведениот круг не се решава со повторно гласање",
+        "Revote refused: this round has already been revoted once": "Повторното гласање е одбиено: за овој круг веќе еднаш е гласано повторно"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

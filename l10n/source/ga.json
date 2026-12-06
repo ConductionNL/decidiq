@@ -4609,7 +4609,26 @@
         "This mandate names a different delegate.": "Ainmníonn an sainordú seo toscaire eile.",
         "This mandate is not yet in force.": "Níl an sainordú seo i bhfeidhm fós.",
         "This mandate has expired.": "Tá an sainordú seo imithe in éag.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tá dáta bailíochta doléite ar an sainordú seo, mar sin ní féidir leis aon duine a údarú."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tá dáta bailíochta doléite ar an sainordú seo, mar sin ní féidir leis aon duine a údarú.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Ní féidir ach le cathaoirleach, leas-chathaoirleach nó rúnaí an chomhlachta cinneadh a chur faoina bhráid i scríbhinn.",
+        "These members have no Nextcloud account and cannot answer: %s": "Níl cuntas Nextcloud ag na baill seo agus ní féidir leo freagra a thabhairt: %s",
+        "The body has no active members who can answer in writing.": "Níl aon bhaill ghníomhacha ag an gcomhlacht ar féidir leo freagra a thabhairt i scríbhinn.",
+        "The deadline of a written round must be in the future.": "Caithfidh spriocdháta babhta scríofa a bheith sa todhchaí.",
+        "The decision does not exist.": "Níl an cinneadh ann.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Baineann an cinneadh seo le cruinniú; vótáil air sa chruinniú.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Ní féidir ach cinneadh molta nó cinneadh atá á phlé a chur faoi bhráid an chomhlachta i scríbhinn.",
+        "Written voting round not found": "Níor aimsíodh an babhta vótála scríofa",
+        "You are not one of the members this decision was put to.": "Níl tú i measc na mball ar cuireadh an cinneadh seo faoina mbráid.",
+        "This written round is closed.": "Tá an babhta scríofa seo dúnta.",
+        "This stage is assigned to someone else.": "Tá an chéim seo sannta do dhuine eile.",
+        "A return needs a reason.": "Teastaíonn cúis le haischur.",
+        "An advisory stage needs the advice text.": "Teastaíonn téacs na comhairle le céim chomhairleach.",
+        "A return must name a step before the active one.": "Caithfidh aischur céim roimh an gcéim ghníomhach a ainmniú.",
+        "Cannot open voting round: the governance body could not be read": "Ní féidir an babhta vótála a oscailt: níorbh fhéidir an comhlacht a léamh",
+        "Revote refused: round %s not found": "Diúltaíodh d'athvótáil: níor aimsíodh babhta %s",
+        "Revote refused: the referenced round is not tied": "Diúltaíodh d'athvótáil: níor chríochnaigh an babhta luaite ar comhscór",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Diúltaíodh d'athvótáil: ní réitítear comhscór sa bhabhta luaite le hathvótáil",
+        "Revote refused: this round has already been revoted once": "Diúltaíodh d'athvótáil: athvótáladh an babhta seo cheana uair amháin"
     },
     "plurals": null
 }

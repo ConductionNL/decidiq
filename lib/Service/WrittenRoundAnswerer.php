@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use Throwable;
 
 /**
@@ -53,13 +54,27 @@ class WrittenRoundAnswerer {
 	 * @param WrittenRoundStore  $store  Reads the round and the member's vote, saves the vote.
 	 * @param WrittenRoundCloser $closer Settles the round after the answer.
 	 * @param ITimeFactory       $time   The clock.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
 		private readonly WrittenRoundCloser $closer,
 		private readonly ITimeFactory $time,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * The round when it is held in writing, else null.
@@ -105,12 +120,12 @@ class WrittenRoundAnswerer {
 	public function answer(string $roundId, string $userId, string $value): array {
 		$round = $this->writtenRound(roundId: $roundId);
 		if ($round === null) {
-			throw new NotFoundException(message: 'Written voting round not found');
+			throw new NotFoundException(message: $this->translate(text: 'Written voting round not found'));
 		}
 
 		$member = self::memberOf(round: $round, userId: $userId);
 		if ($member === null) {
-			throw new AccessDeniedException(message: 'You are not one of the members this decision was put to.');
+			throw new AccessDeniedException(message: $this->translate(text: 'You are not one of the members this decision was put to.'));
 		}
 
 		if (in_array($value, self::ANSWERS, true) === false) {
@@ -118,7 +133,7 @@ class WrittenRoundAnswerer {
 		}
 
 		if ($this->closer->isOpen(round: $round) === false) {
-			throw new InvalidArgumentException('This written round is closed.');
+			throw new InvalidArgumentException($this->translate(text: 'This written round is closed.'));
 		}
 
 		$vote = $this->store->save(schema: 'vote', object: $this->voteFor(round: $round, member: $member, value: $value));

@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "В этом мандате указан другой делегат.",
         "This mandate is not yet in force.": "Этот мандат ещё не вступил в силу.",
         "This mandate has expired.": "Срок действия этого мандата истёк.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "У этого мандата нечитаемая дата действия, поэтому он не может никого уполномочить."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "У этого мандата нечитаемая дата действия, поэтому он не может никого уполномочить.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Только председатель, заместитель председателя или секретарь органа может вынести на него решение в письменной форме.",
+        "These members have no Nextcloud account and cannot answer: %s": "У этих участников нет учётной записи Nextcloud, и они не могут ответить: %s",
+        "The body has no active members who can answer in writing.": "У органа нет активных участников, которые могут ответить письменно.",
+        "The deadline of a written round must be in the future.": "Срок письменного раунда должен быть в будущем.",
+        "The decision does not exist.": "Решение не существует.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Это решение относится к заседанию; голосуйте по нему на заседании.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "В письменной форме на орган можно вынести только предложенное или обсуждаемое решение.",
+        "Written voting round not found": "Письменный раунд голосования не найден",
+        "You are not one of the members this decision was put to.": "Вы не входите в число участников, которым было вынесено это решение.",
+        "This written round is closed.": "Этот письменный раунд закрыт.",
+        "This stage is assigned to someone else.": "Этот этап назначен другому человеку.",
+        "A return needs a reason.": "Для возврата нужна причина.",
+        "An advisory stage needs the advice text.": "Для консультативного этапа нужен текст заключения.",
+        "A return must name a step before the active one.": "Возврат должен указывать этап перед активным.",
+        "Cannot open voting round: the governance body could not be read": "Не удаётся открыть раунд голосования: не удалось прочитать орган",
+        "Revote refused: round %s not found": "Повторное голосование отклонено: раунд %s не найден",
+        "Revote refused: the referenced round is not tied": "Повторное голосование отклонено: указанный раунд не закончился вничью",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторное голосование отклонено: ничья в указанном раунде не решается повторным голосованием",
+        "Revote refused: this round has already been revoted once": "Повторное голосование отклонено: по этому раунду уже один раз голосовали повторно"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

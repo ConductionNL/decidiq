@@ -4609,7 +4609,26 @@
         "This mandate names a different delegate.": "Acest mandat numește un alt delegat.",
         "This mandate is not yet in force.": "Acest mandat nu a intrat încă în vigoare.",
         "This mandate has expired.": "Acest mandat a expirat.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Acest mandat are o dată de valabilitate ilizibilă, așa că nu poate autoriza pe nimeni."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Acest mandat are o dată de valabilitate ilizibilă, așa că nu poate autoriza pe nimeni.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Doar președintele, vicepreședintele sau secretarul organului îi poate supune o decizie în scris.",
+        "These members have no Nextcloud account and cannot answer: %s": "Acești membri nu au cont Nextcloud și nu pot răspunde: %s",
+        "The body has no active members who can answer in writing.": "Organul nu are membri activi care pot răspunde în scris.",
+        "The deadline of a written round must be in the future.": "Termenul unei runde scrise trebuie să fie în viitor.",
+        "The decision does not exist.": "Decizia nu există.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Această decizie aparține unei ședințe; votați-o în ședință.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Doar o decizie propusă sau în deliberare poate fi supusă organului în scris.",
+        "Written voting round not found": "Runda de vot în scris nu a fost găsită",
+        "You are not one of the members this decision was put to.": "Nu faceți parte dintre membrii cărora li s-a supus această decizie.",
+        "This written round is closed.": "Această rundă scrisă este închisă.",
+        "This stage is assigned to someone else.": "Acest pas este atribuit altcuiva.",
+        "A return needs a reason.": "O returnare are nevoie de un motiv.",
+        "An advisory stage needs the advice text.": "Un pas consultativ are nevoie de textul avizului.",
+        "A return must name a step before the active one.": "O returnare trebuie să indice un pas dinaintea celui activ.",
+        "Cannot open voting round: the governance body could not be read": "Runda de vot nu poate fi deschisă: organul nu a putut fi citit",
+        "Revote refused: round %s not found": "Revotare refuzată: runda %s nu a fost găsită",
+        "Revote refused: the referenced round is not tied": "Revotare refuzată: runda indicată nu s-a încheiat la egalitate",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Revotare refuzată: o egalitate în runda indicată nu se rezolvă prin revotare",
+        "Revote refused: this round has already been revoted once": "Revotare refuzată: această rundă a fost deja revotată o dată"
     },
     "plurals": null
 }

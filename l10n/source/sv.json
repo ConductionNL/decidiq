@@ -4576,7 +4576,26 @@
         "This mandate names a different delegate.": "Mandatet anger en annan delegat.",
         "This mandate is not yet in force.": "Mandatet har inte trätt i kraft än.",
         "This mandate has expired.": "Mandatet har gått ut.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Mandatet har ett oläsligt giltighetsdatum, så det kan inte ge någon behörighet."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Mandatet har ett oläsligt giltighetsdatum, så det kan inte ge någon behörighet.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Endast ordföranden, vice ordföranden eller sekreteraren i organet kan lägga fram ett beslut skriftligt för det.",
+        "These members have no Nextcloud account and cannot answer: %s": "Dessa ledamöter har inget Nextcloud-konto och kan inte svara: %s",
+        "The body has no active members who can answer in writing.": "Organet har inga aktiva ledamöter som kan svara skriftligt.",
+        "The deadline of a written round must be in the future.": "Tidsfristen för en skriftlig omgång måste ligga i framtiden.",
+        "The decision does not exist.": "Beslutet finns inte.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Detta beslut hör till ett möte; rösta om det på mötet.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Endast ett föreslaget beslut eller ett beslut under överläggning kan läggas fram skriftligt för organet.",
+        "Written voting round not found": "Skriftlig omröstningsomgång hittades inte",
+        "You are not one of the members this decision was put to.": "Du hör inte till de ledamöter som detta beslut lades fram för.",
+        "This written round is closed.": "Denna skriftliga omgång är stängd.",
+        "This stage is assigned to someone else.": "Detta steg är tilldelat någon annan.",
+        "A return needs a reason.": "En återsändning behöver ett skäl.",
+        "An advisory stage needs the advice text.": "Ett rådgivande steg behöver yttrandets text.",
+        "A return must name a step before the active one.": "En återsändning måste ange ett steg före det aktiva.",
+        "Cannot open voting round: the governance body could not be read": "Omröstningsomgången kan inte öppnas: organet kunde inte läsas",
+        "Revote refused: round %s not found": "Omröstning nekad: omgång %s hittades inte",
+        "Revote refused: the referenced round is not tied": "Omröstning nekad: den angivna omgången slutade inte oavgjort",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Omröstning nekad: lika röstetal i den angivna omgången avgörs inte genom ny omröstning",
+        "Revote refused: this round has already been revoted once": "Omröstning nekad: denna omgång har redan röstats om en gång"
     },
     "plurals": null
 }

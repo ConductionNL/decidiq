@@ -4565,7 +4565,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Ovaj mandat navodi drugog opunomoćenika.",
         "This mandate is not yet in force.": "Ovaj mandat još nije stupio na snagu.",
         "This mandate has expired.": "Ovaj mandat je istekao.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ovaj mandat ima nečitljiv datum važenja, pa ne može nikoga ovlastiti."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ovaj mandat ima nečitljiv datum važenja, pa ne može nikoga ovlastiti.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Samo predsjedavajući, zamjenik predsjedavajućeg ili sekretar tijela može mu podnijeti odluku pismenim putem.",
+        "These members have no Nextcloud account and cannot answer: %s": "Ovi članovi nemaju Nextcloud račun i ne mogu odgovoriti: %s",
+        "The body has no active members who can answer in writing.": "Tijelo nema aktivnih članova koji mogu odgovoriti pismenim putem.",
+        "The deadline of a written round must be in the future.": "Rok pismenog kruga mora biti u budućnosti.",
+        "The decision does not exist.": "Odluka ne postoji.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Ova odluka pripada sjednici; glasajte o njoj na sjednici.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Pismenim putem tijelu se može podnijeti samo predložena odluka ili odluka u raspravi.",
+        "Written voting round not found": "Pismeni krug glasanja nije pronađen",
+        "You are not one of the members this decision was put to.": "Niste među članovima kojima je ova odluka podnesena.",
+        "This written round is closed.": "Ovaj pismeni krug je zatvoren.",
+        "This stage is assigned to someone else.": "Ovaj korak je dodijeljen nekom drugom.",
+        "A return needs a reason.": "Vraćanje treba razlog.",
+        "An advisory stage needs the advice text.": "Savjetodavni korak treba tekst mišljenja.",
+        "A return must name a step before the active one.": "Vraćanje mora navesti korak prije aktivnog.",
+        "Cannot open voting round: the governance body could not be read": "Krug glasanja se ne može otvoriti: tijelo nije moguće pročitati",
+        "Revote refused: round %s not found": "Ponovno glasanje odbijeno: krug %s nije pronađen",
+        "Revote refused: the referenced round is not tied": "Ponovno glasanje odbijeno: navedeni krug nije završio neriješeno",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Ponovno glasanje odbijeno: neriješen ishod u navedenom krugu ne rješava se ponovnim glasanjem",
+        "Revote refused: this round has already been revoted once": "Ponovno glasanje odbijeno: o ovom krugu se već jednom ponovo glasalo"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

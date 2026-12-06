@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -64,6 +65,7 @@ class VotingRoundPreflight {
 	 * @param ParticipantResolver $participantResolver Participant resolver for preset validation
 	 * @param ProcessTemplateService $templateService Resolves a body's template voting-rule defaults
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
@@ -73,8 +75,21 @@ class VotingRoundPreflight {
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ProcessTemplateService $templateService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Resolve the effective voting rules and validate them (fail closed).
@@ -165,7 +180,7 @@ class VotingRoundPreflight {
 		try {
 			$body = $this->objectService->find(id: $governanceBodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
 		} catch (\Throwable $e) {
-			throw new RuntimeException('Cannot open voting round: the governance body could not be read', 0, $e);
+			throw new RuntimeException($this->translate(text: 'Cannot open voting round: the governance body could not be read'), 0, $e);
 		}
 
 		$declared = [];
@@ -218,16 +233,16 @@ class VotingRoundPreflight {
 			options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round')
 		);
 		if ($originalEntity === null) {
-			throw new RuntimeException("Revote refused: round {$revoteOfRoundId} not found");
+			throw new RuntimeException($this->translate(text: 'Revote refused: round %s not found', parameters: [$revoteOfRoundId]));
 		}
 
 		$original = $originalEntity->jsonSerialize();
 		if (($original['result'] ?? null) !== 'tied') {
-			throw new RuntimeException('Revote refused: the referenced round is not tied');
+			throw new RuntimeException($this->translate(text: 'Revote refused: the referenced round is not tied'));
 		}
 
 		if (($original['tieBreakRule'] ?? 'rejected') !== 'revote') {
-			throw new RuntimeException("Revote refused: the referenced round's tie-break rule is not 'revote'");
+			throw new RuntimeException($this->translate(text: "Revote refused: the referenced round's tie-break rule is not 'revote'"));
 		}
 
 		// The "once" guarantee: no other round may already reference this round.
@@ -237,7 +252,7 @@ class VotingRoundPreflight {
 		foreach ($existingRevotes as $revoteEntity) {
 			$revote = $revoteEntity->jsonSerialize();
 			if (($revote['revoteOfRound'] ?? null) === $revoteOfRoundId) {
-				throw new RuntimeException('Revote refused: this round has already been revoted once');
+				throw new RuntimeException($this->translate(text: 'Revote refused: this round has already been revoted once'));
 			}
 		}
 

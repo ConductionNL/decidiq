@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use RuntimeException;
+use OCP\IL10N;
 
 /**
  * Resolves the addressed stage and authorises the action against it.
@@ -68,11 +69,25 @@ class ApprovalStageGuard {
 	 * Constructor.
 	 *
 	 * @param MandateDirectory $mandates Judges a delegate's mandate reference.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly MandateDirectory $mandates,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * The active stage this action addresses.
@@ -120,7 +135,7 @@ class ApprovalStageGuard {
 			return $unassigned;
 		}
 
-		throw new RuntimeException('This stage is assigned to someone else.');
+		throw new RuntimeException($this->translate(text: 'This stage is assigned to someone else.'));
 	}//end stageForAction()
 
 	/**
@@ -167,11 +182,11 @@ class ApprovalStageGuard {
 	 */
 	public function assertRequiredFields(string $verb, array $action): void {
 		if ($verb === 'returned' && trim((string)($action['comment'] ?? '')) === '') {
-			throw new RuntimeException('A return needs a reason.');
+			throw new RuntimeException($this->translate(text: 'A return needs a reason.'));
 		}
 
 		if ($verb === 'advised' && trim((string)($action['advice'] ?? '')) === '') {
-			throw new RuntimeException('An advisory stage needs the advice text.');
+			throw new RuntimeException($this->translate(text: 'An advisory stage needs the advice text.'));
 		}
 	}//end assertRequiredFields()
 
@@ -193,7 +208,7 @@ class ApprovalStageGuard {
 	public function assertReturnTargetValid(array $action, array $active): void {
 		$target = (int)($action['returnToStep'] ?? 0);
 		if ($target > 0 && $target >= (int)$active['sequence']) {
-			throw new RuntimeException('A return must name a step BEFORE the active one.');
+			throw new RuntimeException($this->translate(text: 'A return must name a step before the active one.'));
 		}
 	}//end assertReturnTargetValid()
 
@@ -230,7 +245,7 @@ class ApprovalStageGuard {
 		$onBehalfOf = (string)($action['onBehalfOf'] ?? '');
 		$mandate = trim((string)($action['mandate'] ?? ''));
 		if ($onBehalfOf !== $assigned || $mandate === '') {
-			throw new RuntimeException('This stage is assigned to someone else.');
+			throw new RuntimeException($this->translate(text: 'This stage is assigned to someone else.'));
 		}
 
 		$this->mandates->assertMayActUnder(mandate: $mandate, actor: $actor);

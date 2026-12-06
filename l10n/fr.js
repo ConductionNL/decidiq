@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Ce mandat désigne un autre délégué.",
         "This mandate is not yet in force.": "Ce mandat n'est pas encore en vigueur.",
         "This mandate has expired.": "Ce mandat a expiré.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ce mandat comporte une date de validité illisible, il ne peut donc autoriser personne."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ce mandat comporte une date de validité illisible, il ne peut donc autoriser personne.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Seul le président, le vice-président ou le secrétaire de l'organe peut lui soumettre une décision par écrit.",
+        "These members have no Nextcloud account and cannot answer: %s": "Ces membres n'ont pas de compte Nextcloud et ne peuvent pas répondre : %s",
+        "The body has no active members who can answer in writing.": "L'organe n'a aucun membre actif pouvant répondre par écrit.",
+        "The deadline of a written round must be in the future.": "L'échéance d'un tour écrit doit être dans le futur.",
+        "The decision does not exist.": "La décision n'existe pas.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Cette décision appartient à une réunion ; votez-la pendant la réunion.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Seule une décision proposée ou en délibération peut être soumise à l'organe par écrit.",
+        "Written voting round not found": "Tour de vote écrit introuvable",
+        "You are not one of the members this decision was put to.": "Vous ne faites pas partie des membres à qui cette décision a été soumise.",
+        "This written round is closed.": "Ce tour écrit est clos.",
+        "This stage is assigned to someone else.": "Cette étape est attribuée à quelqu'un d'autre.",
+        "A return needs a reason.": "Un renvoi nécessite un motif.",
+        "An advisory stage needs the advice text.": "Une étape consultative nécessite le texte de l'avis.",
+        "A return must name a step before the active one.": "Un renvoi doit désigner une étape antérieure à l'étape active.",
+        "Cannot open voting round: the governance body could not be read": "Impossible d'ouvrir le tour de vote : l'organe n'a pas pu être lu",
+        "Revote refused: round %s not found": "Nouveau vote refusé : tour %s introuvable",
+        "Revote refused: the referenced round is not tied": "Nouveau vote refusé : le tour indiqué n'est pas à égalité",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nouveau vote refusé : en cas d'égalité, le tour indiqué ne prévoit pas de nouveau vote",
+        "Revote refused: this round has already been revoted once": "Nouveau vote refusé : ce tour a déjà fait l'objet d'un nouveau vote"
     },
     "nplurals=2; plural=(n > 1);"
 )

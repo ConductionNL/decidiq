@@ -4609,7 +4609,26 @@
         "This mandate names a different delegate.": "Ten mandat wskazuje innego delegata.",
         "This mandate is not yet in force.": "Ten mandat jeszcze nie wszedł w życie.",
         "This mandate has expired.": "Ten mandat wygasł.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ten mandat ma nieczytelną datę ważności, więc nie może nikogo upoważnić."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ten mandat ma nieczytelną datę ważności, więc nie może nikogo upoważnić.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Tylko przewodniczący, wiceprzewodniczący lub sekretarz organu może przedłożyć mu decyzję na piśmie.",
+        "These members have no Nextcloud account and cannot answer: %s": "Ci członkowie nie mają konta Nextcloud i nie mogą odpowiedzieć: %s",
+        "The body has no active members who can answer in writing.": "Organ nie ma aktywnych członków, którzy mogą odpowiedzieć na piśmie.",
+        "The deadline of a written round must be in the future.": "Termin rundy pisemnej musi przypadać w przyszłości.",
+        "The decision does not exist.": "Decyzja nie istnieje.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Ta decyzja należy do posiedzenia; głosuj nad nią na posiedzeniu.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Na piśmie można przedłożyć organowi tylko decyzję zaproponowaną lub będącą przedmiotem obrad.",
+        "Written voting round not found": "Nie znaleziono pisemnej rundy głosowania",
+        "You are not one of the members this decision was put to.": "Nie należysz do członków, którym przedłożono tę decyzję.",
+        "This written round is closed.": "Ta runda pisemna jest zamknięta.",
+        "This stage is assigned to someone else.": "Ten etap jest przypisany komuś innemu.",
+        "A return needs a reason.": "Zwrot wymaga uzasadnienia.",
+        "An advisory stage needs the advice text.": "Etap doradczy wymaga treści opinii.",
+        "A return must name a step before the active one.": "Zwrot musi wskazywać etap przed aktywnym.",
+        "Cannot open voting round: the governance body could not be read": "Nie można otworzyć rundy głosowania: nie udało się odczytać organu",
+        "Revote refused: round %s not found": "Ponowne głosowanie odrzucone: nie znaleziono rundy %s",
+        "Revote refused: the referenced round is not tied": "Ponowne głosowanie odrzucone: wskazana runda nie zakończyła się remisem",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Ponowne głosowanie odrzucone: remisu we wskazanej rundzie nie rozstrzyga się ponownym głosowaniem",
+        "Revote refused: this round has already been revoted once": "Ponowne głosowanie odrzucone: nad tą rundą już raz głosowano ponownie"
     },
     "plurals": null
 }
