@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -67,6 +68,7 @@ class MotionController extends Controller {
 		private readonly IAppConfig $appConfig,
 		private readonly ParticipantResolverInterface $participantResolver,
 		private readonly MotionStagesInterface $motionStages,
+		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -393,7 +395,7 @@ class MotionController extends Controller {
 
 		// Verify that this user was explicitly invited to co-sign (OWASP A01 — Broken Access Control).
 		if ($this->motionService->isPendingCoSigner(motionId: $id, nextcloudUid: $uid) === false) {
-			return new JSONResponse(['message' => 'U bent niet uitgenodigd om deze motie mede te ondertekenen'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->l10n->t('You were not invited to co-sign this motion.')], Http::STATUS_FORBIDDEN);
 		}
 
 		try {

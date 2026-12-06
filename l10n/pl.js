@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Liczba głosów",
         "Voting deadline": "Termin głosowania",
         "Year": "Rok",
-        "Vote value": "Wartość głosu"
+        "Vote value": "Wartość głosu",
+        "You were not invited to co-sign this motion.": "Nie zaproszono Cię do współpodpisania tego wniosku."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

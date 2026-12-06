@@ -4510,7 +4510,8 @@
         "Vote count": "Број на гласови",
         "Voting deadline": "Рок за гласање",
         "Year": "Година",
-        "Vote value": "Вредност на гласот"
+        "Vote value": "Вредност на гласот",
+        "You were not invited to co-sign this motion.": "Не сте поканети да го потпишете овој предлог како сопотписник."
     },
     "plurals": null
 }

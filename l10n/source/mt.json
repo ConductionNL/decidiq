@@ -4547,7 +4547,8 @@
         "Vote count": "Għadd ta' voti",
         "Voting deadline": "Skadenza tal-votazzjoni",
         "Year": "Sena",
-        "Vote value": "Valur tal-vot"
+        "Vote value": "Valur tal-vot",
+        "You were not invited to co-sign this motion.": "Ma ġejtx mistieden tiffirma flimkien din il-mozzjoni."
     },
     "plurals": null
 }

@@ -4898,7 +4898,8 @@ OC.L10N.register(
         "Vote weight": "Stemgewicht",
         "Vote count": "Aantal stemmen",
         "Voting deadline": "Stemdeadline",
-        "Vote value": "Stemwaarde"
+        "Vote value": "Stemwaarde",
+        "You were not invited to co-sign this motion.": "U bent niet uitgenodigd om deze motie mede te ondertekenen."
     },
     "nplurals=2; plural=(n != 1);"
 )

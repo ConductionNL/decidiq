@@ -4543,7 +4543,8 @@
         "Vote count": "Balsų skaičius",
         "Voting deadline": "Balsavimo terminas",
         "Year": "Metai",
-        "Vote value": "Balso reikšmė"
+        "Vote value": "Balso reikšmė",
+        "You were not invited to co-sign this motion.": "Jūsų nepakvietė pasirašyti šio pasiūlymo kartu."
     },
     "plurals": null
 }

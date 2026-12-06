@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Αριθμός ψήφων",
         "Voting deadline": "Προθεσμία ψηφοφορίας",
         "Year": "Έτος",
-        "Vote value": "Τιμή ψήφου"
+        "Vote value": "Τιμή ψήφου",
+        "You were not invited to co-sign this motion.": "Δεν έχετε προσκληθεί να συνυπογράψετε αυτή την πρόταση."
     },
     "nplurals=2; plural=(n != 1);"
 )

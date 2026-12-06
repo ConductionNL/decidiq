@@ -4518,7 +4518,8 @@
         "Vote count": "Število glasov",
         "Voting deadline": "Rok za glasovanje",
         "Year": "Leto",
-        "Vote value": "Vrednost glasu"
+        "Vote value": "Vrednost glasu",
+        "You were not invited to co-sign this motion.": "Niste bili povabljeni k sopodpisu tega predloga."
     },
     "plurals": null
 }

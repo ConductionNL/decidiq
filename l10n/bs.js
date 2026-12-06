@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Broj glasova",
         "Voting deadline": "Rok za glasanje",
         "Year": "Godina",
-        "Vote value": "Vrijednost glasa"
+        "Vote value": "Vrijednost glasa",
+        "You were not invited to co-sign this motion.": "Niste pozvani da supotpišete ovaj prijedlog."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

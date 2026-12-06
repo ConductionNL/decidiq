@@ -4497,7 +4497,8 @@ OC.L10N.register(
         "Vote count": "Dumber da vuschs",
         "Voting deadline": "Termin da votar",
         "Year": "Onn",
-        "Vote value": "Valur da la vusch"
+        "Vote value": "Valur da la vusch",
+        "You were not invited to co-sign this motion.": "Vus n'essas betg vegnì envidà da suttascriver communablamain questa moziun."
     },
     "nplurals=1; plural=0;"
 )

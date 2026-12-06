@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Szavazatok száma",
         "Voting deadline": "Szavazási határidő",
         "Year": "Év",
-        "Vote value": "Szavazat értéke"
+        "Vote value": "Szavazat értéke",
+        "You were not invited to co-sign this motion.": "Nem kapott meghívást az indítvány társaláírására."
     },
     "nplurals=2; plural=(n != 1);"
 )

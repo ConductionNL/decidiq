@@ -323,7 +323,8 @@
         "The meeting has no start date": "Kokouksella ei ole alkamispäivää",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 vastasi ilman Teams-liittymisosoitetta",
         "A sync conflict on %s has been open for more than seven days": "Kohteen %s synkronointiristiriita on ollut avoinna yli seitsemän päivää",
-        "Enter the merged value.": "Anna yhdistetty arvo."
+        "Enter the merged value.": "Anna yhdistetty arvo.",
+        "You were not invited to co-sign this motion.": "Sinua ei ole kutsuttu allekirjoittamaan tätä aloitetta."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

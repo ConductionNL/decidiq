@@ -4543,7 +4543,8 @@
         "Vote count": "Balsu skaits",
         "Voting deadline": "Balsošanas termiņš",
         "Year": "Gads",
-        "Vote value": "Balss vērtība"
+        "Vote value": "Balss vērtība",
+        "You were not invited to co-sign this motion.": "Jūs neesat uzaicināts līdzparakstīt šo priekšlikumu."
     },
     "plurals": null
 }

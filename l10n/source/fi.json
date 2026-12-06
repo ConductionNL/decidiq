@@ -4539,7 +4539,8 @@
         "Vote count": "Äänten määrä",
         "Voting deadline": "Äänestyksen määräaika",
         "Year": "Vuosi",
-        "Vote value": "Äänen arvo"
+        "Vote value": "Äänen arvo",
+        "You were not invited to co-sign this motion.": "Sinua ei ole kutsuttu allekirjoittamaan tätä aloitetta."
     },
     "plurals": null
 }

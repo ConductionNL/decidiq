@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Zuel vun de Stëmmen",
         "Voting deadline": "Ofstëmmungsfrist",
         "Year": "Joer",
-        "Vote value": "Stëmmwäert"
+        "Vote value": "Stëmmwäert",
+        "You were not invited to co-sign this motion.": "Dir gouft net invitéiert, dës Motioun mat ze ënnerschreiwen."
     },
     "nplurals=2; plural=(n != 1);"
 )

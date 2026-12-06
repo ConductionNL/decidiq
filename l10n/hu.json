@@ -324,7 +324,8 @@
         "The meeting has no start date": "Az ülésnek nincs kezdési dátuma",
         "Microsoft 365 answered without a Teams join address": "A Microsoft 365 Teams-csatlakozási cím nélkül válaszolt",
         "A sync conflict on %s has been open for more than seven days": "A(z) %s szinkronütközése több mint hét napja nyitott",
-        "Enter the merged value.": "Adja meg az összevont értéket."
+        "Enter the merged value.": "Adja meg az összevont értéket.",
+        "You were not invited to co-sign this motion.": "Nem kapott meghívást az indítvány társaláírására."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Balsų skaičius",
         "Voting deadline": "Balsavimo terminas",
         "Year": "Metai",
-        "Vote value": "Balso reikšmė"
+        "Vote value": "Balso reikšmė",
+        "You were not invited to co-sign this motion.": "Jūsų nepakvietė pasirašyti šio pasiūlymo kartu."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

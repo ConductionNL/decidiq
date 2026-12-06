@@ -124,6 +124,11 @@ class MotionStagesTest extends TestCase {
 			appConfig: $this->createMock(IAppConfig::class),
 			participantResolver: $resolver,
 			motionStages: $this->stages(motionService: $motionService),
+			l10n: (function () {
+				$l10n = $this->createMock(\OCP\IL10N::class);
+				$l10n->method('t')->willReturnArgument(0);
+				return $l10n;
+			})(),
 		);
 	}//end controller()
 

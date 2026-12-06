@@ -315,7 +315,8 @@
         "The meeting has no start date": "La radunanza n'ha nagina data da cumenzament",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 ha respundì senza adressa da participaziun a Teams",
         "A sync conflict on %s has been open for more than seven days": "In conflict da sincronisaziun tar %s è avert dapi dapli che set dis",
-        "Enter the merged value.": "Endatai la valur unida."
+        "Enter the merged value.": "Endatai la valur unida.",
+        "You were not invited to co-sign this motion.": "Vus n'essas betg vegnì envidà da suttascriver communablamain questa moziun."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

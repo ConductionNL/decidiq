@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Število glasov",
         "Voting deadline": "Rok za glasovanje",
         "Year": "Leto",
-        "Vote value": "Vrednost glasu"
+        "Vote value": "Vrednost glasu",
+        "You were not invited to co-sign this motion.": "Niste bili povabljeni k sopodpisu tega predloga."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )
