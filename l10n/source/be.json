@@ -3314,6 +3314,7 @@
         "The agenda of this meeting has not been published yet.": "Парадак дня гэтага пасяджэння яшчэ не апублікаваны.",
         "_in %n open vote_::_in %n open votes_": [
             "у %n адкрытым галасаванні",
+            "у %n адкрытых галасаваннях",
             "у %n адкрытых галасаваннях"
         ],
         "Go to": "Перайсці да",
@@ -3459,6 +3460,7 @@
         "%n sub-goals, of which {achieved} reached": "%n падмэт, дасягнута: {achieved}",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n падмэта, дасягнута: {achieved}",
+            "%n падмэты, дасягнута: {achieved}",
             "%n падмэт, дасягнута: {achieved}"
         ],
         "This motion has no text yet.": "У гэтай прапановы пакуль няма тэксту.",
@@ -3887,11 +3889,13 @@
         "My faction": "Мая фракцыя",
         "Whole body": "Увесь орган",
         "_{count} note deleted._::_{count} notes deleted._": [
-            "{count} нататка выдалена.",
-            "{count} нататак выдалена."
+            "Выдалена {count} нататка.",
+            "Выдалены {count} нататкі.",
+            "Выдалена {count} нататак."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} нататка",
+            "{count} нататкі",
             "{count} нататак"
         ],
         "{count} note": "{count} нататка",
