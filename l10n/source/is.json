@@ -4892,7 +4892,10 @@
         "Informational agenda items do not have a BOB phase.": "Upplýsingaliðir á dagskrá hafa engan BOB-áfanga.",
         "This agenda item is already in its final phase.": "Þessi dagskrárpunktur er þegar í síðasta áfanga sínum.",
         "The board evaluation was not found.": "Mat ráðsins fannst ekki.",
-        "The evaluation report could not be stored because Files is unavailable.": "Ekki tókst að vista matsskýrsluna því Skrár er ekki tiltækt."
+        "The evaluation report could not be stored because Files is unavailable.": "Ekki tókst að vista matsskýrsluna því Skrár er ekki tiltækt.",
+        "The consultation was not found.": "Samráðið fannst ekki.",
+        "The reaction was not found.": "Viðbrögðin fundust ekki.",
+        "Your reaction could not be saved.": "Ekki tókst að vista viðbrögðin þín."
     },
     "plurals": null
 }

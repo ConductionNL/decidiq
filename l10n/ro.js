@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Elementele informative de agendă nu au fază BOB.",
         "This agenda item is already in its final phase.": "Acest element de agendă este deja în ultima sa fază.",
         "The board evaluation was not found.": "Evaluarea organismului nu a fost găsită.",
-        "The evaluation report could not be stored because Files is unavailable.": "Raportul de evaluare nu a putut fi salvat deoarece Fișiere nu este disponibil."
+        "The evaluation report could not be stored because Files is unavailable.": "Raportul de evaluare nu a putut fi salvat deoarece Fișiere nu este disponibil.",
+        "The consultation was not found.": "Consultarea nu a fost găsită.",
+        "The reaction was not found.": "Reacția nu a fost găsită.",
+        "Your reaction could not be saved.": "Reacția dvs. nu a putut fi salvată."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

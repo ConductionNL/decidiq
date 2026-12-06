@@ -4896,7 +4896,10 @@
         "Informational agenda items do not have a BOB phase.": "Informaciniai darbotvarkės punktai neturi BOB etapo.",
         "This agenda item is already in its final phase.": "Šis darbotvarkės punktas jau yra paskutiniame etape.",
         "The board evaluation was not found.": "Kolegijos vertinimas nerastas.",
-        "The evaluation report could not be stored because Files is unavailable.": "Vertinimo ataskaitos nepavyko išsaugoti, nes Failai nepasiekiami."
+        "The evaluation report could not be stored because Files is unavailable.": "Vertinimo ataskaitos nepavyko išsaugoti, nes Failai nepasiekiami.",
+        "The consultation was not found.": "Konsultacija nerasta.",
+        "The reaction was not found.": "Reakcija nerasta.",
+        "Your reaction could not be saved.": "Jūsų reakcijos nepavyko išsaugoti."
     },
     "plurals": null
 }

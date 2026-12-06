@@ -4867,7 +4867,10 @@
         "Informational agenda items do not have a BOB phase.": "Informativní body programu nemají fázi BOB.",
         "This agenda item is already in its final phase.": "Tento bod programu je už ve své poslední fázi.",
         "The board evaluation was not found.": "Hodnocení orgánu nebylo nalezeno.",
-        "The evaluation report could not be stored because Files is unavailable.": "Zprávu o hodnocení se nepodařilo uložit, protože Soubory nejsou dostupné."
+        "The evaluation report could not be stored because Files is unavailable.": "Zprávu o hodnocení se nepodařilo uložit, protože Soubory nejsou dostupné.",
+        "The consultation was not found.": "Konzultace nebyla nalezena.",
+        "The reaction was not found.": "Reakce nebyla nalezena.",
+        "Your reaction could not be saved.": "Vaši reakci se nepodařilo uložit."
     },
     "plurals": null
 }

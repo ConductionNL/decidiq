@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Pikat informuese të rendit të ditës nuk kanë fazë BOB.",
         "This agenda item is already in its final phase.": "Kjo pikë e rendit të ditës është tashmë në fazën e saj të fundit.",
         "The board evaluation was not found.": "Vlerësimi i organit nuk u gjet.",
-        "The evaluation report could not be stored because Files is unavailable.": "Raporti i vlerësimit nuk mund të ruhej sepse Skedarët nuk janë të disponueshëm."
+        "The evaluation report could not be stored because Files is unavailable.": "Raporti i vlerësimit nuk mund të ruhej sepse Skedarët nuk janë të disponueshëm.",
+        "The consultation was not found.": "Konsultimi nuk u gjet.",
+        "The reaction was not found.": "Reagimi nuk u gjet.",
+        "Your reaction could not be saved.": "Reagimi juaj nuk mund të ruhej."
     },
     "nplurals=2; plural=(n != 1);"
 )

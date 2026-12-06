@@ -4892,7 +4892,10 @@
         "Informational agenda items do not have a BOB phase.": "Informative Tagesordnungspunkte haben keine BOB-Phase.",
         "This agenda item is already in its final phase.": "Dieser Tagesordnungspunkt ist bereits in der letzten Phase.",
         "The board evaluation was not found.": "Die Gremienevaluation wurde nicht gefunden.",
-        "The evaluation report could not be stored because Files is unavailable.": "Der Evaluationsbericht konnte nicht gespeichert werden, weil Dateien nicht verfügbar ist."
+        "The evaluation report could not be stored because Files is unavailable.": "Der Evaluationsbericht konnte nicht gespeichert werden, weil Dateien nicht verfügbar ist.",
+        "The consultation was not found.": "Die Konsultation wurde nicht gefunden.",
+        "The reaction was not found.": "Die Reaktion wurde nicht gefunden.",
+        "Your reaction could not be saved.": "Ihre Reaktion konnte nicht gespeichert werden."
     },
     "plurals": null
 }

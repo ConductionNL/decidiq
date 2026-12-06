@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Informaciniai darbotvarkės punktai neturi BOB etapo.",
         "This agenda item is already in its final phase.": "Šis darbotvarkės punktas jau yra paskutiniame etape.",
         "The board evaluation was not found.": "Kolegijos vertinimas nerastas.",
-        "The evaluation report could not be stored because Files is unavailable.": "Vertinimo ataskaitos nepavyko išsaugoti, nes Failai nepasiekiami."
+        "The evaluation report could not be stored because Files is unavailable.": "Vertinimo ataskaitos nepavyko išsaugoti, nes Failai nepasiekiami.",
+        "The consultation was not found.": "Konsultacija nerasta.",
+        "The reaction was not found.": "Reakcija nerasta.",
+        "Your reaction could not be saved.": "Jūsų reakcijos nepavyko išsaugoti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

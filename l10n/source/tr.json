@@ -4888,7 +4888,10 @@
         "Informational agenda items do not have a BOB phase.": "Bilgilendirme amaçlı gündem maddelerinin BOB aşaması yoktur.",
         "This agenda item is already in its final phase.": "Bu gündem maddesi zaten son aşamasında.",
         "The board evaluation was not found.": "Kurul değerlendirmesi bulunamadı.",
-        "The evaluation report could not be stored because Files is unavailable.": "Dosyalar kullanılamadığı için değerlendirme raporu kaydedilemedi."
+        "The evaluation report could not be stored because Files is unavailable.": "Dosyalar kullanılamadığı için değerlendirme raporu kaydedilemedi.",
+        "The consultation was not found.": "Danışma bulunamadı.",
+        "The reaction was not found.": "Tepki bulunamadı.",
+        "Your reaction could not be saved.": "Tepkiniz kaydedilemedi."
     },
     "plurals": null
 }

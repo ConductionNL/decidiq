@@ -5251,7 +5251,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Informatieve agendapunten hebben geen BOB-fase.",
         "This agenda item is already in its final phase.": "Dit agendapunt staat al in de laatste fase.",
         "The board evaluation was not found.": "De bestuursevaluatie is niet gevonden.",
-        "The evaluation report could not be stored because Files is unavailable.": "Het evaluatierapport kon niet worden opgeslagen omdat Bestanden niet beschikbaar is."
+        "The evaluation report could not be stored because Files is unavailable.": "Het evaluatierapport kon niet worden opgeslagen omdat Bestanden niet beschikbaar is.",
+        "The consultation was not found.": "De consultatie is niet gevonden.",
+        "The reaction was not found.": "De reactie is niet gevonden.",
+        "Your reaction could not be saved.": "Uw reactie kon niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4852,7 +4852,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Informational agenda items do not have a BOB phase.",
         "This agenda item is already in its final phase.": "This agenda item is already in its final phase.",
         "The board evaluation was not found.": "The board evaluation was not found.",
-        "The evaluation report could not be stored because Files is unavailable.": "The evaluation report could not be stored because Files is unavailable."
+        "The evaluation report could not be stored because Files is unavailable.": "The evaluation report could not be stored because Files is unavailable.",
+        "The consultation was not found.": "The consultation was not found.",
+        "The reaction was not found.": "The reaction was not found.",
+        "Your reaction could not be saved.": "Your reaction could not be saved."
     },
     "nplurals=2; plural=(n != 1);"
 )

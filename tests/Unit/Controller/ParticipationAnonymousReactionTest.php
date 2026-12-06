@@ -252,6 +252,29 @@ class ParticipationAnonymousReactionTest extends TestCase {
 	}//end testAnonymousReactionOnClosedConsultationStaysCoarse()
 
 	/**
+	 * An unexpected failure on this public endpoint answers with a fixed
+	 * sentence: its own text (storage or database detail) never reaches an
+	 * anonymous caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public function testAnonymousReactionUnexpectedFailureRelaysNoInternals(): void {
+		$this->intakeService->method('submitReaction')
+			->willThrowException(new \LogicException('SQLSTATE[23505]: oc_openregister_objects'));
+
+		$response = $this->controller->submitAnonymousReaction(
+			consultationId: 'consultation-1',
+			body: 'Reactie.'
+		);
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['message' => 'Your reaction could not be saved.'], $response->getData());
+
+	}//end testAnonymousReactionUnexpectedFailureRelaysNoInternals()
+
+	/**
 	 * The `body` parameter defaults to an empty string, so a request that omits
 	 * it entirely reaches the service (which validates) rather than raising an
 	 * ArgumentCountError out of the router.

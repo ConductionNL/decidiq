@@ -4850,7 +4850,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Tractandas infurmativas n'han nagina fasa BOB.",
         "This agenda item is already in its final phase.": "Questa tractanda è gia en sia ultima fasa.",
         "The board evaluation was not found.": "L'evaluaziun dal gremi n'è betg vegnida chattada.",
-        "The evaluation report could not be stored because Files is unavailable.": "Il rapport d'evaluaziun n'ha betg pudì vegnir memorisà, perquai che Datotecas n'è betg disponibel."
+        "The evaluation report could not be stored because Files is unavailable.": "Il rapport d'evaluaziun n'ha betg pudì vegnir memorisà, perquai che Datotecas n'è betg disponibel.",
+        "The consultation was not found.": "La consultaziun n'è betg vegnida chattada.",
+        "The reaction was not found.": "La reacziun n'è betg vegnida chattada.",
+        "Your reaction could not be saved.": "Vossa reacziun n'ha betg pudì vegnir memorisada."
     },
     "nplurals=1; plural=0;"
 )

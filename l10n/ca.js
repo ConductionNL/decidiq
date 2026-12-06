@@ -4852,7 +4852,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Els punts informatius de l'ordre del dia no tenen fase BOB.",
         "This agenda item is already in its final phase.": "Aquest punt de l'ordre del dia ja és a la seva darrera fase.",
         "The board evaluation was not found.": "No s'ha trobat l'avaluació de l'òrgan.",
-        "The evaluation report could not be stored because Files is unavailable.": "No s'ha pogut desar l'informe d'avaluació perquè Fitxers no està disponible."
+        "The evaluation report could not be stored because Files is unavailable.": "No s'ha pogut desar l'informe d'avaluació perquè Fitxers no està disponible.",
+        "The consultation was not found.": "No s'ha trobat la consulta.",
+        "The reaction was not found.": "No s'ha trobat la reacció.",
+        "Your reaction could not be saved.": "No s'ha pogut desar la vostra reacció."
     },
     "nplurals=2; plural=(n != 1);"
 )

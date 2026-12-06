@@ -4881,7 +4881,10 @@ OC.L10N.register(
         "Informational agenda items do not have a BOB phase.": "Τα ενημερωτικά θέματα της ημερήσιας διάταξης δεν έχουν φάση BOB.",
         "This agenda item is already in its final phase.": "Αυτό το θέμα της ημερήσιας διάταξης βρίσκεται ήδη στην τελευταία του φάση.",
         "The board evaluation was not found.": "Η αξιολόγηση του οργάνου δεν βρέθηκε.",
-        "The evaluation report could not be stored because Files is unavailable.": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς αξιολόγησης, επειδή τα Αρχεία δεν είναι διαθέσιμα."
+        "The evaluation report could not be stored because Files is unavailable.": "Δεν ήταν δυνατή η αποθήκευση της αναφοράς αξιολόγησης, επειδή τα Αρχεία δεν είναι διαθέσιμα.",
+        "The consultation was not found.": "Η διαβούλευση δεν βρέθηκε.",
+        "The reaction was not found.": "Η αντίδραση δεν βρέθηκε.",
+        "Your reaction could not be saved.": "Η αντίδρασή σας δεν ήταν δυνατό να αποθηκευτεί."
     },
     "nplurals=2; plural=(n != 1);"
 )
