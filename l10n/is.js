@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Viðbrögðin fundust ekki.",
         "Your reaction could not be saved.": "Ekki tókst að vista viðbrögðin þín.",
         "The participatory budget was not found.": "Þátttökufjárhagsáætlunin fannst ekki.",
-        "The budget proposal was not found.": "Fjárhagstillagan fannst ekki."
+        "The budget proposal was not found.": "Fjárhagstillagan fannst ekki.",
+        "Amendment not found.": "Breytingartillagan fannst ekki.",
+        "This amendment has already been decided.": "Þegar hefur verið tekin ákvörðun um þessa breytingartillögu."
     },
     "nplurals=2; plural=(n != 1);"
 )

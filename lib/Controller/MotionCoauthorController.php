@@ -32,6 +32,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -48,6 +49,7 @@ class MotionCoauthorController extends Controller {
 	 * @param MotionCoauthorServiceInterface $coauthorService Co-author service
 	 * @param IUserSession $userSession Current user session
 	 * @param IGroupManager $groupManager Group manager (for admin checks)
+	 * @param IL10N|null $l10n Translates the relayed refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
 	 */
@@ -56,9 +58,21 @@ class MotionCoauthorController extends Controller {
 		private readonly MotionCoauthorServiceInterface $coauthorService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A relayed refusal in the reader's language.
+	 *
+	 * @param string $text The English source the service threw.
+	 *
+	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Add a coauthor to a motion.
@@ -251,9 +265,9 @@ class MotionCoauthorController extends Controller {
 		try {
 			return new JSONResponse($call());
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $runtimeStatus);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $runtimeStatus);
 		}
 	}//end serviceAnswer()
 }//end class

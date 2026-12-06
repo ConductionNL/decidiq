@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reakcija netika atrasta.",
         "Your reaction could not be saved.": "Jūsu reakciju neizdevās saglabāt.",
         "The participatory budget was not found.": "Līdzdalības budžets netika atrasts.",
-        "The budget proposal was not found.": "Budžeta priekšlikums netika atrasts."
+        "The budget proposal was not found.": "Budžeta priekšlikums netika atrasts.",
+        "Amendment not found.": "Grozījums netika atrasts.",
+        "This amendment has already been decided.": "Par šo grozījumu jau ir pieņemts lēmums."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

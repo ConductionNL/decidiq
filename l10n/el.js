@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Η αντίδραση δεν βρέθηκε.",
         "Your reaction could not be saved.": "Η αντίδρασή σας δεν ήταν δυνατό να αποθηκευτεί.",
         "The participatory budget was not found.": "Ο συμμετοχικός προϋπολογισμός δεν βρέθηκε.",
-        "The budget proposal was not found.": "Η πρόταση προϋπολογισμού δεν βρέθηκε."
+        "The budget proposal was not found.": "Η πρόταση προϋπολογισμού δεν βρέθηκε.",
+        "Amendment not found.": "Η τροπολογία δεν βρέθηκε.",
+        "This amendment has already been decided.": "Για αυτή την τροπολογία έχει ήδη ληφθεί απόφαση."
     },
     "nplurals=2; plural=(n != 1);"
 )

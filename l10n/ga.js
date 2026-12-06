@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Níor aimsíodh an freagra.",
         "Your reaction could not be saved.": "Níorbh fhéidir do fhreagra a shábháil.",
         "The participatory budget was not found.": "Níor aimsíodh an buiséad rannpháirtíochta.",
-        "The budget proposal was not found.": "Níor aimsíodh an togra buiséid."
+        "The budget proposal was not found.": "Níor aimsíodh an togra buiséid.",
+        "Amendment not found.": "Níor aimsíodh an leasú.",
+        "This amendment has already been decided.": "Rinneadh cinneadh ar an leasú seo cheana."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

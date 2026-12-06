@@ -325,7 +325,7 @@ class MotionAmendmentServiceTest extends TestCase {
 	public function testApplyAmendmentRefusesANonAmendment(): void {
 		$service = $this->buildService(store: ['a1' => ['id' => 'a1', 'decisionType' => 'motion']]);
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Amendment a1 not found');
+		$this->expectExceptionMessage('Amendment not found.');
 		$service->applyAmendment(motionId: 'm1', amendmentId: 'a1');
 
 	}//end testApplyAmendmentRefusesANonAmendment()

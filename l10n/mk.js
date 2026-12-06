@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "Реакцијата не е пронајдена.",
         "Your reaction could not be saved.": "Вашата реакција не можеше да се зачува.",
         "The participatory budget was not found.": "Партиципативниот буџет не е пронајден.",
-        "The budget proposal was not found.": "Буџетскиот предлог не е пронајден."
+        "The budget proposal was not found.": "Буџетскиот предлог не е пронајден.",
+        "Amendment not found.": "Амандманот не е пронајден.",
+        "This amendment has already been decided.": "За овој амандман веќе е одлучено."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

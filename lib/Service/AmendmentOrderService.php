@@ -178,7 +178,7 @@ class AmendmentOrderService {
 		// this id is not an amendment. An absent object has no discriminator, so
 		// the single check covers both.
 		if (($amendment['decisionType'] ?? null) !== 'amendment') {
-			throw new RuntimeException("Amendment {$amendmentId} not found");
+			throw new RuntimeException('Amendment not found.');
 		}
 
 		$parentMotionId = $this->resolveParentMotionId(amendment: $amendment);
@@ -214,7 +214,7 @@ class AmendmentOrderService {
 
 		// All siblings decided yet this one undecided was not encountered —
 		// only possible when the requested amendment is itself already decided.
-		throw new RuntimeException("Amendment {$amendmentId} has already been decided");
+		throw new RuntimeException('This amendment has already been decided.');
 	}//end assertAmendmentIsNext()
 
 	/**

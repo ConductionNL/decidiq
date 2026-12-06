@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reacția nu a fost găsită.",
         "Your reaction could not be saved.": "Reacția dvs. nu a putut fi salvată.",
         "The participatory budget was not found.": "Bugetul participativ nu a fost găsit.",
-        "The budget proposal was not found.": "Propunerea de buget nu a fost găsită."
+        "The budget proposal was not found.": "Propunerea de buget nu a fost găsită.",
+        "Amendment not found.": "Amendamentul nu a fost găsit.",
+        "This amendment has already been decided.": "Acest amendament a fost deja decis."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

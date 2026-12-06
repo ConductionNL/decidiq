@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "Odziva ni bilo mogoče najti.",
         "Your reaction could not be saved.": "Vašega odziva ni bilo mogoče shraniti.",
         "The participatory budget was not found.": "Participativnega proračuna ni bilo mogoče najti.",
-        "The budget proposal was not found.": "Proračunskega predloga ni bilo mogoče najti."
+        "The budget proposal was not found.": "Proračunskega predloga ni bilo mogoče najti.",
+        "Amendment not found.": "Amandmaja ni bilo mogoče najti.",
+        "This amendment has already been decided.": "O tem amandmaju je že odločeno."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

@@ -4855,7 +4855,9 @@ OC.L10N.register(
         "The reaction was not found.": "La reacziun n'è betg vegnida chattada.",
         "Your reaction could not be saved.": "Vossa reacziun n'ha betg pudì vegnir memorisada.",
         "The participatory budget was not found.": "Il budget participativ n'è betg vegnì chattà.",
-        "The budget proposal was not found.": "La proposta da budget n'è betg vegnida chattada."
+        "The budget proposal was not found.": "La proposta da budget n'è betg vegnida chattada.",
+        "Amendment not found.": "L'amendament n'è betg vegnì chattà.",
+        "This amendment has already been decided.": "Davart quest amendament è gia vegnì decidì."
     },
     "nplurals=1; plural=0;"
 )

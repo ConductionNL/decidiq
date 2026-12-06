@@ -4857,7 +4857,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reaktionen hittades inte.",
         "Your reaction could not be saved.": "Din reaktion kunde inte sparas.",
         "The participatory budget was not found.": "Medborgarbudgeten hittades inte.",
-        "The budget proposal was not found.": "Budgetförslaget hittades inte."
+        "The budget proposal was not found.": "Budgetförslaget hittades inte.",
+        "Amendment not found.": "Ändringsförslaget hittades inte.",
+        "This amendment has already been decided.": "Ändringsförslaget har redan avgjorts."
     },
     "nplurals=2; plural=(n != 1);"
 )

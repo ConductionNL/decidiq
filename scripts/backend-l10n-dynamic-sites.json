@@ -472,6 +472,10 @@
 		"lib/Controller/MotionController.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences MotionService, MotionAmendmentService, MotionForwardingService and AmendmentOrderService throw (a message built at runtime has no catalogue entry and stays English)"
+		},
+		"lib/Controller/MotionCoauthorController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MotionCoauthorService throws (a message built at runtime has no catalogue entry and stays English)"
 		}
 	}
 }

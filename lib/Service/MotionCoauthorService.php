@@ -94,7 +94,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
 	private function findMotion(string $motionId): array {
-		return ($this->motionOrNull(motionId: $motionId) ?? throw new RuntimeException("Motion $motionId not found"));
+		return ($this->motionOrNull(motionId: $motionId) ?? throw new RuntimeException('Motion not found.'));
 	}//end findMotion()
 
 	/**

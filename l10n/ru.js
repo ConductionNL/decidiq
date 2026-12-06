@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Отзыв не найден.",
         "Your reaction could not be saved.": "Не удалось сохранить ваш отзыв.",
         "The participatory budget was not found.": "Партисипативный бюджет не найден.",
-        "The budget proposal was not found.": "Бюджетное предложение не найдено."
+        "The budget proposal was not found.": "Бюджетное предложение не найдено.",
+        "Amendment not found.": "Поправка не найдена.",
+        "This amendment has already been decided.": "По этой поправке уже принято решение."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

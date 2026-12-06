@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "La réaction est introuvable.",
         "Your reaction could not be saved.": "Votre réaction n'a pas pu être enregistrée.",
         "The participatory budget was not found.": "Le budget participatif est introuvable.",
-        "The budget proposal was not found.": "La proposition budgétaire est introuvable."
+        "The budget proposal was not found.": "La proposition budgétaire est introuvable.",
+        "Amendment not found.": "Amendement introuvable.",
+        "This amendment has already been decided.": "Cet amendement a déjà fait l'objet d'une décision."
     },
     "nplurals=2; plural=(n > 1);"
 )

@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Tepki bulunamadı.",
         "Your reaction could not be saved.": "Tepkiniz kaydedilemedi.",
         "The participatory budget was not found.": "Katılımcı bütçe bulunamadı.",
-        "The budget proposal was not found.": "Bütçe önerisi bulunamadı."
+        "The budget proposal was not found.": "Bütçe önerisi bulunamadı.",
+        "Amendment not found.": "Değişiklik önergesi bulunamadı.",
+        "This amendment has already been decided.": "Bu değişiklik önergesi hakkında zaten karar verildi."
     },
     "nplurals=1; plural=0;"
 )

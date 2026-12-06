@@ -4886,7 +4886,9 @@ OC.L10N.register(
         "The reaction was not found.": "Reakcija nerasta.",
         "Your reaction could not be saved.": "Jūsų reakcijos nepavyko išsaugoti.",
         "The participatory budget was not found.": "Dalyvaujamasis biudžetas nerastas.",
-        "The budget proposal was not found.": "Biudžeto pasiūlymas nerastas."
+        "The budget proposal was not found.": "Biudžeto pasiūlymas nerastas.",
+        "Amendment not found.": "Pataisa nerasta.",
+        "This amendment has already been decided.": "Dėl šios pataisos jau priimtas sprendimas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
