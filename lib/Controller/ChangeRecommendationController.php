@@ -99,7 +99,7 @@ class ChangeRecommendationController extends Controller {
 		try {
 			return new JSONResponse($this->recommendations->accept(recommendationId: $id, deciderUid: $this->uid()));
 		} catch (ChangeRecommendationRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 	}//end accept()
 
@@ -122,7 +122,7 @@ class ChangeRecommendationController extends Controller {
 		try {
 			return new JSONResponse(['recommendation' => $this->recommendations->reject(recommendationId: $id, deciderUid: $this->uid())]);
 		} catch (ChangeRecommendationRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 	}//end reject()
 

@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Zakres musi mieć wartość document, item albo decision.",
         "This ground is no longer in use. Choose another ground.": "Ta podstawa nie jest już używana. Wybierz inną podstawę.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Tę podstawę musi zatwierdzić gremium, zanim ograniczenie będzie można uchylić.",
-        "This restriction is no longer in force.": "To ograniczenie już nie obowiązuje."
+        "This restriction is no longer in force.": "To ograniczenie już nie obowiązuje.",
+        "Motion not found": "Nie znaleziono wniosku",
+        "The motion text can no longer be changed": "Tekstu wniosku nie można już zmienić",
+        "The passage has changed since this recommendation was made": "Fragment zmienił się od czasu wydania tego zalecenia",
+        "This recommendation has already been decided": "O tym zaleceniu już zdecydowano",
+        "This recommendation is already in the motion text": "To zalecenie jest już w tekście wniosku",
+        "This recommendation names no passage to replace": "To zalecenie nie wskazuje fragmentu do zastąpienia"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

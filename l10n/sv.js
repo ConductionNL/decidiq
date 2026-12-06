@@ -4832,7 +4832,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Omfattningen måste vara document, item eller decision.",
         "This ground is no longer in use. Choose another ground.": "Den här grunden används inte längre. Välj en annan grund.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Den här grunden måste ratificeras av församlingen innan begränsningen kan hävas.",
-        "This restriction is no longer in force.": "Denna begränsning gäller inte längre."
+        "This restriction is no longer in force.": "Denna begränsning gäller inte längre.",
+        "Motion not found": "Motionen hittades inte",
+        "The motion text can no longer be changed": "Motionstexten kan inte längre ändras",
+        "The passage has changed since this recommendation was made": "Avsnittet har ändrats sedan den här rekommendationen gjordes",
+        "This recommendation has already been decided": "Den här rekommendationen är redan avgjord",
+        "This recommendation is already in the motion text": "Den här rekommendationen finns redan i motionstexten",
+        "This recommendation names no passage to replace": "Den här rekommendationen anger inget avsnitt att ersätta"
     },
     "nplurals=2; plural=(n != 1);"
 )

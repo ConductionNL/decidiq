@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Umfangið verður að vera document, item eða decision.",
         "This ground is no longer in use. Choose another ground.": "Þessi grundvöllur er ekki lengur notaður. Veldu annan grundvöll.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Ráðið þarf að staðfesta þennan grundvöll áður en hægt er að aflétta takmörkuninni.",
-        "This restriction is no longer in force.": "Þessi takmörkun er ekki lengur í gildi."
+        "This restriction is no longer in force.": "Þessi takmörkun er ekki lengur í gildi.",
+        "Motion not found": "Tillaga fannst ekki",
+        "The motion text can no longer be changed": "Ekki er lengur hægt að breyta texta tillögunnar",
+        "The passage has changed since this recommendation was made": "Kaflinn hefur breyst síðan þessi ráðlegging var gerð",
+        "This recommendation has already been decided": "Þegar hefur verið tekin ákvörðun um þessa ráðleggingu",
+        "This recommendation is already in the motion text": "Þessi ráðlegging er þegar í texta tillögunnar",
+        "This recommendation names no passage to replace": "Þessi ráðlegging tilgreinir engan kafla til að skipta út"
     },
     "nplurals=2; plural=(n != 1);"
 )

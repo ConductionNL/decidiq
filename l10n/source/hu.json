@@ -4872,7 +4872,13 @@
         "The scope must be document, item or decision.": "A hatókörnek document, item vagy decision értékűnek kell lennie.",
         "This ground is no longer in use. Choose another ground.": "Ez a jogalap már nincs használatban. Válasszon másik jogalapot.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Ezt a jogalapot a testületnek meg kell erősítenie, mielőtt a korlátozás feloldható.",
-        "This restriction is no longer in force.": "Ez a korlátozás már nincs hatályban."
+        "This restriction is no longer in force.": "Ez a korlátozás már nincs hatályban.",
+        "Motion not found": "Az indítvány nem található",
+        "The motion text can no longer be changed": "Az indítvány szövege már nem módosítható",
+        "The passage has changed since this recommendation was made": "A szakasz megváltozott a javaslat óta",
+        "This recommendation has already been decided": "Erről a javaslatról már döntöttek",
+        "This recommendation is already in the motion text": "Ez a javaslat már szerepel az indítvány szövegében",
+        "This recommendation names no passage to replace": "Ez a javaslat nem nevez meg cserélendő szakaszt"
     },
     "plurals": null
 }

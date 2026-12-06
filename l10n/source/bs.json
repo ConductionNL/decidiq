@@ -4847,7 +4847,13 @@
         "The scope must be document, item or decision.": "Obim mora biti document, item ili decision.",
         "This ground is no longer in use. Choose another ground.": "Ovaj osnov se više ne koristi. Odaberite drugi osnov.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Vijeće mora potvrditi ovaj osnov prije nego što se ograničenje može ukinuti.",
-        "This restriction is no longer in force.": "Ovo ograničenje više nije na snazi."
+        "This restriction is no longer in force.": "Ovo ograničenje više nije na snazi.",
+        "Motion not found": "Prijedlog nije pronađen",
+        "The motion text can no longer be changed": "Tekst prijedloga više se ne može mijenjati",
+        "The passage has changed since this recommendation was made": "Odlomak se promijenio otkako je data ova preporuka",
+        "This recommendation has already been decided": "O ovoj preporuci je već odlučeno",
+        "This recommendation is already in the motion text": "Ova preporuka je već u tekstu prijedloga",
+        "This recommendation names no passage to replace": "Ova preporuka ne navodi odlomak za zamjenu"
     },
     "plurals": null
 }

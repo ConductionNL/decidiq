@@ -4872,7 +4872,13 @@
         "The scope must be document, item or decision.": "Обхватът трябва да е document, item или decision.",
         "This ground is no longer in use. Choose another ground.": "Това основание вече не се използва. Изберете друго основание.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Това основание трябва да бъде потвърдено от органа, преди ограничението да може да бъде отменено.",
-        "This restriction is no longer in force.": "Това ограничение вече не е в сила."
+        "This restriction is no longer in force.": "Това ограничение вече не е в сила.",
+        "Motion not found": "Предложението не е намерено",
+        "The motion text can no longer be changed": "Текстът на предложението вече не може да се променя",
+        "The passage has changed since this recommendation was made": "Пасажът се е променил, откакто е направена тази препоръка",
+        "This recommendation has already been decided": "По тази препоръка вече е решено",
+        "This recommendation is already in the motion text": "Тази препоръка вече е в текста на предложението",
+        "This recommendation names no passage to replace": "Тази препоръка не посочва пасаж за замяна"
     },
     "plurals": null
 }

@@ -5231,7 +5231,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "De reikwijdte moet document, item of decision zijn.",
         "This ground is no longer in use. Choose another ground.": "Deze grond wordt niet meer gebruikt. Kies een andere grond.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Deze grond moet door het orgaan worden bekrachtigd voordat de geheimhouding kan worden opgeheven.",
-        "This restriction is no longer in force.": "Deze geheimhouding is niet meer van kracht."
+        "This restriction is no longer in force.": "Deze geheimhouding is niet meer van kracht.",
+        "Motion not found": "Motie niet gevonden",
+        "The motion text can no longer be changed": "De motietekst kan niet meer worden gewijzigd",
+        "The passage has changed since this recommendation was made": "De passage is gewijzigd sinds deze aanbeveling is gedaan",
+        "This recommendation has already been decided": "Over deze aanbeveling is al besloten",
+        "This recommendation is already in the motion text": "Deze aanbeveling staat al in de motietekst",
+        "This recommendation names no passage to replace": "Deze aanbeveling noemt geen passage om te vervangen"
     },
     "nplurals=2; plural=(n != 1);"
 )

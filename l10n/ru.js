@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Охват должен быть document, item или decision.",
         "This ground is no longer in use. Choose another ground.": "Это основание больше не используется. Выберите другое основание.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Это основание должна утвердить коллегия, прежде чем ограничение можно будет снять.",
-        "This restriction is no longer in force.": "Это ограничение больше не действует."
+        "This restriction is no longer in force.": "Это ограничение больше не действует.",
+        "Motion not found": "Ходатайство не найдено",
+        "The motion text can no longer be changed": "Текст ходатайства больше нельзя изменить",
+        "The passage has changed since this recommendation was made": "Фрагмент изменился с момента этой рекомендации",
+        "This recommendation has already been decided": "По этой рекомендации уже принято решение",
+        "This recommendation is already in the motion text": "Эта рекомендация уже есть в тексте ходатайства",
+        "This recommendation names no passage to replace": "Эта рекомендация не указывает фрагмент для замены"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

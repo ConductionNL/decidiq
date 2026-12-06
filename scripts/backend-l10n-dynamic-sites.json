@@ -239,7 +239,7 @@
 		},
 		"lib/Controller/ChangeRecommendationController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences ChangeRecommendationService throws as ChangeRecommendationRefusedException"
 		},
 		"lib/Controller/CitizenAdviceController.php::translate::$text": {
 			"source": "tree",

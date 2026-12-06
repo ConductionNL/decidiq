@@ -655,7 +655,13 @@
         "The scope must be document, item or decision.": "Caithfidh an raon a bheith document, item nó decision.",
         "This ground is no longer in use. Choose another ground.": "Níl an foras seo in úsáid a thuilleadh. Roghnaigh foras eile.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Caithfidh an comhlacht an foras seo a dhaingniú sular féidir an srian a ardú.",
-        "This restriction is no longer in force.": "Níl an srian seo i bhfeidhm a thuilleadh."
+        "This restriction is no longer in force.": "Níl an srian seo i bhfeidhm a thuilleadh.",
+        "Motion not found": "Níor aimsíodh an rún",
+        "The motion text can no longer be changed": "Ní féidir téacs an rúin a athrú a thuilleadh",
+        "The passage has changed since this recommendation was made": "Tá an sliocht athraithe ó rinneadh an moladh seo",
+        "This recommendation has already been decided": "Tá cinneadh déanta cheana faoin moladh seo",
+        "This recommendation is already in the motion text": "Tá an moladh seo i dtéacs an rúin cheana",
+        "This recommendation names no passage to replace": "Ní ainmníonn an moladh seo sliocht le hathsholáthar"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

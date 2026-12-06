@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Der Umfang muss document, item oder decision sein.",
         "This ground is no longer in use. Choose another ground.": "Dieser Grund wird nicht mehr verwendet. Wählen Sie einen anderen Grund.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Dieser Grund muss vom Gremium bestätigt werden, bevor die Vertraulichkeit aufgehoben werden kann.",
-        "This restriction is no longer in force.": "Diese Vertraulichkeit ist nicht mehr in Kraft."
+        "This restriction is no longer in force.": "Diese Vertraulichkeit ist nicht mehr in Kraft.",
+        "Motion not found": "Antrag nicht gefunden",
+        "The motion text can no longer be changed": "Der Antragstext kann nicht mehr geändert werden",
+        "The passage has changed since this recommendation was made": "Die Passage hat sich geändert, seit diese Empfehlung gemacht wurde",
+        "This recommendation has already been decided": "Über diese Empfehlung wurde bereits entschieden",
+        "This recommendation is already in the motion text": "Diese Empfehlung steht bereits im Antragstext",
+        "This recommendation names no passage to replace": "Diese Empfehlung nennt keine zu ersetzende Passage"
     },
     "nplurals=2; plural=(n != 1);"
 )

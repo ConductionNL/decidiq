@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Tvērumam jābūt document, item vai decision.",
         "This ground is no longer in use. Choose another ground.": "Šis pamats vairs netiek izmantots. Izvēlieties citu pamatu.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Institūcijai šis pamats jāapstiprina, pirms ierobežojumu var atcelt.",
-        "This restriction is no longer in force.": "Šis ierobežojums vairs nav spēkā."
+        "This restriction is no longer in force.": "Šis ierobežojums vairs nav spēkā.",
+        "Motion not found": "Priekšlikums nav atrasts",
+        "The motion text can no longer be changed": "Priekšlikuma tekstu vairs nevar mainīt",
+        "The passage has changed since this recommendation was made": "Fragments ir mainījies kopš šī ieteikuma sniegšanas",
+        "This recommendation has already been decided": "Par šo ieteikumu jau ir lemts",
+        "This recommendation is already in the motion text": "Šis ieteikums jau ir priekšlikuma tekstā",
+        "This recommendation names no passage to replace": "Šis ieteikums nenorāda aizstājamo fragmentu"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

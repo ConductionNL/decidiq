@@ -4872,7 +4872,13 @@
         "The scope must be document, item or decision.": "La portée doit être document, item ou decision.",
         "This ground is no longer in use. Choose another ground.": "Ce motif n'est plus utilisé. Choisissez un autre motif.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Ce motif doit être ratifié par l'instance avant que la restriction puisse être levée.",
-        "This restriction is no longer in force.": "Cette restriction n'est plus en vigueur."
+        "This restriction is no longer in force.": "Cette restriction n'est plus en vigueur.",
+        "Motion not found": "Motion introuvable",
+        "The motion text can no longer be changed": "Le texte de la motion ne peut plus être modifié",
+        "The passage has changed since this recommendation was made": "Le passage a changé depuis que cette recommandation a été faite",
+        "This recommendation has already been decided": "Cette recommandation a déjà été tranchée",
+        "This recommendation is already in the motion text": "Cette recommandation figure déjà dans le texte de la motion",
+        "This recommendation names no passage to replace": "Cette recommandation n'indique aucun passage à remplacer"
     },
     "plurals": null
 }

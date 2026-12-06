@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Domeniul trebuie să fie document, item sau decision.",
         "This ground is no longer in use. Choose another ground.": "Acest temei nu mai este folosit. Alegeți alt temei.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Acest temei trebuie ratificat de organism înainte ca restricția să poată fi ridicată.",
-        "This restriction is no longer in force.": "Această restricție nu mai este în vigoare."
+        "This restriction is no longer in force.": "Această restricție nu mai este în vigoare.",
+        "Motion not found": "Moțiunea nu a fost găsită",
+        "The motion text can no longer be changed": "Textul moțiunii nu mai poate fi modificat",
+        "The passage has changed since this recommendation was made": "Pasajul s-a schimbat de când a fost făcută această recomandare",
+        "This recommendation has already been decided": "S-a decis deja asupra acestei recomandări",
+        "This recommendation is already in the motion text": "Această recomandare este deja în textul moțiunii",
+        "This recommendation names no passage to replace": "Această recomandare nu indică niciun pasaj de înlocuit"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
