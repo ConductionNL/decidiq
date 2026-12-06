@@ -4845,7 +4845,19 @@
         "Only the agenda of a public meeting can be published.": "Ní féidir ach clár oibre cruinnithe phoiblí a fhoilsiú.",
         "Send the convocation of the meeting before you publish the agenda.": "Seol comóradh an chruinnithe sula bhfoilsíonn tú an clár oibre.",
         "Only approved minutes can be published.": "Ní féidir ach miontuairiscí ceadaithe a fhoilsiú.",
-        "The item was not found.": "Níor aimsíodh an mhír."
+        "The item was not found.": "Níor aimsíodh an mhír.",
+        "A test result is ok or problems": "Is ok nó problems toradh tástála",
+        "No test is running for this broadcast": "Níl aon tástáil ar siúl don chraoladh seo",
+        "Only a public meeting can be broadcast": "Ní féidir ach cruinniú poiblí a chraoladh",
+        "The broadcast has ended": "Tá an craoladh thart",
+        "Broadcast not found": "Craoladh gan aimsiú",
+        "Align the transcript with the agenda first": "Ailínigh an tras-scríbhinn leis an gclár oibre ar dtús",
+        "The caption file could not be written": "Níorbh fhéidir an comhad fotheideal a scríobh",
+        "Only the subtitles of a public meeting can be released": "Ní féidir ach fotheidil cruinnithe phoiblí a scaoileadh",
+        "Subtitles are released after the broadcast has ended": "Scaoiltear fotheidil tar éis don chraoladh críochnú",
+        "Make the subtitles first": "Déan na fotheidil ar dtús",
+        "The language must be a language code such as nl": "Caithfidh an teanga a bheith ina cód teanga, mar shampla nl",
+        "There is no finished transcript of this meeting": "Níl tras-scríbhinn chríochnaithe den chruinniú seo ann"
     },
     "plurals": null
 }

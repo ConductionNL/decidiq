@@ -4841,7 +4841,19 @@
         "Only the agenda of a public meeting can be published.": "Vain julkisen kokouksen esityslista voidaan julkaista.",
         "Send the convocation of the meeting before you publish the agenda.": "Lähetä kokouskutsu ennen kuin julkaiset esityslistan.",
         "Only approved minutes can be published.": "Vain hyväksytyt pöytäkirjat voidaan julkaista.",
-        "The item was not found.": "Kohdetta ei löytynyt."
+        "The item was not found.": "Kohdetta ei löytynyt.",
+        "A test result is ok or problems": "Testin tulos on ok tai problems",
+        "No test is running for this broadcast": "Tälle lähetykselle ei ole käynnissä testiä",
+        "Only a public meeting can be broadcast": "Vain julkisen kokouksen voi lähettää",
+        "The broadcast has ended": "Lähetys on päättynyt",
+        "Broadcast not found": "Lähetystä ei löydy",
+        "Align the transcript with the agenda first": "Kohdista litterointi ensin esityslistaan",
+        "The caption file could not be written": "Tekstitystiedostoa ei voitu kirjoittaa",
+        "Only the subtitles of a public meeting can be released": "Vain julkisen kokouksen tekstitykset voidaan julkaista",
+        "Subtitles are released after the broadcast has ended": "Tekstitykset julkaistaan lähetyksen päätyttyä",
+        "Make the subtitles first": "Tee tekstitykset ensin",
+        "The language must be a language code such as nl": "Kielen on oltava kielikoodi, esimerkiksi nl",
+        "There is no finished transcript of this meeting": "Tästä kokouksesta ei ole valmista litterointia"
     },
     "plurals": null
 }

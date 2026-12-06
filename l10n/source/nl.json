@@ -5211,7 +5211,19 @@
         "Only the agenda of a public meeting can be published.": "Alleen de agenda van een openbare vergadering kan worden gepubliceerd.",
         "Send the convocation of the meeting before you publish the agenda.": "Verstuur de oproeping voor de vergadering voordat je de agenda publiceert.",
         "Only approved minutes can be published.": "Alleen vastgestelde notulen kunnen worden gepubliceerd.",
-        "The item was not found.": "Het item is niet gevonden."
+        "The item was not found.": "Het item is niet gevonden.",
+        "A test result is ok or problems": "Een testresultaat is ok of problems",
+        "No test is running for this broadcast": "Er loopt geen test voor deze uitzending",
+        "Only a public meeting can be broadcast": "Alleen een openbare vergadering kan worden uitgezonden",
+        "The broadcast has ended": "De uitzending is afgelopen",
+        "Broadcast not found": "Uitzending niet gevonden",
+        "Align the transcript with the agenda first": "Koppel het transcript eerst aan de agenda",
+        "The caption file could not be written": "Het ondertitelbestand kon niet worden geschreven",
+        "Only the subtitles of a public meeting can be released": "Alleen de ondertitels van een openbare vergadering kunnen worden vrijgegeven",
+        "Subtitles are released after the broadcast has ended": "Ondertitels worden vrijgegeven nadat de uitzending is afgelopen",
+        "Make the subtitles first": "Maak eerst de ondertitels",
+        "The language must be a language code such as nl": "De taal moet een taalcode zijn, zoals nl",
+        "There is no finished transcript of this meeting": "Er is geen afgerond transcript van deze vergadering"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

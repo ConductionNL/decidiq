@@ -4798,7 +4798,19 @@
         "Only the agenda of a public meeting can be published.": "Mo la glista da tractandas d'ina radunanza publica po vegnir publitgada.",
         "Send the convocation of the meeting before you publish the agenda.": "Trametta la convocaziun da la radunanza avant che publitgar la glista da tractandas.",
         "Only approved minutes can be published.": "Mo protocols approvads pon vegnir publitgads.",
-        "The item was not found.": "L'element n'è betg vegnì chattà."
+        "The item was not found.": "L'element n'è betg vegnì chattà.",
+        "A test result is ok or problems": "In resultat dal test è ok u problems",
+        "No test is running for this broadcast": "Per questa emissiun na cuorra nagin test",
+        "Only a public meeting can be broadcast": "Mo ina radunanza publica po vegnir emessa",
+        "The broadcast has ended": "L'emissiun è terminada",
+        "Broadcast not found": "Emissiun betg chattada",
+        "Align the transcript with the agenda first": "Coordinescha l'emprim la transcripziun cun la glista da tractandas",
+        "The caption file could not be written": "La datoteca da subtitels n'ha betg pudì vegnir scritta",
+        "Only the subtitles of a public meeting can be released": "Mo ils subtitels d'ina radunanza publica pon vegnir publitgads",
+        "Subtitles are released after the broadcast has ended": "Ils subtitels vegnan publitgads suenter la fin da l'emissiun",
+        "Make the subtitles first": "Fa l'emprim ils subtitels",
+        "The language must be a language code such as nl": "La lingua sto esser in code da lingua, sco nl",
+        "There is no finished transcript of this meeting": "I na dat nagina transcripziun terminada da questa radunanza"
     },
     "plurals": null
 }

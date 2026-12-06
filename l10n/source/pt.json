@@ -4841,7 +4841,19 @@
         "Only the agenda of a public meeting can be published.": "Só a ordem de trabalhos de uma reunião pública pode ser publicada.",
         "Send the convocation of the meeting before you publish the agenda.": "Envie a convocatória da reunião antes de publicar a ordem de trabalhos.",
         "Only approved minutes can be published.": "Só atas aprovadas podem ser publicadas.",
-        "The item was not found.": "O item não foi encontrado."
+        "The item was not found.": "O item não foi encontrado.",
+        "A test result is ok or problems": "Um resultado de teste é ok ou problems",
+        "No test is running for this broadcast": "Não há nenhum teste em curso para esta transmissão",
+        "Only a public meeting can be broadcast": "Só uma reunião pública pode ser transmitida",
+        "The broadcast has ended": "A transmissão terminou",
+        "Broadcast not found": "Transmissão não encontrada",
+        "Align the transcript with the agenda first": "Alinhe primeiro a transcrição com a ordem de trabalhos",
+        "The caption file could not be written": "Não foi possível gravar o ficheiro de legendas",
+        "Only the subtitles of a public meeting can be released": "Só as legendas de uma reunião pública podem ser publicadas",
+        "Subtitles are released after the broadcast has ended": "As legendas são publicadas depois de a transmissão terminar",
+        "Make the subtitles first": "Crie primeiro as legendas",
+        "The language must be a language code such as nl": "O idioma tem de ser um código de idioma, como nl",
+        "There is no finished transcript of this meeting": "Não existe uma transcrição concluída desta reunião"
     },
     "plurals": null
 }

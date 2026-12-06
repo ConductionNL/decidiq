@@ -620,7 +620,19 @@
         "Only the agenda of a public meeting can be published.": "Nur die Tagesordnung einer öffentlichen Sitzung kann veröffentlicht werden.",
         "Send the convocation of the meeting before you publish the agenda.": "Versenden Sie die Einberufung der Sitzung, bevor Sie die Tagesordnung veröffentlichen.",
         "Only approved minutes can be published.": "Nur genehmigte Protokolle können veröffentlicht werden.",
-        "The item was not found.": "Das Element wurde nicht gefunden."
+        "The item was not found.": "Das Element wurde nicht gefunden.",
+        "A test result is ok or problems": "Ein Testergebnis ist ok oder problems",
+        "No test is running for this broadcast": "Für diese Übertragung läuft kein Test",
+        "Only a public meeting can be broadcast": "Nur eine öffentliche Sitzung kann übertragen werden",
+        "The broadcast has ended": "Die Übertragung ist beendet",
+        "Broadcast not found": "Übertragung nicht gefunden",
+        "Align the transcript with the agenda first": "Ordnen Sie das Transkript zuerst der Tagesordnung zu",
+        "The caption file could not be written": "Die Untertiteldatei konnte nicht geschrieben werden",
+        "Only the subtitles of a public meeting can be released": "Nur die Untertitel einer öffentlichen Sitzung können freigegeben werden",
+        "Subtitles are released after the broadcast has ended": "Untertitel werden freigegeben, nachdem die Übertragung beendet ist",
+        "Make the subtitles first": "Erstellen Sie zuerst die Untertitel",
+        "The language must be a language code such as nl": "Die Sprache muss ein Sprachcode sein, zum Beispiel nl",
+        "There is no finished transcript of this meeting": "Es gibt kein fertiges Transkript dieser Sitzung"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

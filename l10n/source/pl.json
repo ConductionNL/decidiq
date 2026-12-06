@@ -4845,7 +4845,19 @@
         "Only the agenda of a public meeting can be published.": "Opublikować można tylko porządek obrad posiedzenia jawnego.",
         "Send the convocation of the meeting before you publish the agenda.": "Wyślij zawiadomienie o posiedzeniu, zanim opublikujesz porządek obrad.",
         "Only approved minutes can be published.": "Opublikować można tylko zatwierdzone protokoły.",
-        "The item was not found.": "Nie znaleziono elementu."
+        "The item was not found.": "Nie znaleziono elementu.",
+        "A test result is ok or problems": "Wynik testu to ok albo problems",
+        "No test is running for this broadcast": "Dla tej transmisji nie trwa żaden test",
+        "Only a public meeting can be broadcast": "Transmitować można tylko spotkanie jawne",
+        "The broadcast has ended": "Transmisja się zakończyła",
+        "Broadcast not found": "Nie znaleziono transmisji",
+        "Align the transcript with the agenda first": "Najpierw dopasuj transkrypcję do porządku obrad",
+        "The caption file could not be written": "Nie udało się zapisać pliku napisów",
+        "Only the subtitles of a public meeting can be released": "Udostępnić można tylko napisy ze spotkania jawnego",
+        "Subtitles are released after the broadcast has ended": "Napisy są udostępniane po zakończeniu transmisji",
+        "Make the subtitles first": "Najpierw utwórz napisy",
+        "The language must be a language code such as nl": "Język musi być kodem języka, np. nl",
+        "There is no finished transcript of this meeting": "Nie ma gotowej transkrypcji tego spotkania"
     },
     "plurals": null
 }

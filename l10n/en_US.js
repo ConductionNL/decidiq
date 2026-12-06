@@ -4801,7 +4801,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Only the agenda of a public meeting can be published.",
         "Send the convocation of the meeting before you publish the agenda.": "Send the convocation of the meeting before you publish the agenda.",
         "Only approved minutes can be published.": "Only approved minutes can be published.",
-        "The item was not found.": "The item was not found."
+        "The item was not found.": "The item was not found.",
+        "A test result is ok or problems": "A test result is ok or problems",
+        "No test is running for this broadcast": "No test is running for this broadcast",
+        "Only a public meeting can be broadcast": "Only a public meeting can be broadcast",
+        "The broadcast has ended": "The broadcast has ended",
+        "Broadcast not found": "Broadcast not found",
+        "Align the transcript with the agenda first": "Align the transcript with the agenda first",
+        "The caption file could not be written": "The caption file could not be written",
+        "Only the subtitles of a public meeting can be released": "Only the subtitles of a public meeting can be released",
+        "Subtitles are released after the broadcast has ended": "Subtitles are released after the broadcast has ended",
+        "Make the subtitles first": "Make the subtitles first",
+        "The language must be a language code such as nl": "The language must be a language code such as nl",
+        "There is no finished transcript of this meeting": "There is no finished transcript of this meeting"
     },
     "nplurals=2; plural=(n != 1);"
 )

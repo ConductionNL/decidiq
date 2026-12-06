@@ -4816,7 +4816,19 @@
         "Only the agenda of a public meeting can be published.": "Može se objaviti samo dnevni red javne sjednice.",
         "Send the convocation of the meeting before you publish the agenda.": "Pošaljite poziv za sjednicu prije nego što objavite dnevni red.",
         "Only approved minutes can be published.": "Mogu se objaviti samo usvojeni zapisnici.",
-        "The item was not found.": "Stavka nije pronađena."
+        "The item was not found.": "Stavka nije pronađena.",
+        "A test result is ok or problems": "Rezultat testa je ok ili problems",
+        "No test is running for this broadcast": "Za ovaj prijenos ne traje nijedan test",
+        "Only a public meeting can be broadcast": "Prenositi se može samo javna sjednica",
+        "The broadcast has ended": "Prijenos je završen",
+        "Broadcast not found": "Prijenos nije pronađen",
+        "Align the transcript with the agenda first": "Prvo uskladite transkript s dnevnim redom",
+        "The caption file could not be written": "Datoteku titlova nije bilo moguće zapisati",
+        "Only the subtitles of a public meeting can be released": "Mogu se objaviti samo titlovi javne sjednice",
+        "Subtitles are released after the broadcast has ended": "Titlovi se objavljuju nakon završetka prijenosa",
+        "Make the subtitles first": "Prvo napravite titlove",
+        "The language must be a language code such as nl": "Jezik mora biti jezički kod, na primjer nl",
+        "There is no finished transcript of this meeting": "Ne postoji završeni transkript ove sjednice"
     },
     "plurals": null
 }

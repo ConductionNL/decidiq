@@ -4837,7 +4837,19 @@
         "Only the agenda of a public meeting can be published.": "Yalnızca açık bir toplantının gündemi yayımlanabilir.",
         "Send the convocation of the meeting before you publish the agenda.": "Gündemi yayımlamadan önce toplantı davetini gönderin.",
         "Only approved minutes can be published.": "Yalnızca onaylanmış tutanaklar yayımlanabilir.",
-        "The item was not found.": "Öğe bulunamadı."
+        "The item was not found.": "Öğe bulunamadı.",
+        "A test result is ok or problems": "Bir test sonucu ok veya problems olur",
+        "No test is running for this broadcast": "Bu yayın için çalışan bir test yok",
+        "Only a public meeting can be broadcast": "Yalnızca açık bir toplantı yayınlanabilir",
+        "The broadcast has ended": "Yayın sona erdi",
+        "Broadcast not found": "Yayın bulunamadı",
+        "Align the transcript with the agenda first": "Önce dökümü gündemle eşleştirin",
+        "The caption file could not be written": "Altyazı dosyası yazılamadı",
+        "Only the subtitles of a public meeting can be released": "Yalnızca açık bir toplantının altyazıları yayımlanabilir",
+        "Subtitles are released after the broadcast has ended": "Altyazılar yayın sona erdikten sonra yayımlanır",
+        "Make the subtitles first": "Önce altyazıları oluşturun",
+        "The language must be a language code such as nl": "Dil, nl gibi bir dil kodu olmalıdır",
+        "There is no finished transcript of this meeting": "Bu toplantının tamamlanmış bir dökümü yok"
     },
     "plurals": null
 }

@@ -38,6 +38,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -60,6 +61,7 @@ class BroadcastController extends Controller {
 	 * @param MeetingBroadcastServiceInterface $broadcasts Runs the broadcast
 	 * @param TranscriptionStaffGuardInterface $guard      Chair, secretary or admin of the meeting
 	 * @param BroadcastCaptionServiceInterface $captions   Makes and releases the subtitles
+	 * @param IL10N|null                       $l10n       Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -68,9 +70,21 @@ class BroadcastController extends Controller {
 		private readonly MeetingBroadcastServiceInterface $broadcasts,
 		private readonly TranscriptionStaffGuardInterface $guard,
 		private readonly BroadcastCaptionServiceInterface $captions,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Whether a streaming service is connected, and the meeting's broadcast.
@@ -287,7 +301,7 @@ class BroadcastController extends Controller {
 		try {
 			return new JSONResponse($action(), $status);
 		} catch (BroadcastRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 	}//end guarded()
 }//end class

@@ -4801,7 +4801,19 @@ OC.L10N.register(
         "Only the agenda of a public meeting can be published.": "Може да се објави само дневни ред јавне седнице.",
         "Send the convocation of the meeting before you publish the agenda.": "Пошаљите позив за седницу пре него што објавите дневни ред.",
         "Only approved minutes can be published.": "Могу да се објаве само усвојени записници.",
-        "The item was not found.": "Ставка није пронађена."
+        "The item was not found.": "Ставка није пронађена.",
+        "A test result is ok or problems": "Резултат теста је ok или problems",
+        "No test is running for this broadcast": "За овај пренос не траје ниједан тест",
+        "Only a public meeting can be broadcast": "Преносити се може само јавна седница",
+        "The broadcast has ended": "Пренос је завршен",
+        "Broadcast not found": "Пренос није пронађен",
+        "Align the transcript with the agenda first": "Прво ускладите транскрипт са дневним редом",
+        "The caption file could not be written": "Датотеку титлова није било могуће записати",
+        "Only the subtitles of a public meeting can be released": "Могу да се објаве само титлови јавне седнице",
+        "Subtitles are released after the broadcast has ended": "Титлови се објављују након завршетка преноса",
+        "Make the subtitles first": "Прво направите титлове",
+        "The language must be a language code such as nl": "Језик мора бити језички код, на пример nl",
+        "There is no finished transcript of this meeting": "Не постоји завршен транскрипт ове седнице"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

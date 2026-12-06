@@ -621,7 +621,19 @@
         "Only the agenda of a public meeting can be published.": "Tista' tiġi ppubblikata biss l-aġenda ta' laqgħa pubblika.",
         "Send the convocation of the meeting before you publish the agenda.": "Ibgħat il-konvokazzjoni tal-laqgħa qabel ma tippubblika l-aġenda.",
         "Only approved minutes can be published.": "Jistgħu jiġu ppubblikati biss minuti approvati.",
-        "The item was not found.": "L-element ma nstabx."
+        "The item was not found.": "L-element ma nstabx.",
+        "A test result is ok or problems": "Riżultat tat-test huwa ok jew problems",
+        "No test is running for this broadcast": "L-ebda test mhu għaddej għal din ix-xandira",
+        "Only a public meeting can be broadcast": "Tista' tixxandar biss laqgħa pubblika",
+        "The broadcast has ended": "Ix-xandira spiċċat",
+        "Broadcast not found": "Xandira ma nstabitx",
+        "Align the transcript with the agenda first": "L-ewwel allinja t-traskrizzjoni mal-aġenda",
+        "The caption file could not be written": "Il-fajl tas-sottotitoli ma setax jinkiteb",
+        "Only the subtitles of a public meeting can be released": "Jistgħu jiġu rilaxxati biss is-sottotitoli ta' laqgħa pubblika",
+        "Subtitles are released after the broadcast has ended": "Is-sottotitoli jiġu rilaxxati wara li tispiċċa x-xandira",
+        "Make the subtitles first": "L-ewwel agħmel is-sottotitoli",
+        "The language must be a language code such as nl": "Il-lingwa trid tkun kodiċi tal-lingwa, bħal nl",
+        "There is no finished transcript of this meeting": "M'hemm l-ebda traskrizzjoni lesta ta' din il-laqgħa"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

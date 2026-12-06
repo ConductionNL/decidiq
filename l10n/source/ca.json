@@ -4812,7 +4812,19 @@
         "Only the agenda of a public meeting can be published.": "Només es pot publicar l'ordre del dia d'una reunió pública.",
         "Send the convocation of the meeting before you publish the agenda.": "Envieu la convocatòria de la reunió abans de publicar l'ordre del dia.",
         "Only approved minutes can be published.": "Només es poden publicar actes aprovades.",
-        "The item was not found.": "No s'ha trobat l'element."
+        "The item was not found.": "No s'ha trobat l'element.",
+        "A test result is ok or problems": "Un resultat de prova és ok o problems",
+        "No test is running for this broadcast": "No hi ha cap prova en curs per a aquesta retransmissió",
+        "Only a public meeting can be broadcast": "Només es pot retransmetre una reunió pública",
+        "The broadcast has ended": "La retransmissió ha acabat",
+        "Broadcast not found": "No s'ha trobat la retransmissió",
+        "Align the transcript with the agenda first": "Alineeu primer la transcripció amb l'ordre del dia",
+        "The caption file could not be written": "No s'ha pogut escriure el fitxer de subtítols",
+        "Only the subtitles of a public meeting can be released": "Només es poden publicar els subtítols d'una reunió pública",
+        "Subtitles are released after the broadcast has ended": "Els subtítols es publiquen quan la retransmissió ha acabat",
+        "Make the subtitles first": "Creeu primer els subtítols",
+        "The language must be a language code such as nl": "L'idioma ha de ser un codi d'idioma, com ara nl",
+        "There is no finished transcript of this meeting": "No hi ha cap transcripció acabada d'aquesta reunió"
     },
     "plurals": null
 }
