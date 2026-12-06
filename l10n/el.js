@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Δεν επιτρέπεται να σαρώσετε τα έγγραφα αυτού του αντικειμένου.",
         "You may only record engagement for your own participant record.": "Μπορείτε να καταχωρίσετε συμμετοχή μόνο για τη δική σας εγγραφή συμμετέχοντα.",
         "A built-in template is read-only. Duplicate it to change it.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση. Δημιουργήστε αντίγραφο για να το αλλάξετε.",
-        "A built-in template is read-only and cannot be deleted.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση και δεν μπορεί να διαγραφεί."
+        "A built-in template is read-only and cannot be deleted.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση και δεν μπορεί να διαγραφεί.",
+        "No example set is called \"%s\".": "Δεν υπάρχει σύνολο παραδειγμάτων με όνομα \"%s\".",
+        "Could not import the example data: %s": "Δεν ήταν δυνατή η εισαγωγή των δεδομένων παραδείγματος: %s",
+        "Already imported: %s.": "Έχουν ήδη εισαχθεί: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

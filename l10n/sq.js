@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Nuk mund t'i skanoni dokumentet e këtij objekti.",
         "You may only record engagement for your own participant record.": "Mund të regjistroni angazhim vetëm për regjistrin tuaj të pjesëmarrësit.",
         "A built-in template is read-only. Duplicate it to change it.": "Një shabllon i integruar është vetëm për lexim. Dublikojeni për ta ndryshuar.",
-        "A built-in template is read-only and cannot be deleted.": "Një shabllon i integruar është vetëm për lexim dhe nuk mund të fshihet."
+        "A built-in template is read-only and cannot be deleted.": "Një shabllon i integruar është vetëm për lexim dhe nuk mund të fshihet.",
+        "No example set is called \"%s\".": "Nuk ka asnjë grup shembull me emrin \"%s\".",
+        "Could not import the example data: %s": "Të dhënat shembull nuk mund të importoheshin: %s",
+        "Already imported: %s.": "Tashmë të importuara: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

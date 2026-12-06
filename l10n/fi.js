@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Et saa skannata tämän objektin asiakirjoja.",
         "You may only record engagement for your own participant record.": "Voit kirjata sitoutumisen vain omaan osallistujatietueeseesi.",
         "A built-in template is read-only. Duplicate it to change it.": "Sisäänrakennettu malli on vain luku -tilassa. Monista se muuttaaksesi sitä.",
-        "A built-in template is read-only and cannot be deleted.": "Sisäänrakennettu malli on vain luku -tilassa, eikä sitä voi poistaa."
+        "A built-in template is read-only and cannot be deleted.": "Sisäänrakennettu malli on vain luku -tilassa, eikä sitä voi poistaa.",
+        "No example set is called \"%s\".": "Esimerkkijoukkoa nimeltä \"%s\" ei ole.",
+        "Could not import the example data: %s": "Esimerkkitietoja ei voitu tuoda: %s",
+        "Already imported: %s.": "Jo tuotu: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

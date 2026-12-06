@@ -4684,7 +4684,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Не смете да скенирате материјале овог објекта.",
         "You may only record engagement for your own participant record.": "Ангажовање можете да евидентирате само за сопствени запис учесника.",
         "A built-in template is read-only. Duplicate it to change it.": "Уграђени шаблон је само за читање. Дуплирајте га да бисте га променили.",
-        "A built-in template is read-only and cannot be deleted.": "Уграђени шаблон је само за читање и не може се избрисати."
+        "A built-in template is read-only and cannot be deleted.": "Уграђени шаблон је само за читање и не може се избрисати.",
+        "No example set is called \"%s\".": "Не постоји скуп примера под називом \"%s\".",
+        "Could not import the example data: %s": "Примери података нису могли да се увезу: %s",
+        "Already imported: %s.": "Већ увезено: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

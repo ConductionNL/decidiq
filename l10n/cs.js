@@ -4684,7 +4684,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Podklady tohoto objektu nesmíte skenovat.",
         "You may only record engagement for your own participant record.": "Zapojení můžete zaznamenávat pouze u vlastního záznamu účastníka.",
         "A built-in template is read-only. Duplicate it to change it.": "Vestavěná šablona je jen pro čtení. Chcete-li ji změnit, vytvořte její kopii.",
-        "A built-in template is read-only and cannot be deleted.": "Vestavěná šablona je jen pro čtení a nelze ji smazat."
+        "A built-in template is read-only and cannot be deleted.": "Vestavěná šablona je jen pro čtení a nelze ji smazat.",
+        "No example set is called \"%s\".": "Žádná ukázková sada se nejmenuje \"%s\".",
+        "Could not import the example data: %s": "Ukázková data nebylo možné importovat: %s",
+        "Already imported: %s.": "Již importováno: %s."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
