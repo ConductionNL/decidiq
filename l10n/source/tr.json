@@ -3343,7 +3343,6 @@
         "No.": "No.",
         "The agenda of this meeting has not been published yet.": "Bu toplantının gündemi henüz yayımlanmadı.",
         "_in %n open vote_::_in %n open votes_": [
-            "%n açık oylamada",
             "%n açık oylamada"
         ],
         "Go to": "Git",
@@ -3524,7 +3523,6 @@
         "%n sub-goal, of which {achieved} reached": "%n alt hedef, bunların {achieved} tanesine ulaşıldı",
         "%n sub-goals, of which {achieved} reached": "%n alt hedef, bunların {achieved} tanesine ulaşıldı",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
-            "%n alt hedef, bunların {achieved} tanesine ulaşıldı",
             "%n alt hedef, bunların {achieved} tanesine ulaşıldı"
         ],
         "This motion has no text yet.": "Bu önergenin henüz metni yok.",
@@ -3952,11 +3950,9 @@
         "My faction": "Grubum",
         "Whole body": "Tüm organ",
         "_{count} note deleted._::_{count} notes deleted._": [
-            "{count} not silindi.",
             "{count} not silindi."
         ],
         "_{count} note_::_{count} notes_": [
-            "{count} not",
             "{count} not"
         ],
         "{count} note": "{count} not",
