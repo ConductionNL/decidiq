@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Odlomek se je spremenil, odkar je bilo dano to priporočilo",
         "This recommendation has already been decided": "O tem priporočilu je že odločeno",
         "This recommendation is already in the motion text": "To priporočilo je že v besedilu predloga",
-        "This recommendation names no passage to replace": "To priporočilo ne navaja odlomka za zamenjavo"
+        "This recommendation names no passage to replace": "To priporočilo ne navaja odlomka za zamenjavo",
+        "Approve the minutes before sending the meeting file": "Pred pošiljanjem spisa seje potrdite zapisnik",
+        "Exchange record not found": "Zapisa izmenjave ni mogoče najti",
+        "Nothing failed, so there is nothing to send again": "Nič ni spodletelo, zato ni ničesar za ponovno pošiljanje",
+        "The case system did not create a case for the meeting": "Sistem zadev ni ustvaril zadeve za sejo",
+        "No case system is connected": "Noben sistem zadev ni povezan",
+        "The document could not be produced": "Dokumenta ni bilo mogoče izdelati"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

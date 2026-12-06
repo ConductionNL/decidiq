@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Pasáž sa od vydania tohto odporúčania zmenila",
         "This recommendation has already been decided": "O tomto odporúčaní už bolo rozhodnuté",
         "This recommendation is already in the motion text": "Toto odporúčanie už je v texte návrhu",
-        "This recommendation names no passage to replace": "Toto odporúčanie neuvádza žiadnu pasáž na nahradenie"
+        "This recommendation names no passage to replace": "Toto odporúčanie neuvádza žiadnu pasáž na nahradenie",
+        "Approve the minutes before sending the meeting file": "Pred odoslaním spisu zasadnutia schváľte zápisnicu",
+        "Exchange record not found": "Záznam výmeny sa nenašiel",
+        "Nothing failed, so there is nothing to send again": "Nič nezlyhalo, takže nie je čo znova odoslať",
+        "The case system did not create a case for the meeting": "Spisový systém nevytvoril pre zasadnutie žiadny prípad",
+        "No case system is connected": "Nie je pripojený žiadny spisový systém",
+        "The document could not be produced": "Dokument sa nepodarilo vytvoriť"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

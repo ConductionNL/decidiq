@@ -4882,7 +4882,13 @@
         "The passage has changed since this recommendation was made": "Odlomak se promijenio otkako je dana ova preporuka",
         "This recommendation has already been decided": "O ovoj je preporuci već odlučeno",
         "This recommendation is already in the motion text": "Ova je preporuka već u tekstu prijedloga",
-        "This recommendation names no passage to replace": "Ova preporuka ne navodi odlomak za zamjenu"
+        "This recommendation names no passage to replace": "Ova preporuka ne navodi odlomak za zamjenu",
+        "Approve the minutes before sending the meeting file": "Usvojite zapisnik prije slanja spisa sjednice",
+        "Exchange record not found": "Zapis razmjene nije pronađen",
+        "Nothing failed, so there is nothing to send again": "Ništa nije propalo, pa nema ničega za ponovno slanje",
+        "The case system did not create a case for the meeting": "Sustav predmeta nije stvorio predmet za sjednicu",
+        "No case system is connected": "Nije povezan nijedan sustav predmeta",
+        "The document could not be produced": "Dokument nije bilo moguće izraditi"
     },
     "plurals": null
 }

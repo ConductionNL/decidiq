@@ -4835,7 +4835,13 @@
         "The passage has changed since this recommendation was made": "Il passus è sa midà dapi che questa recumandaziun è vegnida fatga",
         "This recommendation has already been decided": "Davart questa recumandaziun èsi gia vegnì decidì",
         "This recommendation is already in the motion text": "Questa recumandaziun è gia en il text da la moziun",
-        "This recommendation names no passage to replace": "Questa recumandaziun na numna nagin passus da remplazzar"
+        "This recommendation names no passage to replace": "Questa recumandaziun na numna nagin passus da remplazzar",
+        "Approve the minutes before sending the meeting file": "Approva il protocol avant che trametter l'act da la radunanza",
+        "Exchange record not found": "Record da barat betg chattà",
+        "Nothing failed, so there is nothing to send again": "Nagut n'è fallì, perquai na datti nagut da trametter danovamain",
+        "The case system did not create a case for the meeting": "Il sistem da cas n'ha creà nagin cas per la radunanza",
+        "No case system is connected": "Nagin sistem da cas n'è collià",
+        "The document could not be produced": "Il document n'ha betg pudì vegnir generà"
     },
     "plurals": null
 }

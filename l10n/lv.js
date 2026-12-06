@@ -4867,7 +4867,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Fragments ir mainījies kopš šī ieteikuma sniegšanas",
         "This recommendation has already been decided": "Par šo ieteikumu jau ir lemts",
         "This recommendation is already in the motion text": "Šis ieteikums jau ir priekšlikuma tekstā",
-        "This recommendation names no passage to replace": "Šis ieteikums nenorāda aizstājamo fragmentu"
+        "This recommendation names no passage to replace": "Šis ieteikums nenorāda aizstājamo fragmentu",
+        "Approve the minutes before sending the meeting file": "Apstipriniet protokolu, pirms sūtāt sēdes lietu",
+        "Exchange record not found": "Apmaiņas ieraksts nav atrasts",
+        "Nothing failed, so there is nothing to send again": "Nekas neizdevās, tāpēc nav ko sūtīt atkārtoti",
+        "The case system did not create a case for the meeting": "Lietu sistēma neizveidoja lietu šai sēdei",
+        "No case system is connected": "Nav pievienota lietu sistēma",
+        "The document could not be produced": "Dokumentu neizdevās izveidot"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

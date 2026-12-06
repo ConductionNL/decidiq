@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Фрагмент змяніўся з таго часу, як была дадзена гэтая рэкамендацыя",
         "This recommendation has already been decided": "Па гэтай рэкамендацыі ўжо прынята рашэнне",
         "This recommendation is already in the motion text": "Гэтая рэкамендацыя ўжо ёсць у тэксце прапановы",
-        "This recommendation names no passage to replace": "Гэтая рэкамендацыя не ўказвае фрагмент для замены"
+        "This recommendation names no passage to replace": "Гэтая рэкамендацыя не ўказвае фрагмент для замены",
+        "Approve the minutes before sending the meeting file": "Зацвердзіце пратакол перад адпраўкай справы пасяджэння",
+        "Exchange record not found": "Запіс абмену не знойдзены",
+        "Nothing failed, so there is nothing to send again": "Нічога не сарвалася, таму паўторна адпраўляць няма чаго",
+        "The case system did not create a case for the meeting": "Сістэма спраў не стварыла справу для пасяджэння",
+        "No case system is connected": "Сістэма спраў не падключана",
+        "The document could not be produced": "Не ўдалося сфармаваць дакумент"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

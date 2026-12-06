@@ -4867,7 +4867,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Passagen er ændret, siden denne anbefaling blev givet",
         "This recommendation has already been decided": "Der er allerede truffet beslutning om denne anbefaling",
         "This recommendation is already in the motion text": "Denne anbefaling står allerede i forslagsteksten",
-        "This recommendation names no passage to replace": "Denne anbefaling angiver ingen passage, der skal erstattes"
+        "This recommendation names no passage to replace": "Denne anbefaling angiver ingen passage, der skal erstattes",
+        "Approve the minutes before sending the meeting file": "Godkend referatet, før du sender mødesagen",
+        "Exchange record not found": "Udvekslingspost ikke fundet",
+        "Nothing failed, so there is nothing to send again": "Intet mislykkedes, så der er intet at sende igen",
+        "The case system did not create a case for the meeting": "Sagssystemet oprettede ikke en sag for mødet",
+        "No case system is connected": "Der er ikke tilsluttet et sagssystem",
+        "The document could not be produced": "Dokumentet kunne ikke dannes"
     },
     "nplurals=2; plural=(n != 1);"
 )

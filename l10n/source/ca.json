@@ -4849,7 +4849,13 @@
         "The passage has changed since this recommendation was made": "El passatge ha canviat des que es va fer aquesta recomanació",
         "This recommendation has already been decided": "Ja s'ha decidit sobre aquesta recomanació",
         "This recommendation is already in the motion text": "Aquesta recomanació ja és al text de la moció",
-        "This recommendation names no passage to replace": "Aquesta recomanació no indica cap passatge per substituir"
+        "This recommendation names no passage to replace": "Aquesta recomanació no indica cap passatge per substituir",
+        "Approve the minutes before sending the meeting file": "Aproveu l'acta abans d'enviar l'expedient de la reunió",
+        "Exchange record not found": "No s'ha trobat el registre d'intercanvi",
+        "Nothing failed, so there is nothing to send again": "No ha fallat res, així que no hi ha res per tornar a enviar",
+        "The case system did not create a case for the meeting": "El sistema d'expedients no ha creat cap expedient per a la reunió",
+        "No case system is connected": "No hi ha cap sistema d'expedients connectat",
+        "The document could not be produced": "No s'ha pogut generar el document"
     },
     "plurals": null
 }

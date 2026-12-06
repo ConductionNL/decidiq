@@ -4838,7 +4838,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Avsnittet har ändrats sedan den här rekommendationen gjordes",
         "This recommendation has already been decided": "Den här rekommendationen är redan avgjord",
         "This recommendation is already in the motion text": "Den här rekommendationen finns redan i motionstexten",
-        "This recommendation names no passage to replace": "Den här rekommendationen anger inget avsnitt att ersätta"
+        "This recommendation names no passage to replace": "Den här rekommendationen anger inget avsnitt att ersätta",
+        "Approve the minutes before sending the meeting file": "Godkänn protokollet innan du skickar mötesärendet",
+        "Exchange record not found": "Utbytesposten hittades inte",
+        "Nothing failed, so there is nothing to send again": "Inget misslyckades, så det finns inget att skicka igen",
+        "The case system did not create a case for the meeting": "Ärendesystemet skapade inget ärende för mötet",
+        "No case system is connected": "Inget ärendesystem är anslutet",
+        "The document could not be produced": "Dokumentet kunde inte skapas"
     },
     "nplurals=2; plural=(n != 1);"
 )

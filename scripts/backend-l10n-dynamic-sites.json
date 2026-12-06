@@ -235,7 +235,7 @@
 		},
 		"lib/Controller/CaseSystemController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences the case system services throw as CaseSystemException (a message built at runtime or relayed from the case system stays English)"
 		},
 		"lib/Controller/ChangeRecommendationController.php::translate::$text": {
 			"source": "tree",

@@ -659,7 +659,13 @@
         "The passage has changed since this recommendation was made": "Kaflinn hefur breyst síðan þessi ráðlegging var gerð",
         "This recommendation has already been decided": "Þegar hefur verið tekin ákvörðun um þessa ráðleggingu",
         "This recommendation is already in the motion text": "Þessi ráðlegging er þegar í texta tillögunnar",
-        "This recommendation names no passage to replace": "Þessi ráðlegging tilgreinir engan kafla til að skipta út"
+        "This recommendation names no passage to replace": "Þessi ráðlegging tilgreinir engan kafla til að skipta út",
+        "Approve the minutes before sending the meeting file": "Samþykktu fundargerðina áður en þú sendir fundarmálið",
+        "Exchange record not found": "Skiptafærsla fannst ekki",
+        "Nothing failed, so there is nothing to send again": "Ekkert mistókst, svo það er ekkert að senda aftur",
+        "The case system did not create a case for the meeting": "Málakerfið stofnaði ekkert mál fyrir fundinn",
+        "No case system is connected": "Ekkert málakerfi er tengt",
+        "The document could not be produced": "Ekki tókst að búa skjalið til"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

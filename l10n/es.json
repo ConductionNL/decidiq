@@ -655,7 +655,13 @@
         "The passage has changed since this recommendation was made": "El pasaje ha cambiado desde que se hizo esta recomendación",
         "This recommendation has already been decided": "Ya se decidió sobre esta recomendación",
         "This recommendation is already in the motion text": "Esta recomendación ya está en el texto de la moción",
-        "This recommendation names no passage to replace": "Esta recomendación no indica ningún pasaje que sustituir"
+        "This recommendation names no passage to replace": "Esta recomendación no indica ningún pasaje que sustituir",
+        "Approve the minutes before sending the meeting file": "Apruebe el acta antes de enviar el expediente de la reunión",
+        "Exchange record not found": "Registro de intercambio no encontrado",
+        "Nothing failed, so there is nothing to send again": "No falló nada, así que no hay nada que reenviar",
+        "The case system did not create a case for the meeting": "El sistema de expedientes no creó un expediente para la reunión",
+        "No case system is connected": "No hay ningún sistema de expedientes conectado",
+        "The document could not be produced": "No se pudo generar el documento"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

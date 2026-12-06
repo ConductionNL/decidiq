@@ -4867,7 +4867,13 @@ OC.L10N.register(
         "The passage has changed since this recommendation was made": "Lõik on pärast selle soovituse tegemist muutunud",
         "This recommendation has already been decided": "Selle soovituse kohta on juba otsustatud",
         "This recommendation is already in the motion text": "See soovitus on juba ettepaneku tekstis",
-        "This recommendation names no passage to replace": "See soovitus ei nimeta asendatavat lõiku"
+        "This recommendation names no passage to replace": "See soovitus ei nimeta asendatavat lõiku",
+        "Approve the minutes before sending the meeting file": "Kinnitage protokoll enne koosoleku toimiku saatmist",
+        "Exchange record not found": "Vahetuskirjet ei leitud",
+        "Nothing failed, so there is nothing to send again": "Midagi ei ebaõnnestunud, seega pole midagi uuesti saata",
+        "The case system did not create a case for the meeting": "Menetlussüsteem ei loonud koosoleku jaoks menetlust",
+        "No case system is connected": "Menetlussüsteemi pole ühendatud",
+        "The document could not be produced": "Dokumenti ei õnnestunud koostada"
     },
     "nplurals=2; plural=(n != 1);"
 )
