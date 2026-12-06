@@ -3424,7 +3424,9 @@ OC.L10N.register(
         "Closed item": "Nichtöffentlicher Punkt",
         "Consolidated text": "Konsolidierte Fassung",
         "Depth {depth}": "Tiefe {depth}",
-        "In force on": "Gültig am"
+        "In force on": "Gültig am",
+        "Nobody has voted yet": "Noch hat niemand abgestimmt",
+        "Nobody has been recorded yet": "Noch niemand erfasst"
     },
     "nplurals=2; plural=(n != 1);"
 )

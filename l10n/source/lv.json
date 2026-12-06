@@ -3422,7 +3422,9 @@
         "Closed item": "Slēgts jautājums",
         "Consolidated text": "Konsolidētais teksts",
         "Depth {depth}": "Dziļums {depth}",
-        "In force on": "Spēkā"
+        "In force on": "Spēkā",
+        "Nobody has voted yet": "Neviens vēl nav balsojis",
+        "Nobody has been recorded yet": "Vēl neviens nav reģistrēts"
     },
     "plurals": null
 }

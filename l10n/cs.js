@@ -3353,7 +3353,9 @@ OC.L10N.register(
         "Closed item": "Neveřejný bod",
         "Consolidated text": "Konsolidované znění",
         "Depth {depth}": "Hloubka {depth}",
-        "In force on": "Platné ke dni"
+        "In force on": "Platné ke dni",
+        "Nobody has voted yet": "Zatím nikdo nehlasoval",
+        "Nobody has been recorded yet": "Zatím nikdo nebyl zaznamenán"
     },
     "nplurals=2; plural=(n != 1);"
 )

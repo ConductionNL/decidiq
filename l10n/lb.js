@@ -3353,7 +3353,9 @@ OC.L10N.register(
         "Closed item": "Zouene Punkt",
         "Consolidated text": "Konsolidéierten Text",
         "Depth {depth}": "Déift {depth}",
-        "In force on": "Gëlteg den"
+        "In force on": "Gëlteg den",
+        "Nobody has voted yet": "Et huet nach keen ofgestëmmt",
+        "Nobody has been recorded yet": "Nach keen erfaasst"
     },
     "nplurals=2; plural=(n != 1);"
 )

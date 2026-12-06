@@ -3424,7 +3424,9 @@ OC.L10N.register(
         "Closed item": "Punto a puerta cerrada",
         "Consolidated text": "Texto consolidado",
         "Depth {depth}": "Profundidad {depth}",
-        "In force on": "Vigente el"
+        "In force on": "Vigente el",
+        "Nobody has voted yet": "Nadie ha votado todavía",
+        "Nobody has been recorded yet": "Todavía no se ha registrado a nadie"
     },
     "nplurals=2; plural=(n != 1);"
 )

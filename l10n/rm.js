@@ -3353,7 +3353,9 @@ OC.L10N.register(
         "Closed item": "Punct betg public",
         "Consolidated text": "Text consolidà",
         "Depth {depth}": "Profunditad {depth}",
-        "In force on": "En vigur ils"
+        "In force on": "En vigur ils",
+        "Nobody has voted yet": "Anc nagin n'ha votà",
+        "Nobody has been recorded yet": "Anc nagin n'è registrà"
     },
     "nplurals=2; plural=(n != 1);"
 )

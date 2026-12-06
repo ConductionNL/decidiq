@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Uždaras klausimas",
         "Consolidated text": "Konsoliduotas tekstas",
         "Depth {depth}": "Gylis {depth}",
-        "In force on": "Galioja"
+        "In force on": "Galioja",
+        "Nobody has voted yet": "Dar niekas nebalsavo",
+        "Nobody has been recorded yet": "Dar niekas neužregistruotas"
     },
     "nplurals=2; plural=(n != 1);"
 )

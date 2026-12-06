@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Punct închis",
         "Consolidated text": "Text consolidat",
         "Depth {depth}": "Adâncime {depth}",
-        "In force on": "În vigoare la"
+        "In force on": "În vigoare la",
+        "Nobody has voted yet": "Nimeni nu a votat încă",
+        "Nobody has been recorded yet": "Nimeni nu a fost încă înregistrat"
     },
     "nplurals=2; plural=(n != 1);"
 )

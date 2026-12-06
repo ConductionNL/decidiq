@@ -3426,7 +3426,9 @@
         "Closed item": "Punto a puerta cerrada",
         "Consolidated text": "Texto consolidado",
         "Depth {depth}": "Profundidad {depth}",
-        "In force on": "Vigente el"
+        "In force on": "Vigente el",
+        "Nobody has voted yet": "Nadie ha votado todavía",
+        "Nobody has been recorded yet": "Todavía no se ha registrado a nadie"
     },
     "plurals": null
 }

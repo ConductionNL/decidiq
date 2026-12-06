@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Pikë e mbyllur",
         "Consolidated text": "Teksti i konsoliduar",
         "Depth {depth}": "Thellësia {depth}",
-        "In force on": "Në fuqi më"
+        "In force on": "Në fuqi më",
+        "Nobody has voted yet": "Askush nuk ka votuar ende",
+        "Nobody has been recorded yet": "Askush nuk është regjistruar ende"
     },
     "nplurals=2; plural=(n != 1);"
 )

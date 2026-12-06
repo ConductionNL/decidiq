@@ -3353,7 +3353,9 @@ OC.L10N.register(
         "Closed item": "Затворена тачка",
         "Consolidated text": "Пречишћени текст",
         "Depth {depth}": "Дубина {depth}",
-        "In force on": "Важи на дан"
+        "In force on": "Важи на дан",
+        "Nobody has voted yet": "Још нико није гласао",
+        "Nobody has been recorded yet": "Још нико није евидентиран"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Закрытый пункт",
         "Consolidated text": "Консолидированный текст",
         "Depth {depth}": "Глубина {depth}",
-        "In force on": "Действует на"
+        "In force on": "Действует на",
+        "Nobody has voted yet": "Пока никто не проголосовал",
+        "Nobody has been recorded yet": "Пока никто не отмечен"
     },
     "nplurals=2; plural=(n != 1);"
 )

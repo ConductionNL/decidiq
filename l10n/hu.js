@@ -3421,7 +3421,9 @@ OC.L10N.register(
         "Closed item": "Zárt napirendi pont",
         "Consolidated text": "Egységes szerkezetbe foglalt szöveg",
         "Depth {depth}": "Mélység: {depth}",
-        "In force on": "Hatályos ekkor"
+        "In force on": "Hatályos ekkor",
+        "Nobody has voted yet": "Még senki sem szavazott",
+        "Nobody has been recorded yet": "Még senki sincs rögzítve"
     },
     "nplurals=2; plural=(n != 1);"
 )

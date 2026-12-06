@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Kinnine päevakorrapunkt",
         "Consolidated text": "Konsolideeritud tekst",
         "Depth {depth}": "Sügavus {depth}",
-        "In force on": "Kehtiv kuupäeval"
+        "In force on": "Kehtiv kuupäeval",
+        "Nobody has voted yet": "Keegi pole veel hääletanud",
+        "Nobody has been recorded yet": "Kedagi pole veel registreeritud"
     },
     "nplurals=2; plural=(n != 1);"
 )

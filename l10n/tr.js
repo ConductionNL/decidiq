@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Kapalı gündem maddesi",
         "Consolidated text": "Konsolide metin",
         "Depth {depth}": "Derinlik {depth}",
-        "In force on": "Yürürlükte olduğu tarih"
+        "In force on": "Yürürlükte olduğu tarih",
+        "Nobody has voted yet": "Henüz kimse oy vermedi",
+        "Nobody has been recorded yet": "Henüz kimse kaydedilmedi"
     },
     "nplurals=2; plural=(n != 1);"
 )

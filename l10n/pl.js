@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Punkt niejawny",
         "Consolidated text": "Tekst jednolity",
         "Depth {depth}": "Głębokość {depth}",
-        "In force on": "Obowiązuje w dniu"
+        "In force on": "Obowiązuje w dniu",
+        "Nobody has voted yet": "Nikt jeszcze nie głosował",
+        "Nobody has been recorded yet": "Nikt nie został jeszcze odnotowany"
     },
     "nplurals=2; plural=(n != 1);"
 )
