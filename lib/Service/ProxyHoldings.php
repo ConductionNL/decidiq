@@ -98,7 +98,7 @@ class ProxyHoldings {
 	public function proxiesFor(string $votingRoundId, string $participantId): array {
 		$round = $this->objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		if ($round === null) {
-			throw new RuntimeException("VotingRound {$votingRoundId} not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		$held = [];
