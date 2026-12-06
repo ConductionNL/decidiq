@@ -4890,7 +4890,9 @@
         "Not signed in.": "Non connecté.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Seul le président ou le secrétaire de la réunion tient son dossier d'archives.",
         "Informational agenda items do not have a BOB phase.": "Les points d'information de l'ordre du jour n'ont pas de phase BOB.",
-        "This agenda item is already in its final phase.": "Ce point de l'ordre du jour est déjà dans sa dernière phase."
+        "This agenda item is already in its final phase.": "Ce point de l'ordre du jour est déjà dans sa dernière phase.",
+        "The board evaluation was not found.": "L'évaluation de l'instance est introuvable.",
+        "The evaluation report could not be stored because Files is unavailable.": "Le rapport d'évaluation n'a pas pu être enregistré, car Fichiers n'est pas disponible."
     },
     "plurals": null
 }

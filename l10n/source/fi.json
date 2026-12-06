@@ -4890,7 +4890,9 @@
         "Not signed in.": "Et ole kirjautunut sisään.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Vain kokouksen puheenjohtaja tai sihteeri ylläpitää sen arkistokansiota.",
         "Informational agenda items do not have a BOB phase.": "Tiedoksi annettavilla esityslistan kohdilla ei ole BOB-vaihetta.",
-        "This agenda item is already in its final phase.": "Tämä esityslistan kohta on jo viimeisessä vaiheessaan."
+        "This agenda item is already in its final phase.": "Tämä esityslistan kohta on jo viimeisessä vaiheessaan.",
+        "The board evaluation was not found.": "Toimielimen arviointia ei löytynyt.",
+        "The evaluation report could not be stored because Files is unavailable.": "Arviointiraporttia ei voitu tallentaa, koska Tiedostot ei ole käytettävissä."
     },
     "plurals": null
 }

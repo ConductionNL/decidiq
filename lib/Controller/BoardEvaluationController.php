@@ -212,7 +212,7 @@ class BoardEvaluationController extends Controller {
 			$result = $this->publicationService->publishEvaluationResults(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 	}//end publish()
@@ -250,7 +250,7 @@ class BoardEvaluationController extends Controller {
 			$result = $this->reportService->generate(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 	}//end report()

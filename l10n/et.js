@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Pole sisse logitud.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Koosoleku arhiivitoimikut peab ainult koosoleku juhataja või sekretär.",
         "Informational agenda items do not have a BOB phase.": "Teavitavatel päevakorrapunktidel pole BOB-etappi.",
-        "This agenda item is already in its final phase.": "See päevakorra punkt on juba oma viimases etapis."
+        "This agenda item is already in its final phase.": "See päevakorra punkt on juba oma viimases etapis.",
+        "The board evaluation was not found.": "Kogu hindamist ei leitud.",
+        "The evaluation report could not be stored because Files is unavailable.": "Hindamisaruannet ei õnnestunud salvestada, sest Failid pole saadaval."
     },
     "nplurals=2; plural=(n != 1);"
 )

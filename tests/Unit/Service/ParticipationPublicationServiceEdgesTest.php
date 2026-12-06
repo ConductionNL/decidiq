@@ -462,7 +462,7 @@ class ParticipationPublicationServiceEdgesTest extends TestCase {
 		return [
 			'consultation' => ['publishConsultationResults', 'PublicConsultation x-1 not found'],
 			'budget' => ['publishBudgetResults', 'ParticipatoryBudget x-1 not found'],
-			'evaluation' => ['publishEvaluationResults', 'BoardEvaluation x-1 not found'],
+			'evaluation' => ['publishEvaluationResults', 'The board evaluation was not found.'],
 			'reaction' => ['publishReaction', 'ConsultationReaction x-1 not found'],
 		];
 

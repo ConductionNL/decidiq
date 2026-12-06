@@ -257,7 +257,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
 		if ($entity === null) {
-			throw new RuntimeException("BoardEvaluation {$evaluationId} not found");
+			throw new RuntimeException('The board evaluation was not found.');
 		}
 
 		$evaluation = $entity->jsonSerialize();

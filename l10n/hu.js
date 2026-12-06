@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Nincs bejelentkezve.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Az ülés levéltári iratanyagát csak az ülés elnöke vagy titkára vezeti.",
         "Informational agenda items do not have a BOB phase.": "A tájékoztató napirendi pontoknak nincs BOB szakasza.",
-        "This agenda item is already in its final phase.": "Ez a napirendi pont már az utolsó szakaszában van."
+        "This agenda item is already in its final phase.": "Ez a napirendi pont már az utolsó szakaszában van.",
+        "The board evaluation was not found.": "A testület értékelése nem található.",
+        "The evaluation report could not be stored because Files is unavailable.": "Az értékelési jelentést nem sikerült menteni, mert a Fájlok nem érhető el."
     },
     "nplurals=2; plural=(n != 1);"
 )

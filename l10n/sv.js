@@ -4850,7 +4850,9 @@ OC.L10N.register(
         "Not signed in.": "Inte inloggad.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Endast mötets ordförande eller sekreterare för mötets arkivakt.",
         "Informational agenda items do not have a BOB phase.": "Informationspunkter på dagordningen har ingen BOB-fas.",
-        "This agenda item is already in its final phase.": "Den här dagordningspunkten är redan i sin sista fas."
+        "This agenda item is already in its final phase.": "Den här dagordningspunkten är redan i sin sista fas.",
+        "The board evaluation was not found.": "Styrelseutvärderingen hittades inte.",
+        "The evaluation report could not be stored because Files is unavailable.": "Utvärderingsrapporten kunde inte sparas eftersom Filer inte är tillgängligt."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4894,7 +4894,9 @@
         "Not signed in.": "Nu sunteți autentificat.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Doar președintele sau secretarul ședinței ține dosarul ei de arhivă.",
         "Informational agenda items do not have a BOB phase.": "Elementele informative de agendă nu au fază BOB.",
-        "This agenda item is already in its final phase.": "Acest element de agendă este deja în ultima sa fază."
+        "This agenda item is already in its final phase.": "Acest element de agendă este deja în ultima sa fază.",
+        "The board evaluation was not found.": "Evaluarea organismului nu a fost găsită.",
+        "The evaluation report could not be stored because Files is unavailable.": "Raportul de evaluare nu a putut fi salvat deoarece Fișiere nu este disponibil."
     },
     "plurals": null
 }

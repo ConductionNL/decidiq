@@ -4850,7 +4850,9 @@ OC.L10N.register(
         "Not signed in.": "Net ugemellt.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Nëmmen de President oder de Sekretär vun der Sëtzung féiert hiren Archivdossier.",
         "Informational agenda items do not have a BOB phase.": "Informativ Punkte vum Dagesuerdnung hu keng BOB-Phas.",
-        "This agenda item is already in its final phase.": "Dëse Punkt vum Dagesuerdnung ass schonn an der leschter Phas."
+        "This agenda item is already in its final phase.": "Dëse Punkt vum Dagesuerdnung ass schonn an der leschter Phas.",
+        "The board evaluation was not found.": "D'Evaluatioun vum Gremium gouf net fonnt.",
+        "The evaluation report could not be stored because Files is unavailable.": "De Evaluatiounsbericht konnt net gespäichert ginn, well Fichieren net disponibel ass."
     },
     "nplurals=2; plural=(n != 1);"
 )

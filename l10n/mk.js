@@ -4850,7 +4850,9 @@ OC.L10N.register(
         "Not signed in.": "Не сте најавени.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Архивското досие на седницата го води само претседавачот или секретарот на седницата.",
         "Informational agenda items do not have a BOB phase.": "Информативните точки од дневниот ред немаат BOB фаза.",
-        "This agenda item is already in its final phase.": "Оваа точка од дневниот ред е веќе во својата последна фаза."
+        "This agenda item is already in its final phase.": "Оваа точка од дневниот ред е веќе во својата последна фаза.",
+        "The board evaluation was not found.": "Евалуацијата на телото не е пронајдена.",
+        "The evaluation report could not be stored because Files is unavailable.": "Извештајот за евалуација не можеше да се зачува бидејќи Датотеки не е достапно."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

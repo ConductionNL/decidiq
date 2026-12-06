@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Niste prijavljeni.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjednik ili tajnik sjednice.",
         "Informational agenda items do not have a BOB phase.": "Informativne točke dnevnog reda nemaju BOB fazu.",
-        "This agenda item is already in its final phase.": "Ova je točka dnevnog reda već u svojoj posljednjoj fazi."
+        "This agenda item is already in its final phase.": "Ova je točka dnevnog reda već u svojoj posljednjoj fazi.",
+        "The board evaluation was not found.": "Evaluacija tijela nije pronađena.",
+        "The evaluation report could not be stored because Files is unavailable.": "Izvješće o evaluaciji nije bilo moguće spremiti jer Datoteke nisu dostupne."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

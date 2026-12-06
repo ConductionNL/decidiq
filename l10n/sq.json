@@ -669,7 +669,9 @@
         "Not signed in.": "Nuk keni hyrë.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Dosjen arkivore të mbledhjes e mban vetëm kryetari ose sekretari i mbledhjes.",
         "Informational agenda items do not have a BOB phase.": "Pikat informuese të rendit të ditës nuk kanë fazë BOB.",
-        "This agenda item is already in its final phase.": "Kjo pikë e rendit të ditës është tashmë në fazën e saj të fundit."
+        "This agenda item is already in its final phase.": "Kjo pikë e rendit të ditës është tashmë në fazën e saj të fundit.",
+        "The board evaluation was not found.": "Vlerësimi i organit nuk u gjet.",
+        "The evaluation report could not be stored because Files is unavailable.": "Raporti i vlerësimit nuk mund të ruhej sepse Skedarët nuk janë të disponueshëm."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

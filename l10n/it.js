@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Accesso non effettuato.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Solo il presidente o il segretario della riunione tiene il suo fascicolo d'archivio.",
         "Informational agenda items do not have a BOB phase.": "I punti informativi all'ordine del giorno non hanno una fase BOB.",
-        "This agenda item is already in its final phase.": "Questo punto all'ordine del giorno è già nella sua ultima fase."
+        "This agenda item is already in its final phase.": "Questo punto all'ordine del giorno è già nella sua ultima fase.",
+        "The board evaluation was not found.": "La valutazione dell'organo non è stata trovata.",
+        "The evaluation report could not be stored because Files is unavailable.": "Non è stato possibile salvare il rapporto di valutazione perché File non è disponibile."
     },
     "nplurals=2; plural=(n != 1);"
 )

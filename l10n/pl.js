@@ -4879,7 +4879,9 @@ OC.L10N.register(
         "Not signed in.": "Nie zalogowano.",
         "Only the chair or secretary of the meeting keeps its archival dossier.": "Akta archiwalne posiedzenia prowadzi tylko przewodniczący lub sekretarz posiedzenia.",
         "Informational agenda items do not have a BOB phase.": "Informacyjne punkty porządku obrad nie mają fazy BOB.",
-        "This agenda item is already in its final phase.": "Ten punkt porządku obrad jest już w ostatniej fazie."
+        "This agenda item is already in its final phase.": "Ten punkt porządku obrad jest już w ostatniej fazie.",
+        "The board evaluation was not found.": "Nie znaleziono oceny gremium.",
+        "The evaluation report could not be stored because Files is unavailable.": "Nie udało się zapisać raportu z oceny, ponieważ Pliki są niedostępne."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )
