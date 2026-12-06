@@ -195,7 +195,7 @@ function renderJs(id, doc) {
 		'    {',
 		body,
 		'    },',
-		`    ${JSON.stringify(doc.pluralForm)}`,
+		`    ${JSON.stringify(doc.pluralForm || pluralFormFor(SOURCE_LOCALE))}`,
 		')',
 		'',
 	].join('\n')

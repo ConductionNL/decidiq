@@ -80,7 +80,8 @@ const NL_JS =
 // never an entry equal to its key, so en's slice is empty.
 const NL_JSON =
 	'{\n    "translations": {\n        "Hello": "Hallo"\n    },\n    "pluralForm": "nplurals=2; plural=(n > 1);"\n}\n'
-const EN_JSON = '{\n    "translations": {}\n}\n'
+// Every server slice carries its language's plural rule (l10n-plural-rules.js).
+const EN_JSON = '{\n    "translations": {},\n    "pluralForm": "nplurals=2; plural=(n != 1);"\n}\n'
 const SLICES = { 'l10n/en.json': EN_JSON, 'l10n/nl.json': NL_JSON }
 // en.js leaves out every entry equal to its key (scripts/build-l10n-js.js,
 // SOURCE_LOCALE): both en entries of L10N are identities, so none is served.
@@ -134,8 +135,9 @@ function readTree(root) {
 function runCase(spec) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-golden-'))
 	try {
-		// build-l10n-js.js takes the server slice's keys from the scanner.
-		for (const script of [spec.script, 'backend-l10n-keys.js']) {
+		// build-l10n-js.js takes the server slice's keys from the scanner and
+		// each locale's plural rule from l10n-plural-rules.js.
+		for (const script of [spec.script, 'backend-l10n-keys.js', 'l10n-plural-rules.js']) {
 			writeFiles(root, {
 				[`scripts/${script}`]: fs.readFileSync(
 					path.join(REPO, 'scripts', script),
