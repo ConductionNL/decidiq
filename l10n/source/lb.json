@@ -1042,6 +1042,11 @@
         "Import from CSV": "Aus CSV importéieren",
         "Import from Nextcloud group": "Aus Nextcloud-Grupp importéieren",
         "Import members": "Memberen importéieren",
+        "_Import {count} member_::_Import {count} members_": [
+            "{count} Member importéieren",
+            "{count} Memberen importéieren"
+        ],
+        "Import {count} member": "{count} Member importéieren",
         "Import {count} members": "{count} Memberen importéieren",
         "Importing...": "Gëtt importéiert...",
         "Importing…": "Gëtt importéiert…",
@@ -2970,6 +2975,11 @@
         "{count} attendees × {rate}/h": "{count} Participanten × {rate}/St.",
         "{count} decision": "{count} Decisioun",
         "{count} decisions": "{count} Decisiounen",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} Member importéiert.",
+            "{count} Memberen importéiert."
+        ],
+        "{count} member imported.": "{count} Member importéiert.",
         "{count} members imported.": "{count} Memberen importéiert.",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
             "{decided} vun {total} Phas entscheet",

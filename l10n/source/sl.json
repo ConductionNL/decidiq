@@ -1044,6 +1044,13 @@
         "Import from CSV": "Uvozi iz CSV",
         "Import from Nextcloud group": "Uvozi iz skupine Nextcloud",
         "Import members": "Uvozi člane",
+        "_Import {count} member_::_Import {count} members_": [
+            "Uvozi {count} člana",
+            "Uvozi {count} člana",
+            "Uvozi {count} člane",
+            "Uvozi {count} članov"
+        ],
+        "Import {count} member": "Uvozi {count} člana",
         "Import {count} members": "Uvozi {count} članov",
         "Importing...": "Uvažanje ...",
         "Importing…": "Uvažanje …",
@@ -2974,6 +2981,13 @@
         "{count} attendees × {rate}/h": "{count} udeležencev × {rate}/h",
         "{count} decision": "Odločitve: {count}",
         "{count} decisions": "Odločitve: {count}",
+        "_{count} member imported._::_{count} members imported._": [
+            "Uvoženih članov: {count}.",
+            "Uvoženih članov: {count}.",
+            "Uvoženih članov: {count}.",
+            "Uvoženih članov: {count}."
+        ],
+        "{count} member imported.": "Uvoženih članov: {count}.",
         "{count} members imported.": "Uvoženih članov: {count}.",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
             "Odločenih faz: {decided} od {total}",

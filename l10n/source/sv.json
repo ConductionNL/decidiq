@@ -1042,6 +1042,11 @@
         "Import from CSV": "Importera från CSV",
         "Import from Nextcloud group": "Importera från Nextcloud-grupp",
         "Import members": "Importera medlemmar",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importera {count} medlem",
+            "Importera {count} medlemmar"
+        ],
+        "Import {count} member": "Importera {count} medlem",
         "Import {count} members": "Importera {count} medlemmar",
         "Importing...": "Importerar...",
         "Importing…": "Importerar…",
@@ -2970,6 +2975,11 @@
         "{count} attendees × {rate}/h": "{count} deltagare × {rate}/h",
         "{count} decision": "{count} beslut",
         "{count} decisions": "{count} beslut",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} ledamot importerad.",
+            "{count} ledamöter importerade."
+        ],
+        "{count} member imported.": "{count} ledamot importerad.",
         "{count} members imported.": "{count} ledamöter importerade.",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
             "{decided} av {total} fas avgjord",

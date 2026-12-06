@@ -414,6 +414,11 @@
         "Import from CSV": "Importálás CSV-ből",
         "Import from Nextcloud group": "Importálás Nextcloud csoportból",
         "Import members": "Tagok importálása",
+        "_Import {count} member_::_Import {count} members_": [
+            "{count} tag importálása",
+            "{count} tag importálása"
+        ],
+        "Import {count} member": "{count} tag importálása",
         "Import {count} members": "{count} tag importálása",
         "Importing...": "Importálás...",
         "Importing…": "Importálás…",
@@ -1044,6 +1049,11 @@
         "votes": "szavazatok",
         "{completed} of {total} agenda items completed ({percent}%)": "{total} napirendi pontból {completed} teljesítve ({percent}%)",
         "{count} attendees × {rate}/h": "{count} résztvevő × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} tag importálva.",
+            "{count} tag importálva."
+        ],
+        "{count} member imported.": "{count} tag importálva.",
         "{count} members imported.": "{count} tag importálva.",
         "{level} signed at {when}": "{level} aláírva ekkor: {when}",
         "{m} min": "{m} perc",

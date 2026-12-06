@@ -1042,6 +1042,11 @@
         "Import from CSV": "Увези од CSV",
         "Import from Nextcloud group": "Увези од група во Nextcloud",
         "Import members": "Увези членови",
+        "_Import {count} member_::_Import {count} members_": [
+            "Увези {count} член",
+            "Увези {count} членови"
+        ],
+        "Import {count} member": "Увези {count} член",
         "Import {count} members": "Увези {count} членови",
         "Importing...": "Се увезува...",
         "Importing…": "Се увезува…",
@@ -2970,6 +2975,11 @@
         "{count} attendees × {rate}/h": "{count} присутни × {rate}/ч",
         "{count} decision": "{count} одлука",
         "{count} decisions": "{count} одлуки",
+        "_{count} member imported._::_{count} members imported._": [
+            "Увезен е {count} член.",
+            "Увезени се {count} членови."
+        ],
+        "{count} member imported.": "Увезен е {count} член.",
         "{count} members imported.": "Увезени се {count} членови.",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
             "{decided} од {total} фаза е одлучена",

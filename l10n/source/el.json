@@ -414,6 +414,11 @@
         "Import from CSV": "Εισαγωγή από CSV",
         "Import from Nextcloud group": "Εισαγωγή από ομάδα Nextcloud",
         "Import members": "Εισαγωγή μελών",
+        "_Import {count} member_::_Import {count} members_": [
+            "Εισαγωγή {count} μέλους",
+            "Εισαγωγή {count} μελών"
+        ],
+        "Import {count} member": "Εισαγωγή {count} μέλους",
         "Import {count} members": "Εισαγωγή {count} μελών",
         "Importing...": "Εισαγωγή...",
         "Importing…": "Εισαγωγή…",
@@ -1044,6 +1049,11 @@
         "votes": "ψήφοι",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} από {total} θέματα ημερήσιας διάταξης ολοκληρώθηκαν ({percent}%)",
         "{count} attendees × {rate}/h": "{count} παρευρισκόμενοι × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} μέλος εισήχθη.",
+            "{count} μέλη εισήχθησαν."
+        ],
+        "{count} member imported.": "{count} μέλος εισήχθη.",
         "{count} members imported.": "{count} μέλη εισήχθησαν.",
         "{level} signed at {when}": "{level} υπογράφηκε στις {when}",
         "{m} min": "{m} λεπτά",

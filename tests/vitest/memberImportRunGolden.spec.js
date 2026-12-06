@@ -139,6 +139,7 @@ async function run(methods, preview, failAt) {
 		error: 'old error',
 		doneMessage: '',
 		t: (_app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text),
+		n: (_app, one, many, count, vars) => `${count === 1 ? one : many} ${JSON.stringify(vars)}`,
 		$emit: (name) => emitted.push(name),
 	}
 	for (const [name, method] of Object.entries(methods)) {

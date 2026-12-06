@@ -1194,6 +1194,11 @@
         "Import from CSV": "Importeren uit CSV",
         "Import from Nextcloud group": "Importeren uit Nextcloud-groep",
         "Import members": "Leden importeren",
+        "_Import {count} member_::_Import {count} members_": [
+            "{count} lid importeren",
+            "{count} leden importeren"
+        ],
+        "Import {count} member": "{count} lid importeren",
         "Import {count} members": "{count} leden importeren",
         "Importing...": "Importeren...",
         "Importing…": "Importeren…",
@@ -3507,6 +3512,11 @@
         "{count} attendees × {rate}/h": "{count} aanwezigen × {rate}/u",
         "{count} decision": "{count} besluit",
         "{count} decisions": "{count} besluiten",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} lid geïmporteerd.",
+            "{count} leden geïmporteerd."
+        ],
+        "{count} member imported.": "{count} lid geïmporteerd.",
         "{count} members imported.": "{count} leden geïmporteerd.",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
             "{decided} van {total} fase besloten",

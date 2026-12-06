@@ -414,6 +414,12 @@
         "Import from CSV": "Importă din CSV",
         "Import from Nextcloud group": "Importă din grupul Nextcloud",
         "Import members": "Importă membri",
+        "_Import {count} member_::_Import {count} members_": [
+            "Importă {count} membru",
+            "Importă {count} membri",
+            "Importă {count} de membri"
+        ],
+        "Import {count} member": "Importă {count} membru",
         "Import {count} members": "Importă {count} membri",
         "Importing...": "Se importă...",
         "Importing…": "Se importă…",
@@ -1045,6 +1051,12 @@
         "votes": "voturi",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} din {total} elemente de agendă finalizate ({percent}%)",
         "{count} attendees × {rate}/h": "{count} participanți × {rate}/h",
+        "_{count} member imported._::_{count} members imported._": [
+            "{count} membru importat.",
+            "{count} membri importați.",
+            "{count} de membri importați."
+        ],
+        "{count} member imported.": "{count} membru importat.",
         "{count} members imported.": "{count} membri importați.",
         "{level} signed at {when}": "{level} semnat la {when}",
         "{m} min": "{m} min",
