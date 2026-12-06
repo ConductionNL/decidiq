@@ -4628,7 +4628,27 @@
         "Revote refused: round %s not found": "Повторное голосование отклонено: раунд %s не найден",
         "Revote refused: the referenced round is not tied": "Повторное голосование отклонено: указанный раунд не закончился вничью",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторное голосование отклонено: ничья в указанном раунде не решается повторным голосованием",
-        "Revote refused: this round has already been revoted once": "Повторное голосование отклонено: по этому раунду уже один раз голосовали повторно"
+        "Revote refused: this round has already been revoted once": "Повторное голосование отклонено: по этому раунду уже один раз голосовали повторно",
+        "A source file path is required.": "Требуется путь к исходному файлу.",
+        "A consent confirmation is required.": "Требуется подтверждение согласия.",
+        "Consent is required before a transcription can be requested.": "Перед запросом транскрипции требуется согласие.",
+        "No speech-to-text provider is available on this server.": "На этом сервере нет службы преобразования речи в текст.",
+        "Write your reaction before sending it.": "Напишите свою реакцию, прежде чем отправлять её.",
+        "Your reaction is too long: the maximum is %d bytes.": "Ваша реакция слишком длинная: максимум %d байт.",
+        "This consultation does not accept anonymous reactions.": "Эта консультация не принимает анонимные реакции.",
+        "A rejection reason is required.": "Требуется причина отклонения.",
+        "Cannot save action items for published minutes.": "Нельзя сохранить задачи для опубликованного протокола.",
+        "Only draft minutes can be submitted for approval.": "На утверждение можно отправить только черновик протокола.",
+        "Minutes not found.": "Протокол не найден.",
+        "Write what happened before adding the entry.": "Опишите, что произошло, прежде чем добавлять запись.",
+        "The note is too long.": "Заметка слишком длинная.",
+        "A batch label is required.": "Требуется название группы.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Для выбывающих участников требуется дата окончания (ГГГГ-ММ-ДД).",
+        "Only a closed evaluation can be published.": "Опубликовать можно только завершённую оценку.",
+        "Only approved reactions can be published.": "Опубликовать можно только одобренные реакции.",
+        "Every decision type must be text.": "Каждый тип решения должен быть текстом.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не является допустимым типом решения. Используйте строчные буквы, цифры и дефисы.",
+        "Keep at least one decision type.": "Оставьте хотя бы один тип решения."
     },
     "plurals": null
 }

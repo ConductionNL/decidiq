@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -80,6 +81,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @param IAppConfig $appConfig Reads the target catalog config
 	 * @param BudgetVotingService $budgetService Allocation result computation
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -92,8 +94,21 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		private readonly IAppConfig $appConfig,
 		private readonly BudgetVotingService $budgetService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -247,7 +262,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		$evaluation = $entity->jsonSerialize();
 		if (in_array((string)($evaluation['lifecycle'] ?? ''), ['closed', 'published'], true) === false) {
-			throw new RuntimeException('Only a closed evaluation may be published');
+			throw new RuntimeException($this->translate(text: 'Only a closed evaluation can be published.'));
 		}
 
 		// Read the materialised scoreSummary WHICHEVER SHAPE IT ARRIVES IN. The
@@ -547,7 +562,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 
 		$reaction = $entity->jsonSerialize();
 		if ((string)($reaction['moderationStatus'] ?? '') !== 'approved') {
-			throw new RuntimeException('Only approved reactions may be published');
+			throw new RuntimeException($this->translate(text: 'Only approved reactions can be published.'));
 		}
 
 		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);

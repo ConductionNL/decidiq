@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionTypeRegistryInterface;
 use OCP\IAppConfig;
+use OCP\IL10N;
 
 /**
  * Reads and validates the configured decisionType vocabulary.
@@ -59,11 +60,25 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App configuration store
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Return the configured decisionType vocabulary.
@@ -115,7 +130,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 		$clean = [];
 		foreach ($types as $type) {
 			if (is_string($type) === false) {
-				throw new InvalidArgumentException('Every decision type must be text.');
+				throw new InvalidArgumentException($this->translate(text: 'Every decision type must be text.'));
 			}
 
 			$type = trim($type);
@@ -125,7 +140,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 
 			if (preg_match('/^[a-z0-9][a-z0-9-]{0,63}$/', $type) !== 1) {
 				throw new InvalidArgumentException(
-					sprintf('"%s" is not a valid decision type. Use lowercase letters, digits and hyphens.', $type)
+					$this->translate(text: '"%s" is not a valid decision type. Use lowercase letters, digits and hyphens.', parameters: [$type])
 				);
 			}
 
@@ -134,7 +149,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 
 		$clean = array_values(array_unique($clean));
 		if ($clean === []) {
-			throw new InvalidArgumentException('Keep at least one decision type.');
+			throw new InvalidArgumentException($this->translate(text: 'Keep at least one decision type.'));
 		}
 
 		$this->appConfig->setValueArray(AppIdentity::APP_ID, self::CONFIG_KEY, $clean);

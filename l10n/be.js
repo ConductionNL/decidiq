@@ -4584,7 +4584,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Паўторнае галасаванне адхілена: раўнд %s не знойдзены",
         "Revote refused: the referenced round is not tied": "Паўторнае галасаванне адхілена: указаны раўнд не скончыўся ўнічыю",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Паўторнае галасаванне адхілена: нічыя ва ўказаным раўндзе не вырашаецца паўторным галасаваннем",
-        "Revote refused: this round has already been revoted once": "Паўторнае галасаванне адхілена: па гэтым раўндзе ўжо адзін раз галасавалі паўторна"
+        "Revote refused: this round has already been revoted once": "Паўторнае галасаванне адхілена: па гэтым раўндзе ўжо адзін раз галасавалі паўторна",
+        "A source file path is required.": "Патрабуецца шлях да зыходнага файла.",
+        "A consent confirmation is required.": "Патрабуецца пацвярджэнне згоды.",
+        "Consent is required before a transcription can be requested.": "Перад запытам транскрыпцыі патрабуецца згода.",
+        "No speech-to-text provider is available on this server.": "На гэтым серверы няма службы пераўтварэння маўлення ў тэкст.",
+        "Write your reaction before sending it.": "Напішыце сваю рэакцыю, перш чым адпраўляць яе.",
+        "Your reaction is too long: the maximum is %d bytes.": "Ваша рэакцыя занадта доўгая: максімум %d байтаў.",
+        "This consultation does not accept anonymous reactions.": "Гэтая кансультацыя не прымае ананімныя рэакцыі.",
+        "A rejection reason is required.": "Патрабуецца прычына адхілення.",
+        "Cannot save action items for published minutes.": "Немагчыма захаваць задачы для апублікаванага пратакола.",
+        "Only draft minutes can be submitted for approval.": "На зацвярджэнне можна адправіць толькі чарнавік пратакола.",
+        "Minutes not found.": "Пратакол не знойдзены.",
+        "Write what happened before adding the entry.": "Апішыце, што адбылося, перш чым дадаваць запіс.",
+        "The note is too long.": "Нататка занадта доўгая.",
+        "A batch label is required.": "Патрабуецца назва групы.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Для ўдзельнікаў, якія выбываюць, патрабуецца дата заканчэння (ГГГГ-ММ-ДД).",
+        "Only a closed evaluation can be published.": "Апублікаваць можна толькі завершаную ацэнку.",
+        "Only approved reactions can be published.": "Апублікаваць можна толькі ўхваленыя рэакцыі.",
+        "Every decision type must be text.": "Кожны тып рашэння павінен быць тэкстам.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не з'яўляецца дапушчальным тыпам рашэння. Выкарыстоўвайце малыя літары, лічбы і злучкі.",
+        "Keep at least one decision type.": "Пакіньце хоць бы адзін тып рашэння."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

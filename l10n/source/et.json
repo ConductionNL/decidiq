@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Kordushääletus keelatud: voorut %s ei leitud",
         "Revote refused: the referenced round is not tied": "Kordushääletus keelatud: nimetatud voor ei lõppenud viigiga",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Kordushääletus keelatud: nimetatud vooru viiki ei lahendata kordushääletusega",
-        "Revote refused: this round has already been revoted once": "Kordushääletus keelatud: selle vooru üle on juba korra uuesti hääletatud"
+        "Revote refused: this round has already been revoted once": "Kordushääletus keelatud: selle vooru üle on juba korra uuesti hääletatud",
+        "A source file path is required.": "Lähtefaili tee on nõutud.",
+        "A consent confirmation is required.": "Nõusoleku kinnitus on nõutud.",
+        "Consent is required before a transcription can be requested.": "Enne transkriptsiooni tellimist on vaja nõusolekut.",
+        "No speech-to-text provider is available on this server.": "Selles serveris ei ole kõnetuvastusteenust saadaval.",
+        "Write your reaction before sending it.": "Kirjutage oma reaktsioon enne selle saatmist.",
+        "Your reaction is too long: the maximum is %d bytes.": "Teie reaktsioon on liiga pikk: maksimum on %d baiti.",
+        "This consultation does not accept anonymous reactions.": "See konsultatsioon ei võta vastu anonüümseid reaktsioone.",
+        "A rejection reason is required.": "Tagasilükkamise põhjus on nõutud.",
+        "Cannot save action items for published minutes.": "Avaldatud protokollile ei saa tegevusi salvestada.",
+        "Only draft minutes can be submitted for approval.": "Kinnitamiseks saab esitada ainult protokolli mustandi.",
+        "Minutes not found.": "Protokolli ei leitud.",
+        "Write what happened before adding the entry.": "Kirjutage, mis juhtus, enne kirje lisamist.",
+        "The note is too long.": "Märkus on liiga pikk.",
+        "A batch label is required.": "Rühma nimetus on nõutud.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Lahkuvatele liikmetele on nõutud lõppkuupäev (AAAA-KK-PP).",
+        "Only a closed evaluation can be published.": "Avaldada saab ainult lõpetatud hindamise.",
+        "Only approved reactions can be published.": "Avaldada saab ainult heakskiidetud reaktsioone.",
+        "Every decision type must be text.": "Iga otsuse tüüp peab olema tekst.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ ei ole kehtiv otsuse tüüp. Kasutage väiketähti, numbreid ja sidekriipse.",
+        "Keep at least one decision type.": "Jätke alles vähemalt üks otsuse tüüp."
     },
     "plurals": null
 }

@@ -4584,7 +4584,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Повторне голосування відхилено: раунд %s не знайдено",
         "Revote refused: the referenced round is not tied": "Повторне голосування відхилено: зазначений раунд не завершився нічиєю",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторне голосування відхилено: нічия в зазначеному раунді не вирішується повторним голосуванням",
-        "Revote refused: this round has already been revoted once": "Повторне голосування відхилено: за цей раунд уже один раз голосували повторно"
+        "Revote refused: this round has already been revoted once": "Повторне голосування відхилено: за цей раунд уже один раз голосували повторно",
+        "A source file path is required.": "Потрібен шлях до вихідного файлу.",
+        "A consent confirmation is required.": "Потрібне підтвердження згоди.",
+        "Consent is required before a transcription can be requested.": "Перед запитом транскрипції потрібна згода.",
+        "No speech-to-text provider is available on this server.": "На цьому сервері немає служби перетворення мовлення на текст.",
+        "Write your reaction before sending it.": "Напишіть свою реакцію, перш ніж надсилати її.",
+        "Your reaction is too long: the maximum is %d bytes.": "Ваша реакція задовга: максимум %d байтів.",
+        "This consultation does not accept anonymous reactions.": "Ця консультація не приймає анонімних реакцій.",
+        "A rejection reason is required.": "Потрібна причина відхилення.",
+        "Cannot save action items for published minutes.": "Неможливо зберегти завдання для опублікованого протоколу.",
+        "Only draft minutes can be submitted for approval.": "На затвердження можна надіслати лише чернетку протоколу.",
+        "Minutes not found.": "Протокол не знайдено.",
+        "Write what happened before adding the entry.": "Опишіть, що сталося, перш ніж додавати запис.",
+        "The note is too long.": "Нотатка задовга.",
+        "A batch label is required.": "Потрібна назва групи.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Для учасників, що вибувають, потрібна дата завершення (РРРР-ММ-ДД).",
+        "Only a closed evaluation can be published.": "Опублікувати можна лише завершене оцінювання.",
+        "Only approved reactions can be published.": "Опублікувати можна лише схвалені реакції.",
+        "Every decision type must be text.": "Кожен тип рішення має бути текстом.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не є допустимим типом рішення. Використовуйте малі літери, цифри та дефіси.",
+        "Keep at least one decision type.": "Залиште принаймні один тип рішення."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

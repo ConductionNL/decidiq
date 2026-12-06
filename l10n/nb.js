@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Ny avstemning avvist: runde %s ikke funnet",
         "Revote refused: the referenced round is not tied": "Ny avstemning avvist: den angitte runden endte ikke likt",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Ny avstemning avvist: stemmelikhet i den angitte runden avgjøres ikke ved ny avstemning",
-        "Revote refused: this round has already been revoted once": "Ny avstemning avvist: det er allerede stemt over denne runden én gang til"
+        "Revote refused: this round has already been revoted once": "Ny avstemning avvist: det er allerede stemt over denne runden én gang til",
+        "A source file path is required.": "En sti til kildefilen er påkrevd.",
+        "A consent confirmation is required.": "En bekreftelse av samtykket er påkrevd.",
+        "Consent is required before a transcription can be requested.": "Samtykke er påkrevd før en transkripsjon kan bestilles.",
+        "No speech-to-text provider is available on this server.": "Ingen tale-til-tekst-tjeneste er tilgjengelig på denne serveren.",
+        "Write your reaction before sending it.": "Skriv reaksjonen din før du sender den.",
+        "Your reaction is too long: the maximum is %d bytes.": "Reaksjonen din er for lang: maksimum er %d byte.",
+        "This consultation does not accept anonymous reactions.": "Denne høringen tar ikke imot anonyme reaksjoner.",
+        "A rejection reason is required.": "En begrunnelse for avvisningen er påkrevd.",
+        "Cannot save action items for published minutes.": "Oppfølgingspunkter kan ikke lagres for en publisert protokoll.",
+        "Only draft minutes can be submitted for approval.": "Bare et protokollutkast kan sendes til godkjenning.",
+        "Minutes not found.": "Protokollen ble ikke funnet.",
+        "Write what happened before adding the entry.": "Skriv hva som skjedde før du legger til oppføringen.",
+        "The note is too long.": "Notatet er for langt.",
+        "A batch label is required.": "En etikett for gruppen er påkrevd.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "En sluttdato (ÅÅÅÅ-MM-DD) er påkrevd for medlemmer som går ut.",
+        "Only a closed evaluation can be published.": "Bare en avsluttet evaluering kan publiseres.",
+        "Only approved reactions can be published.": "Bare godkjente reaksjoner kan publiseres.",
+        "Every decision type must be text.": "Hver vedtakstype må være tekst.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» er ikke en gyldig vedtakstype. Bruk små bokstaver, sifre og bindestreker.",
+        "Keep at least one decision type.": "Behold minst én vedtakstype."
     },
     "nplurals=2; plural=(n != 1);"
 )

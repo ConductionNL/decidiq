@@ -4595,7 +4595,27 @@
         "Revote refused: round %s not found": "Повторното гласање е одбиено: кругот %s не е пронајден",
         "Revote refused: the referenced round is not tied": "Повторното гласање е одбиено: наведениот круг не заврши нерешено",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Повторното гласање е одбиено: нерешен исход во наведениот круг не се решава со повторно гласање",
-        "Revote refused: this round has already been revoted once": "Повторното гласање е одбиено: за овој круг веќе еднаш е гласано повторно"
+        "Revote refused: this round has already been revoted once": "Повторното гласање е одбиено: за овој круг веќе еднаш е гласано повторно",
+        "A source file path is required.": "Потребна е патека до изворната датотека.",
+        "A consent confirmation is required.": "Потребна е потврда на согласноста.",
+        "Consent is required before a transcription can be requested.": "Пред да се побара транскрипција, потребна е согласност.",
+        "No speech-to-text provider is available on this server.": "На овој сервер не е достапна ниедна услуга за претворање говор во текст.",
+        "Write your reaction before sending it.": "Напишете ја вашата реакција пред да ја испратите.",
+        "Your reaction is too long: the maximum is %d bytes.": "Вашата реакција е предолга: максимумот е %d бајти.",
+        "This consultation does not accept anonymous reactions.": "Оваа консултација не прифаќа анонимни реакции.",
+        "A rejection reason is required.": "Потребна е причина за одбивањето.",
+        "Cannot save action items for published minutes.": "За објавен записник не може да се зачуваат задачи.",
+        "Only draft minutes can be submitted for approval.": "На одобрување може да се поднесе само нацрт-записник.",
+        "Minutes not found.": "Записникот не е пронајден.",
+        "Write what happened before adding the entry.": "Напишете што се случило пред да го додадете записот.",
+        "The note is too long.": "Белешката е предолга.",
+        "A batch label is required.": "Потребна е ознака за групата.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "За членовите што заминуваат потребен е краен датум (ГГГГ-ММ-ДД).",
+        "Only a closed evaluation can be published.": "Може да се објави само затворена евалуација.",
+        "Only approved reactions can be published.": "Може да се објават само одобрени реакции.",
+        "Every decision type must be text.": "Секој тип на одлука мора да биде текст.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ не е валиден тип на одлука. Користете мали букви, цифри и цртички.",
+        "Keep at least one decision type.": "Задржете барем еден тип на одлука."
     },
     "plurals": null
 }

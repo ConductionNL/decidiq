@@ -4613,7 +4613,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Revotare refuzată: runda %s nu a fost găsită",
         "Revote refused: the referenced round is not tied": "Revotare refuzată: runda indicată nu s-a încheiat la egalitate",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Revotare refuzată: o egalitate în runda indicată nu se rezolvă prin revotare",
-        "Revote refused: this round has already been revoted once": "Revotare refuzată: această rundă a fost deja revotată o dată"
+        "Revote refused: this round has already been revoted once": "Revotare refuzată: această rundă a fost deja revotată o dată",
+        "A source file path is required.": "Este necesară o cale către fișierul sursă.",
+        "A consent confirmation is required.": "Este necesară o confirmare a consimțământului.",
+        "Consent is required before a transcription can be requested.": "Consimțământul este necesar înainte de a putea solicita o transcriere.",
+        "No speech-to-text provider is available on this server.": "Pe acest server nu este disponibil niciun serviciu de transformare a vorbirii în text.",
+        "Write your reaction before sending it.": "Scrieți reacția înainte de a o trimite.",
+        "Your reaction is too long: the maximum is %d bytes.": "Reacția este prea lungă: maximul este de %d octeți.",
+        "This consultation does not accept anonymous reactions.": "Această consultare nu acceptă reacții anonime.",
+        "A rejection reason is required.": "Este necesar un motiv al respingerii.",
+        "Cannot save action items for published minutes.": "Nu se pot salva acțiuni pentru un proces-verbal publicat.",
+        "Only draft minutes can be submitted for approval.": "Doar un proces-verbal în ciornă poate fi trimis spre aprobare.",
+        "Minutes not found.": "Procesul-verbal nu a fost găsit.",
+        "Write what happened before adding the entry.": "Scrieți ce s-a întâmplat înainte de a adăuga înregistrarea.",
+        "The note is too long.": "Nota este prea lungă.",
+        "A batch label is required.": "Este necesară o etichetă pentru lot.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Pentru membrii care pleacă este necesară o dată de sfârșit (AAAA-LL-ZZ).",
+        "Only a closed evaluation can be published.": "Doar o evaluare închisă poate fi publicată.",
+        "Only approved reactions can be published.": "Doar reacțiile aprobate pot fi publicate.",
+        "Every decision type must be text.": "Fiecare tip de decizie trebuie să fie text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” nu este un tip de decizie valid. Folosiți litere mici, cifre și cratime.",
+        "Keep at least one decision type.": "Păstrați cel puțin un tip de decizie."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

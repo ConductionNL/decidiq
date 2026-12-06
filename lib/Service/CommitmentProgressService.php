@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCP\IL10N;
 
 /**
  * Progress entries on a commitment.
@@ -52,14 +53,28 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param MeetingRoleGate        $roleGate      Chair, secretary or admin of a meeting
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly MeetingRoleGate $roleGate,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Whether the caller may add progress to this commitment: chair or
@@ -105,11 +120,11 @@ class CommitmentProgressService implements CommitmentProgressServiceInterface {
 	public function addEntry(string $commitmentId, string $note): array {
 		$note = trim($note);
 		if ($note === '') {
-			throw new InvalidArgumentException('Write what happened before adding the entry.');
+			throw new InvalidArgumentException($this->translate(text: 'Write what happened before adding the entry.'));
 		}
 
 		if (mb_strlen($note) > self::MAX_NOTE_LENGTH) {
-			throw new InvalidArgumentException('The note is too long.');
+			throw new InvalidArgumentException($this->translate(text: 'The note is too long.'));
 		}
 
 		$progress = [];

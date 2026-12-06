@@ -4584,7 +4584,27 @@ OC.L10N.register(
         "Revote refused: round %s not found": "Nova votació rebutjada: no s'ha trobat la ronda %s",
         "Revote refused: the referenced round is not tied": "Nova votació rebutjada: la ronda indicada no ha acabat en empat",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nova votació rebutjada: un empat a la ronda indicada no es resol amb una nova votació",
-        "Revote refused: this round has already been revoted once": "Nova votació rebutjada: aquesta ronda ja s'ha tornat a votar una vegada"
+        "Revote refused: this round has already been revoted once": "Nova votació rebutjada: aquesta ronda ja s'ha tornat a votar una vegada",
+        "A source file path is required.": "Cal un camí al fitxer d'origen.",
+        "A consent confirmation is required.": "Cal una confirmació del consentiment.",
+        "Consent is required before a transcription can be requested.": "Cal el consentiment abans de poder demanar una transcripció.",
+        "No speech-to-text provider is available on this server.": "No hi ha cap servei de veu a text disponible en aquest servidor.",
+        "Write your reaction before sending it.": "Escriviu la vostra reacció abans d'enviar-la.",
+        "Your reaction is too long: the maximum is %d bytes.": "La vostra reacció és massa llarga: el màxim és de %d bytes.",
+        "This consultation does not accept anonymous reactions.": "Aquesta consulta no accepta reaccions anònimes.",
+        "A rejection reason is required.": "Cal un motiu de rebuig.",
+        "Cannot save action items for published minutes.": "No es poden desar accions per a una acta publicada.",
+        "Only draft minutes can be submitted for approval.": "Només un esborrany d'acta es pot enviar per a aprovació.",
+        "Minutes not found.": "No s'ha trobat l'acta.",
+        "Write what happened before adding the entry.": "Escriviu què ha passat abans d'afegir l'entrada.",
+        "The note is too long.": "La nota és massa llarga.",
+        "A batch label is required.": "Cal una etiqueta per al lot.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Cal una data de finalització (AAAA-MM-DD) per als membres que surten.",
+        "Only a closed evaluation can be published.": "Només una avaluació tancada es pot publicar.",
+        "Only approved reactions can be published.": "Només les reaccions aprovades es poden publicar.",
+        "Every decision type must be text.": "Cada tipus de decisió ha de ser text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» no és un tipus de decisió vàlid. Feu servir lletres minúscules, xifres i guions.",
+        "Keep at least one decision type.": "Conserveu almenys un tipus de decisió."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -263,7 +263,7 @@ final class FormResponseImportServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('info')->with(
 			'Decidiq: a form response was not imported as a reaction',
-			self::callback(static fn (array $context): bool => $context['source'] === 'forms:4:9' && $context['reason'] === 'Reaction body must not be empty')
+			self::callback(static fn (array $context): bool => $context['source'] === 'forms:4:9' && $context['reason'] === 'Write your reaction before sending it.')
 		);
 
 		$counts = $this->serviceWith(reader: $reader, logger: $logger)->import(consultationId: self::CONSULTATION);

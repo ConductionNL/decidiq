@@ -4628,7 +4628,27 @@
         "Revote refused: round %s not found": "Pakartotinis balsavimas atmestas: turas %s nerastas",
         "Revote refused: the referenced round is not tied": "Pakartotinis balsavimas atmestas: nurodytas turas nesibaigė lygiosiomis",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Pakartotinis balsavimas atmestas: lygiosios nurodytame ture nesprendžiamos pakartotiniu balsavimu",
-        "Revote refused: this round has already been revoted once": "Pakartotinis balsavimas atmestas: dėl šio turo jau kartą balsuota pakartotinai"
+        "Revote refused: this round has already been revoted once": "Pakartotinis balsavimas atmestas: dėl šio turo jau kartą balsuota pakartotinai",
+        "A source file path is required.": "Reikia šaltinio failo kelio.",
+        "A consent confirmation is required.": "Reikia sutikimo patvirtinimo.",
+        "Consent is required before a transcription can be requested.": "Prieš užsakant transkripciją reikia sutikimo.",
+        "No speech-to-text provider is available on this server.": "Šiame serveryje nėra jokios kalbos atpažinimo paslaugos.",
+        "Write your reaction before sending it.": "Parašykite savo reakciją prieš ją siųsdami.",
+        "Your reaction is too long: the maximum is %d bytes.": "Jūsų reakcija per ilga: didžiausias dydis yra %d baitų.",
+        "This consultation does not accept anonymous reactions.": "Ši konsultacija nepriima anoniminių reakcijų.",
+        "A rejection reason is required.": "Reikia atmetimo priežasties.",
+        "Cannot save action items for published minutes.": "Paskelbtam protokolui negalima išsaugoti veiksmų.",
+        "Only draft minutes can be submitted for approval.": "Tvirtinti galima pateikti tik protokolo juodraštį.",
+        "Minutes not found.": "Protokolas nerastas.",
+        "Write what happened before adding the entry.": "Parašykite, kas įvyko, prieš pridėdami įrašą.",
+        "The note is too long.": "Pastaba per ilga.",
+        "A batch label is required.": "Reikia grupės pavadinimo.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Išeinantiems nariams reikia pabaigos datos (MMMM-MM-DD).",
+        "Only a closed evaluation can be published.": "Paskelbti galima tik užbaigtą vertinimą.",
+        "Only approved reactions can be published.": "Paskelbti galima tik patvirtintas reakcijas.",
+        "Every decision type must be text.": "Kiekvienas sprendimo tipas turi būti tekstas.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ nėra tinkamas sprendimo tipas. Naudokite mažąsias raides, skaitmenis ir brūkšnelius.",
+        "Keep at least one decision type.": "Palikite bent vieną sprendimo tipą."
     },
     "plurals": null
 }

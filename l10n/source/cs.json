@@ -4599,7 +4599,27 @@
         "Revote refused: round %s not found": "Opakované hlasování odmítnuto: kolo %s nebylo nalezeno",
         "Revote refused: the referenced round is not tied": "Opakované hlasování odmítnuto: uvedené kolo neskončilo nerozhodně",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Opakované hlasování odmítnuto: rovnost hlasů v uvedeném kole se neřeší opakovaným hlasováním",
-        "Revote refused: this round has already been revoted once": "Opakované hlasování odmítnuto: o tomto kole se již jednou hlasovalo znovu"
+        "Revote refused: this round has already been revoted once": "Opakované hlasování odmítnuto: o tomto kole se již jednou hlasovalo znovu",
+        "A source file path is required.": "Je vyžadována cesta ke zdrojovému souboru.",
+        "A consent confirmation is required.": "Je vyžadováno potvrzení souhlasu.",
+        "Consent is required before a transcription can be requested.": "Před vyžádáním přepisu je vyžadován souhlas.",
+        "No speech-to-text provider is available on this server.": "Na tomto serveru není k dispozici žádná služba převodu řeči na text.",
+        "Write your reaction before sending it.": "Napište svou reakci, než ji odešlete.",
+        "Your reaction is too long: the maximum is %d bytes.": "Vaše reakce je příliš dlouhá: maximum je %d bajtů.",
+        "This consultation does not accept anonymous reactions.": "Tato konzultace nepřijímá anonymní reakce.",
+        "A rejection reason is required.": "Je vyžadován důvod zamítnutí.",
+        "Cannot save action items for published minutes.": "K zveřejněnému zápisu nelze ukládat úkoly.",
+        "Only draft minutes can be submitted for approval.": "Ke schválení lze předložit pouze koncept zápisu.",
+        "Minutes not found.": "Zápis nebyl nalezen.",
+        "Write what happened before adding the entry.": "Než přidáte záznam, napište, co se stalo.",
+        "The note is too long.": "Poznámka je příliš dlouhá.",
+        "A batch label is required.": "Je vyžadován název skupiny.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Pro odcházející členy je vyžadováno datum ukončení (RRRR-MM-DD).",
+        "Only a closed evaluation can be published.": "Zveřejnit lze pouze uzavřené hodnocení.",
+        "Only approved reactions can be published.": "Zveřejnit lze pouze schválené reakce.",
+        "Every decision type must be text.": "Každý typ rozhodnutí musí být text.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ není platný typ rozhodnutí. Použijte malá písmena, číslice a spojovníky.",
+        "Keep at least one decision type.": "Ponechte alespoň jeden typ rozhodnutí."
     },
     "plurals": null
 }

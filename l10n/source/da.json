@@ -4624,7 +4624,27 @@
         "Revote refused: round %s not found": "Omafstemning afvist: runde %s ikke fundet",
         "Revote refused: the referenced round is not tied": "Omafstemning afvist: den nævnte runde endte ikke uafgjort",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Omafstemning afvist: stemmelighed i den nævnte runde afgøres ikke ved omafstemning",
-        "Revote refused: this round has already been revoted once": "Omafstemning afvist: der er allerede stemt om denne runde én gang til"
+        "Revote refused: this round has already been revoted once": "Omafstemning afvist: der er allerede stemt om denne runde én gang til",
+        "A source file path is required.": "En sti til kildefilen er påkrævet.",
+        "A consent confirmation is required.": "En bekræftelse af samtykket er påkrævet.",
+        "Consent is required before a transcription can be requested.": "Samtykke er påkrævet, før en transskription kan anmodes om.",
+        "No speech-to-text provider is available on this server.": "Der er ingen tale-til-tekst-tjeneste tilgængelig på denne server.",
+        "Write your reaction before sending it.": "Skriv din reaktion, før du sender den.",
+        "Your reaction is too long: the maximum is %d bytes.": "Din reaktion er for lang: maksimum er %d bytes.",
+        "This consultation does not accept anonymous reactions.": "Denne høring modtager ikke anonyme reaktioner.",
+        "A rejection reason is required.": "En begrundelse for afvisningen er påkrævet.",
+        "Cannot save action items for published minutes.": "Handlingspunkter kan ikke gemmes for et offentliggjort referat.",
+        "Only draft minutes can be submitted for approval.": "Kun et udkast til referat kan indsendes til godkendelse.",
+        "Minutes not found.": "Referat ikke fundet.",
+        "Write what happened before adding the entry.": "Skriv, hvad der skete, før du tilføjer posten.",
+        "The note is too long.": "Noten er for lang.",
+        "A batch label is required.": "En betegnelse for gruppen er påkrævet.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "En slutdato (ÅÅÅÅ-MM-DD) er påkrævet for medlemmer, der fratræder.",
+        "Only a closed evaluation can be published.": "Kun en afsluttet evaluering kan offentliggøres.",
+        "Only approved reactions can be published.": "Kun godkendte reaktioner kan offentliggøres.",
+        "Every decision type must be text.": "Hver beslutningstype skal være tekst.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" er ikke en gyldig beslutningstype. Brug små bogstaver, cifre og bindestreger.",
+        "Keep at least one decision type.": "Behold mindst én beslutningstype."
     },
     "plurals": null
 }

@@ -4632,7 +4632,27 @@
         "Revote refused: round %s not found": "Votazzjoni mill-ġdid miċħuda: ir-rawnd %s ma nstabx",
         "Revote refused: the referenced round is not tied": "Votazzjoni mill-ġdid miċħuda: ir-rawnd imsemmi ma ntemmx fi ndaqs",
         "Revote refused: the referenced round's tie-break rule is not 'revote'": "Votazzjoni mill-ġdid miċħuda: indaqs fir-rawnd imsemmi ma jissolviex b'votazzjoni mill-ġdid",
-        "Revote refused: this round has already been revoted once": "Votazzjoni mill-ġdid miċħuda: dan ir-rawnd diġà ġie vvotat mill-ġdid darba"
+        "Revote refused: this round has already been revoted once": "Votazzjoni mill-ġdid miċħuda: dan ir-rawnd diġà ġie vvotat mill-ġdid darba",
+        "A source file path is required.": "Hija meħtieġa triq għall-fajl tas-sors.",
+        "A consent confirmation is required.": "Hija meħtieġa konferma tal-kunsens.",
+        "Consent is required before a transcription can be requested.": "Il-kunsens huwa meħtieġ qabel ma tintalab traskrizzjoni.",
+        "No speech-to-text provider is available on this server.": "M'hemm l-ebda servizz ta' diskors għal test disponibbli fuq dan is-server.",
+        "Write your reaction before sending it.": "Ikteb ir-reazzjoni tiegħek qabel tibgħatha.",
+        "Your reaction is too long: the maximum is %d bytes.": "Ir-reazzjoni tiegħek hija twila wisq: il-massimu huwa %d bytes.",
+        "This consultation does not accept anonymous reactions.": "Din il-konsultazzjoni ma taċċettax reazzjonijiet anonimi.",
+        "A rejection reason is required.": "Hija meħtieġa raġuni għaċ-ċaħda.",
+        "Cannot save action items for published minutes.": "Ma jistgħux jiġu ssejvjati azzjonijiet għal minuti ppubblikati.",
+        "Only draft minutes can be submitted for approval.": "Abbozz ta' minuti biss jista' jiġi sottomess għall-approvazzjoni.",
+        "Minutes not found.": "Il-minuti ma nstabux.",
+        "Write what happened before adding the entry.": "Ikteb x'ġara qabel iżżid l-entrata.",
+        "The note is too long.": "In-nota hija twila wisq.",
+        "A batch label is required.": "Hija meħtieġa tikketta għall-grupp.",
+        "An end date (YYYY-MM-DD) is required for leaving members.": "Hija meħtieġa data tat-tmiem (SSSS-XX-JJ) għall-membri li qed jitilqu.",
+        "Only a closed evaluation can be published.": "Evalwazzjoni magħluqa biss tista' tiġi ppubblikata.",
+        "Only approved reactions can be published.": "Reazzjonijiet approvati biss jistgħu jiġu ppubblikati.",
+        "Every decision type must be text.": "Kull tip ta' deċiżjoni għandu jkun test.",
+        "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" mhuwiex tip ta' deċiżjoni validu. Uża ittri żgħar, ċifri u sing.",
+        "Keep at least one decision type.": "Żomm mill-inqas tip wieħed ta' deċiżjoni."
     },
     "plurals": null
 }
