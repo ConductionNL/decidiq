@@ -4619,7 +4619,19 @@
         "Only approved reactions can be published.": "Zveřejnit lze pouze schválené reakce.",
         "Every decision type must be text.": "Každý typ rozhodnutí musí být text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ není platný typ rozhodnutí. Použijte malá písmena, číslice a spojovníky.",
-        "Keep at least one decision type.": "Ponechte alespoň jeden typ rozhodnutí."
+        "Keep at least one decision type.": "Ponechte alespoň jeden typ rozhodnutí.",
+        "A route held from named people needs at least one person.": "Trasa přes jmenované osoby potřebuje alespoň jednu osobu.",
+        "That deadline could not be read as a date.": "Tuto lhůtu se nepodařilo přečíst jako datum.",
+        "This subject cannot be reached, so no route may be started on it.": "Tato věc není dostupná, proto na ní nelze spustit žádnou trasu.",
+        "This route declares no steps, so there is nothing to travel.": "Tato trasa nemá žádné kroky, takže není co projít.",
+        "This subject has no active stage; there is nothing to act on.": "Tato věc nemá žádný aktivní krok; není s čím pracovat.",
+        "This stage is mandatory and cannot be skipped.": "Tento krok je povinný a nelze jej přeskočit.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Zadané počty (%1$d) převyšují počet aktivních účastníků (%2$d)",
+        "A withdrawal reason is required.": "Je vyžadován důvod odvolání.",
+        "Person not found.": "Osoba nebyla nalezena.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Dokument zápisu se nepodařilo uložit: úložiště souborů není dostupné.",
+        "The proof package could not be stored: the file storage is unavailable.": "Balíček důkazů se nepodařilo uložit: úložiště souborů není dostupné.",
+        "The urgency policy names no ratifying body.": "Pravidlo naléhavosti neuvádí žádný schvalující orgán."
     },
     "plurals": null
 }

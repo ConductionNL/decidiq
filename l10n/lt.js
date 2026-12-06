@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Paskelbti galima tik patvirtintas reakcijas.",
         "Every decision type must be text.": "Kiekvienas sprendimo tipas turi būti tekstas.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ nėra tinkamas sprendimo tipas. Naudokite mažąsias raides, skaitmenis ir brūkšnelius.",
-        "Keep at least one decision type.": "Palikite bent vieną sprendimo tipą."
+        "Keep at least one decision type.": "Palikite bent vieną sprendimo tipą.",
+        "A route held from named people needs at least one person.": "Maršrutui per įvardytus asmenis reikia bent vieno asmens.",
+        "That deadline could not be read as a date.": "Šio termino nepavyko perskaityti kaip datos.",
+        "This subject cannot be reached, so no route may be started on it.": "Šis dalykas nepasiekiamas, todėl jam negalima pradėti maršruto.",
+        "This route declares no steps, so there is nothing to travel.": "Šis maršrutas neturi etapų, todėl nėra ką pereiti.",
+        "This subject has no active stage; there is nothing to act on.": "Šis dalykas neturi aktyvaus etapo; nėra ką veikti.",
+        "This stage is mandatory and cannot be skipped.": "Šis etapas privalomas ir jo negalima praleisti.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Įvesti skaičiavimai (%1$d) viršija aktyvių dalyvių skaičių (%2$d)",
+        "A withdrawal reason is required.": "Reikia atšaukimo priežasties.",
+        "Person not found.": "Asmuo nerastas.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Protokolo dokumento nepavyko išsaugoti: failų saugykla nepasiekiama.",
+        "The proof package could not be stored: the file storage is unavailable.": "Įrodymų paketo nepavyko išsaugoti: failų saugykla nepasiekiama.",
+        "The urgency policy names no ratifying body.": "Skubos taisyklėje nenurodytas tvirtinantis organas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

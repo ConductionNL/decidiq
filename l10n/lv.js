@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Publicēt var tikai apstiprinātas reakcijas.",
         "Every decision type must be text.": "Katram lēmuma veidam jābūt tekstam.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "“%s” nav derīgs lēmuma veids. Izmantojiet mazos burtus, ciparus un defises.",
-        "Keep at least one decision type.": "Saglabājiet vismaz vienu lēmuma veidu."
+        "Keep at least one decision type.": "Saglabājiet vismaz vienu lēmuma veidu.",
+        "A route held from named people needs at least one person.": "Maršrutam caur nosauktām personām nepieciešama vismaz viena persona.",
+        "That deadline could not be read as a date.": "Šo termiņu nevarēja nolasīt kā datumu.",
+        "This subject cannot be reached, so no route may be started on it.": "Šis temats nav sasniedzams, tāpēc tam nevar sākt maršrutu.",
+        "This route declares no steps, so there is nothing to travel.": "Šim maršrutam nav posmu, tāpēc nav ko iziet.",
+        "This subject has no active stage; there is nothing to act on.": "Šim tematam nav aktīva posma; nav ko darīt.",
+        "This stage is mandatory and cannot be skipped.": "Šis posms ir obligāts, un to nevar izlaist.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Ievadītie skaitījumi (%1$d) pārsniedz aktīvo dalībnieku skaitu (%2$d)",
+        "A withdrawal reason is required.": "Nepieciešams atsaukšanas iemesls.",
+        "Person not found.": "Persona nav atrasta.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Protokola dokumentu nevarēja saglabāt: failu krātuve nav pieejama.",
+        "The proof package could not be stored: the file storage is unavailable.": "Pierādījumu paketi nevarēja saglabāt: failu krātuve nav pieejama.",
+        "The urgency policy names no ratifying body.": "Steidzamības politikā nav norādīta apstiprinoša institūcija."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

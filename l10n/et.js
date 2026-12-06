@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Avaldada saab ainult heakskiidetud reaktsioone.",
         "Every decision type must be text.": "Iga otsuse tüüp peab olema tekst.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ ei ole kehtiv otsuse tüüp. Kasutage väiketähti, numbreid ja sidekriipse.",
-        "Keep at least one decision type.": "Jätke alles vähemalt üks otsuse tüüp."
+        "Keep at least one decision type.": "Jätke alles vähemalt üks otsuse tüüp.",
+        "A route held from named people needs at least one person.": "Nimetud isikute marsruut vajab vähemalt ühte isikut.",
+        "That deadline could not be read as a date.": "Seda tähtaega ei õnnestunud kuupäevana lugeda.",
+        "This subject cannot be reached, so no route may be started on it.": "See teema ei ole kättesaadav, seega ei saa sellel marsruuti alustada.",
+        "This route declares no steps, so there is nothing to travel.": "Sellel marsruudil ei ole etappe, seega ei ole midagi läbida.",
+        "This subject has no active stage; there is nothing to act on.": "Sellel teemal ei ole aktiivset etappi; ei ole midagi teha.",
+        "This stage is mandatory and cannot be skipped.": "See etapp on kohustuslik ja seda ei saa vahele jätta.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Sisestatud loendused (%1$d) ületavad aktiivsete osalejate arvu (%2$d)",
+        "A withdrawal reason is required.": "Tagasivõtmise põhjus on nõutud.",
+        "Person not found.": "Isikut ei leitud.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Protokolli dokumenti ei õnnestunud salvestada: failihoidla ei ole saadaval.",
+        "The proof package could not be stored: the file storage is unavailable.": "Tõendite paketti ei õnnestunud salvestada: failihoidla ei ole saadaval.",
+        "The urgency policy names no ratifying body.": "Kiireloomulisuse reegel ei nimeta kinnitavat organit."
     },
     "nplurals=2; plural=(n != 1);"
 )

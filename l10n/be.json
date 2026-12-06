@@ -427,7 +427,19 @@
         "Only approved reactions can be published.": "Апублікаваць можна толькі ўхваленыя рэакцыі.",
         "Every decision type must be text.": "Кожны тып рашэння павінен быць тэкстам.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не з'яўляецца дапушчальным тыпам рашэння. Выкарыстоўвайце малыя літары, лічбы і злучкі.",
-        "Keep at least one decision type.": "Пакіньце хоць бы адзін тып рашэння."
+        "Keep at least one decision type.": "Пакіньце хоць бы адзін тып рашэння.",
+        "A route held from named people needs at least one person.": "Маршрут праз названых асоб патрабуе хоць бы адну асобу.",
+        "That deadline could not be read as a date.": "Гэты тэрмін не ўдалося прачытаць як дату.",
+        "This subject cannot be reached, so no route may be started on it.": "Гэты прадмет недаступны, таму для яго нельга запусціць маршрут.",
+        "This route declares no steps, so there is nothing to travel.": "У гэтага маршруту няма этапаў, праходзіць няма чаго.",
+        "This subject has no active stage; there is nothing to act on.": "У гэтага прадмета няма актыўнага этапу; няма з чым працаваць.",
+        "This stage is mandatory and cannot be skipped.": "Гэты этап абавязковы, і яго нельга прапусціць.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Уведзеныя падлікі (%1$d) перавышаюць колькасць актыўных удзельнікаў (%2$d)",
+        "A withdrawal reason is required.": "Патрабуецца прычына адклікання.",
+        "Person not found.": "Асоба не знойдзена.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Не ўдалося захаваць дакумент пратакола: файлавае сховішча недаступнае.",
+        "The proof package could not be stored: the file storage is unavailable.": "Не ўдалося захаваць пакет доказаў: файлавае сховішча недаступнае.",
+        "The urgency policy names no ratifying body.": "Правіла тэрміновасці не называе органа, які зацвярджае."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

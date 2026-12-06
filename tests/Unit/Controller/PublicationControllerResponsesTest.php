@@ -175,7 +175,7 @@ class PublicationControllerResponsesTest extends TestCase {
 			[403, ['message' => 'Forbidden: governance-body authority (chair or secretary) required.']],
 			$this->answer($this->controller(['reason' => 'x'], $never, 'chair', PublicationStaffGuard::FORBIDDEN)->withdraw('r-1'))
 		);
-		$this->assertSame([422, ['message' => 'A withdraw reason is required.']], $this->answer($this->controller(['reason' => '  '], $never)->withdraw('r-1')));
+		$this->assertSame([422, ['message' => 'A withdrawal reason is required.']], $this->answer($this->controller(['reason' => '  '], $never)->withdraw('r-1')));
 
 		$ok = function ($mock): void {
 			$mock->expects($this->once())->method('withdraw')->with('r-1', 'chair', 'Wrong file')->willReturn(['id' => 'r-1', 'status' => 'withdrawn']);

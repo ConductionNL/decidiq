@@ -426,7 +426,19 @@
         "Only approved reactions can be published.": "Csak jóváhagyott reakciók tehetők közzé.",
         "Every decision type must be text.": "Minden határozattípusnak szövegnek kell lennie.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "A(z) „%s” nem érvényes határozattípus. Használjon kisbetűket, számjegyeket és kötőjeleket.",
-        "Keep at least one decision type.": "Tartson meg legalább egy határozattípust."
+        "Keep at least one decision type.": "Tartson meg legalább egy határozattípust.",
+        "A route held from named people needs at least one person.": "A megnevezett személyeken át vezető útvonalhoz legalább egy személy kell.",
+        "That deadline could not be read as a date.": "Ezt a határidőt nem sikerült dátumként beolvasni.",
+        "This subject cannot be reached, so no route may be started on it.": "Ez a tárgy nem érhető el, ezért nem indítható rajta útvonal.",
+        "This route declares no steps, so there is nothing to travel.": "Ennek az útvonalnak nincsenek lépései, így nincs mit bejárni.",
+        "This subject has no active stage; there is nothing to act on.": "Ennek a tárgynak nincs aktív lépése; nincs mivel foglalkozni.",
+        "This stage is mandatory and cannot be skipped.": "Ez a lépés kötelező, és nem hagyható ki.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "A megadott számlálások (%1$d) meghaladják az aktív résztvevők számát (%2$d)",
+        "A withdrawal reason is required.": "A visszavonás indoka kötelező.",
+        "Person not found.": "A személy nem található.",
+        "The minutes document could not be stored: the file storage is unavailable.": "A jegyzőkönyv dokumentuma nem menthető: a fájltároló nem érhető el.",
+        "The proof package could not be stored: the file storage is unavailable.": "A bizonyítékcsomag nem menthető: a fájltároló nem érhető el.",
+        "The urgency policy names no ratifying body.": "A sürgősségi szabály nem nevez meg megerősítő testületet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

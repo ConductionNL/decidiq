@@ -4615,7 +4615,19 @@
         "Only approved reactions can be published.": "Only approved reactions can be published.",
         "Every decision type must be text.": "Every decision type must be text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.",
-        "Keep at least one decision type.": "Keep at least one decision type."
+        "Keep at least one decision type.": "Keep at least one decision type.",
+        "A route held from named people needs at least one person.": "A route held from named people needs at least one person.",
+        "That deadline could not be read as a date.": "That deadline could not be read as a date.",
+        "This subject cannot be reached, so no route may be started on it.": "This subject cannot be reached, so no route may be started on it.",
+        "This route declares no steps, so there is nothing to travel.": "This route declares no steps, so there is nothing to travel.",
+        "This subject has no active stage; there is nothing to act on.": "This subject has no active stage; there is nothing to act on.",
+        "This stage is mandatory and cannot be skipped.": "This stage is mandatory and cannot be skipped.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "The entered counts (%1$d) exceed the number of active participants (%2$d)",
+        "A withdrawal reason is required.": "A withdrawal reason is required.",
+        "Person not found.": "Person not found.",
+        "The minutes document could not be stored: the file storage is unavailable.": "The minutes document could not be stored: the file storage is unavailable.",
+        "The proof package could not be stored: the file storage is unavailable.": "The proof package could not be stored: the file storage is unavailable.",
+        "The urgency policy names no ratifying body.": "The urgency policy names no ratifying body."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

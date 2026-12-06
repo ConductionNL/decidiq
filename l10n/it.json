@@ -424,7 +424,19 @@
         "Only approved reactions can be published.": "Solo le reazioni approvate possono essere pubblicate.",
         "Every decision type must be text.": "Ogni tipo di decisione deve essere testo.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» non è un tipo di decisione valido. Usa lettere minuscole, cifre e trattini.",
-        "Keep at least one decision type.": "Mantieni almeno un tipo di decisione."
+        "Keep at least one decision type.": "Mantieni almeno un tipo di decisione.",
+        "A route held from named people needs at least one person.": "Un percorso affidato a persone nominate richiede almeno una persona.",
+        "That deadline could not be read as a date.": "Quella scadenza non può essere letta come data.",
+        "This subject cannot be reached, so no route may be started on it.": "Questo oggetto non è raggiungibile, quindi non si può avviare alcun percorso.",
+        "This route declares no steps, so there is nothing to travel.": "Questo percorso non ha fasi, quindi non c'è nulla da percorrere.",
+        "This subject has no active stage; there is nothing to act on.": "Questo oggetto non ha alcuna fase attiva; non c'è nulla su cui agire.",
+        "This stage is mandatory and cannot be skipped.": "Questa fase è obbligatoria e non può essere saltata.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "I conteggi inseriti (%1$d) superano il numero di partecipanti attivi (%2$d)",
+        "A withdrawal reason is required.": "È richiesto un motivo del ritiro.",
+        "Person not found.": "Persona non trovata.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Impossibile salvare il documento del verbale: l'archiviazione dei file non è disponibile.",
+        "The proof package could not be stored: the file storage is unavailable.": "Impossibile salvare il pacchetto di prove: l'archiviazione dei file non è disponibile.",
+        "The urgency policy names no ratifying body.": "La regola di urgenza non indica alcun organo di ratifica."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

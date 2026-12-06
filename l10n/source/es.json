@@ -4644,7 +4644,19 @@
         "Only approved reactions can be published.": "Solo las reacciones aprobadas pueden publicarse.",
         "Every decision type must be text.": "Cada tipo de decisión debe ser texto.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» no es un tipo de decisión válido. Use letras minúsculas, dígitos y guiones.",
-        "Keep at least one decision type.": "Conserve al menos un tipo de decisión."
+        "Keep at least one decision type.": "Conserve al menos un tipo de decisión.",
+        "A route held from named people needs at least one person.": "Una ruta por personas designadas necesita al menos una persona.",
+        "That deadline could not be read as a date.": "Ese plazo no se pudo leer como fecha.",
+        "This subject cannot be reached, so no route may be started on it.": "No se puede acceder a este asunto, así que no se puede iniciar ninguna ruta en él.",
+        "This route declares no steps, so there is nothing to travel.": "Esta ruta no tiene pasos, así que no hay nada que recorrer.",
+        "This subject has no active stage; there is nothing to act on.": "Este asunto no tiene ningún paso activo; no hay nada sobre lo que actuar.",
+        "This stage is mandatory and cannot be skipped.": "Este paso es obligatorio y no se puede omitir.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Los recuentos introducidos (%1$d) superan el número de participantes activos (%2$d)",
+        "A withdrawal reason is required.": "Se requiere un motivo de retirada.",
+        "Person not found.": "Persona no encontrada.",
+        "The minutes document could not be stored: the file storage is unavailable.": "No se pudo guardar el documento del acta: el almacenamiento de archivos no está disponible.",
+        "The proof package could not be stored: the file storage is unavailable.": "No se pudo guardar el paquete de pruebas: el almacenamiento de archivos no está disponible.",
+        "The urgency policy names no ratifying body.": "La política de urgencia no indica ningún órgano que ratifique."
     },
     "plurals": null
 }

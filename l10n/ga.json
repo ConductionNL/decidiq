@@ -427,7 +427,19 @@
         "Only approved reactions can be published.": "Ní féidir ach freagairtí faofa a fhoilsiú.",
         "Every decision type must be text.": "Caithfidh gach cineál cinnidh a bheith ina théacs.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "Ní cineál cinnidh bailí é \"%s\". Úsáid litreacha beaga, digití agus fleiscíní.",
-        "Keep at least one decision type.": "Coinnigh cineál cinnidh amháin ar a laghad."
+        "Keep at least one decision type.": "Coinnigh cineál cinnidh amháin ar a laghad.",
+        "A route held from named people needs at least one person.": "Teastaíonn duine amháin ar a laghad ó bhealach trí dhaoine ainmnithe.",
+        "That deadline could not be read as a date.": "Níorbh fhéidir an spriocdháta sin a léamh mar dháta.",
+        "This subject cannot be reached, so no route may be started on it.": "Ní féidir teacht ar an ábhar seo, mar sin ní féidir bealach a thosú air.",
+        "This route declares no steps, so there is nothing to travel.": "Níl aon chéimeanna sa bhealach seo, mar sin níl aon rud le taisteal.",
+        "This subject has no active stage; there is nothing to act on.": "Níl aon chéim ghníomhach ag an ábhar seo; níl aon rud le déanamh.",
+        "This stage is mandatory and cannot be skipped.": "Tá an chéim seo éigeantach agus ní féidir í a scipeáil.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Sáraíonn na comhairimh a iontráladh (%1$d) líon na rannpháirtithe gníomhacha (%2$d)",
+        "A withdrawal reason is required.": "Teastaíonn cúis tarraingthe siar.",
+        "Person not found.": "Níor aimsíodh an duine.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Níorbh fhéidir doiciméad na miontuairiscí a stóráil: níl an stóras comhad ar fáil.",
+        "The proof package could not be stored: the file storage is unavailable.": "Níorbh fhéidir an pacáiste cruthúnais a stóráil: níl an stóras comhad ar fáil.",
+        "The urgency policy names no ratifying body.": "Ní ainmníonn an beartas práinne aon chomhlacht daingnithe."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

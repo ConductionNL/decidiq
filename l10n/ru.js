@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Опубликовать можно только одобренные реакции.",
         "Every decision type must be text.": "Каждый тип решения должен быть текстом.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не является допустимым типом решения. Используйте строчные буквы, цифры и дефисы.",
-        "Keep at least one decision type.": "Оставьте хотя бы один тип решения."
+        "Keep at least one decision type.": "Оставьте хотя бы один тип решения.",
+        "A route held from named people needs at least one person.": "Маршрут через указанных лиц требует хотя бы одного человека.",
+        "That deadline could not be read as a date.": "Этот срок не удалось прочитать как дату.",
+        "This subject cannot be reached, so no route may be started on it.": "Этот предмет недоступен, поэтому по нему нельзя запустить маршрут.",
+        "This route declares no steps, so there is nothing to travel.": "У этого маршрута нет этапов, проходить нечего.",
+        "This subject has no active stage; there is nothing to act on.": "У этого предмета нет активного этапа; действовать не с чем.",
+        "This stage is mandatory and cannot be skipped.": "Этот этап обязателен, и его нельзя пропустить.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Введённые подсчёты (%1$d) превышают число активных участников (%2$d)",
+        "A withdrawal reason is required.": "Требуется причина отзыва.",
+        "Person not found.": "Человек не найден.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Не удалось сохранить документ протокола: файловое хранилище недоступно.",
+        "The proof package could not be stored: the file storage is unavailable.": "Не удалось сохранить пакет доказательств: файловое хранилище недоступно.",
+        "The urgency policy names no ratifying body.": "В правиле срочности не указан утверждающий орган."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

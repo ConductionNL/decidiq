@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Seules les réactions approuvées peuvent être publiées.",
         "Every decision type must be text.": "Chaque type de décision doit être du texte.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "« %s » n'est pas un type de décision valide. Utilisez des lettres minuscules, des chiffres et des traits d'union.",
-        "Keep at least one decision type.": "Conservez au moins un type de décision."
+        "Keep at least one decision type.": "Conservez au moins un type de décision.",
+        "A route held from named people needs at least one person.": "Un circuit confié à des personnes nommées nécessite au moins une personne.",
+        "That deadline could not be read as a date.": "Cette échéance n'a pas pu être lue comme une date.",
+        "This subject cannot be reached, so no route may be started on it.": "Cet objet est inaccessible, aucun circuit ne peut donc y être lancé.",
+        "This route declares no steps, so there is nothing to travel.": "Ce circuit ne comporte aucune étape, il n'y a donc rien à parcourir.",
+        "This subject has no active stage; there is nothing to act on.": "Cet objet n'a aucune étape active ; il n'y a rien à traiter.",
+        "This stage is mandatory and cannot be skipped.": "Cette étape est obligatoire et ne peut pas être ignorée.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Les décomptes saisis (%1$d) dépassent le nombre de participants actifs (%2$d)",
+        "A withdrawal reason is required.": "Un motif de retrait est requis.",
+        "Person not found.": "Personne introuvable.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Le document du procès-verbal n'a pas pu être enregistré : le stockage de fichiers est indisponible.",
+        "The proof package could not be stored: the file storage is unavailable.": "Le dossier de preuves n'a pas pu être enregistré : le stockage de fichiers est indisponible.",
+        "The urgency policy names no ratifying body.": "La règle d'urgence ne désigne aucun organe de ratification."
     },
     "nplurals=2; plural=(n > 1);"
 )

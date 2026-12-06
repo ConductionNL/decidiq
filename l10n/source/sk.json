@@ -4619,7 +4619,19 @@
         "Only approved reactions can be published.": "Zverejniť možno iba schválené reakcie.",
         "Every decision type must be text.": "Každý typ rozhodnutia musí byť text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ nie je platný typ rozhodnutia. Použite malé písmená, číslice a spojovníky.",
-        "Keep at least one decision type.": "Ponechajte aspoň jeden typ rozhodnutia."
+        "Keep at least one decision type.": "Ponechajte aspoň jeden typ rozhodnutia.",
+        "A route held from named people needs at least one person.": "Trasa cez menované osoby potrebuje aspoň jednu osobu.",
+        "That deadline could not be read as a date.": "Túto lehotu sa nepodarilo prečítať ako dátum.",
+        "This subject cannot be reached, so no route may be started on it.": "Táto vec nie je dostupná, preto na nej nemožno spustiť žiadnu trasu.",
+        "This route declares no steps, so there is nothing to travel.": "Táto trasa nemá žiadne kroky, takže nie je čo prejsť.",
+        "This subject has no active stage; there is nothing to act on.": "Táto vec nemá žiadny aktívny krok; nie je s čím pracovať.",
+        "This stage is mandatory and cannot be skipped.": "Tento krok je povinný a nemožno ho preskočiť.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Zadané počty (%1$d) prevyšujú počet aktívnych účastníkov (%2$d)",
+        "A withdrawal reason is required.": "Vyžaduje sa dôvod odvolania.",
+        "Person not found.": "Osoba sa nenašla.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Dokument zápisnice sa nepodarilo uložiť: úložisko súborov nie je dostupné.",
+        "The proof package could not be stored: the file storage is unavailable.": "Balík dôkazov sa nepodarilo uložiť: úložisko súborov nie je dostupné.",
+        "The urgency policy names no ratifying body.": "Pravidlo naliehavosti neuvádza žiadny schvaľujúci orgán."
     },
     "plurals": null
 }

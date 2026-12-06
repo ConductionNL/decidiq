@@ -4623,7 +4623,19 @@
         "Only approved reactions can be published.": "Objaviti je mogoče le odobrene odzive.",
         "Every decision type must be text.": "Vsaka vrsta odločitve mora biti besedilo.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "»%s« ni veljavna vrsta odločitve. Uporabite male črke, števke in vezaje.",
-        "Keep at least one decision type.": "Ohranite vsaj eno vrsto odločitve."
+        "Keep at least one decision type.": "Ohranite vsaj eno vrsto odločitve.",
+        "A route held from named people needs at least one person.": "Pot prek imenovanih oseb potrebuje vsaj eno osebo.",
+        "That deadline could not be read as a date.": "Tega roka ni bilo mogoče prebrati kot datum.",
+        "This subject cannot be reached, so no route may be started on it.": "Ta zadeva ni dosegljiva, zato na njej ni mogoče začeti poti.",
+        "This route declares no steps, so there is nothing to travel.": "Ta pot nima korakov, zato ni ničesar za prehoditi.",
+        "This subject has no active stage; there is nothing to act on.": "Ta zadeva nima aktivnega koraka; ni ničesar za ukrepati.",
+        "This stage is mandatory and cannot be skipped.": "Ta korak je obvezen in ga ni mogoče preskočiti.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Vneseni seštevki (%1$d) presegajo število aktivnih udeležencev (%2$d)",
+        "A withdrawal reason is required.": "Potreben je razlog za umik.",
+        "Person not found.": "Osebe ni mogoče najti.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Dokumenta zapisnika ni bilo mogoče shraniti: shramba datotek ni na voljo.",
+        "The proof package could not be stored: the file storage is unavailable.": "Paketa dokazil ni bilo mogoče shraniti: shramba datotek ni na voljo.",
+        "The urgency policy names no ratifying body.": "Pravilo nujnosti ne navaja organa, ki potrjuje."
     },
     "plurals": null
 }

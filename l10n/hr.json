@@ -422,7 +422,19 @@
         "Only approved reactions can be published.": "Objaviti se mogu samo odobrene reakcije.",
         "Every decision type must be text.": "Svaka vrsta odluke mora biti tekst.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” nije valjana vrsta odluke. Koristite mala slova, znamenke i crtice.",
-        "Keep at least one decision type.": "Zadržite barem jednu vrstu odluke."
+        "Keep at least one decision type.": "Zadržite barem jednu vrstu odluke.",
+        "A route held from named people needs at least one person.": "Ruta preko imenovanih osoba treba barem jednu osobu.",
+        "That deadline could not be read as a date.": "Taj rok nije moguće pročitati kao datum.",
+        "This subject cannot be reached, so no route may be started on it.": "Ovaj predmet nije dostupan, pa se na njemu ne može pokrenuti ruta.",
+        "This route declares no steps, so there is nothing to travel.": "Ova ruta nema koraka, pa nema što proći.",
+        "This subject has no active stage; there is nothing to act on.": "Ovaj predmet nema aktivnog koraka; nema na čemu raditi.",
+        "This stage is mandatory and cannot be skipped.": "Ovaj korak je obavezan i ne može se preskočiti.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Uneseni zbrojevi (%1$d) premašuju broj aktivnih sudionika (%2$d)",
+        "A withdrawal reason is required.": "Potreban je razlog povlačenja.",
+        "Person not found.": "Osoba nije pronađena.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Dokument zapisnika nije moguće spremiti: pohrana datoteka nije dostupna.",
+        "The proof package could not be stored: the file storage is unavailable.": "Paket dokaza nije moguće spremiti: pohrana datoteka nije dostupna.",
+        "The urgency policy names no ratifying body.": "Pravilo hitnosti ne navodi tijelo koje potvrđuje."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

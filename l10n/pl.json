@@ -424,7 +424,19 @@
         "Only approved reactions can be published.": "Opublikować można tylko zatwierdzone reakcje.",
         "Every decision type must be text.": "Każdy typ decyzji musi być tekstem.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” nie jest prawidłowym typem decyzji. Użyj małych liter, cyfr i łączników.",
-        "Keep at least one decision type.": "Zachowaj co najmniej jeden typ decyzji."
+        "Keep at least one decision type.": "Zachowaj co najmniej jeden typ decyzji.",
+        "A route held from named people needs at least one person.": "Trasa przez wskazane osoby wymaga co najmniej jednej osoby.",
+        "That deadline could not be read as a date.": "Tego terminu nie udało się odczytać jako daty.",
+        "This subject cannot be reached, so no route may be started on it.": "Ta sprawa jest niedostępna, więc nie można rozpocząć na niej trasy.",
+        "This route declares no steps, so there is nothing to travel.": "Ta trasa nie ma etapów, więc nie ma czego przejść.",
+        "This subject has no active stage; there is nothing to act on.": "Ta sprawa nie ma aktywnego etapu; nie ma czego wykonać.",
+        "This stage is mandatory and cannot be skipped.": "Ten etap jest obowiązkowy i nie można go pominąć.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Wprowadzone liczby głosów (%1$d) przekraczają liczbę aktywnych uczestników (%2$d)",
+        "A withdrawal reason is required.": "Wymagany jest powód wycofania.",
+        "Person not found.": "Nie znaleziono osoby.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Nie udało się zapisać dokumentu protokołu: magazyn plików jest niedostępny.",
+        "The proof package could not be stored: the file storage is unavailable.": "Nie udało się zapisać pakietu dowodowego: magazyn plików jest niedostępny.",
+        "The urgency policy names no ratifying body.": "Zasady trybu pilnego nie wskazują organu zatwierdzającego."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

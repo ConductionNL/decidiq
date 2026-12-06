@@ -5014,7 +5014,19 @@
         "Only approved reactions can be published.": "Alleen goedgekeurde reacties kunnen worden gepubliceerd.",
         "Every decision type must be text.": "Elk besluittype moet tekst zijn.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" is geen geldig besluittype. Gebruik kleine letters, cijfers en koppeltekens.",
-        "Keep at least one decision type.": "Houd minstens één besluittype over."
+        "Keep at least one decision type.": "Houd minstens één besluittype over.",
+        "A route held from named people needs at least one person.": "Een route langs genoemde personen heeft minstens één persoon nodig.",
+        "That deadline could not be read as a date.": "Die termijn kon niet als datum worden gelezen.",
+        "This subject cannot be reached, so no route may be started on it.": "Dit onderwerp is niet bereikbaar, dus er kan geen route op worden gestart.",
+        "This route declares no steps, so there is nothing to travel.": "Deze route heeft geen stappen, dus er valt niets te doorlopen.",
+        "This subject has no active stage; there is nothing to act on.": "Dit onderwerp heeft geen actieve stap; er is niets om op te handelen.",
+        "This stage is mandatory and cannot be skipped.": "Deze stap is verplicht en kan niet worden overgeslagen.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "De ingevoerde tellingen (%1$d) overschrijden het aantal actieve deelnemers (%2$d)",
+        "A withdrawal reason is required.": "Een reden voor de intrekking is verplicht.",
+        "Person not found.": "Persoon niet gevonden.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Het notulendocument kon niet worden opgeslagen: de bestandsopslag is niet beschikbaar.",
+        "The proof package could not be stored: the file storage is unavailable.": "Het bewijspakket kon niet worden opgeslagen: de bestandsopslag is niet beschikbaar.",
+        "The urgency policy names no ratifying body.": "Het spoedbeleid noemt geen bekrachtigend orgaan."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -31,6 +31,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -70,6 +71,7 @@ class PublicationService implements PublicationServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service, handed to the repository.
 	 * @param PublicationEventRecorder $eventRecorder Records the publication for subscribers
 	 * @param DocumentPublicationGate|null $documentGate The document accessibility gate on publication.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
@@ -84,10 +86,23 @@ class PublicationService implements PublicationServiceInterface {
 		ObjectServiceInterface $objectService,
 		private readonly PublicationEventRecorder $eventRecorder,
 		private readonly ?DocumentPublicationGate $documentGate=null,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->repository = new PublicationRepository(logger: $logger, objectService: $objectService);
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Publish an eligible governance object.
@@ -375,7 +390,7 @@ class PublicationService implements PublicationServiceInterface {
 	 */
 	public function withdraw(string $recordId, string $actorId, string $reason, array $keepPapers=[]): array {
 		if (trim($reason) === '') {
-			throw new InvalidArgumentException('A withdraw reason is required.');
+			throw new InvalidArgumentException($this->translate(text: 'A withdrawal reason is required.'));
 		}
 
 		$record = $this->repository->loadRecord(recordId: $recordId);

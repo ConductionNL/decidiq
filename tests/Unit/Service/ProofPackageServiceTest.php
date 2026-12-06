@@ -415,7 +415,7 @@ class ProofPackageServiceTest extends TestCase {
 			self::fail('Expected a RuntimeException.');
 		} catch (\RuntimeException $e) {
 			self::assertSame(503, $e->getCode());
-			self::assertSame('The proof package could not be stored: the Files backend is unavailable.', $e->getMessage());
+			self::assertSame('The proof package could not be stored: the file storage is unavailable.', $e->getMessage());
 		}
 
 	}//end testAssembleThrowsWhenOnlyMarkdownWriteFails()
