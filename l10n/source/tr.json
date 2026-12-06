@@ -4594,7 +4594,14 @@
         "Enter a case number or address": "Bir dosya numarası veya adres girin",
         "Every chosen document is already on the agenda item": "Seçilen her belge zaten gündem maddesinde",
         "Link the agenda item to a case first": "Önce gündem maddesini bir dosyaya bağlayın",
-        "Agenda item not found": "Gündem maddesi bulunamadı"
+        "Agenda item not found": "Gündem maddesi bulunamadı",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Kısaltılmış süreyle yalnızca olağanüstü toplantı çağrılabilir.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Acil prosedür bu organ için yapılandırılmamış, bu nedenle çağrı süresi kısaltılamaz.",
+        "This mandate is not effective, so nobody may sign under it.": "Bu yetki geçerli değil, bu nedenle kimse bu yetkiyle imza atamaz.",
+        "This mandate names a different delegate.": "Bu yetki farklı bir yetkiliyi gösteriyor.",
+        "This mandate is not yet in force.": "Bu yetki henüz yürürlüğe girmedi.",
+        "This mandate has expired.": "Bu yetkinin süresi doldu.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Bu yetkinin geçerlilik tarihi okunamıyor, bu nedenle kimseyi yetkilendiremez."
     },
     "plurals": null
 }

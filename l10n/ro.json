@@ -376,7 +376,14 @@
         "Enter a case number or address": "Introduceți un număr de dosar sau o adresă",
         "Every chosen document is already on the agenda item": "Fiecare document ales este deja la elementul de agendă",
         "Link the agenda item to a case first": "Legați mai întâi elementul de agendă de un dosar",
-        "Agenda item not found": "Elementul de agendă nu a fost găsit"
+        "Agenda item not found": "Elementul de agendă nu a fost găsit",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Doar o ședință extraordinară poate fi convocată cu termen scurtat.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Procedura de urgență nu este configurată pentru acest organ, așa că termenul de convocare nu poate fi scurtat.",
+        "This mandate is not effective, so nobody may sign under it.": "Acest mandat nu este în vigoare, așa că nimeni nu poate semna în baza lui.",
+        "This mandate names a different delegate.": "Acest mandat numește un alt delegat.",
+        "This mandate is not yet in force.": "Acest mandat nu a intrat încă în vigoare.",
+        "This mandate has expired.": "Acest mandat a expirat.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Acest mandat are o dată de valabilitate ilizibilă, așa că nu poate autoriza pe nimeni."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

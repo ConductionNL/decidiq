@@ -4558,7 +4558,14 @@ OC.L10N.register(
         "Enter a case number or address": "Ange ett ärendenummer eller en adress",
         "Every chosen document is already on the agenda item": "Alla valda dokument finns redan på dagordningspunkten",
         "Link the agenda item to a case first": "Koppla först dagordningspunkten till ett ärende",
-        "Agenda item not found": "Dagordningspunkten hittades inte"
+        "Agenda item not found": "Dagordningspunkten hittades inte",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Bara ett extra möte kan kallas med förkortad kallelsetid.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Det brådskande förfarandet är inte inställt för organet, så kallelsetiden kan inte förkortas.",
+        "This mandate is not effective, so nobody may sign under it.": "Mandatet gäller inte, så ingen får skriva under med stöd av det.",
+        "This mandate names a different delegate.": "Mandatet anger en annan delegat.",
+        "This mandate is not yet in force.": "Mandatet har inte trätt i kraft än.",
+        "This mandate has expired.": "Mandatet har gått ut.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Mandatet har ett oläsligt giltighetsdatum, så det kan inte ge någon behörighet."
     },
     "nplurals=2; plural=(n != 1);"
 )

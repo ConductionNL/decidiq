@@ -381,7 +381,14 @@
         "Enter a case number or address": "Введіть номер справи або адресу",
         "Every chosen document is already on the agenda item": "Кожен вибраний документ уже є в пункті порядку денного",
         "Link the agenda item to a case first": "Спочатку пов'яжіть пункт порядку денного зі справою",
-        "Agenda item not found": "Пункт порядку денного не знайдено"
+        "Agenda item not found": "Пункт порядку денного не знайдено",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Скликати зі скороченим строком можна лише позачергове засідання.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Термінову процедуру не налаштовано для цього органу, тому строк скликання не можна скоротити.",
+        "This mandate is not effective, so nobody may sign under it.": "Цей мандат не чинний, тому ніхто не може підписувати на його підставі.",
+        "This mandate names a different delegate.": "У цьому мандаті вказано іншого делегата.",
+        "This mandate is not yet in force.": "Цей мандат ще не набрав чинності.",
+        "This mandate has expired.": "Строк дії цього мандата минув.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Цей мандат має нечитабельну дату дії, тому не може нікого уповноважити."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

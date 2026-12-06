@@ -4587,7 +4587,14 @@ OC.L10N.register(
         "Enter a case number or address": "Įveskite bylos numerį arba adresą",
         "Every chosen document is already on the agenda item": "Kiekvienas pasirinktas dokumentas jau yra darbotvarkės punkte",
         "Link the agenda item to a case first": "Pirmiausia susiekite darbotvarkės punktą su byla",
-        "Agenda item not found": "Darbotvarkės punktas nerastas"
+        "Agenda item not found": "Darbotvarkės punktas nerastas",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Sutrumpintu terminu galima sušaukti tik neeilinį susirinkimą.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Skubos procedūra šiam organui nenustatyta, todėl sušaukimo termino sutrumpinti negalima.",
+        "This mandate is not effective, so nobody may sign under it.": "Šis įgaliojimas negalioja, todėl niekas negali pagal jį pasirašyti.",
+        "This mandate names a different delegate.": "Šiame įgaliojime nurodytas kitas įgaliotinis.",
+        "This mandate is not yet in force.": "Šis įgaliojimas dar neįsigaliojo.",
+        "This mandate has expired.": "Šio įgaliojimo galiojimas baigėsi.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Šio įgaliojimo galiojimo data neįskaitoma, todėl jis negali nieko įgalioti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

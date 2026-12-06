@@ -381,7 +381,14 @@
         "Enter a case number or address": "Vnesite številko zadeve ali naslov",
         "Every chosen document is already on the agenda item": "Vsak izbrani dokument je že pri točki dnevnega reda",
         "Link the agenda item to a case first": "Najprej povežite točko dnevnega reda z zadevo",
-        "Agenda item not found": "Točke dnevnega reda ni bilo mogoče najti"
+        "Agenda item not found": "Točke dnevnega reda ni bilo mogoče najti",
+        "Only an extraordinary meeting can be convened at shortened notice.": "S skrajšanim rokom je mogoče sklicati samo izredno sejo.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Nujni postopek za ta organ ni nastavljen, zato roka sklica ni mogoče skrajšati.",
+        "This mandate is not effective, so nobody may sign under it.": "Ta mandat ne velja, zato nihče ne sme podpisovati na njegovi podlagi.",
+        "This mandate names a different delegate.": "Ta mandat navaja drugega pooblaščenca.",
+        "This mandate is not yet in force.": "Ta mandat še ni začel veljati.",
+        "This mandate has expired.": "Ta mandat je potekel.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ta mandat ima neberljiv datum veljavnosti, zato ne more nikogar pooblastiti."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"

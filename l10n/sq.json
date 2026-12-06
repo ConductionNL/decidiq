@@ -377,7 +377,14 @@
         "Enter a case number or address": "Vendosni një numër lënde ose adresë",
         "Every chosen document is already on the agenda item": "Çdo dokument i zgjedhur është tashmë te pika e rendit të ditës",
         "Link the agenda item to a case first": "Lidhni fillimisht pikën e rendit të ditës me një lëndë",
-        "Agenda item not found": "Pika e rendit të ditës nuk u gjet"
+        "Agenda item not found": "Pika e rendit të ditës nuk u gjet",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Vetëm një mbledhje e jashtëzakonshme mund të thirret me afat të shkurtuar.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Procedura urgjente nuk është konfiguruar për këtë organ, prandaj afati i thirrjes nuk mund të shkurtohet.",
+        "This mandate is not effective, so nobody may sign under it.": "Ky mandat nuk është në fuqi, prandaj askush nuk mund të nënshkruajë sipas tij.",
+        "This mandate names a different delegate.": "Ky mandat emëron një delegat tjetër.",
+        "This mandate is not yet in force.": "Ky mandat nuk ka hyrë ende në fuqi.",
+        "This mandate has expired.": "Ky mandat ka skaduar.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ky mandat ka një datë vlefshmërie të palexueshme, prandaj nuk mund të autorizojë askënd."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

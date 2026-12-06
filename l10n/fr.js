@@ -4587,7 +4587,14 @@ OC.L10N.register(
         "Enter a case number or address": "Saisissez un numéro de dossier ou une adresse",
         "Every chosen document is already on the agenda item": "Chaque document choisi figure déjà au point de l'ordre du jour",
         "Link the agenda item to a case first": "Liez d'abord le point de l'ordre du jour à un dossier",
-        "Agenda item not found": "Point de l'ordre du jour introuvable"
+        "Agenda item not found": "Point de l'ordre du jour introuvable",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Seule une réunion extraordinaire peut être convoquée dans un délai abrégé.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "La procédure d'urgence n'est pas configurée pour cet organe, le délai de convocation ne peut donc pas être abrégé.",
+        "This mandate is not effective, so nobody may sign under it.": "Ce mandat n'est pas en vigueur, personne ne peut donc signer en vertu de celui-ci.",
+        "This mandate names a different delegate.": "Ce mandat désigne un autre délégué.",
+        "This mandate is not yet in force.": "Ce mandat n'est pas encore en vigueur.",
+        "This mandate has expired.": "Ce mandat a expiré.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ce mandat comporte une date de validité illisible, il ne peut donc autoriser personne."
     },
     "nplurals=2; plural=(n > 1);"
 )

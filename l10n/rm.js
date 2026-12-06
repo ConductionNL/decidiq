@@ -4556,7 +4556,14 @@ OC.L10N.register(
         "Enter a case number or address": "Endatai in numer dal dossier u ina adressa",
         "Every chosen document is already on the agenda item": "Mintga document tschernì è gia tar la tractanda",
         "Link the agenda item to a case first": "Colliai l'emprim la tractanda cun in dossier",
-        "Agenda item not found": "Tractanda betg chattada"
+        "Agenda item not found": "Tractanda betg chattada",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Mo ina radunanza extraordinara po vegnir convocada cun in termin scursanì.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "La procedura urgenta n'è betg configurada per quest organ, perquai na po il termin da convocaziun betg vegnir scursanì.",
+        "This mandate is not effective, so nobody may sign under it.": "Quest mandat n'è betg en vigur, perquai na dastga nagin suttascriver sin basa da quel.",
+        "This mandate names a different delegate.": "Quest mandat numna in auter delegà.",
+        "This mandate is not yet in force.": "Quest mandat n'è anc betg en vigur.",
+        "This mandate has expired.": "Quest mandat è scadì.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Quest mandat ha ina data da validitad illegibla, perquai na po el autorisar nagin."
     },
     "nplurals=1; plural=0;"
 )

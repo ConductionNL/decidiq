@@ -4606,7 +4606,14 @@
         "Enter a case number or address": "Daħħal numru tal-każ jew indirizz",
         "Every chosen document is already on the agenda item": "Kull dokument magħżul diġà jinsab fil-punt tal-aġenda",
         "Link the agenda item to a case first": "L-ewwel orbot il-punt tal-aġenda ma' każ",
-        "Agenda item not found": "Il-punt tal-aġenda ma nstabx"
+        "Agenda item not found": "Il-punt tal-aġenda ma nstabx",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Laqgħa straordinarja biss tista' tissejjaħ b'avviż imqassar.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Il-proċedura urġenti mhix ikkonfigurata għal dan il-korp, għalhekk l-avviż ma jistax jitqassar.",
+        "This mandate is not effective, so nobody may sign under it.": "Dan il-mandat mhuwiex fis-seħħ, għalhekk ħadd ma jista' jiffirma taħtu.",
+        "This mandate names a different delegate.": "Dan il-mandat isemmi delegat ieħor.",
+        "This mandate is not yet in force.": "Dan il-mandat għadu mhux fis-seħħ.",
+        "This mandate has expired.": "Dan il-mandat skada.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dan il-mandat għandu data ta' validità li ma tinqarax, għalhekk ma jista' jawtorizza lil ħadd."
     },
     "plurals": null
 }

@@ -4558,7 +4558,14 @@ OC.L10N.register(
         "Enter a case number or address": "Introduïu un número d'expedient o una adreça",
         "Every chosen document is already on the agenda item": "Tots els documents triats ja són al punt de l'ordre del dia",
         "Link the agenda item to a case first": "Vinculeu primer el punt de l'ordre del dia a un expedient",
-        "Agenda item not found": "No s'ha trobat el punt de l'ordre del dia"
+        "Agenda item not found": "No s'ha trobat el punt de l'ordre del dia",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Només una reunió extraordinària es pot convocar amb termini abreujat.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "El procediment d'urgència no està configurat per a aquest òrgan, de manera que el termini de convocatòria no es pot abreujar.",
+        "This mandate is not effective, so nobody may sign under it.": "Aquest mandat no és vigent, de manera que ningú no hi pot signar.",
+        "This mandate names a different delegate.": "Aquest mandat designa un altre delegat.",
+        "This mandate is not yet in force.": "Aquest mandat encara no és vigent.",
+        "This mandate has expired.": "Aquest mandat ha caducat.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Aquest mandat té una data de validesa il·legible, de manera que no pot autoritzar ningú."
     },
     "nplurals=2; plural=(n != 1);"
 )

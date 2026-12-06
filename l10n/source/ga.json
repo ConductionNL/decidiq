@@ -4602,7 +4602,14 @@
         "Enter a case number or address": "Cuir isteach uimhir cháis nó seoladh",
         "Every chosen document is already on the agenda item": "Tá gach doiciméad a roghnaíodh ar an mír chlár oibre cheana féin",
         "Link the agenda item to a case first": "Nasc an mhír chlár oibre le cás ar dtús",
-        "Agenda item not found": "Níor aimsíodh an mhír chlár oibre"
+        "Agenda item not found": "Níor aimsíodh an mhír chlár oibre",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Ní féidir ach cruinniú urghnách a ghairm le fógra giorraithe.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Níl an nós imeachta práinne socraithe don chomhlacht seo, mar sin ní féidir an fógra a ghiorrú.",
+        "This mandate is not effective, so nobody may sign under it.": "Níl an sainordú seo i bhfeidhm, mar sin ní féidir le duine ar bith síniú faoi.",
+        "This mandate names a different delegate.": "Ainmníonn an sainordú seo toscaire eile.",
+        "This mandate is not yet in force.": "Níl an sainordú seo i bhfeidhm fós.",
+        "This mandate has expired.": "Tá an sainordú seo imithe in éag.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tá dáta bailíochta doléite ar an sainordú seo, mar sin ní féidir leis aon duine a údarú."
     },
     "plurals": null
 }

@@ -378,7 +378,14 @@
         "Enter a case number or address": "Wpisz numer sprawy lub adres",
         "Every chosen document is already on the agenda item": "Każdy wybrany dokument jest już w punkcie porządku obrad",
         "Link the agenda item to a case first": "Najpierw powiąż punkt porządku obrad ze sprawą",
-        "Agenda item not found": "Nie znaleziono punktu porządku obrad"
+        "Agenda item not found": "Nie znaleziono punktu porządku obrad",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Tylko spotkanie nadzwyczajne można zwołać w skróconym terminie.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Tryb pilny nie jest skonfigurowany dla tego organu, więc termin zwołania nie może zostać skrócony.",
+        "This mandate is not effective, so nobody may sign under it.": "Ten mandat nie obowiązuje, więc nikt nie może na jego podstawie podpisywać.",
+        "This mandate names a different delegate.": "Ten mandat wskazuje innego delegata.",
+        "This mandate is not yet in force.": "Ten mandat jeszcze nie wszedł w życie.",
+        "This mandate has expired.": "Ten mandat wygasł.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ten mandat ma nieczytelną datę ważności, więc nie może nikogo upoważnić."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

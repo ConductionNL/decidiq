@@ -4587,7 +4587,14 @@ OC.L10N.register(
         "Enter a case number or address": "Anna asianumero tai osoite",
         "Every chosen document is already on the agenda item": "Jokainen valittu asiakirja on jo esityslistan kohdassa",
         "Link the agenda item to a case first": "Liitä esityslistan kohta ensin asiaan",
-        "Agenda item not found": "Esityslistan kohtaa ei löytynyt"
+        "Agenda item not found": "Esityslistan kohtaa ei löytynyt",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Vain ylimääräisen kokouksen voi kutsua koolle lyhennetyllä kutsuajalla.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Kiireellistä menettelyä ei ole määritetty tälle toimielimelle, joten kutsuaikaa ei voi lyhentää.",
+        "This mandate is not effective, so nobody may sign under it.": "Tämä valtuutus ei ole voimassa, joten kukaan ei saa allekirjoittaa sen nojalla.",
+        "This mandate names a different delegate.": "Tämä valtuutus nimeää eri valtuutetun.",
+        "This mandate is not yet in force.": "Tämä valtuutus ei ole vielä voimassa.",
+        "This mandate has expired.": "Tämä valtuutus on päättynyt.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tämän valtuutuksen voimassaolopäivää ei voi lukea, joten se ei voi valtuuttaa ketään."
     },
     "nplurals=2; plural=(n != 1);"
 )

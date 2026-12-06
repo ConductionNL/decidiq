@@ -379,7 +379,14 @@
         "Enter a case number or address": "Εισαγάγετε αριθμό υπόθεσης ή διεύθυνση",
         "Every chosen document is already on the agenda item": "Κάθε επιλεγμένο έγγραφο βρίσκεται ήδη στο θέμα ημερήσιας διάταξης",
         "Link the agenda item to a case first": "Συνδέστε πρώτα το θέμα ημερήσιας διάταξης με μια υπόθεση",
-        "Agenda item not found": "Το θέμα ημερήσιας διάταξης δεν βρέθηκε"
+        "Agenda item not found": "Το θέμα ημερήσιας διάταξης δεν βρέθηκε",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Μόνο έκτακτη συνεδρίαση μπορεί να συγκληθεί με συντομευμένη προθεσμία.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Η επείγουσα διαδικασία δεν έχει ρυθμιστεί για αυτό το όργανο, οπότε η προθεσμία σύγκλησης δεν μπορεί να συντομευτεί.",
+        "This mandate is not effective, so nobody may sign under it.": "Αυτή η εντολή δεν ισχύει, οπότε κανείς δεν μπορεί να υπογράψει βάσει αυτής.",
+        "This mandate names a different delegate.": "Αυτή η εντολή ορίζει άλλον εντολοδόχο.",
+        "This mandate is not yet in force.": "Αυτή η εντολή δεν έχει τεθεί ακόμη σε ισχύ.",
+        "This mandate has expired.": "Αυτή η εντολή έχει λήξει.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Αυτή η εντολή έχει μη αναγνώσιμη ημερομηνία ισχύος, οπότε δεν μπορεί να εξουσιοδοτήσει κανέναν."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

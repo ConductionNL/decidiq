@@ -375,7 +375,14 @@
         "Enter a case number or address": "Vul een zaaknummer of adres in",
         "Every chosen document is already on the agenda item": "Elk gekozen document staat al bij het agendapunt",
         "Link the agenda item to a case first": "Koppel het agendapunt eerst aan een zaak",
-        "Agenda item not found": "Agendapunt niet gevonden"
+        "Agenda item not found": "Agendapunt niet gevonden",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Alleen een extra vergadering kan met een verkorte termijn worden bijeengeroepen.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "De spoedprocedure is niet ingesteld voor dit orgaan, dus de oproepingstermijn kan niet worden verkort.",
+        "This mandate is not effective, so nobody may sign under it.": "Dit mandaat is niet van kracht, dus niemand mag eronder tekenen.",
+        "This mandate names a different delegate.": "Dit mandaat noemt een andere gedelegeerde.",
+        "This mandate is not yet in force.": "Dit mandaat is nog niet van kracht.",
+        "This mandate has expired.": "Dit mandaat is verlopen.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dit mandaat heeft een onleesbare geldigheidsdatum, dus het kan niemand machtigen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
