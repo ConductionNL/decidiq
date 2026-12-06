@@ -53,6 +53,10 @@
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
+		"lib/Service/SpeakingRequestService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
 		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal sentences its callers in the same class pass"

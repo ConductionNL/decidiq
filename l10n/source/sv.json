@@ -4549,7 +4549,17 @@
         "Only a submitted proposal can be validated or rejected": "Bara ett inlämnat förslag kan godkännas eller avslås",
         "Only validated proposals can be voted on": "Det går bara att rösta om godkända förslag",
         "Voting is closed for this budget round": "Omröstningen för budgetomgången är stängd",
-        "This consultation is not open for submissions": "Samrådet är inte öppet för bidrag"
+        "This consultation is not open for submissions": "Samrådet är inte öppet för bidrag",
+        "Speaking request not found.": "Talarönskemålet hittades inte.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Bara ett godkänt talarönskemål kan markeras som talat eller uteblivet.",
+        "A speaking request needs the speaker's name and the topic.": "Ett talarönskemål behöver talarens namn och ämnet.",
+        "Speaking time and order must be at least 1.": "Taltid och ordning måste vara minst 1.",
+        "A rejection needs a reason.": "Ett avslag behöver en motivering.",
+        "The meeting belongs to another body.": "Mötet hör till ett annat organ.",
+        "A speaking request needs the body whose meeting it is.": "Ett talarönskemål behöver det organ som mötet hör till.",
+        "This body takes requests to speak on one agenda item; name the item.": "Det här organet tar emot talarönskemål till en dagordningspunkt; ange punkten.",
+        "The agenda item is not on this meeting's agenda.": "Dagordningspunkten finns inte på mötets dagordning.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Bara ett registrerat talarönskemål kan godkännas, avslås eller hänvisas."
     },
     "plurals": null
 }

@@ -4578,7 +4578,17 @@
         "Only a submitted proposal can be validated or rejected": "Csak benyújtott javaslat hagyható jóvá vagy utasítható el",
         "Only validated proposals can be voted on": "Csak jóváhagyott javaslatokra lehet szavazni",
         "Voting is closed for this budget round": "A szavazás ebben a költségvetési fordulóban lezárult",
-        "This consultation is not open for submissions": "Ez a konzultáció nem nyitott a hozzászólásokra"
+        "This consultation is not open for submissions": "Ez a konzultáció nem nyitott a hozzászólásokra",
+        "Speaking request not found.": "A felszólalási kérelem nem található.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Csak jóváhagyott felszólalási kérelem jelölhető elhangzottnak vagy meg nem jelentnek.",
+        "A speaking request needs the speaker's name and the topic.": "A felszólalási kérelemhez kell a felszólaló neve és a téma.",
+        "Speaking time and order must be at least 1.": "A felszólalási időnek és a sorrendnek legalább 1-nek kell lennie.",
+        "A rejection needs a reason.": "Az elutasításhoz indoklás kell.",
+        "The meeting belongs to another body.": "Az ülés egy másik testülethez tartozik.",
+        "A speaking request needs the body whose meeting it is.": "A felszólalási kérelemhez kell az a testület, amelyhez az ülés tartozik.",
+        "This body takes requests to speak on one agenda item; name the item.": "Ez a testület egy napirendi ponthoz fogad felszólalási kérelmeket; nevezze meg a pontot.",
+        "The agenda item is not on this meeting's agenda.": "A napirendi pont nem szerepel ennek az ülésnek a napirendjén.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Csak nyilvántartásba vett felszólalási kérelem hagyható jóvá, utasítható el vagy továbbítható."
     },
     "plurals": null
 }

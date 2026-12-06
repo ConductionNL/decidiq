@@ -4553,7 +4553,17 @@
         "Only a submitted proposal can be validated or rejected": "Schváliť alebo zamietnuť možno iba podaný návrh",
         "Only validated proposals can be voted on": "Hlasovať možno iba o schválených návrhoch",
         "Voting is closed for this budget round": "Hlasovanie v tomto rozpočtovom kole je uzavreté",
-        "This consultation is not open for submissions": "Táto konzultácia nie je otvorená pre príspevky"
+        "This consultation is not open for submissions": "Táto konzultácia nie je otvorená pre príspevky",
+        "Speaking request not found.": "Žiadosť o vystúpenie sa nenašla.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Ako vystúpenú alebo nedostavenú možno označiť iba schválenú žiadosť o vystúpenie.",
+        "A speaking request needs the speaker's name and the topic.": "Žiadosť o vystúpenie potrebuje meno rečníka a tému.",
+        "Speaking time and order must be at least 1.": "Čas vystúpenia a poradie musia byť aspoň 1.",
+        "A rejection needs a reason.": "Zamietnutie potrebuje odôvodnenie.",
+        "The meeting belongs to another body.": "Zasadnutie patrí inému orgánu.",
+        "A speaking request needs the body whose meeting it is.": "Žiadosť o vystúpenie potrebuje orgán, ktorému zasadnutie patrí.",
+        "This body takes requests to speak on one agenda item; name the item.": "Tento orgán prijíma žiadosti o vystúpenie k jednému bodu programu; uveďte bod.",
+        "The agenda item is not on this meeting's agenda.": "Bod nie je v programe tohto zasadnutia.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Schváliť, zamietnuť alebo postúpiť možno iba zaregistrovanú žiadosť o vystúpenie."
     },
     "plurals": null
 }

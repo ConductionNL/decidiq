@@ -4553,7 +4553,17 @@
         "Only a submitted proposal can be validated or rejected": "Зацвердзіць або адхіліць можна толькі пададзеную прапанову",
         "Only validated proposals can be voted on": "Галасаваць можна толькі за зацверджаныя прапановы",
         "Voting is closed for this budget round": "Галасаванне ў гэтым бюджэтным раўндзе закрыта",
-        "This consultation is not open for submissions": "Гэтая кансультацыя не адкрыта для матэрыялаў"
+        "This consultation is not open for submissions": "Гэтая кансультацыя не адкрыта для матэрыялаў",
+        "Speaking request not found.": "Заяўка на выступ не знойдзена.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Пазначыць як выступ або няяўку можна толькі адобраную заяўку на выступ.",
+        "A speaking request needs the speaker's name and the topic.": "Для заяўкі на выступ патрэбныя імя прамоўцы і тэма.",
+        "Speaking time and order must be at least 1.": "Час выступу і парадак павінны быць не менш за 1.",
+        "A rejection needs a reason.": "Для адмовы патрэбна прычына.",
+        "The meeting belongs to another body.": "Пасяджэнне належыць іншаму органу.",
+        "A speaking request needs the body whose meeting it is.": "Для заяўкі на выступ патрэбны орган, якому належыць пасяджэнне.",
+        "This body takes requests to speak on one agenda item; name the item.": "Гэты орган прымае заяўкі на выступ па адным пункце парадку дня; укажыце пункт.",
+        "The agenda item is not on this meeting's agenda.": "Гэтага пункта няма ў парадку дня гэтага пасяджэння.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Адобрыць, адхіліць або перанакіраваць можна толькі зарэгістраваную заяўку на выступ."
     },
     "plurals": null
 }

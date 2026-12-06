@@ -4538,7 +4538,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Само поднесен предлог може да се потврди или одбие",
         "Only validated proposals can be voted on": "Може да се гласа само за потврдени предлози",
         "Voting is closed for this budget round": "Гласањето во овој буџетски круг е затворено",
-        "This consultation is not open for submissions": "Оваа консултација не е отворена за прилози"
+        "This consultation is not open for submissions": "Оваа консултација не е отворена за прилози",
+        "Speaking request not found.": "Барањето за збор не е пронајдено.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Само одобрено барање за збор може да се означи како одржано или неодѕивање.",
+        "A speaking request needs the speaker's name and the topic.": "Барањето за збор бара име на говорникот и тема.",
+        "Speaking time and order must be at least 1.": "Времето за збор и редоследот мора да бидат најмалку 1.",
+        "A rejection needs a reason.": "Одбивањето бара образложение.",
+        "The meeting belongs to another body.": "Седницата припаѓа на друго тело.",
+        "A speaking request needs the body whose meeting it is.": "Барањето за збор бара тело на кое му припаѓа седницата.",
+        "This body takes requests to speak on one agenda item; name the item.": "Ова тело прима барања за збор за една точка од дневниот ред; наведете ја точката.",
+        "The agenda item is not on this meeting's agenda.": "Точката не е на дневниот ред на оваа седница.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Само регистрирано барање за збор може да се одобри, одбие или препрати."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

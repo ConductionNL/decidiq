@@ -359,7 +359,17 @@
         "Only a submitted proposal can be validated or rejected": "Aðeins innsenda tillögu er hægt að samþykkja eða hafna",
         "Only validated proposals can be voted on": "Aðeins er hægt að greiða atkvæði um samþykktar tillögur",
         "Voting is closed for this budget round": "Atkvæðagreiðslu í þessari fjárhagsáætlunarlotu er lokið",
-        "This consultation is not open for submissions": "Þetta samráð er ekki opið fyrir innsendingar"
+        "This consultation is not open for submissions": "Þetta samráð er ekki opið fyrir innsendingar",
+        "Speaking request not found.": "Beiðni um orðið fannst ekki.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Aðeins samþykkta beiðni um orðið er hægt að merkja sem flutta eða ekki mætt.",
+        "A speaking request needs the speaker's name and the topic.": "Beiðni um orðið þarf nafn ræðumanns og efnið.",
+        "Speaking time and order must be at least 1.": "Ræðutími og röð verða að vera að minnsta kosti 1.",
+        "A rejection needs a reason.": "Höfnun þarf rökstuðning.",
+        "The meeting belongs to another body.": "Fundurinn tilheyrir öðrum aðila.",
+        "A speaking request needs the body whose meeting it is.": "Beiðni um orðið þarf aðilann sem fundurinn tilheyrir.",
+        "This body takes requests to speak on one agenda item; name the item.": "Þessi aðili tekur við beiðnum um orðið um einn dagskrárpunkt; tilgreindu punktinn.",
+        "The agenda item is not on this meeting's agenda.": "Dagskrárpunkturinn er ekki á dagskrá þessa fundar.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Aðeins skráða beiðni um orðið er hægt að samþykkja, hafna eða vísa áfram."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

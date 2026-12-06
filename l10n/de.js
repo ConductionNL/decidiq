@@ -4567,7 +4567,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Nur ein eingereichter Vorschlag kann geprüft oder abgelehnt werden",
         "Only validated proposals can be voted on": "Nur über geprüfte Vorschläge kann abgestimmt werden",
         "Voting is closed for this budget round": "Die Abstimmung für diese Budgetrunde ist geschlossen",
-        "This consultation is not open for submissions": "Diese Konsultation ist nicht für Beiträge geöffnet"
+        "This consultation is not open for submissions": "Diese Konsultation ist nicht für Beiträge geöffnet",
+        "Speaking request not found.": "Redewunsch nicht gefunden.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Nur ein genehmigter Redewunsch kann als gesprochen oder nicht erschienen markiert werden.",
+        "A speaking request needs the speaker's name and the topic.": "Ein Redewunsch braucht den Namen der sprechenden Person und das Thema.",
+        "Speaking time and order must be at least 1.": "Redezeit und Reihenfolge müssen mindestens 1 sein.",
+        "A rejection needs a reason.": "Eine Ablehnung braucht eine Begründung.",
+        "The meeting belongs to another body.": "Die Sitzung gehört zu einem anderen Gremium.",
+        "A speaking request needs the body whose meeting it is.": "Ein Redewunsch braucht das Gremium, dem die Sitzung gehört.",
+        "This body takes requests to speak on one agenda item; name the item.": "Dieses Gremium nimmt Redewünsche zu einem Tagesordnungspunkt an; nennen Sie den Punkt.",
+        "The agenda item is not on this meeting's agenda.": "Der Tagesordnungspunkt steht nicht auf der Tagesordnung dieser Sitzung.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Nur ein registrierter Redewunsch kann genehmigt, abgelehnt oder weitergeleitet werden."
     },
     "nplurals=2; plural=(n != 1);"
 )

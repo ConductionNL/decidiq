@@ -4582,7 +4582,17 @@
         "Only a submitted proposal can be validated or rejected": "Утвердить или отклонить можно только поданное предложение",
         "Only validated proposals can be voted on": "Голосовать можно только по утверждённым предложениям",
         "Voting is closed for this budget round": "Голосование в этом бюджетном раунде закрыто",
-        "This consultation is not open for submissions": "Эта консультация не открыта для материалов"
+        "This consultation is not open for submissions": "Эта консультация не открыта для материалов",
+        "Speaking request not found.": "Заявка на выступление не найдена.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Отметить как состоявшуюся или неявку можно только одобренную заявку на выступление.",
+        "A speaking request needs the speaker's name and the topic.": "Для заявки на выступление нужны имя выступающего и тема.",
+        "Speaking time and order must be at least 1.": "Время выступления и порядок должны быть не меньше 1.",
+        "A rejection needs a reason.": "Для отказа нужна причина.",
+        "The meeting belongs to another body.": "Заседание относится к другому органу.",
+        "A speaking request needs the body whose meeting it is.": "Для заявки на выступление нужен орган, которому принадлежит заседание.",
+        "This body takes requests to speak on one agenda item; name the item.": "Этот орган принимает заявки на выступление по одному пункту повестки; укажите пункт.",
+        "The agenda item is not on this meeting's agenda.": "Этого пункта нет в повестке этого заседания.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Одобрить, отклонить или перенаправить можно только зарегистрированную заявку на выступление."
     },
     "plurals": null
 }

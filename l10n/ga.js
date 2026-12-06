@@ -4567,7 +4567,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Ní féidir ach togra a cuireadh isteach a bhailíochtú nó a dhiúltú",
         "Only validated proposals can be voted on": "Ní féidir vótáil ach ar thograí bailíochtaithe",
         "Voting is closed for this budget round": "Tá an vótáil dúnta don bhabhta buiséid seo",
-        "This consultation is not open for submissions": "Níl an comhairliúchán seo oscailte d'aighneachtaí"
+        "This consultation is not open for submissions": "Níl an comhairliúchán seo oscailte d'aighneachtaí",
+        "Speaking request not found.": "Níor aimsíodh an t-iarratas cainte.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Ní féidir ach iarratas cainte ceadaithe a mharcáil mar labhartha nó nár tháinig.",
+        "A speaking request needs the speaker's name and the topic.": "Teastaíonn ainm an chainteora agus an t-ábhar ó iarratas cainte.",
+        "Speaking time and order must be at least 1.": "Caithfidh an t-am cainte agus an t-ord a bheith 1 ar a laghad.",
+        "A rejection needs a reason.": "Teastaíonn cúis le diúltú.",
+        "The meeting belongs to another body.": "Baineann an cruinniú le comhlacht eile.",
+        "A speaking request needs the body whose meeting it is.": "Teastaíonn an comhlacht ar leis an cruinniú ó iarratas cainte.",
+        "This body takes requests to speak on one agenda item; name the item.": "Glacann an comhlacht seo le hiarratais chainte ar mhír amháin den chlár oibre; ainmnigh an mhír.",
+        "The agenda item is not on this meeting's agenda.": "Níl an mhír ar chlár oibre an chruinnithe seo.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Ní féidir ach iarratas cainte cláraithe a cheadú, a dhiúltú nó a atreorú."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

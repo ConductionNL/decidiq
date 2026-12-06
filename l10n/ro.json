@@ -356,7 +356,17 @@
         "Only a submitted proposal can be validated or rejected": "Doar o propunere depusă poate fi validată sau respinsă",
         "Only validated proposals can be voted on": "Se poate vota doar pentru propunerile validate",
         "Voting is closed for this budget round": "Votul pentru această rundă bugetară este închis",
-        "This consultation is not open for submissions": "Această consultare nu este deschisă pentru contribuții"
+        "This consultation is not open for submissions": "Această consultare nu este deschisă pentru contribuții",
+        "Speaking request not found.": "Cererea de intervenție nu a fost găsită.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Doar o cerere de intervenție aprobată poate fi marcată ca susținută sau neprezentată.",
+        "A speaking request needs the speaker's name and the topic.": "O cerere de intervenție are nevoie de numele vorbitorului și de subiect.",
+        "Speaking time and order must be at least 1.": "Timpul de intervenție și ordinea trebuie să fie cel puțin 1.",
+        "A rejection needs a reason.": "O respingere are nevoie de un motiv.",
+        "The meeting belongs to another body.": "Ședința aparține altui organ.",
+        "A speaking request needs the body whose meeting it is.": "O cerere de intervenție are nevoie de organul căruia îi aparține ședința.",
+        "This body takes requests to speak on one agenda item; name the item.": "Acest organ primește cereri de intervenție pe un element de agendă; indicați elementul.",
+        "The agenda item is not on this meeting's agenda.": "Elementul nu se află pe agenda acestei ședințe.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Doar o cerere de intervenție înregistrată poate fi aprobată, respinsă sau redirecționată."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

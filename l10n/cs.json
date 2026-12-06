@@ -359,7 +359,17 @@
         "Only a submitted proposal can be validated or rejected": "Schválit nebo zamítnout lze pouze podaný návrh",
         "Only validated proposals can be voted on": "Hlasovat lze pouze o schválených návrzích",
         "Voting is closed for this budget round": "Hlasování v tomto rozpočtovém kole je uzavřené",
-        "This consultation is not open for submissions": "Tato konzultace není otevřená pro příspěvky"
+        "This consultation is not open for submissions": "Tato konzultace není otevřená pro příspěvky",
+        "Speaking request not found.": "Žádost o slovo nebyla nalezena.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Jako vystoupení nebo nedostavení lze označit pouze schválenou žádost o slovo.",
+        "A speaking request needs the speaker's name and the topic.": "Žádost o slovo potřebuje jméno řečníka a téma.",
+        "Speaking time and order must be at least 1.": "Řečnický čas a pořadí musí být alespoň 1.",
+        "A rejection needs a reason.": "Zamítnutí potřebuje odůvodnění.",
+        "The meeting belongs to another body.": "Schůze patří jinému orgánu.",
+        "A speaking request needs the body whose meeting it is.": "Žádost o slovo potřebuje orgán, kterému schůze patří.",
+        "This body takes requests to speak on one agenda item; name the item.": "Tento orgán přijímá žádosti o slovo k jednomu bodu programu; uveďte bod.",
+        "The agenda item is not on this meeting's agenda.": "Bod není na programu této schůze.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Schválit, zamítnout nebo postoupit lze pouze zaregistrovanou žádost o slovo."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

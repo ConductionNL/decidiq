@@ -4567,7 +4567,17 @@ OC.L10N.register(
         "Only a submitted proposal can be validated or rejected": "Patvirtinti arba atmesti galima tik pateiktą siūlymą",
         "Only validated proposals can be voted on": "Balsuoti galima tik dėl patvirtintų siūlymų",
         "Voting is closed for this budget round": "Šio biudžeto etapo balsavimas uždarytas",
-        "This consultation is not open for submissions": "Ši konsultacija neatvira pateikimams"
+        "This consultation is not open for submissions": "Ši konsultacija neatvira pateikimams",
+        "Speaking request not found.": "Prašymas kalbėti nerastas.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Kaip pasisakęs arba neatvykęs galima pažymėti tik patvirtintą prašymą kalbėti.",
+        "A speaking request needs the speaker's name and the topic.": "Prašymui kalbėti reikia kalbėtojo vardo ir temos.",
+        "Speaking time and order must be at least 1.": "Kalbėjimo laikas ir eilė turi būti bent 1.",
+        "A rejection needs a reason.": "Atmetimui reikia priežasties.",
+        "The meeting belongs to another body.": "Susirinkimas priklauso kitam organui.",
+        "A speaking request needs the body whose meeting it is.": "Prašymui kalbėti reikia organo, kuriam priklauso susirinkimas.",
+        "This body takes requests to speak on one agenda item; name the item.": "Šis organas priima prašymus kalbėti dėl vieno darbotvarkės punkto; nurodykite punktą.",
+        "The agenda item is not on this meeting's agenda.": "Darbotvarkės punkto nėra šio susirinkimo darbotvarkėje.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Patvirtinti, atmesti arba perduoti galima tik užregistruotą prašymą kalbėti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -358,7 +358,17 @@
         "Only a submitted proposal can be validated or rejected": "Proposta sottomessa biss tista' tiġi vvalidata jew miċħuda",
         "Only validated proposals can be voted on": "Wieħed jista' jivvota biss fuq proposti vvalidati",
         "Voting is closed for this budget round": "Il-votazzjoni għal dan ir-rawnd tal-baġit hija magħluqa",
-        "This consultation is not open for submissions": "Din il-konsultazzjoni mhix miftuħa għal sottomissjonijiet"
+        "This consultation is not open for submissions": "Din il-konsultazzjoni mhix miftuħa għal sottomissjonijiet",
+        "Speaking request not found.": "It-talba biex titkellem ma nstabitx.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Talba biex titkellem approvata biss tista' tiġi mmarkata bħala mitkellma jew ma dehritx.",
+        "A speaking request needs the speaker's name and the topic.": "Talba biex titkellem teħtieġ l-isem tal-kelliem u s-suġġett.",
+        "Speaking time and order must be at least 1.": "Il-ħin biex titkellem u l-ordni għandhom ikunu mill-inqas 1.",
+        "A rejection needs a reason.": "Ċaħda teħtieġ raġuni.",
+        "The meeting belongs to another body.": "Il-laqgħa tappartjeni għal korp ieħor.",
+        "A speaking request needs the body whose meeting it is.": "Talba biex titkellem teħtieġ il-korp li għalih tappartjeni l-laqgħa.",
+        "This body takes requests to speak on one agenda item; name the item.": "Dan il-korp jieħu talbiet biex titkellem fuq punt wieħed tal-aġenda; semmi l-punt.",
+        "The agenda item is not on this meeting's agenda.": "Il-punt mhuwiex fuq l-aġenda ta' din il-laqgħa.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Talba biex titkellem irreġistrata biss tista' tiġi approvata, miċħuda jew riferuta."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

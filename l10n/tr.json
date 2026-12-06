@@ -358,7 +358,17 @@
         "Only a submitted proposal can be validated or rejected": "Yalnızca sunulmuş bir teklif onaylanabilir veya reddedilebilir",
         "Only validated proposals can be voted on": "Yalnızca onaylanmış teklifler oylanabilir",
         "Voting is closed for this budget round": "Bu bütçe turu için oylama kapandı",
-        "This consultation is not open for submissions": "Bu danışma, katkılara açık değil"
+        "This consultation is not open for submissions": "Bu danışma, katkılara açık değil",
+        "Speaking request not found.": "Konuşma talebi bulunamadı.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Yalnızca onaylanmış bir konuşma talebi konuşuldu veya gelmedi olarak işaretlenebilir.",
+        "A speaking request needs the speaker's name and the topic.": "Bir konuşma talebi için konuşmacının adı ve konu gerekir.",
+        "Speaking time and order must be at least 1.": "Konuşma süresi ve sıra en az 1 olmalıdır.",
+        "A rejection needs a reason.": "Bir ret için gerekçe gerekir.",
+        "The meeting belongs to another body.": "Toplantı başka bir organa ait.",
+        "A speaking request needs the body whose meeting it is.": "Bir konuşma talebi için toplantının ait olduğu organ gerekir.",
+        "This body takes requests to speak on one agenda item; name the item.": "Bu organ konuşma taleplerini tek bir gündem maddesi için alır; maddeyi belirtin.",
+        "The agenda item is not on this meeting's agenda.": "Gündem maddesi bu toplantının gündeminde değil.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Yalnızca kayıtlı bir konuşma talebi onaylanabilir, reddedilebilir veya yönlendirilebilir."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

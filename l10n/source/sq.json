@@ -4578,7 +4578,17 @@
         "Only a submitted proposal can be validated or rejected": "Vetëm një propozim i dorëzuar mund të vlerësohet ose të refuzohet",
         "Only validated proposals can be voted on": "Mund të votohet vetëm për propozime të vlerësuara",
         "Voting is closed for this budget round": "Votimi për këtë raund buxhetor është mbyllur",
-        "This consultation is not open for submissions": "Ky konsultim nuk është i hapur për kontribute"
+        "This consultation is not open for submissions": "Ky konsultim nuk është i hapur për kontribute",
+        "Speaking request not found.": "Kërkesa për të folur nuk u gjet.",
+        "Only an approved speaking request can be marked as spoken or no-show.": "Vetëm një kërkesë e miratuar për të folur mund të shënohet si e folur ose e paparaqitur.",
+        "A speaking request needs the speaker's name and the topic.": "Një kërkesë për të folur ka nevojë për emrin e folësit dhe temën.",
+        "Speaking time and order must be at least 1.": "Koha e të folurit dhe radha duhet të jenë të paktën 1.",
+        "A rejection needs a reason.": "Një refuzim ka nevojë për një arsye.",
+        "The meeting belongs to another body.": "Mbledhja i përket një organi tjetër.",
+        "A speaking request needs the body whose meeting it is.": "Një kërkesë për të folur ka nevojë për organin të cilit i përket mbledhja.",
+        "This body takes requests to speak on one agenda item; name the item.": "Ky organ pranon kërkesa për të folur për një pikë të rendit të ditës; tregoni pikën.",
+        "The agenda item is not on this meeting's agenda.": "Pika nuk është në rendin e ditës së kësaj mbledhjeje.",
+        "Only a registered speaking request can be approved, rejected or referred.": "Vetëm një kërkesë e regjistruar për të folur mund të miratohet, refuzohet ose përcillet."
     },
     "plurals": null
 }
