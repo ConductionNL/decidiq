@@ -1135,7 +1135,7 @@
         "trace": [],
         "outcome": {
             "threw": "InvalidArgumentException",
-            "message": "A withdraw reason is required."
+            "message": "A withdrawal reason is required."
         },
         "store": {
             "dec-1": {

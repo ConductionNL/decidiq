@@ -685,7 +685,7 @@
     },
     "all-writes-fail": {
         "throws": "RuntimeException",
-        "message": "The minutes document could not be stored: the Files backend is unavailable.",
+        "message": "The minutes document could not be stored: the file storage is unavailable.",
         "code": 503,
         "calls": [
             {
@@ -737,7 +737,7 @@
     },
     "markdown-write-fails": {
         "throws": "RuntimeException",
-        "message": "The minutes document could not be stored: the Files backend is unavailable.",
+        "message": "The minutes document could not be stored: the file storage is unavailable.",
         "code": 503,
         "calls": [
             {

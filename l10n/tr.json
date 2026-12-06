@@ -424,7 +424,19 @@
         "Only approved reactions can be published.": "Yalnızca onaylanmış tepkiler yayımlanabilir.",
         "Every decision type must be text.": "Her karar türü metin olmalıdır.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" geçerli bir karar türü değil. Küçük harf, rakam ve kısa çizgi kullanın.",
-        "Keep at least one decision type.": "En az bir karar türü bırakın."
+        "Keep at least one decision type.": "En az bir karar türü bırakın.",
+        "A route held from named people needs at least one person.": "Adı belirtilen kişiler üzerinden geçen bir rota en az bir kişi gerektirir.",
+        "That deadline could not be read as a date.": "Bu son tarih bir tarih olarak okunamadı.",
+        "This subject cannot be reached, so no route may be started on it.": "Bu konuya erişilemiyor, bu nedenle üzerinde rota başlatılamaz.",
+        "This route declares no steps, so there is nothing to travel.": "Bu rotanın adımı yok, bu nedenle izlenecek bir şey yok.",
+        "This subject has no active stage; there is nothing to act on.": "Bu konunun etkin adımı yok; üzerinde işlem yapılacak bir şey yok.",
+        "This stage is mandatory and cannot be skipped.": "Bu adım zorunludur ve atlanamaz.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Girilen sayımlar (%1$d) etkin katılımcı sayısını (%2$d) aşıyor",
+        "A withdrawal reason is required.": "Bir geri çekme gerekçesi gereklidir.",
+        "Person not found.": "Kişi bulunamadı.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Tutanak belgesi kaydedilemedi: dosya depolama kullanılamıyor.",
+        "The proof package could not be stored: the file storage is unavailable.": "Kanıt paketi kaydedilemedi: dosya depolama kullanılamıyor.",
+        "The urgency policy names no ratifying body.": "Acil durum kuralı onaylayan bir kurul belirtmiyor."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

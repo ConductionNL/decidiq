@@ -4644,7 +4644,19 @@
         "Only approved reactions can be published.": "Bare godkjente reaksjoner kan publiseres.",
         "Every decision type must be text.": "Hver vedtakstype må være tekst.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» er ikke en gyldig vedtakstype. Bruk små bokstaver, sifre og bindestreker.",
-        "Keep at least one decision type.": "Behold minst én vedtakstype."
+        "Keep at least one decision type.": "Behold minst én vedtakstype.",
+        "A route held from named people needs at least one person.": "En rute via navngitte personer trenger minst én person.",
+        "That deadline could not be read as a date.": "Den fristen kunne ikke leses som en dato.",
+        "This subject cannot be reached, so no route may be started on it.": "Denne saken kan ikke nås, så ingen rute kan startes på den.",
+        "This route declares no steps, so there is nothing to travel.": "Denne ruten har ingen trinn, så det er ingenting å gå gjennom.",
+        "This subject has no active stage; there is nothing to act on.": "Denne saken har ikke noe aktivt trinn; det er ingenting å handle på.",
+        "This stage is mandatory and cannot be skipped.": "Dette trinnet er obligatorisk og kan ikke hoppes over.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "De registrerte tellingene (%1$d) overstiger antallet aktive deltakere (%2$d)",
+        "A withdrawal reason is required.": "En begrunnelse for tilbaketrekkingen er påkrevd.",
+        "Person not found.": "Personen ble ikke funnet.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Protokolldokumentet kunne ikke lagres: fillagringen er ikke tilgjengelig.",
+        "The proof package could not be stored: the file storage is unavailable.": "Dokumentasjonspakken kunne ikke lagres: fillagringen er ikke tilgjengelig.",
+        "The urgency policy names no ratifying body.": "Hasteregelen nevner ikke noe ratifiserende organ."
     },
     "plurals": null
 }

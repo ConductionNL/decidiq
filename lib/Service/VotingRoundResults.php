@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -75,6 +76,7 @@ class VotingRoundResults {
 	 * @param MotionService $motionService The motion service (subject chain resolution)
 	 * @param ParticipantResolver $participantResolver Meeting-attendance resolver
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object contract (ADR-084)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -84,6 +86,7 @@ class VotingRoundResults {
 		MotionService $motionService,
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->calculator = new VotingResultCalculator();
 		$this->relationFilter = new ObjectRelationFilter();
@@ -98,6 +101,18 @@ class VotingRoundResults {
 		$this->normaliser = new SavedObjectNormaliser();
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Compute the rule-aware voting result for a set of counts.
@@ -475,7 +490,10 @@ class VotingRoundResults {
 
 		if ($activeCount > 0 && $submittedTotal > $activeCount) {
 			throw new RuntimeException(
-				"Ingevoerde tellingen ({$submittedTotal}) overschrijden het aantal actieve deelnemers ({$activeCount})"
+				$this->translate(
+					text: 'The entered counts (%1$d) exceed the number of active participants (%2$d)',
+					parameters: [$submittedTotal, $activeCount]
+				)
 			);
 		}
 

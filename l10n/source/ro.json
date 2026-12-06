@@ -4648,7 +4648,19 @@
         "Only approved reactions can be published.": "Doar reacțiile aprobate pot fi publicate.",
         "Every decision type must be text.": "Fiecare tip de decizie trebuie să fie text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” nu este un tip de decizie valid. Folosiți litere mici, cifre și cratime.",
-        "Keep at least one decision type.": "Păstrați cel puțin un tip de decizie."
+        "Keep at least one decision type.": "Păstrați cel puțin un tip de decizie.",
+        "A route held from named people needs at least one person.": "Un traseu prin persoane numite are nevoie de cel puțin o persoană.",
+        "That deadline could not be read as a date.": "Acel termen nu a putut fi citit ca dată.",
+        "This subject cannot be reached, so no route may be started on it.": "Acest subiect nu poate fi accesat, deci nu se poate porni niciun traseu pe el.",
+        "This route declares no steps, so there is nothing to travel.": "Acest traseu nu are pași, deci nu este nimic de parcurs.",
+        "This subject has no active stage; there is nothing to act on.": "Acest subiect nu are niciun pas activ; nu este nimic de făcut.",
+        "This stage is mandatory and cannot be skipped.": "Acest pas este obligatoriu și nu poate fi omis.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Numărătorile introduse (%1$d) depășesc numărul de participanți activi (%2$d)",
+        "A withdrawal reason is required.": "Este necesar un motiv al retragerii.",
+        "Person not found.": "Persoana nu a fost găsită.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Documentul procesului-verbal nu a putut fi salvat: stocarea fișierelor nu este disponibilă.",
+        "The proof package could not be stored: the file storage is unavailable.": "Pachetul de dovezi nu a putut fi salvat: stocarea fișierelor nu este disponibilă.",
+        "The urgency policy names no ratifying body.": "Politica de urgență nu numește niciun organ de ratificare."
     },
     "plurals": null
 }

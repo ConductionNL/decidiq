@@ -4619,7 +4619,19 @@
         "Only approved reactions can be published.": "Објавити се могу само одобрене реакције.",
         "Every decision type must be text.": "Свака врста одлуке мора бити текст.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s” није важећа врста одлуке. Користите мала слова, цифре и цртице.",
-        "Keep at least one decision type.": "Задржите бар једну врсту одлуке."
+        "Keep at least one decision type.": "Задржите бар једну врсту одлуке.",
+        "A route held from named people needs at least one person.": "Рута преко именованих особа захтева бар једну особу.",
+        "That deadline could not be read as a date.": "Тај рок није могуће прочитати као датум.",
+        "This subject cannot be reached, so no route may be started on it.": "Овај предмет није доступан, па се на њему не може покренути рута.",
+        "This route declares no steps, so there is nothing to travel.": "Ова рута нема корака, па нема шта да се прође.",
+        "This subject has no active stage; there is nothing to act on.": "Овај предмет нема активног корака; нема на чему да се ради.",
+        "This stage is mandatory and cannot be skipped.": "Овај корак је обавезан и не може се прескочити.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Унети збирови (%1$d) премашују број активних учесника (%2$d)",
+        "A withdrawal reason is required.": "Потребан је разлог повлачења.",
+        "Person not found.": "Особа није пронађена.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Документ записника није могуће сачувати: складиште датотека није доступно.",
+        "The proof package could not be stored: the file storage is unavailable.": "Пакет доказа није могуће сачувати: складиште датотека није доступно.",
+        "The urgency policy names no ratifying body.": "Правило хитности не наводи орган који потврђује."
     },
     "plurals": null
 }

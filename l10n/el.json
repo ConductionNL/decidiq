@@ -425,7 +425,19 @@
         "Only approved reactions can be published.": "Μόνο εγκεκριμένες αντιδράσεις μπορούν να δημοσιευτούν.",
         "Every decision type must be text.": "Κάθε τύπος απόφασης πρέπει να είναι κείμενο.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "Το «%s» δεν είναι έγκυρος τύπος απόφασης. Χρησιμοποιήστε πεζά γράμματα, ψηφία και ενωτικά.",
-        "Keep at least one decision type.": "Κρατήστε τουλάχιστον έναν τύπο απόφασης."
+        "Keep at least one decision type.": "Κρατήστε τουλάχιστον έναν τύπο απόφασης.",
+        "A route held from named people needs at least one person.": "Μια διαδρομή μέσω ονομαστικών προσώπων χρειάζεται τουλάχιστον ένα πρόσωπο.",
+        "That deadline could not be read as a date.": "Αυτή η προθεσμία δεν μπόρεσε να διαβαστεί ως ημερομηνία.",
+        "This subject cannot be reached, so no route may be started on it.": "Αυτό το θέμα δεν είναι προσβάσιμο, επομένως δεν μπορεί να ξεκινήσει διαδρομή σε αυτό.",
+        "This route declares no steps, so there is nothing to travel.": "Αυτή η διαδρομή δεν έχει βήματα, οπότε δεν υπάρχει τίποτα να διανυθεί.",
+        "This subject has no active stage; there is nothing to act on.": "Αυτό το θέμα δεν έχει ενεργό βήμα· δεν υπάρχει τίποτα για ενέργεια.",
+        "This stage is mandatory and cannot be skipped.": "Αυτό το βήμα είναι υποχρεωτικό και δεν μπορεί να παραλειφθεί.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Οι καταμετρήσεις που καταχωρίστηκαν (%1$d) υπερβαίνουν τον αριθμό των ενεργών συμμετεχόντων (%2$d)",
+        "A withdrawal reason is required.": "Απαιτείται αιτιολογία ανάκλησης.",
+        "Person not found.": "Το πρόσωπο δεν βρέθηκε.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Το έγγραφο των πρακτικών δεν μπόρεσε να αποθηκευτεί: ο χώρος αποθήκευσης αρχείων δεν είναι διαθέσιμος.",
+        "The proof package could not be stored: the file storage is unavailable.": "Το πακέτο αποδεικτικών δεν μπόρεσε να αποθηκευτεί: ο χώρος αποθήκευσης αρχείων δεν είναι διαθέσιμος.",
+        "The urgency policy names no ratifying body.": "Ο κανόνας επείγοντος δεν ορίζει όργανο επικύρωσης."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

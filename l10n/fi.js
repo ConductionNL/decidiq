@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Vain hyväksytyt reaktiot voi julkaista.",
         "Every decision type must be text.": "Jokaisen päätöstyypin on oltava tekstiä.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" ei ole kelvollinen päätöstyyppi. Käytä pieniä kirjaimia, numeroita ja yhdysmerkkejä.",
-        "Keep at least one decision type.": "Säilytä vähintään yksi päätöstyyppi."
+        "Keep at least one decision type.": "Säilytä vähintään yksi päätöstyyppi.",
+        "A route held from named people needs at least one person.": "Nimettyjen henkilöiden reitti tarvitsee vähintään yhden henkilön.",
+        "That deadline could not be read as a date.": "Määräaikaa ei voitu lukea päivämääränä.",
+        "This subject cannot be reached, so no route may be started on it.": "Tähän asiaan ei saada yhteyttä, joten sille ei voi aloittaa reittiä.",
+        "This route declares no steps, so there is nothing to travel.": "Tällä reitillä ei ole vaiheita, joten kuljettavaa ei ole.",
+        "This subject has no active stage; there is nothing to act on.": "Tällä asialla ei ole aktiivista vaihetta; toimittavaa ei ole.",
+        "This stage is mandatory and cannot be skipped.": "Tämä vaihe on pakollinen, eikä sitä voi ohittaa.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Syötetyt laskennat (%1$d) ylittävät aktiivisten osallistujien määrän (%2$d)",
+        "A withdrawal reason is required.": "Peruutuksen syy vaaditaan.",
+        "Person not found.": "Henkilöä ei löytynyt.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Pöytäkirja-asiakirjaa ei voitu tallentaa: tiedostotallennus ei ole käytettävissä.",
+        "The proof package could not be stored: the file storage is unavailable.": "Todistepakettia ei voitu tallentaa: tiedostotallennus ei ole käytettävissä.",
+        "The urgency policy names no ratifying body.": "Kiireellisyyssääntö ei nimeä vahvistavaa toimielintä."
     },
     "nplurals=2; plural=(n != 1);"
 )

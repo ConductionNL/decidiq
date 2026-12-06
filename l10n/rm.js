@@ -4602,7 +4602,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Mo reacziuns approvadas pon vegnir publitgadas.",
         "Every decision type must be text.": "Mintga tip da decisiun sto esser text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» n'è betg in tip da decisiun valid. Utilisai bustabs pitschens, cifras e lingiettas.",
-        "Keep at least one decision type.": "Mantegnai almain in tip da decisiun."
+        "Keep at least one decision type.": "Mantegnai almain in tip da decisiun.",
+        "A route held from named people needs at least one person.": "Ina ruta tras persunas numnadas dovra almain ina persuna.",
+        "That deadline could not be read as a date.": "Quest termin n'ha betg pudì vegnir legì sco data.",
+        "This subject cannot be reached, so no route may be started on it.": "Quest object n'è betg cuntanschibel, perquai na po nagina ruta vegnir startada sin el.",
+        "This route declares no steps, so there is nothing to travel.": "Questa ruta n'ha nagins pass, perquai n'hai nagut da percurrer.",
+        "This subject has no active stage; there is nothing to act on.": "Quest object n'ha nagin pass activ; i n'ha nagut da far.",
+        "This stage is mandatory and cannot be skipped.": "Quest pass è obligatoric e na po betg vegnir sursiglì.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Ils dumbraments endatads (%1$d) surpassan il dumber da participants activs (%2$d)",
+        "A withdrawal reason is required.": "Ina motivaziun per la retratga è necessaria.",
+        "Person not found.": "Persuna betg chattada.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Il document dal protocol n'ha betg pudì vegnir memorisà: la memoria da datotecas n'è betg disponibla.",
+        "The proof package could not be stored: the file storage is unavailable.": "Il pachet da cumprovas n'ha betg pudì vegnir memorisà: la memoria da datotecas n'è betg disponibla.",
+        "The urgency policy names no ratifying body.": "La regla d'urgenza na numna nagin organ che ratifitgescha."
     },
     "nplurals=1; plural=0;"
 )

@@ -4604,7 +4604,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Може да се објават само одобрени реакции.",
         "Every decision type must be text.": "Секој тип на одлука мора да биде текст.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ не е валиден тип на одлука. Користете мали букви, цифри и цртички.",
-        "Keep at least one decision type.": "Задржете барем еден тип на одлука."
+        "Keep at least one decision type.": "Задржете барем еден тип на одлука.",
+        "A route held from named people needs at least one person.": "Рутата преку именувани лица бара барем едно лице.",
+        "That deadline could not be read as a date.": "Тој рок не можеше да се прочита како датум.",
+        "This subject cannot be reached, so no route may be started on it.": "Овој предмет не е достапен, па на него не може да се започне рута.",
+        "This route declares no steps, so there is nothing to travel.": "Оваа рута нема чекори, па нема што да се помине.",
+        "This subject has no active stage; there is nothing to act on.": "Овој предмет нема активен чекор; нема на што да се работи.",
+        "This stage is mandatory and cannot be skipped.": "Овој чекор е задолжителен и не може да се прескокне.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Внесените броења (%1$d) го надминуваат бројот на активни учесници (%2$d)",
+        "A withdrawal reason is required.": "Потребна е причина за повлекувањето.",
+        "Person not found.": "Лицето не е пронајдено.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Документот на записникот не можеше да се зачува: складиштето за датотеки не е достапно.",
+        "The proof package could not be stored: the file storage is unavailable.": "Пакетот докази не можеше да се зачува: складиштето за датотеки не е достапно.",
+        "The urgency policy names no ratifying body.": "Правилото за итност не наведува тело што потврдува."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

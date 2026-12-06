@@ -4604,7 +4604,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Endast godkända reaktioner kan publiceras.",
         "Every decision type must be text.": "Varje beslutstyp måste vara text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "”%s” är inte en giltig beslutstyp. Använd gemener, siffror och bindestreck.",
-        "Keep at least one decision type.": "Behåll minst en beslutstyp."
+        "Keep at least one decision type.": "Behåll minst en beslutstyp.",
+        "A route held from named people needs at least one person.": "En rutt via namngivna personer behöver minst en person.",
+        "That deadline could not be read as a date.": "Den tidsfristen kunde inte läsas som ett datum.",
+        "This subject cannot be reached, so no route may be started on it.": "Detta ärende kan inte nås, så ingen rutt kan startas på det.",
+        "This route declares no steps, so there is nothing to travel.": "Denna rutt har inga steg, så det finns inget att gå igenom.",
+        "This subject has no active stage; there is nothing to act on.": "Detta ärende har inget aktivt steg; det finns inget att agera på.",
+        "This stage is mandatory and cannot be skipped.": "Detta steg är obligatoriskt och kan inte hoppas över.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "De angivna räkningarna (%1$d) överstiger antalet aktiva deltagare (%2$d)",
+        "A withdrawal reason is required.": "Ett skäl för återkallelsen krävs.",
+        "Person not found.": "Personen hittades inte.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Protokolldokumentet kunde inte sparas: fillagringen är inte tillgänglig.",
+        "The proof package could not be stored: the file storage is unavailable.": "Bevispaketet kunde inte sparas: fillagringen är inte tillgänglig.",
+        "The urgency policy names no ratifying body.": "Brådskandepolicyn anger inget bekräftande organ."
     },
     "nplurals=2; plural=(n != 1);"
 )

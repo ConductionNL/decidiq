@@ -417,7 +417,19 @@
         "Only approved reactions can be published.": "Només les reaccions aprovades es poden publicar.",
         "Every decision type must be text.": "Cada tipus de decisió ha de ser text.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» no és un tipus de decisió vàlid. Feu servir lletres minúscules, xifres i guions.",
-        "Keep at least one decision type.": "Conserveu almenys un tipus de decisió."
+        "Keep at least one decision type.": "Conserveu almenys un tipus de decisió.",
+        "A route held from named people needs at least one person.": "Una ruta per persones designades necessita almenys una persona.",
+        "That deadline could not be read as a date.": "Aquest termini no s'ha pogut llegir com a data.",
+        "This subject cannot be reached, so no route may be started on it.": "No es pot accedir a aquest assumpte, així que no s'hi pot iniciar cap ruta.",
+        "This route declares no steps, so there is nothing to travel.": "Aquesta ruta no té passos, així que no hi ha res a recórrer.",
+        "This subject has no active stage; there is nothing to act on.": "Aquest assumpte no té cap pas actiu; no hi ha res sobre què actuar.",
+        "This stage is mandatory and cannot be skipped.": "Aquest pas és obligatori i no es pot ometre.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Els recomptes introduïts (%1$d) superen el nombre de participants actius (%2$d)",
+        "A withdrawal reason is required.": "Cal un motiu de retirada.",
+        "Person not found.": "No s'ha trobat la persona.",
+        "The minutes document could not be stored: the file storage is unavailable.": "No s'ha pogut desar el document de l'acta: l'emmagatzematge de fitxers no està disponible.",
+        "The proof package could not be stored: the file storage is unavailable.": "No s'ha pogut desar el paquet de proves: l'emmagatzematge de fitxers no està disponible.",
+        "The urgency policy names no ratifying body.": "La política d'urgència no indica cap òrgan que ratifiqui."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

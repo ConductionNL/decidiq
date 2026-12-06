@@ -423,7 +423,19 @@
         "Only approved reactions can be published.": "Vetëm reagimet e miratuara mund të publikohen.",
         "Every decision type must be text.": "Çdo lloj vendimi duhet të jetë tekst.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" nuk është lloj vendimi i vlefshëm. Përdorni shkronja të vogla, shifra dhe viza.",
-        "Keep at least one decision type.": "Mbani të paktën një lloj vendimi."
+        "Keep at least one decision type.": "Mbani të paktën një lloj vendimi.",
+        "A route held from named people needs at least one person.": "Një rrugë përmes personave të emëruar ka nevojë për të paktën një person.",
+        "That deadline could not be read as a date.": "Ky afat nuk mund të lexohej si datë.",
+        "This subject cannot be reached, so no route may be started on it.": "Kjo çështje nuk mund të arrihet, prandaj nuk mund të nisë asnjë rrugë mbi të.",
+        "This route declares no steps, so there is nothing to travel.": "Kjo rrugë nuk ka hapa, prandaj nuk ka asgjë për të përshkuar.",
+        "This subject has no active stage; there is nothing to act on.": "Kjo çështje nuk ka hap aktiv; nuk ka asgjë për të vepruar.",
+        "This stage is mandatory and cannot be skipped.": "Ky hap është i detyrueshëm dhe nuk mund të anashkalohet.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Numërimet e futura (%1$d) tejkalojnë numrin e pjesëmarrësve aktivë (%2$d)",
+        "A withdrawal reason is required.": "Kërkohet një arsye tërheqjeje.",
+        "Person not found.": "Personi nuk u gjet.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Dokumenti i procesverbalit nuk mund të ruhej: hapësira e skedarëve nuk është e disponueshme.",
+        "The proof package could not be stored: the file storage is unavailable.": "Paketa e provave nuk mund të ruhej: hapësira e skedarëve nuk është e disponueshme.",
+        "The urgency policy names no ratifying body.": "Rregulli i urgjencës nuk emëron asnjë organ miratues."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

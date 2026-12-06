@@ -38,6 +38,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -86,6 +87,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @param MinutesGenerationService $generationService Draft generator (content fallback)
 	 * @param MeetingFolderService $folderService Meeting Files folder writer
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly FilinqPdf $filinqPdf,
@@ -93,9 +95,22 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		private readonly MinutesGenerationService $generationService,
 		private readonly MeetingFolderService $folderService,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->reader = new MinutesRecordReader(objectService: $objectService, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Generate a minutes document and persist it into the meeting folder.
@@ -132,7 +147,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 
 		$document = $this->storeDocument(meeting: $meeting, request: $request);
 		if ($document['path'] === null) {
-			throw new RuntimeException('The minutes document could not be stored: the Files backend is unavailable.', 503);
+			throw new RuntimeException($this->translate(text: 'The minutes document could not be stored: the file storage is unavailable.'), 503);
 		}
 
 		$record = self::documentRecord(document: $document, displayName: $displayName);

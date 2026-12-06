@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Reazzjonijiet approvati biss jistgħu jiġu ppubblikati.",
         "Every decision type must be text.": "Kull tip ta' deċiżjoni għandu jkun test.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" mhuwiex tip ta' deċiżjoni validu. Uża ittri żgħar, ċifri u sing.",
-        "Keep at least one decision type.": "Żomm mill-inqas tip wieħed ta' deċiżjoni."
+        "Keep at least one decision type.": "Żomm mill-inqas tip wieħed ta' deċiżjoni.",
+        "A route held from named people needs at least one person.": "Rotta minn persuni msemmija teħtieġ mill-inqas persuna waħda.",
+        "That deadline could not be read as a date.": "Dik l-iskadenza ma setgħetx tinqara bħala data.",
+        "This subject cannot be reached, so no route may be started on it.": "Dan is-suġġett ma jistax jintlaħaq, għalhekk ma tista' tinbeda l-ebda rotta fuqu.",
+        "This route declares no steps, so there is nothing to travel.": "Din ir-rotta m'għandha l-ebda pass, għalhekk m'hemm xejn x'tgħaddi minnu.",
+        "This subject has no active stage; there is nothing to act on.": "Dan is-suġġett m'għandu l-ebda pass attiv; m'hemm xejn x'tagħmel.",
+        "This stage is mandatory and cannot be skipped.": "Dan il-pass huwa obbligatorju u ma jistax jinqabeż.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "L-għadd imdaħħal (%1$d) jaqbeż in-numru ta' parteċipanti attivi (%2$d)",
+        "A withdrawal reason is required.": "Hija meħtieġa raġuni għall-irtirar.",
+        "Person not found.": "Il-persuna ma nstabitx.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Id-dokument tal-minuti ma setax jiġi ssejvjat: il-ħażna tal-fajls mhix disponibbli.",
+        "The proof package could not be stored: the file storage is unavailable.": "Il-pakkett tal-provi ma setax jiġi ssejvjat: il-ħażna tal-fajls mhix disponibbli.",
+        "The urgency policy names no ratifying body.": "Ir-regola tal-urġenza ma ssemmi l-ebda korp li jirratifika."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

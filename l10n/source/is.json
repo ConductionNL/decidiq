@@ -4644,7 +4644,19 @@
         "Only approved reactions can be published.": "Aðeins samþykkt viðbrögð er hægt að birta.",
         "Every decision type must be text.": "Sérhver ákvörðunartegund verður að vera texti.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ er ekki gild ákvörðunartegund. Notaðu lágstafi, tölustafi og bandstrik.",
-        "Keep at least one decision type.": "Haltu að minnsta kosti einni ákvörðunartegund."
+        "Keep at least one decision type.": "Haltu að minnsta kosti einni ákvörðunartegund.",
+        "A route held from named people needs at least one person.": "Leið um tilgreinda einstaklinga þarf að minnsta kosti einn einstakling.",
+        "That deadline could not be read as a date.": "Ekki tókst að lesa frestinn sem dagsetningu.",
+        "This subject cannot be reached, so no route may be started on it.": "Ekki er hægt að ná í þetta mál, svo ekki er hægt að hefja leið á því.",
+        "This route declares no steps, so there is nothing to travel.": "Þessi leið hefur engin skref, svo það er ekkert að fara í gegnum.",
+        "This subject has no active stage; there is nothing to act on.": "Þetta mál hefur ekkert virkt skref; það er ekkert að gera.",
+        "This stage is mandatory and cannot be skipped.": "Þetta skref er skylda og ekki er hægt að sleppa því.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Innslegnar talningar (%1$d) eru fleiri en fjöldi virkra þátttakenda (%2$d)",
+        "A withdrawal reason is required.": "Ástæða afturköllunar er nauðsynleg.",
+        "Person not found.": "Einstaklingur fannst ekki.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Ekki tókst að vista fundargerðarskjalið: skráageymslan er ekki tiltæk.",
+        "The proof package could not be stored: the file storage is unavailable.": "Ekki tókst að vista sönnunarpakkann: skráageymslan er ekki tiltæk.",
+        "The urgency policy names no ratifying body.": "Flýtireglan nefnir enga staðfestingarstofnun."
     },
     "plurals": null
 }

@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Nur genehmigte Reaktionen können veröffentlicht werden.",
         "Every decision type must be text.": "Jeder Beschlusstyp muss Text sein.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ ist kein gültiger Beschlusstyp. Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche.",
-        "Keep at least one decision type.": "Behalten Sie mindestens einen Beschlusstyp."
+        "Keep at least one decision type.": "Behalten Sie mindestens einen Beschlusstyp.",
+        "A route held from named people needs at least one person.": "Eine Route über benannte Personen braucht mindestens eine Person.",
+        "That deadline could not be read as a date.": "Diese Frist konnte nicht als Datum gelesen werden.",
+        "This subject cannot be reached, so no route may be started on it.": "Dieser Gegenstand ist nicht erreichbar, daher kann keine Route darauf gestartet werden.",
+        "This route declares no steps, so there is nothing to travel.": "Diese Route hat keine Schritte, also gibt es nichts zu durchlaufen.",
+        "This subject has no active stage; there is nothing to act on.": "Dieser Gegenstand hat keinen aktiven Schritt; es gibt nichts zu bearbeiten.",
+        "This stage is mandatory and cannot be skipped.": "Dieser Schritt ist verpflichtend und kann nicht übersprungen werden.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Die eingegebenen Zählungen (%1$d) übersteigen die Zahl der aktiven Teilnehmenden (%2$d)",
+        "A withdrawal reason is required.": "Ein Grund für die Rücknahme ist erforderlich.",
+        "Person not found.": "Person nicht gefunden.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Das Protokolldokument konnte nicht gespeichert werden: der Dateispeicher ist nicht verfügbar.",
+        "The proof package could not be stored: the file storage is unavailable.": "Das Nachweispaket konnte nicht gespeichert werden: der Dateispeicher ist nicht verfügbar.",
+        "The urgency policy names no ratifying body.": "Die Dringlichkeitsregel nennt kein bestätigendes Gremium."
     },
     "nplurals=2; plural=(n != 1);"
 )

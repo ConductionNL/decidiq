@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use RuntimeException;
 use Throwable;
 
@@ -64,11 +65,25 @@ class UrgentRatificationService {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $timeFactory The current time, for "next" meeting.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ITimeFactory $timeFactory,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Append the ratifying stage for an urgent decision and place it on the agenda.
@@ -97,7 +112,7 @@ class UrgentRatificationService {
 		$decisionId = self::idOf(row: $decision);
 		$body       = trim((string)($bodyOverride ?? ($policy['ratifyingBody'] ?? '')));
 		if ($decisionId === '' || $body === '') {
-			throw new RuntimeException('The urgency policy names no ratifying body.');
+			throw new RuntimeException($this->translate(text: 'The urgency policy names no ratifying body.'));
 		}
 
 		$stages = $this->rows(

@@ -48,6 +48,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -130,6 +131,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *        no dependencies of its own, so there is nothing to inject.
 	 * @param GuardedWritesInterface $writes Runs an authorised act's stage writes past the register's update rule;
 	 *        as the caller when built by hand.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
@@ -142,12 +144,25 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		private readonly ?WorkingDayDeadlineSplitter $splitter = null,
 		private readonly StageLapsePolicy $policy = new StageLapsePolicy(),
 		private readonly GuardedWritesInterface $writes = new CallerWrites(),
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->advancer = new ApprovalRouteAdvancer(store: $store, activator: $activator);
 		$this->openGuard = new OpenApprovalGuard();
 		$this->intake    = new IntakeVerdictRecorder(store: $store, advancer: $this->advancer);
 		$this->committee = new CommitteeStepGuard(store: $store);
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * The held-route request for an ad-hoc route as a caller sent it: the
@@ -198,7 +213,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	public function holdFor(HeldRouteRequest $request): array {
 		$named = self::distinctActors(actors: $request->actors);
 		if ($named === []) {
-			throw new RuntimeException('A route held from named people needs at least one person.');
+			throw new RuntimeException($this->translate(text: 'A route held from named people needs at least one person.'));
 		}
 
 		$steps = self::heldSteps(request: $request, named: $named);
@@ -328,7 +343,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 			// An unreadable deadline leaves the route without due dates, which
 			// is a route that never lapses. Inventing one would give every step
 			// a term nobody asked for.
-			throw new RuntimeException('That deadline could not be read as a date.');
+			throw new RuntimeException($this->translate(text: 'That deadline could not be read as a date.'));
 		}
 
 		return $this->splitter->split(
@@ -411,7 +426,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		// lives in `@self`, so the filter form matches nothing and reads as
 		// "unreachable" for every subject that exists (dossiq#1686's class).
 		if ($this->store->findSubject(uuid: $subject, schema: $subjectSchema, register: $subjectRegister) === null) {
-			throw new RuntimeException('This subject cannot be reached, so no route may be started on it.');
+			throw new RuntimeException($this->translate(text: 'This subject cannot be reached, so no route may be started on it.'));
 		}
 	}//end assertSubjectAccessible()
 
@@ -497,7 +512,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	private function travellableSteps(array $route, ApprovalPrincipal $principal): array {
 		$steps = $this->mapper->orderedSteps(route: $route);
 		if ($steps === []) {
-			throw new RuntimeException('This route declares no steps, so there is nothing to travel.');
+			throw new RuntimeException($this->translate(text: 'This route declares no steps, so there is nothing to travel.'));
 		}
 
 		$this->policy->assertEverySilenceIsSettable(
@@ -616,7 +631,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		$stages = $this->stagesFor(subject: $subject);
 		$actives = $this->advancer->activeStages(stages: $stages);
 		if ($actives === []) {
-			throw new RuntimeException('This subject has no active stage; there is nothing to act on.');
+			throw new RuntimeException($this->translate(text: 'This subject has no active stage; there is nothing to act on.'));
 		}
 
 		$active = $this->guard->stageForAction(actives: $actives, action: $action);
@@ -650,7 +665,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		}
 
 		if ($verb === 'skipped' && (bool)($active['mandatory'] ?? true) === true) {
-			throw new RuntimeException('This stage is mandatory and cannot be skipped.');
+			throw new RuntimeException($this->translate(text: 'This stage is mandatory and cannot be skipped.'));
 		}
 
 		$this->guard->assertVerbFitsStage(stage: $active, verb: $verb);

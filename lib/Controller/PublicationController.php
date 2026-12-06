@@ -210,7 +210,7 @@ class PublicationController extends Controller {
 
 		$reason = (string)$this->request->getParam('reason', '');
 		if (trim($reason) === '') {
-			return new JSONResponse(['message' => 'A withdraw reason is required.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => 'A withdrawal reason is required.'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return $this->withdrawResponse(change: new PublicationRecordChange(recordId: $recordId, userId: $userId, reason: $reason));

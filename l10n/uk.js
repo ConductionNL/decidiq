@@ -4604,7 +4604,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Опублікувати можна лише схвалені реакції.",
         "Every decision type must be text.": "Кожен тип рішення має бути текстом.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "«%s» не є допустимим типом рішення. Використовуйте малі літери, цифри та дефіси.",
-        "Keep at least one decision type.": "Залиште принаймні один тип рішення."
+        "Keep at least one decision type.": "Залиште принаймні один тип рішення.",
+        "A route held from named people needs at least one person.": "Маршрут через визначених осіб потребує щонайменше однієї особи.",
+        "That deadline could not be read as a date.": "Цей строк не вдалося прочитати як дату.",
+        "This subject cannot be reached, so no route may be started on it.": "Цей предмет недоступний, тому для нього не можна запустити маршрут.",
+        "This route declares no steps, so there is nothing to travel.": "Цей маршрут не має етапів, тож проходити нічого.",
+        "This subject has no active stage; there is nothing to act on.": "Цей предмет не має активного етапу; немає з чим працювати.",
+        "This stage is mandatory and cannot be skipped.": "Цей етап обов’язковий, і його не можна пропустити.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Введені підрахунки (%1$d) перевищують кількість активних учасників (%2$d)",
+        "A withdrawal reason is required.": "Потрібна причина відкликання.",
+        "Person not found.": "Особу не знайдено.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Не вдалося зберегти документ протоколу: файлове сховище недоступне.",
+        "The proof package could not be stored: the file storage is unavailable.": "Не вдалося зберегти пакет доказів: файлове сховище недоступне.",
+        "The urgency policy names no ratifying body.": "Правило терміновості не вказує органу, що затверджує."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

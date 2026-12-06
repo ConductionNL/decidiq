@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingRecordServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IL10N;
 
 /**
  * Reads a person's voting record.
@@ -49,14 +50,28 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 * @param PersonParticipantLookup $participants   Person to participant lookup
 	 * @param ObjectRelationFilter    $relationFilter Relation filter for app-cast ballots
 	 * @param VoteContextReader       $context        Member, round, decision and body of a ballot
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PersonParticipantLookup $participants,
 		private readonly ObjectRelationFilter $relationFilter,
 		private readonly VoteContextReader $context,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * The person, read with the caller's own rights.
@@ -91,7 +106,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 */
 	public function requireReadablePerson(string $personId): void {
 		if ($this->findPerson(personId: $personId) === null) {
-			throw new DoesNotExistException('Person not found.');
+			throw new DoesNotExistException($this->translate(text: 'Person not found.'));
 		}
 	}//end requireReadablePerson()
 

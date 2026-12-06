@@ -4644,7 +4644,19 @@
         "Only approved reactions can be published.": "Могат да се публикуват само одобрени реакции.",
         "Every decision type must be text.": "Всеки вид решение трябва да е текст.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ не е валиден вид решение. Използвайте малки букви, цифри и тирета.",
-        "Keep at least one decision type.": "Запазете поне един вид решение."
+        "Keep at least one decision type.": "Запазете поне един вид решение.",
+        "A route held from named people needs at least one person.": "Маршрут през посочени лица изисква поне едно лице.",
+        "That deadline could not be read as a date.": "Този срок не можа да бъде прочетен като дата.",
+        "This subject cannot be reached, so no route may be started on it.": "Този предмет е недостъпен, затова не може да се стартира маршрут по него.",
+        "This route declares no steps, so there is nothing to travel.": "Този маршрут няма стъпки, така че няма какво да се премине.",
+        "This subject has no active stage; there is nothing to act on.": "Този предмет няма активна стъпка; няма по какво да се действа.",
+        "This stage is mandatory and cannot be skipped.": "Тази стъпка е задължителна и не може да бъде пропусната.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Въведените преброявания (%1$d) надвишават броя на активните участници (%2$d)",
+        "A withdrawal reason is required.": "Изисква се причина за оттеглянето.",
+        "Person not found.": "Лицето не е намерено.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Документът на протокола не можа да бъде запазен: хранилището за файлове не е достъпно.",
+        "The proof package could not be stored: the file storage is unavailable.": "Пакетът с доказателства не можа да бъде запазен: хранилището за файлове не е достъпно.",
+        "The urgency policy names no ratifying body.": "Правилото за спешност не посочва утвърждаващ орган."
     },
     "plurals": null
 }

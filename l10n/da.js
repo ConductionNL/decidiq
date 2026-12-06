@@ -4633,7 +4633,19 @@ OC.L10N.register(
         "Only approved reactions can be published.": "Kun godkendte reaktioner kan offentliggøres.",
         "Every decision type must be text.": "Hver beslutningstype skal være tekst.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "\"%s\" er ikke en gyldig beslutningstype. Brug små bogstaver, cifre og bindestreger.",
-        "Keep at least one decision type.": "Behold mindst én beslutningstype."
+        "Keep at least one decision type.": "Behold mindst én beslutningstype.",
+        "A route held from named people needs at least one person.": "En rute gennem navngivne personer kræver mindst én person.",
+        "That deadline could not be read as a date.": "Den frist kunne ikke læses som en dato.",
+        "This subject cannot be reached, so no route may be started on it.": "Dette emne kan ikke nås, så der kan ikke startes en rute på det.",
+        "This route declares no steps, so there is nothing to travel.": "Denne rute har ingen trin, så der er intet at gennemløbe.",
+        "This subject has no active stage; there is nothing to act on.": "Dette emne har intet aktivt trin; der er intet at handle på.",
+        "This stage is mandatory and cannot be skipped.": "Dette trin er obligatorisk og kan ikke springes over.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "De indtastede optællinger (%1$d) overstiger antallet af aktive deltagere (%2$d)",
+        "A withdrawal reason is required.": "En begrundelse for tilbagetrækningen er påkrævet.",
+        "Person not found.": "Person ikke fundet.",
+        "The minutes document could not be stored: the file storage is unavailable.": "Referatdokumentet kunne ikke gemmes: fillageret er ikke tilgængeligt.",
+        "The proof package could not be stored: the file storage is unavailable.": "Dokumentationspakken kunne ikke gemmes: fillageret er ikke tilgængeligt.",
+        "The urgency policy names no ratifying body.": "Hasteproceduren nævner intet ratificerende organ."
     },
     "nplurals=2; plural=(n != 1);"
 )

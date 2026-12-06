@@ -422,7 +422,19 @@
         "Only approved reactions can be published.": "Nëmmen guttgeheeschen Reaktioune kënne publizéiert ginn.",
         "Every decision type must be text.": "All Beschlosstyp muss Text sinn.",
         "\"%s\" is not a valid decision type. Use lowercase letters, digits and hyphens.": "„%s“ ass kee gültege Beschlosstyp. Benotzt kleng Buschtawen, Zifferen a Bindestricher.",
-        "Keep at least one decision type.": "Behaalt mindestens ee Beschlosstyp."
+        "Keep at least one decision type.": "Behaalt mindestens ee Beschlosstyp.",
+        "A route held from named people needs at least one person.": "Eng Route iwwer genannte Persounen brauch mindestens eng Persoun.",
+        "That deadline could not be read as a date.": "Dës Frist konnt net als Datum gelies ginn.",
+        "This subject cannot be reached, so no route may be started on it.": "Dëse Géigestand ass net areechbar, dofir kann op him keng Route gestart ginn.",
+        "This route declares no steps, so there is nothing to travel.": "Dës Route huet keng Schrëtt, also gëtt et näischt ze duerchlafen.",
+        "This subject has no active stage; there is nothing to act on.": "Dëse Géigestand huet keen aktive Schrëtt; et gëtt näischt ze maachen.",
+        "This stage is mandatory and cannot be skipped.": "Dëse Schrëtt ass obligatoresch a kann net iwwersprong ginn.",
+        "The entered counts (%1$d) exceed the number of active participants (%2$d)": "Déi aginn Zielungen (%1$d) iwwerschreiden d'Zuel vun den aktiven Deelhuelenden (%2$d)",
+        "A withdrawal reason is required.": "E Grond fir de Réckzuch ass erfuerderlech.",
+        "Person not found.": "Persoun net fonnt.",
+        "The minutes document could not be stored: the file storage is unavailable.": "D'Protokolldokument konnt net gespäichert ginn: de Fichiersspäicher ass net disponibel.",
+        "The proof package could not be stored: the file storage is unavailable.": "De Beweispak konnt net gespäichert ginn: de Fichiersspäicher ass net disponibel.",
+        "The urgency policy names no ratifying body.": "D'Dréngendregel nennt kee bestätegend Gremium."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
