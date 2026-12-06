@@ -100,6 +100,36 @@ class RegisterObjectStore {
 	}//end save()
 
 	/**
+	 * Create an object whose status is an OpenRegister lifecycle, in the state
+	 * it should start in.
+	 *
+	 * OpenRegister refuses a create that sets any state but the lifecycle's
+	 * initial one ('A new object starts in "pending"; "active" cannot be set
+	 * when it is created'). So the object is written in the initial state and
+	 * then moved along the edge to the state it starts in, which records the
+	 * move like every later one.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param array<string, mixed> $object The COMPLETE object, `status` the state it starts in.
+	 * @param string $initial The lifecycle's initial state.
+	 *
+	 * @return array<string, mixed> The stored object.
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md
+	 */
+	public function createInState(string $schema, array $object, string $initial): array {
+		$startsIn = (string)($object['status'] ?? $initial);
+		$created  = $this->save(schema: $schema, object: array_merge($object, ['status' => $initial]));
+		if ($startsIn === $initial) {
+			return $created;
+		}
+
+		return $this->patch(schema: $schema, data: ['status' => $startsIn], uuid: (string)$created['id']);
+	}//end createInState()
+
+	/**
 	 * Merge a partial payload onto an existing object.
 	 *
 	 * `save()` with a uuid is a FULL REPLACE: OpenRegister validates the payload

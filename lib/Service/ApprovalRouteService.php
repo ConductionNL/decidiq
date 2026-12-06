@@ -482,7 +482,9 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		$created = [];
 		foreach ($steps as $index => $step) {
 			$run->sequence = $this->mapper->sequenceOf(step: $step, index: $index);
-			$created[] = $this->store->save(schema: 'decision-stage', object: $this->stageObject(run: $run, step: $step));
+			// A stage's status is an OpenRegister lifecycle (pending -> active ->
+			// decided): it is created pending and the first group moved on.
+			$created[] = $this->store->createInState(schema: 'decision-stage', object: $this->stageObject(run: $run, step: $step), initial: 'pending');
 		}
 
 		$created = $this->resolveLiveStages(stages: $created, owner: $owner);
