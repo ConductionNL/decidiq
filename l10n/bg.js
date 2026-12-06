@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Решението не можа да бъде публикувано. Опитайте отново.",
         "Only an adopted decision can be published.": "Може да се публикува само прието решение.",
         "This decision is already published.": "Това решение вече е публикувано.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Дневният ред не беше публикуван: поверителните точки не можаха да бъдат проверени. Опитайте отново след малко."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Дневният ред не беше публикуван: поверителните точки не можаха да бъдат проверени. Опитайте отново след малко.",
+        "Only an open evaluation can be closed.": "Може да се закрие само отворена оценка.",
+        "At least one answer is required.": "Изисква се поне един отговор.",
+        "This evaluation is not open for responses.": "Тази оценка не е отворена за отговори.",
+        "This participant is not invited to this evaluation cycle.": "Този участник не е поканен в този цикъл на оценяване.",
+        "Declaration recorded.": "Декларацията е записана.",
+        "Failed to record declaration.": "Декларацията не можа да бъде записана.",
+        "Declaration not found.": "Декларацията не е намерена.",
+        "Action recorded.": "Действието е записано.",
+        "Failed to record action.": "Действието не можа да бъде записано."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Nepavyko paskelbti sprendimo. Bandykite dar kartą.",
         "Only an adopted decision can be published.": "Galima paskelbti tik priimtą sprendimą.",
         "This decision is already published.": "Šis sprendimas jau paskelbtas.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darbotvarkė nepaskelbta: nepavyko patikrinti konfidencialių klausimų. Netrukus bandykite dar kartą."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darbotvarkė nepaskelbta: nepavyko patikrinti konfidencialių klausimų. Netrukus bandykite dar kartą.",
+        "Only an open evaluation can be closed.": "Uždaryti galima tik atvirą vertinimą.",
+        "At least one answer is required.": "Reikia bent vieno atsakymo.",
+        "This evaluation is not open for responses.": "Šiam vertinimui atsakymai nepriimami.",
+        "This participant is not invited to this evaluation cycle.": "Šis dalyvis nepakviestas į šį vertinimo ciklą.",
+        "Declaration recorded.": "Deklaracija užregistruota.",
+        "Failed to record declaration.": "Nepavyko užregistruoti deklaracijos.",
+        "Declaration not found.": "Deklaracija nerasta.",
+        "Action recorded.": "Veiksmas užregistruotas.",
+        "Failed to record action.": "Nepavyko užregistruoti veiksmo."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

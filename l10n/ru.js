@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Не удалось опубликовать решение. Повторите попытку.",
         "Only an adopted decision can be published.": "Опубликовать можно только принятое решение.",
         "This decision is already published.": "Это решение уже опубликовано.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Повестка не опубликована: не удалось проверить конфиденциальные пункты. Повторите попытку через минуту."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Повестка не опубликована: не удалось проверить конфиденциальные пункты. Повторите попытку через минуту.",
+        "Only an open evaluation can be closed.": "Закрыть можно только открытую оценку.",
+        "At least one answer is required.": "Требуется хотя бы один ответ.",
+        "This evaluation is not open for responses.": "Эта оценка не принимает ответы.",
+        "This participant is not invited to this evaluation cycle.": "Этот участник не приглашён в данный цикл оценки.",
+        "Declaration recorded.": "Декларация зарегистрирована.",
+        "Failed to record declaration.": "Не удалось зарегистрировать декларацию.",
+        "Declaration not found.": "Декларация не найдена.",
+        "Action recorded.": "Действие зарегистрировано.",
+        "Failed to record action.": "Не удалось зарегистрировать действие."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

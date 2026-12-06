@@ -520,7 +520,16 @@
         "The decision could not be published. Try again.": "Níorbh fhéidir an cinneadh a fhoilsiú. Bain triail eile as.",
         "Only an adopted decision can be published.": "Ní féidir ach cinneadh a glacadh a fhoilsiú.",
         "This decision is already published.": "Tá an cinneadh seo foilsithe cheana.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Níor foilsíodh an clár oibre: níorbh fhéidir na míreanna rúnda a sheiceáil. Bain triail eile as i gceann nóiméid."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Níor foilsíodh an clár oibre: níorbh fhéidir na míreanna rúnda a sheiceáil. Bain triail eile as i gceann nóiméid.",
+        "Only an open evaluation can be closed.": "Ní féidir ach meastóireacht oscailte a dhúnadh.",
+        "At least one answer is required.": "Tá freagra amháin ar a laghad ag teastáil.",
+        "This evaluation is not open for responses.": "Níl an mheastóireacht seo oscailte d'fhreagraí.",
+        "This participant is not invited to this evaluation cycle.": "Níor tugadh cuireadh don rannpháirtí seo chuig an timthriall meastóireachta seo.",
+        "Declaration recorded.": "Taifeadadh an dearbhú.",
+        "Failed to record declaration.": "Níorbh fhéidir an dearbhú a thaifeadadh.",
+        "Declaration not found.": "Níor aimsíodh an dearbhú.",
+        "Action recorded.": "Taifeadadh an gníomh.",
+        "Failed to record action.": "Níorbh fhéidir an gníomh a thaifeadadh."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

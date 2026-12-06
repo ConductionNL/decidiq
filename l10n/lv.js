@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Lēmumu neizdevās publicēt. Mēģiniet vēlreiz.",
         "Only an adopted decision can be published.": "Publicēt var tikai pieņemtu lēmumu.",
         "This decision is already published.": "Šis lēmums jau ir publicēts.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darba kārtība netika publicēta: neizdevās pārbaudīt konfidenciālos punktus. Pēc brīža mēģiniet vēlreiz."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Darba kārtība netika publicēta: neizdevās pārbaudīt konfidenciālos punktus. Pēc brīža mēģiniet vēlreiz.",
+        "Only an open evaluation can be closed.": "Slēgt var tikai atvērtu novērtējumu.",
+        "At least one answer is required.": "Nepieciešama vismaz viena atbilde.",
+        "This evaluation is not open for responses.": "Šis novērtējums nav atvērts atbildēm.",
+        "This participant is not invited to this evaluation cycle.": "Šis dalībnieks nav uzaicināts uz šo novērtēšanas ciklu.",
+        "Declaration recorded.": "Deklarācija reģistrēta.",
+        "Failed to record declaration.": "Deklarāciju neizdevās reģistrēt.",
+        "Declaration not found.": "Deklarācija nav atrasta.",
+        "Action recorded.": "Darbība reģistrēta.",
+        "Failed to record action.": "Darbību neizdevās reģistrēt."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -4712,7 +4712,16 @@
         "The decision could not be published. Try again.": "Rozhodnutie sa nepodarilo zverejniť. Skúste to znova.",
         "Only an adopted decision can be published.": "Zverejniť možno iba prijaté rozhodnutie.",
         "This decision is already published.": "Toto rozhodnutie je už zverejnené.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Program nebol zverejnený: dôverné body sa nepodarilo overiť. Skúste to o chvíľu znova."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Program nebol zverejnený: dôverné body sa nepodarilo overiť. Skúste to o chvíľu znova.",
+        "Only an open evaluation can be closed.": "Uzavrieť možno iba otvorené hodnotenie.",
+        "At least one answer is required.": "Vyžaduje sa aspoň jedna odpoveď.",
+        "This evaluation is not open for responses.": "Toto hodnotenie nie je otvorené na odpovede.",
+        "This participant is not invited to this evaluation cycle.": "Tento účastník nie je pozvaný do tohto cyklu hodnotenia.",
+        "Declaration recorded.": "Vyhlásenie zaznamenané.",
+        "Failed to record declaration.": "Vyhlásenie sa nepodarilo zaznamenať.",
+        "Declaration not found.": "Vyhlásenie sa nenašlo.",
+        "Action recorded.": "Opatrenie zaznamenané.",
+        "Failed to record action.": "Opatrenie sa nepodarilo zaznamenať."
     },
     "plurals": null
 }

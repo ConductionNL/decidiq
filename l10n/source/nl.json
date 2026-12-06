@@ -5107,7 +5107,16 @@
         "The decision could not be published. Try again.": "Het besluit kon niet worden gepubliceerd. Probeer het opnieuw.",
         "Only an adopted decision can be published.": "Alleen een aangenomen besluit kan worden gepubliceerd.",
         "This decision is already published.": "Dit besluit is al gepubliceerd.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "De agenda is niet gepubliceerd: de geheime punten konden niet worden gecontroleerd. Probeer het zo opnieuw."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "De agenda is niet gepubliceerd: de geheime punten konden niet worden gecontroleerd. Probeer het zo opnieuw.",
+        "Only an open evaluation can be closed.": "Alleen een open evaluatie kan worden afgesloten.",
+        "At least one answer is required.": "Er is minstens één antwoord nodig.",
+        "This evaluation is not open for responses.": "Deze evaluatie staat niet open voor antwoorden.",
+        "This participant is not invited to this evaluation cycle.": "Deze deelnemer is niet uitgenodigd voor deze evaluatieronde.",
+        "Declaration recorded.": "Melding vastgelegd.",
+        "Failed to record declaration.": "De melding kon niet worden vastgelegd.",
+        "Declaration not found.": "Melding niet gevonden.",
+        "Action recorded.": "Actie vastgelegd.",
+        "Failed to record action.": "De actie kon niet worden vastgelegd."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

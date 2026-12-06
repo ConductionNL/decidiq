@@ -4708,7 +4708,16 @@
         "The decision could not be published. Try again.": "The decision could not be published. Try again.",
         "Only an adopted decision can be published.": "Only an adopted decision can be published.",
         "This decision is already published.": "This decision is already published.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "The agenda was not published: the confidential items could not be checked. Try again in a moment."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "The agenda was not published: the confidential items could not be checked. Try again in a moment.",
+        "Only an open evaluation can be closed.": "Only an open evaluation can be closed.",
+        "At least one answer is required.": "At least one answer is required.",
+        "This evaluation is not open for responses.": "This evaluation is not open for responses.",
+        "This participant is not invited to this evaluation cycle.": "This participant is not invited to this evaluation cycle.",
+        "Declaration recorded.": "Declaration recorded.",
+        "Failed to record declaration.": "Failed to record declaration.",
+        "Declaration not found.": "Declaration not found.",
+        "Action recorded.": "Action recorded.",
+        "Failed to record action.": "Failed to record action."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -4695,7 +4695,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "La decisiun n'ha betg pudì vegnir publitgada. Empruvai anc ina giada.",
         "Only an adopted decision can be published.": "Mo ina decisiun acceptada po vegnir publitgada.",
         "This decision is already published.": "Questa decisiun è gia publitgada.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "La glista da tractandas n'è betg vegnida publitgada: ils tractandums confidenzials n'han betg pudì vegnir controllads. Empruvai pli tard anc ina giada."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "La glista da tractandas n'è betg vegnida publitgada: ils tractandums confidenzials n'han betg pudì vegnir controllads. Empruvai pli tard anc ina giada.",
+        "Only an open evaluation can be closed.": "Mo ina evaluaziun averta po vegnir serrada.",
+        "At least one answer is required.": "I dovra almain ina resposta.",
+        "This evaluation is not open for responses.": "Questa evaluaziun n'è betg averta per respostas.",
+        "This participant is not invited to this evaluation cycle.": "Quest participant n'è betg envidà a quest ciclus d'evaluaziun.",
+        "Declaration recorded.": "Decleraziun registrada.",
+        "Failed to record declaration.": "La decleraziun n'ha betg pudì vegnir registrada.",
+        "Declaration not found.": "Decleraziun betg chattada.",
+        "Action recorded.": "Acziun registrada.",
+        "Failed to record action.": "L'acziun n'ha betg pudì vegnir registrada."
     },
     "nplurals=1; plural=0;"
 )

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -100,14 +101,27 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @param AuditLogService $auditLogService Audit log dependency for material declarations
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 * @param ConflictOfInterestAuthorizationGuard $authorizationGuard Per-object authorization guard
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly AuditLogService $auditLogService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ConflictOfInterestAuthorizationGuard $authorizationGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Record a new declaration. Material declarations are mirrored to the
@@ -263,7 +277,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			return [
 				'success' => true,
 				'declaration' => $serialized,
-				'message' => 'Declaration recorded.',
+				'message' => $this->translate(text: 'Declaration recorded.'),
 			];
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -273,7 +287,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			return [
 				'success' => false,
 				'declaration' => null,
-				'message' => 'Failed to record declaration.',
+				'message' => $this->translate(text: 'Failed to record declaration.'),
 			];
 		}//end try
 
@@ -315,7 +329,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				return [
 					'success' => false,
 					'declaration' => null,
-					'message' => 'Declaration not found.',
+					'message' => $this->translate(text: 'Declaration not found.'),
 				];
 			}
 
@@ -352,7 +366,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			return [
 				'success' => true,
 				'declaration' => $payload,
-				'message' => 'Action recorded.',
+				'message' => $this->translate(text: 'Action recorded.'),
 			];
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -362,7 +376,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 			return [
 				'success' => false,
 				'declaration' => null,
-				'message' => 'Failed to record action.',
+				'message' => $this->translate(text: 'Failed to record action.'),
 			];
 		}//end try
 

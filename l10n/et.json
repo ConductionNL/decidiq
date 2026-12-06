@@ -516,7 +516,16 @@
         "The decision could not be published. Try again.": "Otsust ei õnnestunud avaldada. Proovige uuesti.",
         "Only an adopted decision can be published.": "Avaldada saab ainult vastuvõetud otsust.",
         "This decision is already published.": "See otsus on juba avaldatud.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Päevakorda ei avaldatud: konfidentsiaalseid punkte ei õnnestunud kontrollida. Proovige hetke pärast uuesti."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Päevakorda ei avaldatud: konfidentsiaalseid punkte ei õnnestunud kontrollida. Proovige hetke pärast uuesti.",
+        "Only an open evaluation can be closed.": "Sulgeda saab ainult avatud hindamist.",
+        "At least one answer is required.": "Vaja on vähemalt ühte vastust.",
+        "This evaluation is not open for responses.": "See hindamine pole vastusteks avatud.",
+        "This participant is not invited to this evaluation cycle.": "Seda osalejat pole sellesse hindamisvooru kutsutud.",
+        "Declaration recorded.": "Deklaratsioon salvestatud.",
+        "Failed to record declaration.": "Deklaratsiooni ei õnnestunud salvestada.",
+        "Declaration not found.": "Deklaratsiooni ei leitud.",
+        "Action recorded.": "Toiming salvestatud.",
+        "Failed to record action.": "Toimingut ei õnnestunud salvestada."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4737,7 +4737,16 @@
         "The decision could not be published. Try again.": "Ekki tókst að birta ákvörðunina. Reyndu aftur.",
         "Only an adopted decision can be published.": "Aðeins samþykkta ákvörðun er hægt að birta.",
         "This decision is already published.": "Þessi ákvörðun hefur þegar verið birt.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagskráin var ekki birt: ekki tókst að athuga trúnaðarliðina. Reyndu aftur eftir smástund."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dagskráin var ekki birt: ekki tókst að athuga trúnaðarliðina. Reyndu aftur eftir smástund.",
+        "Only an open evaluation can be closed.": "Aðeins er hægt að loka opnu mati.",
+        "At least one answer is required.": "Að minnsta kosti eitt svar er nauðsynlegt.",
+        "This evaluation is not open for responses.": "Þetta mat er ekki opið fyrir svörum.",
+        "This participant is not invited to this evaluation cycle.": "Þessum þátttakanda er ekki boðið í þessa matslotu.",
+        "Declaration recorded.": "Yfirlýsing skráð.",
+        "Failed to record declaration.": "Ekki tókst að skrá yfirlýsinguna.",
+        "Declaration not found.": "Yfirlýsing fannst ekki.",
+        "Action recorded.": "Aðgerð skráð.",
+        "Failed to record action.": "Ekki tókst að skrá aðgerðina."
     },
     "plurals": null
 }

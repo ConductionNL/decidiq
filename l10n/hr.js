@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Odluku nije bilo moguće objaviti. Pokušajte ponovno.",
         "Only an adopted decision can be published.": "Može se objaviti samo usvojena odluka.",
         "This decision is already published.": "Ova je odluka već objavljena.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dnevni red nije objavljen: povjerljive točke nije bilo moguće provjeriti. Pokušajte ponovno za trenutak."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Dnevni red nije objavljen: povjerljive točke nije bilo moguće provjeriti. Pokušajte ponovno za trenutak.",
+        "Only an open evaluation can be closed.": "Zatvoriti se može samo otvorena evaluacija.",
+        "At least one answer is required.": "Potreban je barem jedan odgovor.",
+        "This evaluation is not open for responses.": "Ova evaluacija nije otvorena za odgovore.",
+        "This participant is not invited to this evaluation cycle.": "Ovaj sudionik nije pozvan u ovaj ciklus evaluacije.",
+        "Declaration recorded.": "Izjava je zabilježena.",
+        "Failed to record declaration.": "Izjavu nije bilo moguće zabilježiti.",
+        "Declaration not found.": "Izjava nije pronađena.",
+        "Action recorded.": "Radnja je zabilježena.",
+        "Failed to record action.": "Radnju nije bilo moguće zabilježiti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4726,7 +4726,16 @@ OC.L10N.register(
         "The decision could not be published. Try again.": "Karar yayımlanamadı. Yeniden deneyin.",
         "Only an adopted decision can be published.": "Yalnızca kabul edilmiş bir karar yayımlanabilir.",
         "This decision is already published.": "Bu karar zaten yayımlandı.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Gündem yayımlanmadı: gizli maddeler kontrol edilemedi. Biraz sonra yeniden deneyin."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Gündem yayımlanmadı: gizli maddeler kontrol edilemedi. Biraz sonra yeniden deneyin.",
+        "Only an open evaluation can be closed.": "Yalnızca açık bir değerlendirme kapatılabilir.",
+        "At least one answer is required.": "En az bir yanıt gereklidir.",
+        "This evaluation is not open for responses.": "Bu değerlendirme yanıtlara açık değil.",
+        "This participant is not invited to this evaluation cycle.": "Bu katılımcı bu değerlendirme dönemine davet edilmedi.",
+        "Declaration recorded.": "Beyan kaydedildi.",
+        "Failed to record declaration.": "Beyan kaydedilemedi.",
+        "Declaration not found.": "Beyan bulunamadı.",
+        "Action recorded.": "İşlem kaydedildi.",
+        "Failed to record action.": "İşlem kaydedilemedi."
     },
     "nplurals=1; plural=0;"
 )

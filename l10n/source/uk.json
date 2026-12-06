@@ -4712,7 +4712,16 @@
         "The decision could not be published. Try again.": "Не вдалося опублікувати рішення. Спробуйте ще раз.",
         "Only an adopted decision can be published.": "Опублікувати можна лише ухвалене рішення.",
         "This decision is already published.": "Це рішення вже опубліковано.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Порядок денний не опубліковано: не вдалося перевірити конфіденційні пункти. Спробуйте ще раз за хвилину."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Порядок денний не опубліковано: не вдалося перевірити конфіденційні пункти. Спробуйте ще раз за хвилину.",
+        "Only an open evaluation can be closed.": "Закрити можна лише відкрите оцінювання.",
+        "At least one answer is required.": "Потрібна щонайменше одна відповідь.",
+        "This evaluation is not open for responses.": "Це оцінювання не приймає відповідей.",
+        "This participant is not invited to this evaluation cycle.": "Цього учасника не запрошено до цього циклу оцінювання.",
+        "Declaration recorded.": "Декларацію зареєстровано.",
+        "Failed to record declaration.": "Не вдалося зареєструвати декларацію.",
+        "Declaration not found.": "Декларацію не знайдено.",
+        "Action recorded.": "Дію зареєстровано.",
+        "Failed to record action.": "Не вдалося зареєструвати дію."
     },
     "plurals": null
 }

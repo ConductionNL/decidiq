@@ -518,7 +518,16 @@
         "The decision could not be published. Try again.": "Rozhodnutí se nepodařilo zveřejnit. Zkuste to znovu.",
         "Only an adopted decision can be published.": "Zveřejnit lze pouze přijaté rozhodnutí.",
         "This decision is already published.": "Toto rozhodnutí je již zveřejněno.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Program nebyl zveřejněn: důvěrné body nebylo možné ověřit. Zkuste to za chvíli znovu."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Program nebyl zveřejněn: důvěrné body nebylo možné ověřit. Zkuste to za chvíli znovu.",
+        "Only an open evaluation can be closed.": "Uzavřít lze pouze otevřené hodnocení.",
+        "At least one answer is required.": "Je vyžadována alespoň jedna odpověď.",
+        "This evaluation is not open for responses.": "Toto hodnocení není otevřené pro odpovědi.",
+        "This participant is not invited to this evaluation cycle.": "Tento účastník není pozván do tohoto cyklu hodnocení.",
+        "Declaration recorded.": "Prohlášení zaznamenáno.",
+        "Failed to record declaration.": "Prohlášení se nepodařilo zaznamenat.",
+        "Declaration not found.": "Prohlášení nebylo nalezeno.",
+        "Action recorded.": "Opatření zaznamenáno.",
+        "Failed to record action.": "Opatření se nepodařilo zaznamenat."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

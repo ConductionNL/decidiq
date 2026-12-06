@@ -510,7 +510,16 @@
         "The decision could not be published. Try again.": "No s'ha pogut publicar la decisió. Torneu-ho a provar.",
         "Only an adopted decision can be published.": "Només es pot publicar una decisió aprovada.",
         "This decision is already published.": "Aquesta decisió ja està publicada.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L'ordre del dia no s'ha publicat: no s'han pogut comprovar els punts confidencials. Torneu-ho a provar d'aquí a un moment."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "L'ordre del dia no s'ha publicat: no s'han pogut comprovar els punts confidencials. Torneu-ho a provar d'aquí a un moment.",
+        "Only an open evaluation can be closed.": "Només es pot tancar una avaluació oberta.",
+        "At least one answer is required.": "Cal com a mínim una resposta.",
+        "This evaluation is not open for responses.": "Aquesta avaluació no està oberta a respostes.",
+        "This participant is not invited to this evaluation cycle.": "Aquest participant no està convidat a aquest cicle d'avaluació.",
+        "Declaration recorded.": "Declaració registrada.",
+        "Failed to record declaration.": "No s'ha pogut registrar la declaració.",
+        "Declaration not found.": "No s'ha trobat la declaració.",
+        "Action recorded.": "Acció registrada.",
+        "Failed to record action.": "No s'ha pogut registrar l'acció."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

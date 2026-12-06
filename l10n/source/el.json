@@ -4737,7 +4737,16 @@
         "The decision could not be published. Try again.": "Δεν ήταν δυνατή η δημοσίευση της απόφασης. Δοκιμάστε ξανά.",
         "Only an adopted decision can be published.": "Μόνο μια εγκεκριμένη απόφαση μπορεί να δημοσιευτεί.",
         "This decision is already published.": "Αυτή η απόφαση έχει ήδη δημοσιευτεί.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Η ημερήσια διάταξη δεν δημοσιεύτηκε: δεν ήταν δυνατός ο έλεγχος των εμπιστευτικών θεμάτων. Δοκιμάστε ξανά σε λίγο."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Η ημερήσια διάταξη δεν δημοσιεύτηκε: δεν ήταν δυνατός ο έλεγχος των εμπιστευτικών θεμάτων. Δοκιμάστε ξανά σε λίγο.",
+        "Only an open evaluation can be closed.": "Μόνο μια ανοιχτή αξιολόγηση μπορεί να κλείσει.",
+        "At least one answer is required.": "Απαιτείται τουλάχιστον μία απάντηση.",
+        "This evaluation is not open for responses.": "Αυτή η αξιολόγηση δεν δέχεται απαντήσεις.",
+        "This participant is not invited to this evaluation cycle.": "Αυτός ο συμμετέχων δεν έχει προσκληθεί σε αυτόν τον κύκλο αξιολόγησης.",
+        "Declaration recorded.": "Η δήλωση καταγράφηκε.",
+        "Failed to record declaration.": "Δεν ήταν δυνατή η καταγραφή της δήλωσης.",
+        "Declaration not found.": "Η δήλωση δεν βρέθηκε.",
+        "Action recorded.": "Η ενέργεια καταγράφηκε.",
+        "Failed to record action.": "Δεν ήταν δυνατή η καταγραφή της ενέργειας."
     },
     "plurals": null
 }

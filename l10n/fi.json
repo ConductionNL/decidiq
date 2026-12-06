@@ -518,7 +518,16 @@
         "The decision could not be published. Try again.": "Päätöstä ei voitu julkaista. Yritä uudelleen.",
         "Only an adopted decision can be published.": "Vain hyväksytty päätös voidaan julkaista.",
         "This decision is already published.": "Tämä päätös on jo julkaistu.",
-        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Esityslistaa ei julkaistu: luottamuksellisia kohtia ei voitu tarkistaa. Yritä hetken kuluttua uudelleen."
+        "The agenda was not published: the confidential items could not be checked. Try again in a moment.": "Esityslistaa ei julkaistu: luottamuksellisia kohtia ei voitu tarkistaa. Yritä hetken kuluttua uudelleen.",
+        "Only an open evaluation can be closed.": "Vain avoimen arvioinnin voi sulkea.",
+        "At least one answer is required.": "Vähintään yksi vastaus vaaditaan.",
+        "This evaluation is not open for responses.": "Tämä arviointi ei ole avoinna vastauksille.",
+        "This participant is not invited to this evaluation cycle.": "Tätä osallistujaa ei ole kutsuttu tälle arviointikierrokselle.",
+        "Declaration recorded.": "Ilmoitus kirjattu.",
+        "Failed to record declaration.": "Ilmoitusta ei voitu kirjata.",
+        "Declaration not found.": "Ilmoitusta ei löytynyt.",
+        "Action recorded.": "Toimenpide kirjattu.",
+        "Failed to record action.": "Toimenpidettä ei voitu kirjata."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
