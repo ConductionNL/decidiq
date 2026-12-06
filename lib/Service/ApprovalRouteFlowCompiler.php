@@ -89,9 +89,10 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * A flow is reused by name, so a change to what the compiler writes for the same steps must change the name, or
 	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition). 3: a
-	 * step continues in the request that answers it (ADVANCE_IN_REQUEST).
+	 * step continues in the request that answers it (ADVANCE_IN_REQUEST). 4: the return form's field is an answer kept on
+	 * the task, not written onto the decision.
 	 */
-	private const COMPILED_SHAPE = 'shape-3:';
+	private const COMPILED_SHAPE = 'shape-4:';
 
 	/**
 	 * How far a run continues inside the request that completes a step's task: to the next step or the end.
@@ -604,7 +605,11 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * Only a step with earlier steps gets one: the first step's only return is
 	 * to the sender. The field is the decision's own `returnToStep` property,
-	 * because OpenRegister validates a task form against its subject schema.
+	 * because OpenRegister validates a task form against its subject schema,
+	 * marked as an answer: OpenRegister keeps it on the task, where the step's
+	 * exits read it as `answers.returnToStep`, and never writes it onto the
+	 * decision, so an approver needs no update right on the decision to return
+	 * it (FINISH-ORDER DECISIONS 2026-12-06T22:35:38Z, option (a)).
 	 *
 	 * @param list<int> $earlier The orders before the step.
 	 *
@@ -620,7 +625,7 @@ class ApprovalRouteFlowCompiler {
 		return [
 			'formKind'   => 'fields',
 			'formSchema' => self::SCHEMA,
-			'formFields' => [['field' => self::RETURN_TO_ANSWER, 'required' => false]],
+			'formFields' => [['field' => self::RETURN_TO_ANSWER, 'required' => false, 'answer' => true]],
 		];
 	}//end returnFormOf()
 

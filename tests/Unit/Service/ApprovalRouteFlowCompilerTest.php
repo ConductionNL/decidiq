@@ -266,7 +266,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 		$config = self::node($flow, 'step-3-1')['config'];
 		$this->assertSame('fields', $config['formKind']);
 		$this->assertSame('decision', $config['formSchema']);
-		$this->assertSame([['field' => 'returnToStep', 'required' => false]], $config['formFields']);
+		$this->assertSame([['field' => 'returnToStep', 'required' => false, 'answer' => true]], $config['formFields']);
 		$this->assertArrayNotHasKey('formKind', self::node($flow, 'step-1-1')['config'], 'the first step can only return to the sender');
 	}//end testALaterStepsTaskAsksWhichStepToReturnTo()
 
