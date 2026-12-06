@@ -4789,7 +4789,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Prvo instalirajte portaliq. U njemu su portalni računi čitalaca.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nije kreirao portalni račun za ovog čitaoca.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nije potvrdio portalni račun čitaoca.",
-        "The readers could not be saved.": "Čitaoce nije bilo moguće sačuvati."
+        "The readers could not be saved.": "Čitaoce nije bilo moguće sačuvati.",
+        "This kind of item cannot be published.": "Ova vrsta stavke ne može se objaviti.",
+        "Only a decision that was taken or enacted can be published.": "Može se objaviti samo donesena ili usvojena odluka.",
+        "This decision is confidential and cannot be published.": "Ova odluka je povjerljiva i ne može se objaviti.",
+        "Only public meetings can be published to the public calendar.": "U javnom kalendaru mogu se objaviti samo javne sjednice.",
+        "Only a theme marked public can be published.": "Može se objaviti samo tema označena kao javna.",
+        "Publish at least one item of this theme first.": "Prvo objavite barem jednu stavku ove teme.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Može se objaviti samo pristigli dokument čije je usmjeravanje vijeće potvrdilo.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Može se objaviti samo pristigli dokument potvrđen na javnoj sjednici.",
+        "Only the agenda of a public meeting can be published.": "Može se objaviti samo dnevni red javne sjednice.",
+        "Send the convocation of the meeting before you publish the agenda.": "Pošaljite poziv za sjednicu prije nego što objavite dnevni red.",
+        "Only approved minutes can be published.": "Mogu se objaviti samo usvojeni zapisnici.",
+        "The item was not found.": "Stavka nije pronađena."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

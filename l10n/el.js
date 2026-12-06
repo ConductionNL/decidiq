@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Εγκαταστήστε πρώτα το portaliq. Σε αυτό βρίσκονται οι λογαριασμοί πύλης των αναγνωστών.",
         "Portaliq did not create a portal account for this reader.": "Το portaliq δεν δημιούργησε λογαριασμό πύλης για αυτόν τον αναγνώστη.",
         "Portaliq did not confirm the reader's portal account.": "Το portaliq δεν επιβεβαίωσε τον λογαριασμό πύλης του αναγνώστη.",
-        "The readers could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των αναγνωστών."
+        "The readers could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των αναγνωστών.",
+        "This kind of item cannot be published.": "Αυτό το είδος στοιχείου δεν μπορεί να δημοσιευτεί.",
+        "Only a decision that was taken or enacted can be published.": "Μόνο μια απόφαση που λήφθηκε ή τέθηκε σε ισχύ μπορεί να δημοσιευτεί.",
+        "This decision is confidential and cannot be published.": "Αυτή η απόφαση είναι εμπιστευτική και δεν μπορεί να δημοσιευτεί.",
+        "Only public meetings can be published to the public calendar.": "Μόνο δημόσιες συνεδριάσεις μπορούν να δημοσιευτούν στο δημόσιο ημερολόγιο.",
+        "Only a theme marked public can be published.": "Μόνο ένα θέμα που έχει σημανθεί ως δημόσιο μπορεί να δημοσιευτεί.",
+        "Publish at least one item of this theme first.": "Δημοσιεύστε πρώτα τουλάχιστον ένα στοιχείο αυτού του θέματος.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Μόνο ένα εισερχόμενο έγγραφο του οποίου τη διαβίβαση επιβεβαίωσε το συμβούλιο μπορεί να δημοσιευτεί.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Μόνο ένα εισερχόμενο έγγραφο που επιβεβαιώθηκε σε δημόσια συνεδρίαση μπορεί να δημοσιευτεί.",
+        "Only the agenda of a public meeting can be published.": "Μόνο η ημερήσια διάταξη μιας δημόσιας συνεδρίασης μπορεί να δημοσιευτεί.",
+        "Send the convocation of the meeting before you publish the agenda.": "Στείλτε την πρόσκληση της συνεδρίασης πριν δημοσιεύσετε την ημερήσια διάταξη.",
+        "Only approved minutes can be published.": "Μόνο εγκεκριμένα πρακτικά μπορούν να δημοσιευτούν.",
+        "The item was not found.": "Το στοιχείο δεν βρέθηκε."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -293,6 +293,7 @@
         "now": "nå",
         "planned": "planlagt",
         "items": "elementer",
+        "The item could not be loaded.": "Elementet kunne ikke lastes.",
         "highlight": "markering",
         "drawing": "tegning",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Bare PDF-dokumenter sjekkes. Publiser om mulig en tagget PDF-versjon av dette dokumentet.",
@@ -602,7 +603,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installer portaliq først. Den har lesernes portalkontoer.",
         "Portaliq did not create a portal account for this reader.": "Portaliq opprettet ikke en portalkonto for denne leseren.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq bekreftet ikke leserens portalkonto.",
-        "The readers could not be saved.": "Leserne kunne ikke lagres."
+        "The readers could not be saved.": "Leserne kunne ikke lagres.",
+        "This kind of item cannot be published.": "Denne typen element kan ikke publiseres.",
+        "Only a decision that was taken or enacted can be published.": "Bare en fattet eller vedtatt beslutning kan publiseres.",
+        "This decision is confidential and cannot be published.": "Denne beslutningen er fortrolig og kan ikke publiseres.",
+        "Only public meetings can be published to the public calendar.": "Bare offentlige møter kan publiseres i den offentlige kalenderen.",
+        "Only a theme marked public can be published.": "Bare et tema merket som offentlig kan publiseres.",
+        "Publish at least one item of this theme first.": "Publiser først minst ett element i dette temaet.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Bare et innkommende dokument der rådet har bekreftet behandlingen, kan publiseres.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Bare et innkommende dokument som er bekreftet i et offentlig møte, kan publiseres.",
+        "Only the agenda of a public meeting can be published.": "Bare agendaen for et offentlig møte kan publiseres.",
+        "Send the convocation of the meeting before you publish the agenda.": "Send innkallingen til møtet før du publiserer agendaen.",
+        "Only approved minutes can be published.": "Bare godkjente referater kan publiseres.",
+        "The item was not found.": "Elementet ble ikke funnet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

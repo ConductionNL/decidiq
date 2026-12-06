@@ -4789,7 +4789,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installera portaliq först. Den har läsarnas portalkonton.",
         "Portaliq did not create a portal account for this reader.": "Portaliq skapade inget portalkonto för den här läsaren.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq bekräftade inte läsarens portalkonto.",
-        "The readers could not be saved.": "Läsarna kunde inte sparas."
+        "The readers could not be saved.": "Läsarna kunde inte sparas.",
+        "This kind of item cannot be published.": "Den här typen av objekt kan inte publiceras.",
+        "Only a decision that was taken or enacted can be published.": "Endast ett fattat eller fastställt beslut kan publiceras.",
+        "This decision is confidential and cannot be published.": "Det här beslutet är konfidentiellt och kan inte publiceras.",
+        "Only public meetings can be published to the public calendar.": "Endast offentliga möten kan publiceras i den offentliga kalendern.",
+        "Only a theme marked public can be published.": "Endast ett tema som är markerat som offentligt kan publiceras.",
+        "Publish at least one item of this theme first.": "Publicera först minst ett objekt i det här temat.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Endast ett inkommet dokument vars hantering fullmäktige har bekräftat kan publiceras.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Endast ett inkommet dokument som bekräftats vid ett offentligt möte kan publiceras.",
+        "Only the agenda of a public meeting can be published.": "Endast dagordningen för ett offentligt möte kan publiceras.",
+        "Send the convocation of the meeting before you publish the agenda.": "Skicka kallelsen till mötet innan du publicerar dagordningen.",
+        "Only approved minutes can be published.": "Endast godkända protokoll kan publiceras.",
+        "The item was not found.": "Objektet hittades inte."
     },
     "nplurals=2; plural=(n != 1);"
 )

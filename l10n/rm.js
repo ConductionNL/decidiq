@@ -4787,7 +4787,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installescha l'emprim portaliq. El tegna ils contos dal portal dals lecturs.",
         "Portaliq did not create a portal account for this reader.": "Portaliq n'ha betg creà in conto dal portal per quest lectur.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq n'ha betg confermà il conto dal portal dal lectur.",
-        "The readers could not be saved.": "Ils lecturs n'han betg pudì vegnir memorisads."
+        "The readers could not be saved.": "Ils lecturs n'han betg pudì vegnir memorisads.",
+        "This kind of item cannot be published.": "Quest tip d'element na po betg vegnir publitgà.",
+        "Only a decision that was taken or enacted can be published.": "Mo ina decisiun prendida u messa en vigur po vegnir publitgada.",
+        "This decision is confidential and cannot be published.": "Questa decisiun è confidenziala e na po betg vegnir publitgada.",
+        "Only public meetings can be published to the public calendar.": "Mo radunanzas publicas pon vegnir publitgadas en il chalender public.",
+        "Only a theme marked public can be published.": "Mo in tema marcà sco public po vegnir publitgà.",
+        "Publish at least one item of this theme first.": "Publitgescha l'emprim almain in element da quest tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Mo in document entrant, dal qual il cussegl ha confermà il tractament, po vegnir publitgà.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Mo in document entrant confermà en ina radunanza publica po vegnir publitgà.",
+        "Only the agenda of a public meeting can be published.": "Mo la glista da tractandas d'ina radunanza publica po vegnir publitgada.",
+        "Send the convocation of the meeting before you publish the agenda.": "Trametta la convocaziun da la radunanza avant che publitgar la glista da tractandas.",
+        "Only approved minutes can be published.": "Mo protocols approvads pon vegnir publitgads.",
+        "The item was not found.": "L'element n'è betg vegnì chattà."
     },
     "nplurals=1; plural=0;"
 )

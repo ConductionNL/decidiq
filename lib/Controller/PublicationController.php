@@ -224,7 +224,7 @@ class PublicationController extends Controller {
 
 		$reason = (string)$this->request->getParam('reason', '');
 		if (trim($reason) === '') {
-			return new JSONResponse(['message' => 'A withdrawal reason is required.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'A withdrawal reason is required.')], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return $this->withdrawResponse(change: new PublicationRecordChange(recordId: $recordId, userId: $userId, reason: $reason));
@@ -310,8 +310,12 @@ class PublicationController extends Controller {
 		foreach ($statuses as $class => $status) {
 			if ($failure instanceof $class) {
 				$message = $failure->getMessage();
-				if ($failure instanceof ConfidentialityUnreadableException) {
-					// Its two messages are literals in AgendaPapers and ConfidentialityRestrictions.
+				if ($failure instanceof ConfidentialityUnreadableException
+					|| $failure instanceof AccessDeniedException
+					|| $failure instanceof MissingObjectException
+				) {
+					// Literal sentences from AgendaPapers, ConfidentialityRestrictions and
+					// PublicationEligibilityService; a runtime-built one stays English.
 					$message = $this->translate(text: $message);
 				}
 

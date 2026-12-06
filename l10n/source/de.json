@@ -4829,7 +4829,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installieren Sie zuerst portaliq. Dort liegen die Portalkonten der Leser.",
         "Portaliq did not create a portal account for this reader.": "Portaliq hat für diesen Leser kein Portalkonto angelegt.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq hat das Portalkonto des Lesers nicht bestätigt.",
-        "The readers could not be saved.": "Die Leser konnten nicht gespeichert werden."
+        "The readers could not be saved.": "Die Leser konnten nicht gespeichert werden.",
+        "This kind of item cannot be published.": "Diese Art von Element kann nicht veröffentlicht werden.",
+        "Only a decision that was taken or enacted can be published.": "Nur ein gefasster oder in Kraft gesetzter Beschluss kann veröffentlicht werden.",
+        "This decision is confidential and cannot be published.": "Dieser Beschluss ist vertraulich und kann nicht veröffentlicht werden.",
+        "Only public meetings can be published to the public calendar.": "Nur öffentliche Sitzungen können im öffentlichen Kalender veröffentlicht werden.",
+        "Only a theme marked public can be published.": "Nur ein als öffentlich markiertes Thema kann veröffentlicht werden.",
+        "Publish at least one item of this theme first.": "Veröffentlichen Sie zuerst mindestens ein Element dieses Themas.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Nur ein eingehendes Dokument, dessen Weiterleitung der Rat bestätigt hat, kann veröffentlicht werden.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Nur ein in einer öffentlichen Sitzung bestätigtes eingehendes Dokument kann veröffentlicht werden.",
+        "Only the agenda of a public meeting can be published.": "Nur die Tagesordnung einer öffentlichen Sitzung kann veröffentlicht werden.",
+        "Send the convocation of the meeting before you publish the agenda.": "Versenden Sie die Einberufung der Sitzung, bevor Sie die Tagesordnung veröffentlichen.",
+        "Only approved minutes can be published.": "Nur genehmigte Protokolle können veröffentlicht werden.",
+        "The item was not found.": "Das Element wurde nicht gefunden."
     },
     "plurals": null
 }

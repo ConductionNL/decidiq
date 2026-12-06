@@ -220,7 +220,7 @@ class PublicationEligibilityServiceTest extends TestCase {
 			$classified->assertEligible('minutes', 'min-1');
 			$this->fail('classified minutes are refused');
 		} catch (AccessDeniedException $e) {
-			$this->assertStringContainsString('not publishable', $e->getMessage());
+			$this->assertStringContainsString('cannot be published', $e->getMessage());
 		}
 	}//end testAClassifiedRecordIsRefusedBeforeEligibility()
 

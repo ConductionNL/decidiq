@@ -4833,7 +4833,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Pirmiausia įdiekite portaliq. Jame saugomos skaitytojų portalo paskyros.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nesukūrė portalo paskyros šiam skaitytojui.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nepatvirtino skaitytojo portalo paskyros.",
-        "The readers could not be saved.": "Nepavyko išsaugoti skaitytojų."
+        "The readers could not be saved.": "Nepavyko išsaugoti skaitytojų.",
+        "This kind of item cannot be published.": "Šio tipo elemento negalima paskelbti.",
+        "Only a decision that was taken or enacted can be published.": "Paskelbti galima tik priimtą arba įsigaliojusį sprendimą.",
+        "This decision is confidential and cannot be published.": "Šis sprendimas yra konfidencialus ir jo negalima paskelbti.",
+        "Only public meetings can be published to the public calendar.": "Viešajame kalendoriuje galima paskelbti tik viešus posėdžius.",
+        "Only a theme marked public can be published.": "Paskelbti galima tik viešu pažymėtą temą.",
+        "Publish at least one item of this theme first.": "Pirmiausia paskelbkite bent vieną šios temos elementą.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Paskelbti galima tik gautą dokumentą, kurio nagrinėjimą patvirtino taryba.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Paskelbti galima tik viešame posėdyje patvirtintą gautą dokumentą.",
+        "Only the agenda of a public meeting can be published.": "Paskelbti galima tik viešo posėdžio darbotvarkę.",
+        "Send the convocation of the meeting before you publish the agenda.": "Išsiųskite kvietimą į posėdį prieš skelbdami darbotvarkę.",
+        "Only approved minutes can be published.": "Paskelbti galima tik patvirtintus protokolus.",
+        "The item was not found.": "Elementas nerastas."
     },
     "plurals": null
 }

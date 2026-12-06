@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Сначала установите portaliq. В нём хранятся учётные записи портала читателей.",
         "Portaliq did not create a portal account for this reader.": "Portaliq не создал учётную запись портала для этого читателя.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq не подтвердил учётную запись портала читателя.",
-        "The readers could not be saved.": "Не удалось сохранить читателей."
+        "The readers could not be saved.": "Не удалось сохранить читателей.",
+        "This kind of item cannot be published.": "Этот вид элемента нельзя опубликовать.",
+        "Only a decision that was taken or enacted can be published.": "Опубликовать можно только принятое или вступившее в силу решение.",
+        "This decision is confidential and cannot be published.": "Это решение конфиденциально, его нельзя опубликовать.",
+        "Only public meetings can be published to the public calendar.": "В публичном календаре можно публиковать только открытые заседания.",
+        "Only a theme marked public can be published.": "Опубликовать можно только тему, отмеченную как публичная.",
+        "Publish at least one item of this theme first.": "Сначала опубликуйте хотя бы один элемент этой темы.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Опубликовать можно только входящий документ, порядок рассмотрения которого подтвердил совет.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Опубликовать можно только входящий документ, подтверждённый на открытом заседании.",
+        "Only the agenda of a public meeting can be published.": "Опубликовать можно только повестку открытого заседания.",
+        "Send the convocation of the meeting before you publish the agenda.": "Отправьте приглашение на заседание, прежде чем публиковать повестку.",
+        "Only approved minutes can be published.": "Опубликовать можно только утверждённые протоколы.",
+        "The item was not found.": "Элемент не найден."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

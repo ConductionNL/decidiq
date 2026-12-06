@@ -298,6 +298,7 @@
         "now": "acum",
         "planned": "planificat",
         "items": "elemente",
+        "The item could not be loaded.": "Elementul nu a putut fi încărcat.",
         "highlight": "evidențiere",
         "drawing": "desen",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Sunt verificate doar documentele PDF. Publicați, dacă este posibil, o versiune PDF etichetată a acestui document.",
@@ -606,7 +607,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Instalați mai întâi portaliq. Acesta păstrează conturile de portal ale cititorilor.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nu a creat un cont de portal pentru acest cititor.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nu a confirmat contul de portal al cititorului.",
-        "The readers could not be saved.": "Cititorii nu au putut fi salvați."
+        "The readers could not be saved.": "Cititorii nu au putut fi salvați.",
+        "This kind of item cannot be published.": "Acest tip de element nu poate fi publicat.",
+        "Only a decision that was taken or enacted can be published.": "Doar o decizie luată sau adoptată poate fi publicată.",
+        "This decision is confidential and cannot be published.": "Această decizie este confidențială și nu poate fi publicată.",
+        "Only public meetings can be published to the public calendar.": "Doar ședințele publice pot fi publicate în calendarul public.",
+        "Only a theme marked public can be published.": "Doar o temă marcată ca publică poate fi publicată.",
+        "Publish at least one item of this theme first.": "Publicați mai întâi cel puțin un element al acestei teme.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Doar un document primit a cărui direcționare a fost confirmată de consiliu poate fi publicat.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Doar un document primit confirmat într-o ședință publică poate fi publicat.",
+        "Only the agenda of a public meeting can be published.": "Doar ordinea de zi a unei ședințe publice poate fi publicată.",
+        "Send the convocation of the meeting before you publish the agenda.": "Trimiteți convocarea ședinței înainte de a publica ordinea de zi.",
+        "Only approved minutes can be published.": "Doar procesele-verbale aprobate pot fi publicate.",
+        "The item was not found.": "Elementul nu a fost găsit."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

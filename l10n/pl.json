@@ -300,6 +300,7 @@
         "now": "teraz",
         "planned": "zaplanowano",
         "items": "punkty",
+        "The item could not be loaded.": "Nie udało się wczytać punktu.",
         "highlight": "zaznaczenie",
         "drawing": "rysunek",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Sprawdzane są tylko dokumenty PDF. Jeśli to możliwe, opublikuj wersję tego dokumentu jako otagowany PDF.",
@@ -608,7 +609,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Najpierw zainstaluj portaliq. Przechowuje on konta portalowe czytelników.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nie utworzył konta portalowego dla tego czytelnika.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nie potwierdził konta portalowego czytelnika.",
-        "The readers could not be saved.": "Nie udało się zapisać czytelników."
+        "The readers could not be saved.": "Nie udało się zapisać czytelników.",
+        "This kind of item cannot be published.": "Tego rodzaju elementu nie można opublikować.",
+        "Only a decision that was taken or enacted can be published.": "Opublikować można tylko podjętą lub uchwaloną decyzję.",
+        "This decision is confidential and cannot be published.": "Ta decyzja jest poufna i nie można jej opublikować.",
+        "Only public meetings can be published to the public calendar.": "W kalendarzu publicznym można publikować tylko posiedzenia jawne.",
+        "Only a theme marked public can be published.": "Opublikować można tylko temat oznaczony jako publiczny.",
+        "Publish at least one item of this theme first.": "Najpierw opublikuj co najmniej jeden element tego tematu.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Opublikować można tylko dokument przychodzący, którego obieg rada potwierdziła.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Opublikować można tylko dokument przychodzący potwierdzony na posiedzeniu jawnym.",
+        "Only the agenda of a public meeting can be published.": "Opublikować można tylko porządek obrad posiedzenia jawnego.",
+        "Send the convocation of the meeting before you publish the agenda.": "Wyślij zawiadomienie o posiedzeniu, zanim opublikujesz porządek obrad.",
+        "Only approved minutes can be published.": "Opublikować można tylko zatwierdzone protokoły.",
+        "The item was not found.": "Nie znaleziono elementu."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

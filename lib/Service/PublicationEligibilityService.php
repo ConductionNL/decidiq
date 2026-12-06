@@ -331,7 +331,7 @@ class PublicationEligibilityService {
 		$data = $this->loadObject(schema: $schema, id: $sourceId);
 
 		if ($this->isDeniedType(schema: $schema, objectData: $data) === true) {
-			throw new AccessDeniedException(message: 'This object type is not publishable.');
+			throw new AccessDeniedException(message: 'This kind of item cannot be published.');
 		}
 
 		switch ($sourceType) {
@@ -376,7 +376,7 @@ class PublicationEligibilityService {
 		$lifecycle = (string)($data['lifecycle'] ?? '');
 		if (in_array($lifecycle, ['decided', 'enacted'], true) === false) {
 			throw new AccessDeniedException(
-				message: 'Only decisions in status "decided" or "enacted" are publishable.'
+				message: 'Only a decision that was taken or enacted can be published.'
 			);
 		}
 
@@ -397,7 +397,7 @@ class PublicationEligibilityService {
 	private function assertDecisionNotRestricted(string $decisionId): void {
 		if ($this->confidentiality->isDecisionRestricted(decisionId: $decisionId) === true) {
 			throw new AccessDeniedException(
-				message: 'This decision is under a confidentiality restriction and is not publishable.'
+				message: 'This decision is confidential and cannot be published.'
 			);
 		}
 	}//end assertDecisionNotRestricted()
@@ -436,13 +436,13 @@ class PublicationEligibilityService {
 	private function assertThemeEligible(array $data): void {
 		if (($data['isPublic'] ?? false) !== true) {
 			throw new AccessDeniedException(
-				message: 'Only themes marked public are publishable.'
+				message: 'Only a theme marked public can be published.'
 			);
 		}
 
 		if ($this->themeTimeline->publishedEntries(theme: $data) === []) {
 			throw new AccessDeniedException(
-				message: 'A theme is publishable once at least one of its items is published itself.'
+				message: 'Publish at least one item of this theme first.'
 			);
 		}
 	}//end assertThemeEligible()
@@ -464,7 +464,7 @@ class PublicationEligibilityService {
 		$lifecycle = (string)($data['lifecycle'] ?? '');
 		if (in_array($lifecycle, ['routing-determined', 'disposed'], true) === false) {
 			throw new AccessDeniedException(
-				message: 'Only incoming documents whose routing the council confirmed are publishable.'
+				message: 'Only an incoming document whose routing the council confirmed can be published.'
 			);
 		}
 
@@ -476,7 +476,7 @@ class PublicationEligibilityService {
 
 		if ($meetingId === '' || ($this->loadObject(schema: 'meeting', id: $meetingId)['isPublic'] ?? false) !== true) {
 			throw new AccessDeniedException(
-				message: 'Only incoming documents confirmed at a public meeting are publishable.'
+				message: 'Only an incoming document confirmed at a public meeting can be published.'
 			);
 		}
 	}//end assertIncomingDocumentEligible()
@@ -495,14 +495,14 @@ class PublicationEligibilityService {
 	private function assertAgendaEligible(array $data): void {
 		if (($data['isPublic'] ?? false) !== true) {
 			throw new AccessDeniedException(
-				message: 'Only agendas of meetings flagged isPublic are publishable.'
+				message: 'Only the agenda of a public meeting can be published.'
 			);
 		}
 
 		$convocationSent = ($data['convocationSentAt'] ?? $data['convocationSent'] ?? null);
 		if (empty($convocationSent) === true) {
 			throw new AccessDeniedException(
-				message: 'The meeting convocation must have been sent before the agenda is publishable.'
+				message: 'Send the convocation of the meeting before you publish the agenda.'
 			);
 		}
 
@@ -523,7 +523,7 @@ class PublicationEligibilityService {
 		$lifecycle = (string)($data['lifecycle'] ?? '');
 		if (in_array($lifecycle, ['approved', 'signed', 'published'], true) === false) {
 			throw new AccessDeniedException(
-				message: 'Only minutes in lifecycle "approved" (or later) are publishable.'
+				message: 'Only approved minutes can be published.'
 			);
 		}
 
@@ -568,11 +568,11 @@ class PublicationEligibilityService {
 			$entity = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq publication: failed to load source object', ['exception' => $e->getMessage()]);
-			throw new MissingObjectException(message: 'Source object could not be loaded.');
+			throw new MissingObjectException(message: 'The item could not be loaded.');
 		}
 
 		if ($entity === null) {
-			throw new MissingObjectException(message: 'Source object not found: ' . $id);
+			throw new MissingObjectException(message: 'The item was not found.');
 		}
 
 		return $entity->jsonSerialize();

@@ -4804,7 +4804,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Najprv nainštalujte portaliq. Uchováva portálové účty čitateľov.",
         "Portaliq did not create a portal account for this reader.": "Portaliq pre tohto čitateľa nevytvoril portálový účet.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nepotvrdil portálový účet čitateľa.",
-        "The readers could not be saved.": "Čitateľov sa nepodarilo uložiť."
+        "The readers could not be saved.": "Čitateľov sa nepodarilo uložiť.",
+        "This kind of item cannot be published.": "Tento druh položky nemožno zverejniť.",
+        "Only a decision that was taken or enacted can be published.": "Zverejniť možno iba prijaté alebo platné rozhodnutie.",
+        "This decision is confidential and cannot be published.": "Toto rozhodnutie je dôverné a nemožno ho zverejniť.",
+        "Only public meetings can be published to the public calendar.": "Do verejného kalendára možno zverejniť iba verejné zasadnutia.",
+        "Only a theme marked public can be published.": "Zverejniť možno iba tému označenú ako verejná.",
+        "Publish at least one item of this theme first.": "Najprv zverejnite aspoň jednu položku tejto témy.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Zverejniť možno iba prichádzajúci dokument, ktorého vybavenie zastupiteľstvo potvrdilo.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Zverejniť možno iba prichádzajúci dokument potvrdený na verejnom zasadnutí.",
+        "Only the agenda of a public meeting can be published.": "Zverejniť možno iba program verejného zasadnutia.",
+        "Send the convocation of the meeting before you publish the agenda.": "Pred zverejnením programu odošlite pozvánku na zasadnutie.",
+        "Only approved minutes can be published.": "Zverejniť možno iba schválené zápisnice.",
+        "The item was not found.": "Položka sa nenašla."
     },
     "plurals": null
 }

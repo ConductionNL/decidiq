@@ -112,7 +112,7 @@ class ThemePublicationTest extends TestCase {
 		$this->published = [['objectId' => 'd-1']];
 
 		$this->expectException(AccessDeniedException::class);
-		$this->expectExceptionMessage('Only themes marked public are publishable.');
+		$this->expectExceptionMessage('Only a theme marked public can be published.');
 		$this->eligibility(['title' => 'Nieuw zwembad', 'isPublic' => 'yes'])->assertEligible('theme', 't-1');
 	}//end testAThemeNotMarkedPublicIsRefused()
 
@@ -125,7 +125,7 @@ class ThemePublicationTest extends TestCase {
 		$this->published = [];
 
 		$this->expectException(AccessDeniedException::class);
-		$this->expectExceptionMessage('A theme is publishable once at least one of its items is published itself.');
+		$this->expectExceptionMessage('Publish at least one item of this theme first.');
 		$this->eligibility(['title' => 'Nieuw zwembad', 'isPublic' => true])->assertEligible('theme', 't-1');
 	}//end testAThemeWithNothingPublishedIsRefused()
 
