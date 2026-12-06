@@ -175,6 +175,7 @@ test('saving a route stores it, and sending it starts one run with the decision 
 }) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Verordening parkeren binnenstad 2027`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 
@@ -208,6 +209,7 @@ test('approving the first step opens the second, which shows active on the decis
 }) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Parkeerverordening wijziging`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 	const run = (await (await send(page, id)).json()).run
@@ -249,6 +251,7 @@ test('a second send while the route is open is refused naming the open step', as
 }) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Nota reserves`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 	expect((await send(page, id)).status()).toBe(201)
@@ -267,6 +270,7 @@ test('rejecting a step concludes the route as rejected and opens no later step',
 }) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Subsidieregeling`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 	const run = (await (await send(page, id)).json()).run
@@ -320,7 +324,7 @@ test('a route whose step asks for the manager rule is refused when saved, naming
 					{
 						order: 2,
 						stageType: 'endorsement',
-						actorRule: 'manager-of-owning-organisation',
+						actorRule: 'manager-of-subject-owner',
 						actorRuleSubject: sanne,
 					},
 				],
@@ -338,6 +342,7 @@ test('returning a step to an earlier one opens a new task there and keeps the ea
 }) => {
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Mobiliteitsplan`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 	const run = (await (await send(page, id)).json()).run
@@ -430,6 +435,7 @@ test("a substitute named in an absence can complete the away person's step", asy
 	})
 	const decision = await createObject(page, ledger, 'decision', {
 		title: `${tag} Mandaatbesluit`,
+		text: 'Voorstel voor de e2e-route.',
 	})
 	const id = decision.id ?? decision['@self']?.id
 	const sent = await page.request.post(
