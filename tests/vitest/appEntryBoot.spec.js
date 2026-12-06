@@ -40,6 +40,7 @@ const lib = vi.hoisted(() => ({
 		layout,
 	})),
 	CnPageRenderer: { name: 'CnPageRenderer' },
+	createLeanWebHistory: vi.fn((createWebHistory, base) => createWebHistory(base)),
 	defaultPageTypes: { index: 'IndexType' },
 	installIntegrationRegistry: vi.fn(),
 	registerBuiltinIntegrations: vi.fn(),
