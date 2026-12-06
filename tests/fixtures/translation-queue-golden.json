@@ -3,7 +3,7 @@
         "returns": {
             "success": false,
             "entries": [],
-            "message": "minutesId is required."
+            "message": "Choose the minutes to translate."
         },
         "calls": []
     },
@@ -11,7 +11,7 @@
         "returns": {
             "success": false,
             "entries": [],
-            "message": "Unsupported source locale: xx"
+            "message": "Unsupported source language: xx"
         },
         "calls": []
     },
@@ -88,7 +88,7 @@
         "returns": {
             "success": false,
             "entries": [],
-            "message": "No valid target locales supplied."
+            "message": "Choose at least one valid target language."
         },
         "calls": []
     },
@@ -96,7 +96,7 @@
         "returns": {
             "success": false,
             "entries": [],
-            "message": "OpenRegister is unavailable."
+            "message": "The data is not available right now."
         },
         "calls": [
             {
@@ -335,7 +335,7 @@
                     "status": "odd"
                 }
             ],
-            "message": "Queue status loaded."
+            "message": "Translation queue loaded."
         },
         "calls": [
             {
@@ -418,7 +418,7 @@
                     "status": "odd"
                 }
             ],
-            "message": "Queue status loaded."
+            "message": "Translation queue loaded."
         },
         "calls": [
             {
@@ -438,7 +438,7 @@
             "success": false,
             "summary": [],
             "entries": [],
-            "message": "Failed to query queue."
+            "message": "The translation queue could not be loaded."
         },
         "calls": [
             {
@@ -468,7 +468,7 @@
             "processed": 0,
             "completed": 0,
             "failed": 0,
-            "message": "OpenRegister is unavailable."
+            "message": "The data is not available right now."
         },
         "calls": [
             {
@@ -491,7 +491,7 @@
             "processed": 0,
             "completed": 0,
             "failed": 0,
-            "message": "Failed to load queue."
+            "message": "The translation queue could not be loaded."
         },
         "calls": [
             {
