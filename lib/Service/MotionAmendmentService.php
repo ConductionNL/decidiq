@@ -446,7 +446,7 @@ class MotionAmendmentService {
 		if ($motionObject === null
 			|| ($motionData['decisionType'] ?? null) !== 'motion'
 		) {
-			throw new RuntimeException("Motion $motionId not found");
+			throw new RuntimeException('Motion not found.');
 		}
 
 		// #1394: work the amendment's structured change into the wording and

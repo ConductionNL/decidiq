@@ -217,7 +217,7 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Motion motion-1 not found');
+		$this->expectExceptionMessage('Motion not found.');
 
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');
 
@@ -233,7 +233,7 @@ class MotionForwardingServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Motion motion-1 not found');
+		$this->expectExceptionMessage('Motion not found.');
 
 		$this->service()->forward('motion-1', 'body-2', 'alice', 'reason');
 

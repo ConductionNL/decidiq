@@ -76,6 +76,17 @@ class MotionController extends Controller {
 	}//end __construct()
 
 	/**
+	 * A relayed refusal in the reader's language.
+	 *
+	 * @param string $text The English source the service threw.
+	 *
+	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
+	 */
+	private function translate(string $text): string {
+		return $this->l10n->t($text);
+	}//end translate()
+
+	/**
 	 * Require the current user to hold the chair/secretary role on THIS motion's meeting.
 	 *
 	 * When $motionId is provided, resolves the linked meeting and checks via
@@ -269,9 +280,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end transition()
@@ -360,7 +371,7 @@ class MotionController extends Controller {
 			$this->motionService->requestCoSignature(motionId: $id, participantIds: $participantIds);
 			return new JSONResponse(['success' => true]);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignRequest()
@@ -403,7 +414,7 @@ class MotionController extends Controller {
 			$this->motionService->addCoSigner(motionId: $id, coSignerName: $displayName);
 			return new JSONResponse(['success' => true]);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignConfirm()
@@ -443,7 +454,7 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true]);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end budgetImpact()
@@ -488,9 +499,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentTransition()
@@ -534,7 +545,7 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse($forwardedMotion);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		}
 
 	}//end forward()
@@ -583,9 +594,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'amendments' => $updated]);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentOrder()

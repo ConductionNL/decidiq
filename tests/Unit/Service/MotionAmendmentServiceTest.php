@@ -338,7 +338,7 @@ class MotionAmendmentServiceTest extends TestCase {
 			]
 		);
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Motion m1 not found');
+		$this->expectExceptionMessage('Motion not found.');
 		$service->applyAmendment(motionId: 'm1', amendmentId: 'a1');
 
 	}//end testApplyAmendmentRefusesANonMotionParent()

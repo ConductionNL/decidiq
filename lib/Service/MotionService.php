@@ -459,7 +459,7 @@ class MotionService implements MotionServiceInterface {
 		if ($motionObject === null
 			|| ($motionData['decisionType'] ?? null) !== 'motion'
 		) {
-			throw new RuntimeException("Motion $motionId not found");
+			throw new RuntimeException('Motion not found.');
 		}
 
 		return $motionData;

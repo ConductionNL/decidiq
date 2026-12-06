@@ -101,7 +101,7 @@ class MotionForwardingService {
 		if ($sourceMotionObject === null
 			|| ($sourceMotionData['decisionType'] ?? null) !== 'motion'
 		) {
-			throw new RuntimeException("Motion $motionId not found");
+			throw new RuntimeException('Motion not found.');
 		}
 
 		$forwardedMotion = $this->buildForwardedMotion(
