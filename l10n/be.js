@@ -4684,7 +4684,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Вы не можаце сканаваць матэрыялы гэтага аб'екта.",
         "You may only record engagement for your own participant record.": "Вы можаце запісваць удзел толькі для ўласнага запісу ўдзельніка.",
         "A built-in template is read-only. Duplicate it to change it.": "Убудаваны шаблон даступны толькі для чытання. Стварыце яго копію, каб змяніць яго.",
-        "A built-in template is read-only and cannot be deleted.": "Убудаваны шаблон даступны толькі для чытання, і яго нельга выдаліць."
+        "A built-in template is read-only and cannot be deleted.": "Убудаваны шаблон даступны толькі для чытання, і яго нельга выдаліць.",
+        "No example set is called \"%s\".": "Няма прыкладнага набору з назвай \"%s\".",
+        "Could not import the example data: %s": "Не ўдалося імпартаваць прыкладныя даныя: %s",
+        "Already imported: %s.": "Ужо імпартавана: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Вы не можете сканировать документы этого объекта.",
         "You may only record engagement for your own participant record.": "Вы можете записывать участие только для своей собственной записи участника.",
         "A built-in template is read-only. Duplicate it to change it.": "Встроенный шаблон доступен только для чтения. Создайте его копию, чтобы изменить его.",
-        "A built-in template is read-only and cannot be deleted.": "Встроенный шаблон доступен только для чтения и не может быть удалён."
+        "A built-in template is read-only and cannot be deleted.": "Встроенный шаблон доступен только для чтения и не может быть удалён.",
+        "No example set is called \"%s\".": "Примерного набора с названием \"%s\" нет.",
+        "Could not import the example data: %s": "Не удалось импортировать примерные данные: %s",
+        "Already imported: %s.": "Уже импортировано: %s."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

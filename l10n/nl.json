@@ -501,7 +501,10 @@
         "You may not scan the papers of this object.": "U mag de stukken van dit object niet scannen.",
         "You may only record engagement for your own participant record.": "U mag alleen betrokkenheid vastleggen voor uw eigen deelnemersrecord.",
         "A built-in template is read-only. Duplicate it to change it.": "Een ingebouwd sjabloon is alleen-lezen. Dupliceer het om het te wijzigen.",
-        "A built-in template is read-only and cannot be deleted.": "Een ingebouwd sjabloon is alleen-lezen en kan niet worden verwijderd."
+        "A built-in template is read-only and cannot be deleted.": "Een ingebouwd sjabloon is alleen-lezen en kan niet worden verwijderd.",
+        "No example set is called \"%s\".": "Er is geen voorbeeldset met de naam \"%s\".",
+        "Could not import the example data: %s": "De voorbeeldgegevens konden niet worden geïmporteerd: %s",
+        "Already imported: %s.": "Al geïmporteerd: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

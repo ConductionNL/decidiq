@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Níl cead agat páipéir an réada seo a scanadh.",
         "You may only record engagement for your own participant record.": "Ní féidir leat rannpháirtíocht a thaifeadadh ach do do thaifead rannpháirtí féin.",
         "A built-in template is read-only. Duplicate it to change it.": "Is teimpléad inléite amháin é teimpléad ionsuite. Déan dúblach de chun é a athrú.",
-        "A built-in template is read-only and cannot be deleted.": "Is teimpléad inléite amháin é teimpléad ionsuite agus ní féidir é a scriosadh."
+        "A built-in template is read-only and cannot be deleted.": "Is teimpléad inléite amháin é teimpléad ionsuite agus ní féidir é a scriosadh.",
+        "No example set is called \"%s\".": "Níl aon tacar samplach darb ainm \"%s\".",
+        "Could not import the example data: %s": "Níorbh fhéidir na sonraí samplacha a iompórtáil: %s",
+        "Already imported: %s.": "Iompórtáilte cheana: %s."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

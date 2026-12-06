@@ -105,12 +105,13 @@ class SetupController extends Controller {
 	/**
 	 * A refusal in the reader's language.
 	 *
-	 * @param string $text The English source.
+	 * @param string       $text   The English source, with %s for each parameter.
+	 * @param list<string> $params The values for the %s placeholders.
 	 *
 	 * @return string The translated text, or the source without a translator.
 	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
+	private function translate(string $text, array $params=[]): string {
+		return ($this->l10n?->t($text, $params) ?? vsprintf($text, $params));
 	}//end translate()
 
 	/**
@@ -213,7 +214,7 @@ class SetupController extends Controller {
 
 			if ($this->isSelectableProfile(profileId: (string)$candidate) === false) {
 				return new JSONResponse(
-					data: ['success' => false, 'message' => 'No example set is called "' . (string)$candidate . '".'],
+					data: ['success' => false, 'message' => $this->translate(text: 'No example set is called "%s".', params: [(string)$candidate])],
 					statusCode: Http::STATUS_BAD_REQUEST,
 				);
 			}
@@ -382,7 +383,7 @@ class SetupController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: ['success' => false, 'message' => 'No example set is called "' . $named . '".'],
+			data: ['success' => false, 'message' => $this->translate(text: 'No example set is called "%s".', params: [$named])],
 			statusCode: Http::STATUS_BAD_REQUEST,
 		);
 
@@ -505,13 +506,13 @@ class SetupController extends Controller {
 	private function importFailure(\Throwable $error, array $imported): JSONResponse {
 		$partial = '';
 		if ($imported !== []) {
-			$partial = ' Already imported: ' . implode(', ', $imported) . '.';
+			$partial = ' ' . $this->translate(text: 'Already imported: %s.', params: [implode(', ', $imported)]);
 		}
 
 		return new JSONResponse(
 			data: [
 				'success' => false,
-				'message' => 'Could not import the example data: ' . $error->getMessage() . $partial,
+				'message' => $this->translate(text: 'Could not import the example data: %s', params: [$error->getMessage()]) . $partial,
 			],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR,
 		);

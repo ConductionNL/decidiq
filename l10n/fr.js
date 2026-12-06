@@ -4713,7 +4713,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Vous ne pouvez pas analyser les documents de cet objet.",
         "You may only record engagement for your own participant record.": "Vous ne pouvez enregistrer la participation que pour votre propre fiche de participant.",
         "A built-in template is read-only. Duplicate it to change it.": "Un modèle intégré est en lecture seule. Dupliquez-le pour le modifier.",
-        "A built-in template is read-only and cannot be deleted.": "Un modèle intégré est en lecture seule et ne peut pas être supprimé."
+        "A built-in template is read-only and cannot be deleted.": "Un modèle intégré est en lecture seule et ne peut pas être supprimé.",
+        "No example set is called \"%s\".": "Aucun jeu d'exemples ne s'appelle \"%s\".",
+        "Could not import the example data: %s": "Les données d'exemple n'ont pas pu être importées : %s",
+        "Already imported: %s.": "Déjà importé : %s."
     },
     "nplurals=2; plural=(n > 1);"
 )

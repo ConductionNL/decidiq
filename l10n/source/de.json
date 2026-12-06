@@ -4724,7 +4724,10 @@
         "You may not scan the papers of this object.": "Sie dürfen die Unterlagen dieses Objekts nicht scannen.",
         "You may only record engagement for your own participant record.": "Sie dürfen Beteiligung nur für Ihren eigenen Teilnehmerdatensatz erfassen.",
         "A built-in template is read-only. Duplicate it to change it.": "Eine integrierte Vorlage ist schreibgeschützt. Duplizieren Sie sie, um sie zu ändern.",
-        "A built-in template is read-only and cannot be deleted.": "Eine integrierte Vorlage ist schreibgeschützt und kann nicht gelöscht werden."
+        "A built-in template is read-only and cannot be deleted.": "Eine integrierte Vorlage ist schreibgeschützt und kann nicht gelöscht werden.",
+        "No example set is called \"%s\".": "Es gibt keinen Beispielsatz namens \"%s\".",
+        "Could not import the example data: %s": "Die Beispieldaten konnten nicht importiert werden: %s",
+        "Already imported: %s.": "Bereits importiert: %s."
     },
     "plurals": null
 }

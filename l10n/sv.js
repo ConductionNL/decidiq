@@ -4684,7 +4684,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "Du får inte skanna handlingarna till det här objektet.",
         "You may only record engagement for your own participant record.": "Du får bara registrera engagemang för din egen deltagarpost.",
         "A built-in template is read-only. Duplicate it to change it.": "En inbyggd mall är skrivskyddad. Duplicera den för att ändra den.",
-        "A built-in template is read-only and cannot be deleted.": "En inbyggd mall är skrivskyddad och kan inte tas bort."
+        "A built-in template is read-only and cannot be deleted.": "En inbyggd mall är skrivskyddad och kan inte tas bort.",
+        "No example set is called \"%s\".": "Det finns ingen exempeluppsättning som heter \"%s\".",
+        "Could not import the example data: %s": "Exempeldata kunde inte importeras: %s",
+        "Already imported: %s.": "Redan importerat: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

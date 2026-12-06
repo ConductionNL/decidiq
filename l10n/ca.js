@@ -4684,7 +4684,10 @@ OC.L10N.register(
         "You may not scan the papers of this object.": "No podeu escanejar els documents d'aquest objecte.",
         "You may only record engagement for your own participant record.": "Només podeu registrar la implicació en el vostre propi registre de participant.",
         "A built-in template is read-only. Duplicate it to change it.": "Una plantilla integrada és només de lectura. Dupliqueu-la per canviar-la.",
-        "A built-in template is read-only and cannot be deleted.": "Una plantilla integrada és només de lectura i no es pot suprimir."
+        "A built-in template is read-only and cannot be deleted.": "Una plantilla integrada és només de lectura i no es pot suprimir.",
+        "No example set is called \"%s\".": "No hi ha cap conjunt d'exemples anomenat \"%s\".",
+        "Could not import the example data: %s": "No s'han pogut importar les dades d'exemple: %s",
+        "Already imported: %s.": "Ja importat: %s."
     },
     "nplurals=2; plural=(n != 1);"
 )

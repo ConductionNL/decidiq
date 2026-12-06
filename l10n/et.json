@@ -503,7 +503,10 @@
         "You may not scan the papers of this object.": "Teil ei ole lubatud selle objekti dokumente skaneerida.",
         "You may only record engagement for your own participant record.": "Kaasatust saate registreerida ainult oma osalejakirje kohta.",
         "A built-in template is read-only. Duplicate it to change it.": "Sisseehitatud mall on kirjutuskaitstud. Selle muutmiseks tehke sellest koopia.",
-        "A built-in template is read-only and cannot be deleted.": "Sisseehitatud mall on kirjutuskaitstud ja seda ei saa kustutada."
+        "A built-in template is read-only and cannot be deleted.": "Sisseehitatud mall on kirjutuskaitstud ja seda ei saa kustutada.",
+        "No example set is called \"%s\".": "Näidiskomplekti nimega \"%s\" ei ole.",
+        "Could not import the example data: %s": "Näidisandmeid ei õnnestunud importida: %s",
+        "Already imported: %s.": "Juba imporditud: %s."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

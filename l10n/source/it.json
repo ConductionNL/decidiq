@@ -4724,7 +4724,10 @@
         "You may not scan the papers of this object.": "Non puoi scansionare i documenti di questo oggetto.",
         "You may only record engagement for your own participant record.": "Puoi registrare la partecipazione solo per il tuo record di partecipante.",
         "A built-in template is read-only. Duplicate it to change it.": "Un modello predefinito è di sola lettura. Duplicalo per modificarlo.",
-        "A built-in template is read-only and cannot be deleted.": "Un modello predefinito è di sola lettura e non può essere eliminato."
+        "A built-in template is read-only and cannot be deleted.": "Un modello predefinito è di sola lettura e non può essere eliminato.",
+        "No example set is called \"%s\".": "Nessun insieme di esempi si chiama \"%s\".",
+        "Could not import the example data: %s": "Impossibile importare i dati di esempio: %s",
+        "Already imported: %s.": "Già importati: %s."
     },
     "plurals": null
 }
