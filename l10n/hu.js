@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "A kapcsolt decidiq-objektum nem létezik.",
         "Log in to handle sync conflicts.": "Jelentkezzen be a szinkronizálási ütközések kezeléséhez.",
         "Only the secretariat handles sync conflicts.": "Szinkronizálási ütközéseket csak a titkárság kezel.",
-        "Name the field as a plain property of the object.": "Adja meg a mezőt az objektum egyszerű tulajdonságaként."
+        "Name the field as a plain property of the object.": "Adja meg a mezőt az objektum egyszerű tulajdonságaként.",
+        "Make the item confidential first.": "Először tegye bizalmassá a napirendi pontot.",
+        "This person was not found.": "Ez a személy nem található.",
+        "Log in to change the readers.": "Jelentkezzen be az olvasók módosításához.",
+        "This agenda item was not found.": "Ez a napirendi pont nem található.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Az olvasókat csak a titkárság, illetve az ülés elnöke vagy titkára módosíthatja.",
+        "This is not a valid BSN.": "Ez nem érvényes BSN.",
+        "This is not a valid KvK number.": "Ez nem érvényes KvK-szám.",
+        "Give a BSN or a KvK number.": "Adjon meg egy BSN-t vagy egy KvK-számot.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Először telepítse a portaliq alkalmazást. Ebben vannak az olvasók portálfiókjai.",
+        "Portaliq did not create a portal account for this reader.": "A portaliq nem hozott létre portálfiókot ehhez az olvasóhoz.",
+        "Portaliq did not confirm the reader's portal account.": "A portaliq nem erősítette meg az olvasó portálfiókját.",
+        "The readers could not be saved.": "Az olvasókat nem sikerült menteni."
     },
     "nplurals=2; plural=(n != 1);"
 )

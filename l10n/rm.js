@@ -4775,7 +4775,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "L'object decidiq collià n'exista betg.",
         "Log in to handle sync conflicts.": "T'annunzia per tractar conflicts da sincronisaziun.",
         "Only the secretariat handles sync conflicts.": "Mo il secretariat tracta conflicts da sincronisaziun.",
-        "Name the field as a plain property of the object.": "Numna il champ sco simpla caracteristica da l'object."
+        "Name the field as a plain property of the object.": "Numna il champ sco simpla caracteristica da l'object.",
+        "Make the item confidential first.": "Renda l'emprim la tractanda confidenziala.",
+        "This person was not found.": "Questa persuna n'è betg vegnida chattada.",
+        "Log in to change the readers.": "T'annunzia per midar ils lecturs.",
+        "This agenda item was not found.": "Questa tractanda n'è betg vegnida chattada.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Mo il secretariat, u il president u il secretari da la sesida, po midar ils lecturs.",
+        "This is not a valid BSN.": "Quai n'è betg in BSN valid.",
+        "This is not a valid KvK number.": "Quai n'è betg in numer KvK valid.",
+        "Give a BSN or a KvK number.": "Inditgescha in BSN u in numer KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installescha l'emprim portaliq. El tegna ils contos dal portal dals lecturs.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq n'ha betg creà in conto dal portal per quest lectur.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq n'ha betg confermà il conto dal portal dal lectur.",
+        "The readers could not be saved.": "Ils lecturs n'han betg pudì vegnir memorisads."
     },
     "nplurals=1; plural=0;"
 )

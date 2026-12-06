@@ -5187,7 +5187,19 @@
         "The linked decidiq object does not exist.": "Het gekoppelde decidiq-object bestaat niet.",
         "Log in to handle sync conflicts.": "Log in om synchronisatieconflicten af te handelen.",
         "Only the secretariat handles sync conflicts.": "Alleen de griffie handelt synchronisatieconflicten af.",
-        "Name the field as a plain property of the object.": "Noem het veld als gewone eigenschap van het object."
+        "Name the field as a plain property of the object.": "Noem het veld als gewone eigenschap van het object.",
+        "Make the item confidential first.": "Maak het punt eerst vertrouwelijk.",
+        "This person was not found.": "Deze persoon is niet gevonden.",
+        "Log in to change the readers.": "Log in om de lezers te wijzigen.",
+        "This agenda item was not found.": "Dit agendapunt is niet gevonden.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Alleen de griffie, of de voorzitter of secretaris van de vergadering, kan de lezers wijzigen.",
+        "This is not a valid BSN.": "Dit is geen geldig BSN.",
+        "This is not a valid KvK number.": "Dit is geen geldig KvK-nummer.",
+        "Give a BSN or a KvK number.": "Geef een BSN of een KvK-nummer.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installeer eerst portaliq. Daar staan de portaalaccounts van de lezers.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq heeft geen portaalaccount voor deze lezer aangemaakt.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq heeft het portaalaccount van de lezer niet bevestigd.",
+        "The readers could not be saved.": "De lezers konden niet worden opgeslagen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

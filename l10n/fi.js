@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Linkitettyä decidiq-kohdetta ei ole.",
         "Log in to handle sync conflicts.": "Kirjaudu sisään käsitelläksesi synkronointiristiriitoja.",
         "Only the secretariat handles sync conflicts.": "Vain sihteeristö käsittelee synkronointiristiriitoja.",
-        "Name the field as a plain property of the object.": "Nimeä kenttä kohteen tavallisena ominaisuutena."
+        "Name the field as a plain property of the object.": "Nimeä kenttä kohteen tavallisena ominaisuutena.",
+        "Make the item confidential first.": "Tee kohdasta ensin luottamuksellinen.",
+        "This person was not found.": "Henkilöä ei löytynyt.",
+        "Log in to change the readers.": "Kirjaudu sisään muuttaaksesi lukijoita.",
+        "This agenda item was not found.": "Esityslistan kohtaa ei löytynyt.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Vain sihteeristö tai kokouksen puheenjohtaja tai sihteeri voi muuttaa lukijoita.",
+        "This is not a valid BSN.": "Tämä ei ole kelvollinen BSN.",
+        "This is not a valid KvK number.": "Tämä ei ole kelvollinen KvK-numero.",
+        "Give a BSN or a KvK number.": "Anna BSN tai KvK-numero.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Asenna ensin portaliq. Se säilyttää lukijoiden portaalitilit.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq ei luonut tälle lukijalle portaalitiliä.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq ei vahvistanut lukijan portaalitiliä.",
+        "The readers could not be saved.": "Lukijoita ei voitu tallentaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Το συνδεδεμένο αντικείμενο του decidiq δεν υπάρχει.",
         "Log in to handle sync conflicts.": "Συνδεθείτε για να χειριστείτε συγκρούσεις συγχρονισμού.",
         "Only the secretariat handles sync conflicts.": "Μόνο η γραμματεία χειρίζεται συγκρούσεις συγχρονισμού.",
-        "Name the field as a plain property of the object.": "Δηλώστε το πεδίο ως απλή ιδιότητα του αντικειμένου."
+        "Name the field as a plain property of the object.": "Δηλώστε το πεδίο ως απλή ιδιότητα του αντικειμένου.",
+        "Make the item confidential first.": "Κάντε πρώτα το θέμα εμπιστευτικό.",
+        "This person was not found.": "Αυτό το πρόσωπο δεν βρέθηκε.",
+        "Log in to change the readers.": "Συνδεθείτε για να αλλάξετε τους αναγνώστες.",
+        "This agenda item was not found.": "Αυτό το θέμα ημερήσιας διάταξης δεν βρέθηκε.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Μόνο η γραμματεία ή ο πρόεδρος ή ο γραμματέας της συνεδρίασης μπορεί να αλλάξει τους αναγνώστες.",
+        "This is not a valid BSN.": "Αυτός δεν είναι έγκυρος BSN.",
+        "This is not a valid KvK number.": "Αυτός δεν είναι έγκυρος αριθμός KvK.",
+        "Give a BSN or a KvK number.": "Δώστε έναν BSN ή έναν αριθμό KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Εγκαταστήστε πρώτα το portaliq. Σε αυτό βρίσκονται οι λογαριασμοί πύλης των αναγνωστών.",
+        "Portaliq did not create a portal account for this reader.": "Το portaliq δεν δημιούργησε λογαριασμό πύλης για αυτόν τον αναγνώστη.",
+        "Portaliq did not confirm the reader's portal account.": "Το portaliq δεν επιβεβαίωσε τον λογαριασμό πύλης του αναγνώστη.",
+        "The readers could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των αναγνωστών."
     },
     "nplurals=2; plural=(n != 1);"
 )

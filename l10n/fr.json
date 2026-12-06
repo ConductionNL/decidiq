@@ -582,7 +582,19 @@
         "The linked decidiq object does not exist.": "L'objet decidiq lié n'existe pas.",
         "Log in to handle sync conflicts.": "Connectez-vous pour traiter les conflits de synchronisation.",
         "Only the secretariat handles sync conflicts.": "Seul le secrétariat traite les conflits de synchronisation.",
-        "Name the field as a plain property of the object.": "Indiquez le champ comme une propriété simple de l'objet."
+        "Name the field as a plain property of the object.": "Indiquez le champ comme une propriété simple de l'objet.",
+        "Make the item confidential first.": "Rendez d'abord le point confidentiel.",
+        "This person was not found.": "Cette personne est introuvable.",
+        "Log in to change the readers.": "Connectez-vous pour modifier les lecteurs.",
+        "This agenda item was not found.": "Ce point de l'ordre du jour est introuvable.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Seul le secrétariat, ou le président ou le secrétaire de la réunion, peut modifier les lecteurs.",
+        "This is not a valid BSN.": "Ce BSN n'est pas valide.",
+        "This is not a valid KvK number.": "Ce numéro KvK n'est pas valide.",
+        "Give a BSN or a KvK number.": "Indiquez un BSN ou un numéro KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installez d'abord portaliq. Il conserve les comptes de portail des lecteurs.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq n'a pas créé de compte de portail pour ce lecteur.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq n'a pas confirmé le compte de portail du lecteur.",
+        "The readers could not be saved.": "Les lecteurs n'ont pas pu être enregistrés."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

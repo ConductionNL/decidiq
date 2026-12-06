@@ -597,7 +597,19 @@
         "The linked decidiq object does not exist.": "Povezani decidiq objekat ne postoji.",
         "Log in to handle sync conflicts.": "Prijavite se da biste rješavali sukobe sinhronizacije.",
         "Only the secretariat handles sync conflicts.": "Sukobe sinhronizacije rješava samo sekretarijat.",
-        "Name the field as a plain property of the object.": "Navedite polje kao jednostavno svojstvo objekta."
+        "Name the field as a plain property of the object.": "Navedite polje kao jednostavno svojstvo objekta.",
+        "Make the item confidential first.": "Prvo označite tačku kao povjerljivu.",
+        "This person was not found.": "Ta osoba nije pronađena.",
+        "Log in to change the readers.": "Prijavite se da biste promijenili čitaoce.",
+        "This agenda item was not found.": "Ta tačka dnevnog reda nije pronađena.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Čitaoce može promijeniti samo sekretarijat ili predsjedavajući odnosno sekretar sjednice.",
+        "This is not a valid BSN.": "Ovo nije važeći BSN.",
+        "This is not a valid KvK number.": "Ovo nije važeći KvK broj.",
+        "Give a BSN or a KvK number.": "Unesite BSN ili KvK broj.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Prvo instalirajte portaliq. U njemu su portalni računi čitalaca.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nije kreirao portalni račun za ovog čitaoca.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nije potvrdio portalni račun čitaoca.",
+        "The readers could not be saved.": "Čitaoce nije bilo moguće sačuvati."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

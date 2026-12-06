@@ -596,7 +596,19 @@
         "The linked decidiq object does not exist.": "Powiązany obiekt decidiq nie istnieje.",
         "Log in to handle sync conflicts.": "Zaloguj się, aby obsługiwać konflikty synchronizacji.",
         "Only the secretariat handles sync conflicts.": "Konflikty synchronizacji obsługuje tylko sekretariat.",
-        "Name the field as a plain property of the object.": "Podaj pole jako zwykłą właściwość obiektu."
+        "Name the field as a plain property of the object.": "Podaj pole jako zwykłą właściwość obiektu.",
+        "Make the item confidential first.": "Najpierw oznacz punkt jako poufny.",
+        "This person was not found.": "Nie znaleziono tej osoby.",
+        "Log in to change the readers.": "Zaloguj się, aby zmienić czytelników.",
+        "This agenda item was not found.": "Nie znaleziono tego punktu porządku obrad.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Czytelników może zmienić tylko sekretariat albo przewodniczący lub sekretarz posiedzenia.",
+        "This is not a valid BSN.": "To nie jest prawidłowy BSN.",
+        "This is not a valid KvK number.": "To nie jest prawidłowy numer KvK.",
+        "Give a BSN or a KvK number.": "Podaj BSN lub numer KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Najpierw zainstaluj portaliq. Przechowuje on konta portalowe czytelników.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nie utworzył konta portalowego dla tego czytelnika.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nie potwierdził konta portalowego czytelnika.",
+        "The readers could not be saved.": "Nie udało się zapisać czytelników."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

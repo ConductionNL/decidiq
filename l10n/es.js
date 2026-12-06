@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "El objeto de decidiq vinculado no existe.",
         "Log in to handle sync conflicts.": "Inicie sesión para gestionar conflictos de sincronización.",
         "Only the secretariat handles sync conflicts.": "Solo la secretaría gestiona los conflictos de sincronización.",
-        "Name the field as a plain property of the object.": "Indique el campo como una propiedad simple del objeto."
+        "Name the field as a plain property of the object.": "Indique el campo como una propiedad simple del objeto.",
+        "Make the item confidential first.": "Primero haga confidencial el punto.",
+        "This person was not found.": "No se encontró a esta persona.",
+        "Log in to change the readers.": "Inicie sesión para cambiar los lectores.",
+        "This agenda item was not found.": "No se encontró este punto del orden del día.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Solo la secretaría, o la presidencia o la secretaría de la reunión, puede cambiar los lectores.",
+        "This is not a valid BSN.": "Este BSN no es válido.",
+        "This is not a valid KvK number.": "Este número KvK no es válido.",
+        "Give a BSN or a KvK number.": "Indique un BSN o un número KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Instale primero portaliq. Guarda las cuentas del portal de los lectores.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq no creó una cuenta del portal para este lector.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq no confirmó la cuenta del portal del lector.",
+        "The readers could not be saved.": "No se pudieron guardar los lectores."
     },
     "nplurals=2; plural=(n != 1);"
 )

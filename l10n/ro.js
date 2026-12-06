@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Obiectul decidiq legat nu există.",
         "Log in to handle sync conflicts.": "Autentificați-vă pentru a gestiona conflictele de sincronizare.",
         "Only the secretariat handles sync conflicts.": "Doar secretariatul gestionează conflictele de sincronizare.",
-        "Name the field as a plain property of the object.": "Indicați câmpul ca proprietate simplă a obiectului."
+        "Name the field as a plain property of the object.": "Indicați câmpul ca proprietate simplă a obiectului.",
+        "Make the item confidential first.": "Faceți mai întâi elementul confidențial.",
+        "This person was not found.": "Această persoană nu a fost găsită.",
+        "Log in to change the readers.": "Autentificați-vă pentru a modifica cititorii.",
+        "This agenda item was not found.": "Acest element de agendă nu a fost găsit.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Doar secretariatul, sau președintele ori secretarul ședinței, poate modifica cititorii.",
+        "This is not a valid BSN.": "Acesta nu este un BSN valid.",
+        "This is not a valid KvK number.": "Acesta nu este un număr KvK valid.",
+        "Give a BSN or a KvK number.": "Indicați un BSN sau un număr KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Instalați mai întâi portaliq. Acesta păstrează conturile de portal ale cititorilor.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nu a creat un cont de portal pentru acest cititor.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nu a confirmat contul de portal al cititorului.",
+        "The readers could not be saved.": "Cititorii nu au putut fi salvați."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

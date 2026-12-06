@@ -598,7 +598,19 @@
         "The linked decidiq object does not exist.": "Susieto decidiq objekto nėra.",
         "Log in to handle sync conflicts.": "Prisijunkite, kad galėtumėte spręsti sinchronizavimo konfliktus.",
         "Only the secretariat handles sync conflicts.": "Sinchronizavimo konfliktus sprendžia tik sekretoriatas.",
-        "Name the field as a plain property of the object.": "Nurodykite lauką kaip paprastą objekto savybę."
+        "Name the field as a plain property of the object.": "Nurodykite lauką kaip paprastą objekto savybę.",
+        "Make the item confidential first.": "Pirmiausia padarykite punktą konfidencialų.",
+        "This person was not found.": "Šis asmuo nerastas.",
+        "Log in to change the readers.": "Prisijunkite, kad galėtumėte keisti skaitytojus.",
+        "This agenda item was not found.": "Šis darbotvarkės punktas nerastas.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Skaitytojus gali keisti tik sekretoriatas arba posėdžio pirmininkas ar sekretorius.",
+        "This is not a valid BSN.": "Tai nėra galiojantis BSN.",
+        "This is not a valid KvK number.": "Tai nėra galiojantis KvK numeris.",
+        "Give a BSN or a KvK number.": "Nurodykite BSN arba KvK numerį.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Pirmiausia įdiekite portaliq. Jame saugomos skaitytojų portalo paskyros.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nesukūrė portalo paskyros šiam skaitytojui.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nepatvirtino skaitytojo portalo paskyros.",
+        "The readers could not be saved.": "Nepavyko išsaugoti skaitytojų."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

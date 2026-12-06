@@ -322,7 +322,7 @@ class ConfidentialReaders {
 	private function provision(string $identityType, string $number, array $person, string $organisation): string {
 		$class = self::PROVISION_EVENT;
 		if (class_exists($class) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'Install portaliq first: it keeps the readers\' portal accounts.', status: 409);
+			throw new ConfidentialReaderRefusedException(message: 'Install portaliq first. It keeps the portal accounts of the readers.', status: 409);
 		}
 
 		$event = new $class(
@@ -337,7 +337,7 @@ class ConfidentialReaders {
 
 		$subjectRef = (string)$event->getSubjectRef();
 		if ($subjectRef === '') {
-			throw new ConfidentialReaderRefusedException(message: 'Portaliq did not provision a portal account for this reader.', status: 409);
+			throw new ConfidentialReaderRefusedException(message: 'Portaliq did not create a portal account for this reader.', status: 409);
 		}
 
 		return $subjectRef;
@@ -356,7 +356,7 @@ class ConfidentialReaders {
 	private function claim(string $subjectRef, string $personId): void {
 		$class = self::CLAIM_EVENT;
 		if (class_exists($class) === false) {
-			throw new ConfidentialReaderRefusedException(message: 'Install portaliq first: it keeps the readers\' portal accounts.', status: 409);
+			throw new ConfidentialReaderRefusedException(message: 'Install portaliq first. It keeps the portal accounts of the readers.', status: 409);
 		}
 
 		$event = new $class(appId: AppIdentity::APP_ID, subjectRef: $subjectRef, claimName: self::CLAIM, value: $personId);

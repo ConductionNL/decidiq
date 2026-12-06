@@ -4821,7 +4821,19 @@
         "The linked decidiq object does not exist.": "Povezani objekt decidiq ne postoji.",
         "Log in to handle sync conflicts.": "Prijavite se za rješavanje sukoba sinkronizacije.",
         "Only the secretariat handles sync conflicts.": "Sukobe sinkronizacije rješava samo tajništvo.",
-        "Name the field as a plain property of the object.": "Navedite polje kao jednostavno svojstvo objekta."
+        "Name the field as a plain property of the object.": "Navedite polje kao jednostavno svojstvo objekta.",
+        "Make the item confidential first.": "Najprije označite točku kao povjerljivu.",
+        "This person was not found.": "Ta osoba nije pronađena.",
+        "Log in to change the readers.": "Prijavite se za promjenu čitatelja.",
+        "This agenda item was not found.": "Ta točka dnevnog reda nije pronađena.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Čitatelje može promijeniti samo tajništvo ili predsjednik odnosno tajnik sjednice.",
+        "This is not a valid BSN.": "Ovo nije valjan BSN.",
+        "This is not a valid KvK number.": "Ovo nije valjan KvK broj.",
+        "Give a BSN or a KvK number.": "Unesite BSN ili KvK broj.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Najprije instalirajte portaliq. U njemu su portalni računi čitatelja.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nije stvorio portalni račun za ovog čitatelja.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nije potvrdio portalni račun čitatelja.",
+        "The readers could not be saved.": "Čitatelje nije bilo moguće spremiti."
     },
     "plurals": null
 }

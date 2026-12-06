@@ -596,7 +596,19 @@
         "The linked decidiq object does not exist.": "L-oġġett decidiq marbut ma jeżistix.",
         "Log in to handle sync conflicts.": "Idħol biex timmaniġġja kunflitti ta' sinkronizzazzjoni.",
         "Only the secretariat handles sync conflicts.": "Is-segretarjat biss jimmaniġġja kunflitti ta' sinkronizzazzjoni.",
-        "Name the field as a plain property of the object.": "Semmi l-qasam bħala proprjetà sempliċi tal-oġġett."
+        "Name the field as a plain property of the object.": "Semmi l-qasam bħala proprjetà sempliċi tal-oġġett.",
+        "Make the item confidential first.": "L-ewwel agħmel il-punt kunfidenzjali.",
+        "This person was not found.": "Din il-persuna ma nstabitx.",
+        "Log in to change the readers.": "Idħol biex tibdel il-qarrejja.",
+        "This agenda item was not found.": "Dan il-punt tal-aġenda ma nstabx.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Il-qarrejja jista' jibdilhom biss is-segretarjat, jew il-president jew is-segretarju tal-laqgħa.",
+        "This is not a valid BSN.": "Dan mhuwiex BSN validu.",
+        "This is not a valid KvK number.": "Dan mhuwiex numru KvK validu.",
+        "Give a BSN or a KvK number.": "Agħti BSN jew numru KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "L-ewwel installa portaliq. Fih jinżammu l-kontijiet tal-portal tal-qarrejja.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq ma ħoloqx kont tal-portal għal dan il-qarrej.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq ma kkonfermax il-kont tal-portal tal-qarrej.",
+        "The readers could not be saved.": "Il-qarrejja ma setgħux jiġu ssejvjati."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

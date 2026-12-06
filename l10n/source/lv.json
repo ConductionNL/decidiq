@@ -4821,7 +4821,19 @@
         "The linked decidiq object does not exist.": "Saistītais decidiq objekts nepastāv.",
         "Log in to handle sync conflicts.": "Piesakieties, lai risinātu sinhronizācijas konfliktus.",
         "Only the secretariat handles sync conflicts.": "Sinhronizācijas konfliktus risina tikai sekretariāts.",
-        "Name the field as a plain property of the object.": "Norādiet lauku kā vienkāršu objekta īpašību."
+        "Name the field as a plain property of the object.": "Norādiet lauku kā vienkāršu objekta īpašību.",
+        "Make the item confidential first.": "Vispirms padariet punktu konfidenciālu.",
+        "This person was not found.": "Šī persona netika atrasta.",
+        "Log in to change the readers.": "Piesakieties, lai mainītu lasītājus.",
+        "This agenda item was not found.": "Šis darba kārtības punkts netika atrasts.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Lasītājus var mainīt tikai sekretariāts vai sēdes vadītājs vai sekretārs.",
+        "This is not a valid BSN.": "Šis nav derīgs BSN.",
+        "This is not a valid KvK number.": "Šis nav derīgs KvK numurs.",
+        "Give a BSN or a KvK number.": "Norādiet BSN vai KvK numuru.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Vispirms instalējiet portaliq. Tajā glabājas lasītāju portāla konti.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq neizveidoja portāla kontu šim lasītājam.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq neapstiprināja lasītāja portāla kontu.",
+        "The readers could not be saved.": "Lasītājus neizdevās saglabāt."
     },
     "plurals": null
 }

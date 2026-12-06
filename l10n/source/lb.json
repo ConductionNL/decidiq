@@ -4788,7 +4788,19 @@
         "The linked decidiq object does not exist.": "De verlinkten decidiq-Objet existéiert net.",
         "Log in to handle sync conflicts.": "Mellt Iech un, fir Synchronisatiounskonflikter ze behandelen.",
         "Only the secretariat handles sync conflicts.": "Nëmmen de Sekretariat behandelt Synchronisatiounskonflikter.",
-        "Name the field as a plain property of the object.": "Nennt d'Feld als einfach Eegeschaft vum Objet."
+        "Name the field as a plain property of the object.": "Nennt d'Feld als einfach Eegeschaft vum Objet.",
+        "Make the item confidential first.": "Maacht de Punkt fir d'éischt vertraulech.",
+        "This person was not found.": "Dës Persoun gouf net fonnt.",
+        "Log in to change the readers.": "Mellt Iech un, fir d'Lieser z'änneren.",
+        "This agenda item was not found.": "Dëse Punkt vum Dagesuerdnung gouf net fonnt.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Nëmmen de Sekretariat, oder de President oder de Sekretär vun der Sëtzung, kann d'Lieser änneren.",
+        "This is not a valid BSN.": "Dat ass keng gëlteg BSN.",
+        "This is not a valid KvK number.": "Dat ass keng gëlteg KvK-Nummer.",
+        "Give a BSN or a KvK number.": "Gitt eng BSN oder eng KvK-Nummer un.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installéiert fir d'éischt portaliq. Do sinn d'Portalkonte vun de Lieser.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq huet fir dëse Lieser kee Portalkonto ugeluecht.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq huet de Portalkonto vum Lieser net bestätegt.",
+        "The readers could not be saved.": "D'Lieser konnten net gespäichert ginn."
     },
     "plurals": null
 }

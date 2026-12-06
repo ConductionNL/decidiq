@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Bağlı decidiq nesnesi yok.",
         "Log in to handle sync conflicts.": "Eşitleme çakışmalarını ele almak için oturum açın.",
         "Only the secretariat handles sync conflicts.": "Eşitleme çakışmalarını yalnızca sekreterlik ele alır.",
-        "Name the field as a plain property of the object.": "Alanı nesnenin basit bir özelliği olarak belirtin."
+        "Name the field as a plain property of the object.": "Alanı nesnenin basit bir özelliği olarak belirtin.",
+        "Make the item confidential first.": "Önce maddeyi gizli yapın.",
+        "This person was not found.": "Bu kişi bulunamadı.",
+        "Log in to change the readers.": "Okuyucuları değiştirmek için oturum açın.",
+        "This agenda item was not found.": "Bu gündem maddesi bulunamadı.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Okuyucuları yalnızca sekreterlik ya da toplantının başkanı veya sekreteri değiştirebilir.",
+        "This is not a valid BSN.": "Bu geçerli bir BSN değil.",
+        "This is not a valid KvK number.": "Bu geçerli bir KvK numarası değil.",
+        "Give a BSN or a KvK number.": "Bir BSN veya KvK numarası girin.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Önce portaliq'i kurun. Okuyucuların portal hesapları orada tutulur.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq bu okuyucu için bir portal hesabı oluşturmadı.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq okuyucunun portal hesabını onaylamadı.",
+        "The readers could not be saved.": "Okuyucular kaydedilemedi."
     },
     "nplurals=1; plural=0;"
 )

@@ -4817,7 +4817,19 @@
         "The linked decidiq object does not exist.": "Seotud decidiqi objekti pole olemas.",
         "Log in to handle sync conflicts.": "Sünkroonimiskonfliktide lahendamiseks logige sisse.",
         "Only the secretariat handles sync conflicts.": "Sünkroonimiskonflikte lahendab ainult sekretariaat.",
-        "Name the field as a plain property of the object.": "Nimetage väli objekti lihtsa omadusena."
+        "Name the field as a plain property of the object.": "Nimetage väli objekti lihtsa omadusena.",
+        "Make the item confidential first.": "Muutke punkt esmalt konfidentsiaalseks.",
+        "This person was not found.": "Seda isikut ei leitud.",
+        "Log in to change the readers.": "Lugejate muutmiseks logige sisse.",
+        "This agenda item was not found.": "Seda päevakorra punkti ei leitud.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Lugejaid saab muuta ainult sekretariaat või koosoleku juhataja või sekretär.",
+        "This is not a valid BSN.": "See ei ole kehtiv BSN.",
+        "This is not a valid KvK number.": "See ei ole kehtiv KvK number.",
+        "Give a BSN or a KvK number.": "Sisestage BSN või KvK number.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Paigaldage esmalt portaliq. Selles on lugejate portaalikontod.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq ei loonud sellele lugejale portaalikontot.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq ei kinnitanud lugeja portaalikontot.",
+        "The readers could not be saved.": "Lugejaid ei õnnestunud salvestada."
     },
     "plurals": null
 }

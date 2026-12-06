@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -54,13 +55,26 @@ class ConfidentialReaderController extends Controller {
 	 *
 	 * @param IRequest            $request The request.
 	 * @param ConfidentialReaders $readers Checks the caller, then changes the readers.
+	 * @param IL10N|null          $l10n    Translates the refusals; null keeps the English source.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ConfidentialReaders $readers,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Add a reader: body `{person, identityType: bsn|kvk, number, organisation?}`.
@@ -86,7 +100,7 @@ class ConfidentialReaderController extends Controller {
 				organisation: (string)$this->request->getParam('organisation', '')
 			);
 		} catch (ConfidentialReaderRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse($readers, Http::STATUS_CREATED);
@@ -108,7 +122,7 @@ class ConfidentialReaderController extends Controller {
 		try {
 			$readers = $this->readers->remove(itemId: $id, personId: $personId);
 		} catch (ConfidentialReaderRefusedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $e->getStatus());
 		}
 
 		return new JSONResponse($readers);

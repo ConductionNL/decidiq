@@ -595,7 +595,19 @@
         "The linked decidiq object does not exist.": "Objekti decidiq i lidhur nuk ekziston.",
         "Log in to handle sync conflicts.": "Hyni për të trajtuar konfliktet e sinkronizimit.",
         "Only the secretariat handles sync conflicts.": "Vetëm sekretaria trajton konfliktet e sinkronizimit.",
-        "Name the field as a plain property of the object.": "Emërtoni fushën si veti të thjeshtë të objektit."
+        "Name the field as a plain property of the object.": "Emërtoni fushën si veti të thjeshtë të objektit.",
+        "Make the item confidential first.": "Fillimisht bëjeni pikën konfidenciale.",
+        "This person was not found.": "Ky person nuk u gjet.",
+        "Log in to change the readers.": "Hyni për të ndryshuar lexuesit.",
+        "This agenda item was not found.": "Kjo pikë e rendit të ditës nuk u gjet.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Lexuesit mund t'i ndryshojë vetëm sekretaria, ose kryetari apo sekretari i mbledhjes.",
+        "This is not a valid BSN.": "Ky nuk është një BSN i vlefshëm.",
+        "This is not a valid KvK number.": "Ky nuk është një numër KvK i vlefshëm.",
+        "Give a BSN or a KvK number.": "Jepni një BSN ose një numër KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Fillimisht instaloni portaliq. Aty ruhen llogaritë e portalit të lexuesve.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq nuk krijoi llogari portali për këtë lexues.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nuk e konfirmoi llogarinë e portalit të lexuesit.",
+        "The readers could not be saved.": "Lexuesit nuk mund të ruheshin."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

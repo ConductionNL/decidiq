@@ -4777,7 +4777,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Propojený objekt decidiq neexistuje.",
         "Log in to handle sync conflicts.": "Přihlaste se, abyste mohli řešit konflikty synchronizace.",
         "Only the secretariat handles sync conflicts.": "Konflikty synchronizace řeší jen sekretariát.",
-        "Name the field as a plain property of the object.": "Uveďte pole jako prostou vlastnost objektu."
+        "Name the field as a plain property of the object.": "Uveďte pole jako prostou vlastnost objektu.",
+        "Make the item confidential first.": "Nejprve označte bod jako důvěrný.",
+        "This person was not found.": "Tato osoba nebyla nalezena.",
+        "Log in to change the readers.": "Přihlaste se, abyste mohli změnit čtenáře.",
+        "This agenda item was not found.": "Tento bod programu nebyl nalezen.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Čtenáře může změnit jen sekretariát nebo předseda či tajemník schůze.",
+        "This is not a valid BSN.": "Toto není platné BSN.",
+        "This is not a valid KvK number.": "Toto není platné číslo KvK.",
+        "Give a BSN or a KvK number.": "Zadejte BSN nebo číslo KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Nejprve nainstalujte portaliq. Uchovává portálové účty čtenářů.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq pro tohoto čtenáře nevytvořil portálový účet.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq nepotvrdil portálový účet čtenáře.",
+        "The readers could not be saved.": "Čtenáře se nepodařilo uložit."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

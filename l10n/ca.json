@@ -589,7 +589,19 @@
         "The linked decidiq object does not exist.": "L'objecte de decidiq enllaçat no existeix.",
         "Log in to handle sync conflicts.": "Inicieu la sessió per gestionar conflictes de sincronització.",
         "Only the secretariat handles sync conflicts.": "Només la secretaria gestiona els conflictes de sincronització.",
-        "Name the field as a plain property of the object.": "Indiqueu el camp com una propietat simple de l'objecte."
+        "Name the field as a plain property of the object.": "Indiqueu el camp com una propietat simple de l'objecte.",
+        "Make the item confidential first.": "Primer feu confidencial el punt.",
+        "This person was not found.": "No s'ha trobat aquesta persona.",
+        "Log in to change the readers.": "Inicieu la sessió per canviar els lectors.",
+        "This agenda item was not found.": "No s'ha trobat aquest punt de l'ordre del dia.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Només la secretaria, o la presidència o la secretaria de la reunió, pot canviar els lectors.",
+        "This is not a valid BSN.": "Aquest BSN no és vàlid.",
+        "This is not a valid KvK number.": "Aquest número KvK no és vàlid.",
+        "Give a BSN or a KvK number.": "Indiqueu un BSN o un número KvK.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Instal·leu primer portaliq. Desa els comptes del portal dels lectors.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq no ha creat cap compte del portal per a aquest lector.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq no ha confirmat el compte del portal del lector.",
+        "The readers could not be saved.": "No s'han pogut desar els lectors."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

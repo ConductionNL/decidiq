@@ -4806,7 +4806,19 @@ OC.L10N.register(
         "The linked decidiq object does not exist.": "Det koblede decidiq-objektet finnes ikke.",
         "Log in to handle sync conflicts.": "Logg inn for å håndtere synkroniseringskonflikter.",
         "Only the secretariat handles sync conflicts.": "Bare sekretariatet håndterer synkroniseringskonflikter.",
-        "Name the field as a plain property of the object.": "Angi feltet som en vanlig egenskap ved objektet."
+        "Name the field as a plain property of the object.": "Angi feltet som en vanlig egenskap ved objektet.",
+        "Make the item confidential first.": "Gjør punktet fortrolig først.",
+        "This person was not found.": "Personen ble ikke funnet.",
+        "Log in to change the readers.": "Logg inn for å endre leserne.",
+        "This agenda item was not found.": "Agendapunktet ble ikke funnet.",
+        "Only the secretariat, or the chair or secretary of the meeting, can change the readers.": "Bare sekretariatet eller møtets leder eller sekretær kan endre leserne.",
+        "This is not a valid BSN.": "Dette er ikke et gyldig BSN.",
+        "This is not a valid KvK number.": "Dette er ikke et gyldig KvK-nummer.",
+        "Give a BSN or a KvK number.": "Oppgi et BSN eller et KvK-nummer.",
+        "Install portaliq first. It keeps the portal accounts of the readers.": "Installer portaliq først. Den har lesernes portalkontoer.",
+        "Portaliq did not create a portal account for this reader.": "Portaliq opprettet ikke en portalkonto for denne leseren.",
+        "Portaliq did not confirm the reader's portal account.": "Portaliq bekreftet ikke leserens portalkonto.",
+        "The readers could not be saved.": "Leserne kunne ikke lagres."
     },
     "nplurals=2; plural=(n != 1);"
 )
