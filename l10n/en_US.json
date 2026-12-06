@@ -3,7 +3,10 @@
         "Aangenomen": "Adopted",
         "Besluitvorming": "Decision making",
         "Verworpen": "Rejected",
-        "Parafering": "Sign-off"
+        "Parafering": "Sign-off",
+        "You are not authorised to finalise the signing of these minutes.": "You are not authorized to finalize the signing of these minutes.",
+        "You are not authorised to initiate a signing request for these minutes.": "You are not authorized to initiate a signing request for these minutes.",
+        "You are not authorised to verify signatures on these minutes.": "You are not authorized to verify signatures on these minutes."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
