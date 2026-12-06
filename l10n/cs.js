@@ -4682,7 +4682,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Nemáte oprávnění ověřovat podpisy tohoto zápisu.",
         "You cannot see this voting round.": "Toto hlasovací kolo nemůžete zobrazit.",
         "You may not scan the papers of this object.": "Podklady tohoto objektu nesmíte skenovat.",
-        "You may only record engagement for your own participant record.": "Zapojení můžete zaznamenávat pouze u vlastního záznamu účastníka."
+        "You may only record engagement for your own participant record.": "Zapojení můžete zaznamenávat pouze u vlastního záznamu účastníka.",
+        "A built-in template is read-only. Duplicate it to change it.": "Vestavěná šablona je jen pro čtení. Chcete-li ji změnit, vytvořte její kopii.",
+        "A built-in template is read-only and cannot be deleted.": "Vestavěná šablona je jen pro čtení a nelze ji smazat."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -4680,7 +4680,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Vus n'essas betg autorisà da verifitgar las suttascripziuns da quest protocol.",
         "You cannot see this voting round.": "Vus na pudais betg vesair questa runda da votaziun.",
         "You may not scan the papers of this object.": "Vus na dastgais betg scannar ils documents da quest object.",
-        "You may only record engagement for your own participant record.": "Vus pudais registrar la participaziun mo per Vossa atgna endataziun da participant."
+        "You may only record engagement for your own participant record.": "Vus pudais registrar la participaziun mo per Vossa atgna endataziun da participant.",
+        "A built-in template is read-only. Duplicate it to change it.": "In model integrà po mo vegnir legì. Duplitgai el per al midar.",
+        "A built-in template is read-only and cannot be deleted.": "In model integrà po mo vegnir legì e na po betg vegnir stizzà."
     },
     "nplurals=1; plural=0;"
 )

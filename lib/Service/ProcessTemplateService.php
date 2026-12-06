@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
+use OCP\IL10N;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -73,6 +74,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @param ProcessTemplatePolicyResolverInterface $resolver Pure template -> guard policy translator
 	 * @param ContainerInterface $container DI container (OpenRegister's LifecycleTransitionsValidator)
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/process-configuration/spec.md
 	 */
@@ -81,8 +83,20 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		private readonly ProcessTemplatePolicyResolverInterface $resolver,
 		private readonly ContainerInterface $container,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve OpenRegister ObjectService lazily.
@@ -221,7 +235,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
-			throw new RuntimeException('Built-in templates are read-only; duplicate it to customise.');
+			throw new RuntimeException($this->translate(text: 'A built-in template is read-only. Duplicate it to change it.'));
 		}
 
 		$this->assertValidStateMachine(template: $template);
@@ -289,7 +303,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
-			throw new RuntimeException('Built-in templates are read-only and cannot be deleted.');
+			throw new RuntimeException($this->translate(text: 'A built-in template is read-only and cannot be deleted.'));
 		}
 
 		$this->objectService()->deleteObject(

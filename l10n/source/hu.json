@@ -4722,7 +4722,9 @@
         "You are not authorised to verify signatures on these minutes.": "Önnek nincs jogosultsága a jegyzőkönyv aláírásainak ellenőrzésére.",
         "You cannot see this voting round.": "Ezt a szavazási fordulót nem tekintheti meg.",
         "You may not scan the papers of this object.": "Ennek az objektumnak az iratait nem vizsgálhatja meg.",
-        "You may only record engagement for your own participant record.": "Részvételt csak a saját résztvevői rekordjához rögzíthet."
+        "You may only record engagement for your own participant record.": "Részvételt csak a saját résztvevői rekordjához rögzíthet.",
+        "A built-in template is read-only. Duplicate it to change it.": "A beépített sablon csak olvasható. A módosításához készítsen róla másolatot.",
+        "A built-in template is read-only and cannot be deleted.": "A beépített sablon csak olvasható, és nem törölhető."
     },
     "plurals": null
 }

@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Neturite teisės tikrinti šio protokolo parašų.",
         "You cannot see this voting round.": "Negalite matyti šio balsavimo etapo.",
         "You may not scan the papers of this object.": "Negalite skenuoti šio objekto dokumentų.",
-        "You may only record engagement for your own participant record.": "Įsitraukimą galite registruoti tik savo dalyvio įrašui."
+        "You may only record engagement for your own participant record.": "Įsitraukimą galite registruoti tik savo dalyvio įrašui.",
+        "A built-in template is read-only. Duplicate it to change it.": "Integruotas šablonas skirtas tik skaityti. Norėdami jį pakeisti, sukurkite jo kopiją.",
+        "A built-in template is read-only and cannot be deleted.": "Integruotas šablonas skirtas tik skaityti ir jo negalima ištrinti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

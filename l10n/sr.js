@@ -4682,7 +4682,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Нисте овлашћени да проверавате потписе на овом записнику.",
         "You cannot see this voting round.": "Не можете да видите овај круг гласања.",
         "You may not scan the papers of this object.": "Не смете да скенирате материјале овог објекта.",
-        "You may only record engagement for your own participant record.": "Ангажовање можете да евидентирате само за сопствени запис учесника."
+        "You may only record engagement for your own participant record.": "Ангажовање можете да евидентирате само за сопствени запис учесника.",
+        "A built-in template is read-only. Duplicate it to change it.": "Уграђени шаблон је само за читање. Дуплирајте га да бисте га променили.",
+        "A built-in template is read-only and cannot be deleted.": "Уграђени шаблон је само за читање и не може се избрисати."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

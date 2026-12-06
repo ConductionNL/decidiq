@@ -4682,7 +4682,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Du har inte behörighet att verifiera underskrifterna på det här protokollet.",
         "You cannot see this voting round.": "Du kan inte se den här röstningsomgången.",
         "You may not scan the papers of this object.": "Du får inte skanna handlingarna till det här objektet.",
-        "You may only record engagement for your own participant record.": "Du får bara registrera engagemang för din egen deltagarpost."
+        "You may only record engagement for your own participant record.": "Du får bara registrera engagemang för din egen deltagarpost.",
+        "A built-in template is read-only. Duplicate it to change it.": "En inbyggd mall är skrivskyddad. Duplicera den för att ändra den.",
+        "A built-in template is read-only and cannot be deleted.": "En inbyggd mall är skrivskyddad och kan inte tas bort."
     },
     "nplurals=2; plural=(n != 1);"
 )

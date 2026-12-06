@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Teil ei ole õigust selle protokolli allkirju kontrollida.",
         "You cannot see this voting round.": "Te ei saa seda hääletusringi näha.",
         "You may not scan the papers of this object.": "Teil ei ole lubatud selle objekti dokumente skaneerida.",
-        "You may only record engagement for your own participant record.": "Kaasatust saate registreerida ainult oma osalejakirje kohta."
+        "You may only record engagement for your own participant record.": "Kaasatust saate registreerida ainult oma osalejakirje kohta.",
+        "A built-in template is read-only. Duplicate it to change it.": "Sisseehitatud mall on kirjutuskaitstud. Selle muutmiseks tehke sellest koopia.",
+        "A built-in template is read-only and cannot be deleted.": "Sisseehitatud mall on kirjutuskaitstud ja seda ei saa kustutada."
     },
     "nplurals=2; plural=(n != 1);"
 )

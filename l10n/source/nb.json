@@ -4722,7 +4722,9 @@
         "You are not authorised to verify signatures on these minutes.": "Du har ikke tillatelse til å verifisere signaturer på dette referatet.",
         "You cannot see this voting round.": "Du kan ikke se denne avstemningsrunden.",
         "You may not scan the papers of this object.": "Du har ikke lov til å skanne dokumentene for dette objektet.",
-        "You may only record engagement for your own participant record.": "Du kan bare registrere engasjement for din egen deltakerpost."
+        "You may only record engagement for your own participant record.": "Du kan bare registrere engasjement for din egen deltakerpost.",
+        "A built-in template is read-only. Duplicate it to change it.": "En innebygd mal er skrivebeskyttet. Dupliser den for å endre den.",
+        "A built-in template is read-only and cannot be deleted.": "En innebygd mal er skrivebeskyttet og kan ikke slettes."
     },
     "plurals": null
 }

@@ -4682,7 +4682,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "You are not authorized to verify signatures on these minutes.",
         "You cannot see this voting round.": "You cannot see this voting round.",
         "You may not scan the papers of this object.": "You may not scan the papers of this object.",
-        "You may only record engagement for your own participant record.": "You may only record engagement for your own participant record."
+        "You may only record engagement for your own participant record.": "You may only record engagement for your own participant record.",
+        "A built-in template is read-only. Duplicate it to change it.": "A built-in template is read-only. Duplicate it to change it.",
+        "A built-in template is read-only and cannot be deleted.": "A built-in template is read-only and cannot be deleted."
     },
     "nplurals=2; plural=(n != 1);"
 )

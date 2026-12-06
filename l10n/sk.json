@@ -503,7 +503,9 @@
         "You are not authorised to verify signatures on these minutes.": "Nemáte oprávnenie overovať podpisy tejto zápisnice.",
         "You cannot see this voting round.": "Toto kolo hlasovania nemôžete zobraziť.",
         "You may not scan the papers of this object.": "Podklady tohto objektu nesmiete skenovať.",
-        "You may only record engagement for your own participant record.": "Zapojenie môžete zaznamenávať iba pre vlastný záznam účastníka."
+        "You may only record engagement for your own participant record.": "Zapojenie môžete zaznamenávať iba pre vlastný záznam účastníka.",
+        "A built-in template is read-only. Duplicate it to change it.": "Vstavaná šablóna je len na čítanie. Ak ju chcete zmeniť, vytvorte jej kópiu.",
+        "A built-in template is read-only and cannot be deleted.": "Vstavaná šablóna je len na čítanie a nemožno ju odstrániť."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

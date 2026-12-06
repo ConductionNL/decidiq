@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Þú hefur ekki heimild til að staðfesta undirskriftir á þessari fundargerð.",
         "You cannot see this voting round.": "Þú getur ekki séð þessa atkvæðagreiðslulotu.",
         "You may not scan the papers of this object.": "Þú mátt ekki skanna gögn þessa hlutar.",
-        "You may only record engagement for your own participant record.": "Þú mátt aðeins skrá þátttöku fyrir þína eigin þátttakendafærslu."
+        "You may only record engagement for your own participant record.": "Þú mátt aðeins skrá þátttöku fyrir þína eigin þátttakendafærslu.",
+        "A built-in template is read-only. Duplicate it to change it.": "Innbyggt sniðmát er skrifvarið. Afritaðu það til að breyta því.",
+        "A built-in template is read-only and cannot be deleted.": "Innbyggt sniðmát er skrifvarið og ekki er hægt að eyða því."
     },
     "nplurals=2; plural=(n != 1);"
 )

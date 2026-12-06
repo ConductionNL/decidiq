@@ -5092,7 +5092,9 @@
         "You are not authorised to verify signatures on these minutes.": "U bent niet bevoegd om handtekeningen op deze notulen te controleren.",
         "You cannot see this voting round.": "U kunt deze stemronde niet zien.",
         "You may not scan the papers of this object.": "U mag de stukken van dit object niet scannen.",
-        "You may only record engagement for your own participant record.": "U mag alleen betrokkenheid vastleggen voor uw eigen deelnemersrecord."
+        "You may only record engagement for your own participant record.": "U mag alleen betrokkenheid vastleggen voor uw eigen deelnemersrecord.",
+        "A built-in template is read-only. Duplicate it to change it.": "Een ingebouwd sjabloon is alleen-lezen. Dupliceer het om het te wijzigen.",
+        "A built-in template is read-only and cannot be deleted.": "Een ingebouwd sjabloon is alleen-lezen en kan niet worden verwijderd."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

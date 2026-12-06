@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Du har ikke tilladelse til at verificere underskrifterne på dette referat.",
         "You cannot see this voting round.": "Du kan ikke se denne afstemningsrunde.",
         "You may not scan the papers of this object.": "Du må ikke scanne bilagene til dette objekt.",
-        "You may only record engagement for your own participant record.": "Du må kun registrere engagement for din egen deltagerpost."
+        "You may only record engagement for your own participant record.": "Du må kun registrere engagement for din egen deltagerpost.",
+        "A built-in template is read-only. Duplicate it to change it.": "En indbygget skabelon er skrivebeskyttet. Dupliker den for at ændre den.",
+        "A built-in template is read-only and cannot be deleted.": "En indbygget skabelon er skrivebeskyttet og kan ikke slettes."
     },
     "nplurals=2; plural=(n != 1);"
 )

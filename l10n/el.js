@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Δεν έχετε εξουσιοδότηση να επαληθεύσετε υπογραφές σε αυτά τα πρακτικά.",
         "You cannot see this voting round.": "Δεν μπορείτε να δείτε αυτόν τον γύρο ψηφοφορίας.",
         "You may not scan the papers of this object.": "Δεν επιτρέπεται να σαρώσετε τα έγγραφα αυτού του αντικειμένου.",
-        "You may only record engagement for your own participant record.": "Μπορείτε να καταχωρίσετε συμμετοχή μόνο για τη δική σας εγγραφή συμμετέχοντα."
+        "You may only record engagement for your own participant record.": "Μπορείτε να καταχωρίσετε συμμετοχή μόνο για τη δική σας εγγραφή συμμετέχοντα.",
+        "A built-in template is read-only. Duplicate it to change it.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση. Δημιουργήστε αντίγραφο για να το αλλάξετε.",
+        "A built-in template is read-only and cannot be deleted.": "Ένα ενσωματωμένο πρότυπο είναι μόνο για ανάγνωση και δεν μπορεί να διαγραφεί."
     },
     "nplurals=2; plural=(n != 1);"
 )

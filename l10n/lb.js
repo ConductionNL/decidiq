@@ -4682,7 +4682,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Dir sidd net berechtegt, d'Ënnerschrëften op dësem Protokoll ze verifizéieren.",
         "You cannot see this voting round.": "Dir kënnt dës Ofstëmmungsronn net gesinn.",
         "You may not scan the papers of this object.": "Dir dierft d'Dokumenter vun dësem Objet net scannen.",
-        "You may only record engagement for your own participant record.": "Dir kënnt Engagement nëmme fir Ären eegene Participantandrag registréieren."
+        "You may only record engagement for your own participant record.": "Dir kënnt Engagement nëmme fir Ären eegene Participantandrag registréieren.",
+        "A built-in template is read-only. Duplicate it to change it.": "Eng agebaute Schabloun ass nëmme liesbar. Duplizéiert se, fir se z'änneren.",
+        "A built-in template is read-only and cannot be deleted.": "Eng agebaute Schabloun ass nëmme liesbar a kann net geläscht ginn."
     },
     "nplurals=2; plural=(n != 1);"
 )

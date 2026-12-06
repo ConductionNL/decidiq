@@ -4726,7 +4726,9 @@
         "You are not authorised to verify signatures on these minutes.": "Níl údarás agat sínithe ar na miontuairiscí seo a fhíorú.",
         "You cannot see this voting round.": "Ní féidir leat an babhta vótála seo a fheiceáil.",
         "You may not scan the papers of this object.": "Níl cead agat páipéir an réada seo a scanadh.",
-        "You may only record engagement for your own participant record.": "Ní féidir leat rannpháirtíocht a thaifeadadh ach do do thaifead rannpháirtí féin."
+        "You may only record engagement for your own participant record.": "Ní féidir leat rannpháirtíocht a thaifeadadh ach do do thaifead rannpháirtí féin.",
+        "A built-in template is read-only. Duplicate it to change it.": "Is teimpléad inléite amháin é teimpléad ionsuite. Déan dúblach de chun é a athrú.",
+        "A built-in template is read-only and cannot be deleted.": "Is teimpléad inléite amháin é teimpléad ionsuite agus ní féidir é a scriosadh."
     },
     "plurals": null
 }

@@ -4726,7 +4726,9 @@
         "You are not authorised to verify signatures on these minutes.": "Jums nav tiesību pārbaudīt šī protokola parakstus.",
         "You cannot see this voting round.": "Jūs nevarat skatīt šo balsošanas kārtu.",
         "You may not scan the papers of this object.": "Jūs nedrīkstat skenēt šī objekta dokumentus.",
-        "You may only record engagement for your own participant record.": "Iesaisti varat reģistrēt tikai savam dalībnieka ierakstam."
+        "You may only record engagement for your own participant record.": "Iesaisti varat reģistrēt tikai savam dalībnieka ierakstam.",
+        "A built-in template is read-only. Duplicate it to change it.": "Iebūvētā veidne ir tikai lasāma. Lai to mainītu, izveidojiet tās kopiju.",
+        "A built-in template is read-only and cannot be deleted.": "Iebūvētā veidne ir tikai lasāma, un to nevar izdzēst."
     },
     "plurals": null
 }

@@ -4711,7 +4711,9 @@ OC.L10N.register(
         "You are not authorised to verify signatures on these minutes.": "Bu tutanaklardaki imzaları doğrulama yetkiniz yok.",
         "You cannot see this voting round.": "Bu oylama turunu göremezsiniz.",
         "You may not scan the papers of this object.": "Bu nesnenin belgelerini tarayamazsınız.",
-        "You may only record engagement for your own participant record.": "Yalnızca kendi katılımcı kaydınız için katılım kaydedebilirsiniz."
+        "You may only record engagement for your own participant record.": "Yalnızca kendi katılımcı kaydınız için katılım kaydedebilirsiniz.",
+        "A built-in template is read-only. Duplicate it to change it.": "Yerleşik bir şablon salt okunurdur. Değiştirmek için kopyasını oluşturun.",
+        "A built-in template is read-only and cannot be deleted.": "Yerleşik bir şablon salt okunurdur ve silinemez."
     },
     "nplurals=1; plural=0;"
 )

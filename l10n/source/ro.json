@@ -4726,7 +4726,9 @@
         "You are not authorised to verify signatures on these minutes.": "Nu aveți dreptul să verificați semnăturile de pe acest proces-verbal.",
         "You cannot see this voting round.": "Nu puteți vedea această rundă de vot.",
         "You may not scan the papers of this object.": "Nu aveți voie să scanați documentele acestui obiect.",
-        "You may only record engagement for your own participant record.": "Puteți înregistra implicarea doar pentru propria fișă de participant."
+        "You may only record engagement for your own participant record.": "Puteți înregistra implicarea doar pentru propria fișă de participant.",
+        "A built-in template is read-only. Duplicate it to change it.": "Un șablon integrat este doar pentru citire. Duplicați-l pentru a-l modifica.",
+        "A built-in template is read-only and cannot be deleted.": "Un șablon integrat este doar pentru citire și nu poate fi șters."
     },
     "plurals": null
 }
