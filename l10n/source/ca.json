@@ -4576,7 +4576,26 @@
         "This mandate names a different delegate.": "Aquest mandat designa un altre delegat.",
         "This mandate is not yet in force.": "Aquest mandat encara no és vigent.",
         "This mandate has expired.": "Aquest mandat ha caducat.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Aquest mandat té una data de validesa il·legible, de manera que no pot autoritzar ningú."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Aquest mandat té una data de validesa il·legible, de manera que no pot autoritzar ningú.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Només la presidència, la vicepresidència o la secretaria de l'òrgan li pot sotmetre una decisió per escrit.",
+        "These members have no Nextcloud account and cannot answer: %s": "Aquests membres no tenen compte de Nextcloud i no poden respondre: %s",
+        "The body has no active members who can answer in writing.": "L'òrgan no té membres actius que puguin respondre per escrit.",
+        "The deadline of a written round must be in the future.": "El termini d'una ronda escrita ha de ser en el futur.",
+        "The decision does not exist.": "La decisió no existeix.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Aquesta decisió pertany a una reunió; voteu-la a la reunió.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Només una decisió proposada o en deliberació es pot sotmetre a l'òrgan per escrit.",
+        "Written voting round not found": "No s'ha trobat la ronda de votació escrita",
+        "You are not one of the members this decision was put to.": "No formeu part dels membres als quals s'ha sotmès aquesta decisió.",
+        "This written round is closed.": "Aquesta ronda escrita està tancada.",
+        "This stage is assigned to someone else.": "Aquest pas està assignat a una altra persona.",
+        "A return needs a reason.": "Una devolució necessita un motiu.",
+        "An advisory stage needs the advice text.": "Un pas consultiu necessita el text del dictamen.",
+        "A return must name a step before the active one.": "Una devolució ha d'indicar un pas anterior a l'actiu.",
+        "Cannot open voting round: the governance body could not be read": "No es pot obrir la ronda de votació: no s'ha pogut llegir l'òrgan",
+        "Revote refused: round %s not found": "Nova votació rebutjada: no s'ha trobat la ronda %s",
+        "Revote refused: the referenced round is not tied": "Nova votació rebutjada: la ronda indicada no ha acabat en empat",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nova votació rebutjada: un empat a la ronda indicada no es resol amb una nova votació",
+        "Revote refused: this round has already been revoted once": "Nova votació rebutjada: aquesta ronda ja s'ha tornat a votar una vegada"
     },
     "plurals": null
 }

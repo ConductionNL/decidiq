@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Ky mandat emëron një delegat tjetër.",
         "This mandate is not yet in force.": "Ky mandat nuk ka hyrë ende në fuqi.",
         "This mandate has expired.": "Ky mandat ka skaduar.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ky mandat ka një datë vlefshmërie të palexueshme, prandaj nuk mund të autorizojë askënd."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ky mandat ka një datë vlefshmërie të palexueshme, prandaj nuk mund të autorizojë askënd.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Vetëm kryetari, nënkryetari ose sekretari i organit mund t'i paraqesë atij një vendim me shkrim.",
+        "These members have no Nextcloud account and cannot answer: %s": "Këta anëtarë nuk kanë llogari Nextcloud dhe nuk mund të përgjigjen: %s",
+        "The body has no active members who can answer in writing.": "Organi nuk ka anëtarë aktivë që mund të përgjigjen me shkrim.",
+        "The deadline of a written round must be in the future.": "Afati i një raundi me shkrim duhet të jetë në të ardhmen.",
+        "The decision does not exist.": "Vendimi nuk ekziston.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Ky vendim i përket një mbledhjeje; votojeni në mbledhje.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Vetëm një vendim i propozuar ose në shqyrtim mund t'i paraqitet organit me shkrim.",
+        "Written voting round not found": "Raundi i votimit me shkrim nuk u gjet",
+        "You are not one of the members this decision was put to.": "Nuk jeni ndër anëtarët të cilëve iu paraqit ky vendim.",
+        "This written round is closed.": "Ky raund me shkrim është mbyllur.",
+        "This stage is assigned to someone else.": "Ky hap i është caktuar dikujt tjetër.",
+        "A return needs a reason.": "Një kthim ka nevojë për një arsye.",
+        "An advisory stage needs the advice text.": "Një hap këshillimor ka nevojë për tekstin e mendimit.",
+        "A return must name a step before the active one.": "Një kthim duhet të përmendë një hap para atij aktiv.",
+        "Cannot open voting round: the governance body could not be read": "Raundi i votimit nuk mund të hapet: organi nuk mund të lexohej",
+        "Revote refused: round %s not found": "Rivotimi u refuzua: raundi %s nuk u gjet",
+        "Revote refused: the referenced round is not tied": "Rivotimi u refuzua: raundi i përmendur nuk përfundoi barazim",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Rivotimi u refuzua: barazimi në raundin e përmendur nuk zgjidhet me rivotim",
+        "Revote refused: this round has already been revoted once": "Rivotimi u refuzua: për këtë raund është rivotuar tashmë një herë"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4565,7 +4565,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Dëse Mandat nennt en aneren Delegéierten.",
         "This mandate is not yet in force.": "Dëse Mandat ass nach net a Kraaft.",
         "This mandate has expired.": "Dëse Mandat ass ofgelaf.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dëse Mandat huet en onliesbaren Gëltegkeetsdatum, dofir kann en keen autoriséieren."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dëse Mandat huet en onliesbaren Gëltegkeetsdatum, dofir kann en keen autoriséieren.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Nëmmen de Presidenten, de Vizepresident oder de Sekretär vum Gremium kann him e Beschloss schrëftlech virleeën.",
+        "These members have no Nextcloud account and cannot answer: %s": "Dës Memberen hu kee Nextcloud-Kont a kënnen net äntwerten: %s",
+        "The body has no active members who can answer in writing.": "D'Gremium huet keng aktiv Memberen, déi schrëftlech äntwere kënnen.",
+        "The deadline of a written round must be in the future.": "D'Frist vun enger schrëftlecher Ronn muss an der Zukunft leien.",
+        "The decision does not exist.": "De Beschloss existéiert net.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Dëse Beschloss gehéiert zu enger Sëtzung; stëmmt an der Sëtzung driwwer of.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Nëmmen e proposéierte Beschloss oder ee Beschloss an der Berodung kann dem Gremium schrëftlech virgeluecht ginn.",
+        "Written voting round not found": "Schrëftlech Ofstëmmungsronn net fonnt",
+        "You are not one of the members this decision was put to.": "Dir gehéiert net zu de Memberen, deenen dëse Beschloss virgeluecht gouf.",
+        "This written round is closed.": "Dës schrëftlech Ronn ass zou.",
+        "This stage is assigned to someone else.": "Dëse Schrëtt ass engem aneren zougewisen.",
+        "A return needs a reason.": "Eng Récksendung brauch eng Begrënnung.",
+        "An advisory stage needs the advice text.": "E berodende Schrëtt brauch den Text vun der Stellungnam.",
+        "A return must name a step before the active one.": "Eng Récksendung muss e Schrëtt virum aktive nennen.",
+        "Cannot open voting round: the governance body could not be read": "D'Ofstëmmungsronn kann net opgemaach ginn: d'Gremium konnt net gelies ginn",
+        "Revote refused: round %s not found": "Nei Ofstëmmung refuséiert: Ronn %s net fonnt",
+        "Revote refused: the referenced round is not tied": "Nei Ofstëmmung refuséiert: déi genannte Ronn ass net mat Stëmmegläichheet ausgaangen",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nei Ofstëmmung refuséiert: Stëmmegläichheet an der genannter Ronn gëtt net duerch eng nei Ofstëmmung entscheet",
+        "Revote refused: this round has already been revoted once": "Nei Ofstëmmung refuséiert: iwwer dës Ronn gouf schonn eemol nei ofgestëmmt"
     },
     "nplurals=2; plural=(n != 1);"
 )

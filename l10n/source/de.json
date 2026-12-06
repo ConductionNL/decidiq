@@ -4605,7 +4605,26 @@
         "This mandate names a different delegate.": "Dieses Mandat nennt einen anderen Delegierten.",
         "This mandate is not yet in force.": "Dieses Mandat ist noch nicht in Kraft.",
         "This mandate has expired.": "Dieses Mandat ist abgelaufen.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dieses Mandat hat ein unlesbares Gültigkeitsdatum und kann daher niemanden ermächtigen."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dieses Mandat hat ein unlesbares Gültigkeitsdatum und kann daher niemanden ermächtigen.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Nur der Vorsitz, der stellvertretende Vorsitz oder das Sekretariat des Gremiums kann ihm einen Beschluss schriftlich vorlegen.",
+        "These members have no Nextcloud account and cannot answer: %s": "Diese Mitglieder haben kein Nextcloud-Konto und können nicht antworten: %s",
+        "The body has no active members who can answer in writing.": "Das Gremium hat keine aktiven Mitglieder, die schriftlich antworten können.",
+        "The deadline of a written round must be in the future.": "Die Frist einer schriftlichen Runde muss in der Zukunft liegen.",
+        "The decision does not exist.": "Der Beschluss existiert nicht.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Dieser Beschluss gehört zu einer Sitzung; stimmen Sie in der Sitzung darüber ab.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Nur ein vorgeschlagener oder in Beratung befindlicher Beschluss kann dem Gremium schriftlich vorgelegt werden.",
+        "Written voting round not found": "Schriftliche Abstimmungsrunde nicht gefunden",
+        "You are not one of the members this decision was put to.": "Sie gehören nicht zu den Mitgliedern, denen dieser Beschluss vorgelegt wurde.",
+        "This written round is closed.": "Diese schriftliche Runde ist geschlossen.",
+        "This stage is assigned to someone else.": "Dieser Schritt ist jemand anderem zugewiesen.",
+        "A return needs a reason.": "Eine Rückgabe braucht eine Begründung.",
+        "An advisory stage needs the advice text.": "Ein Beratungsschritt braucht den Text der Stellungnahme.",
+        "A return must name a step before the active one.": "Eine Rückgabe muss einen Schritt vor dem aktiven nennen.",
+        "Cannot open voting round: the governance body could not be read": "Abstimmungsrunde kann nicht geöffnet werden: das Gremium konnte nicht gelesen werden",
+        "Revote refused: round %s not found": "Wiederholung der Abstimmung abgelehnt: Runde %s nicht gefunden",
+        "Revote refused: the referenced round is not tied": "Wiederholung der Abstimmung abgelehnt: die genannte Runde endete nicht mit Stimmengleichheit",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Wiederholung der Abstimmung abgelehnt: bei Stimmengleichheit in der genannten Runde wird nicht erneut abgestimmt",
+        "Revote refused: this round has already been revoted once": "Wiederholung der Abstimmung abgelehnt: über diese Runde wurde bereits einmal erneut abgestimmt"
     },
     "plurals": null
 }

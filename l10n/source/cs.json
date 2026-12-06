@@ -4580,7 +4580,26 @@
         "This mandate names a different delegate.": "Tento mandát uvádí jiného zmocněnce.",
         "This mandate is not yet in force.": "Tento mandát ještě nenabyl účinnosti.",
         "This mandate has expired.": "Platnost tohoto mandátu vypršela.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tento mandát má nečitelné datum platnosti, takže nemůže nikoho zmocnit."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tento mandát má nečitelné datum platnosti, takže nemůže nikoho zmocnit.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Pouze předseda, místopředseda nebo tajemník orgánu mu může předložit rozhodnutí písemně.",
+        "These members have no Nextcloud account and cannot answer: %s": "Tito členové nemají účet Nextcloud a nemohou odpovědět: %s",
+        "The body has no active members who can answer in writing.": "Orgán nemá žádné aktivní členy, kteří mohou odpovědět písemně.",
+        "The deadline of a written round must be in the future.": "Lhůta písemného kola musí být v budoucnosti.",
+        "The decision does not exist.": "Rozhodnutí neexistuje.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Toto rozhodnutí patří k zasedání; hlasujte o něm na zasedání.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Písemně lze orgánu předložit pouze navržené nebo projednávané rozhodnutí.",
+        "Written voting round not found": "Písemné hlasovací kolo nebylo nalezeno",
+        "You are not one of the members this decision was put to.": "Nepatříte mezi členy, kterým bylo toto rozhodnutí předloženo.",
+        "This written round is closed.": "Toto písemné kolo je uzavřeno.",
+        "This stage is assigned to someone else.": "Tento krok je přidělen někomu jinému.",
+        "A return needs a reason.": "Vrácení vyžaduje odůvodnění.",
+        "An advisory stage needs the advice text.": "Poradní krok vyžaduje text stanoviska.",
+        "A return must name a step before the active one.": "Vrácení musí uvádět krok před aktivním.",
+        "Cannot open voting round: the governance body could not be read": "Hlasovací kolo nelze otevřít: orgán se nepodařilo načíst",
+        "Revote refused: round %s not found": "Opakované hlasování odmítnuto: kolo %s nebylo nalezeno",
+        "Revote refused: the referenced round is not tied": "Opakované hlasování odmítnuto: uvedené kolo neskončilo nerozhodně",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Opakované hlasování odmítnuto: rovnost hlasů v uvedeném kole se neřeší opakovaným hlasováním",
+        "Revote refused: this round has already been revoted once": "Opakované hlasování odmítnuto: o tomto kole se již jednou hlasovalo znovu"
     },
     "plurals": null
 }

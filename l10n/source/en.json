@@ -4576,7 +4576,26 @@
         "This mandate names a different delegate.": "This mandate names a different delegate.",
         "This mandate is not yet in force.": "This mandate is not yet in force.",
         "This mandate has expired.": "This mandate has expired.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "This mandate carries an unreadable validity date, so it cannot authorise anyone."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "This mandate carries an unreadable validity date, so it cannot authorise anyone.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.",
+        "These members have no Nextcloud account and cannot answer: %s": "These members have no Nextcloud account and cannot answer: %s",
+        "The body has no active members who can answer in writing.": "The body has no active members who can answer in writing.",
+        "The deadline of a written round must be in the future.": "The deadline of a written round must be in the future.",
+        "The decision does not exist.": "The decision does not exist.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "This decision belongs to a meeting; vote on it in the meeting.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Only a proposed or deliberating decision can be put to the body in writing.",
+        "Written voting round not found": "Written voting round not found",
+        "You are not one of the members this decision was put to.": "You are not one of the members this decision was put to.",
+        "This written round is closed.": "This written round is closed.",
+        "This stage is assigned to someone else.": "This stage is assigned to someone else.",
+        "A return needs a reason.": "A return needs a reason.",
+        "An advisory stage needs the advice text.": "An advisory stage needs the advice text.",
+        "A return must name a step before the active one.": "A return must name a step before the active one.",
+        "Cannot open voting round: the governance body could not be read": "Cannot open voting round: the governance body could not be read",
+        "Revote refused: round %s not found": "Revote refused: round %s not found",
+        "Revote refused: the referenced round is not tied": "Revote refused: the referenced round is not tied",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Revote refused: the referenced round's tie-break rule is not 'revote'",
+        "Revote refused: this round has already been revoted once": "Revote refused: this round has already been revoted once"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

@@ -28,6 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 
 /**
  * A user in the body's signatory scope (chair, vice-chair, secretary) puts a
@@ -62,6 +63,7 @@ class WrittenRoundOpener {
 	 * @param GovernanceScopeGuard      $scopes     The body's signatory scope.
 	 * @param ITimeFactory              $time       The clock.
 	 * @param VotingOpenedNotifier      $notifier   Tells the electorate the round opened.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly WrittenRoundStore $store,
@@ -69,8 +71,21 @@ class WrittenRoundOpener {
 		private readonly GovernanceScopeGuard $scopes,
 		private readonly ITimeFactory $time,
 		private readonly VotingOpenedNotifier $notifier,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Open a written round.
@@ -90,17 +105,22 @@ class WrittenRoundOpener {
 		$request = $this->request(params: $params, now: $now);
 
 		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory') === false) {
-			throw new AccessDeniedException(message: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.');
+			throw new AccessDeniedException(message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.'));
 		}
 
 		$decision = $this->decision(decisionId: $request['decision']);
 		$snapshot = $this->electorate->resolve(bodyId: $request['body'], day: $now);
 		if ($snapshot['unreachable'] !== []) {
-			throw new InvalidArgumentException('These members have no Nextcloud account and cannot answer: ' . implode(', ', $snapshot['unreachable']));
+			throw new InvalidArgumentException(
+				$this->translate(
+					text: 'These members have no Nextcloud account and cannot answer: %s',
+					parameters: [implode(', ', $snapshot['unreachable'])]
+				)
+			);
 		}
 
 		if ($snapshot['electorate'] === []) {
-			throw new InvalidArgumentException('The body has no active members who can answer in writing.');
+			throw new InvalidArgumentException($this->translate(text: 'The body has no active members who can answer in writing.'));
 		}
 
 		$round = [
@@ -192,7 +212,7 @@ class WrittenRoundOpener {
 		}
 
 		if ($deadline <= $now) {
-			throw new InvalidArgumentException('The deadline of a written round must be in the future.');
+			throw new InvalidArgumentException($this->translate(text: 'The deadline of a written round must be in the future.'));
 		}
 
 		return $deadline->format(DateTimeInterface::ATOM);
@@ -235,15 +255,15 @@ class WrittenRoundOpener {
 	private function decision(string $decisionId): array {
 		$decision = $this->store->find(id: $decisionId, schema: 'decision');
 		if ($decision === null) {
-			throw new InvalidArgumentException('The decision does not exist.');
+			throw new InvalidArgumentException($this->translate(text: 'The decision does not exist.'));
 		}
 
 		if ($this->store->idOf(value: ($decision['meeting'] ?? null)) !== null) {
-			throw new InvalidArgumentException('This decision belongs to a meeting; vote on it in the meeting.');
+			throw new InvalidArgumentException($this->translate(text: 'This decision belongs to a meeting; vote on it in the meeting.'));
 		}
 
 		if (in_array((string)($decision['lifecycle'] ?? ''), self::OPEN_FROM, true) === false) {
-			throw new InvalidArgumentException('Only a proposed or deliberating decision can be put to the body in writing.');
+			throw new InvalidArgumentException($this->translate(text: 'Only a proposed or deliberating decision can be put to the body in writing.'));
 		}
 
 		$decision['id'] = ($this->store->idOf(value: ($decision['id'] ?? null)) ?? $decisionId);

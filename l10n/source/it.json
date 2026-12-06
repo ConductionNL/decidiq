@@ -4605,7 +4605,26 @@
         "This mandate names a different delegate.": "Questo mandato indica un altro delegato.",
         "This mandate is not yet in force.": "Questo mandato non è ancora in vigore.",
         "This mandate has expired.": "Questo mandato è scaduto.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Questo mandato ha una data di validità illeggibile, quindi non può autorizzare nessuno."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Questo mandato ha una data di validità illeggibile, quindi non può autorizzare nessuno.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Solo il presidente, il vicepresidente o il segretario dell'organo può sottoporgli una decisione per iscritto.",
+        "These members have no Nextcloud account and cannot answer: %s": "Questi membri non hanno un account Nextcloud e non possono rispondere: %s",
+        "The body has no active members who can answer in writing.": "L'organo non ha membri attivi che possano rispondere per iscritto.",
+        "The deadline of a written round must be in the future.": "La scadenza di un turno scritto deve essere nel futuro.",
+        "The decision does not exist.": "La decisione non esiste.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Questa decisione appartiene a una riunione; votala nella riunione.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Solo una decisione proposta o in deliberazione può essere sottoposta all'organo per iscritto.",
+        "Written voting round not found": "Turno di voto scritto non trovato",
+        "You are not one of the members this decision was put to.": "Non fai parte dei membri a cui è stata sottoposta questa decisione.",
+        "This written round is closed.": "Questo turno scritto è chiuso.",
+        "This stage is assigned to someone else.": "Questa fase è assegnata a qualcun altro.",
+        "A return needs a reason.": "Una restituzione richiede una motivazione.",
+        "An advisory stage needs the advice text.": "Una fase consultiva richiede il testo del parere.",
+        "A return must name a step before the active one.": "Una restituzione deve indicare una fase precedente a quella attiva.",
+        "Cannot open voting round: the governance body could not be read": "Impossibile aprire il turno di voto: non è stato possibile leggere l'organo",
+        "Revote refused: round %s not found": "Nuova votazione rifiutata: turno %s non trovato",
+        "Revote refused: the referenced round is not tied": "Nuova votazione rifiutata: il turno indicato non è in parità",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Nuova votazione rifiutata: una parità nel turno indicato non si risolve con una nuova votazione",
+        "Revote refused: this round has already been revoted once": "Nuova votazione rifiutata: questo turno è già stato rivotato una volta"
     },
     "plurals": null
 }

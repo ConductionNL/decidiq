@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Dette mandatet nevner en annen delegat.",
         "This mandate is not yet in force.": "Dette mandatet har ikke trådt i kraft ennå.",
         "This mandate has expired.": "Dette mandatet er utløpt.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dette mandatet har en uleselig gyldighetsdato, så det kan ikke gi noen fullmakt."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dette mandatet har en uleselig gyldighetsdato, så det kan ikke gi noen fullmakt.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Bare lederen, nestlederen eller sekretæren i organet kan legge fram et vedtak skriftlig for det.",
+        "These members have no Nextcloud account and cannot answer: %s": "Disse medlemmene har ingen Nextcloud-konto og kan ikke svare: %s",
+        "The body has no active members who can answer in writing.": "Organet har ingen aktive medlemmer som kan svare skriftlig.",
+        "The deadline of a written round must be in the future.": "Fristen for en skriftlig runde må ligge i fremtiden.",
+        "The decision does not exist.": "Vedtaket finnes ikke.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Dette vedtaket hører til et møte; stem over det i møtet.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Bare et foreslått vedtak eller et vedtak under behandling kan legges fram skriftlig for organet.",
+        "Written voting round not found": "Skriftlig avstemningsrunde ikke funnet",
+        "You are not one of the members this decision was put to.": "Du er ikke blant medlemmene dette vedtaket ble lagt fram for.",
+        "This written round is closed.": "Denne skriftlige runden er lukket.",
+        "This stage is assigned to someone else.": "Dette trinnet er tildelt noen andre.",
+        "A return needs a reason.": "En tilbakesending trenger en begrunnelse.",
+        "An advisory stage needs the advice text.": "Et rådgivende trinn trenger teksten til uttalelsen.",
+        "A return must name a step before the active one.": "En tilbakesending må nevne et trinn før det aktive.",
+        "Cannot open voting round: the governance body could not be read": "Kan ikke åpne avstemningsrunden: organet kunne ikke leses",
+        "Revote refused: round %s not found": "Ny avstemning avvist: runde %s ikke funnet",
+        "Revote refused: the referenced round is not tied": "Ny avstemning avvist: den angitte runden endte ikke likt",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Ny avstemning avvist: stemmelikhet i den angitte runden avgjøres ikke ved ny avstemning",
+        "Revote refused: this round has already been revoted once": "Ny avstemning avvist: det er allerede stemt over denne runden én gang til"
     },
     "nplurals=2; plural=(n != 1);"
 )

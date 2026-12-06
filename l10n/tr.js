@@ -4594,7 +4594,26 @@ OC.L10N.register(
         "This mandate names a different delegate.": "Bu yetki farklı bir yetkiliyi gösteriyor.",
         "This mandate is not yet in force.": "Bu yetki henüz yürürlüğe girmedi.",
         "This mandate has expired.": "Bu yetkinin süresi doldu.",
-        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Bu yetkinin geçerlilik tarihi okunamıyor, bu nedenle kimseyi yetkilendiremez."
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Bu yetkinin geçerlilik tarihi okunamıyor, bu nedenle kimseyi yetkilendiremez.",
+        "Only the chair, vice-chair or secretary of the body can put a decision to it in writing.": "Bir kararı kurula yazılı olarak yalnızca kurulun başkanı, başkan yardımcısı veya sekreteri sunabilir.",
+        "These members have no Nextcloud account and cannot answer: %s": "Bu üyelerin Nextcloud hesabı yok ve yanıt veremezler: %s",
+        "The body has no active members who can answer in writing.": "Kurulun yazılı yanıt verebilecek etkin üyesi yok.",
+        "The deadline of a written round must be in the future.": "Yazılı turun son tarihi gelecekte olmalıdır.",
+        "The decision does not exist.": "Karar mevcut değil.",
+        "This decision belongs to a meeting; vote on it in the meeting.": "Bu karar bir toplantıya ait; toplantıda oylayın.",
+        "Only a proposed or deliberating decision can be put to the body in writing.": "Kurula yazılı olarak yalnızca önerilmiş veya görüşülmekte olan bir karar sunulabilir.",
+        "Written voting round not found": "Yazılı oylama turu bulunamadı",
+        "You are not one of the members this decision was put to.": "Bu kararın sunulduğu üyeler arasında değilsiniz.",
+        "This written round is closed.": "Bu yazılı tur kapandı.",
+        "This stage is assigned to someone else.": "Bu adım başka birine atanmış.",
+        "A return needs a reason.": "Bir iade için gerekçe gerekir.",
+        "An advisory stage needs the advice text.": "Bir danışma adımı için görüş metni gerekir.",
+        "A return must name a step before the active one.": "Bir iade, etkin adımdan önceki bir adımı belirtmelidir.",
+        "Cannot open voting round: the governance body could not be read": "Oylama turu açılamıyor: kurul okunamadı",
+        "Revote refused: round %s not found": "Yeniden oylama reddedildi: %s turu bulunamadı",
+        "Revote refused: the referenced round is not tied": "Yeniden oylama reddedildi: belirtilen tur berabere bitmedi",
+        "Revote refused: the referenced round's tie-break rule is not 'revote'": "Yeniden oylama reddedildi: belirtilen turdaki eşitlik yeniden oylamayla çözülmez",
+        "Revote refused: this round has already been revoted once": "Yeniden oylama reddedildi: bu tur zaten bir kez yeniden oylandı"
     },
     "nplurals=1; plural=0;"
 )
