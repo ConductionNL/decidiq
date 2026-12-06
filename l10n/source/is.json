@@ -4799,7 +4799,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Þú ert ekki í neinum flokki og getur því ekki deilt með flokki.",
         "To share with the whole body, the document must belong to a meeting.": "Til að deila með allri stjórnareiningunni verður skjalið að tilheyra fundi.",
         "The quote can be at most %s characters.": "Tilvitnunin má vera að hámarki %s stafir.",
-        "The note can be at most %s characters.": "Minnismiðinn má vera að hámarki %s stafir."
+        "The note can be at most %s characters.": "Minnismiðinn má vera að hámarki %s stafir.",
+        "Options can only be given for a ranked-choice round": "Aðeins er hægt að gefa upp valkosti í forgangsröðunarkosningu",
+        "In a ranked-choice round the chair cannot break a tie": "Í forgangsröðunarkosningu getur formaður ekki skorið úr jöfnum atkvæðum",
+        "A ranked-choice round needs at least two options": "Forgangsröðunarkosning þarf að minnsta kosti tvo valkosti",
+        "A ranked-choice round can have at most twenty options": "Forgangsröðunarkosning getur haft að hámarki tuttugu valkosti",
+        "Every option of a ranked-choice round needs its own key": "Hver valkostur í forgangsröðunarkosningu þarf sinn eigin lykil",
+        "A ranking can only be cast on a ranked-choice round": "Aðeins er hægt að greiða röðun í forgangsröðunarkosningu",
+        "Every option must be ranked exactly once": "Raða þarf hverjum valkosti nákvæmlega einu sinni",
+        "Every option of a ranked-choice round needs a key and a label": "Hver valkostur í forgangsröðunarkosningu þarf lykil og heiti"
     },
     "plurals": null
 }

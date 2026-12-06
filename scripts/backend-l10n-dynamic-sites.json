@@ -448,6 +448,10 @@
 		"lib/Service/MultilingualReconciliationService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/VotingErrorResponder.php::refusal::$text": {
+			"source": "tree",
+			"from": "the literal messages of the refusals the voting services throw in lib/Service (a message built at runtime has no catalogue entry and stays English)"
 		}
 	}
 }

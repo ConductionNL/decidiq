@@ -4774,7 +4774,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Nie ste členom žiadnej frakcie, takže s frakciou zdieľať nemôžete.",
         "To share with the whole body, the document must belong to a meeting.": "Na zdieľanie s celým orgánom musí dokument patriť k zasadnutiu.",
         "The quote can be at most %s characters.": "Citát môže mať najviac %s znakov.",
-        "The note can be at most %s characters.": "Poznámka môže mať najviac %s znakov."
+        "The note can be at most %s characters.": "Poznámka môže mať najviac %s znakov.",
+        "Options can only be given for a ranked-choice round": "Možnosti možno zadať iba pri hlasovaní podľa poradia",
+        "In a ranked-choice round the chair cannot break a tie": "Pri hlasovaní podľa poradia nemôže predseda rozhodnúť rovnosť hlasov",
+        "A ranked-choice round needs at least two options": "Hlasovanie podľa poradia potrebuje aspoň dve možnosti",
+        "A ranked-choice round can have at most twenty options": "Hlasovanie podľa poradia môže mať najviac dvadsať možností",
+        "Every option of a ranked-choice round needs its own key": "Každá možnosť hlasovania podľa poradia potrebuje vlastný kľúč",
+        "A ranking can only be cast on a ranked-choice round": "Poradie možno odovzdať iba pri hlasovaní podľa poradia",
+        "Every option must be ranked exactly once": "Každá možnosť musí byť zoradená práve raz",
+        "Every option of a ranked-choice round needs a key and a label": "Každá možnosť hlasovania podľa poradia potrebuje kľúč a označenie"
     },
     "plurals": null
 }

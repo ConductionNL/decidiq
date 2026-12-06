@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Níl tú i do bhall d'fhraicsiún, mar sin ní féidir leat comhroinnt le fraicsiún.",
         "To share with the whole body, the document must belong to a meeting.": "Chun comhroinnt leis an gcomhlacht ar fad, caithfidh an doiciméad a bheith ag cruinniú.",
         "The quote can be at most %s characters.": "Ní féidir níos mó ná %s carachtar a bheith sa sliocht.",
-        "The note can be at most %s characters.": "Ní féidir níos mó ná %s carachtar a bheith sa nóta."
+        "The note can be at most %s characters.": "Ní féidir níos mó ná %s carachtar a bheith sa nóta.",
+        "Options can only be given for a ranked-choice round": "Ní féidir roghanna a thabhairt ach do vótáil rangaithe",
+        "In a ranked-choice round the chair cannot break a tie": "I vótáil rangaithe ní féidir leis an gcathaoirleach comhionannas a réiteach",
+        "A ranked-choice round needs at least two options": "Teastaíonn dhá rogha ar a laghad ó vótáil rangaithe",
+        "A ranked-choice round can have at most twenty options": "Ní féidir níos mó ná fiche rogha a bheith i vótáil rangaithe",
+        "Every option of a ranked-choice round needs its own key": "Teastaíonn a heochair féin ó gach rogha i vótáil rangaithe",
+        "A ranking can only be cast on a ranked-choice round": "Ní féidir rangú a chaitheamh ach i vótáil rangaithe",
+        "Every option must be ranked exactly once": "Caithfear gach rogha a rangú díreach uair amháin",
+        "Every option of a ranked-choice round needs a key and a label": "Teastaíonn eochair agus lipéad ó gach rogha i vótáil rangaithe"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

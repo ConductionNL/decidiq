@@ -4759,7 +4759,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "No sou membre de cap grup municipal, així que no podeu compartir-ho amb cap.",
         "To share with the whole body, the document must belong to a meeting.": "Per compartir-ho amb tot l'òrgan, el document ha de pertànyer a una reunió.",
         "The quote can be at most %s characters.": "La cita pot tenir com a màxim %s caràcters.",
-        "The note can be at most %s characters.": "La nota pot tenir com a màxim %s caràcters."
+        "The note can be at most %s characters.": "La nota pot tenir com a màxim %s caràcters.",
+        "Options can only be given for a ranked-choice round": "Només es poden indicar opcions en una votació per ordre de preferència",
+        "In a ranked-choice round the chair cannot break a tie": "En una votació per ordre de preferència el president no pot desfer un empat",
+        "A ranked-choice round needs at least two options": "Una votació per ordre de preferència necessita com a mínim dues opcions",
+        "A ranked-choice round can have at most twenty options": "Una votació per ordre de preferència pot tenir com a màxim vint opcions",
+        "Every option of a ranked-choice round needs its own key": "Cada opció d'una votació per ordre de preferència necessita la seva pròpia clau",
+        "A ranking can only be cast on a ranked-choice round": "Només es pot emetre una classificació en una votació per ordre de preferència",
+        "Every option must be ranked exactly once": "Cada opció s'ha de classificar exactament una vegada",
+        "Every option of a ranked-choice round needs a key and a label": "Cada opció d'una votació per ordre de preferència necessita una clau i una etiqueta"
     },
     "nplurals=2; plural=(n != 1);"
 )

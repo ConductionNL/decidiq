@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Et ole minkään ryhmittymän jäsen, joten et voi jakaa ryhmittymän kanssa.",
         "To share with the whole body, the document must belong to a meeting.": "Jotta voit jakaa koko toimielimen kanssa, asiakirjan on kuuluttava kokoukseen.",
         "The quote can be at most %s characters.": "Lainaus voi olla enintään %s merkkiä.",
-        "The note can be at most %s characters.": "Muistilappu voi olla enintään %s merkkiä."
+        "The note can be at most %s characters.": "Muistilappu voi olla enintään %s merkkiä.",
+        "Options can only be given for a ranked-choice round": "Vaihtoehtoja voi antaa vain etusijaäänestykseen",
+        "In a ranked-choice round the chair cannot break a tie": "Etusijaäänestyksessä puheenjohtaja ei voi ratkaista tasatilannetta",
+        "A ranked-choice round needs at least two options": "Etusijaäänestys tarvitsee vähintään kaksi vaihtoehtoa",
+        "A ranked-choice round can have at most twenty options": "Etusijaäänestyksessä voi olla enintään kaksikymmentä vaihtoehtoa",
+        "Every option of a ranked-choice round needs its own key": "Jokainen etusijaäänestyksen vaihtoehto tarvitsee oman avaimen",
+        "A ranking can only be cast on a ranked-choice round": "Järjestyksen voi antaa vain etusijaäänestyksessä",
+        "Every option must be ranked exactly once": "Jokainen vaihtoehto on asetettava järjestykseen tasan kerran",
+        "Every option of a ranked-choice round needs a key and a label": "Jokainen etusijaäänestyksen vaihtoehto tarvitsee avaimen ja nimen"
     },
     "nplurals=2; plural=(n != 1);"
 )

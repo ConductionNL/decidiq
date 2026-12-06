@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Sie sind kein Mitglied einer Fraktion und können daher nicht mit einer Fraktion teilen.",
         "To share with the whole body, the document must belong to a meeting.": "Um mit dem gesamten Gremium zu teilen, muss das Dokument zu einer Sitzung gehören.",
         "The quote can be at most %s characters.": "Das Zitat darf höchstens %s Zeichen lang sein.",
-        "The note can be at most %s characters.": "Die Haftnotiz darf höchstens %s Zeichen lang sein."
+        "The note can be at most %s characters.": "Die Haftnotiz darf höchstens %s Zeichen lang sein.",
+        "Options can only be given for a ranked-choice round": "Optionen können nur für eine Rangfolgeabstimmung angegeben werden",
+        "In a ranked-choice round the chair cannot break a tie": "Bei einer Rangfolgeabstimmung kann der Vorsitz keinen Stichentscheid treffen",
+        "A ranked-choice round needs at least two options": "Eine Rangfolgeabstimmung braucht mindestens zwei Optionen",
+        "A ranked-choice round can have at most twenty options": "Eine Rangfolgeabstimmung kann höchstens zwanzig Optionen haben",
+        "Every option of a ranked-choice round needs its own key": "Jede Option einer Rangfolgeabstimmung braucht einen eigenen Schlüssel",
+        "A ranking can only be cast on a ranked-choice round": "Eine Rangfolge kann nur bei einer Rangfolgeabstimmung abgegeben werden",
+        "Every option must be ranked exactly once": "Jede Option muss genau einmal eingestuft werden",
+        "Every option of a ranked-choice round needs a key and a label": "Jede Option einer Rangfolgeabstimmung braucht einen Schlüssel und eine Bezeichnung"
     },
     "nplurals=2; plural=(n != 1);"
 )

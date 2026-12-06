@@ -578,7 +578,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Bir hizbin üyesi olmadığınız için hizipte paylaşamazsınız.",
         "To share with the whole body, the document must belong to a meeting.": "Tüm organla paylaşmak için belgenin bir toplantıya ait olması gerekir.",
         "The quote can be at most %s characters.": "Alıntı en fazla %s karakter olabilir.",
-        "The note can be at most %s characters.": "Not en fazla %s karakter olabilir."
+        "The note can be at most %s characters.": "Not en fazla %s karakter olabilir.",
+        "Options can only be given for a ranked-choice round": "Seçenekler yalnızca sıralamalı oylamada verilebilir",
+        "In a ranked-choice round the chair cannot break a tie": "Sıralamalı oylamada başkan eşitliği bozamaz",
+        "A ranked-choice round needs at least two options": "Sıralamalı oylama en az iki seçenek gerektirir",
+        "A ranked-choice round can have at most twenty options": "Sıralamalı oylamada en fazla yirmi seçenek olabilir",
+        "Every option of a ranked-choice round needs its own key": "Sıralamalı oylamanın her seçeneğinin kendi anahtarı olmalı",
+        "A ranking can only be cast on a ranked-choice round": "Sıralama yalnızca sıralamalı oylamada verilebilir",
+        "Every option must be ranked exactly once": "Her seçenek tam olarak bir kez sıralanmalı",
+        "Every option of a ranked-choice round needs a key and a label": "Sıralamalı oylamanın her seçeneğinin bir anahtarı ve etiketi olmalı"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

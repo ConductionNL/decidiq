@@ -579,7 +579,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Δεν είστε μέλος παράταξης, οπότε δεν μπορείτε να το μοιραστείτε με παράταξη.",
         "To share with the whole body, the document must belong to a meeting.": "Για να το μοιραστείτε με ολόκληρο το όργανο, το έγγραφο πρέπει να ανήκει σε συνεδρίαση.",
         "The quote can be at most %s characters.": "Το απόσπασμα μπορεί να έχει έως %s χαρακτήρες.",
-        "The note can be at most %s characters.": "Το σημείωμα μπορεί να έχει έως %s χαρακτήρες."
+        "The note can be at most %s characters.": "Το σημείωμα μπορεί να έχει έως %s χαρακτήρες.",
+        "Options can only be given for a ranked-choice round": "Επιλογές μπορούν να δοθούν μόνο σε ψηφοφορία κατάταξης",
+        "In a ranked-choice round the chair cannot break a tie": "Σε ψηφοφορία κατάταξης ο πρόεδρος δεν μπορεί να λύσει την ισοψηφία",
+        "A ranked-choice round needs at least two options": "Μια ψηφοφορία κατάταξης χρειάζεται τουλάχιστον δύο επιλογές",
+        "A ranked-choice round can have at most twenty options": "Μια ψηφοφορία κατάταξης μπορεί να έχει έως είκοσι επιλογές",
+        "Every option of a ranked-choice round needs its own key": "Κάθε επιλογή ψηφοφορίας κατάταξης χρειάζεται δικό της κλειδί",
+        "A ranking can only be cast on a ranked-choice round": "Κατάταξη μπορεί να δοθεί μόνο σε ψηφοφορία κατάταξης",
+        "Every option must be ranked exactly once": "Κάθε επιλογή πρέπει να καταταχθεί ακριβώς μία φορά",
+        "Every option of a ranked-choice round needs a key and a label": "Κάθε επιλογή ψηφοφορίας κατάταξης χρειάζεται κλειδί και ετικέτα"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -4803,7 +4803,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Jūs neesat nevienas frakcijas biedrs, tāpēc nevarat kopīgot ar frakciju.",
         "To share with the whole body, the document must belong to a meeting.": "Lai kopīgotu ar visu institūciju, dokumentam jāpieder sanāksmei.",
         "The quote can be at most %s characters.": "Citātā var būt ne vairāk kā %s rakstzīmes.",
-        "The note can be at most %s characters.": "Līmlapiņā var būt ne vairāk kā %s rakstzīmes."
+        "The note can be at most %s characters.": "Līmlapiņā var būt ne vairāk kā %s rakstzīmes.",
+        "Options can only be given for a ranked-choice round": "Iespējas var norādīt tikai ranžētajā balsojumā",
+        "In a ranked-choice round the chair cannot break a tie": "Ranžētajā balsojumā sēdes vadītājs nevar izšķirt neizšķirtu",
+        "A ranked-choice round needs at least two options": "Ranžētajam balsojumam vajag vismaz divas iespējas",
+        "A ranked-choice round can have at most twenty options": "Ranžētajā balsojumā var būt ne vairāk kā divdesmit iespēju",
+        "Every option of a ranked-choice round needs its own key": "Katrai ranžētā balsojuma iespējai vajag savu atslēgu",
+        "A ranking can only be cast on a ranked-choice round": "Ranžējumu var nodot tikai ranžētajā balsojumā",
+        "Every option must be ranked exactly once": "Katra iespēja jāranžē tieši vienu reizi",
+        "Every option of a ranked-choice round needs a key and a label": "Katrai ranžētā balsojuma iespējai vajag atslēgu un nosaukumu"
     },
     "plurals": null
 }

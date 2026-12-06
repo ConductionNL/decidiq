@@ -580,7 +580,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Nesate jokios frakcijos narys, todėl negalite bendrinti su frakcija.",
         "To share with the whole body, the document must belong to a meeting.": "Norint bendrinti su visu organu, dokumentas turi priklausyti susirinkimui.",
         "The quote can be at most %s characters.": "Citata gali būti ne ilgesnė nei %s simbolių.",
-        "The note can be at most %s characters.": "Lapelis gali būti ne ilgesnis nei %s simbolių."
+        "The note can be at most %s characters.": "Lapelis gali būti ne ilgesnis nei %s simbolių.",
+        "Options can only be given for a ranked-choice round": "Parinktis galima nurodyti tik reitinginiam balsavimui",
+        "In a ranked-choice round the chair cannot break a tie": "Reitinginiame balsavime pirmininkas negali išspręsti lygiųjų",
+        "A ranked-choice round needs at least two options": "Reitinginiam balsavimui reikia bent dviejų parinkčių",
+        "A ranked-choice round can have at most twenty options": "Reitinginiame balsavime gali būti ne daugiau kaip dvidešimt parinkčių",
+        "Every option of a ranked-choice round needs its own key": "Kiekvienai reitinginio balsavimo parinkčiai reikia savo rakto",
+        "A ranking can only be cast on a ranked-choice round": "Reitingą galima pateikti tik reitinginiame balsavime",
+        "Every option must be ranked exactly once": "Kiekvieną parinktį reikia surikiuoti lygiai vieną kartą",
+        "Every option of a ranked-choice round needs a key and a label": "Kiekvienai reitinginio balsavimo parinkčiai reikia rakto ir pavadinimo"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

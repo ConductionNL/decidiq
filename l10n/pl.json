@@ -578,7 +578,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Nie należysz do żadnej frakcji, więc nie możesz udostępnić frakcji.",
         "To share with the whole body, the document must belong to a meeting.": "Aby udostępnić całemu organowi, dokument musi należeć do spotkania.",
         "The quote can be at most %s characters.": "Cytat może mieć najwyżej %s znaków.",
-        "The note can be at most %s characters.": "Karteczka może mieć najwyżej %s znaków."
+        "The note can be at most %s characters.": "Karteczka może mieć najwyżej %s znaków.",
+        "Options can only be given for a ranked-choice round": "Opcje można podać tylko dla głosowania rankingowego",
+        "In a ranked-choice round the chair cannot break a tie": "W głosowaniu rankingowym przewodniczący nie może rozstrzygnąć remisu",
+        "A ranked-choice round needs at least two options": "Głosowanie rankingowe wymaga co najmniej dwóch opcji",
+        "A ranked-choice round can have at most twenty options": "Głosowanie rankingowe może mieć najwyżej dwadzieścia opcji",
+        "Every option of a ranked-choice round needs its own key": "Każda opcja głosowania rankingowego potrzebuje własnego klucza",
+        "A ranking can only be cast on a ranked-choice round": "Ranking można oddać tylko w głosowaniu rankingowym",
+        "Every option must be ranked exactly once": "Każdą opcję trzeba uszeregować dokładnie raz",
+        "Every option of a ranked-choice round needs a key and a label": "Każda opcja głosowania rankingowego potrzebuje klucza i etykiety"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

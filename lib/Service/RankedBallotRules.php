@@ -92,7 +92,7 @@ class RankedBallotRules {
 		}
 
 		if ($tieBreakRule === 'chair-decides') {
-			throw new InvalidArgumentException(message: 'A ranked-choice round cannot use the tie-break rule chair-decides');
+			throw new InvalidArgumentException(message: 'In a ranked-choice round the chair cannot break a tie');
 		}
 
 		if (count($options) < self::MIN_OPTIONS) {

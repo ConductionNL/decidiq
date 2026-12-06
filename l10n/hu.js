@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Nem tagja egyetlen frakciónak sem, ezért frakcióval nem oszthatja meg.",
         "To share with the whole body, the document must belong to a meeting.": "A teljes testülettel való megosztáshoz a dokumentumnak egy üléshez kell tartoznia.",
         "The quote can be at most %s characters.": "Az idézet legfeljebb %s karakter lehet.",
-        "The note can be at most %s characters.": "A jegyzet legfeljebb %s karakter lehet."
+        "The note can be at most %s characters.": "A jegyzet legfeljebb %s karakter lehet.",
+        "Options can only be given for a ranked-choice round": "Lehetőségeket csak rangsoroló szavazáshoz lehet megadni",
+        "In a ranked-choice round the chair cannot break a tie": "Rangsoroló szavazásnál az elnök nem döntheti el a szavazategyenlőséget",
+        "A ranked-choice round needs at least two options": "A rangsoroló szavazáshoz legalább két lehetőség kell",
+        "A ranked-choice round can have at most twenty options": "A rangsoroló szavazásnak legfeljebb húsz lehetősége lehet",
+        "Every option of a ranked-choice round needs its own key": "A rangsoroló szavazás minden lehetőségének saját kulcs kell",
+        "A ranking can only be cast on a ranked-choice round": "Rangsort csak rangsoroló szavazásban lehet leadni",
+        "Every option must be ranked exactly once": "Minden lehetőséget pontosan egyszer kell rangsorolni",
+        "Every option of a ranked-choice round needs a key and a label": "A rangsoroló szavazás minden lehetőségének kulcs és címke kell"
     },
     "nplurals=2; plural=(n != 1);"
 )

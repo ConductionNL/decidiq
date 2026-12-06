@@ -4759,7 +4759,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "You are not a member of a faction, so you cannot share with one.",
         "To share with the whole body, the document must belong to a meeting.": "To share with the whole body, the document must belong to a meeting.",
         "The quote can be at most %s characters.": "The quote can be at most %s characters.",
-        "The note can be at most %s characters.": "The note can be at most %s characters."
+        "The note can be at most %s characters.": "The note can be at most %s characters.",
+        "Options can only be given for a ranked-choice round": "Options can only be given for a ranked-choice round",
+        "In a ranked-choice round the chair cannot break a tie": "In a ranked-choice round the chair cannot break a tie",
+        "A ranked-choice round needs at least two options": "A ranked-choice round needs at least two options",
+        "A ranked-choice round can have at most twenty options": "A ranked-choice round can have at most twenty options",
+        "Every option of a ranked-choice round needs its own key": "Every option of a ranked-choice round needs its own key",
+        "A ranking can only be cast on a ranked-choice round": "A ranking can only be cast on a ranked-choice round",
+        "Every option must be ranked exactly once": "Every option must be ranked exactly once",
+        "Every option of a ranked-choice round needs a key and a label": "Every option of a ranked-choice round needs a key and a label"
     },
     "nplurals=2; plural=(n != 1);"
 )

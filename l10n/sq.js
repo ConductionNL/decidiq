@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Nuk jeni anëtar i asnjë fraksioni, prandaj nuk mund të ndani me një fraksion.",
         "To share with the whole body, the document must belong to a meeting.": "Për ta ndarë me të gjithë organin, dokumenti duhet t'i përkasë një mbledhjeje.",
         "The quote can be at most %s characters.": "Citati mund të ketë deri në %s karaktere.",
-        "The note can be at most %s characters.": "Shënimi mund të ketë deri në %s karaktere."
+        "The note can be at most %s characters.": "Shënimi mund të ketë deri në %s karaktere.",
+        "Options can only be given for a ranked-choice round": "Opsionet mund të jepen vetëm për një votim me renditje",
+        "In a ranked-choice round the chair cannot break a tie": "Në një votim me renditje kryetari nuk mund ta zgjidhë barazimin",
+        "A ranked-choice round needs at least two options": "Një votim me renditje ka nevojë për të paktën dy opsione",
+        "A ranked-choice round can have at most twenty options": "Një votim me renditje mund të ketë deri në njëzet opsione",
+        "Every option of a ranked-choice round needs its own key": "Çdo opsion i një votimi me renditje ka nevojë për çelësin e vet",
+        "A ranking can only be cast on a ranked-choice round": "Një renditje mund të jepet vetëm në një votim me renditje",
+        "Every option must be ranked exactly once": "Çdo opsion duhet renditur saktësisht një herë",
+        "Every option of a ranked-choice round needs a key and a label": "Çdo opsion i një votimi me renditje ka nevojë për një çelës dhe një etiketë"
     },
     "nplurals=2; plural=(n != 1);"
 )

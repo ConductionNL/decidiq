@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Du er ikke medlem af en fraktion, så du kan ikke dele med en.",
         "To share with the whole body, the document must belong to a meeting.": "For at dele med hele organet skal dokumentet høre til et møde.",
         "The quote can be at most %s characters.": "Citatet må højst være på %s tegn.",
-        "The note can be at most %s characters.": "Noten må højst være på %s tegn."
+        "The note can be at most %s characters.": "Noten må højst være på %s tegn.",
+        "Options can only be given for a ranked-choice round": "Valgmuligheder kan kun angives ved en rangordningsafstemning",
+        "In a ranked-choice round the chair cannot break a tie": "Ved en rangordningsafstemning kan formanden ikke afgøre stemmelighed",
+        "A ranked-choice round needs at least two options": "En rangordningsafstemning skal have mindst to valgmuligheder",
+        "A ranked-choice round can have at most twenty options": "En rangordningsafstemning kan højst have tyve valgmuligheder",
+        "Every option of a ranked-choice round needs its own key": "Hver valgmulighed i en rangordningsafstemning skal have sin egen nøgle",
+        "A ranking can only be cast on a ranked-choice round": "En rangordning kan kun afgives ved en rangordningsafstemning",
+        "Every option must be ranked exactly once": "Hver valgmulighed skal rangordnes præcis én gang",
+        "Every option of a ranked-choice round needs a key and a label": "Hver valgmulighed i en rangordningsafstemning skal have en nøgle og en etiket"
     },
     "nplurals=2; plural=(n != 1);"
 )

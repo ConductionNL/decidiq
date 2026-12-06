@@ -572,7 +572,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Du er ikke medlem av en fraksjon, så du kan ikke dele med en.",
         "To share with the whole body, the document must belong to a meeting.": "For å dele med hele organet må dokumentet høre til et møte.",
         "The quote can be at most %s characters.": "Sitatet kan være på høyst %s tegn.",
-        "The note can be at most %s characters.": "Lappen kan være på høyst %s tegn."
+        "The note can be at most %s characters.": "Lappen kan være på høyst %s tegn.",
+        "Options can only be given for a ranked-choice round": "Alternativer kan bare angis for en rangeringsavstemning",
+        "In a ranked-choice round the chair cannot break a tie": "I en rangeringsavstemning kan ikke lederen avgjøre stemmelikhet",
+        "A ranked-choice round needs at least two options": "En rangeringsavstemning trenger minst to alternativer",
+        "A ranked-choice round can have at most twenty options": "En rangeringsavstemning kan ha høyst tjue alternativer",
+        "Every option of a ranked-choice round needs its own key": "Hvert alternativ i en rangeringsavstemning trenger sin egen nøkkel",
+        "A ranking can only be cast on a ranked-choice round": "En rangering kan bare avgis i en rangeringsavstemning",
+        "Every option must be ranked exactly once": "Hvert alternativ må rangeres nøyaktig én gang",
+        "Every option of a ranked-choice round needs a key and a label": "Hvert alternativ i en rangeringsavstemning trenger en nøkkel og en etikett"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

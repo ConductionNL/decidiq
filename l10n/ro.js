@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Nu sunteți membru al unei facțiuni, deci nu puteți partaja cu una.",
         "To share with the whole body, the document must belong to a meeting.": "Pentru a partaja cu întregul organ, documentul trebuie să aparțină unei ședințe.",
         "The quote can be at most %s characters.": "Citatul poate avea cel mult %s caractere.",
-        "The note can be at most %s characters.": "Nota poate avea cel mult %s caractere."
+        "The note can be at most %s characters.": "Nota poate avea cel mult %s caractere.",
+        "Options can only be given for a ranked-choice round": "Opțiunile pot fi date doar pentru un vot prin clasament",
+        "In a ranked-choice round the chair cannot break a tie": "La un vot prin clasament președintele nu poate departaja o egalitate",
+        "A ranked-choice round needs at least two options": "Un vot prin clasament are nevoie de cel puțin două opțiuni",
+        "A ranked-choice round can have at most twenty options": "Un vot prin clasament poate avea cel mult douăzeci de opțiuni",
+        "Every option of a ranked-choice round needs its own key": "Fiecare opțiune a unui vot prin clasament are nevoie de o cheie proprie",
+        "A ranking can only be cast on a ranked-choice round": "Un clasament poate fi exprimat doar la un vot prin clasament",
+        "Every option must be ranked exactly once": "Fiecare opțiune trebuie clasată exact o dată",
+        "Every option of a ranked-choice round needs a key and a label": "Fiecare opțiune a unui vot prin clasament are nevoie de o cheie și o etichetă"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

@@ -4770,7 +4770,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Du är inte medlem i någon partigrupp och kan därför inte dela med en.",
         "To share with the whole body, the document must belong to a meeting.": "För att dela med hela organet måste dokumentet höra till ett möte.",
         "The quote can be at most %s characters.": "Citatet får vara högst %s tecken.",
-        "The note can be at most %s characters.": "Lappen får vara högst %s tecken."
+        "The note can be at most %s characters.": "Lappen får vara högst %s tecken.",
+        "Options can only be given for a ranked-choice round": "Alternativ kan bara anges för en rangordningsomröstning",
+        "In a ranked-choice round the chair cannot break a tie": "I en rangordningsomröstning kan ordföranden inte avgöra lika röstetal",
+        "A ranked-choice round needs at least two options": "En rangordningsomröstning behöver minst två alternativ",
+        "A ranked-choice round can have at most twenty options": "En rangordningsomröstning kan ha högst tjugo alternativ",
+        "Every option of a ranked-choice round needs its own key": "Varje alternativ i en rangordningsomröstning behöver en egen nyckel",
+        "A ranking can only be cast on a ranked-choice round": "En rangordning kan bara lämnas i en rangordningsomröstning",
+        "Every option must be ranked exactly once": "Varje alternativ måste rangordnas exakt en gång",
+        "Every option of a ranked-choice round needs a key and a label": "Varje alternativ i en rangordningsomröstning behöver en nyckel och en etikett"
     },
     "plurals": null
 }

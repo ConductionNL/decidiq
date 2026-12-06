@@ -4788,7 +4788,15 @@ OC.L10N.register(
         "You are not a member of a faction, so you cannot share with one.": "Te ei kuulu ühtegi fraktsiooni, seega ei saa te fraktsiooniga jagada.",
         "To share with the whole body, the document must belong to a meeting.": "Kogu organiga jagamiseks peab dokument kuuluma koosoleku juurde.",
         "The quote can be at most %s characters.": "Tsitaat võib olla kuni %s märki.",
-        "The note can be at most %s characters.": "Märge võib olla kuni %s märki."
+        "The note can be at most %s characters.": "Märge võib olla kuni %s märki.",
+        "Options can only be given for a ranked-choice round": "Valikuid saab anda ainult järjestushääletusele",
+        "In a ranked-choice round the chair cannot break a tie": "Järjestushääletusel ei saa juhataja viiki otsustada",
+        "A ranked-choice round needs at least two options": "Järjestushääletusel peab olema vähemalt kaks valikut",
+        "A ranked-choice round can have at most twenty options": "Järjestushääletusel võib olla kuni kakskümmend valikut",
+        "Every option of a ranked-choice round needs its own key": "Järjestushääletuse igal valikul peab olema oma võti",
+        "A ranking can only be cast on a ranked-choice round": "Järjestust saab anda ainult järjestushääletusel",
+        "Every option must be ranked exactly once": "Iga valik tuleb järjestada täpselt üks kord",
+        "Every option of a ranked-choice round needs a key and a label": "Järjestushääletuse igal valikul peab olema võti ja nimetus"
     },
     "nplurals=2; plural=(n != 1);"
 )

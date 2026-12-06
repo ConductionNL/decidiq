@@ -4778,7 +4778,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Niste član nobene frakcije, zato ne morete deliti s frakcijo.",
         "To share with the whole body, the document must belong to a meeting.": "Za deljenje s celotnim organom mora dokument pripadati seji.",
         "The quote can be at most %s characters.": "Navedek ima lahko največ %s znakov.",
-        "The note can be at most %s characters.": "Lepljivka ima lahko največ %s znakov."
+        "The note can be at most %s characters.": "Lepljivka ima lahko največ %s znakov.",
+        "Options can only be given for a ranked-choice round": "Možnosti je mogoče podati le pri glasovanju z razvrščanjem",
+        "In a ranked-choice round the chair cannot break a tie": "Pri glasovanju z razvrščanjem predsednik ne more odločiti o neodločenem izidu",
+        "A ranked-choice round needs at least two options": "Glasovanje z razvrščanjem potrebuje vsaj dve možnosti",
+        "A ranked-choice round can have at most twenty options": "Glasovanje z razvrščanjem ima lahko največ dvajset možnosti",
+        "Every option of a ranked-choice round needs its own key": "Vsaka možnost glasovanja z razvrščanjem potrebuje svoj ključ",
+        "A ranking can only be cast on a ranked-choice round": "Razvrstitev je mogoče oddati le pri glasovanju z razvrščanjem",
+        "Every option must be ranked exactly once": "Vsako možnost je treba razvrstiti natanko enkrat",
+        "Every option of a ranked-choice round needs a key and a label": "Vsaka možnost glasovanja z razvrščanjem potrebuje ključ in oznako"
     },
     "plurals": null
 }

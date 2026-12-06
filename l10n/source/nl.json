@@ -5169,7 +5169,15 @@
         "You are not a member of a faction, so you cannot share with one.": "Je bent geen lid van een fractie, dus je kunt niet met een fractie delen.",
         "To share with the whole body, the document must belong to a meeting.": "Om met het hele orgaan te delen, moet het document bij een vergadering horen.",
         "The quote can be at most %s characters.": "Het citaat mag maximaal %s tekens lang zijn.",
-        "The note can be at most %s characters.": "De notitie mag maximaal %s tekens lang zijn."
+        "The note can be at most %s characters.": "De notitie mag maximaal %s tekens lang zijn.",
+        "Options can only be given for a ranked-choice round": "Opties kunnen alleen bij een rangordestemming worden opgegeven",
+        "In a ranked-choice round the chair cannot break a tie": "Bij een rangordestemming beslist de voorzitter niet bij staking van stemmen",
+        "A ranked-choice round needs at least two options": "Een rangordestemming heeft minstens twee opties nodig",
+        "A ranked-choice round can have at most twenty options": "Een rangordestemming kan hoogstens twintig opties hebben",
+        "Every option of a ranked-choice round needs its own key": "Elke optie van een rangordestemming heeft een eigen sleutel nodig",
+        "A ranking can only be cast on a ranked-choice round": "Een rangorde kan alleen bij een rangordestemming worden uitgebracht",
+        "Every option must be ranked exactly once": "Elke optie moet precies één keer worden gerangschikt",
+        "Every option of a ranked-choice round needs a key and a label": "Elke optie van een rangordestemming heeft een sleutel en een label nodig"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
