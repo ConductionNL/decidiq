@@ -4832,7 +4832,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Аб'ём павінен быць document, item або decision.",
         "This ground is no longer in use. Choose another ground.": "Гэтая падстава больш не выкарыстоўваецца. Выберыце іншую падставу.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Гэтую падставу павінна зацвердзіць калегія, перш чым абмежаванне можна будзе зняць.",
-        "This restriction is no longer in force.": "Гэта абмежаванне больш не дзейнічае."
+        "This restriction is no longer in force.": "Гэта абмежаванне больш не дзейнічае.",
+        "Motion not found": "Прапанова не знойдзена",
+        "The motion text can no longer be changed": "Тэкст прапановы больш нельга змяніць",
+        "The passage has changed since this recommendation was made": "Фрагмент змяніўся з таго часу, як была дадзена гэтая рэкамендацыя",
+        "This recommendation has already been decided": "Па гэтай рэкамендацыі ўжо прынята рашэнне",
+        "This recommendation is already in the motion text": "Гэтая рэкамендацыя ўжо ёсць у тэксце прапановы",
+        "This recommendation names no passage to replace": "Гэтая рэкамендацыя не ўказвае фрагмент для замены"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

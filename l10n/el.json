@@ -653,7 +653,13 @@
         "The scope must be document, item or decision.": "Η εμβέλεια πρέπει να είναι document, item ή decision.",
         "This ground is no longer in use. Choose another ground.": "Αυτός ο λόγος δεν χρησιμοποιείται πια. Επιλέξτε άλλον λόγο.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Αυτός ο λόγος πρέπει να επικυρωθεί από το σώμα πριν αρθεί ο περιορισμός.",
-        "This restriction is no longer in force.": "Αυτός ο περιορισμός δεν ισχύει πια."
+        "This restriction is no longer in force.": "Αυτός ο περιορισμός δεν ισχύει πια.",
+        "Motion not found": "Η πρόταση δεν βρέθηκε",
+        "The motion text can no longer be changed": "Το κείμενο της πρότασης δεν μπορεί πια να αλλάξει",
+        "The passage has changed since this recommendation was made": "Το απόσπασμα έχει αλλάξει από τότε που έγινε αυτή η σύσταση",
+        "This recommendation has already been decided": "Για αυτή τη σύσταση έχει ήδη αποφασιστεί",
+        "This recommendation is already in the motion text": "Αυτή η σύσταση υπάρχει ήδη στο κείμενο της πρότασης",
+        "This recommendation names no passage to replace": "Αυτή η σύσταση δεν ορίζει απόσπασμα προς αντικατάσταση"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

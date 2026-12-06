@@ -4872,7 +4872,13 @@
         "The scope must be document, item or decision.": "Ulatus peab olema document, item või decision.",
         "This ground is no longer in use. Choose another ground.": "Seda alust enam ei kasutata. Valige muu alus.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Kogu peab selle aluse kinnitama, enne kui piirangu saab tühistada.",
-        "This restriction is no longer in force.": "See piirang ei kehti enam."
+        "This restriction is no longer in force.": "See piirang ei kehti enam.",
+        "Motion not found": "Ettepanekut ei leitud",
+        "The motion text can no longer be changed": "Ettepaneku teksti ei saa enam muuta",
+        "The passage has changed since this recommendation was made": "Lõik on pärast selle soovituse tegemist muutunud",
+        "This recommendation has already been decided": "Selle soovituse kohta on juba otsustatud",
+        "This recommendation is already in the motion text": "See soovitus on juba ettepaneku tekstis",
+        "This recommendation names no passage to replace": "See soovitus ei nimeta asendatavat lõiku"
     },
     "plurals": null
 }

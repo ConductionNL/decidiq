@@ -4832,7 +4832,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "The scope must be document, item or decision.",
         "This ground is no longer in use. Choose another ground.": "This ground is no longer in use. Choose another ground.",
         "This ground needs ratification by the body before the restriction can be lifted.": "This ground needs ratification by the body before the restriction can be lifted.",
-        "This restriction is no longer in force.": "This restriction is no longer in force."
+        "This restriction is no longer in force.": "This restriction is no longer in force.",
+        "Motion not found": "Motion not found",
+        "The motion text can no longer be changed": "The motion text can no longer be changed",
+        "The passage has changed since this recommendation was made": "The passage has changed since this recommendation was made",
+        "This recommendation has already been decided": "This recommendation has already been decided",
+        "This recommendation is already in the motion text": "This recommendation is already in the motion text",
+        "This recommendation names no passage to replace": "This recommendation names no passage to replace"
     },
     "nplurals=2; plural=(n != 1);"
 )

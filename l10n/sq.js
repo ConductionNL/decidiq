@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Fusha duhet të jetë document, item ose decision.",
         "This ground is no longer in use. Choose another ground.": "Kjo bazë nuk përdoret më. Zgjidhni një bazë tjetër.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Kjo bazë duhet të ratifikohet nga trupi përpara se kufizimi të mund të hiqet.",
-        "This restriction is no longer in force.": "Ky kufizim nuk është më në fuqi."
+        "This restriction is no longer in force.": "Ky kufizim nuk është më në fuqi.",
+        "Motion not found": "Mocioni nuk u gjet",
+        "The motion text can no longer be changed": "Teksti i mocionit nuk mund të ndryshohet më",
+        "The passage has changed since this recommendation was made": "Pasazhi ka ndryshuar që kur u bë ky rekomandim",
+        "This recommendation has already been decided": "Për këtë rekomandim është vendosur tashmë",
+        "This recommendation is already in the motion text": "Ky rekomandim është tashmë në tekstin e mocionit",
+        "This recommendation names no passage to replace": "Ky rekomandim nuk tregon asnjë pasazh për t'u zëvendësuar"
     },
     "nplurals=2; plural=(n != 1);"
 )

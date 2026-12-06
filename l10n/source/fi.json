@@ -4872,7 +4872,13 @@
         "The scope must be document, item or decision.": "Laajuuden on oltava document, item tai decision.",
         "This ground is no longer in use. Choose another ground.": "Tätä perustetta ei enää käytetä. Valitse toinen peruste.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Toimielimen on vahvistettava tämä peruste ennen kuin rajoitus voidaan kumota.",
-        "This restriction is no longer in force.": "Tämä rajoitus ei ole enää voimassa."
+        "This restriction is no longer in force.": "Tämä rajoitus ei ole enää voimassa.",
+        "Motion not found": "Ehdotusta ei löytynyt",
+        "The motion text can no longer be changed": "Ehdotuksen tekstiä ei voi enää muuttaa",
+        "The passage has changed since this recommendation was made": "Kohta on muuttunut tämän suosituksen antamisen jälkeen",
+        "This recommendation has already been decided": "Tästä suosituksesta on jo päätetty",
+        "This recommendation is already in the motion text": "Tämä suositus on jo ehdotuksen tekstissä",
+        "This recommendation names no passage to replace": "Tämä suositus ei nimeä korvattavaa kohtaa"
     },
     "plurals": null
 }

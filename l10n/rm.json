@@ -645,7 +645,13 @@
         "The scope must be document, item or decision.": "Il champ sto esser document, item u decision.",
         "This ground is no longer in use. Choose another ground.": "Quest motiv na vegn betg pli duvrà. Tscherna in auter motiv.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Quest motiv sto vegnir ratifitgà dal gremi avant che la restricziun po vegnir abolida.",
-        "This restriction is no longer in force.": "Questa restricziun n'è betg pli en vigur."
+        "This restriction is no longer in force.": "Questa restricziun n'è betg pli en vigur.",
+        "Motion not found": "Moziun betg chattada",
+        "The motion text can no longer be changed": "Il text da la moziun na po betg pli vegnir midà",
+        "The passage has changed since this recommendation was made": "Il passus è sa midà dapi che questa recumandaziun è vegnida fatga",
+        "This recommendation has already been decided": "Davart questa recumandaziun èsi gia vegnì decidì",
+        "This recommendation is already in the motion text": "Questa recumandaziun è gia en il text da la moziun",
+        "This recommendation names no passage to replace": "Questa recumandaziun na numna nagin passus da remplazzar"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

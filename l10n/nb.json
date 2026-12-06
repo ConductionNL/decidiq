@@ -646,7 +646,13 @@
         "The scope must be document, item or decision.": "Omfanget må være document, item eller decision.",
         "This ground is no longer in use. Choose another ground.": "Denne hjemmelen brukes ikke lenger. Velg en annen hjemmel.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Denne hjemmelen må ratifiseres av forsamlingen før begrensningen kan oppheves.",
-        "This restriction is no longer in force.": "Denne begrensningen gjelder ikke lenger."
+        "This restriction is no longer in force.": "Denne begrensningen gjelder ikke lenger.",
+        "Motion not found": "Forslaget ble ikke funnet",
+        "The motion text can no longer be changed": "Forslagsteksten kan ikke lenger endres",
+        "The passage has changed since this recommendation was made": "Avsnittet er endret siden denne anbefalingen ble gitt",
+        "This recommendation has already been decided": "Denne anbefalingen er allerede avgjort",
+        "This recommendation is already in the motion text": "Denne anbefalingen står allerede i forslagsteksten",
+        "This recommendation names no passage to replace": "Denne anbefalingen angir ikke noe avsnitt som skal erstattes"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

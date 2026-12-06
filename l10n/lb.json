@@ -650,7 +650,13 @@
         "The scope must be document, item or decision.": "Den Ëmfang muss document, item oder decision sinn.",
         "This ground is no longer in use. Choose another ground.": "Dëse Grond gëtt net méi benotzt. Wielt en anere Grond.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Dëse Grond muss vum Gremium bestätegt ginn, ier d'Vertraulechkeet opgehuewe ka ginn.",
-        "This restriction is no longer in force.": "Dës Vertraulechkeet ass net méi a Kraaft."
+        "This restriction is no longer in force.": "Dës Vertraulechkeet ass net méi a Kraaft.",
+        "Motion not found": "Motioun net fonnt",
+        "The motion text can no longer be changed": "Den Text vun der Motioun kann net méi geännert ginn",
+        "The passage has changed since this recommendation was made": "De Passage huet sech geännert, zënter dës Empfeelung gemaach gouf",
+        "This recommendation has already been decided": "Iwwer dës Empfeelung gouf schonn decidéiert",
+        "This recommendation is already in the motion text": "Dës Empfeelung steet schonn am Text vun der Motioun",
+        "This recommendation names no passage to replace": "Dës Empfeelung nennt kee Passage, deen ersat soll ginn"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

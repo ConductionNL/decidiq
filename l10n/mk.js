@@ -4832,7 +4832,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Опсегот мора да биде document, item или decision.",
         "This ground is no longer in use. Choose another ground.": "Овој основ повеќе не се користи. Изберете друг основ.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Телото мора да го потврди овој основ пред ограничувањето да може да се укине.",
-        "This restriction is no longer in force.": "Ова ограничување повеќе не важи."
+        "This restriction is no longer in force.": "Ова ограничување повеќе не важи.",
+        "Motion not found": "Предлогот не е пронајден",
+        "The motion text can no longer be changed": "Текстот на предлогот повеќе не може да се менува",
+        "The passage has changed since this recommendation was made": "Пасусот се промени откако е дадена оваа препорака",
+        "This recommendation has already been decided": "За оваа препорака веќе е одлучено",
+        "This recommendation is already in the motion text": "Оваа препорака веќе е во текстот на предлогот",
+        "This recommendation names no passage to replace": "Оваа препорака не наведува пасус за замена"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

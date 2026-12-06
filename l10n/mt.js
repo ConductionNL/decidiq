@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "L-ambitu jrid ikun document, item jew decision.",
         "This ground is no longer in use. Choose another ground.": "Din ir-raġuni m'għadhiex tintuża. Agħżel raġuni oħra.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Din ir-raġuni trid tiġi rratifikata mill-korp qabel ma r-restrizzjoni tista' titneħħa.",
-        "This restriction is no longer in force.": "Din ir-restrizzjoni m'għadhiex fis-seħħ."
+        "This restriction is no longer in force.": "Din ir-restrizzjoni m'għadhiex fis-seħħ.",
+        "Motion not found": "Il-mozzjoni ma nstabitx",
+        "The motion text can no longer be changed": "It-test tal-mozzjoni ma jistax jinbidel aktar",
+        "The passage has changed since this recommendation was made": "Il-silta nbidlet minn meta saret din ir-rakkomandazzjoni",
+        "This recommendation has already been decided": "Fuq din ir-rakkomandazzjoni diġà ttieħdet deċiżjoni",
+        "This recommendation is already in the motion text": "Din ir-rakkomandazzjoni diġà tinsab fit-test tal-mozzjoni",
+        "This recommendation names no passage to replace": "Din ir-rakkomandazzjoni ma ssemmi l-ebda silta x'tissostitwixxi"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

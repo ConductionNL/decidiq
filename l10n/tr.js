@@ -4861,7 +4861,13 @@ OC.L10N.register(
         "The scope must be document, item or decision.": "Kapsam document, item veya decision olmalıdır.",
         "This ground is no longer in use. Choose another ground.": "Bu gerekçe artık kullanılmıyor. Başka bir gerekçe seçin.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Kısıtlamanın kaldırılabilmesi için bu gerekçenin kurul tarafından onaylanması gerekir.",
-        "This restriction is no longer in force.": "Bu kısıtlama artık yürürlükte değil."
+        "This restriction is no longer in force.": "Bu kısıtlama artık yürürlükte değil.",
+        "Motion not found": "Önerge bulunamadı",
+        "The motion text can no longer be changed": "Önerge metni artık değiştirilemez",
+        "The passage has changed since this recommendation was made": "Bu öneri yapıldığından beri pasaj değişti",
+        "This recommendation has already been decided": "Bu öneri hakkında zaten karar verildi",
+        "This recommendation is already in the motion text": "Bu öneri zaten önerge metninde",
+        "This recommendation names no passage to replace": "Bu öneri değiştirilecek bir pasaj belirtmiyor"
     },
     "nplurals=1; plural=0;"
 )

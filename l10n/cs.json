@@ -653,7 +653,13 @@
         "The scope must be document, item or decision.": "Rozsah musí být document, item nebo decision.",
         "This ground is no longer in use. Choose another ground.": "Tento důvod se už nepoužívá. Vyberte jiný důvod.",
         "This ground needs ratification by the body before the restriction can be lifted.": "Tento důvod musí sbor ratifikovat, než bude možné omezení zrušit.",
-        "This restriction is no longer in force.": "Toto omezení už neplatí."
+        "This restriction is no longer in force.": "Toto omezení už neplatí.",
+        "Motion not found": "Návrh nebyl nalezen",
+        "The motion text can no longer be changed": "Text návrhu už nelze změnit",
+        "The passage has changed since this recommendation was made": "Pasáž se od vydání tohoto doporučení změnila",
+        "This recommendation has already been decided": "O tomto doporučení už bylo rozhodnuto",
+        "This recommendation is already in the motion text": "Toto doporučení už je v textu návrhu",
+        "This recommendation names no passage to replace": "Toto doporučení neuvádí žádnou pasáž k nahrazení"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
