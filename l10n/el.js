@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Κλειστό θέμα",
         "Consolidated text": "Κωδικοποιημένο κείμενο",
         "Depth {depth}": "Βάθος {depth}",
-        "In force on": "Σε ισχύ στις"
+        "In force on": "Σε ισχύ στις",
+        "Nobody has voted yet": "Δεν έχει ψηφίσει κανείς ακόμα",
+        "Nobody has been recorded yet": "Δεν έχει καταγραφεί κανείς ακόμα"
     },
     "nplurals=2; plural=(n != 1);"
 )

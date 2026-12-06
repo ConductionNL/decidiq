@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Lukket sak",
         "Consolidated text": "Konsolidert tekst",
         "Depth {depth}": "Dybde {depth}",
-        "In force on": "Gjeldende per"
+        "In force on": "Gjeldende per",
+        "Nobody has voted yet": "Ingen har stemt ennå",
+        "Nobody has been recorded yet": "Ingen er registrert ennå"
     },
     "nplurals=2; plural=(n != 1);"
 )

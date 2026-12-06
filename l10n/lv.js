@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Slēgts jautājums",
         "Consolidated text": "Konsolidētais teksts",
         "Depth {depth}": "Dziļums {depth}",
-        "In force on": "Spēkā"
+        "In force on": "Spēkā",
+        "Nobody has voted yet": "Neviens vēl nav balsojis",
+        "Nobody has been recorded yet": "Vēl neviens nav reģistrēts"
     },
     "nplurals=2; plural=(n != 1);"
 )

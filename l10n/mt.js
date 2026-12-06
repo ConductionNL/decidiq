@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Punt magħluq",
         "Consolidated text": "Test konsolidat",
         "Depth {depth}": "Fond {depth}",
-        "In force on": "Fis-seħħ fil-"
+        "In force on": "Fis-seħħ fil-",
+        "Nobody has voted yet": "Ħadd għadu ma vvota",
+        "Nobody has been recorded yet": "Ħadd għadu ma ġie rreġistrat"
     },
     "nplurals=2; plural=(n != 1);"
 )

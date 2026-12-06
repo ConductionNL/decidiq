@@ -3426,7 +3426,9 @@
         "Closed item": "Point à huis clos",
         "Consolidated text": "Texte consolidé",
         "Depth {depth}": "Profondeur {depth}",
-        "In force on": "En vigueur le"
+        "In force on": "En vigueur le",
+        "Nobody has voted yet": "Personne n'a encore voté",
+        "Nobody has been recorded yet": "Personne n'a encore été enregistré"
     },
     "plurals": null
 }

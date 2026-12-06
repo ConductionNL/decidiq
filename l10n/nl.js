@@ -4890,7 +4890,9 @@ OC.L10N.register(
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "De verwijzing naar het portaalaccount dat voor deze persoon is aangemaakt, zodat het portaal een aangemelde lezer kan koppelen aan de persoon die een agendapunt noemt. Nooit het BSN- of KvK-nummer waarmee het account is aangemaakt.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "Het bestuursorgaan van de vergadering van het punt, bij elke opslag overgenomen van de vergadering. De leesregel van een besloten punt laat de leden van het orgaan erdoor toe.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Het bestuursorgaan van het agendapunt van het stuk, bij opslaan overgenomen van het punt. De leesregel van een besloten stuk laat de leden van het orgaan erdoor toe.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-gebruikers-id's die het stuk mogen lezen zolang het niet openbaar is: de gemachtigde lezers van het agendapunt, bij opslaan overgenomen van het punt."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "De Nextcloud-gebruikers-id's die het stuk mogen lezen zolang het niet openbaar is: de gemachtigde lezers van het agendapunt, bij opslaan overgenomen van het punt.",
+        "Nobody has voted yet": "Nog niemand heeft gestemd",
+        "Nobody has been recorded yet": "Nog niemand geregistreerd"
     },
     "nplurals=2; plural=(n != 1);"
 )

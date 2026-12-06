@@ -970,7 +970,9 @@ OC.L10N.register(
         "Closed item": "Closed item",
         "Consolidated text": "Consolidated text",
         "Depth {depth}": "Depth {depth}",
-        "In force on": "In force on"
+        "In force on": "In force on",
+        "Nobody has voted yet": "Nobody has voted yet",
+        "Nobody has been recorded yet": "Nobody has been recorded yet"
     },
     "nplurals=2; plural=(n != 1);"
 )

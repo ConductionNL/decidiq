@@ -4501,7 +4501,9 @@
         "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.": "The reference of the portal account provisioned for this person, so the portal can match a signed-in reader to the person an agenda item names. Never the BSN or KvK number the account was provisioned with.",
         "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.": "The governance body of the item's meeting, copied from the meeting on every save. The read rule of a non-public item admits the body's members through it.",
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.",
-        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save."
+        "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.",
+        "Nobody has voted yet": "Nobody has voted yet",
+        "Nobody has been recorded yet": "Nobody has been recorded yet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

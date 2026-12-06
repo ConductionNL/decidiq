@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Zatvorena točka",
         "Consolidated text": "Pročišćeni tekst",
         "Depth {depth}": "Dubina {depth}",
-        "In force on": "Na snazi na dan"
+        "In force on": "Na snazi na dan",
+        "Nobody has voted yet": "Još nitko nije glasao",
+        "Nobody has been recorded yet": "Još nitko nije evidentiran"
     },
     "nplurals=2; plural=(n != 1);"
 )

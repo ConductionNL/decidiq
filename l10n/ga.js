@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Mír iata",
         "Consolidated text": "Téacs comhdhlúite",
         "Depth {depth}": "Doimhneacht {depth}",
-        "In force on": "I bhfeidhm ar"
+        "In force on": "I bhfeidhm ar",
+        "Nobody has voted yet": "Níor vótáil aon duine fós",
+        "Nobody has been recorded yet": "Níl aon duine taifeadta fós"
     },
     "nplurals=2; plural=(n != 1);"
 )

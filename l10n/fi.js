@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Suljettu kohta",
         "Consolidated text": "Konsolidoitu teksti",
         "Depth {depth}": "Syvyys {depth}",
-        "In force on": "Voimassa"
+        "In force on": "Voimassa",
+        "Nobody has voted yet": "Kukaan ei ole vielä äänestänyt",
+        "Nobody has been recorded yet": "Ketään ei ole vielä kirjattu"
     },
     "nplurals=2; plural=(n != 1);"
 )

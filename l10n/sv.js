@@ -3353,7 +3353,9 @@ OC.L10N.register(
         "Closed item": "Stängd punkt",
         "Consolidated text": "Konsoliderad text",
         "Depth {depth}": "Djup {depth}",
-        "In force on": "Gäller den"
+        "In force on": "Gäller den",
+        "Nobody has voted yet": "Ingen har röstat ännu",
+        "Nobody has been recorded yet": "Ingen har registrerats ännu"
     },
     "nplurals=2; plural=(n != 1);"
 )

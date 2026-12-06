@@ -3420,7 +3420,9 @@ OC.L10N.register(
         "Closed item": "Lokaður dagskrárliður",
         "Consolidated text": "Samsteypt útgáfa",
         "Depth {depth}": "Dýpt {depth}",
-        "In force on": "Í gildi þann"
+        "In force on": "Í gildi þann",
+        "Nobody has voted yet": "Enginn hefur kosið enn",
+        "Nobody has been recorded yet": "Enginn hefur verið skráður enn"
     },
     "nplurals=2; plural=(n != 1);"
 )
