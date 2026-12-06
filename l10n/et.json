@@ -377,7 +377,14 @@
         "Enter a case number or address": "Sisestage toimiku number või aadress",
         "Every chosen document is already on the agenda item": "Iga valitud dokument on juba päevakorra punktis",
         "Link the agenda item to a case first": "Siduge päevakorra punkt esmalt toimikuga",
-        "Agenda item not found": "Päevakorra punkti ei leitud"
+        "Agenda item not found": "Päevakorra punkti ei leitud",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Lühendatud tähtajaga saab kokku kutsuda ainult erakorralise koosoleku.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Kiirmenetlus ei ole selle organi jaoks seadistatud, seega ei saa kokkukutsumise tähtaega lühendada.",
+        "This mandate is not effective, so nobody may sign under it.": "See mandaat ei kehti, seega ei tohi keegi selle alusel allkirjastada.",
+        "This mandate names a different delegate.": "See mandaat nimetab teise volitatu.",
+        "This mandate is not yet in force.": "See mandaat ei ole veel jõus.",
+        "This mandate has expired.": "See mandaat on aegunud.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Selle mandaadi kehtivuskuupäev on loetamatu, seega ei saa see kedagi volitada."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

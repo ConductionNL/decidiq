@@ -4573,7 +4573,14 @@
         "Enter a case number or address": "Zadejte číslo případu nebo adresu",
         "Every chosen document is already on the agenda item": "Každý vybraný dokument je již u bodu programu",
         "Link the agenda item to a case first": "Nejprve propojte bod programu s případem",
-        "Agenda item not found": "Bod programu nebyl nalezen"
+        "Agenda item not found": "Bod programu nebyl nalezen",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Se zkrácenou lhůtou lze svolat pouze mimořádnou schůzi.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Naléhavý postup není pro tento orgán nastaven, takže lhůtu svolání nelze zkrátit.",
+        "This mandate is not effective, so nobody may sign under it.": "Tento mandát není účinný, takže na jeho základě nesmí nikdo podepisovat.",
+        "This mandate names a different delegate.": "Tento mandát uvádí jiného zmocněnce.",
+        "This mandate is not yet in force.": "Tento mandát ještě nenabyl účinnosti.",
+        "This mandate has expired.": "Platnost tohoto mandátu vypršela.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tento mandát má nečitelné datum platnosti, takže nemůže nikoho zmocnit."
     },
     "plurals": null
 }

@@ -4569,6 +4569,13 @@
         "Enter a case number or address": "Enter a case number or address",
         "Every chosen document is already on the agenda item": "Every chosen document is already on the agenda item",
         "Link the agenda item to a case first": "Link the agenda item to a case first",
-        "Agenda item not found": "Agenda item not found"
+        "Agenda item not found": "Agenda item not found",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Only an extraordinary meeting can be convened at shortened notice.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "The urgent procedure is not configured for this body, so its notice cannot be shortened.",
+        "This mandate is not effective, so nobody may sign under it.": "This mandate is not effective, so nobody may sign under it.",
+        "This mandate names a different delegate.": "This mandate names a different delegate.",
+        "This mandate is not yet in force.": "This mandate is not yet in force.",
+        "This mandate has expired.": "This mandate has expired.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "This mandate carries an unreadable validity date, so it cannot authorise anyone."
     }
 }

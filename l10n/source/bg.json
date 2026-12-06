@@ -4598,7 +4598,14 @@
         "Enter a case number or address": "Въведете номер на дело или адрес",
         "Every chosen document is already on the agenda item": "Всеки избран документ вече е към точката от дневния ред",
         "Link the agenda item to a case first": "Първо свържете точката от дневния ред с дело",
-        "Agenda item not found": "Точката от дневния ред не е намерена"
+        "Agenda item not found": "Точката от дневния ред не е намерена",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Само извънредно заседание може да бъде свикано със съкратен срок.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Спешната процедура не е настроена за този орган, затова срокът за свикване не може да бъде съкратен.",
+        "This mandate is not effective, so nobody may sign under it.": "Този мандат не е в сила, затова никой не може да подписва въз основа на него.",
+        "This mandate names a different delegate.": "Този мандат посочва друг делегат.",
+        "This mandate is not yet in force.": "Този мандат все още не е влязъл в сила.",
+        "This mandate has expired.": "Този мандат е изтекъл.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Този мандат има нечетлива дата на валидност, затова не може да упълномощи никого."
     },
     "plurals": null
 }

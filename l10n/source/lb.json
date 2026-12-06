@@ -4569,7 +4569,14 @@
         "Enter a case number or address": "Gitt eng Dossiersnummer oder eng Adress an",
         "Every chosen document is already on the agenda item": "All gewielt Dokument ass schonn um Punkt vum Dagesuerdnung",
         "Link the agenda item to a case first": "Verknëppt de Punkt vum Dagesuerdnung fir d'éischt mat engem Dossier",
-        "Agenda item not found": "Punkt vum Dagesuerdnung net fonnt"
+        "Agenda item not found": "Punkt vum Dagesuerdnung net fonnt",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Nëmmen eng ausseruerdentlech Sëtzung kann mat verkierzter Frist aberuff ginn.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "D'Dréngléchkeetsprozedur ass fir dëst Gremium net agestallt, dofir kann d'Aberuffungsfrist net verkierzt ginn.",
+        "This mandate is not effective, so nobody may sign under it.": "Dëse Mandat ass net a Kraaft, dofir däerf keen drënner ënnerschreiwen.",
+        "This mandate names a different delegate.": "Dëse Mandat nennt en aneren Delegéierten.",
+        "This mandate is not yet in force.": "Dëse Mandat ass nach net a Kraaft.",
+        "This mandate has expired.": "Dëse Mandat ass ofgelaf.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dëse Mandat huet en onliesbaren Gëltegkeetsdatum, dofir kann en keen autoriséieren."
     },
     "plurals": null
 }

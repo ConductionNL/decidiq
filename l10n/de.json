@@ -377,7 +377,14 @@
         "Enter a case number or address": "Geben Sie eine Vorgangsnummer oder Adresse ein",
         "Every chosen document is already on the agenda item": "Jedes gewählte Dokument ist bereits beim Tagesordnungspunkt",
         "Link the agenda item to a case first": "Verknüpfen Sie den Tagesordnungspunkt zuerst mit einem Vorgang",
-        "Agenda item not found": "Tagesordnungspunkt nicht gefunden"
+        "Agenda item not found": "Tagesordnungspunkt nicht gefunden",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Nur eine außerordentliche Sitzung kann mit verkürzter Frist einberufen werden.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Das Dringlichkeitsverfahren ist für dieses Gremium nicht eingerichtet, daher kann die Einberufungsfrist nicht verkürzt werden.",
+        "This mandate is not effective, so nobody may sign under it.": "Dieses Mandat ist nicht wirksam, daher darf niemand darunter zeichnen.",
+        "This mandate names a different delegate.": "Dieses Mandat nennt einen anderen Delegierten.",
+        "This mandate is not yet in force.": "Dieses Mandat ist noch nicht in Kraft.",
+        "This mandate has expired.": "Dieses Mandat ist abgelaufen.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dieses Mandat hat ein unlesbares Gültigkeitsdatum und kann daher niemanden ermächtigen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

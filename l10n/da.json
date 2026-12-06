@@ -369,7 +369,14 @@
         "Enter a case number or address": "Indtast et sagsnummer eller en adresse",
         "Every chosen document is already on the agenda item": "Alle valgte dokumenter er allerede på dagsordenspunktet",
         "Link the agenda item to a case first": "Knyt først dagsordenspunktet til en sag",
-        "Agenda item not found": "Dagsordenspunktet blev ikke fundet"
+        "Agenda item not found": "Dagsordenspunktet blev ikke fundet",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Kun et ekstraordinært møde kan indkaldes med forkortet frist.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Hasteproceduren er ikke sat op for dette organ, så indkaldelsesfristen kan ikke forkortes.",
+        "This mandate is not effective, so nobody may sign under it.": "Dette mandat er ikke gældende, så ingen må underskrive i henhold til det.",
+        "This mandate names a different delegate.": "Dette mandat nævner en anden delegeret.",
+        "This mandate is not yet in force.": "Dette mandat er endnu ikke trådt i kraft.",
+        "This mandate has expired.": "Dette mandat er udløbet.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dette mandat har en ulæselig gyldighedsdato, så det kan ikke bemyndige nogen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

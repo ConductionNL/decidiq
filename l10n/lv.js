@@ -4587,7 +4587,14 @@ OC.L10N.register(
         "Enter a case number or address": "Ievadiet lietas numuru vai adresi",
         "Every chosen document is already on the agenda item": "Katrs izvēlētais dokuments jau ir darba kārtības punktā",
         "Link the agenda item to a case first": "Vispirms piesaistiet darba kārtības punktu lietai",
-        "Agenda item not found": "Darba kārtības punkts nav atrasts"
+        "Agenda item not found": "Darba kārtības punkts nav atrasts",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Ar saīsinātu termiņu var sasaukt tikai ārkārtas sanāksmi.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Steidzamā procedūra šai institūcijai nav iestatīta, tāpēc sasaukšanas termiņu nevar saīsināt.",
+        "This mandate is not effective, so nobody may sign under it.": "Šis mandāts nav spēkā, tāpēc neviens nedrīkst parakstīt saskaņā ar to.",
+        "This mandate names a different delegate.": "Šajā mandātā norādīts cits pilnvarotais.",
+        "This mandate is not yet in force.": "Šis mandāts vēl nav stājies spēkā.",
+        "This mandate has expired.": "Šī mandāta termiņš ir beidzies.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Šim mandātam ir nesalasāms derīguma datums, tāpēc tas nevar nevienu pilnvarot."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

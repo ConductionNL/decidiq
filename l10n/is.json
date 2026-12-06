@@ -379,7 +379,14 @@
         "Enter a case number or address": "Sláðu inn málsnúmer eða heimilisfang",
         "Every chosen document is already on the agenda item": "Öll valin skjöl eru þegar á dagskrárpunktinum",
         "Link the agenda item to a case first": "Tengdu dagskrárpunktinn fyrst við mál",
-        "Agenda item not found": "Dagskrárpunktur fannst ekki"
+        "Agenda item not found": "Dagskrárpunktur fannst ekki",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Aðeins er hægt að boða aukafund með styttum fresti.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Flýtimeðferð er ekki stillt fyrir þennan aðila, svo ekki er hægt að stytta boðunarfrestinn.",
+        "This mandate is not effective, so nobody may sign under it.": "Þetta umboð er ekki í gildi, svo enginn má undirrita samkvæmt því.",
+        "This mandate names a different delegate.": "Þetta umboð tilgreinir annan fulltrúa.",
+        "This mandate is not yet in force.": "Þetta umboð hefur ekki enn tekið gildi.",
+        "This mandate has expired.": "Þetta umboð er útrunnið.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Þetta umboð er með ólæsilega gildisdagsetningu, svo það getur ekki veitt neinum heimild."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

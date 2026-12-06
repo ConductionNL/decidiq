@@ -51,6 +51,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCP\IL10N;
 use RuntimeException;
 use Throwable;
 
@@ -70,11 +71,24 @@ class MandateDirectory {
 	 * Constructor.
 	 *
 	 * @param RegisterObjectStore $store Reads the authority-delegation rows.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Refuse a delegate whose LOCAL mandate does not actually authorise them.
@@ -97,14 +111,14 @@ class MandateDirectory {
 		}
 
 		if ((string)($row['status'] ?? '') !== self::STATUS_EFFECTIVE) {
-			throw new RuntimeException('This mandate is not effective, so nobody may sign under it.');
+			throw new RuntimeException($this->translate(text: 'This mandate is not effective, so nobody may sign under it.'));
 		}
 
 		$this->assertWithinWindow(row: $row);
 
 		$delegate = trim((string)($row['delegatePerson'] ?? ''));
 		if ($delegate !== '' && $delegate !== $actor) {
-			throw new RuntimeException('This mandate names a different delegate.');
+			throw new RuntimeException($this->translate(text: 'This mandate names a different delegate.'));
 		}
 	}//end assertMayActUnder()
 
@@ -125,12 +139,12 @@ class MandateDirectory {
 
 		$from = trim((string)($row['validFrom'] ?? ''));
 		if ($from !== '' && $this->parse(date: $from) > $now) {
-			throw new RuntimeException('This mandate is not yet in force.');
+			throw new RuntimeException($this->translate(text: 'This mandate is not yet in force.'));
 		}
 
 		$to = trim((string)($row['validTo'] ?? ''));
 		if ($to !== '' && $this->parse(date: $to) < $now) {
-			throw new RuntimeException('This mandate has expired.');
+			throw new RuntimeException($this->translate(text: 'This mandate has expired.'));
 		}
 	}//end assertWithinWindow()
 
@@ -147,7 +161,7 @@ class MandateDirectory {
 		try {
 			return new DateTimeImmutable($date);
 		} catch (Throwable) {
-			throw new RuntimeException('This mandate carries an unreadable validity date, so it cannot authorise anyone.');
+			throw new RuntimeException($this->translate(text: 'This mandate carries an unreadable validity date, so it cannot authorise anyone.'));
 		}
 	}//end parse()
 

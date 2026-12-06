@@ -33,6 +33,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use Throwable;
 
 /**
@@ -48,13 +49,26 @@ class ShortenedNoticeService {
 	 * @param ObjectServiceInterface          $objectService The urgent decisions on the meeting.
 	 * @param ProcessTemplateServiceInterface $templates     The body's urgency policy.
 	 * @param ITimeFactory                    $timeFactory   The send time.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ProcessTemplateServiceInterface $templates,
 		private readonly ITimeFactory $timeFactory,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * The deviation fields to store with the convocation.
@@ -71,7 +85,7 @@ class ShortenedNoticeService {
 	 */
 	public function deviationFor(string $meetingId, array $meeting, string $reason): array {
 		if (($meeting['meetingType'] ?? '') !== 'extraordinary') {
-			throw new InvalidArgumentException('Only an extraordinary meeting can be convened at shortened notice.');
+			throw new InvalidArgumentException($this->translate(text: 'Only an extraordinary meeting can be convened at shortened notice.'));
 		}
 
 		$body   = $meeting['governanceBody'] ?? null;
@@ -81,7 +95,9 @@ class ShortenedNoticeService {
 		}
 
 		if ($policy === null) {
-			throw new InvalidArgumentException('The urgent procedure is not configured for this body, so its notice cannot be shortened.');
+			throw new InvalidArgumentException(
+				$this->translate(text: 'The urgent procedure is not configured for this body, so its notice cannot be shortened.')
+			);
 		}
 
 		$hours = $this->hoursUntil(meeting: $meeting);

@@ -378,7 +378,14 @@
         "Enter a case number or address": "Inserisca un numero di pratica o un indirizzo",
         "Every chosen document is already on the agenda item": "Ogni documento scelto è già nel punto all'ordine del giorno",
         "Link the agenda item to a case first": "Colleghi prima il punto all'ordine del giorno a una pratica",
-        "Agenda item not found": "Punto all'ordine del giorno non trovato"
+        "Agenda item not found": "Punto all'ordine del giorno non trovato",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Solo una riunione straordinaria può essere convocata con termine abbreviato.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "La procedura d'urgenza non è configurata per questo organo, quindi il termine di convocazione non può essere abbreviato.",
+        "This mandate is not effective, so nobody may sign under it.": "Questo mandato non è efficace, quindi nessuno può firmare in base a esso.",
+        "This mandate names a different delegate.": "Questo mandato indica un altro delegato.",
+        "This mandate is not yet in force.": "Questo mandato non è ancora in vigore.",
+        "This mandate has expired.": "Questo mandato è scaduto.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Questo mandato ha una data di validità illeggibile, quindi non può autorizzare nessuno."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

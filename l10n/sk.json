@@ -379,7 +379,14 @@
         "Enter a case number or address": "Zadajte číslo spisu alebo adresu",
         "Every chosen document is already on the agenda item": "Každý vybraný dokument je už pri bode programu",
         "Link the agenda item to a case first": "Najprv prepojte bod programu so spisom",
-        "Agenda item not found": "Bod programu sa nenašiel"
+        "Agenda item not found": "Bod programu sa nenašiel",
+        "Only an extraordinary meeting can be convened at shortened notice.": "So skrátenou lehotou možno zvolať iba mimoriadne zasadnutie.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Naliehavý postup nie je pre tento orgán nastavený, takže lehotu zvolania nemožno skrátiť.",
+        "This mandate is not effective, so nobody may sign under it.": "Tento mandát nie je účinný, takže na jeho základe nesmie nikto podpisovať.",
+        "This mandate names a different delegate.": "Tento mandát uvádza iného splnomocnenca.",
+        "This mandate is not yet in force.": "Tento mandát ešte nenadobudol účinnosť.",
+        "This mandate has expired.": "Platnosť tohto mandátu vypršala.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Tento mandát má nečitateľný dátum platnosti, takže nemôže nikoho splnomocniť."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

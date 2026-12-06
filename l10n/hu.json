@@ -380,7 +380,14 @@
         "Enter a case number or address": "Adjon meg ügyszámot vagy címet",
         "Every chosen document is already on the agenda item": "Minden kiválasztott dokumentum már a napirendi pontnál van",
         "Link the agenda item to a case first": "Először kapcsolja a napirendi pontot egy ügyhöz",
-        "Agenda item not found": "A napirendi pont nem található"
+        "Agenda item not found": "A napirendi pont nem található",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Rövidített határidővel csak rendkívüli ülés hívható össze.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "A sürgősségi eljárás nincs beállítva ehhez a testülethez, ezért az összehívási határidő nem rövidíthető.",
+        "This mandate is not effective, so nobody may sign under it.": "Ez a megbízatás nem hatályos, ezért senki sem írhat alá ennek alapján.",
+        "This mandate names a different delegate.": "Ez a megbízatás egy másik megbízottat nevez meg.",
+        "This mandate is not yet in force.": "Ez a megbízatás még nem lépett hatályba.",
+        "This mandate has expired.": "Ez a megbízatás lejárt.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ennek a megbízatásnak olvashatatlan az érvényességi dátuma, ezért senkit sem hatalmazhat fel."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

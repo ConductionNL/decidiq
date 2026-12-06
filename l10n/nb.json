@@ -372,7 +372,14 @@
         "Enter a case number or address": "Skriv inn et saksnummer eller en adresse",
         "Every chosen document is already on the agenda item": "Alle valgte dokumenter er allerede på agendapunktet",
         "Link the agenda item to a case first": "Knytt agendapunktet til en sak først",
-        "Agenda item not found": "Agendapunktet ble ikke funnet"
+        "Agenda item not found": "Agendapunktet ble ikke funnet",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Bare et ekstraordinært møte kan innkalles med forkortet frist.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Hasteprosedyren er ikke satt opp for dette organet, så innkallingsfristen kan ikke forkortes.",
+        "This mandate is not effective, so nobody may sign under it.": "Dette mandatet er ikke gjeldende, så ingen kan signere under det.",
+        "This mandate names a different delegate.": "Dette mandatet nevner en annen delegat.",
+        "This mandate is not yet in force.": "Dette mandatet har ikke trådt i kraft ennå.",
+        "This mandate has expired.": "Dette mandatet er utløpt.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Dette mandatet har en uleselig gyldighetsdato, så det kan ikke gi noen fullmakt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -381,7 +381,14 @@
         "Enter a case number or address": "Унесите број предмета или адресу",
         "Every chosen document is already on the agenda item": "Сваки изабрани документ је већ уз тачку дневног реда",
         "Link the agenda item to a case first": "Прво повежите тачку дневног реда са предметом",
-        "Agenda item not found": "Тачка дневног реда није пронађена"
+        "Agenda item not found": "Тачка дневног реда није пронађена",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Са скраћеним роком може се сазвати само ванредна седница.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Хитни поступак није подешен за ово тело, па се рок сазивања не може скратити.",
+        "This mandate is not effective, so nobody may sign under it.": "Овај мандат није на снази, па нико не сме потписивати на основу њега.",
+        "This mandate names a different delegate.": "Овај мандат наводи другог опуномоћеника.",
+        "This mandate is not yet in force.": "Овај мандат још није ступио на снагу.",
+        "This mandate has expired.": "Овај мандат је истекао.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Овај мандат има нечитљив датум важења, па не може никога овластити."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

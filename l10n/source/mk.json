@@ -4569,7 +4569,14 @@
         "Enter a case number or address": "Внесете број на предмет или адреса",
         "Every chosen document is already on the agenda item": "Секој избран документ е веќе кај точката од дневниот ред",
         "Link the agenda item to a case first": "Прво поврзете ја точката од дневниот ред со предмет",
-        "Agenda item not found": "Точката од дневниот ред не е пронајдена"
+        "Agenda item not found": "Точката од дневниот ред не е пронајдена",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Со скратен рок може да се свика само вонредна седница.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Итната постапка не е поставена за ова тело, па рокот за свикување не може да се скрати.",
+        "This mandate is not effective, so nobody may sign under it.": "Овој мандат не е во сила, па никој не смее да потпишува врз основа на него.",
+        "This mandate names a different delegate.": "Овој мандат наведува друг ополномоштеник.",
+        "This mandate is not yet in force.": "Овој мандат сè уште не стапил во сила.",
+        "This mandate has expired.": "Овој мандат е истечен.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Овој мандат има нечитлив датум на важење, па не може никого да овласти."
     },
     "plurals": null
 }

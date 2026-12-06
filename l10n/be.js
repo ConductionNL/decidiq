@@ -4558,7 +4558,14 @@ OC.L10N.register(
         "Enter a case number or address": "Увядзіце нумар справы або адрас",
         "Every chosen document is already on the agenda item": "Кожны абраны дакумент ужо ёсць у пункце парадку дня",
         "Link the agenda item to a case first": "Спачатку звяжыце пункт парадку дня са справай",
-        "Agenda item not found": "Пункт парадку дня не знойдзены"
+        "Agenda item not found": "Пункт парадку дня не знойдзены",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Склікаць са скарочаным тэрмінам можна толькі пазачарговае пасяджэнне.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Тэрміновая працэдура не наладжана для гэтага органа, таму тэрмін склікання нельга скараціць.",
+        "This mandate is not effective, so nobody may sign under it.": "Гэты мандат не дзейнічае, таму ніхто не можа падпісваць на яго падставе.",
+        "This mandate names a different delegate.": "У гэтым мандаце пазначаны іншы дэлегат.",
+        "This mandate is not yet in force.": "Гэты мандат яшчэ не ўступіў у сілу.",
+        "This mandate has expired.": "Тэрмін дзеяння гэтага мандата скончыўся.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Гэты мандат мае нечытэльную дату дзеяння, таму не можа нікога ўпаўнаважыць."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

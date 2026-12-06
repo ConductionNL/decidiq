@@ -381,7 +381,14 @@
         "Enter a case number or address": "Введите номер дела или адрес",
         "Every chosen document is already on the agenda item": "Каждый выбранный документ уже есть в пункте повестки",
         "Link the agenda item to a case first": "Сначала свяжите пункт повестки с делом",
-        "Agenda item not found": "Пункт повестки не найден"
+        "Agenda item not found": "Пункт повестки не найден",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Созвать с сокращённым сроком можно только внеочередное заседание.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Срочная процедура не настроена для этого органа, поэтому срок созыва нельзя сократить.",
+        "This mandate is not effective, so nobody may sign under it.": "Этот мандат не действует, поэтому никто не может подписывать на его основании.",
+        "This mandate names a different delegate.": "В этом мандате указан другой делегат.",
+        "This mandate is not yet in force.": "Этот мандат ещё не вступил в силу.",
+        "This mandate has expired.": "Срок действия этого мандата истёк.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "У этого мандата нечитаемая дата действия, поэтому он не может никого уполномочить."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

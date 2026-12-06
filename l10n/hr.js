@@ -4587,7 +4587,14 @@ OC.L10N.register(
         "Enter a case number or address": "Unesite broj predmeta ili adresu",
         "Every chosen document is already on the agenda item": "Svaki odabrani dokument već je uz točku dnevnog reda",
         "Link the agenda item to a case first": "Najprije povežite točku dnevnog reda s predmetom",
-        "Agenda item not found": "Točka dnevnog reda nije pronađena"
+        "Agenda item not found": "Točka dnevnog reda nije pronađena",
+        "Only an extraordinary meeting can be convened at shortened notice.": "Sa skraćenim rokom može se sazvati samo izvanredni sastanak.",
+        "The urgent procedure is not configured for this body, so its notice cannot be shortened.": "Hitni postupak nije postavljen za ovo tijelo, pa se rok sazivanja ne može skratiti.",
+        "This mandate is not effective, so nobody may sign under it.": "Ovaj mandat nije na snazi, pa nitko ne smije potpisivati na temelju njega.",
+        "This mandate names a different delegate.": "Ovaj mandat navodi drugog opunomoćenika.",
+        "This mandate is not yet in force.": "Ovaj mandat još nije stupio na snagu.",
+        "This mandate has expired.": "Ovaj mandat je istekao.",
+        "This mandate carries an unreadable validity date, so it cannot authorise anyone.": "Ovaj mandat ima nečitljiv datum valjanosti, pa ne može nikoga ovlastiti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
