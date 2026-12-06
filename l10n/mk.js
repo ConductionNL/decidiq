@@ -4789,7 +4789,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Прво инсталирајте го portaliq. Во него се порталните сметки на читателите.",
         "Portaliq did not create a portal account for this reader.": "Portaliq не создаде портална сметка за овој читател.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq не ја потврди порталната сметка на читателот.",
-        "The readers could not be saved.": "Читателите не можеа да се зачуваат."
+        "The readers could not be saved.": "Читателите не можеа да се зачуваат.",
+        "This kind of item cannot be published.": "Овој вид ставка не може да се објави.",
+        "Only a decision that was taken or enacted can be published.": "Може да се објави само донесена или усвоена одлука.",
+        "This decision is confidential and cannot be published.": "Оваа одлука е доверлива и не може да се објави.",
+        "Only public meetings can be published to the public calendar.": "Во јавниот календар може да се објавуваат само јавни седници.",
+        "Only a theme marked public can be published.": "Може да се објави само тема означена како јавна.",
+        "Publish at least one item of this theme first.": "Прво објавете барем една ставка од оваа тема.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Може да се објави само дојдовен документ чие упатување го потврдил советот.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Може да се објави само дојдовен документ потврден на јавна седница.",
+        "Only the agenda of a public meeting can be published.": "Може да се објави само дневниот ред на јавна седница.",
+        "Send the convocation of the meeting before you publish the agenda.": "Испратете го повикот за седницата пред да го објавите дневниот ред.",
+        "Only approved minutes can be published.": "Може да се објават само усвоени записници.",
+        "The item was not found.": "Ставката не е пронајдена."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

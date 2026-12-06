@@ -4789,7 +4789,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Instal·leu primer portaliq. Desa els comptes del portal dels lectors.",
         "Portaliq did not create a portal account for this reader.": "Portaliq no ha creat cap compte del portal per a aquest lector.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq no ha confirmat el compte del portal del lector.",
-        "The readers could not be saved.": "No s'han pogut desar els lectors."
+        "The readers could not be saved.": "No s'han pogut desar els lectors.",
+        "This kind of item cannot be published.": "Aquest tipus d'element no es pot publicar.",
+        "Only a decision that was taken or enacted can be published.": "Només es pot publicar una decisió presa o aprovada.",
+        "This decision is confidential and cannot be published.": "Aquesta decisió és confidencial i no es pot publicar.",
+        "Only public meetings can be published to the public calendar.": "Només les reunions públiques es poden publicar al calendari públic.",
+        "Only a theme marked public can be published.": "Només es pot publicar un tema marcat com a públic.",
+        "Publish at least one item of this theme first.": "Publiqueu primer almenys un element d'aquest tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Només es pot publicar un document d'entrada la tramitació del qual hagi confirmat el consell.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Només es pot publicar un document d'entrada confirmat en una reunió pública.",
+        "Only the agenda of a public meeting can be published.": "Només es pot publicar l'ordre del dia d'una reunió pública.",
+        "Send the convocation of the meeting before you publish the agenda.": "Envieu la convocatòria de la reunió abans de publicar l'ordre del dia.",
+        "Only approved minutes can be published.": "Només es poden publicar actes aprovades.",
+        "The item was not found.": "No s'ha trobat l'element."
     },
     "nplurals=2; plural=(n != 1);"
 )

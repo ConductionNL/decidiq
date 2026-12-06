@@ -300,6 +300,7 @@
         "now": "issa",
         "planned": "ippjanat",
         "items": "elementi",
+        "The item could not be loaded.": "L-element ma setax jiġi mgħobbi.",
         "highlight": "enfasi",
         "drawing": "tpinġija",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Dokumenti PDF biss jiġu ċċekkjati. Ippubblika verżjoni PDF b'tags ta' dan id-dokument fejn possibbli.",
@@ -608,7 +609,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "L-ewwel installa portaliq. Fih jinżammu l-kontijiet tal-portal tal-qarrejja.",
         "Portaliq did not create a portal account for this reader.": "Portaliq ma ħoloqx kont tal-portal għal dan il-qarrej.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq ma kkonfermax il-kont tal-portal tal-qarrej.",
-        "The readers could not be saved.": "Il-qarrejja ma setgħux jiġu ssejvjati."
+        "The readers could not be saved.": "Il-qarrejja ma setgħux jiġu ssejvjati.",
+        "This kind of item cannot be published.": "Dan it-tip ta' element ma jistax jiġi ppubblikat.",
+        "Only a decision that was taken or enacted can be published.": "Tista' tiġi ppubblikata biss deċiżjoni li ttieħdet jew li daħlet fis-seħħ.",
+        "This decision is confidential and cannot be published.": "Din id-deċiżjoni hija kunfidenzjali u ma tistax tiġi ppubblikata.",
+        "Only public meetings can be published to the public calendar.": "Fil-kalendarju pubbliku jistgħu jiġu ppubblikati biss laqgħat pubbliċi.",
+        "Only a theme marked public can be published.": "Jista' jiġi ppubblikat biss tema mmarkat bħala pubbliku.",
+        "Publish at least one item of this theme first.": "L-ewwel ippubblika mill-inqas element wieħed ta' dan it-tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Jista' jiġi ppubblikat biss dokument deħlin li l-kunsill ikkonferma r-rotta tiegħu.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Jista' jiġi ppubblikat biss dokument deħlin ikkonfermat f'laqgħa pubblika.",
+        "Only the agenda of a public meeting can be published.": "Tista' tiġi ppubblikata biss l-aġenda ta' laqgħa pubblika.",
+        "Send the convocation of the meeting before you publish the agenda.": "Ibgħat il-konvokazzjoni tal-laqgħa qabel ma tippubblika l-aġenda.",
+        "Only approved minutes can be published.": "Jistgħu jiġu ppubblikati biss minuti approvati.",
+        "The item was not found.": "L-element ma nstabx."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

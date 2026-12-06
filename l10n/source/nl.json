@@ -5199,7 +5199,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installeer eerst portaliq. Daar staan de portaalaccounts van de lezers.",
         "Portaliq did not create a portal account for this reader.": "Portaliq heeft geen portaalaccount voor deze lezer aangemaakt.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq heeft het portaalaccount van de lezer niet bevestigd.",
-        "The readers could not be saved.": "De lezers konden niet worden opgeslagen."
+        "The readers could not be saved.": "De lezers konden niet worden opgeslagen.",
+        "This kind of item cannot be published.": "Dit soort item kan niet worden gepubliceerd.",
+        "Only a decision that was taken or enacted can be published.": "Alleen een besluit dat is genomen of vastgesteld kan worden gepubliceerd.",
+        "This decision is confidential and cannot be published.": "Dit besluit is vertrouwelijk en kan niet worden gepubliceerd.",
+        "Only public meetings can be published to the public calendar.": "Alleen openbare vergaderingen kunnen in de openbare kalender worden gepubliceerd.",
+        "Only a theme marked public can be published.": "Alleen een thema dat als openbaar is gemarkeerd kan worden gepubliceerd.",
+        "Publish at least one item of this theme first.": "Publiceer eerst minstens één item van dit thema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Alleen een ingekomen stuk waarvan de raad de afhandeling heeft bevestigd kan worden gepubliceerd.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Alleen een ingekomen stuk dat in een openbare vergadering is bevestigd kan worden gepubliceerd.",
+        "Only the agenda of a public meeting can be published.": "Alleen de agenda van een openbare vergadering kan worden gepubliceerd.",
+        "Send the convocation of the meeting before you publish the agenda.": "Verstuur de oproeping voor de vergadering voordat je de agenda publiceert.",
+        "Only approved minutes can be published.": "Alleen vastgestelde notulen kunnen worden gepubliceerd.",
+        "The item was not found.": "Het item is niet gevonden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

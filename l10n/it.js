@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installa prima portaliq. Conserva gli account del portale dei lettori.",
         "Portaliq did not create a portal account for this reader.": "Portaliq non ha creato un account del portale per questo lettore.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq non ha confermato l'account del portale del lettore.",
-        "The readers could not be saved.": "Non è stato possibile salvare i lettori."
+        "The readers could not be saved.": "Non è stato possibile salvare i lettori.",
+        "This kind of item cannot be published.": "Questo tipo di elemento non può essere pubblicato.",
+        "Only a decision that was taken or enacted can be published.": "Solo una delibera adottata o resa esecutiva può essere pubblicata.",
+        "This decision is confidential and cannot be published.": "Questa delibera è riservata e non può essere pubblicata.",
+        "Only public meetings can be published to the public calendar.": "Solo le riunioni pubbliche possono essere pubblicate nel calendario pubblico.",
+        "Only a theme marked public can be published.": "Solo un tema contrassegnato come pubblico può essere pubblicato.",
+        "Publish at least one item of this theme first.": "Pubblica prima almeno un elemento di questo tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Solo un documento in arrivo il cui instradamento è stato confermato dal consiglio può essere pubblicato.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Solo un documento in arrivo confermato in una riunione pubblica può essere pubblicato.",
+        "Only the agenda of a public meeting can be published.": "Solo l'ordine del giorno di una riunione pubblica può essere pubblicato.",
+        "Send the convocation of the meeting before you publish the agenda.": "Invia la convocazione della riunione prima di pubblicare l'ordine del giorno.",
+        "Only approved minutes can be published.": "Solo i verbali approvati possono essere pubblicati.",
+        "The item was not found.": "L'elemento non è stato trovato."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4804,7 +4804,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Спачатку ўсталюйце portaliq. У ім захоўваюцца ўліковыя запісы партала чытачоў.",
         "Portaliq did not create a portal account for this reader.": "Portaliq не стварыў уліковы запіс партала для гэтага чытача.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq не пацвердзіў уліковы запіс партала чытача.",
-        "The readers could not be saved.": "Не ўдалося захаваць чытачоў."
+        "The readers could not be saved.": "Не ўдалося захаваць чытачоў.",
+        "This kind of item cannot be published.": "Гэты від элемента нельга апублікаваць.",
+        "Only a decision that was taken or enacted can be published.": "Апублікаваць можна толькі прынятае або дзейнае рашэнне.",
+        "This decision is confidential and cannot be published.": "Гэта рашэнне канфідэнцыйнае, яго нельга апублікаваць.",
+        "Only public meetings can be published to the public calendar.": "У публічным календары можна публікаваць толькі адкрытыя пасяджэнні.",
+        "Only a theme marked public can be published.": "Апублікаваць можна толькі тэму, пазначаную як публічная.",
+        "Publish at least one item of this theme first.": "Спачатку апублікуйце хаця б адзін элемент гэтай тэмы.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Апублікаваць можна толькі ўваходны дакумент, парадак разгляду якога пацвердзіў савет.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Апублікаваць можна толькі ўваходны дакумент, пацверджаны на адкрытым пасяджэнні.",
+        "Only the agenda of a public meeting can be published.": "Апублікаваць можна толькі парадак дня адкрытага пасяджэння.",
+        "Send the convocation of the meeting before you publish the agenda.": "Адпраўце скліканне пасяджэння, перш чым публікаваць парадак дня.",
+        "Only approved minutes can be published.": "Апублікаваць можна толькі зацверджаныя пратаколы.",
+        "The item was not found.": "Элемент не знойдзены."
     },
     "plurals": null
 }

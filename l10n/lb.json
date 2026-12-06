@@ -298,6 +298,7 @@
         "now": "elo",
         "planned": "geplangt",
         "items": "Punkten",
+        "The item could not be loaded.": "De Punkt konnt net geluede ginn.",
         "highlight": "Markéierung",
         "drawing": "Zeechnung",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Nëmme PDF-Dokumenter ginn kontrolléiert. Publizéiert wann och ëmmer méiglech eng getaggte PDF-Versioun vun dësem Dokument.",
@@ -606,7 +607,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Installéiert fir d'éischt portaliq. Do sinn d'Portalkonte vun de Lieser.",
         "Portaliq did not create a portal account for this reader.": "Portaliq huet fir dëse Lieser kee Portalkonto ugeluecht.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq huet de Portalkonto vum Lieser net bestätegt.",
-        "The readers could not be saved.": "D'Lieser konnten net gespäichert ginn."
+        "The readers could not be saved.": "D'Lieser konnten net gespäichert ginn.",
+        "This kind of item cannot be published.": "Dës Zort Element kann net publizéiert ginn.",
+        "Only a decision that was taken or enacted can be published.": "Nëmmen eng geholl oder a Kraaft gesate Decisioun kann publizéiert ginn.",
+        "This decision is confidential and cannot be published.": "Dës Decisioun ass vertraulech a kann net publizéiert ginn.",
+        "Only public meetings can be published to the public calendar.": "Nëmmen ëffentlech Sëtzunge kënnen am ëffentleche Kalenner publizéiert ginn.",
+        "Only a theme marked public can be published.": "Nëmmen en Thema, dat als ëffentlech markéiert ass, kann publizéiert ginn.",
+        "Publish at least one item of this theme first.": "Publizéiert fir d'éischt mindestens een Element vun dësem Thema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Nëmmen en erakomment Dokument, deem seng Weiderleedung de Conseil bestätegt huet, kann publizéiert ginn.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Nëmmen en erakomment Dokument, dat an enger ëffentlecher Sëtzung bestätegt gouf, kann publizéiert ginn.",
+        "Only the agenda of a public meeting can be published.": "Nëmmen den Dagesuerdnung vun enger ëffentlecher Sëtzung kann publizéiert ginn.",
+        "Send the convocation of the meeting before you publish the agenda.": "Verschéckt d'Convocatioun vun der Sëtzung, ier Dir den Dagesuerdnung publizéiert.",
+        "Only approved minutes can be published.": "Nëmmen approuvéiert Protokoller kënne publizéiert ginn.",
+        "The item was not found.": "D'Element gouf net fonnt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

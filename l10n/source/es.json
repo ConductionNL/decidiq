@@ -4829,7 +4829,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Instale primero portaliq. Guarda las cuentas del portal de los lectores.",
         "Portaliq did not create a portal account for this reader.": "Portaliq no creó una cuenta del portal para este lector.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq no confirmó la cuenta del portal del lector.",
-        "The readers could not be saved.": "No se pudieron guardar los lectores."
+        "The readers could not be saved.": "No se pudieron guardar los lectores.",
+        "This kind of item cannot be published.": "Este tipo de elemento no se puede publicar.",
+        "Only a decision that was taken or enacted can be published.": "Solo se puede publicar una decisión tomada o aprobada.",
+        "This decision is confidential and cannot be published.": "Esta decisión es confidencial y no se puede publicar.",
+        "Only public meetings can be published to the public calendar.": "Solo las reuniones públicas se pueden publicar en el calendario público.",
+        "Only a theme marked public can be published.": "Solo se puede publicar un tema marcado como público.",
+        "Publish at least one item of this theme first.": "Publique primero al menos un elemento de este tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Solo se puede publicar un documento entrante cuya tramitación haya confirmado el consejo.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Solo se puede publicar un documento entrante confirmado en una reunión pública.",
+        "Only the agenda of a public meeting can be published.": "Solo se puede publicar el orden del día de una reunión pública.",
+        "Send the convocation of the meeting before you publish the agenda.": "Envíe la convocatoria de la reunión antes de publicar el orden del día.",
+        "Only approved minutes can be published.": "Solo se pueden publicar actas aprobadas.",
+        "The item was not found.": "No se encontró el elemento."
     },
     "plurals": null
 }

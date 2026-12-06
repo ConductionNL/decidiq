@@ -4800,6 +4800,18 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Install portaliq first. It keeps the portal accounts of the readers.",
         "Portaliq did not create a portal account for this reader.": "Portaliq did not create a portal account for this reader.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq did not confirm the reader's portal account.",
-        "The readers could not be saved.": "The readers could not be saved."
+        "The readers could not be saved.": "The readers could not be saved.",
+        "This kind of item cannot be published.": "This kind of item cannot be published.",
+        "Only a decision that was taken or enacted can be published.": "Only a decision that was taken or enacted can be published.",
+        "This decision is confidential and cannot be published.": "This decision is confidential and cannot be published.",
+        "Only public meetings can be published to the public calendar.": "Only public meetings can be published to the public calendar.",
+        "Only a theme marked public can be published.": "Only a theme marked public can be published.",
+        "Publish at least one item of this theme first.": "Publish at least one item of this theme first.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Only an incoming document whose routing the council confirmed can be published.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Only an incoming document confirmed at a public meeting can be published.",
+        "Only the agenda of a public meeting can be published.": "Only the agenda of a public meeting can be published.",
+        "Send the convocation of the meeting before you publish the agenda.": "Send the convocation of the meeting before you publish the agenda.",
+        "Only approved minutes can be published.": "Only approved minutes can be published.",
+        "The item was not found.": "The item was not found."
     }
 }

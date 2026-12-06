@@ -4833,7 +4833,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Suiteáil portaliq ar dtús. Coinníonn sé cuntais tairseach na léitheoirí.",
         "Portaliq did not create a portal account for this reader.": "Níor chruthaigh portaliq cuntas tairseach don léitheoir seo.",
         "Portaliq did not confirm the reader's portal account.": "Níor dheimhnigh portaliq cuntas tairseach an léitheora.",
-        "The readers could not be saved.": "Níorbh fhéidir na léitheoirí a shábháil."
+        "The readers could not be saved.": "Níorbh fhéidir na léitheoirí a shábháil.",
+        "This kind of item cannot be published.": "Ní féidir an cineál míre seo a fhoilsiú.",
+        "Only a decision that was taken or enacted can be published.": "Ní féidir ach cinneadh a glacadh nó a achtaíodh a fhoilsiú.",
+        "This decision is confidential and cannot be published.": "Tá an cinneadh seo rúnda agus ní féidir é a fhoilsiú.",
+        "Only public meetings can be published to the public calendar.": "Ní féidir ach cruinnithe poiblí a fhoilsiú san fhéilire poiblí.",
+        "Only a theme marked public can be published.": "Ní féidir ach téama atá marcáilte poiblí a fhoilsiú.",
+        "Publish at least one item of this theme first.": "Foilsigh mír amháin ar a laghad den téama seo ar dtús.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Ní féidir ach doiciméad isteach a dheimhnigh an chomhairle a ródú a fhoilsiú.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Ní féidir ach doiciméad isteach a deimhníodh ag cruinniú poiblí a fhoilsiú.",
+        "Only the agenda of a public meeting can be published.": "Ní féidir ach clár oibre cruinnithe phoiblí a fhoilsiú.",
+        "Send the convocation of the meeting before you publish the agenda.": "Seol comóradh an chruinnithe sula bhfoilsíonn tú an clár oibre.",
+        "Only approved minutes can be published.": "Ní féidir ach miontuairiscí ceadaithe a fhoilsiú.",
+        "The item was not found.": "Níor aimsíodh an mhír."
     },
     "plurals": null
 }

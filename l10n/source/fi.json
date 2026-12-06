@@ -4829,7 +4829,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Asenna ensin portaliq. Se säilyttää lukijoiden portaalitilit.",
         "Portaliq did not create a portal account for this reader.": "Portaliq ei luonut tälle lukijalle portaalitiliä.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq ei vahvistanut lukijan portaalitiliä.",
-        "The readers could not be saved.": "Lukijoita ei voitu tallentaa."
+        "The readers could not be saved.": "Lukijoita ei voitu tallentaa.",
+        "This kind of item cannot be published.": "Tämän tyyppistä kohdetta ei voi julkaista.",
+        "Only a decision that was taken or enacted can be published.": "Vain tehty tai vahvistettu päätös voidaan julkaista.",
+        "This decision is confidential and cannot be published.": "Tämä päätös on luottamuksellinen, eikä sitä voi julkaista.",
+        "Only public meetings can be published to the public calendar.": "Vain julkiset kokoukset voidaan julkaista julkisessa kalenterissa.",
+        "Only a theme marked public can be published.": "Vain julkiseksi merkitty teema voidaan julkaista.",
+        "Publish at least one item of this theme first.": "Julkaise ensin vähintään yksi tämän teeman kohde.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Vain saapuva asiakirja, jonka käsittelyn valtuusto on vahvistanut, voidaan julkaista.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Vain julkisessa kokouksessa vahvistettu saapuva asiakirja voidaan julkaista.",
+        "Only the agenda of a public meeting can be published.": "Vain julkisen kokouksen esityslista voidaan julkaista.",
+        "Send the convocation of the meeting before you publish the agenda.": "Lähetä kokouskutsu ennen kuin julkaiset esityslistan.",
+        "Only approved minutes can be published.": "Vain hyväksytyt pöytäkirjat voidaan julkaista.",
+        "The item was not found.": "Kohdetta ei löytynyt."
     },
     "plurals": null
 }

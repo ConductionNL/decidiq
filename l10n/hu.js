@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Először telepítse a portaliq alkalmazást. Ebben vannak az olvasók portálfiókjai.",
         "Portaliq did not create a portal account for this reader.": "A portaliq nem hozott létre portálfiókot ehhez az olvasóhoz.",
         "Portaliq did not confirm the reader's portal account.": "A portaliq nem erősítette meg az olvasó portálfiókját.",
-        "The readers could not be saved.": "Az olvasókat nem sikerült menteni."
+        "The readers could not be saved.": "Az olvasókat nem sikerült menteni.",
+        "This kind of item cannot be published.": "Ez a fajta elem nem tehető közzé.",
+        "Only a decision that was taken or enacted can be published.": "Csak meghozott vagy hatályba lépett határozat tehető közzé.",
+        "This decision is confidential and cannot be published.": "Ez a határozat bizalmas, ezért nem tehető közzé.",
+        "Only public meetings can be published to the public calendar.": "A nyilvános naptárban csak nyilvános ülések tehetők közzé.",
+        "Only a theme marked public can be published.": "Csak nyilvánosnak jelölt téma tehető közzé.",
+        "Publish at least one item of this theme first.": "Először tegye közzé a téma legalább egy elemét.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Csak olyan beérkező dokumentum tehető közzé, amelynek továbbítását a testület megerősítette.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Csak nyilvános ülésen megerősített beérkező dokumentum tehető közzé.",
+        "Only the agenda of a public meeting can be published.": "Csak nyilvános ülés napirendje tehető közzé.",
+        "Send the convocation of the meeting before you publish the agenda.": "Küldje el az ülés meghívóját, mielőtt közzéteszi a napirendet.",
+        "Only approved minutes can be published.": "Csak jóváhagyott jegyzőkönyvek tehetők közzé.",
+        "The item was not found.": "Az elem nem található."
     },
     "nplurals=2; plural=(n != 1);"
 )

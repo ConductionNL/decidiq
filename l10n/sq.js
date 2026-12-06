@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Fillimisht instaloni portaliq. Aty ruhen llogaritë e portalit të lexuesve.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nuk krijoi llogari portali për këtë lexues.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nuk e konfirmoi llogarinë e portalit të lexuesit.",
-        "The readers could not be saved.": "Lexuesit nuk mund të ruheshin."
+        "The readers could not be saved.": "Lexuesit nuk mund të ruheshin.",
+        "This kind of item cannot be published.": "Ky lloj elementi nuk mund të publikohet.",
+        "Only a decision that was taken or enacted can be published.": "Mund të publikohet vetëm një vendim i marrë ose i hyrë në fuqi.",
+        "This decision is confidential and cannot be published.": "Ky vendim është konfidencial dhe nuk mund të publikohet.",
+        "Only public meetings can be published to the public calendar.": "Në kalendarin publik mund të publikohen vetëm mbledhjet publike.",
+        "Only a theme marked public can be published.": "Mund të publikohet vetëm një temë e shënuar si publike.",
+        "Publish at least one item of this theme first.": "Fillimisht publikoni të paktën një element të kësaj teme.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Mund të publikohet vetëm një dokument hyrës, trajtimin e të cilit e ka konfirmuar këshilli.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Mund të publikohet vetëm një dokument hyrës i konfirmuar në një mbledhje publike.",
+        "Only the agenda of a public meeting can be published.": "Mund të publikohet vetëm rendi i ditës i një mbledhjeje publike.",
+        "Send the convocation of the meeting before you publish the agenda.": "Dërgoni thirrjen e mbledhjes përpara se të publikoni rendin e ditës.",
+        "Only approved minutes can be published.": "Mund të publikohen vetëm procesverbalet e miratuara.",
+        "The item was not found.": "Elementi nuk u gjet."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4818,7 +4818,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Paigaldage esmalt portaliq. Selles on lugejate portaalikontod.",
         "Portaliq did not create a portal account for this reader.": "Portaliq ei loonud sellele lugejale portaalikontot.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq ei kinnitanud lugeja portaalikontot.",
-        "The readers could not be saved.": "Lugejaid ei õnnestunud salvestada."
+        "The readers could not be saved.": "Lugejaid ei õnnestunud salvestada.",
+        "This kind of item cannot be published.": "Seda tüüpi üksust ei saa avaldada.",
+        "Only a decision that was taken or enacted can be published.": "Avaldada saab ainult tehtud või kinnitatud otsust.",
+        "This decision is confidential and cannot be published.": "See otsus on konfidentsiaalne ja seda ei saa avaldada.",
+        "Only public meetings can be published to the public calendar.": "Avalikku kalendrisse saab avaldada ainult avalikke koosolekuid.",
+        "Only a theme marked public can be published.": "Avaldada saab ainult avalikuks märgitud teemat.",
+        "Publish at least one item of this theme first.": "Avaldage esmalt vähemalt üks selle teema üksus.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Avaldada saab ainult sissetulevat dokumenti, mille menetlemise on volikogu kinnitanud.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Avaldada saab ainult avalikul koosolekul kinnitatud sissetulevat dokumenti.",
+        "Only the agenda of a public meeting can be published.": "Avaldada saab ainult avaliku koosoleku päevakorda.",
+        "Send the convocation of the meeting before you publish the agenda.": "Saatke koosoleku kutse enne päevakorra avaldamist.",
+        "Only approved minutes can be published.": "Avaldada saab ainult kinnitatud protokolle.",
+        "The item was not found.": "Üksust ei leitud."
     },
     "nplurals=2; plural=(n != 1);"
 )

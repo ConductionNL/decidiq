@@ -297,6 +297,7 @@
         "now": "agora",
         "planned": "planeado",
         "items": "itens",
+        "The item could not be loaded.": "Não foi possível carregar o item.",
         "highlight": "destaque",
         "drawing": "desenho",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Apenas os documentos PDF são verificados. Publique, sempre que possível, uma versão PDF etiquetada deste documento.",
@@ -606,7 +607,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Instale primeiro o portaliq. Ele guarda as contas de portal dos leitores.",
         "Portaliq did not create a portal account for this reader.": "O portaliq não criou uma conta de portal para este leitor.",
         "Portaliq did not confirm the reader's portal account.": "O portaliq não confirmou a conta de portal do leitor.",
-        "The readers could not be saved.": "Não foi possível guardar os leitores."
+        "The readers could not be saved.": "Não foi possível guardar os leitores.",
+        "This kind of item cannot be published.": "Este tipo de item não pode ser publicado.",
+        "Only a decision that was taken or enacted can be published.": "Só uma decisão tomada ou aprovada pode ser publicada.",
+        "This decision is confidential and cannot be published.": "Esta decisão é confidencial e não pode ser publicada.",
+        "Only public meetings can be published to the public calendar.": "Só as reuniões públicas podem ser publicadas no calendário público.",
+        "Only a theme marked public can be published.": "Só um tema marcado como público pode ser publicado.",
+        "Publish at least one item of this theme first.": "Publique primeiro pelo menos um item deste tema.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Só um documento recebido cujo encaminhamento o conselho confirmou pode ser publicado.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Só um documento recebido confirmado numa reunião pública pode ser publicado.",
+        "Only the agenda of a public meeting can be published.": "Só a ordem de trabalhos de uma reunião pública pode ser publicada.",
+        "Send the convocation of the meeting before you publish the agenda.": "Envie a convocatória da reunião antes de publicar a ordem de trabalhos.",
+        "Only approved minutes can be published.": "Só atas aprovadas podem ser publicadas.",
+        "The item was not found.": "O item não foi encontrado."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

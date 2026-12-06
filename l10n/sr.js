@@ -4789,7 +4789,19 @@ OC.L10N.register(
         "Install portaliq first. It keeps the portal accounts of the readers.": "Прво инсталирајте portaliq. У њему су портални налози читалаца.",
         "Portaliq did not create a portal account for this reader.": "Portaliq није направио портални налог за овог читаоца.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq није потврдио портални налог читаоца.",
-        "The readers could not be saved.": "Читаоце није било могуће сачувати."
+        "The readers could not be saved.": "Читаоце није било могуће сачувати.",
+        "This kind of item cannot be published.": "Ова врста ставке не може да се објави.",
+        "Only a decision that was taken or enacted can be published.": "Може да се објави само донета или усвојена одлука.",
+        "This decision is confidential and cannot be published.": "Ова одлука је поверљива и не може да се објави.",
+        "Only public meetings can be published to the public calendar.": "У јавном календару могу да се објаве само јавне седнице.",
+        "Only a theme marked public can be published.": "Може да се објави само тема означена као јавна.",
+        "Publish at least one item of this theme first.": "Прво објавите бар једну ставку ове теме.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Може да се објави само пристигли документ чије је усмеравање веће потврдило.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Може да се објави само пристигли документ потврђен на јавној седници.",
+        "Only the agenda of a public meeting can be published.": "Може да се објави само дневни ред јавне седнице.",
+        "Send the convocation of the meeting before you publish the agenda.": "Пошаљите позив за седницу пре него што објавите дневни ред.",
+        "Only approved minutes can be published.": "Могу да се објаве само усвојени записници.",
+        "The item was not found.": "Ставка није пронађена."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

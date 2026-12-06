@@ -4825,7 +4825,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Önce portaliq'i kurun. Okuyucuların portal hesapları orada tutulur.",
         "Portaliq did not create a portal account for this reader.": "Portaliq bu okuyucu için bir portal hesabı oluşturmadı.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq okuyucunun portal hesabını onaylamadı.",
-        "The readers could not be saved.": "Okuyucular kaydedilemedi."
+        "The readers could not be saved.": "Okuyucular kaydedilemedi.",
+        "This kind of item cannot be published.": "Bu tür bir öğe yayımlanamaz.",
+        "Only a decision that was taken or enacted can be published.": "Yalnızca alınmış veya yürürlüğe girmiş bir karar yayımlanabilir.",
+        "This decision is confidential and cannot be published.": "Bu karar gizlidir ve yayımlanamaz.",
+        "Only public meetings can be published to the public calendar.": "Genel takvimde yalnızca açık toplantılar yayımlanabilir.",
+        "Only a theme marked public can be published.": "Yalnızca herkese açık olarak işaretlenmiş bir tema yayımlanabilir.",
+        "Publish at least one item of this theme first.": "Önce bu temanın en az bir öğesini yayımlayın.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Yalnızca yönlendirmesi meclis tarafından onaylanmış bir gelen belge yayımlanabilir.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Yalnızca açık bir toplantıda onaylanmış bir gelen belge yayımlanabilir.",
+        "Only the agenda of a public meeting can be published.": "Yalnızca açık bir toplantının gündemi yayımlanabilir.",
+        "Send the convocation of the meeting before you publish the agenda.": "Gündemi yayımlamadan önce toplantı davetini gönderin.",
+        "Only approved minutes can be published.": "Yalnızca onaylanmış tutanaklar yayımlanabilir.",
+        "The item was not found.": "Öğe bulunamadı."
     },
     "plurals": null
 }

@@ -301,6 +301,7 @@
         "now": "сега",
         "planned": "планирано",
         "items": "точки",
+        "The item could not be loaded.": "Точката не можа да бъде заредена.",
         "highlight": "маркировка",
         "drawing": "чертеж",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Проверяват се само PDF документи. Публикувайте маркирана (tagged) PDF версия на този документ, където е възможно.",
@@ -610,7 +611,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Първо инсталирайте portaliq. В него са порталните профили на читателите.",
         "Portaliq did not create a portal account for this reader.": "Portaliq не създаде портален профил за този читател.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq не потвърди порталния профил на читателя.",
-        "The readers could not be saved.": "Читателите не можаха да бъдат запазени."
+        "The readers could not be saved.": "Читателите не можаха да бъдат запазени.",
+        "This kind of item cannot be published.": "Този вид елемент не може да бъде публикуван.",
+        "Only a decision that was taken or enacted can be published.": "Може да се публикува само взето или влязло в сила решение.",
+        "This decision is confidential and cannot be published.": "Това решение е поверително и не може да бъде публикувано.",
+        "Only public meetings can be published to the public calendar.": "В публичния календар могат да се публикуват само открити заседания.",
+        "Only a theme marked public can be published.": "Може да се публикува само тема, отбелязана като публична.",
+        "Publish at least one item of this theme first.": "Първо публикувайте поне един елемент от тази тема.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Може да се публикува само входящ документ, чието разпределение съветът е потвърдил.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Може да се публикува само входящ документ, потвърден на открито заседание.",
+        "Only the agenda of a public meeting can be published.": "Може да се публикува само дневният ред на открито заседание.",
+        "Send the convocation of the meeting before you publish the agenda.": "Изпратете поканата за заседанието, преди да публикувате дневния ред.",
+        "Only approved minutes can be published.": "Могат да се публикуват само одобрени протоколи.",
+        "The item was not found.": "Елементът не е намерен."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

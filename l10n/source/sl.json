@@ -4808,7 +4808,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Najprej namestite portaliq. V njem so portalski računi bralcev.",
         "Portaliq did not create a portal account for this reader.": "Portaliq za tega bralca ni ustvaril portalskega računa.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq ni potrdil portalskega računa bralca.",
-        "The readers could not be saved.": "Bralcev ni bilo mogoče shraniti."
+        "The readers could not be saved.": "Bralcev ni bilo mogoče shraniti.",
+        "This kind of item cannot be published.": "Te vrste elementa ni mogoče objaviti.",
+        "Only a decision that was taken or enacted can be published.": "Objaviti je mogoče samo sprejeto ali uveljavljeno odločitev.",
+        "This decision is confidential and cannot be published.": "Ta odločitev je zaupna in je ni mogoče objaviti.",
+        "Only public meetings can be published to the public calendar.": "V javnem koledarju je mogoče objaviti samo javne seje.",
+        "Only a theme marked public can be published.": "Objaviti je mogoče samo temo, označeno kot javna.",
+        "Publish at least one item of this theme first.": "Najprej objavite vsaj en element te teme.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Objaviti je mogoče samo prejeti dokument, katerega obravnavo je potrdil svet.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Objaviti je mogoče samo prejeti dokument, potrjen na javni seji.",
+        "Only the agenda of a public meeting can be published.": "Objaviti je mogoče samo dnevni red javne seje.",
+        "Send the convocation of the meeting before you publish the agenda.": "Pošljite sklic seje, preden objavite dnevni red.",
+        "Only approved minutes can be published.": "Objaviti je mogoče samo potrjene zapisnike.",
+        "The item was not found.": "Elementa ni bilo mogoče najti."
     },
     "plurals": null
 }

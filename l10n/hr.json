@@ -297,6 +297,7 @@
         "now": "sada",
         "planned": "planirano",
         "items": "točaka",
+        "The item could not be loaded.": "Točku nije moguće učitati.",
         "highlight": "isticanje",
         "drawing": "crtež",
         "Only PDF documents are checked. Publish a tagged PDF version of this document where possible.": "Provjeravaju se samo PDF dokumenti. Gdje je moguće, objavite označenu PDF verziju ovog dokumenta.",
@@ -606,7 +607,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Najprije instalirajte portaliq. U njemu su portalni računi čitatelja.",
         "Portaliq did not create a portal account for this reader.": "Portaliq nije stvorio portalni račun za ovog čitatelja.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nije potvrdio portalni račun čitatelja.",
-        "The readers could not be saved.": "Čitatelje nije bilo moguće spremiti."
+        "The readers could not be saved.": "Čitatelje nije bilo moguće spremiti.",
+        "This kind of item cannot be published.": "Ova vrsta stavke ne može se objaviti.",
+        "Only a decision that was taken or enacted can be published.": "Može se objaviti samo donesena ili stupila na snagu odluka.",
+        "This decision is confidential and cannot be published.": "Ova je odluka povjerljiva i ne može se objaviti.",
+        "Only public meetings can be published to the public calendar.": "U javnom kalendaru mogu se objaviti samo javne sjednice.",
+        "Only a theme marked public can be published.": "Može se objaviti samo tema označena kao javna.",
+        "Publish at least one item of this theme first.": "Najprije objavite barem jednu stavku ove teme.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Može se objaviti samo dolazni dokument čije je usmjeravanje vijeće potvrdilo.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Može se objaviti samo dolazni dokument potvrđen na javnoj sjednici.",
+        "Only the agenda of a public meeting can be published.": "Može se objaviti samo dnevni red javne sjednice.",
+        "Send the convocation of the meeting before you publish the agenda.": "Pošaljite saziv sjednice prije nego što objavite dnevni red.",
+        "Only approved minutes can be published.": "Mogu se objaviti samo usvojeni zapisnici.",
+        "The item was not found.": "Stavka nije pronađena."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

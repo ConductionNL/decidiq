@@ -4804,7 +4804,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Спочатку встановіть portaliq. У ньому зберігаються облікові записи порталу читачів.",
         "Portaliq did not create a portal account for this reader.": "Portaliq не створив обліковий запис порталу для цього читача.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq не підтвердив обліковий запис порталу читача.",
-        "The readers could not be saved.": "Не вдалося зберегти читачів."
+        "The readers could not be saved.": "Не вдалося зберегти читачів.",
+        "This kind of item cannot be published.": "Цей вид елемента не можна опублікувати.",
+        "Only a decision that was taken or enacted can be published.": "Опублікувати можна лише ухвалене або чинне рішення.",
+        "This decision is confidential and cannot be published.": "Це рішення конфіденційне, його не можна опублікувати.",
+        "Only public meetings can be published to the public calendar.": "У публічному календарі можна публікувати лише відкриті засідання.",
+        "Only a theme marked public can be published.": "Опублікувати можна лише тему, позначену як публічна.",
+        "Publish at least one item of this theme first.": "Спочатку опублікуйте принаймні один елемент цієї теми.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Опублікувати можна лише вхідний документ, порядок розгляду якого підтвердила рада.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Опублікувати можна лише вхідний документ, підтверджений на відкритому засіданні.",
+        "Only the agenda of a public meeting can be published.": "Опублікувати можна лише порядок денний відкритого засідання.",
+        "Send the convocation of the meeting before you publish the agenda.": "Надішліть скликання засідання, перш ніж публікувати порядок денний.",
+        "Only approved minutes can be published.": "Опублікувати можна лише затверджені протоколи.",
+        "The item was not found.": "Елемент не знайдено."
     },
     "plurals": null
 }

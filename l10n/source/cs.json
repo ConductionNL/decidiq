@@ -4804,7 +4804,19 @@
         "Install portaliq first. It keeps the portal accounts of the readers.": "Nejprve nainstalujte portaliq. Uchovává portálové účty čtenářů.",
         "Portaliq did not create a portal account for this reader.": "Portaliq pro tohoto čtenáře nevytvořil portálový účet.",
         "Portaliq did not confirm the reader's portal account.": "Portaliq nepotvrdil portálový účet čtenáře.",
-        "The readers could not be saved.": "Čtenáře se nepodařilo uložit."
+        "The readers could not be saved.": "Čtenáře se nepodařilo uložit.",
+        "This kind of item cannot be published.": "Tento druh položky nelze zveřejnit.",
+        "Only a decision that was taken or enacted can be published.": "Zveřejnit lze jen přijaté nebo platné rozhodnutí.",
+        "This decision is confidential and cannot be published.": "Toto rozhodnutí je důvěrné a nelze je zveřejnit.",
+        "Only public meetings can be published to the public calendar.": "Do veřejného kalendáře lze zveřejnit jen veřejné schůze.",
+        "Only a theme marked public can be published.": "Zveřejnit lze jen téma označené jako veřejné.",
+        "Publish at least one item of this theme first.": "Nejprve zveřejněte alespoň jednu položku tohoto tématu.",
+        "Only an incoming document whose routing the council confirmed can be published.": "Zveřejnit lze jen došlý dokument, jehož vyřízení rada potvrdila.",
+        "Only an incoming document confirmed at a public meeting can be published.": "Zveřejnit lze jen došlý dokument potvrzený na veřejné schůzi.",
+        "Only the agenda of a public meeting can be published.": "Zveřejnit lze jen program veřejné schůze.",
+        "Send the convocation of the meeting before you publish the agenda.": "Před zveřejněním programu odešlete pozvánku na schůzi.",
+        "Only approved minutes can be published.": "Zveřejnit lze jen schválené zápisy.",
+        "The item was not found.": "Položka nebyla nalezena."
     },
     "plurals": null
 }
