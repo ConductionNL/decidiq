@@ -4706,7 +4706,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Deklarationen kunde inte registreras.",
         "Declaration not found.": "Deklarationen hittades inte.",
         "Action recorded.": "Åtgärd registrerad.",
-        "Failed to record action.": "Åtgärden kunde inte registreras."
+        "Failed to record action.": "Åtgärden kunde inte registreras.",
+        "Chair or secretary role required for this meeting": "Rollen som ordförande eller sekreterare för detta möte krävs",
+        "Agenda item not found.": "Dagordningspunkten hittades inte.",
+        "Governance-body authority required": "Behörighet i det styrande organet krävs"
     },
     "nplurals=2; plural=(n != 1);"
 )

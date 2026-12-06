@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Deklarata nuk mund të regjistrohej.",
         "Declaration not found.": "Deklarata nuk u gjet.",
         "Action recorded.": "Veprimi u regjistrua.",
-        "Failed to record action.": "Veprimi nuk mund të regjistrohej."
+        "Failed to record action.": "Veprimi nuk mund të regjistrohej.",
+        "Chair or secretary role required for this meeting": "Kërkohet roli i kryetarit ose i sekretarit të kësaj mbledhjeje",
+        "Agenda item not found.": "Pika e rendit të ditës nuk u gjet.",
+        "Governance-body authority required": "Kërkohet autoritet në organin drejtues"
     },
     "nplurals=2; plural=(n != 1);"
 )

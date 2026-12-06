@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Nepavyko užregistruoti deklaracijos.",
         "Declaration not found.": "Deklaracija nerasta.",
         "Action recorded.": "Veiksmas užregistruotas.",
-        "Failed to record action.": "Nepavyko užregistruoti veiksmo."
+        "Failed to record action.": "Nepavyko užregistruoti veiksmo.",
+        "Chair or secretary role required for this meeting": "Reikia šio posėdžio pirmininko arba sekretoriaus vaidmens",
+        "Agenda item not found.": "Darbotvarkės klausimas nerastas.",
+        "Governance-body authority required": "Reikia įgaliojimų valdymo organe"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

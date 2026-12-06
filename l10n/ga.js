@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Níorbh fhéidir an dearbhú a thaifeadadh.",
         "Declaration not found.": "Níor aimsíodh an dearbhú.",
         "Action recorded.": "Taifeadadh an gníomh.",
-        "Failed to record action.": "Níorbh fhéidir an gníomh a thaifeadadh."
+        "Failed to record action.": "Níorbh fhéidir an gníomh a thaifeadadh.",
+        "Chair or secretary role required for this meeting": "Tá ról cathaoirligh nó rúnaí an chruinnithe seo ag teastáil",
+        "Agenda item not found.": "Níor aimsíodh an mhír chláir oibre.",
+        "Governance-body authority required": "Tá údarás sa chomhlacht rialaithe ag teastáil"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

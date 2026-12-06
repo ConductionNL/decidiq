@@ -45,6 +45,7 @@ use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 
 /**
  * Guards and response-maps citizen-participation service calls.
@@ -56,6 +57,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * Constructor for ParticipationResponder.
 	 *
 	 * @param ParticipationStaffGuard $staffGuard Actor + staff authority
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -63,9 +65,21 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 */
 	public function __construct(
 		private readonly ParticipationStaffGuard $staffGuard,
+		private readonly ?IL10N $l10n=null,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Run a staff-guarded service call and map its outcome to a response.
@@ -139,7 +153,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 		}
 
 		if ($this->staffGuard->isStaff() === false) {
-			return new JSONResponse(['message' => 'Governance-body authority required'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Governance-body authority required')], Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

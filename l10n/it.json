@@ -526,7 +526,10 @@
         "Failed to record declaration.": "Impossibile registrare la dichiarazione.",
         "Declaration not found.": "Dichiarazione non trovata.",
         "Action recorded.": "Azione registrata.",
-        "Failed to record action.": "Impossibile registrare l'azione."
+        "Failed to record action.": "Impossibile registrare l'azione.",
+        "Chair or secretary role required for this meeting": "È richiesto il ruolo di presidente o segretario di questa riunione",
+        "Agenda item not found.": "Punto all'ordine del giorno non trovato.",
+        "Governance-body authority required": "È richiesta un'autorizzazione nell'organo di governo"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

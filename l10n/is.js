@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Ekki tókst að skrá yfirlýsinguna.",
         "Declaration not found.": "Yfirlýsing fannst ekki.",
         "Action recorded.": "Aðgerð skráð.",
-        "Failed to record action.": "Ekki tókst að skrá aðgerðina."
+        "Failed to record action.": "Ekki tókst að skrá aðgerðina.",
+        "Chair or secretary role required for this meeting": "Hlutverk formanns eða ritara þessa fundar er nauðsynlegt",
+        "Agenda item not found.": "Dagskrárliður fannst ekki.",
+        "Governance-body authority required": "Heimild innan stjórnareiningarinnar er nauðsynleg"
     },
     "nplurals=2; plural=(n != 1);"
 )

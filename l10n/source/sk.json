@@ -4721,7 +4721,10 @@
         "Failed to record declaration.": "Vyhlásenie sa nepodarilo zaznamenať.",
         "Declaration not found.": "Vyhlásenie sa nenašlo.",
         "Action recorded.": "Opatrenie zaznamenané.",
-        "Failed to record action.": "Opatrenie sa nepodarilo zaznamenať."
+        "Failed to record action.": "Opatrenie sa nepodarilo zaznamenať.",
+        "Chair or secretary role required for this meeting": "Vyžaduje sa rola predsedu alebo tajomníka tohto zasadnutia",
+        "Agenda item not found.": "Bod programu sa nenašiel.",
+        "Governance-body authority required": "Vyžaduje sa oprávnenie v riadiacom orgáne"
     },
     "plurals": null
 }

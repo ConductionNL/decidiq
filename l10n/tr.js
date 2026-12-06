@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Beyan kaydedilemedi.",
         "Declaration not found.": "Beyan bulunamadı.",
         "Action recorded.": "İşlem kaydedildi.",
-        "Failed to record action.": "İşlem kaydedilemedi."
+        "Failed to record action.": "İşlem kaydedilemedi.",
+        "Chair or secretary role required for this meeting": "Bu toplantının başkanı veya sekreteri rolü gereklidir",
+        "Agenda item not found.": "Gündem maddesi bulunamadı.",
+        "Governance-body authority required": "Yönetim organında yetki gereklidir"
     },
     "nplurals=1; plural=0;"
 )

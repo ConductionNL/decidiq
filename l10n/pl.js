@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Nie udało się zapisać oświadczenia.",
         "Declaration not found.": "Nie znaleziono oświadczenia.",
         "Action recorded.": "Działanie zapisane.",
-        "Failed to record action.": "Nie udało się zapisać działania."
+        "Failed to record action.": "Nie udało się zapisać działania.",
+        "Chair or secretary role required for this meeting": "Wymagana jest rola przewodniczącego lub sekretarza tego posiedzenia",
+        "Agenda item not found.": "Nie znaleziono punktu porządku obrad.",
+        "Governance-body authority required": "Wymagane są uprawnienia w organie zarządzającym"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

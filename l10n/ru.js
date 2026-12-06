@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Не удалось зарегистрировать декларацию.",
         "Declaration not found.": "Декларация не найдена.",
         "Action recorded.": "Действие зарегистрировано.",
-        "Failed to record action.": "Не удалось зарегистрировать действие."
+        "Failed to record action.": "Не удалось зарегистрировать действие.",
+        "Chair or secretary role required for this meeting": "Требуется роль председателя или секретаря этого заседания",
+        "Agenda item not found.": "Пункт повестки не найден.",
+        "Governance-body authority required": "Требуются полномочия в органе управления"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

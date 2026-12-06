@@ -4735,7 +4735,10 @@ OC.L10N.register(
         "Failed to record declaration.": "Декларацията не можа да бъде записана.",
         "Declaration not found.": "Декларацията не е намерена.",
         "Action recorded.": "Действието е записано.",
-        "Failed to record action.": "Действието не можа да бъде записано."
+        "Failed to record action.": "Действието не можа да бъде записано.",
+        "Chair or secretary role required for this meeting": "Изисква се ролята на председател или секретар на това заседание",
+        "Agenda item not found.": "Точката от дневния ред не е намерена.",
+        "Governance-body authority required": "Изискват се правомощия в управителния орган"
     },
     "nplurals=2; plural=(n != 1);"
 )

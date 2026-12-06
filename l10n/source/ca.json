@@ -4717,7 +4717,10 @@
         "Failed to record declaration.": "No s'ha pogut registrar la declaració.",
         "Declaration not found.": "No s'ha trobat la declaració.",
         "Action recorded.": "Acció registrada.",
-        "Failed to record action.": "No s'ha pogut registrar l'acció."
+        "Failed to record action.": "No s'ha pogut registrar l'acció.",
+        "Chair or secretary role required for this meeting": "Cal el rol de president o secretari d'aquesta reunió",
+        "Agenda item not found.": "No s'ha trobat el punt de l'ordre del dia.",
+        "Governance-body authority required": "Cal autoritat a l'òrgan de govern"
     },
     "plurals": null
 }

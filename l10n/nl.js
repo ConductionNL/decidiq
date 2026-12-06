@@ -5105,7 +5105,10 @@ OC.L10N.register(
         "Failed to record declaration.": "De melding kon niet worden vastgelegd.",
         "Declaration not found.": "Melding niet gevonden.",
         "Action recorded.": "Actie vastgelegd.",
-        "Failed to record action.": "De actie kon niet worden vastgelegd."
+        "Failed to record action.": "De actie kon niet worden vastgelegd.",
+        "Chair or secretary role required for this meeting": "Hiervoor is de rol van voorzitter of secretaris van deze vergadering nodig",
+        "Agenda item not found.": "Agendapunt niet gevonden.",
+        "Governance-body authority required": "Hiervoor is bevoegdheid binnen het bestuursorgaan nodig"
     },
     "nplurals=2; plural=(n != 1);"
 )

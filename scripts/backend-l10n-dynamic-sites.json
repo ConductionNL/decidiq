@@ -412,6 +412,14 @@
 		"lib/Service/ConflictOfInterestService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/AgendaAuthorizationGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ParticipationResponder.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
 		}
 	}
 }

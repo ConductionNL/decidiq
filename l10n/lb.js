@@ -4706,7 +4706,10 @@ OC.L10N.register(
         "Failed to record declaration.": "D'Erklärung konnt net registréiert ginn.",
         "Declaration not found.": "Erklärung net fonnt.",
         "Action recorded.": "Moossnam registréiert.",
-        "Failed to record action.": "D'Moossnam konnt net registréiert ginn."
+        "Failed to record action.": "D'Moossnam konnt net registréiert ginn.",
+        "Chair or secretary role required for this meeting": "D'Roll vum President oder Sekretär vun dëser Sëtzung ass néideg",
+        "Agenda item not found.": "Dagesuerdnungspunkt net fonnt.",
+        "Governance-body authority required": "Eng Befugnis am Gremium ass néideg"
     },
     "nplurals=2; plural=(n != 1);"
 )
