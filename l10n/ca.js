@@ -4747,7 +4747,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Llengua d'origen no admesa: %s",
         "Choose at least one valid target language.": "Trieu com a mínim una llengua de destinació vàlida.",
         "The translation queue could not be loaded.": "No s'ha pogut carregar la cua de traducció.",
-        "Translation queue loaded.": "S'ha carregat la cua de traducció."
+        "Translation queue loaded.": "S'ha carregat la cua de traducció.",
+        "Choose a highlight, a sticky note or a drawing.": "Trieu un ressaltat, una nota adhesiva o un dibuix.",
+        "The page number must be 1 or higher.": "El número de pàgina ha de ser 1 o més.",
+        "Place the sticky note on the page.": "Col·loqueu la nota adhesiva a la pàgina.",
+        "A drawing needs at least two points.": "Un dibuix necessita com a mínim dos punts.",
+        "Choose yellow, blue, red or green.": "Trieu groc, blau, vermell o verd.",
+        "The agenda item was not found.": "No s'ha trobat el punt de l'ordre del dia.",
+        "The meeting was not found.": "No s'ha trobat la reunió.",
+        "Share it privately, with your faction or with the whole body.": "Compartiu-ho en privat, amb el vostre grup municipal o amb tot l'òrgan.",
+        "You are not a member of a faction, so you cannot share with one.": "No sou membre de cap grup municipal, així que no podeu compartir-ho amb cap.",
+        "To share with the whole body, the document must belong to a meeting.": "Per compartir-ho amb tot l'òrgan, el document ha de pertànyer a una reunió.",
+        "The quote can be at most %s characters.": "La cita pot tenir com a màxim %s caràcters.",
+        "The note can be at most %s characters.": "La nota pot tenir com a màxim %s caràcters."
     },
     "nplurals=2; plural=(n != 1);"
 )

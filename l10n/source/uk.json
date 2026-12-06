@@ -4762,7 +4762,19 @@
         "Unsupported source language: %s": "Непідтримувана мова оригіналу: %s",
         "Choose at least one valid target language.": "Виберіть принаймні одну правильну мову перекладу.",
         "The translation queue could not be loaded.": "Не вдалося завантажити чергу перекладу.",
-        "Translation queue loaded.": "Чергу перекладу завантажено."
+        "Translation queue loaded.": "Чергу перекладу завантажено.",
+        "Choose a highlight, a sticky note or a drawing.": "Виберіть виділення, нотатку-стікер або малюнок.",
+        "The page number must be 1 or higher.": "Номер сторінки має бути не менше 1.",
+        "Place the sticky note on the page.": "Розмістіть нотатку-стікер на сторінці.",
+        "A drawing needs at least two points.": "Для малюнка потрібно щонайменше дві точки.",
+        "Choose yellow, blue, red or green.": "Виберіть жовтий, синій, червоний або зелений.",
+        "The agenda item was not found.": "Пункт порядку денного не знайдено.",
+        "The meeting was not found.": "Засідання не знайдено.",
+        "Share it privately, with your faction or with the whole body.": "Поділіться цим приватно, зі своєю фракцією або з усім органом.",
+        "You are not a member of a faction, so you cannot share with one.": "Ви не входите до жодної фракції, тому не можете поділитися з нею.",
+        "To share with the whole body, the document must belong to a meeting.": "Щоб поділитися з усім органом, документ має належати до засідання.",
+        "The quote can be at most %s characters.": "Цитата може містити не більше %s символів.",
+        "The note can be at most %s characters.": "Нотатка може містити не більше %s символів."
     },
     "plurals": null
 }

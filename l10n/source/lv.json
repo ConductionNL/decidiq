@@ -4791,7 +4791,19 @@
         "Unsupported source language: %s": "Neatbalstīta avota valoda: %s",
         "Choose at least one valid target language.": "Izvēlieties vismaz vienu derīgu mērķa valodu.",
         "The translation queue could not be loaded.": "Tulkošanas rindu neizdevās ielādēt.",
-        "Translation queue loaded.": "Tulkošanas rinda ir ielādēta."
+        "Translation queue loaded.": "Tulkošanas rinda ir ielādēta.",
+        "Choose a highlight, a sticky note or a drawing.": "Izvēlieties izcēlumu, līmlapiņu vai zīmējumu.",
+        "The page number must be 1 or higher.": "Lappuses numuram jābūt 1 vai lielākam.",
+        "Place the sticky note on the page.": "Novietojiet līmlapiņu lappusē.",
+        "A drawing needs at least two points.": "Zīmējumam vajag vismaz divus punktus.",
+        "Choose yellow, blue, red or green.": "Izvēlieties dzeltenu, zilu, sarkanu vai zaļu.",
+        "The agenda item was not found.": "Darba kārtības punkts nav atrasts.",
+        "The meeting was not found.": "Sanāksme nav atrasta.",
+        "Share it privately, with your faction or with the whole body.": "Kopīgojiet to privāti, ar savu frakciju vai ar visu institūciju.",
+        "You are not a member of a faction, so you cannot share with one.": "Jūs neesat nevienas frakcijas biedrs, tāpēc nevarat kopīgot ar frakciju.",
+        "To share with the whole body, the document must belong to a meeting.": "Lai kopīgotu ar visu institūciju, dokumentam jāpieder sanāksmei.",
+        "The quote can be at most %s characters.": "Citātā var būt ne vairāk kā %s rakstzīmes.",
+        "The note can be at most %s characters.": "Līmlapiņā var būt ne vairāk kā %s rakstzīmes."
     },
     "plurals": null
 }

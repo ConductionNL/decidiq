@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Teanga fhoinseach nach dtacaítear léi: %s",
         "Choose at least one valid target language.": "Roghnaigh sprioctheanga bhailí amháin ar a laghad.",
         "The translation queue could not be loaded.": "Níorbh fhéidir an scuaine aistriúcháin a lódáil.",
-        "Translation queue loaded.": "Lódáladh an scuaine aistriúcháin."
+        "Translation queue loaded.": "Lódáladh an scuaine aistriúcháin.",
+        "Choose a highlight, a sticky note or a drawing.": "Roghnaigh aibhsiú, nóta greamaitheach nó líníocht.",
+        "The page number must be 1 or higher.": "Caithfidh uimhir an leathanaigh a bheith 1 nó níos airde.",
+        "Place the sticky note on the page.": "Cuir an nóta greamaitheach ar an leathanach.",
+        "A drawing needs at least two points.": "Teastaíonn dhá phointe ar a laghad ó líníocht.",
+        "Choose yellow, blue, red or green.": "Roghnaigh buí, gorm, dearg nó glas.",
+        "The agenda item was not found.": "Níor aimsíodh an mhír chlár oibre.",
+        "The meeting was not found.": "Níor aimsíodh an cruinniú.",
+        "Share it privately, with your faction or with the whole body.": "Comhroinn é go príobháideach, le do fhraicsiún nó leis an gcomhlacht ar fad.",
+        "You are not a member of a faction, so you cannot share with one.": "Níl tú i do bhall d'fhraicsiún, mar sin ní féidir leat comhroinnt le fraicsiún.",
+        "To share with the whole body, the document must belong to a meeting.": "Chun comhroinnt leis an gcomhlacht ar fad, caithfidh an doiciméad a bheith ag cruinniú.",
+        "The quote can be at most %s characters.": "Ní féidir níos mó ná %s carachtar a bheith sa sliocht.",
+        "The note can be at most %s characters.": "Ní féidir níos mó ná %s carachtar a bheith sa nóta."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

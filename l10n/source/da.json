@@ -4787,7 +4787,19 @@
         "Unsupported source language: %s": "Kildesproget understøttes ikke: %s",
         "Choose at least one valid target language.": "Vælg mindst ét gyldigt målsprog.",
         "The translation queue could not be loaded.": "Oversættelseskøen kunne ikke indlæses.",
-        "Translation queue loaded.": "Oversættelseskøen er indlæst."
+        "Translation queue loaded.": "Oversættelseskøen er indlæst.",
+        "Choose a highlight, a sticky note or a drawing.": "Vælg en markering, en sticky note eller en tegning.",
+        "The page number must be 1 or higher.": "Sidetallet skal være 1 eller højere.",
+        "Place the sticky note on the page.": "Placer din sticky note på siden.",
+        "A drawing needs at least two points.": "En tegning skal have mindst to punkter.",
+        "Choose yellow, blue, red or green.": "Vælg gul, blå, rød eller grøn.",
+        "The agenda item was not found.": "Dagsordenspunktet blev ikke fundet.",
+        "The meeting was not found.": "Mødet blev ikke fundet.",
+        "Share it privately, with your faction or with the whole body.": "Del det privat, med din fraktion eller med hele organet.",
+        "You are not a member of a faction, so you cannot share with one.": "Du er ikke medlem af en fraktion, så du kan ikke dele med en.",
+        "To share with the whole body, the document must belong to a meeting.": "For at dele med hele organet skal dokumentet høre til et møde.",
+        "The quote can be at most %s characters.": "Citatet må højst være på %s tegn.",
+        "The note can be at most %s characters.": "Noten må højst være på %s tegn."
     },
     "plurals": null
 }

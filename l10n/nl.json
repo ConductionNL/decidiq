@@ -98,7 +98,6 @@
         "Nobody is recorded as your substitute, so this sign-off is still waiting on you. Its deadline has not moved.": "Er staat niemand als jouw vervanger geregistreerd, dus deze parafering wacht nog steeds op jou. De termijn is niet verschoven.",
         "None of the dossier's records may be destroyed now.": "Geen van de stukken van het dossier mag nu worden vernietigd.",
         "None, I will set this up myself": "Geen, ik richt dit zelf in",
-        "Note": "Notitie",
         "Nothing is imported. You start with an empty app and add your own bodies, meetings and decisions.": "Er wordt niets geïmporteerd. Je begint met een lege app en voegt zelf organen, vergaderingen en besluiten toe.",
         "Number": "Nummer",
         "Observer": "Waarnemer",
@@ -564,7 +563,19 @@
         "Unsupported source language: %s": "Brontaal niet ondersteund: %s",
         "Choose at least one valid target language.": "Kies minstens één geldige doeltaal.",
         "The translation queue could not be loaded.": "De vertaalwachtrij kon niet worden geladen.",
-        "Translation queue loaded.": "Vertaalwachtrij geladen."
+        "Translation queue loaded.": "Vertaalwachtrij geladen.",
+        "Choose a highlight, a sticky note or a drawing.": "Kies een markering, een notitie of een tekening.",
+        "The page number must be 1 or higher.": "Het paginanummer moet 1 of hoger zijn.",
+        "Place the sticky note on the page.": "Plaats de notitie op de pagina.",
+        "A drawing needs at least two points.": "Een tekening heeft minstens twee punten nodig.",
+        "Choose yellow, blue, red or green.": "Kies geel, blauw, rood of groen.",
+        "The agenda item was not found.": "Het agendapunt is niet gevonden.",
+        "The meeting was not found.": "De vergadering is niet gevonden.",
+        "Share it privately, with your faction or with the whole body.": "Deel het privé, met je fractie of met het hele orgaan.",
+        "You are not a member of a faction, so you cannot share with one.": "Je bent geen lid van een fractie, dus je kunt niet met een fractie delen.",
+        "To share with the whole body, the document must belong to a meeting.": "Om met het hele orgaan te delen, moet het document bij een vergadering horen.",
+        "The quote can be at most %s characters.": "Het citaat mag maximaal %s tekens lang zijn.",
+        "The note can be at most %s characters.": "De notitie mag maximaal %s tekens lang zijn."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

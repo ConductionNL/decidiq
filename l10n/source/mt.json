@@ -4795,7 +4795,19 @@
         "Unsupported source language: %s": "Lingwa tas-sors mhux appoġġata: %s",
         "Choose at least one valid target language.": "Agħżel mill-inqas lingwa fil-mira valida waħda.",
         "The translation queue could not be loaded.": "Il-kju tat-traduzzjoni ma setax jitgħabba.",
-        "Translation queue loaded.": "Il-kju tat-traduzzjoni tgħabba."
+        "Translation queue loaded.": "Il-kju tat-traduzzjoni tgħabba.",
+        "Choose a highlight, a sticky note or a drawing.": "Agħżel enfasi, nota awtoadeżiva jew tpinġija.",
+        "The page number must be 1 or higher.": "In-numru tal-paġna għandu jkun 1 jew aktar.",
+        "Place the sticky note on the page.": "Poġġi n-nota awtoadeżiva fuq il-paġna.",
+        "A drawing needs at least two points.": "Tpinġija teħtieġ mill-inqas żewġ punti.",
+        "Choose yellow, blue, red or green.": "Agħżel isfar, blu, aħmar jew aħdar.",
+        "The agenda item was not found.": "Il-punt tal-aġenda ma nstabx.",
+        "The meeting was not found.": "Il-laqgħa ma nstabitx.",
+        "Share it privately, with your faction or with the whole body.": "Aqsmu b'mod privat, mal-fazzjon tiegħek jew mal-korp kollu.",
+        "You are not a member of a faction, so you cannot share with one.": "M'intix membru ta' fazzjon, għalhekk ma tistax taqsam ma' wieħed.",
+        "To share with the whole body, the document must belong to a meeting.": "Biex taqsam mal-korp kollu, id-dokument irid ikun jappartjeni għal laqgħa.",
+        "The quote can be at most %s characters.": "Iċ-ċitazzjoni tista' jkollha mhux aktar minn %s karattru.",
+        "The note can be at most %s characters.": "In-nota tista' jkollha mhux aktar minn %s karattru."
     },
     "plurals": null
 }

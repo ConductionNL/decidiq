@@ -187,7 +187,6 @@
         "No stand-in was found for your sign-off": "Ma nstab l-ebda sostitut għall-approvazzjoni tiegħek",
         "Nobody is recorded as your substitute, so this sign-off is still waiting on you. Its deadline has not moved.": "Ħadd mhu rreġistrat bħala s-sostitut tiegħek, għalhekk din l-approvazzjoni għadha qed tistennik. L-iskadenza tagħha ma ċċaqilqitx.",
         "None, I will set this up myself": "Xejn, se nissettja dan jien",
-        "Note": "Nota",
         "Parafering": "Inizjalar",
         "Person": "Persuna",
         "Personal data note": "Nota dwar id-data personali",
@@ -567,7 +566,19 @@
         "Unsupported source language: %s": "Lingwa tas-sors mhux appoġġata: %s",
         "Choose at least one valid target language.": "Agħżel mill-inqas lingwa fil-mira valida waħda.",
         "The translation queue could not be loaded.": "Il-kju tat-traduzzjoni ma setax jitgħabba.",
-        "Translation queue loaded.": "Il-kju tat-traduzzjoni tgħabba."
+        "Translation queue loaded.": "Il-kju tat-traduzzjoni tgħabba.",
+        "Choose a highlight, a sticky note or a drawing.": "Agħżel enfasi, nota awtoadeżiva jew tpinġija.",
+        "The page number must be 1 or higher.": "In-numru tal-paġna għandu jkun 1 jew aktar.",
+        "Place the sticky note on the page.": "Poġġi n-nota awtoadeżiva fuq il-paġna.",
+        "A drawing needs at least two points.": "Tpinġija teħtieġ mill-inqas żewġ punti.",
+        "Choose yellow, blue, red or green.": "Agħżel isfar, blu, aħmar jew aħdar.",
+        "The agenda item was not found.": "Il-punt tal-aġenda ma nstabx.",
+        "The meeting was not found.": "Il-laqgħa ma nstabitx.",
+        "Share it privately, with your faction or with the whole body.": "Aqsmu b'mod privat, mal-fazzjon tiegħek jew mal-korp kollu.",
+        "You are not a member of a faction, so you cannot share with one.": "M'intix membru ta' fazzjon, għalhekk ma tistax taqsam ma' wieħed.",
+        "To share with the whole body, the document must belong to a meeting.": "Biex taqsam mal-korp kollu, id-dokument irid ikun jappartjeni għal laqgħa.",
+        "The quote can be at most %s characters.": "Iċ-ċitazzjoni tista' jkollha mhux aktar minn %s karattru.",
+        "The note can be at most %s characters.": "In-nota tista' jkollha mhux aktar minn %s karattru."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

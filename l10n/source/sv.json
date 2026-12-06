@@ -4758,7 +4758,19 @@
         "Unsupported source language: %s": "Källspråket stöds inte: %s",
         "Choose at least one valid target language.": "Välj minst ett giltigt målspråk.",
         "The translation queue could not be loaded.": "Översättningskön kunde inte läsas in.",
-        "Translation queue loaded.": "Översättningskön har lästs in."
+        "Translation queue loaded.": "Översättningskön har lästs in.",
+        "Choose a highlight, a sticky note or a drawing.": "Välj en markering, en lapp eller en teckning.",
+        "The page number must be 1 or higher.": "Sidnumret måste vara 1 eller högre.",
+        "Place the sticky note on the page.": "Placera lappen på sidan.",
+        "A drawing needs at least two points.": "En teckning behöver minst två punkter.",
+        "Choose yellow, blue, red or green.": "Välj gul, blå, röd eller grön.",
+        "The agenda item was not found.": "Dagordningspunkten hittades inte.",
+        "The meeting was not found.": "Mötet hittades inte.",
+        "Share it privately, with your faction or with the whole body.": "Dela det privat, med din partigrupp eller med hela organet.",
+        "You are not a member of a faction, so you cannot share with one.": "Du är inte medlem i någon partigrupp och kan därför inte dela med en.",
+        "To share with the whole body, the document must belong to a meeting.": "För att dela med hela organet måste dokumentet höra till ett möte.",
+        "The quote can be at most %s characters.": "Citatet får vara högst %s tecken.",
+        "The note can be at most %s characters.": "Lappen får vara högst %s tecken."
     },
     "plurals": null
 }

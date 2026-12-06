@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Nem támogatott forrásnyelv: %s",
         "Choose at least one valid target language.": "Válasszon legalább egy érvényes célnyelvet.",
         "The translation queue could not be loaded.": "A fordítási sort nem sikerült betölteni.",
-        "Translation queue loaded.": "A fordítási sor betöltve."
+        "Translation queue loaded.": "A fordítási sor betöltve.",
+        "Choose a highlight, a sticky note or a drawing.": "Válasszon kiemelést, ragadós jegyzetet vagy rajzot.",
+        "The page number must be 1 or higher.": "Az oldalszámnak legalább 1-nek kell lennie.",
+        "Place the sticky note on the page.": "Helyezze el a ragadós jegyzetet az oldalon.",
+        "A drawing needs at least two points.": "A rajzhoz legalább két pont kell.",
+        "Choose yellow, blue, red or green.": "Válasszon sárgát, kéket, pirosat vagy zöldet.",
+        "The agenda item was not found.": "A napirendi pont nem található.",
+        "The meeting was not found.": "Az ülés nem található.",
+        "Share it privately, with your faction or with the whole body.": "Ossza meg privát módon, a frakciójával vagy a teljes testülettel.",
+        "You are not a member of a faction, so you cannot share with one.": "Nem tagja egyetlen frakciónak sem, ezért frakcióval nem oszthatja meg.",
+        "To share with the whole body, the document must belong to a meeting.": "A teljes testülettel való megosztáshoz a dokumentumnak egy üléshez kell tartoznia.",
+        "The quote can be at most %s characters.": "Az idézet legfeljebb %s karakter lehet.",
+        "The note can be at most %s characters.": "A jegyzet legfeljebb %s karakter lehet."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -189,7 +189,6 @@
         "No stand-in was found for your sign-off": "Hyväksynnällesi ei löytynyt sijaista",
         "Nobody is recorded as your substitute, so this sign-off is still waiting on you. Its deadline has not moved.": "Sinulle ei ole kirjattu varahenkilöä, joten tämä hyväksyntä odottaa yhä sinua. Sen määräaika ei ole muuttunut.",
         "None, I will set this up myself": "Ei mitään, määritän tämän itse",
-        "Note": "Huomautus",
         "Parafering": "Parafointi",
         "Person": "Henkilö",
         "Personal data note": "Henkilötietohuomautus",
@@ -568,7 +567,19 @@
         "Unsupported source language: %s": "Lähdekieltä ei tueta: %s",
         "Choose at least one valid target language.": "Valitse vähintään yksi kelvollinen kohdekieli.",
         "The translation queue could not be loaded.": "Käännösjonoa ei voitu ladata.",
-        "Translation queue loaded.": "Käännösjono ladattu."
+        "Translation queue loaded.": "Käännösjono ladattu.",
+        "Choose a highlight, a sticky note or a drawing.": "Valitse korostus, muistilappu tai piirros.",
+        "The page number must be 1 or higher.": "Sivunumeron on oltava 1 tai suurempi.",
+        "Place the sticky note on the page.": "Sijoita muistilappu sivulle.",
+        "A drawing needs at least two points.": "Piirros tarvitsee vähintään kaksi pistettä.",
+        "Choose yellow, blue, red or green.": "Valitse keltainen, sininen, punainen tai vihreä.",
+        "The agenda item was not found.": "Esityslistan kohtaa ei löytynyt.",
+        "The meeting was not found.": "Kokousta ei löytynyt.",
+        "Share it privately, with your faction or with the whole body.": "Jaa se yksityisesti, ryhmittymäsi kanssa tai koko toimielimen kanssa.",
+        "You are not a member of a faction, so you cannot share with one.": "Et ole minkään ryhmittymän jäsen, joten et voi jakaa ryhmittymän kanssa.",
+        "To share with the whole body, the document must belong to a meeting.": "Jotta voit jakaa koko toimielimen kanssa, asiakirjan on kuuluttava kokoukseen.",
+        "The quote can be at most %s characters.": "Lainaus voi olla enintään %s merkkiä.",
+        "The note can be at most %s characters.": "Muistilappu voi olla enintään %s merkkiä."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

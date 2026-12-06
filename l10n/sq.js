@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Gjuhë burimore e pambështetur: %s",
         "Choose at least one valid target language.": "Zgjidhni të paktën një gjuhë të vlefshme të synuar.",
         "The translation queue could not be loaded.": "Radha e përkthimit nuk mund të ngarkohej.",
-        "Translation queue loaded.": "Radha e përkthimit u ngarkua."
+        "Translation queue loaded.": "Radha e përkthimit u ngarkua.",
+        "Choose a highlight, a sticky note or a drawing.": "Zgjidhni një theksim, një shënim ngjitës ose një vizatim.",
+        "The page number must be 1 or higher.": "Numri i faqes duhet të jetë 1 ose më i madh.",
+        "Place the sticky note on the page.": "Vendoseni shënimin ngjitës në faqe.",
+        "A drawing needs at least two points.": "Një vizatim ka nevojë për të paktën dy pika.",
+        "Choose yellow, blue, red or green.": "Zgjidhni të verdhë, blu, të kuqe ose jeshile.",
+        "The agenda item was not found.": "Pika e rendit të ditës nuk u gjet.",
+        "The meeting was not found.": "Mbledhja nuk u gjet.",
+        "Share it privately, with your faction or with the whole body.": "Ndajeni privatisht, me fraksionin tuaj ose me të gjithë organin.",
+        "You are not a member of a faction, so you cannot share with one.": "Nuk jeni anëtar i asnjë fraksioni, prandaj nuk mund të ndani me një fraksion.",
+        "To share with the whole body, the document must belong to a meeting.": "Për ta ndarë me të gjithë organin, dokumenti duhet t'i përkasë një mbledhjeje.",
+        "The quote can be at most %s characters.": "Citati mund të ketë deri në %s karaktere.",
+        "The note can be at most %s characters.": "Shënimi mund të ketë deri në %s karaktere."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4776,7 +4776,19 @@ OC.L10N.register(
         "Unsupported source language: %s": "Nepodržani izvorni jezik: %s",
         "Choose at least one valid target language.": "Odaberite barem jedan valjani ciljni jezik.",
         "The translation queue could not be loaded.": "Red prijevoda nije moguće učitati.",
-        "Translation queue loaded.": "Red prijevoda je učitan."
+        "Translation queue loaded.": "Red prijevoda je učitan.",
+        "Choose a highlight, a sticky note or a drawing.": "Odaberite isticanje, ljepljivu bilješku ili crtež.",
+        "The page number must be 1 or higher.": "Broj stranice mora biti 1 ili veći.",
+        "Place the sticky note on the page.": "Postavite ljepljivu bilješku na stranicu.",
+        "A drawing needs at least two points.": "Crtež treba najmanje dvije točke.",
+        "Choose yellow, blue, red or green.": "Odaberite žutu, plavu, crvenu ili zelenu.",
+        "The agenda item was not found.": "Točka dnevnog reda nije pronađena.",
+        "The meeting was not found.": "Sastanak nije pronađen.",
+        "Share it privately, with your faction or with the whole body.": "Podijelite privatno, sa svojom frakcijom ili s cijelim tijelom.",
+        "You are not a member of a faction, so you cannot share with one.": "Niste član nijedne frakcije pa ne možete dijeliti s frakcijom.",
+        "To share with the whole body, the document must belong to a meeting.": "Za dijeljenje s cijelim tijelom dokument mora pripadati sastanku.",
+        "The quote can be at most %s characters.": "Citat može imati najviše %s znakova.",
+        "The note can be at most %s characters.": "Bilješka može imati najviše %s znakova."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
