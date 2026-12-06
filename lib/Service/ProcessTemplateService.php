@@ -231,7 +231,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function update(string $templateId, array $template): array {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException("Process template '$templateId' not found.");
+			throw new RuntimeException($this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
@@ -270,7 +270,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function duplicate(string $templateId, ?string $newName = null): array {
 		$source = $this->get(templateId: $templateId);
 		if ($source === null) {
-			throw new RuntimeException("Process template '$templateId' not found.");
+			throw new RuntimeException($this->translate(text: 'Process template not found.'));
 		}
 
 		$copy = $source;
@@ -299,7 +299,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function delete(string $templateId): void {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException("Process template '$templateId' not found.");
+			throw new RuntimeException($this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
