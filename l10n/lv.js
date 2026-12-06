@@ -3343,7 +3343,7 @@ OC.L10N.register(
         "Only open votes on published decisions. Secret votes are not shown here.": "Tikai atklāti balsojumi publicētos lēmumos. Aizklāti balsojumi šeit netiek rādīti.",
         "No.": "Nr.",
         "The agenda of this meeting has not been published yet.": "Šīs sanāksmes darba kārtība vēl nav publicēta.",
-        "_in %n open vote_::_in %n open votes_": ["%n atklātā balsojumā","%n atklātos balsojumos"],
+        "_in %n open vote_::_in %n open votes_": ["%n atklātos balsojumos","%n atklātā balsojumā","%n atklātos balsojumos"],
         "Go to": "Pāriet uz",
         "Selection": "Atlase",
         "Meeting calendar": "Sanāksmju kalendārs",
@@ -3521,7 +3521,7 @@ OC.L10N.register(
         "Overview": "Pārskats",
         "%n sub-goal, of which {achieved} reached": "%n apakšmērķis, no kuriem sasniegti {achieved}",
         "%n sub-goals, of which {achieved} reached": "%n apakšmērķi, no kuriem sasniegti {achieved}",
-        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n apakšmērķis, no kuriem sasniegti {achieved}","%n apakšmērķi, no kuriem sasniegti {achieved}"],
+        "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": ["%n apakšmērķi, no kuriem sasniegti {achieved}","%n apakšmērķis, no kuriem sasniegti {achieved}","%n apakšmērķi, no kuriem sasniegti {achieved}"],
         "This motion has no text yet.": "Šim priekšlikumam vēl nav teksta.",
         "To line": "Līdz rindai",
         "Your recommendation is listed under Recommended changes.": "Tava rekomendācija ir redzama sadaļā Ieteiktās izmaiņas.",
@@ -3946,8 +3946,8 @@ OC.L10N.register(
         "My notes": "Manas piezīmes",
         "My faction": "Mana frakcija",
         "Whole body": "Visa institūcija",
-        "_{count} note deleted._::_{count} notes deleted._": ["{count} piezīme izdzēsta.","{count} piezīmes izdzēstas."],
-        "_{count} note_::_{count} notes_": ["{count} piezīme","{count} piezīmes"],
+        "_{count} note deleted._::_{count} notes deleted._": ["{count} piezīmes izdzēstas.","{count} piezīme izdzēsta.","{count} piezīmes izdzēstas."],
+        "_{count} note_::_{count} notes_": ["{count} piezīmes","{count} piezīme","{count} piezīmes"],
         "{count} note": "{count} piezīme",
         "{count} notes": "{count} piezīmes",
         "{count} note deleted.": "{count} piezīme izdzēsta.",
@@ -4523,5 +4523,5 @@ OC.L10N.register(
         "The governance body of the paper's agenda item, copied from the item on save. The read rule of a non-public paper admits the body's members through it.": "Dokumenta darba kārtības punkta pārvaldības institūcija, nokopēta no punkta saglabāšanas brīdī. Nepublisks dokumenta lasīšanas noteikums caur to ļauj piekļūt institūcijas locekļiem.",
         "The Nextcloud user ids that may read the paper while it is not public: the authorised readers of its agenda item, copied from the item on save.": "Nextcloud lietotāju ID, kas drīkst lasīt dokumentu, kamēr tas nav publisks: tā darba kārtības punkta pilnvarotie lasītāji, nokopēti no punkta saglabāšanas brīdī."
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
