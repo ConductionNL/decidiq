@@ -1088,7 +1088,23 @@
         "{n} conflict of interest declaration": "{n} dikjarazzjoni ta' kunflitt ta' interess",
         "{n} conflict of interest declarations": "{n} dikjarazzjoni ta' kunflitt ta' interess",
         "{n} meeting(s) exceeded the scheduled time": "{n} laqgħa/laqgħat qabżet/qabżu l-ħin skedat",
-        "{states} states, {transitions} transitions": "{states} stati, {transitions} tranżizzjonijiet",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stat",
+            "{count} stati",
+            "{count} stati",
+            "{count} stati"
+        ],
+        "{count} state": "{count} stat",
+        "{count} states": "{count} stati",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} tranżizzjoni",
+            "{count} tranżizzjonijiet",
+            "{count} tranżizzjonijiet",
+            "{count} tranżizzjonijiet"
+        ],
+        "{count} transition": "{count} tranżizzjoni",
+        "{count} transitions": "{count} tranżizzjonijiet",
         "Contract": "Kuntratt",
         "Contract renewal": "Tiġdid tal-kuntratt",
         "Report adoption": "Adozzjoni tar-rapport",
@@ -1361,6 +1377,13 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Ir-rapport tal-awditjar juri jekk il-paġni pubbliċi jissodisfawx WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Kampjun",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} paġna, {date}",
+            "{count} paġni, {date}",
+            "{count} paġni, {date}",
+            "{count} paġni, {date}"
+        ],
+        "{count} page, {date}": "{count} paġna, {date}",
         "{count} pages, {date}": "{count} paġni, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} sejba",

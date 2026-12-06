@@ -835,6 +835,13 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Revizijsko poročilo kaže, ali javne strani izpolnjujejo WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Vzorec",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} stran, {date}",
+            "{count} strani, {date}",
+            "{count} strani, {date}",
+            "{count} strani, {date}"
+        ],
+        "{count} page, {date}": "{count} stran, {date}",
         "{count} pages, {date}": "{count} strani, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} ugotovitev",
@@ -3045,7 +3052,23 @@
         "{n} open action items": "Odprte naloge: {n}",
         "{responded} of {invited} responded": "Odgovorilo {responded} od {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Poslano {sent}, neuspelo {failed}, čaka {pending}",
-        "{states} states, {transitions} transitions": "Stanja: {states}, prehodi: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stanje",
+            "{count} stanji",
+            "{count} stanja",
+            "{count} stanj"
+        ],
+        "{count} state": "{count} stanje",
+        "{count} states": "{count} stanj",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} prehod",
+            "{count} prehoda",
+            "{count} prehodi",
+            "{count} prehodov"
+        ],
+        "{count} transition": "{count} prehod",
+        "{count} transitions": "{count} prehodov",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, v imenu {onBehalfOf}",
         "{who} (under a condition)": "{who} (pod pogojem)",

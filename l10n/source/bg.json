@@ -1076,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} декларация за конфликт на интереси",
         "{n} conflict of interest declarations": "{n} декларации за конфликт на интереси",
         "{n} meeting(s) exceeded the scheduled time": "{n} заседание(я) са надхвърлили насроченото време",
-        "{states} states, {transitions} transitions": "{states} състояния, {transitions} прехода",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} състояние",
+            "{count} състояния"
+        ],
+        "{count} state": "{count} състояние",
+        "{count} states": "{count} състояния",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} преход",
+            "{count} прехода"
+        ],
+        "{count} transition": "{count} преход",
+        "{count} transitions": "{count} прехода",
         "Contract": "Договор",
         "Contract renewal": "Подновяване на договор",
         "Report adoption": "Приемане на доклад",
@@ -1349,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Одитният доклад показва дали публичните страници отговарят на WCAG 2.1 AA.",
         "Standard": "Стандарт",
         "Sample": "Извадка",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} страница, {date}",
+            "{count} страници, {date}"
+        ],
+        "{count} page, {date}": "{count} страница, {date}",
         "{count} pages, {date}": "{count} страници, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} констатация",

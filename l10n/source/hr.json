@@ -1082,7 +1082,21 @@
         "{n} conflict of interest declaration": "{n} izjava o sukobu interesa",
         "{n} conflict of interest declarations": "{n} izjava o sukobu interesa",
         "{n} meeting(s) exceeded the scheduled time": "{n} sastanak/a je prekoračio zakazano vrijeme",
-        "{states} states, {transitions} transitions": "{states} stanja, {transitions} tranzicija",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stanje",
+            "{count} stanja",
+            "{count} stanja"
+        ],
+        "{count} state": "{count} stanje",
+        "{count} states": "{count} stanja",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} tranzicija",
+            "{count} tranzicije",
+            "{count} tranzicija"
+        ],
+        "{count} transition": "{count} tranzicija",
+        "{count} transitions": "{count} tranzicija",
         "Contract": "Ugovor",
         "Contract renewal": "Obnova ugovora",
         "Report adoption": "Usvajanje izvješća",
@@ -1355,6 +1369,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Izvješće revizije pokazuje zadovoljavaju li javne stranice WCAG 2.1 AA.",
         "Standard": "Norma",
         "Sample": "Uzorak",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} stranica, {date}",
+            "{count} stranice, {date}",
+            "{count} stranica, {date}"
+        ],
+        "{count} page, {date}": "{count} stranica, {date}",
         "{count} pages, {date}": "{count} stranica, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} nalaz",

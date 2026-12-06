@@ -835,6 +835,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "De Prüfbericht weist, ob déi ëffentlech Säiten WCAG 2.1 AA erfëllen.",
         "Standard": "Norm",
         "Sample": "Stéchprouf",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} Säit, {date}",
+            "{count} Säiten, {date}"
+        ],
+        "{count} page, {date}": "{count} Säit, {date}",
         "{count} pages, {date}": "{count} Säiten, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} Befund",
@@ -3027,7 +3032,19 @@
         "{n} open action items": "{n} oppen Aktiounspunkten",
         "{responded} of {invited} responded": "{responded} vun {invited} hu geäntwert",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} geschéckt, {failed} feelgeschloen, {pending} waarden",
-        "{states} states, {transitions} transitions": "{states} Zoustänn, {transitions} Iwwergäng",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} Zoustand",
+            "{count} Zoustänn"
+        ],
+        "{count} state": "{count} Zoustand",
+        "{count} states": "{count} Zoustänn",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} Iwwergang",
+            "{count} Iwwergäng"
+        ],
+        "{count} transition": "{count} Iwwergang",
+        "{count} transitions": "{count} Iwwergäng",
         "{verb} by {actor}": "{verb} vun {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} vun {actor}, am Numm vun {onBehalfOf}",
         "{who} (under a condition)": "{who} (ënner enger Konditioun)",

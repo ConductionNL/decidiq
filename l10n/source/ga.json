@@ -1082,7 +1082,21 @@
         "{n} conflict of interest declaration": "{n} dearbhú coinbhleachta leasa",
         "{n} conflict of interest declarations": "{n} dearbhú coinbhleachta leasa",
         "{n} meeting(s) exceeded the scheduled time": "Sháigh {n} cruinniú/cruinnithe an t-am sceidealaithe",
-        "{states} states, {transitions} transitions": "{states} staid, {transitions} trasdultan",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} staid",
+            "{count} staid",
+            "{count} staid"
+        ],
+        "{count} state": "{count} staid",
+        "{count} states": "{count} staid",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} trasdul",
+            "{count} trasdul",
+            "{count} trasdultan"
+        ],
+        "{count} transition": "{count} trasdul",
+        "{count} transitions": "{count} trasdultan",
         "Contract": "Conradh",
         "Contract renewal": "Athnuachan conartha",
         "Report adoption": "Glacadh tuarascála",
@@ -1355,6 +1369,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Léiríonn an tuarascáil iniúchta an gcomhlíonann na leathanaigh phoiblí WCAG 2.1 AA.",
         "Standard": "Caighdeán",
         "Sample": "Sampla",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} leathanach, {date}",
+            "{count} leathanach, {date}",
+            "{count} leathanach, {date}"
+        ],
+        "{count} page, {date}": "{count} leathanach, {date}",
         "{count} pages, {date}": "{count} leathanach, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} torthaí",

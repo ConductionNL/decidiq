@@ -415,7 +415,6 @@
         "Import from Nextcloud group": "Nextcloud grubundan içe aktar",
         "Import members": "Üyeleri içe aktar",
         "_Import {count} member_::_Import {count} members_": [
-            "{count} üyeyi içe aktar",
             "{count} üyeyi içe aktar"
         ],
         "Import {count} member": "{count} üyeyi içe aktar",
@@ -1053,7 +1052,6 @@
         "{count} attendee × {rate}/h": "{count} katılımcı × {rate}/sa",
         "{count} attendees × {rate}/h": "{count} katılımcı × {rate}/sa",
         "_{count} member imported._::_{count} members imported._": [
-            "{count} üye içe aktarıldı.",
             "{count} üye içe aktarıldı."
         ],
         "{count} member imported.": "{count} üye içe aktarıldı.",
@@ -1072,7 +1070,17 @@
         "{n} conflict of interest declaration": "{n} çıkar çatışması beyanı",
         "{n} conflict of interest declarations": "{n} çıkar çatışması beyanı",
         "{n} meeting(s) exceeded the scheduled time": "{n} toplantı planlanan süreyi aştı",
-        "{states} states, {transitions} transitions": "{states} durum, {transitions} geçiş",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} durum"
+        ],
+        "{count} state": "{count} durum",
+        "{count} states": "{count} durum",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} geçiş"
+        ],
+        "{count} transition": "{count} geçiş",
+        "{count} transitions": "{count} geçiş",
         "Contract": "Sözleşme",
         "Contract renewal": "Sözleşme yenileme",
         "Report adoption": "Rapor kabulü",
@@ -1345,9 +1353,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Denetim raporu, herkese açık sayfaların WCAG 2.1 AA'yı karşılayıp karşılamadığını gösterir.",
         "Standard": "Standart",
         "Sample": "Örneklem",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sayfa, {date}"
+        ],
+        "{count} page, {date}": "{count} sayfa, {date}",
         "{count} pages, {date}": "{count} sayfa, {date}",
         "_{count} finding_::_{count} findings_": [
-            "{count} bulgu",
             "{count} bulgu"
         ],
         "{count} finding": "{count} bulgu",
@@ -3101,7 +3112,6 @@
         "{count} decision": "{count} karar",
         "{count} decisions": "{count} karar",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
-            "{total} aşamadan {decided} tanesi karara bağlandı",
             "{total} aşamadan {decided} tanesi karara bağlandı"
         ],
         "{decided} of {total} stage decided": "{total} aşamadan {decided} tanesi karara bağlandı",

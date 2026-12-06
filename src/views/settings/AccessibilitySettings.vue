@@ -29,7 +29,7 @@
 				<dt>{{ t('decidiq', 'Sample') }}</dt>
 				<dd>
 					{{
-						t('decidiq', '{count} pages, {date}', {
+						n('decidiq', '{count} page, {date}', '{count} pages, {date}', view.sampleSize, {
 							count: view.sampleSize,
 							date: view.date,
 						})

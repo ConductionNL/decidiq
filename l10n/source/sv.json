@@ -835,6 +835,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Granskningsrapporten visar om de offentliga sidorna uppfyller WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Urval",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sida, {date}",
+            "{count} sidor, {date}"
+        ],
+        "{count} page, {date}": "{count} sida, {date}",
         "{count} pages, {date}": "{count} sidor, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} fynd",
@@ -3027,7 +3032,19 @@
         "{n} open action items": "{n} öppna åtgärdspunkter",
         "{responded} of {invited} responded": "{responded} av {invited} har svarat",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} skickade, {failed} misslyckade, {pending} väntar",
-        "{states} states, {transitions} transitions": "{states} tillstånd, {transitions} övergångar",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tillstånd",
+            "{count} tillstånd"
+        ],
+        "{count} state": "{count} tillstånd",
+        "{count} states": "{count} tillstånd",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} övergång",
+            "{count} övergångar"
+        ],
+        "{count} transition": "{count} övergång",
+        "{count} transitions": "{count} övergångar",
         "{verb} by {actor}": "{verb} av {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} av {actor}, för {onBehalfOf}",
         "{who} (under a condition)": "{who} (under ett villkor)",

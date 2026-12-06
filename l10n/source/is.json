@@ -1076,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} yfirlýsing um hagsmunaárekstur",
         "{n} conflict of interest declarations": "{n} yfirlýsingar um hagsmunaárekstur",
         "{n} meeting(s) exceeded the scheduled time": "{n} fundur(ir) fóru yfir dagskrártímann",
-        "{states} states, {transitions} transitions": "{states} stöður, {transitions} umbreytingar",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} staða",
+            "{count} stöður"
+        ],
+        "{count} state": "{count} staða",
+        "{count} states": "{count} stöður",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} umbreyting",
+            "{count} umbreytingar"
+        ],
+        "{count} transition": "{count} umbreyting",
+        "{count} transitions": "{count} umbreytingar",
         "Contract": "Samningur",
         "Contract renewal": "Endurnýjun samnings",
         "Report adoption": "Samþykkt skýrslu",
@@ -1349,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Úttektarskýrslan sýnir hvort opinberu síðurnar uppfylla WCAG 2.1 AA.",
         "Standard": "Staðall",
         "Sample": "Úrtak",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} síða, {date}",
+            "{count} síður, {date}"
+        ],
+        "{count} page, {date}": "{count} síða, {date}",
         "{count} pages, {date}": "{count} síður, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} athugasemd",

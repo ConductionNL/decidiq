@@ -1076,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} δήλωση σύγκρουσης συμφερόντων",
         "{n} conflict of interest declarations": "{n} δηλώσεις σύγκρουσης συμφερόντων",
         "{n} meeting(s) exceeded the scheduled time": "{n} συνεδρίαση/συνεδριάσεις υπερέβη/αν τον προγραμματισμένο χρόνο",
-        "{states} states, {transitions} transitions": "{states} καταστάσεις, {transitions} μεταβάσεις",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} κατάσταση",
+            "{count} καταστάσεις"
+        ],
+        "{count} state": "{count} κατάσταση",
+        "{count} states": "{count} καταστάσεις",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} μετάβαση",
+            "{count} μεταβάσεις"
+        ],
+        "{count} transition": "{count} μετάβαση",
+        "{count} transitions": "{count} μεταβάσεις",
         "Contract": "Σύμβαση",
         "Contract renewal": "Ανανέωση σύμβασης",
         "Report adoption": "Έγκριση έκθεσης",
@@ -1349,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Η αναφορά ελέγχου δείχνει αν οι δημόσιες σελίδες πληρούν το WCAG 2.1 AA.",
         "Standard": "Πρότυπο",
         "Sample": "Δείγμα",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} σελίδα, {date}",
+            "{count} σελίδες, {date}"
+        ],
+        "{count} page, {date}": "{count} σελίδα, {date}",
         "{count} pages, {date}": "{count} σελίδες, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} εύρημα",

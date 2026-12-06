@@ -835,6 +835,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Správa z auditu ukazuje, či verejné stránky spĺňajú WCAG 2.1 AA.",
         "Standard": "Norma",
         "Sample": "Vzorka",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} stránka, {date}",
+            "{count} stránky, {date}",
+            "{count} stránok, {date}"
+        ],
+        "{count} page, {date}": "{count} stránka, {date}",
         "{count} pages, {date}": "{count} stránok, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} zistenie",
@@ -3036,7 +3042,21 @@
         "{n} open action items": "Otvorené úlohy: {n}",
         "{responded} of {invited} responded": "Odpovedalo {responded} z {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Odoslané: {sent}, zlyhalo: {failed}, čaká: {pending}",
-        "{states} states, {transitions} transitions": "Stavy: {states}, prechody: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stav",
+            "{count} stavy",
+            "{count} stavov"
+        ],
+        "{count} state": "{count} stav",
+        "{count} states": "{count} stavov",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} prechod",
+            "{count} prechody",
+            "{count} prechodov"
+        ],
+        "{count} transition": "{count} prechod",
+        "{count} transitions": "{count} prechodov",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor} v mene {onBehalfOf}",
         "{who} (under a condition)": "{who} (s podmienkou)",
