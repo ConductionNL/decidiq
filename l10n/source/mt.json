@@ -3344,7 +3344,9 @@
         "The agenda of this meeting has not been published yet.": "L-aġenda ta' din il-laqgħa għadha ma ġietx ippubblikata.",
         "_in %n open vote_::_in %n open votes_": [
             "f'%n vot miftuħ",
-            "f'%n voti miftuħa"
+            "f'%n voti miftuħa",
+            "f'%n vot miftuħ",
+            "f'%n vot miftuħ"
         ],
         "Go to": "Mur għal",
         "Selection": "Għażla",
@@ -3525,7 +3527,9 @@
         "%n sub-goals, of which {achieved} reached": "%n sottogħanijiet, li minnhom {achieved} milħuqa",
         "_%n sub-goal, of which {achieved} reached_::_%n sub-goals, of which {achieved} reached_": [
             "%n sottogħan, li minnhom {achieved} milħuq",
-            "%n sottogħanijiet, li minnhom {achieved} milħuqa"
+            "%n sottogħanijiet, li minnhom {achieved} milħuqa",
+            "%n sottogħan, li minnhom {achieved} milħuqa",
+            "%n sottogħan, li minnhom {achieved} milħuqa"
         ],
         "This motion has no text yet.": "Din il-mozzjoni għad m'għandha l-ebda test.",
         "To line": "Sal-linja",
@@ -3953,11 +3957,15 @@
         "Whole body": "Il-korp kollu",
         "_{count} note deleted._::_{count} notes deleted._": [
             "{count} nota tħassret.",
-            "{count} noti tħassru."
+            "{count} noti tħassru.",
+            "{count} nota tħassru.",
+            "{count} nota tħassru."
         ],
         "_{count} note_::_{count} notes_": [
             "{count} nota",
-            "{count} noti"
+            "{count} noti",
+            "{count} nota",
+            "{count} nota"
         ],
         "{count} note": "{count} nota",
         "{count} notes": "{count} noti",
