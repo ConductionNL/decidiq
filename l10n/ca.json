@@ -315,7 +315,8 @@
         "The meeting has no start date": "La reunió no té data d'inici",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 ha respost sense una adreça d'accés a Teams",
         "A sync conflict on %s has been open for more than seven days": "Un conflicte de sincronització a %s fa més de set dies que és obert",
-        "Enter the merged value.": "Introdueix el valor combinat."
+        "Enter the merged value.": "Introdueix el valor combinat.",
+        "You were not invited to co-sign this motion.": "No us han convidat a signar conjuntament aquesta moció."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

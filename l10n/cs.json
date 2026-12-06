@@ -323,7 +323,8 @@
         "The meeting has no start date": "Schůze nemá datum zahájení",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 odpověděl bez přípojné adresy do Teams",
         "A sync conflict on %s has been open for more than seven days": "Konflikt synchronizace u %s je otevřený déle než sedm dní",
-        "Enter the merged value.": "Zadejte sloučenou hodnotu."
+        "Enter the merged value.": "Zadejte sloučenou hodnotu.",
+        "You were not invited to co-sign this motion.": "Nebyli jste pozváni ke spolupodepsání tohoto návrhu."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

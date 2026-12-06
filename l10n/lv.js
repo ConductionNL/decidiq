@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Balsu skaits",
         "Voting deadline": "Balsošanas termiņš",
         "Year": "Gads",
-        "Vote value": "Balss vērtība"
+        "Vote value": "Balss vērtība",
+        "You were not invited to co-sign this motion.": "Jūs neesat uzaicināts līdzparakstīt šo priekšlikumu."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

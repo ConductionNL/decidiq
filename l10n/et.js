@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Häälte arv",
         "Voting deadline": "Hääletuse tähtaeg",
         "Year": "Aasta",
-        "Vote value": "Hääle väärtus"
+        "Vote value": "Hääle väärtus",
+        "You were not invited to co-sign this motion.": "Teid ei ole kutsutud seda ettepanekut kaasallkirjastama."
     },
     "nplurals=2; plural=(n != 1);"
 )

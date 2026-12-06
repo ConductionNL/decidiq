@@ -602,6 +602,11 @@ class DecisionSupertypeFailureModeTest extends TestCase {
 			appConfig: $appConfig,
 			participantResolver: $this->createMock(ParticipantResolver::class),
 			motionStages: $this->createMock(\OCA\Decidiq\Service\MotionStages::class),
+			l10n: (function () {
+				$l10n = $this->createMock(\OCP\IL10N::class);
+				$l10n->method('t')->willReturnArgument(0);
+				return $l10n;
+			})(),
 		);
 
 		return $controller->amendmentOrder(id: $motionId);

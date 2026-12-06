@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Għadd ta' voti",
         "Voting deadline": "Skadenza tal-votazzjoni",
         "Year": "Sena",
-        "Vote value": "Valur tal-vot"
+        "Vote value": "Valur tal-vot",
+        "You were not invited to co-sign this motion.": "Ma ġejtx mistieden tiffirma flimkien din il-mozzjoni."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

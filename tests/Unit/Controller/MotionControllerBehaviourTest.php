@@ -123,6 +123,11 @@ class MotionControllerBehaviourTest extends TestCase {
 			appConfig: $this->appConfig,
 			participantResolver: $this->participantResolver,
 			motionStages: $this->motionStages,
+			l10n: (function () {
+				$l10n = $this->createMock(\OCP\IL10N::class);
+				$l10n->method('t')->willReturnArgument(0);
+				return $l10n;
+			})(),
 		);
 
 	}//end setUp()
@@ -445,7 +450,7 @@ class MotionControllerBehaviourTest extends TestCase {
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		self::assertSame(
-			['message' => 'U bent niet uitgenodigd om deze motie mede te ondertekenen'],
+			['message' => 'You were not invited to co-sign this motion.'],
 			$response->getData()
 		);
 

@@ -113,6 +113,11 @@ class MotionControllerTest extends TestCase {
 			appConfig: $this->appConfig,
 			participantResolver: $participantResolver,
 			motionStages: $this->createMock(\OCA\Decidiq\Service\MotionStages::class),
+			l10n: (function () {
+				$l10n = $this->createMock(\OCP\IL10N::class);
+				$l10n->method('t')->willReturnArgument(0);
+				return $l10n;
+			})(),
 		);
 
 	}//end buildController()

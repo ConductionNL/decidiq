@@ -323,7 +323,8 @@
         "The meeting has no start date": "Η συνεδρίαση δεν έχει ημερομηνία έναρξης",
         "Microsoft 365 answered without a Teams join address": "Το Microsoft 365 απάντησε χωρίς διεύθυνση συμμετοχής στο Teams",
         "A sync conflict on %s has been open for more than seven days": "Μια σύγκρουση συγχρονισμού στο %s παραμένει ανοιχτή για περισσότερες από επτά ημέρες",
-        "Enter the merged value.": "Εισαγάγετε τη συγχωνευμένη τιμή."
+        "Enter the merged value.": "Εισαγάγετε τη συγχωνευμένη τιμή.",
+        "You were not invited to co-sign this motion.": "Δεν έχετε προσκληθεί να συνυπογράψετε αυτή την πρόταση."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

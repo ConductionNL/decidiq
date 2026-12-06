@@ -325,7 +325,8 @@
         "The meeting has no start date": "Níl aon dáta tosaigh ag an gcruinniú",
         "Microsoft 365 answered without a Teams join address": "D'fhreagair Microsoft 365 gan seoladh isteach Teams",
         "A sync conflict on %s has been open for more than seven days": "Tá coinbhleacht sioncronaithe ar %s oscailte le breis agus seacht lá",
-        "Enter the merged value.": "Cuir isteach an luach cumaisc."
+        "Enter the merged value.": "Cuir isteach an luach cumaisc.",
+        "You were not invited to co-sign this motion.": "Níor tugadh cuireadh duit an tairiscint seo a chomhshíniú."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Antal röster",
         "Voting deadline": "Sista dag för omröstning",
         "Year": "År",
-        "Vote value": "Röstvärde"
+        "Vote value": "Röstvärde",
+        "You were not invited to co-sign this motion.": "Du har inte bjudits in att skriva under den här motionen."
     },
     "nplurals=2; plural=(n != 1);"
 )

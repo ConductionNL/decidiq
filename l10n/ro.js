@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Număr de voturi",
         "Voting deadline": "Termen de vot",
         "Year": "An",
-        "Vote value": "Valoarea votului"
+        "Vote value": "Valoarea votului",
+        "You were not invited to co-sign this motion.": "Nu ați fost invitat să cosemnați această moțiune."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

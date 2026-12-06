@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Брой гласове",
         "Voting deadline": "Срок за гласуване",
         "Year": "Година",
-        "Vote value": "Стойност на гласа"
+        "Vote value": "Стойност на гласа",
+        "You were not invited to co-sign this motion.": "Не сте поканени да подпишете съвместно това предложение."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Líon vótaí",
         "Voting deadline": "Spriocdháta vótála",
         "Year": "Bliain",
-        "Vote value": "Luach vóta"
+        "Vote value": "Luach vóta",
+        "You were not invited to co-sign this motion.": "Níor tugadh cuireadh duit an tairiscint seo a chomhshíniú."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

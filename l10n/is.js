@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Fjöldi atkvæða",
         "Voting deadline": "Frestur til atkvæðagreiðslu",
         "Year": "Ár",
-        "Vote value": "Gildi atkvæðis"
+        "Vote value": "Gildi atkvæðis",
+        "You were not invited to co-sign this motion.": "Þér var ekki boðið að vera meðflutningsmaður þessarar tillögu."
     },
     "nplurals=2; plural=(n != 1);"
 )

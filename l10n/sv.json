@@ -318,7 +318,8 @@
         "The meeting has no start date": "Mötet har inget startdatum",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 svarade utan någon anslutningsadress till Teams",
         "A sync conflict on %s has been open for more than seven days": "En synkroniseringskonflikt för %s har varit öppen i mer än sju dagar",
-        "Enter the merged value.": "Ange det sammanfogade värdet."
+        "Enter the merged value.": "Ange det sammanfogade värdet.",
+        "You were not invited to co-sign this motion.": "Du har inte bjudits in att skriva under den här motionen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

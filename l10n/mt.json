@@ -322,7 +322,8 @@
         "The meeting has no start date": "Il-laqgħa m'għandha l-ebda data tal-bidu",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 wieġeb mingħajr indirizz ta' ingress għal Teams",
         "A sync conflict on %s has been open for more than seven days": "Kunflitt tas-sinkronizzazzjoni fuq %s ilu miftuħ aktar minn sebat ijiem",
-        "Enter the merged value.": "Daħħal il-valur magħqud."
+        "Enter the merged value.": "Daħħal il-valur magħqud.",
+        "You were not invited to co-sign this motion.": "Ma ġejtx mistieden tiffirma flimkien din il-mozzjoni."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

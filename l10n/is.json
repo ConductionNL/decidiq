@@ -323,7 +323,8 @@
         "The meeting has no start date": "Fundurinn hefur enga upphafsdagsetningu",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 svaraði án Teams-tengingarslóðar",
         "A sync conflict on %s has been open for more than seven days": "Samstillingarárekstur á %s hefur verið opinn í meira en sjö daga",
-        "Enter the merged value.": "Sláðu inn sameinaða gildið."
+        "Enter the merged value.": "Sláðu inn sameinaða gildið.",
+        "You were not invited to co-sign this motion.": "Þér var ekki boðið að vera meðflutningsmaður þessarar tillögu."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

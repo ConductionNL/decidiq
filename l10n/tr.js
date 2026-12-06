@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Oy sayısı",
         "Voting deadline": "Oylama son tarihi",
         "Year": "Yıl",
-        "Vote value": "Oy değeri"
+        "Vote value": "Oy değeri",
+        "You were not invited to co-sign this motion.": "Bu önergeyi birlikte imzalamaya davet edilmediniz."
     },
     "nplurals=1; plural=0;"
 )

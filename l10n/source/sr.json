@@ -4514,7 +4514,8 @@
         "Vote count": "Број гласова",
         "Voting deadline": "Рок за гласање",
         "Year": "Година",
-        "Vote value": "Вредност гласа"
+        "Vote value": "Вредност гласа",
+        "You were not invited to co-sign this motion.": "Нисте позвани да супотпишете овај предлог."
     },
     "plurals": null
 }

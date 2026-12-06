@@ -324,7 +324,8 @@
         "The meeting has no start date": "Sanāksmei nav sākuma datuma",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 atbildēja bez Teams pievienošanās adreses",
         "A sync conflict on %s has been open for more than seven days": "Sinhronizācijas konflikts pie %s ir atvērts ilgāk nekā septiņas dienas",
-        "Enter the merged value.": "Ievadiet apvienoto vērtību."
+        "Enter the merged value.": "Ievadiet apvienoto vērtību.",
+        "You were not invited to co-sign this motion.": "Jūs neesat uzaicināts līdzparakstīt šo priekšlikumu."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

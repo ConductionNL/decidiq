@@ -320,7 +320,8 @@
         "The meeting has no start date": "D'Sëtzung huet kee Startdatum",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 huet ouni Teams-Bäitrëttsadress geäntwert",
         "A sync conflict on %s has been open for more than seven days": "E Synchronisatiounskonflikt bei %s ass méi wéi siwen Deeg oppen",
-        "Enter the merged value.": "Gitt de zesummegeféierte Wäert an."
+        "Enter the merged value.": "Gitt de zesummegeféierte Wäert an.",
+        "You were not invited to co-sign this motion.": "Dir gouft net invitéiert, dës Motioun mat ze ënnerschreiwen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

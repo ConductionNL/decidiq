@@ -320,7 +320,8 @@
         "The meeting has no start date": "Ședința nu are dată de început",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 a răspuns fără o adresă de alăturare la Teams",
         "A sync conflict on %s has been open for more than seven days": "Un conflict de sincronizare la %s este deschis de mai bine de șapte zile",
-        "Enter the merged value.": "Introduceți valoarea îmbinată."
+        "Enter the merged value.": "Introduceți valoarea îmbinată.",
+        "You were not invited to co-sign this motion.": "Nu ați fost invitat să cosemnați această moțiune."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

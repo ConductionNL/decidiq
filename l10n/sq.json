@@ -321,7 +321,8 @@
         "The meeting has no start date": "Mbledhja nuk ka datë fillimi",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 u përgjigj pa një adresë pjesëmarrjeje në Teams",
         "A sync conflict on %s has been open for more than seven days": "Një konflikt sinkronizimi në %s është i hapur për më shumë se shtatë ditë",
-        "Enter the merged value.": "Shkruani vlerën e bashkuar."
+        "Enter the merged value.": "Shkruani vlerën e bashkuar.",
+        "You were not invited to co-sign this motion.": "Nuk jeni ftuar të bashkënënshkruani këtë mocion."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

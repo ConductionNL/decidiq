@@ -4543,7 +4543,8 @@
         "Vote count": "Liczba głosów",
         "Voting deadline": "Termin głosowania",
         "Year": "Rok",
-        "Vote value": "Wartość głosu"
+        "Vote value": "Wartość głosu",
+        "You were not invited to co-sign this motion.": "Nie zaproszono Cię do współpodpisania tego wniosku."
     },
     "plurals": null
 }

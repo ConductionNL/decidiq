@@ -315,7 +315,8 @@
         "The meeting has no start date": "De vergadering heeft geen begindatum",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 antwoordde zonder Teams-deelnameadres",
         "A sync conflict on %s has been open for more than seven days": "Een synchronisatieconflict over %s staat al meer dan zeven dagen open",
-        "Enter the merged value.": "Vul de samengevoegde waarde in."
+        "Enter the merged value.": "Vul de samengevoegde waarde in.",
+        "You were not invited to co-sign this motion.": "U bent niet uitgenodigd om deze motie mede te ondertekenen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

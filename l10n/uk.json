@@ -325,7 +325,8 @@
         "The meeting has no start date": "У засідання немає дати початку",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 відповіла без адреси приєднання до Teams",
         "A sync conflict on %s has been open for more than seven days": "Конфлікт синхронізації щодо %s триває понад сім днів",
-        "Enter the merged value.": "Введіть об'єднане значення."
+        "Enter the merged value.": "Введіть об'єднане значення.",
+        "You were not invited to co-sign this motion.": "Вас не запрошено підписати цю пропозицію як співавтора."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

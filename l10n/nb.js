@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Antall stemmer",
         "Voting deadline": "Frist for avstemning",
         "Year": "År",
-        "Vote value": "Stemmeverdi"
+        "Vote value": "Stemmeverdi",
+        "You were not invited to co-sign this motion.": "Du er ikke invitert til å medundertegne dette forslaget."
     },
     "nplurals=2; plural=(n != 1);"
 )

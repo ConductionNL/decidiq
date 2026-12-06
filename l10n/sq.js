@@ -4528,7 +4528,8 @@ OC.L10N.register(
         "Vote count": "Numri i votave",
         "Voting deadline": "Afati i votimit",
         "Year": "Viti",
-        "Vote value": "Vlera e votës"
+        "Vote value": "Vlera e votës",
+        "You were not invited to co-sign this motion.": "Nuk jeni ftuar të bashkënënshkruani këtë mocion."
     },
     "nplurals=2; plural=(n != 1);"
 )

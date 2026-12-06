@@ -322,7 +322,8 @@
         "The meeting has no start date": "Spotkanie nie ma daty rozpoczęcia",
         "Microsoft 365 answered without a Teams join address": "Microsoft 365 odpowiedział bez adresu dołączenia do Teams",
         "A sync conflict on %s has been open for more than seven days": "Konflikt synchronizacji w %s jest otwarty od ponad siedmiu dni",
-        "Enter the merged value.": "Wprowadź scaloną wartość."
+        "Enter the merged value.": "Wprowadź scaloną wartość.",
+        "You were not invited to co-sign this motion.": "Nie zaproszono Cię do współpodpisania tego wniosku."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Vote count",
         "Voting deadline": "Voting deadline",
         "Year": "Year",
-        "Vote value": "Vote value"
+        "Vote value": "Vote value",
+        "You were not invited to co-sign this motion.": "You were not invited to co-sign this motion."
     },
     "nplurals=2; plural=(n != 1);"
 )

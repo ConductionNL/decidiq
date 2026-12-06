@@ -4499,7 +4499,8 @@ OC.L10N.register(
         "Vote count": "Nombre de vots",
         "Voting deadline": "Termini de votació",
         "Year": "Any",
-        "Vote value": "Valor del vot"
+        "Vote value": "Valor del vot",
+        "You were not invited to co-sign this motion.": "No us han convidat a signar conjuntament aquesta moció."
     },
     "nplurals=2; plural=(n != 1);"
 )
