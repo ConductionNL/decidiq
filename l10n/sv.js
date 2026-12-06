@@ -4848,7 +4848,9 @@ OC.L10N.register(
         "Annotation not found.": "Anteckningen hittades inte.",
         "Dossier not found.": "Akten hittades inte.",
         "Not signed in.": "Inte inloggad.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Endast mötets ordförande eller sekreterare för mötets arkivakt."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Endast mötets ordförande eller sekreterare för mötets arkivakt.",
+        "Informational agenda items do not have a BOB phase.": "Informationspunkter på dagordningen har ingen BOB-fas.",
+        "This agenda item is already in its final phase.": "Den här dagordningspunkten är redan i sin sista fas."
     },
     "nplurals=2; plural=(n != 1);"
 )

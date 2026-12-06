@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Not bulunamadı.",
         "Dossier not found.": "Dosya bulunamadı.",
         "Not signed in.": "Oturum açılmadı.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Toplantının arşiv dosyasını yalnızca toplantının başkanı veya sekreteri tutar."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Toplantının arşiv dosyasını yalnızca toplantının başkanı veya sekreteri tutar.",
+        "Informational agenda items do not have a BOB phase.": "Bilgilendirme amaçlı gündem maddelerinin BOB aşaması yoktur.",
+        "This agenda item is already in its final phase.": "Bu gündem maddesi zaten son aşamasında."
     },
     "nplurals=1; plural=0;"
 )

@@ -273,7 +273,7 @@ class AgendaService implements AgendaServiceInterface {
 	public function advanceBobPhase(string $agendaItemId): void {
 		$item = $this->objectService->find($agendaItemId);
 		if ($item === null) {
-			throw new NotFoundException(message: "AgendaItem {$agendaItemId} not found.");
+			throw new NotFoundException(message: 'Agenda item not found');
 		}
 
 		[$currentStatus, $nextStatus] = $this->rules->bobTransition(itemData: $this->rules->toArray(item: $item));
@@ -625,7 +625,7 @@ class AgendaService implements AgendaServiceInterface {
 	private function readMeeting(string $meetingId): array {
 		$meetingEntity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
 		if ($meetingEntity === null) {
-			throw new NotFoundException(message: "Meeting {$meetingId} not found");
+			throw new NotFoundException(message: 'Meeting not found');
 		}
 
 		return $this->rules->toArray(item: $meetingEntity);

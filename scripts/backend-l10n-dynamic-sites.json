@@ -211,7 +211,7 @@
 		},
 		"lib/Controller/AgendaController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences AgendaService and AgendaRules throw (a sentence AgendaService already translated passes through unchanged)"
 		},
 		"lib/Controller/AnnotationController.php::translate::$text": {
 			"source": "tree",

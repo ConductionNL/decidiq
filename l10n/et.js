@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Märkust ei leitud.",
         "Dossier not found.": "Toimikut ei leitud.",
         "Not signed in.": "Pole sisse logitud.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Koosoleku arhiivitoimikut peab ainult koosoleku juhataja või sekretär."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Koosoleku arhiivitoimikut peab ainult koosoleku juhataja või sekretär.",
+        "Informational agenda items do not have a BOB phase.": "Teavitavatel päevakorrapunktidel pole BOB-etappi.",
+        "This agenda item is already in its final phase.": "See päevakorra punkt on juba oma viimases etapis."
     },
     "nplurals=2; plural=(n != 1);"
 )

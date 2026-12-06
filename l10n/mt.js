@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "In-nota ma nstabitx.",
         "Dossier not found.": "Id-dossier ma nstabx.",
         "Not signed in.": "Mhux idħolt.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Il-president jew is-segretarju tal-laqgħa biss iżomm id-dossier tal-arkivju tagħha."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Il-president jew is-segretarju tal-laqgħa biss iżomm id-dossier tal-arkivju tagħha.",
+        "Informational agenda items do not have a BOB phase.": "Il-punti informattivi tal-aġenda m'għandhomx fażi BOB.",
+        "This agenda item is already in its final phase.": "Dan il-punt tal-aġenda diġà jinsab fl-aħħar fażi tiegħu."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

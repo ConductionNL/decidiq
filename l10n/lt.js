@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Pastaba nerasta.",
         "Dossier not found.": "Byla nerasta.",
         "Not signed in.": "Neprisijungta.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Posėdžio archyvinę bylą tvarko tik posėdžio pirmininkas arba sekretorius."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Posėdžio archyvinę bylą tvarko tik posėdžio pirmininkas arba sekretorius.",
+        "Informational agenda items do not have a BOB phase.": "Informaciniai darbotvarkės punktai neturi BOB etapo.",
+        "This agenda item is already in its final phase.": "Šis darbotvarkės punktas jau yra paskutiniame etape."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

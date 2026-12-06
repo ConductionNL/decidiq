@@ -4848,7 +4848,9 @@ OC.L10N.register(
         "Annotation not found.": "Notiz net fonnt.",
         "Dossier not found.": "Dossier net fonnt.",
         "Not signed in.": "Net ugemellt.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nëmmen de President oder de Sekretär vun der Sëtzung féiert hiren Archivdossier."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nëmmen de President oder de Sekretär vun der Sëtzung féiert hiren Archivdossier.",
+        "Informational agenda items do not have a BOB phase.": "Informativ Punkte vum Dagesuerdnung hu keng BOB-Phas.",
+        "This agenda item is already in its final phase.": "Dëse Punkt vum Dagesuerdnung ass schonn an der leschter Phas."
     },
     "nplurals=2; plural=(n != 1);"
 )

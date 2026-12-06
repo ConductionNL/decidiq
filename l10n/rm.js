@@ -4846,7 +4846,9 @@ OC.L10N.register(
         "Annotation not found.": "Annotaziun betg chattada.",
         "Dossier not found.": "Dossier betg chattà.",
         "Not signed in.": "Betg annunzià.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Mo il president u il secretari da la radunanza maina ses dossier d'archiv."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Mo il president u il secretari da la radunanza maina ses dossier d'archiv.",
+        "Informational agenda items do not have a BOB phase.": "Tractandas infurmativas n'han nagina fasa BOB.",
+        "This agenda item is already in its final phase.": "Questa tractanda è gia en sia ultima fasa."
     },
     "nplurals=1; plural=0;"
 )

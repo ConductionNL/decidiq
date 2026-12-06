@@ -4892,7 +4892,9 @@
         "Annotation not found.": "Bilješka nije pronađena.",
         "Dossier not found.": "Spis nije pronađen.",
         "Not signed in.": "Niste prijavljeni.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjednik ili tajnik sjednice."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Arhivski spis sjednice vodi samo predsjednik ili tajnik sjednice.",
+        "Informational agenda items do not have a BOB phase.": "Informativne točke dnevnog reda nemaju BOB fazu.",
+        "This agenda item is already in its final phase.": "Ova je točka dnevnog reda već u svojoj posljednjoj fazi."
     },
     "plurals": null
 }

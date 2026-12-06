@@ -145,7 +145,7 @@ class AgendaController extends Controller {
 		} catch (AccessibilityGateException $e) {
 			return new JSONResponse($e->payload(), Http::STATUS_CONFLICT);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'publishAgenda failed for meeting {id}: {error}',
@@ -194,9 +194,9 @@ class AgendaController extends Controller {
 			$this->agendaService->advanceBobPhase($id);
 			return new JSONResponse(['success' => true]);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'advanceBobPhase failed for item {id}: {error}',
@@ -345,7 +345,7 @@ class AgendaController extends Controller {
 			$this->agendaService->setFormality(meetingId: $meetingId, itemId: $itemId, isFormality: $isFormality);
 			return new JSONResponse(['success' => true, 'isFormality' => $isFormality]);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'setFormality failed for meeting {meetingId}: {error}',
@@ -382,7 +382,7 @@ class AgendaController extends Controller {
 			$this->currentItems->setCurrentItem(meetingId: $meetingId, itemId: $itemId);
 			return new JSONResponse(['success' => true, 'currentAgendaItem' => $itemId]);
 		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'setCurrentItem failed for meeting {meetingId}: {error}',

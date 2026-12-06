@@ -17,7 +17,7 @@
         },
         "revise": {
             "throws": "OCA\\Decidiq\\Exception\\NotFoundException",
-            "message": "Meeting gone not found",
+            "message": "Meeting not found",
             "calls": [
                 {
                     "find": {

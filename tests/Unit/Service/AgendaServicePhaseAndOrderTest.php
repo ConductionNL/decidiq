@@ -166,7 +166,7 @@ class AgendaServicePhaseAndOrderTest extends TestCase {
 		$this->objects->expects($this->never())->method('patchObject');
 
 		$this->expectException(\InvalidArgumentException::class);
-		$this->expectExceptionMessage("already at final phase 'completed'");
+		$this->expectExceptionMessage('This agenda item is already in its final phase.');
 		$this->service->advanceBobPhase('ai-1');
 	}//end testACompletedPhaseIsFinal()
 

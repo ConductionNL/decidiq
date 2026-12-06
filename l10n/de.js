@@ -4877,7 +4877,9 @@ OC.L10N.register(
         "Annotation not found.": "Anmerkung nicht gefunden.",
         "Dossier not found.": "Akte nicht gefunden.",
         "Not signed in.": "Nicht angemeldet.",
-        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nur der Vorsitz oder die Schriftführung der Sitzung führt deren Archivakte."
+        "Only the chair or secretary of the meeting keeps its archival dossier.": "Nur der Vorsitz oder die Schriftführung der Sitzung führt deren Archivakte.",
+        "Informational agenda items do not have a BOB phase.": "Informative Tagesordnungspunkte haben keine BOB-Phase.",
+        "This agenda item is already in its final phase.": "Dieser Tagesordnungspunkt ist bereits in der letzten Phase."
     },
     "nplurals=2; plural=(n != 1);"
 )

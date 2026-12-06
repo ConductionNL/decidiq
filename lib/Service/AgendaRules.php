@@ -106,9 +106,7 @@ final class AgendaRules {
 		$currentStatus = $this->phaseOf(itemData: $itemData);
 		$nextStatus = self::BOB_PHASE_TRANSITIONS[$currentStatus] ?? null;
 		if ($nextStatus === null) {
-			throw new InvalidArgumentException(
-				"AgendaItem is already at final phase '{$currentStatus}' and cannot be advanced."
-			);
+			throw new InvalidArgumentException('This agenda item is already in its final phase.');
 		}
 
 		return [$currentStatus, $nextStatus];
