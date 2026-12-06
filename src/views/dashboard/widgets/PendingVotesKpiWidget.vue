@@ -30,16 +30,10 @@
 import { CnStatsBlock } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import VoteOutline from 'vue-material-design-icons/VoteOutline.vue'
-import {
-	getParticipants,
-	getVotes,
-	getVotingRounds,
-} from '../../../services/dashboardData.js'
+import { getPendingVotingRounds } from '../../../services/dashboardData.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
 import {
 	pendingInRange,
-	pendingVotingRounds,
-	resolveParticipantId,
 } from './widgetLogic.js'
 
 export default {
@@ -113,14 +107,7 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				const uid = getCurrentUser()?.uid
-				const [participants, openRounds, votes] = await Promise.all([
-					getParticipants(),
-					getVotingRounds({ lifecycle: 'open' }),
-					getVotes(),
-				])
-				const participantId = resolveParticipantId(participants, uid)
-				this.pending = pendingVotingRounds(openRounds, votes, participantId)
+				this.pending = await getPendingVotingRounds(getCurrentUser()?.uid)
 			} catch (e) {
 				console.error('[decidiq] PendingVotesKpiWidget load failed', e)
 				this.error = e

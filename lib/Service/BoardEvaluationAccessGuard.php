@@ -47,7 +47,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\BoardEvaluationAccessGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -59,8 +61,15 @@ use OCP\IUserSession;
  * Fail-closed.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-006-one-mode-adaptive-entity-across-governance-domains
+ *
+ * Declarative expression tried (object-access-contract): nothing new: the rule IS declared, as
+ * `authorization.update` matching `chairUserId` or `secretaryUserId` on the `lifecycle` property.
+ * Why it fails:
+ * - this guard only refuses earlier, at the action boundary, with a 403 in place of a late 422 or a
+ *   swallowed refusal.
+ * - `report()` writes no `lifecycle`, so the property-level declaration gates nothing there.
  */
-class BoardEvaluationAccessGuard {
+class BoardEvaluationAccessGuard implements BoardEvaluationAccessGuardInterface {
 
 	/**
 	 * Constructor for BoardEvaluationAccessGuard.
@@ -239,8 +248,7 @@ class BoardEvaluationAccessGuard {
 		try {
 			$entity = $this->objectService->find(
 				id: $evaluationId,
-				register: 'decidiq',
-				schema: 'board-evaluation'
+				options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation')
 			);
 		} catch (DoesNotExistException) {
 			return null;

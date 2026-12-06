@@ -31,9 +31,14 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -41,7 +46,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
  */
-class BoardEvaluationResponseService {
+class BoardEvaluationResponseService implements BoardEvaluationResponseServiceInterface {
 
 	/**
 	 * App-config key holding the HMAC secret. Deliberately the SAME key
@@ -58,14 +63,27 @@ class BoardEvaluationResponseService {
 	 * @param LoggerInterface $logger Diagnostic logger
 	 * @param ParticipantUuidLookup $participants Nextcloud UID -> Participant UUID resolution
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly ParticipantUuidLookup $participants,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve which Participant the logged-in user is FOR THIS EVALUATION.
@@ -100,8 +118,7 @@ class BoardEvaluationResponseService {
 		try {
 			$entity = $this->objectService()->find(
 				id: $evaluationId,
-				register: 'decidiq',
-				schema: 'board-evaluation'
+				options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation')
 			);
 			if ($entity !== null) {
 				$evaluation = $entity->jsonSerialize();
@@ -138,36 +155,30 @@ class BoardEvaluationResponseService {
 	 *
 	 * @param string $evaluationId UUID of the BoardEvaluation
 	 * @param string $participantId UUID of the responding participant (never persisted on the response)
-	 * @param array<int, array<string,mixed>> $answers Each: {questionId, dimension, likertValue?, freeText?}
+	 * @param array<int, array<string,mixed>> $answers Each with questionId, dimension, and optionally likertValue and freeText.
 	 *
-	 * @return array<string, mixed> {success: bool, message?: string, response?: array}
+	 * @return array<string, mixed> Keys: success (bool), and optionally message (string)
+	 *                              and response (array).
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
 	public function submitResponse(string $evaluationId, string $participantId, array $answers): array {
-		if ($evaluationId === '' || $participantId === '') {
-			return ['success' => false, 'message' => 'An evaluation id and participant id are required.'];
-		}
-
-		if (empty($answers) === true) {
-			return ['success' => false, 'message' => 'At least one answer is required.'];
+		$missing = $this->missingInput(input: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, register: 'decidiq', schema: 'board-evaluation');
+			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
 
 			$evaluation = $entity->jsonSerialize();
-			if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
-				return ['success' => false, 'message' => 'This evaluation is not open for responses.'];
-			}
-
-			$invited = (array)($evaluation['invitedParticipantIds'] ?? []);
-			if (in_array($participantId, $invited, true) === false) {
-				return ['success' => false, 'message' => 'This participant is not invited to this evaluation cycle.'];
+			$refusal = $this->evaluationRefusal(evaluation: $evaluation, participantId: $participantId);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			$responseToken = $this->responseToken(participantId: $participantId, evaluationId: $evaluationId);
@@ -190,7 +201,10 @@ class BoardEvaluationResponseService {
 				],
 			];
 
-			$saved = $objectService->saveObject(register: 'decidiq', schema: 'evaluation-response', object: $response);
+			$saved = $objectService->saveObject(
+				object: $response,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
+			);
 
 			// Completion tracking lives on the BoardEvaluation roster, entirely
 			// separate from the response content saved above.
@@ -206,6 +220,50 @@ class BoardEvaluationResponseService {
 		}//end try
 
 	}//end submitResponse()
+
+	/**
+	 * The failure when the evaluation id, participant id or answers are missing, else null.
+	 *
+	 * @param array<string, mixed> $input evaluationId, participantId and answers.
+	 *
+	 * @return array{success: false, message: string}|null
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private function missingInput(array $input): ?array {
+		if ($input['evaluationId'] === '' || $input['participantId'] === '') {
+			return ['success' => false, 'message' => 'An evaluation id and participant id are required.'];
+		}
+
+		if (empty($input['answers']) === true) {
+			return ['success' => false, 'message' => $this->translate(text: 'At least one answer is required.')];
+		}
+
+		return null;
+	}//end missingInput()
+
+	/**
+	 * The failure when the evaluation is not open or the participant is not invited, else null.
+	 *
+	 * @param array<string, mixed> $evaluation    The BoardEvaluation.
+	 * @param string               $participantId The responding participant.
+	 *
+	 * @return array{success: false, message: string}|null
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
+	 */
+	private function evaluationRefusal(array $evaluation, string $participantId): ?array {
+		if ((string)($evaluation['lifecycle'] ?? '') !== 'open') {
+			return ['success' => false, 'message' => $this->translate(text: 'This evaluation is not open for responses.')];
+		}
+
+		$invited = (array)($evaluation['invitedParticipantIds'] ?? []);
+		if (in_array($participantId, $invited, true) === false) {
+			return ['success' => false, 'message' => $this->translate(text: 'This participant is not invited to this evaluation cycle.')];
+		}
+
+		return null;
+	}//end evaluationRefusal()
 
 	/**
 	 * Reduce raw submitted answers to the persisted answer shape.
@@ -298,7 +356,7 @@ class BoardEvaluationResponseService {
 
 		// Re-fetch to reduce (not eliminate) a lost-update race between the
 		// response write above and this roster update.
-		$entity = $objectService->find(id: $evaluationId, register: 'decidiq', schema: 'board-evaluation');
+		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
 		if ($entity !== null) {
 			$evaluation = $entity->jsonSerialize();
 		}
@@ -311,7 +369,10 @@ class BoardEvaluationResponseService {
 		$evaluation['respondedParticipantIds'] = array_values($responded);
 		$evaluation['respondedCount'] = count($responded);
 
-		$objectService->saveObject(register: 'decidiq', schema: 'board-evaluation', object: $evaluation);
+		$objectService->saveObject(
+			object: $evaluation,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+		);
 
 	}//end recordCompletion()
 
@@ -342,10 +403,10 @@ class BoardEvaluationResponseService {
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
 	private function tokenSecret(): string {
-		$secret = $this->appConfig->getValueString(Application::APP_ID, self::TOKEN_SECRET_CONFIG_KEY, '');
+		$secret = $this->appConfig->getValueString(AppIdentity::APP_ID, self::TOKEN_SECRET_CONFIG_KEY, '');
 		if ($secret === '') {
 			$secret = bin2hex(random_bytes(32));
-			$this->appConfig->setValueString(Application::APP_ID, self::TOKEN_SECRET_CONFIG_KEY, $secret);
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::TOKEN_SECRET_CONFIG_KEY, $secret);
 		}
 
 		return $secret;
@@ -360,15 +421,7 @@ class BoardEvaluationResponseService {
 	 * @return array<string, mixed>
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
-			return $saved->jsonSerialize();
-		}
-
-		if (is_array($saved) === true) {
-			return $saved;
-		}
-
-		return $fallback;
+		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
 	}//end normaliseSaved()
 
 	/**

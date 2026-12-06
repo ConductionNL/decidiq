@@ -16,15 +16,20 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\ApprovalRouteStepMapper;
 use OCA\Decidiq\Service\ApprovalStageGuard;
+use OCA\Decidiq\Service\CallerWrites;
 use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Covers the parafering runtime the engine absorbed from dossiq.
@@ -61,7 +66,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 			public array $rows = [
 				'decision-stage' => [],
 				'approval-action' => [],
-				'bevoegdheidstoedeling' => [],
+				'authority-delegation' => [],
 			];
 
 			/**
@@ -73,7 +78,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 			private const REQUIRED = [
 				'decision-stage' => ['sequence', 'stageType', 'status', 'decisionMakerType', 'label'],
 				'approval-action' => ['subject', 'step', 'actor', 'action'],
-				'bevoegdheidstoedeling' => ['type', 'subject', 'decision', 'validFrom', 'status'],
+				'authority-delegation' => ['type', 'subject', 'decision', 'validFrom', 'status'],
 			];
 
 			/**
@@ -201,19 +206,19 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	/**
 	 * The service under test, backed by the stateful fake.
 	 *
+	 * @param GuardedWritesInterface|null $writes Runs the guarded writes, null to run them as the caller.
+	 *
 	 * @return ApprovalRouteService The service.
 	 */
-	private function service(): ApprovalRouteService {
+	private function service(?GuardedWritesInterface $writes = null): ApprovalRouteService {
 		$state = $this->objectService;
 		$facade = $this->createMock(ObjectServiceInterface::class);
 		$facade->method('saveObject')->willReturnCallback(
-			function (
-				array $object,
-				?array $extend = [],
-				string|int|null $register = null,
-				string|int|null $schema = null,
-				?string $uuid = null,
-			) use ($state): ObjectEntityInterface {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($state): ObjectEntityInterface {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$row = $state->saveObject($object, (string)$register, (string)$schema, $uuid);
 				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($row);
@@ -222,12 +227,11 @@ class ParaferingRouteRuntimeTest extends TestCase {
 			}
 		);
 		$facade->method('patchObject')->willReturnCallback(
-			function (
-				string $objectId,
-				array $data,
-				string|int|null $register = null,
-				string|int|null $schema = null,
-			) use ($state): ObjectEntityInterface {
+			function (ObjectPatch $patch) use ($state): ObjectEntityInterface {
+				$objectId = $patch->objectId;
+				$data = $patch->data;
+				$register = $patch->target->register;
+				$schema = $patch->target->schema;
 				$row = $state->patchObject($objectId, $data, (string)$register, (string)$schema);
 				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($row);
@@ -241,13 +245,11 @@ class ParaferingRouteRuntimeTest extends TestCase {
 		// find() resolves by uuid, as live OpenRegister does — the resolving
 		// form a top-level 'id' filter never was.
 		$facade->method('find')->willReturnCallback(
-			function (
-				int|string $id,
-				?array $_extend = [],
-				bool $files = false,
-				string|int|null $register = null,
-				string|int|null $schema = null,
-			) use ($state): ?ObjectEntityInterface {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($state): ?ObjectEntityInterface {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$row = ($state->rows[(string)$schema][(string)$id] ?? null);
 				if ($row === null) {
 					return null;
@@ -262,7 +264,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 
 		$store = new RegisterObjectStore($facade);
 
-		return new ApprovalRouteService($store, new ApprovalStageGuard(new MandateDirectory($store)), new ApprovalRouteStepMapper());
+		return new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper(), writes: $writes ?? new CallerWrites());
 	}
 
 	/**
@@ -430,7 +432,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWithdrawnLocalMandateRefusesTheDelegate(): void {
-		$this->objectService->rows['bevoegdheidstoedeling']['toedeling-1'] = [
+		$this->objectService->rows['authority-delegation']['toedeling-1'] = [
 			'id' => 'toedeling-1',
 			'status' => 'withdrawn',
 			'delegatePerson' => 'bob',
@@ -456,7 +458,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	 * @return void
 	 */
 	public function testALocalMandateForSomeoneElseRefusesTheDelegate(): void {
-		$this->objectService->rows['bevoegdheidstoedeling']['toedeling-1'] = [
+		$this->objectService->rows['authority-delegation']['toedeling-1'] = [
 			'id' => 'toedeling-1',
 			'status' => 'effective',
 			'delegatePerson' => 'mallory',
@@ -482,7 +484,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEffectiveLocalMandatePassesTheDelegate(): void {
-		$this->objectService->rows['bevoegdheidstoedeling']['toedeling-1'] = [
+		$this->objectService->rows['authority-delegation']['toedeling-1'] = [
 			'id' => 'toedeling-1',
 			'status' => 'effective',
 			'delegatePerson' => 'bob',
@@ -510,7 +512,7 @@ class ParaferingRouteRuntimeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExpiredLocalMandateRefusesTheDelegate(): void {
-		$this->objectService->rows['bevoegdheidstoedeling']['toedeling-1'] = [
+		$this->objectService->rows['authority-delegation']['toedeling-1'] = [
 			'id' => 'toedeling-1',
 			'status' => 'effective',
 			'delegatePerson' => 'bob',
@@ -668,5 +670,54 @@ class ParaferingRouteRuntimeTest extends TestCase {
 		foreach ($this->objectService->rows['decision-stage'] as $stage) {
 			$this->assertSame('route-77', $stage['route']);
 		}
+	}
+
+	/**
+	 * An authorised act writes its stages through the guarded-writes runner (past the register's
+	 * update rule, which only lets administrators update a stage); a refused act never reaches it.
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorisedActWritesThroughTheGuardedRunner(): void {
+		$writes = new class implements GuardedWritesInterface {
+			/**
+			 * How often the runner ran.
+			 *
+			 * @var int
+			 */
+			public int $runs = 0;
+
+			/**
+			 * @param callable $operation The writes.
+			 *
+			 * @return mixed
+			 */
+			public function run(callable $operation): mixed {
+				$this->runs++;
+
+				return $operation();
+			}
+		};
+		$service = $this->service(writes: $writes);
+		$service->instantiate(
+			route: ['id' => 'route-79', 'steps' => [
+				['order' => 1, 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => 'alice', 'label' => 'Paraaf'],
+				['order' => 2, 'stageType' => 'decisive', 'actorType' => 'person', 'actor' => 'carol', 'label' => 'Besluit'],
+			]],
+			subject: 'v-2',
+			subjectSchema: 'proposal',
+		);
+
+		try {
+			$service->record(['subject' => 'v-2', 'actor' => 'mallory', 'action' => 'endorsed']);
+			$this->fail('Someone else signed alice\'s step.');
+		} catch (RuntimeException) {
+			$this->assertSame(0, $writes->runs);
+		}
+
+		$service->record(['subject' => 'v-2', 'actor' => 'alice', 'action' => 'endorsed']);
+		$this->assertSame(['decided', 'active'], $this->statuses());
+		$service->record(['subject' => 'v-2', 'actor' => 'carol', 'action' => 'returned', 'comment' => 'Eerst de toets.']);
+		$this->assertSame(2, $writes->runs);
 	}
 }

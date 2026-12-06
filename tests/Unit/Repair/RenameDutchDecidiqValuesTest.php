@@ -209,7 +209,7 @@ final class RenameDutchDecidiqValuesTest extends TestCase {
 	 * @spec exclude No canonical spec covers the vocabulary migration.
 	 */
 	public function testDutchLegalTermsSurviveInL10n(): void {
-		$nl = (json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true) ?? []);
+		$nl = (json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true) ?? []);
 		$translations = ($nl['translations'] ?? []);
 
 		foreach ([

@@ -28,13 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\AppInfo\Application;
-use OCA\Decidiq\Service\ProcessTemplateService;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -48,19 +49,32 @@ class ProcessTemplateController extends Controller {
 	 * Constructor for ProcessTemplateController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param ProcessTemplateService $templateService The process-template service
+	 * @param ProcessTemplateServiceInterface $templateService The process-template service
 	 * @param LoggerInterface $logger The logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/process-configuration/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ProcessTemplateService $templateService,
+		private readonly ProcessTemplateServiceInterface $templateService,
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * List all process templates.
@@ -87,7 +101,7 @@ class ProcessTemplateController extends Controller {
 	public function show(string $id): JSONResponse {
 		$template = $this->templateService->get(templateId: $id);
 		if ($template === null) {
-			return new JSONResponse(['message' => 'Process template not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Process template not found.')], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($template);
@@ -110,7 +124,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template create failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'Failed to create process template.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to create process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end create()
@@ -149,7 +163,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template update failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'Failed to update process template.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to update process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end update()
@@ -178,7 +192,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template duplicate failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'Failed to duplicate process template.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to duplicate process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end duplicate()
@@ -201,7 +215,7 @@ class ProcessTemplateController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: process template delete failed', ['error' => $e->getMessage()]);
-			return new JSONResponse(['message' => 'Failed to delete process template.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'Failed to delete process template.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end destroy()

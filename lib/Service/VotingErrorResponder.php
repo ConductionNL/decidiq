@@ -29,8 +29,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -40,11 +42,12 @@ use Throwable;
  *
  * @spec openspec/specs/voting-system/spec.md
  */
-class VotingErrorResponder {
+class VotingErrorResponder implements VotingErrorResponderInterface {
 	/**
 	 * Constructor for VotingErrorResponder.
 	 *
 	 * @param LoggerInterface $logger The logger
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -52,9 +55,23 @@ class VotingErrorResponder {
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n=null,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language. A sentence without a catalogue entry
+	 * stays English.
+	 *
+	 * @param Throwable $e The refusal.
+	 *
+	 * @return string
+	 */
+	private function refusal(Throwable $e): string {
+		$text = $e->getMessage();
+		return ($this->l10n?->t($text) ?? $text);
+	}//end refusal()
 
 	/**
 	 * Run the operation, turning a refusal into a 400.
@@ -69,9 +86,9 @@ class VotingErrorResponder {
 		try {
 			return $operation();
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_BAD_REQUEST);
 		}
 
 	}//end badRequest()
@@ -93,10 +110,10 @@ class VotingErrorResponder {
 			return $operation();
 		} catch (RuntimeException $e) {
 			if (str_contains($e->getMessage(), 'not found') === true) {
-				return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+				return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_NOT_FOUND);
 			}
 
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_BAD_REQUEST);
 		}
 
 	}//end badRequestOrNotFound()
@@ -114,9 +131,9 @@ class VotingErrorResponder {
 		try {
 			return $operation();
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->refusal(e: $e)], Http::STATUS_NOT_FOUND);
 		}
 
 	}//end invalidOrMissing()

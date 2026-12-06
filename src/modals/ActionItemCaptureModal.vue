@@ -12,7 +12,7 @@
  @spec openspec/specs/resolution-minutes/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add action item')"
 		data-testid="minutes-action-item-modal"
 		@closing="$emit('close')">
@@ -50,14 +50,14 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -68,7 +68,7 @@ export default {
 	components: {
 		NcButton,
 		NcDateTimePickerNative,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},

@@ -1,0 +1,481 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/PaperController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Listener/RegisterApprovalChainLeafListener.php::descriptor::self::LABEL_SOURCE": {
+			"source": "tree",
+			"from": "the class constant LABEL_SOURCE"
+		},
+		"lib/Listener/RegisterDecisionsLeafListener.php::descriptor::self::LABEL_SOURCE": {
+			"source": "tree",
+			"from": "the class constant LABEL_SOURCE"
+		},
+		"lib/Notification/Notifier.php::prepare::$sentence": {
+			"source": "tree",
+			"from": "the sentences of the class constant SUBJECTS"
+		},
+		"lib/Notification/Notifier.php::setDetail::$sentence": {
+			"source": "tree",
+			"from": "the sentences of the class constant DETAILS"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateEntry::$value": {
+			"source": "tree",
+			"from": "the citizen portal contribution PortalContributionProvider builds as PHP arrays in lib/Portal"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateLabels::$label": {
+			"source": "tree",
+			"from": "the value labels of the citizen portal contribution in lib/Portal"
+		},
+		"lib/Service/MandateSubstitutionService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/VotingGroupResolver.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/BudgetVotingService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/CitizenAdviceService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ParticipationLifecycleService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/SpeakingRequestService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/AgendaService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/CaseDocumentService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/CurrentAgendaItemService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/PaperText.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/MandateDirectory.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ShortenedNoticeService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/WrittenRoundOpener.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/WrittenRoundAnswerer.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ApprovalStageGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundPreflight.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/TranscriptionService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ReactionIntakeService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/MinutesWorkflowService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/CommitmentProgressService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/RosterTurnoverService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ParticipationPublicationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/DecisionTypeRegistry.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ApprovalRouteService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundResults.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/PublicationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/VotingRecordService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/MinutesDocumentService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ProofPackageService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/UrgentRatificationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Service/ProxyDelegationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/SeatHolderGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VoteCastGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundCloser.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundOpener.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals (and class constants) its callers in the same class pass"
+		},
+		"lib/Service/ConsultationResponseDocumentService.php::markdown::self::OUTCOMES[(string)$traject['responseOutcome']]": {
+			"source": "tree",
+			"from": "the class constant OUTCOMES"
+		},
+		"lib/Service/DocumentAccessibilityScanService.php::guidance::self::GUIDANCE[$code]": {
+			"source": "tree",
+			"from": "the class constant GUIDANCE"
+		},
+		"lib/Service/PublicMeetingRecords.php::decision::$outcome": {
+			"source": "tree",
+			"from": "the class constant OUTCOMES"
+		},
+		"lib/Service/PublicVotingRecords.php::voteRow::self::CHOICES[$vote['option']]": {
+			"source": "tree",
+			"from": "the class constants CHOICES and RESULTS"
+		},
+		"lib/Service/PublicVotingRecords.php::voteRow::(self::RESULTS[(string)$event['result']] ?? 'Unknown')": {
+			"source": "tree",
+			"from": "the class constants CHOICES and RESULTS"
+		},
+		"lib/Service/PublicVotingRecords.php::subtitle::self::ROLE_LABELS[$current['role']]": {
+			"source": "tree",
+			"from": "the class constant ROLE_LABELS"
+		},
+		"lib/Controller/AccessibilityController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ActionItemController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/AgendaController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences AgendaService and AgendaRules throw (a sentence AgendaService already translated passes through unchanged)"
+		},
+		"lib/Controller/AnnotationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, the literal sentences AnnotationInput and AnnotationVisibilityService throw as AnnotationRefusedException, and the literal AccessDenied/MissingObject messages of AnnotationService"
+		},
+		"lib/Controller/ArchivalDossierController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences ArchivalDossierService throws as AccessDeniedException or MissingObjectException"
+		},
+		"lib/Controller/AuditLogController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/BoardBookController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/BoardEvaluationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences BoardEvaluationReportService and ParticipationPublicationService throw (a sentence already translated, or relayed from another app, passes through unchanged)"
+		},
+		"lib/Controller/CaseSystemController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences the case system services throw as CaseSystemException (a message built at runtime or relayed from the case system stays English)"
+		},
+		"lib/Controller/ChangeRecommendationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences ChangeRecommendationService throws as ChangeRecommendationRefusedException"
+		},
+		"lib/Controller/CitizenAdviceController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences CitizenAdviceService throws as NotFoundException"
+		},
+		"lib/Controller/ClosedAgendaItemController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/CommitmentController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ConflictOfInterestController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/DecisionAuthorityController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/DecisionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/DossierDispositionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/EIDASSignatureController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/EngagementController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ExportBundleController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/FullExportController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/GoverningDocumentController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/IntegrationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/LiveMeetingController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/MeetingController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/MemberCompetenceController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/MemberImportController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/MemberPathwayController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/MinutesCorrectionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/OnboardingController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/PaperConversionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/PlannedAgendaReportController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ProcessTemplateController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ProjectionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ProxyVoteController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/PublicationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass, and the literal sentences AgendaPapers, ConfidentialityRestrictions and PublicationEligibilityService throw (a message built at runtime has no catalogue entry and stays English)"
+		},
+		"lib/Controller/RecordingController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/RoomSystemController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/SetupController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/SigningController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/SpeakingRequestController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/ThemeController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/VoteBreakdownController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/VotingBehaviourController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/VotingRecordController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/VotingRoundLiveController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/WorksCouncilConsultationController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/ProcessTemplateService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Controller/TranscriptionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/DecisionPublicationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal refusals its callers in the same class pass"
+		},
+		"lib/Service/BoardEvaluationResponseService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/BoardEvaluationScoreService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ConflictOfInterestService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/AgendaAuthorizationGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ParticipationResponder.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/SigningRoundService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/VotingRoundGuard.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ExpeditedRoundService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/ProxyVoteService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/GovernanceReportingService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/RegulatorExportService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/MultilingualReconciliationService.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal messages its callers in the same class pass"
+		},
+		"lib/Service/VotingErrorResponder.php::refusal::$text": {
+			"source": "tree",
+			"from": "the literal messages of the refusals the voting services throw in lib/Service (a message built at runtime has no catalogue entry and stays English)"
+		},
+		"lib/Controller/SyncConflictController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences SyncConflictService throws as SyncConflictRefusedException"
+		},
+		"lib/Controller/ConfidentialReaderController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences ConfidentialReaders throws as ConfidentialReaderRefusedException"
+		},
+		"lib/Controller/ConfidentialityRestrictionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences ConfidentialityImposer, ConfidentialityLifter, ConfidentialityRatifier and RestrictedPaperViews throw as ConfidentialityImposeRefusedException"
+		},
+		"lib/Controller/BroadcastController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MeetingBroadcastService, BroadcastCaptionService and StreamingClient throw as BroadcastRefusedException (a message built at runtime, or relayed from the streaming service, has no catalogue entry and stays English)"
+		},
+		"lib/Controller/MotionController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MotionService, MotionAmendmentService, MotionForwardingService and AmendmentOrderService throw (a message built at runtime has no catalogue entry and stays English)"
+		},
+		"lib/Controller/MotionCoauthorController.php::translate::$text": {
+			"source": "tree",
+			"from": "the literal sentences MotionCoauthorService throws (a message built at runtime has no catalogue entry and stays English)"
+		}
+	}
+}
