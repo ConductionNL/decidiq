@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Pessoa não encontrada.",
         "The minutes document could not be stored: the file storage is unavailable.": "Não foi possível guardar o documento da ata: o armazenamento de ficheiros não está disponível.",
         "The proof package could not be stored: the file storage is unavailable.": "Não foi possível guardar o pacote de prova: o armazenamento de ficheiros não está disponível.",
-        "The urgency policy names no ratifying body.": "A política de urgência não indica nenhum órgão de ratificação."
+        "The urgency policy names no ratifying body.": "A política de urgência não indica nenhum órgão de ratificação.",
+        "No participant profile was found for you.": "Não foi encontrado nenhum perfil de participante para si."
     },
     "nplurals=2; plural=(n != 1);"
 )

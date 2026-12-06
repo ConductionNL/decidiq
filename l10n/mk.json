@@ -438,7 +438,8 @@
         "Person not found.": "Лицето не е пронајдено.",
         "The minutes document could not be stored: the file storage is unavailable.": "Документот на записникот не можеше да се зачува: складиштето за датотеки не е достапно.",
         "The proof package could not be stored: the file storage is unavailable.": "Пакетот докази не можеше да се зачува: складиштето за датотеки не е достапно.",
-        "The urgency policy names no ratifying body.": "Правилото за итност не наведува тело што потврдува."
+        "The urgency policy names no ratifying body.": "Правилото за итност не наведува тело што потврдува.",
+        "No participant profile was found for you.": "За вас не е пронајден профил на учесник."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

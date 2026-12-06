@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Лицето не е намерено.",
         "The minutes document could not be stored: the file storage is unavailable.": "Документът на протокола не можа да бъде запазен: хранилището за файлове не е достъпно.",
         "The proof package could not be stored: the file storage is unavailable.": "Пакетът с доказателства не можа да бъде запазен: хранилището за файлове не е достъпно.",
-        "The urgency policy names no ratifying body.": "Правилото за спешност не посочва утвърждаващ орган."
+        "The urgency policy names no ratifying body.": "Правилото за спешност не посочва утвърждаващ орган.",
+        "No participant profile was found for you.": "Не е намерен профил на участник за вас."
     },
     "nplurals=2; plural=(n != 1);"
 )

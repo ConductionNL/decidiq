@@ -70,7 +70,7 @@ final class VotingCastGoldenTest extends TestCase {
 		self::assertSame(
 			[
 				'no session' => [401, ['message' => 'Unauthenticated'], []],
-				'no participant' => [403, ['message' => 'Geen deelnemersprofiel gevonden voor de ingelogde gebruiker'], []],
+				'no participant' => [403, ['message' => 'No participant profile was found for you.'], []],
 				'no value' => [400, ['message' => 'value is required'], []],
 				'unknown value' => [400, ['message' => 'value must be for, against, or abstain'], []],
 				'ranked' => [201, ['ok' => true], [['round' => 'r-1', 'participant' => 'p-1', 'value' => 'ranked', 'ranking' => ['b', 'a'], 'proxy' => false, 'delegator' => null, 'caller' => 'alice']]],

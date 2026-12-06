@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Asmuo nerastas.",
         "The minutes document could not be stored: the file storage is unavailable.": "Protokolo dokumento nepavyko išsaugoti: failų saugykla nepasiekiama.",
         "The proof package could not be stored: the file storage is unavailable.": "Įrodymų paketo nepavyko išsaugoti: failų saugykla nepasiekiama.",
-        "The urgency policy names no ratifying body.": "Skubos taisyklėje nenurodytas tvirtinantis organas."
+        "The urgency policy names no ratifying body.": "Skubos taisyklėje nenurodytas tvirtinantis organas.",
+        "No participant profile was found for you.": "Jums nerastas dalyvio profilis."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

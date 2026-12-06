@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Henkilöä ei löytynyt.",
         "The minutes document could not be stored: the file storage is unavailable.": "Pöytäkirja-asiakirjaa ei voitu tallentaa: tiedostotallennus ei ole käytettävissä.",
         "The proof package could not be stored: the file storage is unavailable.": "Todistepakettia ei voitu tallentaa: tiedostotallennus ei ole käytettävissä.",
-        "The urgency policy names no ratifying body.": "Kiireellisyyssääntö ei nimeä vahvistavaa toimielintä."
+        "The urgency policy names no ratifying body.": "Kiireellisyyssääntö ei nimeä vahvistavaa toimielintä.",
+        "No participant profile was found for you.": "Sinulle ei löytynyt osallistujaprofiilia."
     },
     "nplurals=2; plural=(n != 1);"
 )

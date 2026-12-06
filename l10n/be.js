@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Асоба не знойдзена.",
         "The minutes document could not be stored: the file storage is unavailable.": "Не ўдалося захаваць дакумент пратакола: файлавае сховішча недаступнае.",
         "The proof package could not be stored: the file storage is unavailable.": "Не ўдалося захаваць пакет доказаў: файлавае сховішча недаступнае.",
-        "The urgency policy names no ratifying body.": "Правіла тэрміновасці не называе органа, які зацвярджае."
+        "The urgency policy names no ratifying body.": "Правіла тэрміновасці не называе органа, які зацвярджае.",
+        "No participant profile was found for you.": "Профіль удзельніка для вас не знойдзены."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

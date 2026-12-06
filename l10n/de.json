@@ -435,7 +435,8 @@
         "Person not found.": "Person nicht gefunden.",
         "The minutes document could not be stored: the file storage is unavailable.": "Das Protokolldokument konnte nicht gespeichert werden: der Dateispeicher ist nicht verfügbar.",
         "The proof package could not be stored: the file storage is unavailable.": "Das Nachweispaket konnte nicht gespeichert werden: der Dateispeicher ist nicht verfügbar.",
-        "The urgency policy names no ratifying body.": "Die Dringlichkeitsregel nennt kein bestätigendes Gremium."
+        "The urgency policy names no ratifying body.": "Die Dringlichkeitsregel nennt kein bestätigendes Gremium.",
+        "No participant profile was found for you.": "Für Sie wurde kein Teilnehmerprofil gefunden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

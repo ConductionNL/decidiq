@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Person not found.",
         "The minutes document could not be stored: the file storage is unavailable.": "The minutes document could not be stored: the file storage is unavailable.",
         "The proof package could not be stored: the file storage is unavailable.": "The proof package could not be stored: the file storage is unavailable.",
-        "The urgency policy names no ratifying body.": "The urgency policy names no ratifying body."
+        "The urgency policy names no ratifying body.": "The urgency policy names no ratifying body.",
+        "No participant profile was found for you.": "No participant profile was found for you."
     },
     "nplurals=2; plural=(n != 1);"
 )

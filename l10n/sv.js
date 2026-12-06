@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Personen hittades inte.",
         "The minutes document could not be stored: the file storage is unavailable.": "Protokolldokumentet kunde inte sparas: fillagringen är inte tillgänglig.",
         "The proof package could not be stored: the file storage is unavailable.": "Bevispaketet kunde inte sparas: fillagringen är inte tillgänglig.",
-        "The urgency policy names no ratifying body.": "Brådskandepolicyn anger inget bekräftande organ."
+        "The urgency policy names no ratifying body.": "Brådskandepolicyn anger inget bekräftande organ.",
+        "No participant profile was found for you.": "Ingen deltagarprofil hittades för dig."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Persoana nu a fost găsită.",
         "The minutes document could not be stored: the file storage is unavailable.": "Documentul procesului-verbal nu a putut fi salvat: stocarea fișierelor nu este disponibilă.",
         "The proof package could not be stored: the file storage is unavailable.": "Pachetul de dovezi nu a putut fi salvat: stocarea fișierelor nu este disponibilă.",
-        "The urgency policy names no ratifying body.": "Politica de urgență nu numește niciun organ de ratificare."
+        "The urgency policy names no ratifying body.": "Politica de urgență nu numește niciun organ de ratificare.",
+        "No participant profile was found for you.": "Nu a fost găsit niciun profil de participant pentru dumneavoastră."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

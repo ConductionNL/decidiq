@@ -45,6 +45,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -66,6 +67,7 @@ class VotingController extends Controller {
 	 * @param ProxyDelegationServiceInterface $proxyService Proxy (volmacht) grant / revoke
 	 * @param VotingErrorResponderInterface $errors Exception-to-status mapping
 	 * @param WrittenRoundServiceInterface $written Rounds held in writing, without a meeting
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -81,10 +83,20 @@ class VotingController extends Controller {
 		private readonly ProxyDelegationServiceInterface $proxyService,
 		private readonly VotingErrorResponderInterface $errors,
 		private readonly WrittenRoundServiceInterface $written,
+		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * The refusal for a signed-in user without a participant profile.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function noParticipantMessage(): string {
+		return ($this->l10n?->t('No participant profile was found for you.') ?? 'No participant profile was found for you.');
+	}//end noParticipantMessage()
 
 	/**
 	 * Open a new VotingRound.
@@ -167,7 +179,7 @@ class VotingController extends Controller {
 		// Resolve the OpenRegister participant UUID for this Nextcloud user.
 		$participantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($participantId === null) {
-			return new JSONResponse(['message' => 'Geen deelnemersprofiel gevonden voor de ingelogde gebruiker'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		$params = $this->request->getParams();
@@ -417,7 +429,7 @@ class VotingController extends Controller {
 
 		$fromParticipantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($fromParticipantId === null) {
-			return new JSONResponse(['message' => 'Geen deelnemersprofiel gevonden'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		$params = $this->request->getParams();
@@ -510,7 +522,7 @@ class VotingController extends Controller {
 
 		$fromParticipantId = $this->votingService->resolveParticipantUuid($nextcloudUid);
 		if ($fromParticipantId === null) {
-			return new JSONResponse(['message' => 'Geen deelnemersprofiel gevonden'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->noParticipantMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		return $this->errors->badRequest(

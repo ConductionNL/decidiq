@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Το πρόσωπο δεν βρέθηκε.",
         "The minutes document could not be stored: the file storage is unavailable.": "Το έγγραφο των πρακτικών δεν μπόρεσε να αποθηκευτεί: ο χώρος αποθήκευσης αρχείων δεν είναι διαθέσιμος.",
         "The proof package could not be stored: the file storage is unavailable.": "Το πακέτο αποδεικτικών δεν μπόρεσε να αποθηκευτεί: ο χώρος αποθήκευσης αρχείων δεν είναι διαθέσιμος.",
-        "The urgency policy names no ratifying body.": "Ο κανόνας επείγοντος δεν ορίζει όργανο επικύρωσης."
+        "The urgency policy names no ratifying body.": "Ο κανόνας επείγοντος δεν ορίζει όργανο επικύρωσης.",
+        "No participant profile was found for you.": "Δεν βρέθηκε προφίλ συμμετέχοντα για εσάς."
     },
     "nplurals=2; plural=(n != 1);"
 )

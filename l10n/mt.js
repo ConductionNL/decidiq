@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Il-persuna ma nstabitx.",
         "The minutes document could not be stored: the file storage is unavailable.": "Id-dokument tal-minuti ma setax jiġi ssejvjat: il-ħażna tal-fajls mhix disponibbli.",
         "The proof package could not be stored: the file storage is unavailable.": "Il-pakkett tal-provi ma setax jiġi ssejvjat: il-ħażna tal-fajls mhix disponibbli.",
-        "The urgency policy names no ratifying body.": "Ir-regola tal-urġenza ma ssemmi l-ebda korp li jirratifika."
+        "The urgency policy names no ratifying body.": "Ir-regola tal-urġenza ma ssemmi l-ebda korp li jirratifika.",
+        "No participant profile was found for you.": "Ma nstab l-ebda profil ta' parteċipant għalik."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -4645,7 +4645,8 @@ OC.L10N.register(
         "Person not found.": "Einstaklingur fannst ekki.",
         "The minutes document could not be stored: the file storage is unavailable.": "Ekki tókst að vista fundargerðarskjalið: skráageymslan er ekki tiltæk.",
         "The proof package could not be stored: the file storage is unavailable.": "Ekki tókst að vista sönnunarpakkann: skráageymslan er ekki tiltæk.",
-        "The urgency policy names no ratifying body.": "Flýtireglan nefnir enga staðfestingarstofnun."
+        "The urgency policy names no ratifying body.": "Flýtireglan nefnir enga staðfestingarstofnun.",
+        "No participant profile was found for you.": "Engin þátttakendaprófíll fannst fyrir þig."
     },
     "nplurals=2; plural=(n != 1);"
 )

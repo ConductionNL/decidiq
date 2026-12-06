@@ -4616,7 +4616,8 @@ OC.L10N.register(
         "Person not found.": "Persoun net fonnt.",
         "The minutes document could not be stored: the file storage is unavailable.": "D'Protokolldokument konnt net gespäichert ginn: de Fichiersspäicher ass net disponibel.",
         "The proof package could not be stored: the file storage is unavailable.": "De Beweispak konnt net gespäichert ginn: de Fichiersspäicher ass net disponibel.",
-        "The urgency policy names no ratifying body.": "D'Dréngendregel nennt kee bestätegend Gremium."
+        "The urgency policy names no ratifying body.": "D'Dréngendregel nennt kee bestätegend Gremium.",
+        "No participant profile was found for you.": "Fir Iech gouf kee Participantsprofil fonnt."
     },
     "nplurals=2; plural=(n != 1);"
 )

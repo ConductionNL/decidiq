@@ -437,7 +437,8 @@
         "Person not found.": "Osoba nije pronađena.",
         "The minutes document could not be stored: the file storage is unavailable.": "Dokument zapisnika nije moguće sačuvati: pohrana datoteka nije dostupna.",
         "The proof package could not be stored: the file storage is unavailable.": "Paket dokaza nije moguće sačuvati: pohrana datoteka nije dostupna.",
-        "The urgency policy names no ratifying body.": "Pravilo hitnosti ne navodi tijelo koje potvrđuje."
+        "The urgency policy names no ratifying body.": "Pravilo hitnosti ne navodi tijelo koje potvrđuje.",
+        "No participant profile was found for you.": "Za vas nije pronađen profil učesnika."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
