@@ -126,7 +126,7 @@ class TranscriptRepositoryTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 
 		$this->expectException(MissingObjectException::class);
-		$this->expectExceptionMessage('Meeting "m-9" not found.');
+		$this->expectExceptionMessage('Meeting not found.');
 
 		$this->repository()->fetchMeeting('m-9');
 
@@ -141,7 +141,7 @@ class TranscriptRepositoryTest extends TestCase {
 		$this->objectService->method('find')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->expectException(MissingObjectException::class);
-		$this->expectExceptionMessage('Transcript "t-9" not found.');
+		$this->expectExceptionMessage('Transcript not found.');
 
 		$this->repository()->fetchTranscript('t-9');
 

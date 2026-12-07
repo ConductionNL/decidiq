@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\LiveDecisionService;
 use OCA\Decidiq\Service\ParticipantResolver;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -335,6 +336,49 @@ class LiveMeetingControllerTest extends TestCase {
 		self::assertSame('Meeting is not opened.', $response->getData()['error']);
 
 	}//end testRecordLiveDecisionOnClosedMeetingIs409()
+
+	/**
+	 * The 404 and the 409 reach the reader in their language: the service throws
+	 * fixed catalogue sentences and the controller translates them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 */
+	public function testRecordLiveDecisionRefusalsAreTranslated(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text): string => [
+				'Meeting not found.' => 'Overleg niet gevonden.',
+				'A decision can only be recorded while the meeting is in session.' => 'Een besluit kan alleen worden vastgelegd tijdens de vergadering.',
+			][$text] ?? $text
+		);
+		$controller = new LiveMeetingController(
+			$this->request,
+			$this->liveDecisionService,
+			$this->userSession,
+			$this->groupManager,
+			$this->participantResolver,
+			$l10n,
+		);
+		$this->signIn();
+		$this->participantResolver->method('hasRole')->willReturn(true);
+		$this->completeBody();
+		$this->liveDecisionService->method('recordDecision')->willReturnOnConsecutiveCalls(
+			self::throwException(new MissingObjectException('Meeting not found.')),
+			self::throwException(new \Exception('A decision can only be recorded while the meeting is in session.', 409)),
+		);
+
+		$missing = $controller->recordLiveDecision(meetingId: 'ghost');
+		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Overleg niet gevonden.']], [$missing->getStatus(), $missing->getData()]);
+
+		$closed = $controller->recordLiveDecision(meetingId: 'meeting-1');
+		self::assertSame(
+			[Http::STATUS_CONFLICT, ['error' => 'Een besluit kan alleen worden vastgelegd tijdens de vergadering.']],
+			[$closed->getStatus(), $closed->getData()]
+		);
+
+	}//end testRecordLiveDecisionRefusalsAreTranslated()
 
 	/**
 	 * Any other service failure is a 500 whose body carries a GENERIC message —

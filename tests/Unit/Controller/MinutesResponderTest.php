@@ -28,6 +28,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -151,4 +152,22 @@ class MinutesResponderTest extends TestCase {
 	public function testBadRequestCarriesItsMessage(): void {
 		$this->assertSame([400, ['message' => 'Missing title.']], self::answer((new MinutesResponder())->badRequest('Missing title.')));
 	}//end testBadRequestCarriesItsMessage()
+	/**
+	 * A missing record answers 404 with its message translated, whichever kind of operation ran.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
+	 */
+	public function testMissingRecordIsTranslatedForEveryOperation(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['Minutes not found.' => 'Notulen niet gevonden.'][$text] ?? $text);
+		$responder = new MinutesResponder(l10n: $l10n);
+		$missing   = self::throwing(new MissingObjectException('Minutes not found.'));
+
+		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runDraft($missing)));
+		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runLifecycle($missing)));
+		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runCoded($missing, 409)));
+		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runInternal($missing)));
+	}//end testMissingRecordIsTranslatedForEveryOperation()
 }//end class

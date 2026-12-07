@@ -587,7 +587,7 @@
         "returns": {
             "throws": [
                 "OCA\\Decidiq\\Exception\\MissingObjectException",
-                "Transcript \"t-9\" not found.",
+                "Transcript not found.",
                 0
             ]
         },
