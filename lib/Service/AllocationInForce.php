@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Judges one delegation row: does it cover an act, is it in force, is an amount within it.
  *
- * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
  */
 final class AllocationInForce {
 
@@ -71,7 +71,7 @@ final class AllocationInForce {
 	 *
 	 * @return array<int, string> The act keys.
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
 	 */
 	public function acts(array $row): array {
 		$acts = ($row['acts'] ?? []);
@@ -97,7 +97,7 @@ final class AllocationInForce {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
 	 */
 	public function coversAct(array $row, string $act): bool {
 		$acts = ($row['acts'] ?? []);
@@ -116,7 +116,7 @@ final class AllocationInForce {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
 	 */
 	public function inForce(array $row, DateTimeImmutable $moment): bool {
 		$current = $row;
@@ -147,7 +147,7 @@ final class AllocationInForce {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
 	 */
 	public function withinCeiling(array $row, ?float $amount): bool {
 		$ceiling = ($row['financialCeiling'] ?? null);
@@ -165,7 +165,7 @@ final class AllocationInForce {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/tasks.md#1-one-rule-for-a-delegation-in-force
 	 */
 	public function idOf(array $row): string {
 		return (string)($row['id'] ?? $row['uuid'] ?? '');

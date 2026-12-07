@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use DateTimeImmutable;
 /**
  * Who used which act on which subject, for how much and when.
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 final class AuthorityUse {
 

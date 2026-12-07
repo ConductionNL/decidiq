@@ -1,6 +1,6 @@
 {
 	"_comment": "ADR-037 register fragment, change authority-holders-and-uses task 3.1 (REQ-DMR-013). An authority use records that an account used a delegation for an act on a subject, at a moment, as the delegated authority check authorised it then. APPEND-ONLY: the secretariat and administrators read it; the write actions are left out on purpose: a schema block replaces the register block whole, so every write stays closed on the object API and only decidiq's AuthorityUseLog writes a row, after the check authorised the use. It replaces dossiq's own mandate use log (MandaatGebruikService, procedures-are-configuration-dossiq T12).",
-	"_spec": "openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md",
+	"_spec": "openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md",
 	"x-openregister": {
 		"_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
 	},

@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Lists the authorities an account holds and the holders of an act.
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 class AuthorityHolders {
 
@@ -72,7 +72,7 @@ class AuthorityHolders {
 	 * @return array{readable: bool, authorities: array<int, array<string, mixed>>} Each authority:
 	 *         allocation, acts, financialCeiling (float|null), validTo and delegateGroup (string|null).
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function heldBy(string $actor, ?DateTimeImmutable $moment=null): array {
 		$actor = trim($actor);
@@ -112,7 +112,7 @@ class AuthorityHolders {
 	 *
 	 * @return array{readable: bool, users: array<int, string>, groups: array<int, string>, allocations: array<int, string>}
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function holdersOf(string $act, ?float $amount=null, ?DateTimeImmutable $moment=null): array {
 		$act    = trim($act);

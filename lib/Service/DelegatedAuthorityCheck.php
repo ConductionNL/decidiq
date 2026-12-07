@@ -223,7 +223,7 @@ class DelegatedAuthorityCheck {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function namesActor(array $row, string $actor): bool {
 		$user = trim((string)($row['delegateUser'] ?? ''));

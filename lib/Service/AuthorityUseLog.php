@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Writes and lists authority uses.
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 class AuthorityUseLog {
 
@@ -85,7 +85,7 @@ class AuthorityUseLog {
 	 *
 	 * @return array{recorded: bool, reason: string, allocation: string|null, use: string|null}
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function record(AuthorityUse $use): array {
 		$moment = ($use->moment ?? new DateTimeImmutable());
@@ -132,7 +132,7 @@ class AuthorityUseLog {
 	 *
 	 * @throws \RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function usesOf(string $subject): array {
 		$subject = trim($subject);
@@ -154,7 +154,7 @@ class AuthorityUseLog {
 	 *
 	 * @throws \RuntimeException When OpenRegister is unavailable.
 	 *
-	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
 	public function usesUnder(string $allocation, ?DateTimeImmutable $from=null, ?DateTimeImmutable $until=null): array {
 		$allocation = trim($allocation);
