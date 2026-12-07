@@ -42,8 +42,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Event\ApprovalRouteConcludedEvent;
+use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -65,6 +67,8 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	 *        subject's OTHER required routes have finished too. Nullable and
 	 *        last; a missing one carries NO clearance answer, which a consumer
 	 *        reads as not cleared, never as cleared.
+	 * @param ApprovalFlowGateway|null $flows Reads which subject an approval run ran on; null announces no run.
+	 * @param IAppConfig|null $appConfig Remembers which runs were announced; null announces every time it is asked.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteService $engine,
@@ -72,6 +76,8 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
 		private readonly ?SubjectClearanceService $clearanceService = null,
+		private readonly ?ApprovalFlowGateway $flows = null,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
 	}//end __construct()
 
@@ -104,6 +110,118 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 			);
 		}
 	}//end announceIfConcluded()
+
+	/**
+	 * Announce the conclusion of an approval route that ran as a flow, when its run ended.
+	 *
+	 * The run's end is the one moment a flow route concludes, whether the last
+	 * task was completed over the cross-app seam, in the leaf or in
+	 * OpenRegister's own inbox, so the event is raised here and only here for
+	 * a route on a flow (REQ-ARE-006, REQ-PRR-005). The outcome is the last
+	 * step's outcome; an intake verdict of `niet-ontvankelijk` ends the run
+	 * `ended-at-intake`. A run that ended without any step outcome (failed,
+	 * cancelled) concluded nothing and announces nothing.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function announceRunEnded(string $run): void {
+		try {
+			$this->announceRun(run: $run);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Decidiq: could not announce a concluded approval run',
+				['run' => $run, 'error' => $e->getMessage()]
+			);
+		}
+	}//end announceRunEnded()
+
+	/**
+	 * Work out and dispatch one run's conclusion.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return void
+	 */
+	private function announceRun(string $run): void {
+		$ran = $this->flows?->approvalRunSubject(run: $run);
+		if ($ran === null) {
+			return;
+		}
+
+		$subject = $ran['subject'];
+		$steps   = array_values(
+			array_filter(
+				$this->engine->runStepsFor(subject: $subject),
+				static fn (array $step): bool => ($step['run'] ?? '') === $run
+			)
+		);
+
+		$actions = [];
+		$routeId = '';
+		foreach ($steps as $step) {
+			$routeId = (string)($step['route'] ?? $routeId);
+			$status  = (string)($step['status'] ?? '');
+			if (in_array($status, ['active', 'pending', 'cancelled'], true) === true) {
+				continue;
+			}
+
+			$actions[] = [
+				'step'       => (int)($step['sequence'] ?? 0),
+				'action'     => $status,
+				'actor'      => (string)($step['decidedBy'] ?? ''),
+				'comment'    => (string)($step['comment'] ?? ''),
+				'recordedAt' => (string)($step['decidedAt'] ?? ''),
+			];
+		}//end foreach
+
+		if ($actions === []) {
+			return;
+		}
+
+		usort($actions, static fn (array $a, array $b): int => strcmp($a['recordedAt'], $b['recordedAt']));
+		$last    = $actions[(count($actions) - 1)];
+		$outcome = $last['action'];
+		if ($outcome === 'niet-ontvankelijk') {
+			$outcome = 'ended-at-intake';
+		}
+
+		[$sourceApp, $externalReference] = $this->provenanceOf(routeId: $routeId);
+		if ($sourceApp === '') {
+			// Internal route: no producer is waiting on an event.
+			return;
+		}
+
+		// OpenRegister may dispatch a run's terminal event more than once (its
+		// listeners are idempotent by contract); the producer hears of the
+		// conclusion once. Marked before dispatch, so a failing consumer does
+		// not turn into a second announcement.
+		$key = 'approval_run_announced_'.$run;
+		if ($this->appConfig !== null) {
+			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
+				return;
+			}
+
+			$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $outcome);
+		}
+
+		$this->dispatcher->dispatchTyped(
+			new ApprovalRouteConcludedEvent(
+				subject: $subject,
+				sourceApp: $sourceApp,
+				outcome: $outcome,
+				actor: $last['actor'],
+				correlationId: $externalReference,
+				subjectSchema: $ran['schema'],
+				externalReference: $externalReference,
+				actions: $actions,
+				clearance: $this->clearanceOf(subject: $subject),
+			)
+		);
+	}//end announceRun()
 
 	/**
 	 * The unguarded announcement.
