@@ -99,7 +99,8 @@ class ActionItemController extends Controller {
 		try {
 			$created = $this->writer->create(item: $payload);
 		} catch (NoVtodoCalendarException $e) {
-			return new JSONResponse(['error' => $this->translate(text: 'You have no task calendar yet. Open the Calendar app once and try again.')], Http::STATUS_CONFLICT);
+			$message = $this->translate(text: 'You have no task calendar yet. Open the Calendar app once and try again.');
+			return new JSONResponse(['error' => $message], Http::STATUS_CONFLICT);
 		}
 
 		if ($created === null) {

@@ -48,6 +48,9 @@ parameters:
         - tests/Stubs/Db/FlowRun.php
         - tests/Stubs/Db/FlowRunMapper.php
         - tests/Stubs/Exception/FlowSignalRefused.php
+        # OpenRegister's TaskService refusal for a user without a VTODO calendar;
+        # ActionItemWriter passes it on so the controller answers 409.
+        - tests/Stubs/Exception/NoVtodoCalendarException.php
         # OpenRegister's validator for a lifecycle kept as data (#4291), which
         # ProcessTemplateService resolves from the container for template graphs.
         - tests/Stubs/Service/Lifecycle/LifecycleTransitionsValidator.php
