@@ -14,7 +14,7 @@
  * storage state, so nothing the admin's session carries leaks into what the
  * approver may see or do.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
 import type { APIRequestContext } from '@playwright/test'
 

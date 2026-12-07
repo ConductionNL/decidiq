@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * Starts the flow run of a route for one decision.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
 class ApprovalRouteFlowStarter {
 	/**
@@ -75,7 +75,7 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @throws RuntimeException When the decision is missing, is already on its route, or the route cannot run.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 */
 	public function start(array $route, string $decision, ?DateTimeImmutable $now = null): array {
 		$current = $this->store->find(schema: 'decision', uuid: $decision);
@@ -121,7 +121,7 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @return array<string, mixed> The route, with `substitute` on the steps it applies to.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
 	 */
 	private function withSubstitutes(array $route, DateTimeImmutable $now): array {
 		if ($this->absences === null || is_array($route['steps'] ?? null) === false) {
@@ -152,7 +152,7 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @throws RuntimeException When a step is open; the message names it.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 */
 	public function refuseWhileOpen(array $decision, array $route): void {
 		if ((string)($decision['approvalRouteStatus'] ?? '') !== ApprovalRouteFlowCompiler::STATUS_RUNNING) {

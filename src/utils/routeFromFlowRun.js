@@ -15,7 +15,7 @@
  * opened again has several tasks: the newest is the row, the earlier ones are
  * its history, so an earlier outcome is never lost.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 
 /** Task states that mean the task has concluded. */
@@ -26,7 +26,7 @@ export const TERMINAL_TASK_STATES = ['completed', 'terminated', 'disabled']
  *
  * @param {object} route The ApprovalRoute object.
  * @return {Array<object>} The steps, in route order, each with `order`, `slot` and `node`.
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 export function compiledSteps(route) {
 	const steps = Array.isArray(route?.steps)
@@ -210,8 +210,8 @@ function stageRow(step, all) {
  * @param {object} route The ApprovalRoute the run was started from.
  * @param {Array<object>} tasks The run's tasks.
  * @return {{stages: Array<object>, current: string|null, decided: number}} The rows the route tab renders.
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
  */
 export function routeFromFlowRun(route, tasks) {
 	const all = Array.isArray(tasks) ? tasks : []
@@ -233,7 +233,7 @@ export function routeFromFlowRun(route, tasks) {
  * @param {Array<object>} stages The rows routeFromFlowRun gives.
  * @param {Object<string, string>} names Display names by user id.
  * @return {Array<object>} The rows, each person row with `assignedPerson` set.
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 export function withMakerNames(stages, names) {
 	return (Array.isArray(stages) ? stages : []).map((row) => {
