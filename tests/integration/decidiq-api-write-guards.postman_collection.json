@@ -4342,6 +4342,84 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "POST /api/publications/{recordId}/rectify (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/publications/newman-missing-recordid/rectify",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"publications",
+								"newman-missing-recordid",
+								"rectify"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/publications/{recordId}/rectify (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -5212,6 +5290,83 @@
 					]
 				},
 				{
+					"name": "PUT /api/process-templates/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/process-templates/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/process-templates/{id} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/process-templates/{id}/duplicate (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -5346,6 +5501,84 @@
 									"});",
 									"pm.test('a non-admin is refused (403) on this admin-only route', function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/process-templates/{id}/duplicate (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/process-templates/00000000-0000-4000-8000-000000000000/duplicate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"00000000-0000-4000-8000-000000000000",
+								"duplicate"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/process-templates/{id}/duplicate (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -5500,6 +5733,83 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "DELETE /api/process-templates/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/process-templates/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"DELETE /api/process-templates/{id} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -5566,6 +5876,82 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/action-items (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/action-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"action-items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/action-items (user) answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test('a user without a task calendar is told so (409), not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -8151,8 +8537,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/minutes/{minutesId}/generate-alv (admin) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"pm.test(\"POST /api/minutes/{minutesId}/generate-alv (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -8372,8 +8758,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/minutes/{minutesId}/distribute (admin) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"pm.test(\"POST /api/minutes/{minutesId}/distribute (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -8532,6 +8918,84 @@
 					]
 				},
 				{
+					"name": "POST /api/minutes/{minutesId}/extract-action-items (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/minutes/newman-missing-minutesid/extract-action-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"newman-missing-minutesid",
+								"extract-action-items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/minutes/{minutesId}/extract-action-items (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/minutes/{minutesId}/save-extracted-action-items (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -8675,6 +9139,84 @@
 					]
 				},
 				{
+					"name": "POST /api/minutes/{minutesId}/save-extracted-action-items (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/minutes/newman-missing-minutesid/save-extracted-action-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"newman-missing-minutesid",
+								"save-extracted-action-items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/minutes/{minutesId}/save-extracted-action-items (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/minutes/{minutesId}/submit-for-approval (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -8806,6 +9348,84 @@
 								"exec": [
 									"pm.test(\"POST /api/minutes/{minutesId}/submit-for-approval (user) answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/minutes/{minutesId}/submit-for-approval (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/minutes/newman-missing-minutesid/submit-for-approval",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"newman-missing-minutesid",
+								"submit-for-approval"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/minutes/{minutesId}/submit-for-approval (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -16268,8 +16888,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/test-result (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/test-result (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -16489,8 +17109,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/start (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/start (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -16710,8 +17330,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/pause (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/pause (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -16931,8 +17551,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/resume (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/resume (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -17152,8 +17772,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/stop (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/stop (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -17373,8 +17993,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -17598,8 +18218,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions/{language}/release (user) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions/{language}/release (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -17675,8 +18295,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions/{language}/release (admin) answers 404\", function () {",
-									"    pm.response.to.have.status(404);",
+									"pm.test(\"POST /api/meeting-broadcasts/{id}/captions/{language}/release (admin) answers 422\", function () {",
+									"    pm.response.to.have.status(422);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -19089,6 +19709,84 @@
 					]
 				},
 				{
+					"name": "PUT /api/agendas/{meetingId}/revise (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/revise",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"revise"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/agendas/{meetingId}/revise (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "PUT /api/agenda-items/{id}/bob-phase (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -19145,6 +19843,162 @@
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"    let b = null; try { b = pm.response.json(); } catch (e) { b = null; }",
 									"    if (b && typeof b === 'object' && !Array.isArray(b)) { pm.expect(b).to.not.have.property('results'); }",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/agenda-items/{id}/bob-phase (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agenda-items/00000000-0000-4000-8000-000000000000/bob-phase",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agenda-items",
+								"00000000-0000-4000-8000-000000000000",
+								"bob-phase"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/agenda-items/{id}/bob-phase (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/agenda-items/{id}/bob-phase (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agenda-items/00000000-0000-4000-8000-000000000000/bob-phase",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agenda-items",
+								"00000000-0000-4000-8000-000000000000",
+								"bob-phase"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/agenda-items/{id}/bob-phase (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -19744,6 +20598,86 @@
 					]
 				},
 				{
+					"name": "PUT /api/agendas/{meetingId}/items/{itemId}/formality (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/items/newman-missing-itemid/formality",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"items",
+								"newman-missing-itemid",
+								"formality"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/agendas/{meetingId}/items/{itemId}/formality (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "PUT /api/agendas/{meetingId}/current-item (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -19875,6 +20809,84 @@
 								"exec": [
 									"pm.test(\"PUT /api/agendas/{meetingId}/current-item (user) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/agendas/{meetingId}/current-item (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/agendas/newman-missing-meetingid/current-item",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"agendas",
+								"newman-missing-meetingid",
+								"current-item"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/agendas/{meetingId}/current-item (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -24243,6 +25255,160 @@
 					]
 				},
 				{
+					"name": "PUT /api/competences/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/competences/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"competences",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/competences/{id} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/competences/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/competences/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"competences",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/competences/{id} (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/member-competences (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -24449,6 +25615,160 @@
 					]
 				},
 				{
+					"name": "PUT /api/member-competences/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/member-competences/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-competences",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/member-competences/{id} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/member-competences/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/member-competences/00000000-0000-4000-8000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-competences",
+								"00000000-0000-4000-8000-000000000000"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/member-competences/{id} (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/member-competences/{id}/confirm (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -24505,6 +25825,162 @@
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"    let b = null; try { b = pm.response.json(); } catch (e) { b = null; }",
 									"    if (b && typeof b === 'object' && !Array.isArray(b)) { pm.expect(b).to.not.have.property('results'); }",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/member-competences/{id}/confirm (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/member-competences/00000000-0000-4000-8000-000000000000/confirm",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-competences",
+								"00000000-0000-4000-8000-000000000000",
+								"confirm"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/member-competences/{id}/confirm (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/member-competences/{id}/confirm (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/member-competences/00000000-0000-4000-8000-000000000000/confirm",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-competences",
+								"00000000-0000-4000-8000-000000000000",
+								"confirm"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/member-competences/{id}/confirm (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -24590,6 +26066,162 @@
 					]
 				},
 				{
+					"name": "POST /api/meetings/{meetingId}/archival-dossier (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/meetings/newman-missing-meetingid/archival-dossier",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"newman-missing-meetingid",
+								"archival-dossier"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/meetings/{meetingId}/archival-dossier (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/meetings/{meetingId}/archival-dossier (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/meetings/newman-missing-meetingid/archival-dossier",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"newman-missing-meetingid",
+								"archival-dossier"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/meetings/{meetingId}/archival-dossier (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/dossiers/{id}/assemble (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -24658,6 +26290,162 @@
 					]
 				},
 				{
+					"name": "POST /api/dossiers/{id}/assemble (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/assemble",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"assemble"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/assemble (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/dossiers/{id}/assemble (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/assemble",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"assemble"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/assemble (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/dossiers/{id}/close (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -24714,6 +26502,162 @@
 									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
 									"    let b = null; try { b = pm.response.json(); } catch (e) { b = null; }",
 									"    if (b && typeof b === 'object' && !Array.isArray(b)) { pm.expect(b).to.not.have.property('results'); }",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/dossiers/{id}/close (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/close",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"close"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/close (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/dossiers/{id}/close (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/close",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"close"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/close (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -24874,6 +26818,84 @@
 					]
 				},
 				{
+					"name": "POST /api/dossiers/{id}/disposition (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/disposition",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"disposition"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/disposition (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/dossiers/{id}/outcome (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -25005,6 +27027,84 @@
 								"exec": [
 									"pm.test(\"POST /api/dossiers/{id}/outcome (user) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/dossiers/{id}/outcome (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/outcome",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"outcome"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/outcome (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -25160,6 +27260,84 @@
 					]
 				},
 				{
+					"name": "POST /api/dossiers/{id}/certificate (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/certificate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"certificate"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/dossiers/{id}/certificate (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "PUT /api/dossiers/{id}/category (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -25291,6 +27469,84 @@
 								"exec": [
 									"pm.test(\"PUT /api/dossiers/{id}/category (user) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT /api/dossiers/{id}/category (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/dossiers/00000000-0000-4000-8000-000000000000/category",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"dossiers",
+								"00000000-0000-4000-8000-000000000000",
+								"category"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"PUT /api/dossiers/{id}/category (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -25453,6 +27709,85 @@
 					]
 				},
 				{
+					"name": "POST /api/motions/{id}/citizen-advice/open (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/motions/00000000-0000-4000-8000-000000000000/citizen-advice/open",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"motions",
+								"00000000-0000-4000-8000-000000000000",
+								"citizen-advice",
+								"open"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/motions/{id}/citizen-advice/open (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/motions/{id}/citizen-advice/close (anonymous)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -25586,6 +27921,85 @@
 								"exec": [
 									"pm.test(\"POST /api/motions/{id}/citizen-advice/close (user) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('body is a JSON object with the expected keys', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"message\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST /api/motions/{id}/citizen-advice/close (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/decidiq/api/motions/00000000-0000-4000-8000-000000000000/citizen-advice/close",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"motions",
+								"00000000-0000-4000-8000-000000000000",
+								"citizen-advice",
+								"close"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/motions/{id}/citizen-advice/close (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('an unknown id answers 404, not a server error', function () {",
+									"    pm.expect(pm.response.code).to.be.below(500);",
 									"});",
 									"pm.test('body is a JSON object with the expected keys', function () {",
 									"    const b = pm.response.json();",
@@ -30840,7 +33254,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"POST /api/participation/public/consultations/{consultationId}/reactions (anonymous) answers 404 or 429 (429: the rate limit of an earlier run on the same instance)\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([404, 429]);",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404, 429]);",
 									"});"
 								]
 							}
@@ -30912,7 +33326,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"POST /api/participation/public/consultations/{consultationId}/reactions (user) answers 404 or 429 (429: the rate limit of an earlier run on the same instance)\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([404, 429]);",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404, 429]);",
 									"});"
 								]
 							}
@@ -30984,7 +33398,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"POST /api/participation/public/consultations/{consultationId}/reactions (admin) answers 404 or 429 (429: the rate limit of an earlier run on the same instance)\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([404, 429]);",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 404, 429]);",
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",

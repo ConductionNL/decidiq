@@ -292,6 +292,34 @@ final class MeetingBroadcastServiceTest extends TestCase {
 	}//end testWithoutAStreamingServiceEveryActionAnswers409()
 
 	/**
+	 * An unknown broadcast is 404 before the streaming connection is checked:
+	 * a made-up id is the caller's error, not a missing connection.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownBroadcastIs404EvenWithoutAStreamingService(): void {
+		foreach (array_keys($this->world->objects) as $id) {
+			if ($this->world->objects[$id]['schema'] === 'app_connection') {
+				unset($this->world->objects[$id]);
+			}
+		}
+
+		$service = $this->service();
+		$actions = [
+			fn () => $service->recordTestResult(broadcastId: 'gone', result: 'ok', note: ''),
+			fn () => $service->start(broadcastId: 'gone'),
+			fn () => $service->pause(broadcastId: 'gone'),
+			fn () => $service->resume(broadcastId: 'gone'),
+			fn () => $service->stop(broadcastId: 'gone'),
+		];
+		foreach ($actions as $action) {
+			$this->assertRefused(action: $action, status: 404, message: 'Broadcast not found');
+		}
+
+		$this->assertSame([], $this->world->calls);
+	}//end testAnUnknownBroadcastIs404EvenWithoutAStreamingService()
+
+	/**
 	 * The streaming source is found through integriq's connection rows, never
 	 * through integriq's retired source mapper.
 	 *
