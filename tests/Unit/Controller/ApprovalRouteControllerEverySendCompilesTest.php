@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
+ * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
  *
  * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
  */

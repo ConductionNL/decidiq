@@ -31,6 +31,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
