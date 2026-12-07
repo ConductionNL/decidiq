@@ -177,4 +177,17 @@ class ClosedAgendaItemNumbersTest extends TestCase {
 		$this->assertTrue(condition: $this->service(asCaller: [], all: [$closed])->authorizeMeetingRead(meetingId: 'm-1'));
 		$this->assertSame(expected: [], actual: $this->reads, message: 'authorizing reads no item');
 	}//end testOnlyAReadableMeetingIsAuthorized()
+
+	/**
+	 * OpenRegister throws DoesNotExistException for an unknown meeting id: that
+	 * is not authorized (the controller answers 404), not an escaping 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownMeetingIsNotAuthorized(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Object not found'));
+
+		$this->assertFalse(condition: (new ClosedAgendaItemNumbers(objectService: $objects))->authorizeMeetingRead(meetingId: 'gone'));
+	}//end testAnUnknownMeetingIsNotAuthorized()
 }//end class

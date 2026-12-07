@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -180,7 +181,13 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @return array<string, mixed>|null The template object, or null when not found
 	 */
 	public function get(string $templateId): ?array {
-		$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+		try {
+			$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+		} catch (DoesNotExistException $e) {
+			// OpenRegister throws for an unknown id instead of returning null.
+			return null;
+		}
+
 		if ($entity === null) {
 			return null;
 		}
