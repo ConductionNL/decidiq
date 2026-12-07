@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "{count} beléptetés vagy kiléptetés létrehozása",
         "Create {count} onboardings and offboardings": "{count} beléptetés és kiléptetés létrehozása",
         "The file could not be read as a member list (name, email, role).": "A fájl nem olvasható tagjegyzékként (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} beléptetés és {offboardings} kiléptetés létrehozva; {rejected} már nem érvényes.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} beléptetés létrehozva.",
+            "{count} beléptetés létrehozva."
+        ],
+        "{count} onboarding created.": "{count} beléptetés létrehozva.",
+        "{count} onboardings created.": "{count} beléptetés létrehozva.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} kiléptetés létrehozva.",
+            "{count} kiléptetés létrehozva."
+        ],
+        "{count} offboarding created.": "{count} kiléptetés létrehozva.",
+        "{count} offboardings created.": "{count} kiléptetés létrehozva.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} javaslat már nem érvényes.",
+            "{count} javaslat már nem érvényes."
+        ],
+        "{count} suggestion no longer applied.": "{count} javaslat már nem érvényes.",
+        "{count} suggestions no longer applied.": "{count} javaslat már nem érvényes.",
         "Member provisioning": "Tagok kiosztása",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "A csoportok, amelyeket a döntéshozó testület a tagjaihoz rendelhet belépéskor, és elvehet kilépéskor. A csoportokat vesszővel válassza el. Az admin csoport soha nem kerül kiosztásra.",
         "Allowed groups": "Engedélyezett csoportok",

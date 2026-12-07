@@ -4264,7 +4264,30 @@
         "Create {count} onboarding or offboarding": "Oħloq {count} onboarding jew offboarding",
         "Create {count} onboardings and offboardings": "Oħloq {count} onboardings u offboardings",
         "The file could not be read as a member list (name, email, role).": "Il-fajl ma setax jinqara bħala lista ta' membri (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} onboardings u {offboardings} offboardings inħolqu; {rejected} ma ġewx applikati aktar.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Onboardings maħluqa: {count}.",
+            "Onboardings maħluqa: {count}.",
+            "Onboardings maħluqa: {count}.",
+            "Onboardings maħluqa: {count}."
+        ],
+        "{count} onboarding created.": "Onboardings maħluqa: {count}.",
+        "{count} onboardings created.": "Onboardings maħluqa: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Offboardings maħluqa: {count}.",
+            "Offboardings maħluqa: {count}.",
+            "Offboardings maħluqa: {count}.",
+            "Offboardings maħluqa: {count}."
+        ],
+        "{count} offboarding created.": "Offboardings maħluqa: {count}.",
+        "{count} offboardings created.": "Offboardings maħluqa: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Suġġerimenti li ma baqgħux japplikaw: {count}.",
+            "Suġġerimenti li ma baqgħux japplikaw: {count}.",
+            "Suġġerimenti li ma baqgħux japplikaw: {count}.",
+            "Suġġerimenti li ma baqgħux japplikaw: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Suġġerimenti li ma baqgħux japplikaw: {count}.",
+        "{count} suggestions no longer applied.": "Suġġerimenti li ma baqgħux japplikaw: {count}.",
         "Member provisioning": "Provvediment tal-membri",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Il-gruppi li korp ta' governanza jista' jassenja lill-membri tiegħu meta jingħaqdu, u jneħħi meta jitilqu. Separa l-gruppi b'virgoli. Il-grupp tal-amministraturi qatt ma jiġi assenjat.",
         "Allowed groups": "Gruppi permessi",

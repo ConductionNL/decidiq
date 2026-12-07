@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Loo {count} liitumine või lahkumine",
         "Create {count} onboardings and offboardings": "Loo {count} liitumist ja lahkumist",
         "The file could not be read as a member list (name, email, role).": "Faili ei õnnestunud liikmenimekirjana lugeda (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} liitumist ja {offboardings} lahkumist loodud; {rejected} enam ei kohaldunud.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} liitumine loodud.",
+            "{count} liitumist loodud."
+        ],
+        "{count} onboarding created.": "{count} liitumine loodud.",
+        "{count} onboardings created.": "{count} liitumist loodud.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} lahkumine loodud.",
+            "{count} lahkumist loodud."
+        ],
+        "{count} offboarding created.": "{count} lahkumine loodud.",
+        "{count} offboardings created.": "{count} lahkumist loodud.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} ettepanek enam ei kohaldunud.",
+            "{count} ettepanekut enam ei kohaldunud."
+        ],
+        "{count} suggestion no longer applied.": "{count} ettepanek enam ei kohaldunud.",
+        "{count} suggestions no longer applied.": "{count} ettepanekut enam ei kohaldunud.",
         "Member provisioning": "Liikmete juurdepääsu seadistamine",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Grupid, mille juhtimisorgan võib liikmetele liitumisel määrata ja lahkumisel ära võtta. Eralda grupid komadega. Admin-gruppi ei määrata kunagi.",
         "Allowed groups": "Lubatud grupid",

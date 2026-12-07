@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Krijo {count} pranim ose largim",
         "Create {count} onboardings and offboardings": "Krijo {count} pranime dhe largime",
         "The file could not be read as a member list (name, email, role).": "Skedari nuk mund të lexohej si listë anëtarësh (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "U krijuan {onboardings} pranime dhe {offboardings} largime; {rejected} nuk u aplikuan më.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "U krijua {count} pranim.",
+            "U krijuan {count} pranime."
+        ],
+        "{count} onboarding created.": "U krijua {count} pranim.",
+        "{count} onboardings created.": "U krijuan {count} pranime.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "U krijua {count} largim.",
+            "U krijuan {count} largime."
+        ],
+        "{count} offboarding created.": "U krijua {count} largim.",
+        "{count} offboardings created.": "U krijuan {count} largime.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} sugjerim nuk u aplikua më.",
+            "{count} sugjerime nuk u aplikuan më."
+        ],
+        "{count} suggestion no longer applied.": "{count} sugjerim nuk u aplikua më.",
+        "{count} suggestions no longer applied.": "{count} sugjerime nuk u aplikuan më.",
         "Member provisioning": "Caktimi i anëtarëve",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Grupet që një organ qeverisës mund t'u caktojë anëtarëve kur bashkohen dhe t'ua heqë kur largohen. Ndaji grupet me presje. Grupi admin nuk caktohet kurrë.",
         "Allowed groups": "Grupet e lejuara",

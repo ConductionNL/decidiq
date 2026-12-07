@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Luo {count} perehdytys tai poistuminen",
         "Create {count} onboardings and offboardings": "Luo {count} perehdytystä ja poistumista",
         "The file could not be read as a member list (name, email, role).": "Tiedostoa ei voitu lukea jäsenluettelona (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} perehdytystä ja {offboardings} poistumista luotu; {rejected} ei enää voimassa.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} perehdytys luotu.",
+            "{count} perehdytystä luotu."
+        ],
+        "{count} onboarding created.": "{count} perehdytys luotu.",
+        "{count} onboardings created.": "{count} perehdytystä luotu.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} poistuminen luotu.",
+            "{count} poistumista luotu."
+        ],
+        "{count} offboarding created.": "{count} poistuminen luotu.",
+        "{count} offboardings created.": "{count} poistumista luotu.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} ehdotus ei ollut enää voimassa.",
+            "{count} ehdotusta ei ollut enää voimassa."
+        ],
+        "{count} suggestion no longer applied.": "{count} ehdotus ei ollut enää voimassa.",
+        "{count} suggestions no longer applied.": "{count} ehdotusta ei ollut enää voimassa.",
         "Member provisioning": "Jäsenten provisiointi",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Ryhmät, joita hallintotoimielin saa antaa jäsenilleen näiden liittyessä ja poistaa näiden lähtiessä. Erota ryhmät pilkuilla. Admin-ryhmää ei koskaan anneta.",
         "Allowed groups": "Sallitut ryhmät",

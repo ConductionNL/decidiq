@@ -8,6 +8,7 @@
 // suggestion again. @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
 
 import { getRequestToken } from '@nextcloud/auth'
+import { translatePlural as n } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
 /**
@@ -111,4 +112,39 @@ export async function postTurnover(bodyId, action, body) {
 		throw new Error(data?.message || String(response.status))
 	}
 	return data
+}
+
+/**
+ * The line shown after a confirmed turnover: what was created and how many
+ * suggestions no longer applied, each count with its own word form ('1
+ * onboarding created.', '2 offboardings created.').
+ *
+ * @param {{onboardings: number, offboardings: number, rejected: number}} counts What the server reported.
+ * @return {string} The translated summary.
+ * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-009-raadswisseling-batch-orchestration-from-a-completed-member-import
+ */
+export function turnoverSummary(counts) {
+	return [
+		n(
+			'decidiq',
+			'{count} onboarding created.',
+			'{count} onboardings created.',
+			counts.onboardings,
+			{ count: counts.onboardings },
+		),
+		n(
+			'decidiq',
+			'{count} offboarding created.',
+			'{count} offboardings created.',
+			counts.offboardings,
+			{ count: counts.offboardings },
+		),
+		n(
+			'decidiq',
+			'{count} suggestion no longer applied.',
+			'{count} suggestions no longer applied.',
+			counts.rejected,
+			{ count: counts.rejected },
+		),
+	].join(' ')
 }

@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Opret {count} onboarding eller offboarding",
         "Create {count} onboardings and offboardings": "Opret {count} onboardinger og offboardinger",
         "The file could not be read as a member list (name, email, role).": "Filen kunne ikke læses som en medlemsliste (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} onboardinger og {offboardings} offboardinger oprettet; {rejected} gjaldt ikke længere.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} onboarding oprettet.",
+            "{count} onboardinger oprettet."
+        ],
+        "{count} onboarding created.": "{count} onboarding oprettet.",
+        "{count} onboardings created.": "{count} onboardinger oprettet.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} offboarding oprettet.",
+            "{count} offboardinger oprettet."
+        ],
+        "{count} offboarding created.": "{count} offboarding oprettet.",
+        "{count} offboardings created.": "{count} offboardinger oprettet.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} forslag gjaldt ikke længere.",
+            "{count} forslag gjaldt ikke længere."
+        ],
+        "{count} suggestion no longer applied.": "{count} forslag gjaldt ikke længere.",
+        "{count} suggestions no longer applied.": "{count} forslag gjaldt ikke længere.",
         "Member provisioning": "Medlemsudstyring",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "De grupper, et styrende organ kan tildele sine medlemmer, når de tiltræder, og tage fra dem, når de forlader organet. Adskil grupper med kommaer. Administratorgruppen tildeles aldrig.",
         "Allowed groups": "Tilladte grupper",

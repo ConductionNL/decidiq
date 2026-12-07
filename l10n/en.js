@@ -99,6 +99,9 @@ OC.L10N.register(
         "_{count} note_::_{count} notes_": ["{count} note","{count} notes"],
         "_{count} row without an email was left out._::_{count} rows without an email were left out._": ["{count} row without an email was left out.","{count} rows without an email were left out."],
         "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": ["Create {count} onboarding or offboarding","Create {count} onboardings and offboardings"],
+        "_{count} onboarding created._::_{count} onboardings created._": ["{count} onboarding created.","{count} onboardings created."],
+        "_{count} offboarding created._::_{count} offboardings created._": ["{count} offboarding created.","{count} offboardings created."],
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": ["{count} suggestion no longer applied.","{count} suggestions no longer applied."],
         "Besluittype": "Decision type",
         "De verwijzing naar het besluittype in de zaaktypecatalogus (ZTC) van een ZGW-besluit. Alleen gevuld bij een besluit dat via de Besluiten API is vastgelegd; het soort besluit staat dan als `zgw-besluit` in `decisionType`. BRC `besluittype`.": "The reference to the decision type in the case type catalogue (ZTC) of a ZGW decision. Only filled for a decision recorded through the Decisions API; the kind of decision is then `zgw-besluit` in `decisionType`. BRC `besluittype`.",
         "Het bestuursorgaan dat over dit besluit beslist. Het domein van het besluit (en daarmee wie het mag nemen) volgt uit dit orgaan; zonder orgaan geldt het afgeschermde domein.": "The governing body that decides on this decision. The decision's domain (and so who may take it) follows from this body; without a body the restricted domain applies."

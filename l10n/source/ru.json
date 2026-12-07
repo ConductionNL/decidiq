@@ -4242,7 +4242,27 @@
         "Create {count} onboarding or offboarding": "Создать вводов и выводов: {count}",
         "Create {count} onboardings and offboardings": "Создать вводов и выводов: {count}",
         "The file could not be read as a member list (name, email, role).": "Не удалось прочитать файл как список участников (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Создано вводов: {onboardings} и выводов: {offboardings}; не применено: {rejected}.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Создано вводов: {count}.",
+            "Создано вводов: {count}.",
+            "Создано вводов: {count}."
+        ],
+        "{count} onboarding created.": "Создано вводов: {count}.",
+        "{count} onboardings created.": "Создано вводов: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Создано выводов: {count}.",
+            "Создано выводов: {count}.",
+            "Создано выводов: {count}."
+        ],
+        "{count} offboarding created.": "Создано выводов: {count}.",
+        "{count} offboardings created.": "Создано выводов: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Неприменимых предложений: {count}.",
+            "Неприменимых предложений: {count}.",
+            "Неприменимых предложений: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Неприменимых предложений: {count}.",
+        "{count} suggestions no longer applied.": "Неприменимых предложений: {count}.",
         "Member provisioning": "Предоставление доступа участникам",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Группы, которые орган управления может назначать участникам при вступлении и снимать при выходе. Разделяйте группы запятыми. Группа администраторов никогда не назначается.",
         "Allowed groups": "Разрешённые группы",

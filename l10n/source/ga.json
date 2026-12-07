@@ -4242,7 +4242,27 @@
         "Create {count} onboarding or offboarding": "Cruthaigh {count} ionduchtú nó scor",
         "Create {count} onboardings and offboardings": "Cruthaigh {count} ionduchtú agus scor",
         "The file could not be read as a member list (name, email, role).": "Níorbh fhéidir an comhad a léamh mar liosta ball (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Cruthaíodh {onboardings} ionduchtú agus {offboardings} scor; níor cuireadh {rejected} i bhfeidhm a thuilleadh.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Ionduchtuithe cruthaithe: {count}.",
+            "Ionduchtuithe cruthaithe: {count}.",
+            "Ionduchtuithe cruthaithe: {count}."
+        ],
+        "{count} onboarding created.": "Ionduchtuithe cruthaithe: {count}.",
+        "{count} onboardings created.": "Ionduchtuithe cruthaithe: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Scoir cruthaithe: {count}.",
+            "Scoir cruthaithe: {count}.",
+            "Scoir cruthaithe: {count}."
+        ],
+        "{count} offboarding created.": "Scoir cruthaithe: {count}.",
+        "{count} offboardings created.": "Scoir cruthaithe: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Moltaí nach raibh i bhfeidhm a thuilleadh: {count}.",
+            "Moltaí nach raibh i bhfeidhm a thuilleadh: {count}.",
+            "Moltaí nach raibh i bhfeidhm a thuilleadh: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Moltaí nach raibh i bhfeidhm a thuilleadh: {count}.",
+        "{count} suggestions no longer applied.": "Moltaí nach raibh i bhfeidhm a thuilleadh: {count}.",
         "Member provisioning": "Soláthar baill",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Na grúpaí a fhéadfaidh comhlacht rialachais a shannadh dá bhaill nuair a thagann siad isteach, agus a bhaint díobh nuair a imíonn siad. Scar grúpaí le camóga. Ní shannaítear an grúpa riaracháin riamh.",
         "Allowed groups": "Grúpaí ceadaithe",
