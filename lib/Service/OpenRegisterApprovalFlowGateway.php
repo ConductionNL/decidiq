@@ -176,10 +176,6 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	/**
 	 * The open tasks approval-route runs raised on one subject.
 	 *
-	 * An OpenRegister without a task store has never run a route as a flow, so
-	 * it answers none. Any other failure is thrown: a clearance answer that
-	 * could not read the run must not read as cleared.
-	 *
 	 * @param string $subject The subject's uuid.
 	 *
 	 * @return list<array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}> The open tasks.
@@ -188,15 +184,40 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 */
 	#[Override]
 	public function openRouteTasksOn(string $subject): array {
+		$open = [];
+		foreach ($this->routeTasksOn(subject: $subject) as $task) {
+			if ($task['terminal'] === false) {
+				$open[] = $task;
+			}
+		}
+
+		return $open;
+	}//end openRouteTasksOn()
+
+	/**
+	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
+	 *
+	 * An OpenRegister without a task store has never run a route as a flow, so
+	 * it answers none. Any other failure is thrown: a clearance answer that
+	 * could not read the run must not read as cleared.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array<string, mixed>> The tasks.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function routeTasksOn(string $subject): array {
 		if (trim($subject) === '' || class_exists(self::TASK_MAPPER) === false) {
 			return [];
 		}
 
 		$flowNames = [];
-		$open      = [];
+		$rows      = [];
 		foreach ($this->service(name: self::TASK_MAPPER)->findByObjectUuid($subject) as $task) {
 			$run = (string)$task->getRunUuid();
-			if ($task->getIsTerminal() === true || $run === '') {
+			if ($run === '') {
 				continue;
 			}
 
@@ -208,24 +229,38 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				continue;
 			}
 
-			$dueAt = '';
-			$due   = $task->getDueAt();
-			if ($due instanceof \DateTimeInterface) {
-				$dueAt = $due->format(\DateTimeInterface::ATOM);
-			}
-
-			$open[] = [
-				'run'      => $run,
-				'flow'     => $flowNames[$run],
-				'node'     => (string)$task->getNodeId(),
-				'title'    => (string)$task->getTitle(),
-				'assignee' => (string)$task->getAssignee(),
-				'dueAt'    => $dueAt,
+			$rows[] = [
+				'uuid'      => (string)$task->getUuid(),
+				'run'       => $run,
+				'flow'      => $flowNames[$run],
+				'node'      => (string)$task->getNodeId(),
+				'title'     => (string)$task->getTitle(),
+				'assignee'  => (string)$task->getAssignee(),
+				'dueAt'     => self::moment(value: $task->getDueAt()),
+				'terminal'  => ($task->getIsTerminal() === true),
+				'outcome'   => (string)$task->getOutcome(),
+				'decidedBy' => (string)$task->getCompletedBy(),
+				'decidedAt' => self::moment(value: $task->getCompletedAt()),
 			];
 		}//end foreach
 
-		return $open;
-	}//end openRouteTasksOn()
+		return $rows;
+	}//end routeTasksOn()
+
+	/**
+	 * A task's moment as ISO 8601, or '' when it has none.
+	 *
+	 * @param mixed $value The getter's value.
+	 *
+	 * @return string The moment.
+	 */
+	private static function moment(mixed $value): string {
+		if ($value instanceof \DateTimeInterface) {
+			return $value->format(\DateTimeInterface::ATOM);
+		}
+
+		return '';
+	}//end moment()
 
 	/**
 	 * The name of the flow a run runs, or '' when the run or its flow is gone.

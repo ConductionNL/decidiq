@@ -144,6 +144,22 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 			public function getDueAt(): ?\DateTime {
 				return new \DateTime('2026-12-10T00:00:00+00:00');
 			}
+
+			public function getUuid(): string {
+				return 'task-' . $this->node;
+			}
+
+			public function getOutcome(): ?string {
+				return $this->terminal ? 'approved' : null;
+			}
+
+			public function getCompletedBy(): ?string {
+				return $this->terminal ? 'j.jansen' : null;
+			}
+
+			public function getCompletedAt(): ?\DateTime {
+				return $this->terminal ? new \DateTime('2026-12-08T09:00:00+00:00') : null;
+			}
 		};
 	}//end task()
 

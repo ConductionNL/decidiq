@@ -406,4 +406,55 @@ class ApprovalRouteController extends Controller {
 
 		return new JSONResponse($clearance, Http::STATUS_OK);
 	}//end clearance()
+
+	/**
+	 * A subject's route steps, read from its approval runs.
+	 *
+	 * The route surfaces (the decision's route tab, the parafering leaf, the
+	 * decision card) read a route sent as a flow here: one row per step task,
+	 * open and finished, with the task to complete. A subject whose routes ran
+	 * on the old engine answers none; its stage rows are history, read where
+	 * they always were. Same authorisation as the clearance question: a user
+	 * who cannot reach the subject gets nothing about it.
+	 *
+	 * @return JSONResponse `{steps: [...]}`, or an error.
+	 *
+	 * @no-admin-idor-exempt the subject is resolved through OpenRegister as the caller
+	 *   (ApprovalRouteService::assertSubjectAccessible) before any task is read,
+	 *   so a caller who cannot reach the subject gets no steps for it.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[NoAdminRequired]
+	public function steps(): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$subject = (string)$this->request->getParam('subject', '');
+		$subjectSchema = (string)$this->request->getParam('subjectSchema', '');
+		if ($subject === '' || $subjectSchema === '') {
+			return new JSONResponse(
+				['message' => 'subject and subjectSchema are required'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		try {
+			$this->service->assertSubjectAccessible(
+				subject: $subject,
+				subjectSchema: $subjectSchema,
+				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+			);
+			$steps = $this->service->runStepsFor(subject: $subject);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: could not read the route steps of a subject',
+				['app' => AppIdentity::APP_ID, 'subject' => $subject, 'reason' => $e->getMessage()]
+			);
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['steps' => $steps], Http::STATUS_OK);
+	}//end steps()
 }//end class

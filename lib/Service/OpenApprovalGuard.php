@@ -369,6 +369,78 @@ final class OpenApprovalGuard {
 	}//end routesFromOpenTasks()
 
 	/**
+	 * A subject's route steps, read from its approval runs' tasks, oldest run first.
+	 *
+	 * One row per step task (`step-<order>-<slot>`), in the shape the route
+	 * surfaces render: `sequence`, `label`, `assignedPerson`, `dueAt`, and a
+	 * `status` that is `active` while the task is open, the task's outcome
+	 * once it concluded with one (`approved`, `rejected`, `returned`,
+	 * `advised`, an intake verdict), and `cancelled` when the run ended it
+	 * without one. `task` is the task to complete; `run` and `route` say which
+	 * send the row belongs to, so a re-sent subject keeps its earlier rows.
+	 *
+	 * @param list<array<string, mixed>> $tasks The tasks, as ApprovalFlowGateway::routeTasksOn() gives them.
+	 *
+	 * @return list<array<string, mixed>> The steps.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function stepsFromRunTasks(array $tasks): array {
+		$steps = [];
+		foreach ($tasks as $index => $task) {
+			if (is_array($task) === false
+				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
+			) {
+				continue;
+			}
+
+			$status = 'active';
+			if (($task['terminal'] ?? false) === true) {
+				$status = trim((string)($task['outcome'] ?? ''));
+				if ($status === '') {
+					$status = 'cancelled';
+				}
+			}
+
+			$steps[] = [
+				'task'           => (string)($task['uuid'] ?? ''),
+				'run'            => (string)($task['run'] ?? ''),
+				'route'          => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')),
+				'sequence'       => (int)$match[1],
+				'slot'           => (int)$match[2],
+				'label'          => (string)($task['title'] ?? ''),
+				'assignedPerson' => (string)($task['assignee'] ?? ''),
+				'dueAt'          => (string)($task['dueAt'] ?? ''),
+				'status'         => $status,
+				'decidedBy'      => (string)($task['decidedBy'] ?? ''),
+				'decidedAt'      => (string)($task['decidedAt'] ?? ''),
+				'order'          => $index,
+			];
+		}//end foreach
+
+		// Runs in the order their first task appeared, steps in route order
+		// inside a run, and a re-opened step after its earlier attempt.
+		$firstSeen = [];
+		foreach ($steps as $step) {
+			$firstSeen[$step['run']] = ($firstSeen[$step['run']] ?? $step['order']);
+		}
+
+		usort(
+			$steps,
+			static fn (array $first, array $second): int => [$firstSeen[$first['run']], $first['sequence'], $first['slot'], $first['order']]
+				<=> [$firstSeen[$second['run']], $second['sequence'], $second['slot'], $second['order']]
+		);
+
+		return array_map(
+			static function (array $step): array {
+				unset($step['order']);
+				return $step;
+			},
+			$steps
+		);
+	}//end stepsFromRunTasks()
+
+	/**
 	 * The route id a compiled flow's name carries, or '' for any other name.
 	 *
 	 * @param string $flow The flow's name: `decidiq-approval-route:<route>:<version>[...]`.

@@ -816,6 +816,23 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	}//end routesWithStagesFor()
 
 	/**
+	 * A subject's route steps, read from its approval runs' tasks.
+	 *
+	 * @param string $subject The subject uuid; the caller has checked it is reachable.
+	 *
+	 * @return list<array<string, mixed>> The steps, oldest run first; none without a flow reader.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function runStepsFor(string $subject): array {
+		if ($this->flows === null) {
+			return [];
+		}
+
+		return $this->openGuard->stepsFromRunTasks(tasks: $this->flows->routeTasksOn(subject: $subject));
+	}//end runStepsFor()
+
+	/**
 	 * One route on a subject, in the shape the clearance question reads.
 	 *
 	 * @param string                           $routeId The route's id; '' for a route held without a template.

@@ -135,4 +135,45 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 
 		$this->assertTrue($clearance['cleared']);
 	}
+
+	/**
+	 * Every step task of every run becomes a step row: open is active, a concluded task carries its outcome.
+	 *
+	 * @return void
+	 */
+	public function testRunTasksBecomeRouteStepsWithTheirOutcome(): void {
+		$tasks = [
+			['uuid' => 't1', 'run' => 'run-1', 'flow' => self::FLOW, 'node' => 'step-1-1', 'title' => 'Endorse', 'assignee' => 'j.jansen', 'dueAt' => '', 'terminal' => true, 'outcome' => 'returned', 'decidedBy' => 'j.jansen', 'decidedAt' => '2026-12-01T10:00:00+00:00'],
+			['uuid' => 't2', 'run' => 'run-1', 'flow' => self::FLOW, 'node' => 'step-2-1', 'title' => 'Advice', 'assignee' => 'd.devries', 'dueAt' => '', 'terminal' => true, 'outcome' => '', 'decidedBy' => '', 'decidedAt' => ''],
+			['uuid' => 't3', 'run' => 'run-2', 'flow' => self::FLOW, 'node' => 'step-1-1', 'title' => 'Endorse', 'assignee' => 'j.jansen', 'dueAt' => '', 'terminal' => true, 'outcome' => 'approved', 'decidedBy' => 'j.jansen', 'decidedAt' => '2026-12-02T10:00:00+00:00'],
+			['uuid' => 't5', 'run' => 'run-1', 'flow' => self::FLOW, 'node' => 'end', 'title' => '', 'assignee' => '', 'dueAt' => '', 'terminal' => true, 'outcome' => '', 'decidedBy' => '', 'decidedAt' => ''],
+			['uuid' => 't4', 'run' => 'run-2', 'flow' => self::FLOW, 'node' => 'step-2-1', 'title' => 'Advice', 'assignee' => 'd.devries', 'dueAt' => '', 'terminal' => false, 'outcome' => '', 'decidedBy' => '', 'decidedAt' => ''],
+		];
+
+		$steps = (new OpenApprovalGuard())->stepsFromRunTasks(tasks: $tasks);
+
+		$this->assertSame(['t1', 't2', 't3', 't4'], array_column($steps, 'task'));
+		$this->assertSame(['returned', 'cancelled', 'approved', 'active'], array_column($steps, 'status'));
+		$this->assertSame(['route-1', 'route-1', 'route-1', 'route-1'], array_column($steps, 'route'));
+		$this->assertSame([1, 2, 1, 2], array_column($steps, 'sequence'));
+	}
+
+	/**
+	 * The service answers the run steps through the gateway, and none without one.
+	 *
+	 * @return void
+	 */
+	public function testRunStepsComeThroughTheGateway(): void {
+		$store = $this->createMock(RegisterObjectStore::class);
+		$flows = $this->createMock(ApprovalFlowGateway::class);
+		$flows->expects($this->once())->method('routeTasksOn')->with('item-1')->willReturn(
+			[['uuid' => 't1', 'run' => 'run-1', 'flow' => self::FLOW, 'node' => 'step-1-1', 'title' => 'Endorse', 'assignee' => 'j.jansen', 'dueAt' => '', 'terminal' => false]]
+		);
+
+		$with = new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper(), flows: $flows);
+		$without = new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper());
+
+		$this->assertSame('t1', $with->runStepsFor(subject: 'item-1')[0]['task']);
+		$this->assertSame([], $without->runStepsFor(subject: 'item-1'));
+	}
 }
