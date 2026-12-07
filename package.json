@@ -97,7 +97,7 @@
     "eslint-config-prettier": "^10.1.9",
     "node-polyfill-webpack-plugin": "4.1.0",
     "postcss-html": "^2.0.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "style-loader": "~4.0.0",
     "stylelint": "^18.0.0",
     "stylelint-config-html": "^2.0.0",
