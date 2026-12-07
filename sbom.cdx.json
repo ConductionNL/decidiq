@@ -2,10 +2,8 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:25eb5aad-4cf6-42ed-82cb-f1976835610e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T23:58:42Z",
     "tools": [
       {
         "name": "composer",
@@ -82,10 +80,10 @@
       }
     ],
     "component": {
-      "bom-ref": "conductionnl/decidiq-dev-main",
+      "bom-ref": "conductionnl/decidiq-0.1.0.0",
       "type": "application",
       "name": "decidiq",
-      "version": "dev-main",
+      "version": "0.1.0",
       "group": "conductionnl",
       "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings",
       "author": "Conduction b.v.",
@@ -96,16 +94,8 @@
           }
         }
       ],
-      "purl": "pkg:composer/conductionnl/decidiq@dev-main",
+      "purl": "pkg:composer/conductionnl/decidiq@0.1.0",
       "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "e5dd086eb860187a97c5b390da4c979cda0f61b0"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "e5dd086eb860187a97c5b390da4c979cda0f61b0"
-        },
         {
           "name": "cdx:composer:package:type",
           "value": "library"
@@ -22675,7 +22665,7 @@
   ],
   "dependencies": [
     {
-      "ref": "conductionnl/decidiq-dev-main"
+      "ref": "conductionnl/decidiq-0.1.0.0"
     }
   ]
 }
