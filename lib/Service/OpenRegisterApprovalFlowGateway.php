@@ -241,6 +241,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				'outcome'   => (string)$task->getOutcome(),
 				'decidedBy' => (string)$task->getCompletedBy(),
 				'decidedAt' => self::moment(value: $task->getCompletedAt()),
+				'comment'   => (string)$task->getComment(),
+				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
+				'createdAt' => self::moment(value: $task->getCreated()),
 			];
 		}//end foreach
 

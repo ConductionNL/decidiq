@@ -8,6 +8,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
+import { listRouteSteps, routeFromSteps } from './approvalChainLink.js'
 
 /**
  * Up to two initials of a name, for the row's avatar.
@@ -146,6 +147,20 @@ export async function listDecisionStages(decisionId) {
 		return []
 	}
 	try {
+		// The run first: a decision sent as a flow reads its run's steps, and
+		// stage rows are only read for a route the old engine ran
+		// (retire-the-stage-approval-engine 7.1).
+		let steps = []
+		try {
+			steps = await listRouteSteps(decisionId, 'decision')
+		} catch {
+			// Unreadable run steps fall back to the stage rows below.
+			steps = []
+		}
+		const fromRun = stagesFromRunSteps(steps)
+		if (fromRun.length > 0) {
+			return fromRun
+		}
 		const res = await axios.get(decisionStagesUrl(), {
 			params: { decision: decisionId, _limit: 50 },
 		})
@@ -153,6 +168,23 @@ export async function listDecisionStages(decisionId) {
 	} catch {
 		return []
 	}
+}
+
+/**
+ * The newest run's steps as the stage rows stageSteps() draws: a concluded
+ * step is `decided`, one the run ended without an outcome `skipped`.
+ *
+ * @param {Array<object>} steps The rows listRouteSteps() gives.
+ * @return {Array<object>} The stage rows.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export function stagesFromRunSteps(steps) {
+	return routeFromSteps(steps).stages.map((stage) => {
+		let status = 'decided'
+		if (stage.status === 'active') status = 'active'
+		if (stage.status === 'cancelled') status = 'skipped'
+		return { ...stage, status }
+	})
 }
 
 /**

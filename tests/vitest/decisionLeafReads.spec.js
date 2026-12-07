@@ -61,9 +61,10 @@ describe('listDecisionStages', () => {
 
 	it('reads a bare array, and [] for any other shape', async () => {
 		axios.get.mockReset()
+		axios.get.mockResolvedValueOnce({ data: { steps: [] } })
 		axios.get.mockResolvedValueOnce({ data: [{ id: 's2' }] })
 		expect(await listDecisionStages('d-1')).toEqual([{ id: 's2' }])
-		expect(axios.get.mock.calls[0][1]).toEqual({
+		expect(axios.get.mock.calls[1][1]).toEqual({
 			params: { decision: 'd-1', _limit: 50 },
 		})
 		axios.get.mockResolvedValueOnce({ data: 'nope' })

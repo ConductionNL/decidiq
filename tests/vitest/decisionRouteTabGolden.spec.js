@@ -11,7 +11,7 @@
  */
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
-import { makerIds, routeFromFlowRun, withMakerNames } from '../../src/utils/routeFromFlowRun.js'
+import { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames } from '../../src/utils/routeFromFlowRun.js'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
 const FILE = path.resolve(
@@ -47,12 +47,12 @@ function tab(answers = {}) {
 			default: {
 				async get(url, config) {
 					log.push(['get', url, config.params])
-					return { data: { results: answers.runTasks || [] } }
+					return { data: { steps: answers.runSteps || [] } }
 				},
 			},
 		},
 		'@nextcloud/router': { generateUrl: (url) => url },
-		'../../utils/routeFromFlowRun.js': { makerIds, routeFromFlowRun, withMakerNames },
+		'../../utils/routeFromFlowRun.js': { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames },
 		'../../integrations/decisionCard.js': {
 			async userDisplayNames(uids) {
 				log.push(['userDisplayNames', uids])
@@ -148,13 +148,24 @@ describe('DecisionRouteTab golden runs', () => {
 					{ order: 2, actorType: 'body', actor: 'raad' },
 				],
 			},
-			runTasks: [
+			// The steps endpoint answers every run on the decision; only the
+			// decision's own run is read.
+			runSteps: [
 				{
-					uuid: 't1',
-					state: 'completed',
-					outcome: 'approved',
-					completedBy: 'lisa',
-					metadata: { flowNode: 'step-1-1' },
+					task: 't0',
+					run: 'run-0',
+					sequence: 1,
+					slot: 1,
+					status: 'rejected',
+					decidedBy: 'wouter',
+				},
+				{
+					task: 't1',
+					run: 'run-1',
+					sequence: 1,
+					slot: 1,
+					status: 'approved',
+					decidedBy: 'lisa',
 				},
 			],
 		})
@@ -163,8 +174,8 @@ describe('DecisionRouteTab golden runs', () => {
 
 		expect(log).toContainEqual([
 			'get',
-			'/apps/openregister/api/flow-tasks',
-			{ runUuid: 'run-1', limit: 200 },
+			'/apps/decidiq/api/approval-routes/steps',
+			{ subject: 'd-1', subjectSchema: 'decision' },
 		])
 		expect(log).toContainEqual([
 			'fetchObject',

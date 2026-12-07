@@ -157,6 +157,18 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 				return $this->terminal ? 'j.jansen' : null;
 			}
 
+			public function getComment(): ?string {
+				return $this->terminal ? 'Akkoord' : null;
+			}
+
+			public function getMetadata(): ?array {
+				return ['flowNode' => $this->node];
+			}
+
+			public function getCreated(): ?\DateTime {
+				return new \DateTime('2026-12-07T09:00:00+00:00');
+			}
+
 			public function getCompletedAt(): ?\DateTime {
 				return $this->terminal ? new \DateTime('2026-12-08T09:00:00+00:00') : null;
 			}
