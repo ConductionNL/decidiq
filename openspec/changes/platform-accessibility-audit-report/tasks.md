@@ -50,7 +50,7 @@
   - GIVEN the command exits non-zero WHEN the step ends THEN the artefact is still uploaded and the step reports the failure
 - [x] Implement (ConductionNL/.github#1027; guard test and positive control green locally)
 - [ ] Test
-  (waits: the first Code Quality run of a caller on a tag or main; .github#1027 is merged. decidiq's unstable tags (v1.2.43-unstable.*) come from Release dispatches and run no Code Quality, so the first run is the next push to decidiq main)
+  (waits: the first Code Quality run on decidiq main whose caller passes `wcag-audit-command`; .github#1027 is merged. decidiq's unstable tags (v1.2.43-unstable.*) come from Release dispatches and run no Code Quality. The main push of 7 Dec 08:33Z (#2770, run 47781449333) does not count: main's `.github/workflows/code-quality.yml` does not carry Task 6's input yet, so the first artefact comes with the first push to main after development is promoted)
 
 ### Task 6: decidiq's caller runs the audit on tags
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-004-each-release-has-a-readable-wcag-21-aa-audit-report`
@@ -60,7 +60,7 @@
   - GIVEN the next tag WHEN its workflow run ends THEN the report is an artefact of that run (read once at the end, not polled)
 - [x] Implement
 - [ ] Test
-  (waits: read the wcag-audit-report artefact of the next push to decidiq main (a release promotion); .github#1027 and #2652 are merged, unstable tags do not run Code Quality)
+  (waits: read the wcag-audit-report artefact of the first push to decidiq main that carries this input, i.e. after development is promoted to main; .github#1027 and #2652 are merged, unstable tags do not run Code Quality, and main at 414487fb (#2770) does not have the input yet)
 
 ### Task 7: The first tester pass on the manual checklist
 - **spec_ref**: `openspec/changes/platform-accessibility-audit-report/specs/accessibility-baseline/spec.md#requirement-req-aar-003-criteria-axe-cannot-decide-are-checked-by-hand-and-never-assumed`
