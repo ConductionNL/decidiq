@@ -157,6 +157,10 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 				return $this->terminal ? 'j.jansen' : null;
 			}
 
+			public function getCandidateUsers(): ?array {
+				return ['lisa'];
+			}
+
 			public function getComment(): ?string {
 				return $this->terminal ? 'Akkoord' : null;
 			}

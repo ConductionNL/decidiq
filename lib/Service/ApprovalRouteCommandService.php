@@ -54,12 +54,16 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterObjectStore $store  Reads and writes decidiq's register objects.
-	 * @param ApprovalRouteService $engine The route engine every rule lives in.
+	 * @param RegisterObjectStore           $store   Reads and writes decidiq's register objects.
+	 * @param ApprovalRouteService          $engine  The route engine every rule lives in.
+	 * @param ApprovalRouteFlowStarter|null $flows   Sends a held route as an OpenRegister flow run; null keeps the old engine.
+	 * @param ApprovalFlowGateway|null      $gateway Completes a step task for an action that arrives over the seam.
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
 		private readonly ApprovalRouteService $engine,
+		private readonly ?ApprovalRouteFlowStarter $flows = null,
+		private readonly ?ApprovalFlowGateway $gateway = null,
 	) {
 	}//end __construct()
 
@@ -112,7 +116,12 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		}
 
 		$stageCount = 0;
-		if ($subject !== '') {
+		if ($subject !== '' && $this->flows !== null) {
+			// On the flow (retire-the-stage-approval-engine 2.1): one run per
+			// travel, and a re-run of the same command while that run is still
+			// open starts nothing, as instantiate() never doubled the stages.
+			$stageCount = $this->travelAsFlow(route: $stored, routeId: $routeId, subject: $subject, subjectSchema: $subjectSchema);
+		} else if ($subject !== '') {
 			// Delegated, not reimplemented. instantiate() already returns the
 			// existing stages when the subject has any, so travelling twice does
 			// not double the stages — inherited deliberately and pinned by a test,
@@ -146,6 +155,12 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
 	public function recordAction(array $action): array {
+		// A subject on a flow: the action completes its open step task.
+		$open = $this->openRunStepsOf(subject: (string)($action['subject'] ?? ''));
+		if ($open !== [] && $this->gateway !== null) {
+			return $this->recordOnRun(action: $action, open: $open);
+		}
+
 		// Straight through. Every refusal below this line is the engine's, and
 		// its message is the one the producer sees, because "you are not the
 		// named actor" and "there is nothing to act on" need different handling
@@ -172,6 +187,11 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
 	public function finalOutcomeOf(string $subject): string {
+		$steps = $this->engine->runStepsFor(subject: $subject);
+		if ($steps !== []) {
+			return $this->runOutcomeOf(steps: $steps);
+		}
+
 		$stages = $this->engine->stagesFor(subject: $subject);
 
 		$outcome = '';
@@ -185,6 +205,193 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		return $outcome;
 
 	}//end finalOutcomeOf()
+
+	/**
+	 * Send a held route on a subject as a flow run, unless one of its runs is still open there.
+	 *
+	 * @param array<string, mixed> $route         The stored route.
+	 * @param string               $routeId       The route's id.
+	 * @param string               $subject       The subject's uuid.
+	 * @param string               $subjectSchema The subject's schema slug.
+	 *
+	 * @return int The number of steps the route travels.
+	 */
+	private function travelAsFlow(array $route, string $routeId, string $subject, string $subjectSchema): int {
+		$steps = count((array)($route['steps'] ?? []));
+		foreach ($this->openRunStepsOf(subject: $subject) as $open) {
+			if ((string)($open['route'] ?? '') === $routeId) {
+				return $steps;
+			}
+		}
+
+		if ($subjectSchema === '') {
+			$subjectSchema = ApprovalFlowSubject::DECISION_SCHEMA;
+		}
+
+		$this->flows?->send(
+			route: $route,
+			request: [
+				'subject'       => $subject,
+				'subjectSchema' => $subjectSchema,
+				'nominations'   => [],
+				'requester'     => '',
+				'deadline'      => '',
+				'stages'        => $this->engine->stagesFor(subject: $subject),
+			]
+		);
+
+		return $steps;
+	}//end travelAsFlow()
+
+	/**
+	 * Record an action that arrived over the seam by completing the actor's open step task.
+	 *
+	 * The command and answer shapes stay: `recorded` once OpenRegister took the
+	 * completion, `completed` once no step of that run is open any more. The
+	 * actor's own open step is completed; with none, the first open step is
+	 * tried and OpenRegister's refusal (not the named person) is the answer.
+	 *
+	 * @param array<string, mixed>       $action The action: subject, actor, action, comment, returnToStep, ...
+	 * @param list<array<string, mixed>> $open   The subject's open run steps.
+	 *
+	 * @return array{recorded: bool, completed: bool} What happened.
+	 *
+	 * @throws RuntimeException When the action cannot be recorded on a flow step.
+	 */
+	private function recordOnRun(array $action, array $open): array {
+		if (trim((string)($action['onBehalfOf'] ?? '')) !== '' || trim((string)($action['mandate'] ?? '')) !== '') {
+			throw new RuntimeException('Signing on behalf of somebody under a mandate is not yet possible on a route that runs as a flow.');
+		}
+
+		$actor = (string)($action['actor'] ?? '');
+		$step  = $open[0];
+		foreach ($open as $candidate) {
+			if (self::names(step: $candidate, actor: $actor) === true) {
+				$step = $candidate;
+				break;
+			}
+		}
+
+		// The seam's rule, as on the old engine: only the person a step names
+		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
+		// complete somebody else's task, which a producer must not be able to
+		// do in somebody's name. A step for a group or role names no person
+		// here; OpenRegister decides who of them may.
+		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
+		if ($named === true && self::names(step: $step, actor: $actor) === false) {
+			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
+		}
+
+		$answers = [];
+		if ((int)($action['returnToStep'] ?? 0) > 0) {
+			$answers['returnToStep'] = (int)$action['returnToStep'];
+		}
+
+		$comment = (string)($action['comment'] ?? '');
+		if ($comment === '') {
+			$comment = (string)($action['advice'] ?? '');
+		}
+
+		$this->gateway?->completeTask(
+			task: (string)$step['task'],
+			outcome: self::flowOutcome(verb: (string)($action['action'] ?? '')),
+			comment: $comment,
+			answers: $answers,
+			actor: $actor
+		);
+
+		$stillOpen = array_filter(
+			$this->openRunStepsOf(subject: (string)($action['subject'] ?? '')),
+			static fn (array $other): bool => ($other['run'] ?? '') === ($step['run'] ?? '')
+		);
+
+		return ['recorded' => true, 'completed' => ($stillOpen === [])];
+	}//end recordOnRun()
+
+	/**
+	 * Whether a step names this person: its assignee or one of its candidate users.
+	 *
+	 * @param array<string, mixed> $step  The open step.
+	 * @param string               $actor The acting user id.
+	 *
+	 * @return bool True when the step names them.
+	 */
+	private static function names(array $step, string $actor): bool {
+		if ($actor === '') {
+			return false;
+		}
+
+		return (string)($step['assignedPerson'] ?? '') === $actor
+			|| in_array($actor, (array)($step['candidates'] ?? []), true);
+	}//end names()
+
+	/**
+	 * The step outcome a seam verb completes a task with.
+	 *
+	 * An endorsement is the old engine's word for a granted step; on the flow
+	 * every granting step concludes `approved`.
+	 *
+	 * @param string $verb The verb as the producer sent it.
+	 *
+	 * @return string The outcome.
+	 */
+	private static function flowOutcome(string $verb): string {
+		if ($verb === 'endorsed') {
+			return ApprovalRouteFlowCompiler::OUTCOME_APPROVED;
+		}
+
+		return $verb;
+	}//end flowOutcome()
+
+	/**
+	 * The open steps of the subject's approval runs.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array<string, mixed>> The open steps.
+	 */
+	private function openRunStepsOf(string $subject): array {
+		if ($subject === '') {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$this->engine->runStepsFor(subject: $subject),
+				static fn (array $step): bool => ($step['status'] ?? '') === 'active'
+			)
+		);
+	}//end openRunStepsOf()
+
+	/**
+	 * The outcome of the subject's newest run: '' while a step is open, else its latest decided step's.
+	 *
+	 * @param list<array<string, mixed>> $steps The subject's run steps, oldest run first.
+	 *
+	 * @return string The outcome.
+	 */
+	private function runOutcomeOf(array $steps): string {
+		$newest  = (string)($steps[(count($steps) - 1)]['run'] ?? '');
+		$outcome = '';
+		$last    = '';
+		foreach ($steps as $step) {
+			if (($step['run'] ?? '') !== $newest) {
+				continue;
+			}
+
+			$status = (string)($step['status'] ?? '');
+			if ($status === 'active') {
+				return '';
+			}
+
+			if ($status !== 'cancelled' && (string)($step['decidedAt'] ?? '') >= $last) {
+				$outcome = $status;
+				$last    = (string)($step['decidedAt'] ?? '');
+			}
+		}
+
+		return $outcome;
+	}//end runOutcomeOf()
 
 	/**
 	 * Whether the subject still has a stage waiting on somebody.
