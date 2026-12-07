@@ -228,26 +228,6 @@
       <code><![CDATA[public function load(): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Exception/BroadcastRefusedException.php">
-    <UnusedProperty>
-      <code><![CDATA[$status]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Exception/CaseSystemException.php">
-    <UnusedProperty>
-      <code><![CDATA[$status]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Exception/ExportBundleException.php">
-    <UnusedProperty>
-      <code><![CDATA[$status]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Exception/PaperStampRefusedException.php">
-    <UnusedProperty>
-      <code><![CDATA[$status]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Exception/PlannedAgendaReportException.php">
     <RedundantCast>
       <code><![CDATA[(int) $this->getCode()]]></code>
@@ -1018,15 +998,6 @@
       <code><![CDATA[$preferences]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/AccessibilityOverrideLog.php">
-    <UnusedMethod>
-      <code><![CDATA[firstOf]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/ActionItemAnalyticsService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function getMyItems(string $nextcloudUid): array {]]></code>
@@ -1218,36 +1189,6 @@
     <RedundantFunctionCall>
       <code><![CDATA[array_values]]></code>
     </RedundantFunctionCall>
-    <UnusedMethod>
-      <code><![CDATA[addEdge]]></code>
-      <code><![CDATA[compileOrder]]></code>
-      <code><![CDATA[endNodes]]></code>
-      <code><![CDATA[exitsOf]]></code>
-      <code><![CDATA[linkEnd]]></code>
-      <code><![CDATA[nextTarget]]></code>
-      <code><![CDATA[orders]]></code>
-      <code><![CDATA[outcomesOf]]></code>
-      <code><![CDATA[performerOf]]></code>
-      <code><![CDATA[returnExit]]></code>
-      <code><![CDATA[returnFormOf]]></code>
-      <code><![CDATA[routeId]]></code>
-      <code><![CDATA[taskNode]]></code>
-      <code><![CDATA[titleOf]]></code>
-      <code><![CDATA[versionOf]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/ApprovalRouteFlowStarter.php">
-    <UnusedMethod>
-      <code><![CDATA[firstOrder]]></code>
-      <code><![CDATA[stepName]]></code>
-      <code><![CDATA[withSubstitutes]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$absences]]></code>
-      <code><![CDATA[$compiler]]></code>
-      <code><![CDATA[$gateway]]></code>
-      <code><![CDATA[$store]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/ApprovalRouteService.php">
     <MissingOverrideAttribute>
@@ -1897,25 +1838,6 @@
       <code><![CDATA[public function render(string $meetingId, array $minutes): array {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/DecisionPublicationService.php">
-    <UnusedMethod>
-      <code><![CDATA[envelope]]></code>
-      <code><![CDATA[loadDecision]]></code>
-      <code><![CDATA[persistPublication]]></code>
-      <code><![CDATA[publicationRefusal]]></code>
-      <code><![CDATA[publishActivity]]></code>
-      <code><![CDATA[resolvePublicationRejection]]></code>
-      <code><![CDATA[restrictionRejection]]></code>
-      <code><![CDATA[typeOf]]></code>
-      <code><![CDATA[withRemedyClause]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$confidentiality]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$remedies]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/DecisionTransitionRun.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$action]]></code>
@@ -1983,23 +1905,6 @@
     <RedundantCast>
       <code><![CDATA[(string)$node->getMimetype()]]></code>
     </RedundantCast>
-  </file>
-  <file src="lib/Service/DocumentPublicationGate.php">
-    <UnusedMethod>
-      <code><![CDATA[decide]]></code>
-      <code><![CDATA[holding]]></code>
-      <code><![CDATA[holdsBack]]></code>
-      <code><![CDATA[override]]></code>
-      <code><![CDATA[reportFor]]></code>
-      <code><![CDATA[summary]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$overrideLog]]></code>
-      <code><![CDATA[$scanner]]></code>
-      <code><![CDATA[$time]]></code>
-      <code><![CDATA[$userSession]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/DocumentVersionReader.php">
     <UnusedMethod>
@@ -2915,16 +2820,7 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function publishedFlowFor(array $document): string {]]></code>
-      <code><![CDATA[public function startRun(string $flowId, string $decision): string {]]></code>
-    </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[optionsClass]]></code>
-      <code><![CDATA[service]]></code>
-    </UnusedMethod>
     <UnusedProperty>
-      <code><![CDATA[$container]]></code>
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
@@ -2991,22 +2887,6 @@
       <code><![CDATA[public function getPublicationStatus(string $votingRoundId): string {]]></code>
       <code><![CDATA[public function publish(string $votingRoundId): void {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[buildJsonLd]]></code>
-      <code><![CDATA[getEndpoint]]></code>
-      <code><![CDATA[isValidOriEndpoint]]></code>
-      <code><![CDATA[oriBody]]></code>
-      <code><![CDATA[oriHeaders]]></code>
-      <code><![CDATA[passesDenyList]]></code>
-      <code><![CDATA[publishEndpoint]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appConfig]]></code>
-      <code><![CDATA[$clientService]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/OriSerializer.php">
     <MissingOverrideAttribute>
@@ -3461,15 +3341,6 @@
       <code><![CDATA[public function rectify(string $recordId, string $actorId, string $reason): array {]]></code>
       <code><![CDATA[public function withdraw(string $recordId, string $actorId, string $reason, array $keepPapers=[]): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[paperDocuments]]></code>
-      <code><![CDATA[targetCatalogOf]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$configService]]></code>
-      <code><![CDATA[$documentGate]]></code>
-      <code><![CDATA[$eventRecorder]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/PublicationStaffGuard.php">
     <MissingOverrideAttribute>

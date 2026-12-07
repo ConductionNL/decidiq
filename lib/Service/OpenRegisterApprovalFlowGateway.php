@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -73,6 +74,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
+	#[Override]
 	public function publishedFlowFor(array $document): string {
 		$flows = $this->service(name: self::FLOW_SERVICE);
 		$name  = (string)($document['name'] ?? '');
@@ -117,6 +119,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string {
 		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
 		$options = new $class(
@@ -152,6 +155,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
+	#[Override]
 	public function subjectOf(string $register, string $schema): ApprovalFlowSubject {
 		$properties = [];
 		try {
