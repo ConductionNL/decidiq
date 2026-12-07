@@ -1234,7 +1234,6 @@
       <code><![CDATA[taskNode]]></code>
       <code><![CDATA[titleOf]]></code>
       <code><![CDATA[versionOf]]></code>
-      <code><![CDATA[writeNode]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/ApprovalRouteFlowStarter.php">

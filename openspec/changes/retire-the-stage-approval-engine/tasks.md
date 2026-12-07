@@ -5,7 +5,7 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 ## 1. Every send compiles
 
 - [ ] 1.1 `ApprovalRouteController::runsAsFlow()` returns true for every route and subject; an ad-hoc route (`origin: adhoc`) compiles with each nominated person assigned on their step's task (`ApprovalNomination` feeds the compiler, not `heldRouteFrom`). **Acceptance:** a test sends an ad-hoc route for a decision and for an agenda item and asserts one run each and no `approval-stage` row.
-- [ ] 1.2 `ApprovalRouteFlowCompiler` writes route fields only where the run subject's schema declares them; a subject without them gets none. **Acceptance:** compiler test with an agenda-item subject.
+- [x] 1.2 `ApprovalRouteFlowCompiler` writes route fields only where the run subject's schema declares them; a subject without them gets none. **Acceptance:** compiler test with an agenda-item subject.
 
 ## 2. The cross-app seam on the flow
 
