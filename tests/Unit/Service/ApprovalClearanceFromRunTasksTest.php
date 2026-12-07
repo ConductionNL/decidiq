@@ -176,4 +176,16 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 		$this->assertSame('t1', $with->runStepsFor(subject: 'item-1')[0]['task']);
 		$this->assertSame([], $without->runStepsFor(subject: 'item-1'));
 	}
+
+	/**
+	 * An ad-hoc route has no name; the reason says "a route" rather than a blank.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedRouteReadsAsARoute(): void {
+		$service = new SubjectClearanceService();
+		$clearance = ['cleared' => false, 'waitingOn' => [['route' => '', 'routeName' => '', 'actor' => 'lid']]];
+
+		$this->assertSame('Still waiting on a route, waiting on lid.', $service->describe(clearance: $clearance));
+	}
 }

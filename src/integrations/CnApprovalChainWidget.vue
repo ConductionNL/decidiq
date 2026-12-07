@@ -309,6 +309,11 @@ export default {
 			return String(this.schema || this.integrationContext.schema || '')
 		},
 
+		/** @spec openspec/changes/retire-the-stage-approval-engine/tasks.md */
+		hostRegister() {
+			return String(this.register || this.integrationContext.register || '')
+		},
+
 		/**
 		 * The step the route is on.
 		 *
@@ -528,7 +533,7 @@ export default {
 			try {
 				// The run first: a subject sent as a flow reads its run's steps,
 				// and old stage rows are history (retire-the-stage-approval-engine 7.1).
-				this.stages = (await readRoute(this.hostObjectId, this.hostSchema)).stages
+				this.stages = (await readRoute(this.hostObjectId, this.hostSchema, this.hostRegister)).stages
 				await this.loadMandates()
 			} catch {
 				this.error = t('decidiq', 'The sign-off route could not be read.')
@@ -663,6 +668,7 @@ export default {
 				await holdRoute({
 					subject: this.hostObjectId,
 					subjectSchema: this.hostSchema,
+					subjectRegister: this.hostRegister,
 					actors: this.startActors,
 					deadline: this.startDeadline
 						? new Date(this.startDeadline).toISOString()

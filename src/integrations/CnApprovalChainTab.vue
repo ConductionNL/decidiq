@@ -226,6 +226,11 @@ export default {
 			return String(this.schema || this.integrationContext.schema || '')
 		},
 
+		/** @spec openspec/changes/retire-the-stage-approval-engine/tasks.md */
+		hostRegister() {
+			return String(this.register || this.integrationContext.register || '')
+		},
+
 		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		emptyLabel() {
 			return t('decidiq', 'No sign-off route on this object yet.')
@@ -266,7 +271,7 @@ export default {
 				// The run first: a subject sent as a flow reads its run's steps,
 				// and old stage rows are history, read through their recorded
 				// actions (retire-the-stage-approval-engine 7.1).
-				const route = await readRoute(this.hostObjectId, this.hostSchema)
+				const route = await readRoute(this.hostObjectId, this.hostSchema, this.hostRegister)
 				this.stages = route.stages
 				this.byStep = actionsByStep(route.actions)
 			} catch {
