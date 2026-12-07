@@ -129,7 +129,9 @@ webpackConfig.resolve = {
 						__dirname,
 						'node_modules/vue/dist/vue.runtime.esm-bundler.js',
 					),
-		pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+		// One absolute file, like vue and vue-router: pinia 4 ships only an
+		// `exports` map (no main/module), so a directory alias no longer resolves.
+		pinia$: path.resolve(__dirname, 'node_modules/pinia/dist/pinia.js'),
 		// Dedupe vue-router to ONE copy (absolute file): the aliased lib
 		// worktree ships its own vue-router, so a per-importer resolve gives
 		// @nextcloud/vue's RouterLink a different router instance than
