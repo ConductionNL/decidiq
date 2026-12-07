@@ -93,7 +93,15 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 		$this->engine->expects($this->once())->method('assertSubjectAccessible')->with('d-1', 'decision');
 		$this->engine->method('stagesFor')->willReturn([]);
 		$this->engine->expects($this->never())->method('instantiate');
-		$this->flows->expects($this->once())->method('start')->with(self::ROUTE, 'd-1')->willReturn(['run' => 'run-42', 'flow' => 'flow-9']);
+		$this->flows->expects($this->once())
+			->method('send')
+			->with(
+				self::ROUTE,
+				$this->callback(
+					callback: static fn (array $sent): bool => $sent['subject'] === 'd-1' && $sent['subjectSchema'] === 'decision' && $sent['stages'] === []
+				)
+			)
+			->willReturn(['run' => 'run-42', 'flow' => 'flow-9']);
 
 		$response = $controller->instantiate();
 
@@ -102,28 +110,52 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	}//end testATemplateRouteForADecisionStartsAFlowRun()
 
 	/**
-	 * Scenario: a half-way route is not restarted; it continues on the old engine and no run is created.
+	 * Scenario: a half-way route is not restarted: the subject's old-engine stages travel with the send, so the
+	 * starter can refuse it, and the old engine writes nothing.
+	 *
+	 * @return void
 	 */
-	public function testADecisionWithStagesOnTheOldEngineStaysThere(): void {
-		$controller = $this->controller(['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
+	public function testTheOldEnginesStagesTravelWithTheSendAndItWritesNothing(): void {
 		$stages     = [['id' => 'stage-3', 'status' => 'active']];
+		$controller = $this->controller(params: ['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
 		$this->engine->method('stagesFor')->willReturn($stages);
-		$this->engine->expects($this->once())->method('instantiate')->willReturn($stages);
-		$this->flows->expects($this->never())->method('start');
+		$this->engine->expects($this->never())->method('instantiate');
+		$this->flows->expects($this->once())
+			->method('send')
+			->with(self::ROUTE, $this->callback(callback: static fn (array $sent): bool => $sent['stages'] === $stages))
+			->willThrowException(new RuntimeException(message: 'This subject is still on a route that started before routes ran as flows.'));
 
-		$this->assertSame(['stages' => $stages], $controller->instantiate()->getData());
-	}//end testADecisionWithStagesOnTheOldEngineStaysThere()
+		$response = $controller->instantiate();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'started before routes ran as flows', haystack: $response->getData()['message']);
+	}//end testTheOldEnginesStagesTravelWithTheSendAndItWritesNothing()
 
 	/**
-	 * An ad-hoc route is held from its people, as before.
+	 * An ad-hoc route on an agenda item is sent as a flow too, with the request's deadline and nominees.
+	 *
+	 * @return void
 	 */
-	public function testAnAdhocRouteIsNotAFlow(): void {
-		$controller = $this->controller(['route' => ['origin' => 'adhoc'] + self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
+	public function testAnAdhocRouteOnAnAgendaItemIsSentAsAFlow(): void {
+		$route      = ['origin' => 'adhoc', 'steps' => [['actor' => 'sanne']]];
+		$params     = ['route' => $route, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item', 'deadline' => '2026-12-31'];
+		$controller = $this->controller(params: $params);
 		$this->engine->method('stagesFor')->willReturn([]);
-		$this->flows->expects($this->never())->method('start');
+		$this->engine->expects($this->never())->method('holdFor');
+		$this->engine->expects($this->never())->method('instantiate');
+		$this->flows->expects($this->once())
+			->method('send')
+			->with(
+				$route,
+				$this->callback(
+					callback: static fn (array $sent): bool => $sent['subject'] === 'ai-1' && $sent['subjectSchema'] === 'agenda-item'
+						&& $sent['deadline'] === '2026-12-31' && $sent['nominations'] === []
+				)
+			)
+			->willReturn(['run' => 'run-5', 'flow' => 'flow-5']);
 
-		$this->assertArrayNotHasKey('run', (array)$controller->instantiate()->getData());
-	}//end testAnAdhocRouteIsNotAFlow()
+		$this->assertSame(expected: ['stages' => [], 'run' => 'run-5'], actual: $controller->instantiate()->getData());
+	}//end testAnAdhocRouteOnAnAgendaItemIsSentAsAFlow()
 
 	/**
 	 * The starter's refusal reaches the caller as a 400 with its reason.
@@ -131,7 +163,8 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	public function testARefusedSendAnswers400WithTheReason(): void {
 		$controller = $this->controller(['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
 		$this->engine->method('stagesFor')->willReturn([]);
-		$this->flows->method('start')->willThrowException(new RuntimeException('This proposal is already on its route: step 1 is still open. It can be sent again once the route has concluded.'));
+		$refusal = 'This proposal is already on its route: step 1 is still open. It can be sent again once the route has concluded.';
+		$this->flows->method('send')->willThrowException(new RuntimeException(message: $refusal));
 
 		$response = $controller->instantiate();
 

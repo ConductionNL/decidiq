@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -44,6 +45,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const QUEUE_OPTIONS   = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunQueueOptions';
 	private const PUBLISH_OPTIONS = 'OCA\\OpenRegister\\Service\\Flow\\FlowPublishOptions';
 	private const ADVANCER        = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunAdvancerInterface';
+	private const SCHEMA_MAPPER   = 'OCA\\OpenRegister\\Db\\SchemaMapper';
 
 	/**
 	 * The run states this gateway reads back from its first pass.
@@ -72,6 +74,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
+	#[Override]
 	public function publishedFlowFor(array $document): string {
 		$flows = $this->service(name: self::FLOW_SERVICE);
 		$name  = (string)($document['name'] ?? '');
@@ -92,8 +95,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end publishedFlowFor()
 
 	/**
-	 * Queue one run of a flow with a decision as its subject, and walk it to
-	 * its first step now.
+	 * Queue one run of a flow with its subject, and walk it to its first step now.
 	 *
 	 * Queued and then advanced inline, the way OpenRegister's own synchronous
 	 * run does: the run record exists first, so the run log and retry see it.
@@ -106,19 +108,22 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * parked. A first pass that fails is refused here, before the decision is
 	 * marked running, so the proposal can be sent again.
 	 *
-	 * @param string $flowId   The flow.
-	 * @param string $decision The decision's uuid.
+	 * @param string              $flowId  The flow.
+	 * @param string              $subject The subject's uuid.
+	 * @param ApprovalFlowSubject $on      Where the subject lives; a decision by default.
 	 *
 	 * @return string The run's uuid.
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the run or its first pass fails.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function startRun(string $flowId, string $decision): string {
+	#[Override]
+	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string {
 		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
 		$options = new $class(
-			subject: ['uuid' => $decision, 'register' => 'decidiq', 'schema' => 'decision'],
+			subject: ['uuid' => $subject, 'register' => $on->register, 'schema' => $on->schema],
 			trigger: 'manual',
 			context: ['source' => 'decidiq-approval-route'],
 			user: $this->userSession->getUser()?->getUID()
@@ -135,6 +140,35 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		return (string)$run->getUuid();
 	}//end startRun()
+
+	/**
+	 * A subject's register and schema, with the route and send fields its schema declares.
+	 *
+	 * Read through OpenRegister's SchemaMapper by slug. A schema that cannot be
+	 * read declares nothing, so the flow writes nothing onto the subject rather
+	 * than a field OpenRegister would refuse.
+	 *
+	 * @param string $register The subject's register slug.
+	 * @param string $schema   The subject's schema slug.
+	 *
+	 * @return ApprovalFlowSubject The subject.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function subjectOf(string $register, string $schema): ApprovalFlowSubject {
+		$properties = [];
+		try {
+			$found = $this->service(name: self::SCHEMA_MAPPER)->find($schema);
+			if (is_object($found) === true && method_exists($found, 'getProperties') === true) {
+				$properties = array_keys((array)$found->getProperties());
+			}
+		} catch (\Throwable $e) {
+			$properties = [];
+		}
+
+		return new ApprovalFlowSubject(register: $register, schema: $schema, properties: array_map('strval', $properties));
+	}//end subjectOf()
 
 	/**
 	 * One of OpenRegister's flow option classes, by name.

@@ -39,6 +39,11 @@ final class ApprovalFlowSubject {
 	public const ROUTE_FIELDS = ['approvalRouteStatus', 'approvalCurrentOrder'];
 
 	/**
+	 * The fields a send records on its subject besides the route fields: the run, the route and the engine.
+	 */
+	public const SEND_FIELDS = ['approvalRun', 'approvalRoute', 'approvalEngine'];
+
+	/**
 	 * The register and schema of the subject every route ran on before other subjects compiled.
 	 */
 	public const DECISION_REGISTER = 'decidiq';
@@ -52,6 +57,13 @@ final class ApprovalFlowSubject {
 	public readonly array $routeFields;
 
 	/**
+	 * Every route and send field this subject's schema declares.
+	 *
+	 * @var list<string>
+	 */
+	private readonly array $declared;
+
+	/**
 	 * Constructor. With no arguments, a decision, whose schema declares every route field.
 	 *
 	 * @param string       $register   The subject's register slug.
@@ -63,9 +75,10 @@ final class ApprovalFlowSubject {
 	public function __construct(
 		public readonly string $register=self::DECISION_REGISTER,
 		public readonly string $schema=self::DECISION_SCHEMA,
-		array $properties=self::ROUTE_FIELDS,
+		array $properties=[...self::ROUTE_FIELDS, ...self::SEND_FIELDS],
 	) {
 		$this->routeFields = array_values(array_intersect(self::ROUTE_FIELDS, $properties));
+		$this->declared    = array_values(array_intersect([...self::ROUTE_FIELDS, ...self::SEND_FIELDS], $properties));
 	}//end __construct()
 
 	/**
@@ -99,16 +112,16 @@ final class ApprovalFlowSubject {
 	}//end flowKeySuffix()
 
 	/**
-	 * The given route field values cut down to the fields this subject declares.
+	 * The given route and send field values cut down to the fields this subject declares.
 	 *
-	 * @param array<string, mixed> $values The route field values the flow would write.
+	 * @param array<string, mixed> $values The field values the flow or the send would write.
 	 *
 	 * @return array<string, mixed> The values it may write; empty when the schema declares none.
 	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function writable(array $values): array {
-		return array_intersect_key($values, array_flip($this->routeFields));
+		return array_intersect_key($values, array_flip($this->declared));
 	}//end writable()
 
 	/**
