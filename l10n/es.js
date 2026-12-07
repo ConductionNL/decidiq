@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "No se encontró a la persona que reenvía la moción.",
         "This amendment carries no replacement text.": "Esta enmienda no contiene texto de sustitución.",
         "The passage this amendment replaces does not occur in the motion text.": "El pasaje que sustituye esta enmienda no aparece en el texto de la moción.",
-        "Transcript not found.": "No se encontró la transcripción."
+        "Transcript not found.": "No se encontró la transcripción.",
+        "Committee step": "Paso de comisión",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Poner el punto en la próxima reunión de la comisión y pausar el flujo hasta que la comisión haya decidido.",
+        "Name the committee whose meeting decides this step.": "Indique la comisión cuya reunión decide este paso.",
+        "Name the key the committee's outcome is written under.": "Indique la clave bajo la que se escribe el resultado de la comisión."
     },
     "nplurals=2; plural=(n != 1);"
 )

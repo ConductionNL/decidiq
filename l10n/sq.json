@@ -684,7 +684,11 @@
         "The person forwarding the motion was not found.": "Personi që e përcjell mocionin nuk u gjet.",
         "This amendment carries no replacement text.": "Ky amendament nuk përmban tekst zëvendësues.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasazhi që zëvendëson ky amendament nuk gjendet në tekstin e mocionit.",
-        "Transcript not found.": "Transkripti nuk u gjet."
+        "Transcript not found.": "Transkripti nuk u gjet.",
+        "Committee step": "Hapi i komisionit",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vendoseni pikën në mbledhjen e ardhshme të komisionit dhe pezulloni rrjedhën derisa komisioni të ketë vendosur.",
+        "Name the committee whose meeting decides this step.": "Tregoni komisionin, mbledhja e të cilit vendos për këtë hap.",
+        "Name the key the committee's outcome is written under.": "Tregoni çelësin nën të cilin shkruhet rezultati i komisionit."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

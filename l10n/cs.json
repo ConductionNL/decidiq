@@ -686,7 +686,11 @@
         "The person forwarding the motion was not found.": "Osoba, která návrh předává, nebyla nalezena.",
         "This amendment carries no replacement text.": "Tento pozměňovací návrh neobsahuje žádný náhradní text.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasáž, kterou tento pozměňovací návrh nahrazuje, se v textu návrhu nevyskytuje.",
-        "Transcript not found.": "Přepis nebyl nalezen."
+        "Transcript not found.": "Přepis nebyl nalezen.",
+        "Committee step": "Krok komise",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zařaďte bod na příští schůzi komise a pozastavte tok, dokud komise nerozhodne.",
+        "Name the committee whose meeting decides this step.": "Uveďte komisi, jejíž schůze o tomto kroku rozhoduje.",
+        "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

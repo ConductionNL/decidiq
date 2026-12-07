@@ -100,9 +100,10 @@ class ApprovalRouteFlowCompiler {
 	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition). 3: a
 	 * step continues in the request that answers it (ADVANCE_IN_REQUEST). 4: the return form's field is an answer kept on
 	 * the task, not written onto the decision. 5: an intake step is a verdict task that writes the verdict and can end
-	 * the run at intake. 6: a step's granting outcome is its stage type's verb (advised, endorsed, approved).
+	 * the run at intake. 6: a step's granting outcome is its stage type's verb (advised, endorsed, approved). 7: a committee step is
+	 * the committee-step node.
 	 */
-	private const COMPILED_SHAPE = 'shape-6:';
+	private const COMPILED_SHAPE = 'shape-7:';
 
 	/**
 	 * How far a run continues inside the request that completes a step's task: to the next step or the end.
@@ -117,10 +118,12 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @param ApprovalRouteFlowCapabilities $capabilities What the installed OpenRegister offers.
 	 * @param ApprovalIntakeStep            $intake       Shapes and wires intake steps.
+	 * @param ApprovalCommitteeStep         $committee    Shapes committee steps into the committee-step node.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteFlowCapabilities $capabilities,
 		private readonly ApprovalIntakeStep $intake=new ApprovalIntakeStep(),
+		private readonly ApprovalCommitteeStep $committee=new ApprovalCommitteeStep(),
 	) {
 	}//end __construct()
 
@@ -292,7 +295,10 @@ class ApprovalRouteFlowCompiler {
 		foreach (array_values($order->steps) as $offset => $step) {
 			$slot      = ($offset + 1);
 			$stepIds[] = self::stepNode(order: $order->number, slot: $slot);
-			$nodes[]   = $this->intake->shaped(node: $this->taskNode(step: $step, order: $order, slot: $slot), step: $step);
+			$nodes[]   = $this->committee->shaped(
+				node: $this->intake->shaped(node: $this->taskNode(step: $step, order: $order, slot: $slot), step: $step),
+				step: $step
+			);
 		}
 
 		$this->addEdge(edges: $edges, from: $entry, to: $stepIds);

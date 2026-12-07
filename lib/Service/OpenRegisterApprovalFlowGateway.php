@@ -255,8 +255,95 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			];
 		}//end foreach
 
-		return $rows;
+		return array_merge($rows, $this->waitingWithoutTask(subject: $subject, rows: $rows));
 	}//end routeTasksOn()
+
+	/**
+	 * The steps an approval run waits on that have no task: a committee step waits on a meeting, not a person.
+	 *
+	 * Read from the subject's active approval runs: every step node holding a
+	 * token with no open task of that run is a step still waiting, in the shape
+	 * of a task row with an empty `uuid` and `waitingOn: committee`, and the
+	 * agenda item the step put the subject on, when it has one.
+	 *
+	 * @param string                     $subject The subject's uuid.
+	 * @param list<array<string, mixed>> $rows    The task rows already read.
+	 *
+	 * @return list<array<string, mixed>> The waiting steps.
+	 */
+	private function waitingWithoutTask(string $subject, array $rows): array {
+		$scopeClass = 'OCA\\OpenRegister\\Db\\FlowRunSubjectScope';
+		if (class_exists($scopeClass) === false) {
+			return [];
+		}
+
+		$openNodes = [];
+		foreach ($rows as $row) {
+			if ($row['terminal'] === false) {
+				$openNodes[$row['run'].'|'.$row['node']] = true;
+			}
+		}
+
+		$waiting = [];
+		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
+			$runId = (string)$run->getUuid();
+			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
+			if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+				continue;
+			}
+
+			$labels = [];
+			foreach ((array)($flow->getNodes() ?? []) as $node) {
+				$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
+			}
+
+			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
+			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
+				$node = (string)$node;
+				if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
+					continue;
+				}
+
+				$waiting[] = [
+					'uuid'       => '',
+					'run'        => $runId,
+					'flow'       => (string)$flow->getName(),
+					'node'       => $node,
+					'title'      => ($labels[$node] ?? ''),
+					'assignee'   => '',
+					'dueAt'      => '',
+					'terminal'   => false,
+					'outcome'    => '',
+					'decidedBy'  => '',
+					'decidedAt'  => '',
+					'comment'    => '',
+					'lapsed'     => false,
+					'createdAt'  => '',
+					'candidates' => [],
+					'outcomes'   => [],
+					'waitingOn'  => 'committee',
+					'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
+				];
+			}//end foreach
+		}//end foreach
+
+		return $waiting;
+	}//end waitingWithoutTask()
+
+	/**
+	 * A run's flow entity, or null when it is gone.
+	 *
+	 * @param string $flowId The flow's uuid.
+	 *
+	 * @return object|null The flow.
+	 */
+	private function flowOfRun(string $flowId): ?object {
+		try {
+			return $this->service(name: self::FLOW_MAPPER)->findByUuid($flowId);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+	}//end flowOfRun()
 
 	/**
 	 * The subject of an approval-route run, or null for any other run.

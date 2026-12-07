@@ -686,7 +686,11 @@
         "The person forwarding the motion was not found.": "Aloitetta eteenpäin lähettävää henkilöä ei löytynyt.",
         "This amendment carries no replacement text.": "Tämä muutosehdotus ei sisällä korvaavaa tekstiä.",
         "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä.",
-        "Transcript not found.": "Litteraattia ei löytynyt."
+        "Transcript not found.": "Litteraattia ei löytynyt.",
+        "Committee step": "Valiokuntavaihe",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Lisää asia valiokunnan seuraavan kokouksen esityslistalle ja keskeytä työnkulku, kunnes valiokunta on päättänyt.",
+        "Name the committee whose meeting decides this step.": "Nimeä valiokunta, jonka kokous ratkaisee tämän vaiheen.",
+        "Name the key the committee's outcome is written under.": "Nimeä avain, jonka alle valiokunnan päätös kirjoitetaan."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

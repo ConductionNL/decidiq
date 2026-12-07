@@ -5007,7 +5007,11 @@
         "How rounds ended, and how the votes fell.": "Како завршија круговите и како паднаа гласовите.",
         "Where meetings stand, how they are held, and who turned up.": "Каде се седниците, како се одржуваат и кој дојде.",
         "Who spoke, for how long, and how engaged the room was.": "Кој зборуваше, колку долго и колку беше ангажирана салата.",
-        "Transcript not found.": "Транскриптот не е пронајден."
+        "Transcript not found.": "Транскриптот не е пронајден.",
+        "Committee step": "Чекор на комисија",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Ставете ја точката на следната седница на комисијата и паузирајте го текот додека комисијата не одлучи.",
+        "Name the committee whose meeting decides this step.": "Наведете ја комисијата чија седница одлучува за овој чекор.",
+        "Name the key the committee's outcome is written under.": "Наведете го клучот под кој се запишува исходот на комисијата."
     },
     "plurals": null
 }

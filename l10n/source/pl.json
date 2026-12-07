@@ -5038,7 +5038,11 @@
         "The person forwarding the motion was not found.": "Nie znaleziono osoby przekazującej wniosek.",
         "This amendment carries no replacement text.": "Ta poprawka nie zawiera tekstu zastępczego.",
         "The passage this amendment replaces does not occur in the motion text.": "Fragment zastępowany przez tę poprawkę nie występuje w tekście wniosku.",
-        "Transcript not found.": "Nie znaleziono transkrypcji."
+        "Transcript not found.": "Nie znaleziono transkrypcji.",
+        "Committee step": "Krok komisji",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Umieść punkt na najbliższym posiedzeniu komisji i wstrzymaj przepływ, dopóki komisja nie podejmie decyzji.",
+        "Name the committee whose meeting decides this step.": "Wskaż komisję, której posiedzenie rozstrzyga ten krok.",
+        "Name the key the committee's outcome is written under.": "Wskaż klucz, pod którym zapisywany jest wynik komisji."
     },
     "plurals": null
 }

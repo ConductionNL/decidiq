@@ -683,7 +683,11 @@
         "The person forwarding the motion was not found.": "D'Persoun, déi d'Motioun weiderleet, gouf net fonnt.",
         "This amendment carries no replacement text.": "Dësen Amendement enthält keen Ersatztext.",
         "The passage this amendment replaces does not occur in the motion text.": "De Passage, deen dësen Amendement ersetzt, kënnt am Text vun der Motioun net vir.",
-        "Transcript not found.": "Transkript net fonnt."
+        "Transcript not found.": "Transkript net fonnt.",
+        "Committee step": "Kommissiounsschrëtt",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "De Punkt op déi nächst Sëtzung vun der Kommissioun setzen an de Flux pauséieren, bis d'Kommissioun decidéiert huet.",
+        "Name the committee whose meeting decides this step.": "Gitt d'Kommissioun un, där hir Sëtzung iwwer dëse Schrëtt decidéiert.",
+        "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

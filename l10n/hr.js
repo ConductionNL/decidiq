@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
         "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga.",
-        "Transcript not found.": "Transkript nije pronađen."
+        "Transcript not found.": "Transkript nije pronađen.",
+        "Committee step": "Korak odbora",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite točku na sljedeću sjednicu odbora i pauzirajte tijek dok odbor ne odluči.",
+        "Name the committee whose meeting decides this step.": "Navedite odbor čija sjednica odlučuje o ovom koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se zapisuje ishod odbora."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

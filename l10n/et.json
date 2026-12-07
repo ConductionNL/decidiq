@@ -684,7 +684,11 @@
         "The person forwarding the motion was not found.": "Ettepanekut edastavat isikut ei leitud.",
         "This amendment carries no replacement text.": "See muudatusettepanek ei sisalda asendusteksti.",
         "The passage this amendment replaces does not occur in the motion text.": "Lõiku, mille see muudatusettepanek asendab, ettepaneku tekstis ei esine.",
-        "Transcript not found.": "Transkriptsiooni ei leitud."
+        "Transcript not found.": "Transkriptsiooni ei leitud.",
+        "Committee step": "Komisjoni samm",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Pane punkt komisjoni järgmise koosoleku päevakorda ja peata voog, kuni komisjon on otsustanud.",
+        "Name the committee whose meeting decides this step.": "Märgi komisjon, kelle koosolek selle sammu üle otsustab.",
+        "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

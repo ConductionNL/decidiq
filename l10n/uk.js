@@ -4933,7 +4933,11 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Як завершилися раунди і як розподілилися голоси.",
         "Where meetings stand, how they are held, and who turned up.": "На якому етапі засідання, як вони проходять і хто прийшов.",
         "Who spoke, for how long, and how engaged the room was.": "Хто виступав, як довго і наскільки залученою була зала.",
-        "Transcript not found.": "Стенограму не знайдено."
+        "Transcript not found.": "Стенограму не знайдено.",
+        "Committee step": "Крок комісії",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставте питання на наступне засідання комісії та призупиніть потік, доки комісія не ухвалить рішення.",
+        "Name the committee whose meeting decides this step.": "Укажіть комісію, засідання якої вирішує цей крок.",
+        "Name the key the committee's outcome is written under.": "Укажіть ключ, під яким записується рішення комісії."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

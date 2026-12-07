@@ -5309,7 +5309,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "De persoon die de motie doorstuurt is niet gevonden.",
         "This amendment carries no replacement text.": "Dit amendement bevat geen vervangende tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie.",
-        "Transcript not found.": "Transcript niet gevonden."
+        "Transcript not found.": "Transcript niet gevonden.",
+        "Committee step": "Commissiestap",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zet het item op de volgende vergadering van de commissie, en pauzeer de flow tot de commissie heeft besloten.",
+        "Name the committee whose meeting decides this step.": "Geef de commissie aan waarvan de vergadering over deze stap beslist.",
+        "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven."
     },
     "nplurals=2; plural=(n != 1);"
 )

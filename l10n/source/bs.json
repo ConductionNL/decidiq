@@ -5032,7 +5032,11 @@
         "How rounds ended, and how the votes fell.": "Kako su krugovi završili i kako su pali glasovi.",
         "Where meetings stand, how they are held, and who turned up.": "Gdje su sjednice, kako se održavaju i ko se pojavio.",
         "Who spoke, for how long, and how engaged the room was.": "Ko je govorio, koliko dugo i koliko je prostorija bila angažovana.",
-        "Transcript not found.": "Transkript nije pronađen."
+        "Transcript not found.": "Transkript nije pronađen.",
+        "Committee step": "Korak komisije",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite tačku na sljedeću sjednicu komisije i pauzirajte tok dok komisija ne odluči.",
+        "Name the committee whose meeting decides this step.": "Navedite komisiju čija sjednica odlučuje o ovom koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se upisuje ishod komisije."
     },
     "plurals": null
 }

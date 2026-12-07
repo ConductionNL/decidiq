@@ -4933,7 +4933,11 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Hur omgångarna slutade och hur rösterna föll.",
         "Where meetings stand, how they are held, and who turned up.": "Var mötena står, hur de hålls och vem som kom.",
         "Who spoke, for how long, and how engaged the room was.": "Vem som talade, hur länge och hur engagerat rummet var.",
-        "Transcript not found.": "Transkriptionen hittades inte."
+        "Transcript not found.": "Transkriptionen hittades inte.",
+        "Committee step": "Utskottssteg",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sätt punkten på utskottets nästa möte och pausa flödet tills utskottet har beslutat.",
+        "Name the committee whose meeting decides this step.": "Ange det utskott vars möte avgör detta steg.",
+        "Name the key the committee's outcome is written under.": "Ange nyckeln som utskottets utfall skrivs under."
     },
     "nplurals=2; plural=(n != 1);"
 )
