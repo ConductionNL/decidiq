@@ -4943,7 +4943,8 @@ OC.L10N.register(
         "Committee step": "Komisjoni samm",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Pane punkt komisjoni järgmise koosoleku päevakorda ja peata voog, kuni komisjon on otsustanud.",
         "Name the committee whose meeting decides this step.": "Märgi komisjon, kelle koosolek selle sammu üle otsustab.",
-        "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse."
+        "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Teil pole veel ülesannete kalendrit. Avage korra rakendus Kalender ja proovige uuesti."
     },
     "nplurals=2; plural=(n != 1);"
 )

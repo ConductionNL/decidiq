@@ -4943,7 +4943,8 @@ OC.L10N.register(
         "Committee step": "Nefndarskref",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Settu málið á næsta fund nefndarinnar og gerðu hlé á flæðinu þar til nefndin hefur ákveðið.",
         "Name the committee whose meeting decides this step.": "Tilgreindu nefndina sem ákveður þetta skref á fundi sínum.",
-        "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir."
+        "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Þú ert ekki enn með verkefnadagatal. Opnaðu Dagatal-forritið einu sinni og reyndu aftur."
     },
     "nplurals=2; plural=(n != 1);"
 )

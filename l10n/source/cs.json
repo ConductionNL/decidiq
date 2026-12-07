@@ -5036,7 +5036,8 @@
         "Committee step": "Krok komise",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zařaďte bod na příští schůzi komise a pozastavte tok, dokud komise nerozhodne.",
         "Name the committee whose meeting decides this step.": "Uveďte komisi, jejíž schůze o tomto kroku rozhoduje.",
-        "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise."
+        "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Zatím nemáte kalendář úkolů. Jednou otevřete aplikaci Kalendář a zkuste to znovu."
     },
     "plurals": null
 }

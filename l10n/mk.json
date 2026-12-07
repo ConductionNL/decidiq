@@ -670,7 +670,8 @@
         "Committee step": "Чекор на комисија",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Ставете ја точката на следната седница на комисијата и паузирајте го текот додека комисијата не одлучи.",
         "Name the committee whose meeting decides this step.": "Наведете ја комисијата чија седница одлучува за овој чекор.",
-        "Name the key the committee's outcome is written under.": "Наведете го клучот под кој се запишува исходот на комисијата."
+        "Name the key the committee's outcome is written under.": "Наведете го клучот под кој се запишува исходот на комисијата.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Сè уште немате календар за задачи. Отворете ја еднаш апликацијата Календар и обидете се повторно."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n%10==1 ? 0 : 1);"

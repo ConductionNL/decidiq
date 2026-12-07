@@ -4914,7 +4914,8 @@ OC.L10N.register(
         "Committee step": "Pass da cumissiun",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Metter il punct sin la proxima sesida da la cumissiun e pausar il flux fin che la cumissiun ha decidì.",
         "Name the committee whose meeting decides this step.": "Inditgai la cumissiun che decida en sia sesida davart quest pass.",
-        "Name the key the committee's outcome is written under.": "Inditgai la clav sut la quala il resultat da la cumissiun vegn scrit."
+        "Name the key the committee's outcome is written under.": "Inditgai la clav sut la quala il resultat da la cumissiun vegn scrit.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Vus n'avais anc nagin chalender da lavurs. Avri ina giada l'app Chalender ed empruvai danovamain."
     },
     "nplurals=1; plural=0;"
 )

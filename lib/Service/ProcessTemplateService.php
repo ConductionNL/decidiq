@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -238,7 +239,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function update(string $templateId, array $template): array {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException($this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
@@ -277,7 +278,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function duplicate(string $templateId, ?string $newName = null): array {
 		$source = $this->get(templateId: $templateId);
 		if ($source === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException($this->translate(text: 'Process template not found.'));
 		}
 
 		$copy = $source;
@@ -306,7 +307,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function delete(string $templateId): void {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException($this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {

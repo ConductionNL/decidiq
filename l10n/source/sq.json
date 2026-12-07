@@ -5017,7 +5017,8 @@
         "Committee step": "Hapi i komisionit",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vendoseni pikën në mbledhjen e ardhshme të komisionit dhe pezulloni rrjedhën derisa komisioni të ketë vendosur.",
         "Name the committee whose meeting decides this step.": "Tregoni komisionin, mbledhja e të cilit vendos për këtë hap.",
-        "Name the key the committee's outcome is written under.": "Tregoni çelësin nën të cilin shkruhet rezultati i komisionit."
+        "Name the key the committee's outcome is written under.": "Tregoni çelësin nën të cilin shkruhet rezultati i komisionit.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Ende nuk keni kalendar detyrash. Hapni një herë aplikacionin Kalendari dhe provoni përsëri."
     },
     "plurals": null
 }

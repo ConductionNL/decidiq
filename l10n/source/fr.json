@@ -5017,7 +5017,8 @@
         "Committee step": "Étape de commission",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Inscrire le point à la prochaine réunion de la commission et suspendre le flux jusqu'à ce que la commission ait décidé.",
         "Name the committee whose meeting decides this step.": "Indiquez la commission dont la réunion décide de cette étape.",
-        "Name the key the committee's outcome is written under.": "Indiquez la clé sous laquelle le résultat de la commission est enregistré."
+        "Name the key the committee's outcome is written under.": "Indiquez la clé sous laquelle le résultat de la commission est enregistré.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Vous n'avez pas encore de calendrier de tâches. Ouvrez une fois l'application Agenda et réessayez."
     },
     "plurals": null
 }

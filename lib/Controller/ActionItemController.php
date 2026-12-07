@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
+use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -95,7 +96,12 @@ class ActionItemController extends Controller {
 
 		$payload = $this->request->getParams();
 		unset($payload['_route']);
-		$created = $this->writer->create(item: $payload);
+		try {
+			$created = $this->writer->create(item: $payload);
+		} catch (NoVtodoCalendarException $e) {
+			return new JSONResponse(['error' => $this->translate(text: 'You have no task calendar yet. Open the Calendar app once and try again.')], Http::STATUS_CONFLICT);
+		}
+
 		if ($created === null) {
 			return new JSONResponse(['error' => $this->translate(text: 'Could not create action item')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}

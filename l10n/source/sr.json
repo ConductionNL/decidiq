@@ -5036,7 +5036,8 @@
         "Committee step": "Корак одбора",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Ставите ставку на следећу седницу одбора и паузирајте ток док одбор не одлучи.",
         "Name the committee whose meeting decides this step.": "Наведите одбор чија седница одлучује о овом кораку.",
-        "Name the key the committee's outcome is written under.": "Наведите кључ под којим се уписује исход одбора."
+        "Name the key the committee's outcome is written under.": "Наведите кључ под којим се уписује исход одбора.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Још немате календар задатака. Једном отворите апликацију Календар и покушајте поново."
     },
     "plurals": null
 }
