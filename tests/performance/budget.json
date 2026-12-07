@@ -1,11 +1,85 @@
 {
 	"app": "decidiq",
 	"pages": [
-		{ "name": "Dashboard", "path": "/index.php/apps/decidiq/" },
-		{ "name": "Meetings", "path": "/index.php/apps/decidiq/meetings" },
-		{ "name": "Decisions", "path": "/index.php/apps/decidiq/decisions" },
-		{ "name": "Tasks & Commitments", "path": "/index.php/apps/decidiq/action-items" },
-		{ "name": "Organisation", "path": "/index.php/apps/decidiq/governance-bodies" },
-		{ "name": "My actions", "path": "/index.php/apps/decidiq/my-actions" }
+		{
+			"name": "Dashboard",
+			"path": "/index.php/apps/decidiq/"
+		},
+		{
+			"name": "Meetings",
+			"path": "/index.php/apps/decidiq/meetings"
+		},
+		{
+			"name": "Decisions",
+			"path": "/index.php/apps/decidiq/decisions"
+		},
+		{
+			"name": "Tasks & Commitments",
+			"path": "/index.php/apps/decidiq/action-items"
+		},
+		{
+			"name": "Organisation",
+			"path": "/index.php/apps/decidiq/governance-bodies"
+		},
+		{
+			"name": "My actions",
+			"path": "/index.php/apps/decidiq/my-actions"
+		}
+	],
+	"exceptions": [
+		{
+			"request": "POST /ocs/v2.php/cloud/users",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not decidiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /ocs/v2.php/core/getapppassword",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not decidiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "DELETE /ocs/v2.php/core/apppassword",
+			"budgetMs": 2000,
+			"reason": "Newman setup call of Nextcloud core (user creation, app password issue and revoke): a bcrypt hash and session token write, not decidiq code.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/decidiq/api/store/items",
+			"budgetMs": 2000,
+			"reason": "GET /api/store/items calls the OpenRegister app store: resolves the store catalogue on every call, measured 1.1-1.4 s on NC34 + PG16 (7 Dec 2026); tracked as a speed finding of the Newman reach pass.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "POST /index.php/apps/decidiq/api/store/items/*/install",
+			"budgetMs": 2000,
+			"reason": "POST /api/store/items/{slug}/install calls the OpenRegister app store: resolves the store catalogue on every call, measured 1.1-1.4 s on NC34 + PG16 (7 Dec 2026); tracked as a speed finding of the Newman reach pass.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/decidiq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"reason": "the made-up-id error path of the reach collections: OpenRegister looks an unknown uuid up in every magic table of the register before it answers 404, measured 250-310 ms on NC34 + PG16 (7 Dec 2026). A real id is found in one table.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "POST /index.php/apps/decidiq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"reason": "the made-up-id error path of the reach collections: OpenRegister looks an unknown uuid up in every magic table of the register before it answers 404, measured 250-310 ms on NC34 + PG16 (7 Dec 2026). A real id is found in one table.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "PUT /index.php/apps/decidiq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"reason": "the made-up-id error path of the reach collections: OpenRegister looks an unknown uuid up in every magic table of the register before it answers 404, measured 250-310 ms on NC34 + PG16 (7 Dec 2026). A real id is found in one table.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "DELETE /index.php/apps/decidiq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"reason": "the made-up-id error path of the reach collections: OpenRegister looks an unknown uuid up in every magic table of the register before it answers 404, measured 250-310 ms on NC34 + PG16 (7 Dec 2026). A real id is found in one table.",
+			"expires": "2027-03-01"
+		}
 	]
 }
