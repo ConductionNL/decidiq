@@ -31,7 +31,7 @@ use RuntimeException;
  * The rows go through the REAL RegisterObjectStore over an in-memory object
  * facade that applies the schema and status filters the way OpenRegister does.
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 class AuthorityHoldersTest extends TestCase {
 

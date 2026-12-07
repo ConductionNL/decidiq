@@ -34,7 +34,7 @@ use RuntimeException;
  * One in-memory object facade holds both the delegations and the written
  * uses, so a recorded use is read back the way OpenRegister would return it.
  *
- * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
+ * @spec openspec/changes/archive/2026-12-07-authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
  */
 class AuthorityUseLogTest extends TestCase {
 
