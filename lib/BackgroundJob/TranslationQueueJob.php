@@ -5,14 +5,14 @@
  *
  * Phase 6 — hourly background job that processes a batch of queued
  * translation requests through MultilingualReconciliationService. The
- * default adapter is NextcloudTranslationAdapter, which translates through
- * Nextcloud TaskProcessing; without an installed translation provider the
- * entries fail with a message saying so.
+ * default adapter is the dormant LogTranslationAdapter which delegates
+ * to openconnector when its translation source is bound; otherwise the
+ * job logs the request and leaves the source text in place.
  *
  * @category BackgroundJob
  * @package  OCA\Decidiq\BackgroundJob
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\BackgroundJob;
 
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
+use OCA\Decidiq\Service\MultilingualReconciliationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Hourly TimedJob that drains the translation queue.
  *
- * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+ * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
  */
 class TranslationQueueJob extends TimedJob {
 
@@ -54,12 +54,12 @@ class TranslationQueueJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time Nextcloud time factory
-	 * @param MultilingualReconciliationServiceInterface $reconciler Reconciliation service
+	 * @param MultilingualReconciliationService $reconciler Reconciliation service
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly MultilingualReconciliationServiceInterface $reconciler,
+		private readonly MultilingualReconciliationService $reconciler,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -73,7 +73,7 @@ class TranslationQueueJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
+	 * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-6.3
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is mandated by the
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with

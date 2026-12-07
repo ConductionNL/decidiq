@@ -32,7 +32,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.5
+ * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
  * @spec openspec/specs/apphost-adoption/spec.md
  */
 
@@ -40,13 +40,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\AppInfo\Application;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
@@ -63,7 +63,7 @@ use Psr\Container\ContainerInterface;
  *
  * @spec openspec/specs/apphost-adoption/spec.md
  */
-class HealthController extends CorsJsonController {
+class HealthController extends Controller {
 
 	/**
 	 * FQCN of the AppHost observability manifest loader.
@@ -91,17 +91,15 @@ class HealthController extends CorsJsonController {
 	 * @param IRequest $request The request object.
 	 * @param IConfig $config The Nextcloud config service (baseUrl).
 	 * @param ContainerInterface $container DI container — resolves the AppHost engine lazily.
-	 * @param IAppConfig $appConfig App config store (installed version on the degraded path).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		IConfig $config,
+		private readonly IConfig $config,
 		private readonly ContainerInterface $container,
-		private readonly IAppConfig $appConfig,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -123,8 +121,8 @@ class HealthController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with status/baseUrl/version/openregister.
 	 *
-	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
-	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.5
+	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -136,7 +134,7 @@ class HealthController extends CorsJsonController {
 		if ($body === null) {
 			$body = [
 				'status' => 'degraded',
-				'version' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'installed_version', ''),
+				'version' => $this->config->getAppValue(Application::APP_ID, 'installed_version', ''),
 				'openregister' => 'unavailable',
 				'httpStatus' => Http::STATUS_OK,
 			];
@@ -210,7 +208,7 @@ class HealthController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with status/baseUrl/version/openregister.
 	 *
-	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -224,12 +222,37 @@ class HealthController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers.
 	 *
-	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
+	 * @spec openspec/changes/adopt-apphost/tasks.md#task-2.3
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function statusOptions(): JSONResponse {
-		return $this->preflightResponse();
+		$response = new JSONResponse([], Http::STATUS_OK);
+		$this->applyCorsHeaders(response: $response);
+
+		return $response;
 	}//end statusOptions()
+
+	/**
+	 * Apply CORS headers using the configured proxy origin when available
+	 * (REQ-API-004 parity with the pre-adoption controller).
+	 *
+	 * @param JSONResponse $response The response to decorate.
+	 *
+	 * @return void
+	 */
+	private function applyCorsHeaders(JSONResponse $response): void {
+		$origin = $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '*');
+
+		$allowedOrigin = '*';
+		if ($origin !== '') {
+			$allowedOrigin = $origin;
+		}
+
+		$response->addHeader(name: 'Access-Control-Allow-Origin', value: $allowedOrigin);
+		$response->addHeader(name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS');
+		$response->addHeader(name: 'Access-Control-Allow-Headers', value: 'Authorization, Content-Type, X-Requested-With');
+
+	}//end applyCorsHeaders()
 }//end class

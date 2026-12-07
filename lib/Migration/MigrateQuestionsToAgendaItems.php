@@ -27,9 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
@@ -39,7 +37,7 @@ use Throwable;
 /**
  * Copies oral questions and interpellation requests onto generic agenda items.
  *
- * @spec openspec/specs/questions-as-agenda-items/spec.md
+ * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md
  */
 class MigrateQuestionsToAgendaItems implements IRepairStep {
 	use ReadsLegacyRows;
@@ -128,7 +126,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsServiceInterface        $settingsService Reports whether OpenRegister is usable.
+	 * @param SettingsService        $settingsService Reports whether OpenRegister is usable.
 	 * @param ContainerInterface     $container       Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface        $logger          Records what was migrated.
 	 * @param AgendaItemTypeResolver $types           Resolves the configurable kind each row becomes.
@@ -136,7 +134,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly SettingsService $settingsService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly AgendaItemTypeResolver $types,
@@ -177,11 +175,35 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	public function run(IOutput $output): void {
-		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
-		$runner->run(output: $output, migrateAll: $this->migrateAll(...));
+		if ($this->settingsService->isOpenRegisterAvailable() === false) {
+			$output->info('OpenRegister unavailable — nothing to migrate.');
+			return;
+		}
+
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (Throwable $e) {
+			$output->warning('Could not resolve OpenRegister ObjectService: ' . $e->getMessage());
+			return;
+		}
+
+		// 🔴 RUN AS SYSTEM, AND THE WHOLE TRAVERSAL IN ONE SCOPE. A repair step
+		// executes during `occ upgrade`, where there is no session, so
+		// OpenRegister sees the actor as 'Anonymous' and refuses `create` — and
+		// this step reports such a failure as $output->warning(), which does NOT
+		// fail an upgrade. Without this line the upgrade says "Update successful"
+		// and nothing anyone reads says the migration did not happen. The sibling
+		// body-configuration migration carries the same comment for the same
+		// measured reason.
+		$objectService->runAsSystem(
+			function () use ($objectService, $output): void {
+				$this->migrateAll(objectService: $objectService, output: $output);
+			}
+		);
+
 	}//end run()
 
 	/**
@@ -192,7 +214,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	private function migrateAll(object $objectService, IOutput $output): void {
 		$migrated = 0;
@@ -219,7 +241,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 
 				$typeId = $this->types->resolve(
 					objectService: $objectService,
-					name: $mapping['typeName'],
+					name: (string)$mapping['typeName'],
 					bodyReference: (string)($source['governanceBody'] ?? '')
 				);
 				if ($typeId === '') {
@@ -231,6 +253,8 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 					$objectService->setRegister(self::REGISTER);
 					$objectService->setSchema(self::TARGET_SCHEMA);
 					$objectService->saveObject(
+						register: self::REGISTER,
+						schema: self::TARGET_SCHEMA,
 						object: $this->mapItem(
 							source: $source,
 							mapping: $mapping,
@@ -243,10 +267,9 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 							meeting: $this->resolveReference(
 								objectService: $objectService,
 								schema: 'meeting',
-								reference: (string)($source[$mapping['meetingField']] ?? '')
+								reference: (string)($source[(string)$mapping['meetingField']] ?? '')
 							)
 						),
-						options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
 					);
 					$alreadyMigrated[$origin] = true;
 					$migrated++;
@@ -348,7 +371,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	): array {
 		$subject = trim((string)($source['subject'] ?? ''));
 		if ($subject === '') {
-			$subject = trim((string)($source['questionNumber'] ?? $source['requestNumber'] ?? ''));
+			$subject = trim((string)(($source['questionNumber'] ?? $source['requestNumber']) ?? ''));
 		}
 
 		// `title` is required by the schema, so a row that named neither a
@@ -404,7 +427,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @return array<string,mixed> The type-specific values.
 	 *
-	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
 	private function typeFieldsFor(array $source, array $carry, string $origin): array {
 		$fields = [self::ORIGIN_KEY => $origin];
@@ -437,7 +460,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-the-question-hour-configuration-moves-onto-the-type
+	 * @spec openspec/changes/questions-as-agenda-items/specs/questions-as-agenda-items/spec.md#requirement-the-question-hour-configuration-moves-onto-the-type
 	 */
 	private function applyConfigurations(object $objectService, IOutput $output): void {
 		$applied = 0;
@@ -451,7 +474,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 			foreach (self::SOURCES as $mapping) {
 				$typeId = $this->types->find(
 					objectService: $objectService,
-					name: $mapping['typeName'],
+					name: (string)$mapping['typeName'],
 					body: $body
 				);
 				if ($typeId === '') {
@@ -460,7 +483,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 
 				$patch = $this->configurationPatch(
 					config: $config,
-					withThreshold: ($mapping['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
+					withThreshold: ((string)$mapping['typeName'] === self::SOURCES['interpellatieverzoek']['typeName'])
 				);
 				if ($patch === []) {
 					continue;
@@ -478,11 +501,10 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 					// type up by, so carrying it changes nothing but the
 					// completeness of the payload.
 					$objectService->saveObject(
-						object: $patch + ['name' => $mapping['typeName']],
-						options: new ObjectSaveOptions(
-							target: new ObjectFindTarget(register: self::REGISTER, schema: self::TYPE_SCHEMA),
-							uuid: $typeId
-						)
+						register: self::REGISTER,
+						schema: self::TYPE_SCHEMA,
+						object: ($patch + ['name' => (string)$mapping['typeName']]),
+						uuid: $typeId,
 					);
 					$applied++;
 				} catch (Throwable $e) {

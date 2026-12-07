@@ -23,7 +23,6 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The fold of three ask/answer pairs onto one.
@@ -399,9 +398,7 @@ class MigrateConsultationsToOneSchemaTest extends TestCase {
 			 *
 			 * @return array<string,mixed> The saved object.
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			public function saveObject(string $register, string $schema, array $object): array {
 				$this->saves[] = [$schema, $object];
 
 				return ($object + ['id' => $schema . '-' . count($this->saves)]);

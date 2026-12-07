@@ -33,11 +33,9 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\MissingObjectException;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationReportServiceInterface;
-use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\FileService;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -46,17 +44,17 @@ use RuntimeException;
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
  */
-class BoardEvaluationReportService implements BoardEvaluationReportServiceInterface {
+class BoardEvaluationReportService {
 	/**
 	 * Constructor.
 	 *
-	 * @param FilinqPdf $filinqPdf Renders a PDF through filinq when it is installed
+	 * @param ContainerInterface $container DI container (lazy ObjectService / Docudesk lookup)
 	 * @param LoggerInterface $logger Diagnostic logger
 	 * @param FileService $fileService The OpenRegister file service
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
 	 */
 	public function __construct(
-		private readonly FilinqPdf $filinqPdf,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly FileService $fileService,
 		private readonly ObjectServiceInterface $objectService,
@@ -71,15 +69,15 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 *
 	 * @throws MissingObjectException When the evaluation cannot be found
 	 *
-	 * @return array<string, mixed> Keys: path, format, docudesk, and optionally note.
+	 * @return array<string, mixed> {path, format, docudesk, note?}
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
 	public function generate(string $evaluationId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		$entity = $objectService->find(id: $evaluationId, register: 'decidiq', schema: 'board-evaluation');
 		if ($entity === null) {
-			throw new MissingObjectException(message: 'The board evaluation was not found.');
+			throw new MissingObjectException(message: "BoardEvaluation {$evaluationId} not found.");
 		}
 
 		$evaluation = $entity->jsonSerialize();
@@ -107,7 +105,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 		}
 
 		if ($path === null) {
-			throw new RuntimeException('The evaluation report could not be stored because Files is unavailable.', 503);
+			throw new RuntimeException('The evaluation report could not be stored: the Files backend is unavailable.', 503);
 		}
 
 		$result = ['path' => $path, 'format' => $format, 'docudesk' => $docudesk];
@@ -238,11 +236,21 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 * @return string|null PDF binary content or null
 	 */
 	private function tryDocudeskPdf(string $markdown, string $title): ?string {
-		return $this->filinqPdf->fromHtml(
-			html: $this->markdownToHtml(markdown: $markdown),
-			title: $title,
-			context: 'the board evaluation report'
-		);
+		try {
+			$pdfService = $this->container->get('OCA\DocuDesk\Service\PdfService');
+			$html = $this->markdownToHtml(markdown: $markdown);
+			$pdf = $pdfService->generatePdfFromHtml($html, ['title' => $title]);
+			if (is_string($pdf) === true && $pdf !== '') {
+				return $pdf;
+			}
+		} catch (\Throwable $e) {
+			$this->logger->info(
+				'Decidiq: Docudesk PDF pathway unavailable for evaluation report, falling back to markdown',
+				['error' => $e->getMessage()]
+			);
+		}
+
+		return null;
 	}//end tryDocudeskPdf()
 
 	/**
@@ -321,12 +329,26 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 			$segments[] = 'Evaluations';
 			$segments[] = $this->sanitize(name: (string)($evaluation['cycleLabel'] ?? 'cycle'));
 
-			$path = (new MeetingFileTree())->createPath(fileService: $this->fileService, segments: $segments);
+			$path = '';
+			foreach ($segments as $segment) {
+				$prefix = $path;
+				$path = $segment;
+				if ($prefix !== '') {
+					$path = $prefix . '/' . $segment;
+				}
+
+				$this->fileService->createFolder($path);
+			}
 
 			$folderNode = $this->fileService->createFolder($path);
 			$safeName = $this->sanitize(name: $fileName);
 
-			(new MeetingFileTree())->putFile(folderNode: $folderNode, name: $safeName, content: $content);
+			try {
+				$existing = $folderNode->get($safeName);
+				$existing->putContent($content);
+			} catch (\OCP\Files\NotFoundException) {
+				$folderNode->newFile($safeName, $content);
+			}
 
 			return $path . '/' . $safeName;
 		} catch (\Throwable $e) {
@@ -349,7 +371,26 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 */
 	private function resolveBodyName(array $evaluation, object $objectService): string {
 		$bodyId = $evaluation['governanceBody'] ?? ($evaluation['relations']['governanceBody'][0] ?? null);
-		return (new MeetingFileTree())->bodyName(objectService: $objectService, bodyId: $bodyId);
+		if (is_array($bodyId) === true) {
+			$bodyId = ($bodyId['id'] ?? null);
+		}
+
+		if (is_string($bodyId) === false || $bodyId === '') {
+			return '';
+		}
+
+		try {
+			$entity = $objectService->find(id: $bodyId, register: 'decidiq', schema: 'governance-body');
+		} catch (\Throwable) {
+			return '';
+		}
+
+		if ($entity === null) {
+			return '';
+		}
+
+		$body = (array)$entity->jsonSerialize();
+		return (string)($body['name'] ?? ($body['title'] ?? ''));
 	}//end resolveBodyName()
 
 	/**
@@ -371,7 +412,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	}//end sanitize()
 
 	/**
-	 * The OpenRegister ObjectService, injected since ADR-083.
+	 * Lazy-load the OpenRegister ObjectService from the container.
 	 *
 	 * @return object The ObjectService instance
 	 */

@@ -19,8 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
-use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Decidiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * Verifies that disjoint register fragments union cleanly so concurrent
@@ -28,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class RegisterFragmentMergeTest extends TestCase {
 	/**
-	 * Merge one fragment over a base with RegisterFragmentMerger::deepMerge().
+	 * Invoke the private static SettingsService::deepMergeConfig().
 	 *
 	 * @param array<mixed> $base Base config.
 	 * @param array<mixed> $overlay Fragment.
@@ -36,7 +37,9 @@ final class RegisterFragmentMergeTest extends TestCase {
 	 * @return array<mixed> Merged config.
 	 */
 	private function merge(array $base, array $overlay): array {
-		return RegisterFragmentMerger::deepMerge(base: $base, overlay: $overlay);
+		$m = new ReflectionMethod(SettingsService::class, 'deepMergeConfig');
+		$m->setAccessible(true);
+		return $m->invoke(null, $base, $overlay);
 	}//end merge()
 
 	/**

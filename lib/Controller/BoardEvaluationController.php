@@ -28,17 +28,16 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationAccessGuardInterface;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationReportServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Service\BoardEvaluationAccessGuard;
+use OCA\Decidiq\Service\BoardEvaluationReportService;
+use OCA\Decidiq\Service\BoardEvaluationResponseService;
+use OCA\Decidiq\Service\BoardEvaluationScoreService;
+use OCA\Decidiq\Service\ParticipationPublicationService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -54,37 +53,24 @@ class BoardEvaluationController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request
-	 * @param BoardEvaluationResponseServiceInterface $responseService Anonymous response collection
-	 * @param BoardEvaluationScoreServiceInterface $scoreService Scoring + cycle close
-	 * @param BoardEvaluationReportServiceInterface $reportService Report document generation
-	 * @param ParticipationPublicationServiceInterface $publicationService Publication of the aggregate summary
+	 * @param BoardEvaluationResponseService $responseService Anonymous response collection
+	 * @param BoardEvaluationScoreService $scoreService Scoring + cycle close
+	 * @param BoardEvaluationReportService $reportService Report document generation
+	 * @param ParticipationPublicationService $publicationService Publication of the aggregate summary
 	 * @param IUserSession $userSession User session
-	 * @param BoardEvaluationAccessGuardInterface $accessGuard Per-object authorisation for the action endpoints
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param BoardEvaluationAccessGuard $accessGuard Per-object authorisation for the action endpoints
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BoardEvaluationResponseServiceInterface $responseService,
-		private readonly BoardEvaluationScoreServiceInterface $scoreService,
-		private readonly BoardEvaluationReportServiceInterface $reportService,
-		private readonly ParticipationPublicationServiceInterface $publicationService,
+		private readonly BoardEvaluationResponseService $responseService,
+		private readonly BoardEvaluationScoreService $scoreService,
+		private readonly BoardEvaluationReportService $reportService,
+		private readonly ParticipationPublicationService $publicationService,
 		private readonly IUserSession $userSession,
-		private readonly BoardEvaluationAccessGuardInterface $accessGuard,
-		private readonly ?IL10N $l10n=null,
+		private readonly BoardEvaluationAccessGuard $accessGuard,
 	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Submit the authenticated user's anonymous response to an evaluation
@@ -117,7 +103,7 @@ class BoardEvaluationController extends Controller {
 		);
 		if ($participantId === null) {
 			return new JSONResponse(
-				['message' => $this->translate(text: 'No participant profile for the logged-in user on this evaluation\'s governance body.')],
+				['message' => 'No participant profile for the logged-in user on this evaluation\'s governance body.'],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -212,7 +198,7 @@ class BoardEvaluationController extends Controller {
 			$result = $this->publicationService->publishEvaluationResults(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 	}//end publish()
@@ -250,7 +236,7 @@ class BoardEvaluationController extends Controller {
 			$result = $this->reportService->generate(evaluationId: $id);
 			return new JSONResponse($result, Http::STATUS_OK);
 		} catch (\Throwable $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 	}//end report()

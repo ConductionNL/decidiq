@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\BackgroundJob;
 
 use OCA\Decidiq\BackgroundJob\ConsultationAutoCloseJob;
-use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCA\Decidiq\Service\ParticipationLifecycleService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -89,7 +88,7 @@ class ConsultationAutoCloseJobTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($objectService, $lifecycle) {
-				if ($id === ParticipationLifecycleServiceInterface::class) {
+				if ($id === ParticipationLifecycleService::class) {
 					return $lifecycle;
 				}
 

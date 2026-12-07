@@ -12,7 +12,7 @@
  @spec openspec/specs/agenda-management/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Add sub-item')"
 		data-testid="add-sub-item-dialog"
 		@closing="$emit('close')">
@@ -49,17 +49,16 @@
 				{{ t('decidiq', 'Add sub-item') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'AddSubItemDialog',
 
-	components: { NcButton, CnDialog, NcSelect, NcTextField },
+	components: { NcButton, NcDialog, NcSelect, NcTextField },
 
 	props: {
 		/** Title of the parent agenda item (for the dialog copy) */

@@ -55,8 +55,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Ordering-enforcement matrix for amendment-before-motion voting.
@@ -64,8 +62,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/specs/motion-amendment/spec.md
  */
 class VotingServiceAmendmentOrderTest extends TestCase {
-	use VotingFacadeCalls;
-
 
 	/**
 	 * Captured saveObject() payloads keyed by schema slug.
@@ -149,7 +145,6 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 				relationFilter: $relationFilter,
 				objectService: $objectService,
 				container: $container,
-				recusal: $this->createMock(\OCA\Decidiq\Service\RecusalGuard::class),
 			),
 			closer: new VotingRoundCloser(
 				logger: $logger,
@@ -200,11 +195,13 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use ($store): ?ObjectEntity {
-				$_extend = $options?->extend ?? [];
-				$files = $options?->files ?? false;
-				$register = $options?->register;
-				$schema = $options?->schema;
+			function (
+				int|string $id,
+				?array $_extend = [],
+				bool $files = false,
+				string|int|null $register = null,
+				string|int|null $schema = null,
+			) use ($store): ?ObjectEntity {
 				$row = ($store[(string)$id] ?? null);
 				if ($row === null) {
 					return null;
@@ -248,11 +245,13 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($store, $saves): ObjectEntity {
-				$extend = $options->extend ?? [];
-				$register = $options->target->register;
-				$schema = $options->target->schema;
-				$uuid = $options->uuid;
+			function (
+				array $object,
+				?array $extend = [],
+				string|int|null $register = null,
+				string|int|null $schema = null,
+				?string $uuid = null,
+			) use ($store, $saves): ObjectEntity {
 				$saves->append(['schema' => (string)$schema, 'object' => $object]);
 				$id = (string)($uuid ?? $object['id'] ?? $object['uuid'] ?? ('new-' . count($saves)));
 				$store[$id] = ['schema' => (string)$schema, 'object' => $object];
@@ -368,7 +367,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessageMatches('/amendment\(s\) must be decided first/');
 
-		$this->openRoundOn($service, motionId: 'motion-1',
+		$service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -398,7 +398,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 			);
 
 			try {
-				$this->openRoundOn($service, motionId: 'motion-1',
+				$service->openVotingRound(
+					motionId: 'motion-1',
 					meetingId: 'meeting-1',
 					votingMethod: 'for-against-abstain',
 					isSecret: false,
@@ -436,7 +437,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 				self::anything(),
 			);
 
-		$round = $this->openRoundOn($service, motionId: 'motion-1',
+		$round = $service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -461,7 +463,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/subjectType/');
 
-		$this->openRoundOn($service, motionId: 'motion-1',
+		$service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -501,7 +504,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 				self::anything(),
 			);
 
-		$round = $this->openRoundOn($service, motionId: 'amendment-1',
+		$round = $service->openVotingRound(
+			motionId: 'amendment-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -537,7 +541,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessageMatches('/must be voted first/');
 
-		$this->openRoundOn($service, motionId: 'amendment-2',
+		$service->openVotingRound(
+			motionId: 'amendment-2',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -567,7 +572,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 			]
 		);
 
-		$round = $this->openRoundOn($service, motionId: 'amendment-2',
+		$round = $service->openVotingRound(
+			motionId: 'amendment-2',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -603,7 +609,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessageMatches('/must be voted first/');
 
-		$this->openRoundOn($service, motionId: 'amendment-old',
+		$service->openVotingRound(
+			motionId: 'amendment-old',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -632,7 +639,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessageMatches('/already been decided/');
 
-		$this->openRoundOn($service, motionId: 'amendment-1',
+		$service->openVotingRound(
+			motionId: 'amendment-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,
@@ -729,7 +737,8 @@ class VotingServiceAmendmentOrderTest extends TestCase {
 		// An undecided amendment exists — but the revote guard must NOT consult it.
 		$this->motionService->expects(self::never())->method('getAmendmentsForMotion');
 
-		$round = $this->openRoundOn($service, motionId: 'motion-1',
+		$round = $service->openVotingRound(
+			motionId: 'motion-1',
 			meetingId: 'meeting-1',
 			votingMethod: 'for-against-abstain',
 			isSecret: false,

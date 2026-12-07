@@ -29,10 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,13 +45,6 @@ use Throwable;
  *
  * @spec openspec/specs/voting-system/spec.md
  * @spec openspec/specs/user-settings/spec.md
- *
- * Declarative expression tried (object-access-contract): `{"meeting": {"$memberOf": {"schema":
- * "participant", "property": "meeting", "match": "nextcloudUserId"}}}` on the ballot.
- * Why it fails:
- * - the ballot does not exist yet when the guard runs, and what it checks (round open, a formal proxy grant
- *   from the claimed delegator, no earlier proxy in the round) are write invariants across several objects,
- *   not access to one object's own data.
  */
 class VoteCastGuard {
 
@@ -63,7 +53,7 @@ class VoteCastGuard {
 	 *
 	 * @var string
 	 */
-	private const ALREADY_REGISTERED = 'A proxy vote is already registered for this participant in this voting round.';
+	private const ALREADY_REGISTERED = 'Er is al een volmacht geregistreerd voor deze deelnemer in deze stemronde';
 
 	/**
 	 * Constructor for the VoteCastGuard.
@@ -75,7 +65,6 @@ class VoteCastGuard {
 	 * @param ParticipantResolver $participantResolver Resolves a meeting's participants
 	 * @param AmendmentOrderService $amendmentOrder Resolves the meeting behind a round
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 */
@@ -87,40 +76,8 @@ class VoteCastGuard {
 		private readonly ParticipantResolver $participantResolver,
 		private readonly AmendmentOrderService $amendmentOrder,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string                 $text       The English source string.
-	 * @param array<int, string|int> $parameters The placeholder values.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
-
-	/**
-	 * Check a ballot against its round's voting method and answer the value
-	 * to store: `ranked` for a full ranking on a ranked-choice round, the
-	 * value as cast on any other round (REQ-PRF-002).
-	 *
-	 * @param array<string,mixed> $round The open round.
-	 * @param string $value The value cast.
-	 * @param array<int, mixed>|null $ranking The ranking cast, or null.
-	 *
-	 * @return string The value to store.
-	 *
-	 * @throws \InvalidArgumentException When the ballot does not fit the round.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
-	 */
-	public function ballotValue(array $round, string $value, ?array $ranking): string {
-		return (new RankedBallotRules())->ballotValue(round: $round, value: $value, ranking: $ranking);
-	}//end ballotValue()
 
 	/**
 	 * Load a voting round and assert it is currently accepting votes.
@@ -134,28 +91,22 @@ class VoteCastGuard {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function loadOpenRound(string $votingRoundId): array {
-		$roundEntity = $this->objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $this->objectService->find(id: $votingRoundId, register: 'decidiq', schema: 'voting-round');
 		$round = null;
 		if ($roundEntity !== null) {
 			$round = $roundEntity->jsonSerialize();
 		}
 
 		if ($round === null) {
-			throw new RuntimeException('Voting round not found.');
+			throw new RuntimeException("VotingRound {$votingRoundId} not found");
 		}
 
 		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) < time()) {
-			throw new RuntimeException($this->translate(text: 'The voting round is closed.'));
+			throw new RuntimeException('Stemronde is gesloten');
 		}
 
 		if (($round['openedAt'] ?? null) === null) {
-			throw new RuntimeException($this->translate(text: 'The voting round has not been opened yet.'));
-		}
-
-		// A written round is answered by its electorate snapshot only and never
-		// reaches the meeting-participant path (voting-written-resolution, D3).
-		if (($round['procedure'] ?? 'in-meeting') === 'written') {
-			throw new RuntimeException('A written round is answered by the members it was put to, not as a meeting participant');
+			throw new RuntimeException('Stemronde is nog niet geopend');
 		}
 
 		return $round;
@@ -187,7 +138,7 @@ class VoteCastGuard {
 		$meetingParticipants = $this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId);
 		$memberIds = array_column($meetingParticipants, 'id');
 		if (in_array($participantId, $memberIds, true) === false) {
-			throw new RuntimeException($this->translate(text: 'This participant is not a member of the meeting.'));
+			throw new RuntimeException('Deelnemer is geen lid van de vergadering');
 		}
 
 	}//end assertMeetingMembership()
@@ -220,13 +171,13 @@ class VoteCastGuard {
 
 		if ($this->hasAbsenceDelegation(delegatorId: $delegatorId, participantId: $participantId, callerUid: $callerUid) === true) {
 			throw new RuntimeException(
-				$this->translate(text: 'Delegation does not include voting rights. A formal proxy (volmacht) is required for voting.')
-				. ' Grant one via the voting round proxy process (POST /apps/decidiq/api/voting-rounds/{id}/proxy).'
+				'Delegation does not include voting rights. A formal proxy (volmacht) is required for voting. '
+				. 'Grant one via the voting round proxy process (POST /apps/decidiq/api/voting-rounds/{id}/proxy).'
 			);
 		}
 
 		throw new RuntimeException(
-			$this->translate(text: 'No valid proxy found: the participant has not received a proxy from this grantor.')
+			'Geen geldige volmacht gevonden: de deelnemer heeft geen volmacht ontvangen van deze volmachtgever'
 		);
 
 	}//end assertGrant()
@@ -261,7 +212,7 @@ class VoteCastGuard {
 			);
 
 			if (empty($existing) === false) {
-				throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
+				throw new RuntimeException(self::ALREADY_REGISTERED);
 			}
 
 			return;
@@ -272,7 +223,7 @@ class VoteCastGuard {
 			$proxyVote = $proxyVoteEntity->jsonSerialize();
 			foreach (($proxyVote['relations'] ?? []) as $rel) {
 				if ($this->isDelegatorRelation(relation: $rel, delegatorId: $delegatorId) === true) {
-					throw new RuntimeException($this->translate(text: self::ALREADY_REGISTERED));
+					throw new RuntimeException(self::ALREADY_REGISTERED);
 				}
 			}
 		}
@@ -347,8 +298,8 @@ class VoteCastGuard {
 	 */
 	private function hasAbsenceDelegation(string $delegatorId, string $participantId, ?string $callerUid): bool {
 		try {
-			$prefService = $this->container->get(NotificationPreferenceServiceInterface::class);
-			if ($prefService instanceof NotificationPreferenceServiceInterface === false) {
+			$prefService = $this->container->get(NotificationPreferenceService::class);
+			if ($prefService instanceof NotificationPreferenceService === false) {
 				return false;
 			}
 

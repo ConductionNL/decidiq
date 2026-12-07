@@ -33,8 +33,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
- * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+ * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
+ * @spec openspec/changes/unified-decision-templates/migration.md
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -43,9 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
@@ -57,7 +55,7 @@ use Throwable;
  * onto the unified DecisionTemplate schema (non-destructive; sources are
  * never modified or deleted).
  *
- * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+ * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
  */
 class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 
@@ -92,14 +90,14 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsServiceInterface $settingsService Detects OpenRegister availability.
+	 * @param SettingsService $settingsService Detects OpenRegister availability.
 	 * @param ContainerInterface $container DI container (lazy-loads OR ObjectService).
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly SettingsService $settingsService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -110,7 +108,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
 	 */
 	public function getName(): string {
 		return 'Migrate legacy Decidiq ProcessTemplate/VveDecisionTemplate objects to the unified DecisionTemplate schema';
@@ -136,8 +134,8 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/migration.md
 	 */
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
@@ -185,7 +183,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md
+	 * @spec openspec/changes/unified-decision-templates/tasks.md
 	 */
 	private function migrateAll(object $objectService, IOutput $output): void {
 		$this->mappingObjectService = $objectService;
@@ -231,7 +229,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return array<string,bool> Keys of the form '<sourceSchema>|<sourceUuid>'.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
 	 */
 	private function buildMigratedIndex(object $objectService): array {
 		$index = [];
@@ -396,8 +394,8 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/migration.md
 	 */
 	private function migrateSchema(
 		object $objectService,
@@ -453,8 +451,9 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 				$objectService->setRegister(self::REGISTER);
 				$objectService->setSchema(self::TARGET_SCHEMA);
 				$objectService->saveObject(
+					register: self::REGISTER,
+					schema: self::TARGET_SCHEMA,
 					object: $payload,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::TARGET_SCHEMA))
 				);
 				$migrated++;
 				// Record it, so a SECOND legacy row of the same name (a
@@ -490,7 +489,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return array<string,mixed> The decision-template payload.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @spec openspec/changes/unified-decision-templates/migration.md
 	 */
 	private function mapProcessTemplate(array $source, string $uuid): array {
 		$payload = [
@@ -543,7 +542,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return array<string, mixed> The policy with body refs resolved.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md
+	 * @spec openspec/changes/unified-decision-templates/tasks.md
 	 */
 	private function resolveUrgencyPolicyRefs(array $policy): array {
 		$ref = (string)($policy['ratifyingBody'] ?? '');
@@ -628,7 +627,7 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return array<string,mixed> The decision-template payload.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/migration.md
+	 * @spec openspec/changes/unified-decision-templates/migration.md
 	 */
 	private function mapVveDecisionTemplate(array $source, string $uuid): array {
 		$payload = [
@@ -667,9 +666,31 @@ class MigrateLegacyTemplatesToDecisionTemplate implements IRepairStep {
 	 *
 	 * @return array<string,mixed>|null The object array, or null when unusable.
 	 *
-	 * @spec openspec/changes/archive/2026-08-19-unified-decision-templates/tasks.md#task-1
+	 * @spec openspec/changes/unified-decision-templates/tasks.md#task-1
 	 */
 	private function toArray(mixed $entity): ?array {
-		return (new MigratedObjectNormaliser())->toArray(entity: $entity);
+		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+			$serialized = $entity->jsonSerialize();
+			if (is_array($serialized) === true) {
+				return $serialized;
+			}
+
+			return null;
+		}
+
+		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+			$object = $entity->getObject();
+			if (is_array($object) === true) {
+				return $object;
+			}
+
+			return null;
+		}
+
+		if (is_array($entity) === true) {
+			return $entity;
+		}
+
+		return null;
 	}//end toArray()
 }//end class

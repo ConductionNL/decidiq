@@ -58,8 +58,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/p2-motion-and-voting/tasks.md#task-2.1
  */
 class VotingServicePhase0RegressionTest extends TestCase {
-	use VotingFacadeCalls;
-
 
 	/**
 	 * @var ContainerInterface&MockObject
@@ -154,7 +152,6 @@ class VotingServicePhase0RegressionTest extends TestCase {
 				relationFilter: $relationFilter,
 				objectService: $this->objectService,
 				container: $this->container,
-				recusal: $this->createMock(\OCA\Decidiq\Service\RecusalGuard::class),
 			),
 			closer: new VotingRoundCloser(
 				logger: $this->logger,
@@ -217,9 +214,10 @@ class VotingServicePhase0RegressionTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('Quorum not reached');
+		$this->expectExceptionMessage('Quorum niet bereikt');
 
-		$this->openRoundOn($this->service, motionId: 'm1',
+		$this->service->openVotingRound(
+			motionId: 'm1',
 			meetingId: 'mt1',
 			votingMethod: 'roll-call',
 			isSecret: false,
@@ -243,7 +241,8 @@ class VotingServicePhase0RegressionTest extends TestCase {
 		$savedRound = ['id' => 'vr1', 'votingMethod' => 'roll-call', 'votesFor' => 0];
 		$this->objectService->method('saveObject')->willReturn($this->entity($savedRound));
 
-		$result = $this->openRoundOn($this->service, motionId: 'm1',
+		$result = $this->service->openVotingRound(
+			motionId: 'm1',
 			meetingId: 'mt1',
 			votingMethod: 'roll-call',
 			isSecret: false,

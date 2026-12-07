@@ -4,10 +4,10 @@
  *
  * Scans the frontend source for translation calls — t('<app>', '...'),
  * n('<app>', '...', '...', n) and the $t/$n template variants — and asserts
- * every literal source string is present as a key in l10n/source/en.json.
+ * every literal source string is present as a key in l10n/en.json.
  *
  * This is the i18n equivalent of the Nextcloud `l10n` extraction step: it
- * guarantees l10n/source/en.json can never silently drift from the t() calls a
+ * guarantees l10n/en.json can never silently drift from the t() calls a
  * component actually makes, so a translatable string can't ship with no
  * English source entry (and therefore no entry for translators to pick up).
  *
@@ -17,7 +17,7 @@
  *
  * Modes:
  *   (default)  check only — exit non-zero if any used key is missing.
- *   --write    extraction — merge every missing used key into l10n/source/en.json
+ *   --write    extraction — merge every missing used key into l10n/en.json
  *              as `"<source>": "<source>"` (English source === key, the
  *              Nextcloud convention) and re-sort. This is the reproducible
  *              "run extraction" step; run it, review the diff, commit.
@@ -29,7 +29,7 @@
  * Env:
  *   L10N_APP_ID   override the app id (default: package.json "name")
  *   L10N_SRC_DIR  override the source dir to scan (default: src)
- *   L10N_FILE     override the en.json path (default: l10n/source/en.json)
+ *   L10N_FILE     override the en.json path (default: l10n/en.json)
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -58,7 +58,7 @@ if (!appId) {
 }
 
 const srcDir = path.join(ROOT, process.env.L10N_SRC_DIR || 'src')
-const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/source/en.json')
+const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/en.json')
 
 if (!fs.existsSync(srcDir)) {
 	console.error(`l10n-check: source dir not found: ${srcDir}`)
@@ -164,7 +164,7 @@ console.log(`l10n-check [${appId}]: scanned ${files.length} files, `
 	+ `${Object.keys(translations).length} keys in en.json`)
 
 if (missing.length === 0) {
-	console.log('l10n-check: OK — every used translation key is present in l10n/source/en.json')
+	console.log('l10n-check: OK — every used translation key is present in l10n/en.json')
 	process.exit(0)
 }
 
@@ -187,7 +187,7 @@ if (WRITE) {
 }
 
 console.error(`\nl10n-check: FAIL — ${missing.length} translation key(s) used in source `
-	+ 'but MISSING from l10n/source/en.json:')
+	+ 'but MISSING from l10n/en.json:')
 for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.key))) {
 	console.error(`  • ${JSON.stringify(key)}`)
 	for (const loc of locations.slice(0, 5)) {
@@ -197,6 +197,6 @@ for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.ke
 		console.error(`      … +${locations.length - 5} more`)
 	}
 }
-console.error('\nAdd the missing source strings to l10n/source/en.json (key === English source), '
+console.error('\nAdd the missing source strings to l10n/en.json (key === English source), '
 	+ 'or run `node tests/l10n/check-l10n.js --write` to extract them automatically.')
 process.exit(1)

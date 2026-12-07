@@ -290,9 +290,9 @@
               "intervalSec": 604800,
               "filter": {
                 "status": [
-                  "planned",
-                  "documents-received",
-                  "in-progress"
+                  "gepland",
+                  "stukken-ontvangen",
+                  "in-behandeling"
                 ]
               }
             },

@@ -28,9 +28,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests the legacy-EmailLink migration repair step.
@@ -353,9 +350,7 @@ class MigrateEmailLinksToRegistryTest extends TestCase {
 			 *
 			 * @return object
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): object {
-				$register = $options?->register;
-				$schema = $options?->schema;
+			public function find(string $id, ?string $register = null, ?string $schema = null): object {
 				return new class {
 					/**
 					 * Serialise the target object.
@@ -378,9 +373,7 @@ class MigrateEmailLinksToRegistryTest extends TestCase {
 			 *
 			 * @return array<string,mixed>
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			public function saveObject(array $object, ?string $register = null, ?string $schema = null): array {
 				$this->saveCalls++;
 				$this->saved[] = $object;
 				return $object;
@@ -395,10 +388,7 @@ class MigrateEmailLinksToRegistryTest extends TestCase {
 			 *
 			 * @return bool
 			 */
-			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
-				$uuid = $deletion->uuid;
-				$register = $deletion->target->register;
-				$schema = $deletion->target->schema;
+			public function deleteObject(string $uuid, ?string $register = null, ?string $schema = null): bool {
 				$this->deleteCalls++;
 				$this->deleted[] = $uuid;
 				return true;

@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use RuntimeException;
 
 /**
@@ -171,14 +170,14 @@ class AmendmentOrderService {
 	private function assertAmendmentIsNext(string $amendmentId): void {
 		// ADR-005: amendments are `decision` objects; `decisionType` carries the
 		// identity the retired `amendment` schema used to carry.
-		$amendmentEntity = $this->objectService()->find(id: $amendmentId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		$amendmentEntity = $this->objectService()->find(id: $amendmentId, register: 'decidiq', schema: 'decision');
 		$amendment = ($amendmentEntity?->jsonSerialize() ?? []);
 
 		// A missing object and a decision of the wrong type are the same answer:
 		// this id is not an amendment. An absent object has no discriminator, so
 		// the single check covers both.
 		if (($amendment['decisionType'] ?? null) !== 'amendment') {
-			throw new RuntimeException('Amendment not found.');
+			throw new RuntimeException("Amendment {$amendmentId} not found");
 		}
 
 		$parentMotionId = $this->resolveParentMotionId(amendment: $amendment);
@@ -214,7 +213,7 @@ class AmendmentOrderService {
 
 		// All siblings decided yet this one undecided was not encountered —
 		// only possible when the requested amendment is itself already decided.
-		throw new RuntimeException('This amendment has already been decided.');
+		throw new RuntimeException("Amendment {$amendmentId} has already been decided");
 	}//end assertAmendmentIsNext()
 
 	/**
@@ -338,7 +337,7 @@ class AmendmentOrderService {
 			return null;
 		}
 
-		$motionEntity = $this->objectService()->find(id: $motionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		$motionEntity = $this->objectService()->find(id: $motionId, register: 'decidiq', schema: 'decision');
 		if ($motionEntity === null) {
 			return null;
 		}
@@ -385,7 +384,7 @@ class AmendmentOrderService {
 			return null;
 		}
 
-		$amendmentEntity = $this->objectService()->find(id: $amendmentId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		$amendmentEntity = $this->objectService()->find(id: $amendmentId, register: 'decidiq', schema: 'decision');
 		if ($amendmentEntity === null) {
 			return null;
 		}

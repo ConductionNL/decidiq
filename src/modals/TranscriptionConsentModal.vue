@@ -11,7 +11,7 @@
  @spec openspec/specs/meeting-transcription/spec.md
 -->
 <template>
-	<CnDialog
+	<NcDialog
 		:name="t('decidiq', 'Confirm recording consent')"
 		data-testid="transcription-consent-modal"
 		@closing="$emit('close')">
@@ -48,16 +48,15 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</CnDialog>
+	</NcDialog>
 </template>
 
 <script>
-import { CnDialog } from '@conduction/nextcloud-vue'
-import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
 
 export default {
 	name: 'TranscriptionConsentModal',
-	components: { NcButton, NcCheckboxRadioSwitch, CnDialog },
+	components: { NcButton, NcCheckboxRadioSwitch, NcDialog },
 	data() {
 		return {
 			confirmed: false,

@@ -20,19 +20,16 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ * @spec openspec/changes/p4-integration/tasks.md#task-11
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
-use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
-use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
-use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
-use OCA\Decidiq\Service\OriMeetingVisibility;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Service\OriSerializer;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -52,9 +49,9 @@ use Throwable;
  * versioned independently from the general v1 REST API (REQ-ORI-001) so its
  * URL and response envelope live in this dedicated controller.
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+ * @spec openspec/changes/p4-integration/tasks.md#task-11
  */
-class OriController extends CorsJsonController {
+class OriController extends Controller {
 
 	/**
 	 * Map of ORI resource slug → register schema slug.
@@ -80,10 +77,6 @@ class OriController extends CorsJsonController {
 		// is gated by the same RBAC published-predicate the payload schema declares
 		// (publicationDate <= $now, not depublished).
 		'publications' => 'publication-payload',
-		// Commitments (followup-public-progress, fol-06) with their progress.
-		// Public once publicationDate has passed (the schema's own published
-		// predicate); the serializer carries an allow-list of public fields.
-		'commitments' => 'governance-commitment',
 	];
 
 	/**
@@ -101,35 +94,15 @@ class OriController extends CorsJsonController {
 	/**
 	 * ORI resource slugs that must NOT be filtered by lifecycle.
 	 *
-	 * Membership and GovernanceBody are public reference data (Popolo
-	 * org-relationship and organisation) and carry no lifecycle field. Adding a
-	 * lifecycle=published filter would return zero objects (REQ-ORI-008).
+	 * Person and Membership are public reference data (Popolo identity and
+	 * org-relationship) and carry no lifecycle field. Adding a lifecycle=published
+	 * filter would return zero objects.
 	 *
 	 * @var list<string>
 	 */
 	private const NO_LIFECYCLE_GATE = [
-		'memberships',
-		'organizations',
-	];
-
-	/**
-	 * The meeting and agenda-item rule of this request, made on first use.
-	 *
-	 * @var OriMeetingVisibilityInterface|null
-	 */
-	private ?OriMeetingVisibilityInterface $meetingRule = null;
-
-	/**
-	 * ORI resources whose visibility is OriVotePublicationRule's, not a filter:
-	 * `vote` and `voting-round` carry no lifecycle, so the published-lifecycle
-	 * gate listed nothing and refused every id (bodies-member-profile-and-voting-record).
-	 *
-	 * @var list<string>
-	 */
-	private const RULED_RESOURCES = [
-		'votes',
-		'voteevents',
 		'persons',
+		'memberships',
 	];
 
 	/**
@@ -152,18 +125,17 @@ class OriController extends CorsJsonController {
 		// payload's own `oriType` (Besluit / Vergadering / Verslag); this envelope
 		// label describes the harvest collection.
 		'publications' => 'Publication',
-		'commitments' => OriSerializerInterface::COMMITMENT_TYPE,
 	];
 
 	/**
 	 * ORI JSON-LD context URL.
 	 */
-	private const ORI_CONTEXT = OriSerializerInterface::ORI_CONTEXT;
+	private const ORI_CONTEXT = OriSerializer::ORI_CONTEXT;
 
 	/**
 	 * The ORI resource slug backed by derived PublicationPayload objects.
 	 */
-	private const PUBLICATIONS = OriSerializerInterface::PUBLICATIONS_RESOURCE;
+	private const PUBLICATIONS = OriSerializer::PUBLICATIONS_RESOURCE;
 
 	/**
 	 * Constructor.
@@ -172,22 +144,18 @@ class OriController extends CorsJsonController {
 	 * @param IConfig $config The Nextcloud config service
 	 * @param ContainerInterface $container The DI container
 	 * @param LoggerInterface $logger PSR-3 logger
-	 * @param OriSerializerInterface $serializer The ORI JSON-LD serializer
-	 * @param OriVotePublicationRuleInterface $voteRule The publication rule for votes and vote events
-	 * @param OriPersonPublicationRuleInterface $personRule The publication rule for persons
+	 * @param OriSerializer $serializer The ORI JSON-LD serializer
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		IConfig $config,
+		private readonly IConfig $config,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly OriSerializerInterface $serializer,
-		private readonly OriVotePublicationRuleInterface $voteRule,
-		private readonly OriPersonPublicationRuleInterface $personRule,
+		private readonly OriSerializer $serializer,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -206,7 +174,7 @@ class OriController extends CorsJsonController {
 	 *
 	 * @return JSONResponse JSON-LD list envelope or error
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	#[PublicPage]
@@ -218,10 +186,6 @@ class OriController extends CorsJsonController {
 			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
 		}
 
-		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
-			return $this->ruledIndex(resource: $resource);
-		}
-
 		try {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
 			$objects = $objectService->findAll(
@@ -230,16 +194,22 @@ class OriController extends CorsJsonController {
 					'filters' => $this->buildFilters(resource: $resource, schema: $schema),
 				]
 			);
-			$objects = $this->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$type = self::ORI_TYPE_MAP[$resource];
-		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: $objects);
+		$items = $this->serializer->serializeCollection(resource: $resource, type: $type, objects: ($objects ?? []));
 
-		return $this->collectionResponse(type: $type, items: $items);
+		return $this->jsonLdResponse(
+			payload: [
+				'@context' => self::ORI_CONTEXT,
+				'@type' => $type,
+				'count' => count($items),
+				'items' => $items,
+			]
+		);
 
 	}//end index()
 
@@ -259,11 +229,10 @@ class OriController extends CorsJsonController {
 	 * @param string $resource The ORI resource slug
 	 * @param string $schema The resolved register schema slug
 	 *
-	 * @return array<string, mixed> The filter set
+	 * @return array<string, string> The filter set
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
 	private function buildFilters(string $resource, string $schema): array {
 		$filters = [
@@ -271,7 +240,7 @@ class OriController extends CorsJsonController {
 			'schema' => $schema,
 		];
 
-		if (in_array(needle: $resource, haystack: OriSerializerInterface::WINDOWED_RESOURCES, strict: true) === true) {
+		if ($resource === self::PUBLICATIONS) {
 			// Publish-decisions-via-opencatalogi task 5.2 — the PublicationPayload
 			// feed has no `lifecycle`/`isPublished` field; its anonymous visibility
 			// is governed solely by the RBAC published-predicate the schema declares
@@ -280,12 +249,6 @@ class OriController extends CorsJsonController {
 			// PHP (defence-in-depth so a misconfigured RBAC rule cannot leak
 			// future-dated or depublished payloads through the harvest feed).
 			return $filters;
-		}
-
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
-			// REQ-ORI-008: a Meeting has no `published` state and an AgendaItem
-			// no lifecycle; the meeting rule judges them object by object.
-			return $this->meetingRule()->filters(resource: $resource, filters: $filters);
 		}
 
 		$decisionType = self::DECISION_TYPE_MAP[$resource] ?? null;
@@ -299,8 +262,7 @@ class OriController extends CorsJsonController {
 		}
 
 		if (in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === false) {
-			// Membership is public reference data without a lifecycle field (persons
-			// go through OriPersonPublicationRule);
+			// Person/Membership are public reference data without a lifecycle field;
 			// all other resources require the published lifecycle gate (#316).
 			$filters['lifecycle'] = 'published';
 		}
@@ -338,110 +300,12 @@ class OriController extends CorsJsonController {
 	}//end narrowToDecisionType()
 
 	/**
-	 * Drop an object the collection endpoint would never have returned.
-	 *
-	 * The invariant: show() must never return an object index() would exclude.
-	 * index() expresses anonymous visibility as OpenRegister filters in
-	 * buildFilters(); this evaluates the same predicate against a fetched
-	 * object, so the item endpoint and the collection endpoint cannot drift.
-	 *
-	 * It replaces isLifecycleBlocked(), which asked the wrong question two ways:
-	 *
-	 * - It gated `motions`/`amendments` on `lifecycle === 'published'`. Those are
-	 *   `decision` objects, whose lifecycle enum has no `published` member, so
-	 *   `/motions/{id}` and `/amendments/{id}` answered 404 for every motion,
-	 *   public ones included. index() gates decisions on `isPublished=public`.
-	 * - It fell open when the object carried no lifecycle/status field at all.
-	 *   `vote`, `voting-round`, `agenda-item` and `governance-body` declare no
-	 *   such property, so `/votes/{id}`, `/voteevents/{id}`, `/agendaitems/{id}`
-	 *   and `/organizations/{id}` served the object to any anonymous caller
-	 *   holding a UUID, while index() filters `lifecycle=published` and lists
-	 *   nothing for those resources. Individual ballots were readable one UUID
-	 *   at a time.
-	 *
-	 * Nothing downstream refuses either: the register-level authorization block
-	 * grants `read` to `public`, and none of those four schemas declares its own.
-	 *
-	 * An absent gating field means withheld: the check fails closed, matching
-	 * what index()'s filter does to an object that cannot satisfy it.
-	 * PUBLICATIONS is excluded here and gated by isPayloadLive() in show(),
-	 * mirroring buildFilters()'s own early return for that resource.
-	 *
-	 * @param string $resource The ORI resource slug
-	 * @param array<string, mixed>|null $object The serialized object, or null
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 *
-	 * @return array<string, mixed>|null The object, or null when it is not publicly visible
-	 */
-	private function narrowToPublicVisibility(string $resource, ?array $object): ?array {
-		if ($object === null || $this->isPubliclyVisible(resource: $resource, object: $object) === true) {
-			return $object;
-		}
-
-		return null;
-	}//end narrowToPublicVisibility()
-
-	/**
-	 * Whether an anonymous caller may see this object of an ORI resource.
-	 *
-	 * Publications are gated by isPayloadLive() in show(); memberships and
-	 * governance bodies are public reference data; a commitment is public from
-	 * its publication date on (its lifecycle is its progress); a decision by
-	 * `isPublished`; a meeting or agenda item by the meeting rule (REQ-ORI-008);
-	 * everything else by the `published` lifecycle. An absent gating field
-	 * means withheld.
-	 *
-	 * @param string               $resource The ORI resource slug
-	 * @param array<string, mixed> $object   The serialized object
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
-	 */
-	private function isPubliclyVisible(string $resource, array $object): bool {
-		if ($resource === self::PUBLICATIONS || in_array(needle: $resource, haystack: self::NO_LIFECYCLE_GATE, strict: true) === true) {
-			return true;
-		}
-
-		if ($resource === OriSerializerInterface::COMMITMENTS_RESOURCE) {
-			return $this->serializer->isPayloadLive(object: $object);
-		}
-
-		if (isset(self::DECISION_TYPE_MAP[$resource]) === true) {
-			return ($object['isPublished'] ?? null) === 'public';
-		}
-
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
-			return $this->meetingRule()->shows(resource: $resource, object: $object);
-		}
-
-		return ($object['lifecycle'] ?? null) === 'published';
-	}//end isPubliclyVisible()
-
-	/**
-	 * The meeting and agenda-item rule, reading with OpenRegister's object service.
-	 *
-	 * @return OriMeetingVisibilityInterface
-	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
-	 */
-	private function meetingRule(): OriMeetingVisibilityInterface {
-		if ($this->meetingRule === null) {
-			$this->meetingRule = new OriMeetingVisibility(objectService: $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
-		}
-
-		return $this->meetingRule;
-	}//end meetingRule()
-
-	/**
 	 * Retrieve a single ORI resource by id.
 	 *
 	 * @param string $resource The ORI resource slug
 	 * @param string $id The entity UUID
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 * @spec openspec/specs/public-publication/spec.md
 	 *
 	 * @return JSONResponse The JSON-LD entity or error
@@ -455,20 +319,15 @@ class OriController extends CorsJsonController {
 			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
 		}
 
-		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
-			return $this->ruledShow(resource: $resource, id: $id);
-		}
-
 		try {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $objectService->find(id: $id, register: 'decidiq', schema: $schema);
 			$object = null;
 			if ($entity !== null) {
 				$object = $entity->jsonSerialize();
 			}
 
 			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
-			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
 		} catch (DoesNotExistException $e) {
 			// OpenRegister's published-predicate RBAC hides a future-dated or
 			// depublished payload from an anonymous caller by making find() THROW,
@@ -494,107 +353,42 @@ class OriController extends CorsJsonController {
 			// (publicationDate <= $now, not depublished). A future-dated or
 			// depublished payload is not-found for anonymous callers — return 404
 			// (not 403) so the endpoint never confirms an unpublished payload exists.
-			if ($this->serializer->isPayloadLive(object: $object) === false) {
+			if ($this->serializer->isPayloadLive(object: (array)$object) === false) {
 				return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
 			}
 
 			return $this->jsonLdResponse(
-				payload: $this->serializer->serializePayload(object: $object, fallbackType: $type)
+				payload: $this->serializer->serializePayload(object: (array)$object, fallbackType: $type)
 			);
 		}//end if
 
-		// #316's visibility gate is applied by narrowToPublicVisibility() above,
-		// alongside the decisionType discriminator, so a withheld object and a
-		// wrong-type object leave through the same 404 and the endpoint never
-		// confirms that an unpublished object exists.
-		return $this->jsonLdResponse(payload: $this->serializer->serialize(type: $type, object: $object));
+		// #316: Treat non-published objects as not-found for anonymous callers.
+		// Return 404 (not 403) to avoid confirming the object exists.
+		if ($this->isLifecycleBlocked(object: (array)$object) === true) {
+			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->jsonLdResponse(payload: $this->serializer->serialize(type: $type, object: (array)$object));
 	}//end show()
 
 	/**
-	 * List votes or vote events through the publication rule.
+	 * Decide whether the lifecycle gate hides an object from anonymous callers.
 	 *
-	 * `votes` accepts `?voter={personId}`.
+	 * M2: only enforce the lifecycle gate when the object actually carries a
+	 * lifecycle/status field; schemas without it (votes, persons, etc.) pass
+	 * through.
 	 *
-	 * @param string $resource `votes` or `voteevents`
+	 * @param array<string, mixed> $object The serialized register object
 	 *
-	 * @return JSONResponse JSON-LD list envelope or error
+	 * @return bool True when the object must be reported as not-found
 	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 */
-	private function ruledIndex(string $resource): JSONResponse {
-		$type = self::ORI_TYPE_MAP[$resource];
-		try {
-			$rows = $this->ruledRows(resource: $resource);
-		} catch (Throwable $e) {
-			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+	private function isLifecycleBlocked(array $object): bool {
+		$lifecycle = ($object['lifecycle'] ?? ($object['status'] ?? null));
 
-		$items = [];
-		foreach ($rows as $row) {
-			$items[] = $this->serializer->serializeAllowed(type: $type, fields: $row);
-		}
-
-		return $this->collectionResponse(type: $type, items: $items);
-	}//end ruledIndex()
-
-	/**
-	 * The rows a ruled collection publishes.
-	 *
-	 * @param string $resource `votes`, `voteevents` or `persons`
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
-	 */
-	private function ruledRows(string $resource): array {
-		if ($resource === 'persons') {
-			return $this->personRule->persons();
-		}
-
-		if ($resource === 'voteevents') {
-			return $this->voteRule->voteEvents();
-		}
-
-		$voter = $this->request->getParam('voter');
-		if (is_string($voter) === false) {
-			$voter = null;
-		}
-
-		return $this->voteRule->votes(voter: $voter);
-	}//end ruledRows()
-
-	/**
-	 * One vote or vote event through the publication rule; anything the rule
-	 * withholds is not found, so the endpoint never confirms it exists.
-	 *
-	 * @param string $resource `votes` or `voteevents`
-	 * @param string $id       The object id
-	 *
-	 * @return JSONResponse The JSON-LD entity or error
-	 *
-	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
-	 */
-	private function ruledShow(string $resource, string $id): JSONResponse {
-		try {
-			$row = match ($resource) {
-				'votes' => $this->voteRule->vote(voteId: $id),
-				'persons' => $this->personRule->person(personId: $id),
-				default => $this->voteRule->voteEvent(roundId: $id),
-			};
-		} catch (DoesNotExistException $e) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
-		} catch (Throwable $e) {
-			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		if ($row === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->jsonLdResponse(payload: $this->serializer->serializeAllowed(type: self::ORI_TYPE_MAP[$resource], fields: $row));
-	}//end ruledShow()
+		return ($lifecycle !== null && $lifecycle !== 'published');
+	}//end isLifecycleBlocked()
 
 	/**
 	 * Wrap a payload in a CORS-decorated JSON-LD response.
@@ -603,7 +397,7 @@ class OriController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The decorated response
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
+	 * @spec openspec/changes/p4-integration/tasks.md#task-11
 	 */
 	private function jsonLdResponse(array $payload): JSONResponse {
 		$response = new JSONResponse($payload);
@@ -614,34 +408,13 @@ class OriController extends CorsJsonController {
 	}//end jsonLdResponse()
 
 	/**
-	 * Wrap serialized items in the JSON-LD collection envelope.
-	 *
-	 * @param string $type The ORI @type of the collection
-	 * @param array<int, array<string, mixed>> $items The serialized items
-	 *
-	 * @return JSONResponse The decorated response
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
-	 */
-	private function collectionResponse(string $type, array $items): JSONResponse {
-		return $this->jsonLdResponse(
-			payload: [
-				'@context' => self::ORI_CONTEXT,
-				'@type' => $type,
-				'count' => count($items),
-				'items' => $items,
-			]
-		);
-	}//end collectionResponse()
-
-	/**
 	 * CORS preflight handler for the list endpoint.
 	 *
 	 * @param string $resource The ORI resource slug
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -649,7 +422,10 @@ class OriController extends CorsJsonController {
 	public function preflight(string $resource): JSONResponse {
 		unset($resource);
 
-		return $this->preflightResponse();
+		$response = new JSONResponse([], Http::STATUS_OK);
+		$this->applyCorsHeaders(response: $response);
+
+		return $response;
 	}//end preflight()
 
 	/**
@@ -664,7 +440,7 @@ class OriController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -672,6 +448,50 @@ class OriController extends CorsJsonController {
 	public function preflightItem(string $resource, string $id): JSONResponse {
 		unset($resource, $id);
 
-		return $this->preflightResponse();
+		$response = new JSONResponse([], Http::STATUS_OK);
+		$this->applyCorsHeaders(response: $response);
+
+		return $response;
 	}//end preflightItem()
+
+	/**
+	 * Build a consistent JSON error envelope (REQ-API-003).
+	 *
+	 * @param string $message The user-facing message
+	 * @param int $status The HTTP status code
+	 *
+	 * @return JSONResponse The decorated error response
+	 *
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.2
+	 */
+	private function errorResponse(string $message, int $status): JSONResponse {
+		$response = new JSONResponse(['message' => $message, 'code' => $status], $status);
+		$this->applyCorsHeaders(response: $response);
+
+		return $response;
+	}//end errorResponse()
+
+	/**
+	 * Apply CORS headers using the configured proxy origin when available.
+	 *
+	 * @param JSONResponse $response The response to decorate
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-10.4
+	 */
+	private function applyCorsHeaders(JSONResponse $response): void {
+		$origin = $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '*');
+
+		$allowedOrigin = '*';
+		if ($origin !== '') {
+			$allowedOrigin = $origin;
+		}
+
+		$response->addHeader(name: 'Access-Control-Allow-Origin', value: $allowedOrigin);
+		$response->addHeader(name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS');
+		$response->addHeader(name: 'Access-Control-Allow-Headers', value: 'Authorization, Content-Type, X-Requested-With');
+
+	}//end applyCorsHeaders()
 }//end class

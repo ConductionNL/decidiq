@@ -19,9 +19,9 @@
  "confidentiality-status-timeline" (renderer-only, surfaces: ['detail-page'])
  by registerDetailWidgets.js.
 
- @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
- @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
- @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+ @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+ @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
+ @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 -->
 <template>
 	<CnWidgetWrapper
@@ -57,7 +57,7 @@
 					<div class="cn-confidentiality-timeline__body">
 						<div class="cn-confidentiality-timeline__line1">
 							<span class="cn-confidentiality-timeline__label">{{
-								stageLabel(stage.lapsed ? 'lapsed' : stage.key)
+								stageLabel(stage.key)
 							}}</span>
 							<span
 								v-if="stage.overdue"
@@ -88,36 +88,6 @@
 								class="cn-confidentiality-timeline__detail"
 								>{{ imposedByBodyLabel }}</span
 							>
-							<NcButton
-								v-if="stage.decisionId"
-								variant="tertiary"
-								data-testid="confidentiality-imposing-decision-link"
-								@click="openRoute(decisionRoute, stage.decisionId)">
-								{{
-									imposingDecisionLabel
-									|| t('decidiq', 'View decision')
-								}}
-							</NcButton>
-						</template>
-
-						<template v-else-if="stage.key === 'sent'">
-							<span
-								v-if="stage.date"
-								class="cn-confidentiality-timeline__date"
-								>{{ formatDate(stage.date) }}</span
-							>
-							<NcButton
-								v-if="stage.agendaItemId"
-								variant="tertiary"
-								data-testid="confidentiality-sent-agenda-link"
-								@click="
-									openRoute(agendaItemRoute, stage.agendaItemId)
-								">
-								{{
-									sentWithAgendaItemLabel
-									|| t('decidiq', 'View agenda item')
-								}}
-							</NcButton>
 						</template>
 
 						<template v-else-if="stage.key === 'ratification'">
@@ -134,22 +104,6 @@
 								v-if="stage.populated && stage.date"
 								class="cn-confidentiality-timeline__date">
 								{{ formatDateTime(stage.date) }}
-							</span>
-							<span
-								v-if="stage.lapsed && lapsedAtMeetingLabel"
-								class="cn-confidentiality-timeline__detail"
-								data-testid="confidentiality-lapsed-meeting">
-								{{ lapsedAtMeetingLabel }}
-							</span>
-							<span
-								v-if="stage.pending"
-								class="cn-confidentiality-timeline__detail">
-								{{
-									t(
-										'decidiq',
-										'If the body does not ratify it, the confidentiality lapses.',
-									)
-								}}
 							</span>
 							<NcButton
 								v-if="stage.decisionId"
@@ -192,21 +146,10 @@
 								}}
 							</NcButton>
 							<span
-								v-if="stage.conditions || stage.liftBy"
+								v-if="stage.conditions"
 								class="cn-confidentiality-timeline__detail"
-								data-testid="confidentiality-lifting-conditions"
-								>{{ liftingLine(stage) }}</span
+								>{{ stage.conditions }}</span
 							>
-							<span
-								v-if="stage.pending"
-								class="cn-confidentiality-timeline__detail">
-								{{
-									t(
-										'decidiq',
-										'Lifting needs a decision of the body.',
-									)
-								}}
-							</span>
 						</template>
 					</div>
 				</li>
@@ -264,8 +207,6 @@ import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import {
 	buildConfidentialityStages,
-	contentWithDefaults,
-	plainObject,
 	resolveObjectLabel,
 } from './registerDetailWidgets.js'
 
@@ -274,52 +215,6 @@ const IMPOSED_BY_LABELS = {
 	chair: () => t('decidiq', 'Imposed by the chair'),
 	'executive-board': () => t('decidiq', 'Imposed by the executive board'),
 }
-
-/** Linked records the timeline labels, in lookup order. */
-const LABEL_LINKS = [
-	{
-		field: 'imposedByBody',
-		key: 'imposedByBodyLabel',
-		schema: 'governance-body',
-		labelField: 'name',
-	},
-	{
-		field: 'ratificationDecision',
-		key: 'ratificationDecisionLabel',
-		schema: 'decision',
-		labelField: 'title',
-	},
-	{
-		field: 'ratificationAgendaItem',
-		key: 'ratificationAgendaItemLabel',
-		schema: 'agenda-item',
-		labelField: 'title',
-	},
-	{
-		field: 'dissolutionDecision',
-		key: 'dissolutionDecisionLabel',
-		schema: 'decision',
-		labelField: 'title',
-	},
-	{
-		field: 'imposingDecision',
-		key: 'imposingDecisionLabel',
-		schema: 'decision',
-		labelField: 'title',
-	},
-	{
-		field: 'sentWithAgendaItem',
-		key: 'sentWithAgendaItemLabel',
-		schema: 'agenda-item',
-		labelField: 'title',
-	},
-	{
-		field: 'lapsedAtMeeting',
-		key: 'lapsedAtMeetingLabel',
-		schema: 'meeting',
-		labelField: 'title',
-	},
-]
 
 /** Target scope → { field, schema, labelField, route }. Document has no decidiq detail route (see design.md deviation note). */
 const TARGET_KINDS = {
@@ -381,19 +276,17 @@ export default {
 			ratificationAgendaItemLabel: '',
 			dissolutionDecisionLabel: '',
 			imposedByBodyLabel: '',
-			imposingDecisionLabel: '',
-			sentWithAgendaItemLabel: '',
-			lapsedAtMeetingLabel: '',
 		}
 	},
 
 	computed: {
 		/** @spec exclude config-merge helper (register/groundSchema defaults), no behavioural requirement of its own */
 		cfg() {
-			return contentWithDefaults(this.content, {
-				register: this.register || 'decidiq',
-				groundSchema: 'geheimhouding-grond',
-			})
+			const c = this.content || {}
+			return {
+				register: c.register || this.register || 'decidiq',
+				groundSchema: c.groundSchema || 'geheimhouding-grond',
+			}
 		},
 
 		/** @spec exclude widget-id plumbing for CnWidgetWrapper, no behavioural requirement of its own */
@@ -403,32 +296,34 @@ export default {
 
 		/** @spec exclude defensive objectData accessor, no behavioural requirement of its own */
 		record() {
-			return plainObject(this.objectData)
+			return this.objectData && typeof this.objectData === 'object'
+				? this.objectData
+				: {}
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 */
 		stages() {
 			return buildConfidentialityStages(this.record, Date.now())
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 */
 		decisionRoute() {
 			return 'DecisionDetail'
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 */
 		agendaItemRoute() {
 			return 'AgendaItemDetail'
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 */
 		imposedByLabel() {
 			const fn = IMPOSED_BY_LABELS[this.record.imposedBy]
@@ -438,7 +333,7 @@ export default {
 		/**
 		 * Whichever of targetDocument/targetAgendaItem/targetDecision is set.
 		 *
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 		 */
 		targetKind() {
 			if (this.record.targetDocument) return 'document'
@@ -448,7 +343,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 		 */
 		targetId() {
 			const kind = TARGET_KINDS[this.targetKind]
@@ -456,7 +351,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 		 */
 		targetRoute() {
 			const kind = TARGET_KINDS[this.targetKind]
@@ -464,7 +359,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 		 */
 		targetKindLabel() {
 			const labels = {
@@ -480,7 +375,7 @@ export default {
 		record: {
 			immediate: true,
 			/**
-			 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
+			 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
 			 */
 			handler() {
 				this.resolveReferences()
@@ -502,34 +397,17 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 * @param {string} key Stage key (imposed/ratification/dissolution).
 		 * @return {string}
 		 */
 		stageLabel(key) {
 			const labels = {
 				imposed: t('decidiq', 'Imposed'),
-				sent: t('decidiq', 'Sent to the body with the proposal'),
 				ratification: t('decidiq', 'Ratification'),
-				lapsed: t('decidiq', 'Lapsed'),
 				dissolution: t('decidiq', 'Dissolution'),
 			}
 			return labels[key] || key
-		},
-
-		/**
-		 * The lifting conditions followed by "by <liftBy>" (REQ-EMB-020).
-		 *
-		 * @param {object} stage The dissolution stage.
-		 * @return {string}
-		 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
-		 */
-		liftingLine(stage) {
-			if (!stage.liftBy) return stage.conditions || ''
-			const by = t('decidiq', 'by {date}', {
-				date: this.formatDate(stage.liftBy),
-			})
-			return stage.conditions ? `${stage.conditions}, ${by}` : by
 		},
 
 		/**
@@ -560,89 +438,137 @@ export default {
 		 * record (watch immediate); a missing store degrades to raw ids
 		 * rather than throwing.
 		 *
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
 		 * @return {Promise<void>}
 		 */
 		async resolveReferences() {
 			const store = this.getStore()
+			if (!store) return
 			const r = this.record
-			if (!store || !r || !r.id) return
+			if (!r || !r.id) return
 			this.loading = true
 			try {
-				await Promise.all([
-					this.resolveGround(store),
-					...this.labelLinks().map((link) =>
-						this.resolveLink(store, link),
-					),
-				])
+				const { register, groundSchema } = this.cfg
+				const tasks = []
+
+				if (r.ground) {
+					tasks.push(
+						(async () => {
+							if (
+								!store.objectTypeRegistry
+								|| !store.objectTypeRegistry[groundSchema]
+							) {
+								store.registerObjectType(
+									groundSchema,
+									groundSchema,
+									register,
+								)
+							}
+							this.groundObj = await store.fetchObject(
+								groundSchema,
+								r.ground,
+							)
+						})(),
+					)
+				} else {
+					this.groundObj = null
+				}
+
+				if (r.imposedByBody) {
+					tasks.push(
+						resolveObjectLabel(
+							store,
+							'governance-body',
+							'governance-body',
+							register,
+							r.imposedByBody,
+							'name',
+						).then((label) => {
+							this.imposedByBodyLabel = label
+						}),
+					)
+				} else {
+					this.imposedByBodyLabel = ''
+				}
+
+				if (r.ratificationDecision) {
+					tasks.push(
+						resolveObjectLabel(
+							store,
+							'decision',
+							'decision',
+							register,
+							r.ratificationDecision,
+							'title',
+						).then((label) => {
+							this.ratificationDecisionLabel = label
+						}),
+					)
+				} else {
+					this.ratificationDecisionLabel = ''
+				}
+
+				if (r.ratificationAgendaItem) {
+					tasks.push(
+						resolveObjectLabel(
+							store,
+							'agenda-item',
+							'agenda-item',
+							register,
+							r.ratificationAgendaItem,
+							'title',
+						).then((label) => {
+							this.ratificationAgendaItemLabel = label
+						}),
+					)
+				} else {
+					this.ratificationAgendaItemLabel = ''
+				}
+
+				if (r.dissolutionDecision) {
+					tasks.push(
+						resolveObjectLabel(
+							store,
+							'decision',
+							'decision',
+							register,
+							r.dissolutionDecision,
+							'title',
+						).then((label) => {
+							this.dissolutionDecisionLabel = label
+						}),
+					)
+				} else {
+					this.dissolutionDecisionLabel = ''
+				}
+
+				const kind = TARGET_KINDS[this.targetKind]
+				if (kind) {
+					tasks.push(
+						resolveObjectLabel(
+							store,
+							kind.schema,
+							kind.schema,
+							register,
+							this.record[kind.field],
+							kind.labelField,
+						).then((label) => {
+							this.targetLabel = label
+						}),
+					)
+				} else {
+					this.targetLabel = ''
+				}
+
+				await Promise.all(tasks)
 			} finally {
 				this.loading = false
 			}
 		},
 
 		/**
-		 * Fetch the ground object, registering its type first when needed.
-		 *
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-011-confidentiality-ground-resolves-with-legacy-citation-on-geheimhoudingdetail
-		 * @param {object} store The object store.
-		 * @return {Promise<void>}
-		 */
-		async resolveGround(store) {
-			const ground = this.record.ground
-			if (!ground) {
-				this.groundObj = null
-				return
-			}
-			const { register, groundSchema } = this.cfg
-			const registry = store.objectTypeRegistry || {}
-			if (!registry[groundSchema]) {
-				store.registerObjectType(groundSchema, groundSchema, register)
-			}
-			this.groundObj = await store.fetchObject(groundSchema, ground)
-		},
-
-		/**
-		 * The labelled links the timeline shows, the target last.
-		 *
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
-		 * @return {Array<object>} Per link its field, label key, schema and label field.
-		 */
-		labelLinks() {
-			const kind = TARGET_KINDS[this.targetKind]
-			const target = kind
-				? { ...kind, key: 'targetLabel' }
-				: { field: '', key: 'targetLabel' }
-			return [...LABEL_LINKS, target]
-		},
-
-		/**
-		 * Resolve one link label, or clear it when the record does not link.
-		 *
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-012-target-reference-resolves-to-its-actual-object-type
-		 * @param {object} store The object store.
-		 * @param {object} link The link: field, key, schema and label field.
-		 * @return {Promise<void>|null}
-		 */
-		resolveLink(store, link) {
-			const id = this.record[link.field]
-			if (!id) {
-				this[link.key] = ''
-				return null
-			}
-			return resolveObjectLabel(store, {
-				typeSlug: link.schema,
-				schemaSlug: link.schema,
-				registerSlug: this.cfg.register,
-				id,
-				labelField: link.labelField,
-			}).then((label) => {
-				this[link.key] = label
-			})
-		},
-
-		/**
-		 * @spec openspec/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
+		 * @spec openspec/changes/register-detail-optimisation/specs/embargo-geheimhouding/spec.md#req-emb-010-confidentiality-status-timeline-widget-on-geheimhoudingdetail
 		 * @param {string} routeName Vue-router route name.
 		 * @param {string} id Object id to navigate to.
 		 * @return {void}
@@ -670,9 +596,7 @@ export default {
 	gap: 10px;
 }
 
-/* A pending stage dims only its decorative icon: dimming the row dropped its
-   muted text below WCAG 2.1 AA contrast (1.4.3, axe color-contrast). */
-.cn-confidentiality-timeline__item--pending .cn-confidentiality-timeline__icon {
+.cn-confidentiality-timeline__item--pending {
 	opacity: 0.7;
 }
 

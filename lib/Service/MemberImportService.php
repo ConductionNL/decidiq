@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
-use OCA\Decidiq\Kernel\Contracts\MemberImportServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 
@@ -39,7 +38,7 @@ use OCP\IUserManager;
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
-class MemberImportService implements MemberImportServiceInterface {
+class MemberImportService {
 
 	/**
 	 * Maximum number of email rows accepted per match request (server-side

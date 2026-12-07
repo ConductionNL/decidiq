@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\VotingOpenRequestHandlerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -37,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  *
  * @spec openspec/specs/voting-system/spec.md
  */
-class VotingOpenRequestHandler implements VotingOpenRequestHandlerInterface {
+class VotingOpenRequestHandler {
 
 	/**
 	 * Request parsing + validation for opening a voting round.
@@ -76,7 +75,6 @@ class VotingOpenRequestHandler implements VotingOpenRequestHandlerInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 * @spec openspec/specs/process-configuration/spec.md
-	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-001-chair-can-open-a-votinground-with-method-ranked-choice
 	 */
 	public function handle(array $params): JSONResponse {
 		$request = $this->parser->parse(params: $params);
@@ -86,26 +84,21 @@ class VotingOpenRequestHandler implements VotingOpenRequestHandlerInterface {
 
 		$round = $request['payload'];
 
-		$opening = new VotingRoundRequest(
+		$opened = $this->votingService->openVotingRound(
 			motionId: $round['motionId'],
 			meetingId: $round['meetingId'],
 			votingMethod: $round['votingMethod'],
-			isSecret: $round['isSecret']
-		);
-		$opened = $this->votingService->openVotingRound(
-			request: $opening->opening(
-				closedAt: $round['closedAt'],
-				presetParticipantIds: $round['presetIds'],
-				revoteOfRoundId: $round['revoteOfRoundId'],
-				rules: new VotingRoundRules(
-					voteThreshold: $round['voteThreshold'],
-					abstentionHandling: $round['abstentionHandling'],
-					tieBreakRule: $round['tieBreakRule'],
-					subjectType: $round['subjectType'],
-					governanceBodyId: $round['governanceBodyId'],
-					options: $round['options']
-				)
-			)->withVotingGroup(votingGroupId: $round['votingGroupId'])
+			isSecret: $round['isSecret'],
+			closedAt: $round['closedAt'],
+			presetParticipantIds: $round['presetIds'],
+			revoteOfRoundId: $round['revoteOfRoundId'],
+			roundRules: new VotingRoundRules(
+				voteThreshold: $round['voteThreshold'],
+				abstentionHandling: $round['abstentionHandling'],
+				tieBreakRule: $round['tieBreakRule'],
+				subjectType: $round['subjectType'],
+				governanceBodyId: $round['governanceBodyId']
+			)
 		);
 
 		return new JSONResponse($opened, Http::STATUS_CREATED);

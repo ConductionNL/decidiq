@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/parafering-route-runtime/spec.md
+ * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
  */
 
 declare(strict_types=1);
@@ -36,12 +36,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use RuntimeException;
-use OCP\IL10N;
 
 /**
  * Resolves the addressed stage and authorises the action against it.
  *
- * @spec openspec/specs/parafering-route-runtime/spec.md
+ * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
  */
 class ApprovalStageGuard {
 
@@ -69,25 +68,11 @@ class ApprovalStageGuard {
 	 * Constructor.
 	 *
 	 * @param MandateDirectory $mandates Judges a delegate's mandate reference.
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		private readonly MandateDirectory $mandates,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string            $text       The English source string.
-	 * @param array<int, mixed> $parameters Values for its placeholders.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text, array $parameters=[]): string {
-		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
-	}//end translate()
 
 	/**
 	 * The active stage this action addresses.
@@ -105,7 +90,7 @@ class ApprovalStageGuard {
 	 *
 	 * @throws RuntimeException When no active stage accepts this actor.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	public function stageForAction(array $actives, array $action): array {
 		if (count($actives) === 1) {
@@ -135,7 +120,7 @@ class ApprovalStageGuard {
 			return $unassigned;
 		}
 
-		throw new RuntimeException($this->translate(text: 'This stage is assigned to someone else.'));
+		throw new RuntimeException('This stage is assigned to someone else.');
 	}//end stageForAction()
 
 	/**
@@ -148,7 +133,7 @@ class ApprovalStageGuard {
 	 *
 	 * @throws RuntimeException When the verb does not fit the stage type.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	public function assertVerbFitsStage(array $stage, string $verb): void {
 		if ($verb === 'skipped') {
@@ -178,15 +163,15 @@ class ApprovalStageGuard {
 	 *
 	 * @throws RuntimeException When a mandatory field is missing.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	public function assertRequiredFields(string $verb, array $action): void {
 		if ($verb === 'returned' && trim((string)($action['comment'] ?? '')) === '') {
-			throw new RuntimeException($this->translate(text: 'A return needs a reason.'));
+			throw new RuntimeException('A return needs a reason.');
 		}
 
 		if ($verb === 'advised' && trim((string)($action['advice'] ?? '')) === '') {
-			throw new RuntimeException($this->translate(text: 'An advisory stage needs the advice text.'));
+			throw new RuntimeException('An advisory stage needs the advice text.');
 		}
 	}//end assertRequiredFields()
 
@@ -203,12 +188,12 @@ class ApprovalStageGuard {
 	 *
 	 * @throws RuntimeException When the target does not point backwards.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	public function assertReturnTargetValid(array $action, array $active): void {
 		$target = (int)($action['returnToStep'] ?? 0);
 		if ($target > 0 && $target >= (int)$active['sequence']) {
-			throw new RuntimeException($this->translate(text: 'A return must name a step before the active one.'));
+			throw new RuntimeException('A return must name a step BEFORE the active one.');
 		}
 	}//end assertReturnTargetValid()
 
@@ -233,19 +218,19 @@ class ApprovalStageGuard {
 	 *
 	 * @throws RuntimeException When the actor may not act.
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
 	 */
 	private function assertActorMayAct(array $stage, array $action): void {
 		$assigned = (string)($stage['assignedPerson'] ?? '');
 		$actor = (string)($action['actor'] ?? '');
-		if ($assigned === '' || $assigned === $actor || $this->isStagesSubstitute(stage: $stage, actor: $actor) === true) {
+		if ($assigned === '' || $assigned === $actor) {
 			return;
 		}
 
 		$onBehalfOf = (string)($action['onBehalfOf'] ?? '');
 		$mandate = trim((string)($action['mandate'] ?? ''));
 		if ($onBehalfOf !== $assigned || $mandate === '') {
-			throw new RuntimeException($this->translate(text: 'This stage is assigned to someone else.'));
+			throw new RuntimeException('This stage is assigned to someone else.');
 		}
 
 		$this->mandates->assertMayActUnder(mandate: $mandate, actor: $actor);
@@ -264,30 +249,7 @@ class ApprovalStageGuard {
 		$actor = (string)($action['actor'] ?? '');
 		$onBehalfOf = (string)($action['onBehalfOf'] ?? '');
 
-		return ($assigned === $actor
-			|| ($onBehalfOf !== '' && $assigned === $onBehalfOf)
-			|| $this->isStagesSubstitute(stage: $stage, actor: $actor) === true);
+		return ($assigned === $actor || ($onBehalfOf !== '' && $assigned === $onBehalfOf));
 	}//end actorMatchesAssignee()
-
-	/**
-	 * Whether the actor is the substitute this stage asked.
-	 *
-	 * A stage asks a substitute part way through its window (REQ-AR-016) or at
-	 * activation when its actor is away. Both the assignee and the substitute
-	 * may then act; the Parafering card already offered the substitute the
-	 * buttons, and without this the server refused them.
-	 *
-	 * @param array<string, mixed> $stage The stage.
-	 * @param string $actor The acting user.
-	 *
-	 * @return boolean True when the stage names this actor as its substitute.
-	 *
-	 * @spec openspec/specs/decision-route/spec.md#requirement-req-ras-002-the-server-lets-a-steps-substitute-act
-	 */
-	private function isStagesSubstitute(array $stage, string $actor): bool {
-		$substitute = (string)($stage['substituteActor'] ?? '');
-
-		return ($actor !== '' && $substitute !== '' && $substitute === $actor);
-	}//end isStagesSubstitute()
 
 }//end class

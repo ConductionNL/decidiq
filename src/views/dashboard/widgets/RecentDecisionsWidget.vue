@@ -37,30 +37,30 @@
 				reaching it would not have helped. `.prevent` on space stops the
 				page scrolling instead of activating the row.
 			-->
-			<li v-for="decision in rows" :key="decision.id">
-				<div
-					:data-testid="`recent-decision-row-${decision.id}`"
-					class="dashboard-list-widget__row"
-					role="button"
-					tabindex="0"
-					@click="openDecision(decision)"
-					@keydown.enter.prevent="openDecision(decision)"
-					@keydown.space.prevent="openDecision(decision)">
-					<span class="dashboard-list-widget__title">{{
-						decision.title || decision.name
-					}}</span>
-					<div class="dashboard-list-widget__aside">
-						<span
-							:class="`dashboard-list-widget__badge--${outcome(decision).variant}`"
-							class="dashboard-list-widget__badge">
-							{{ t('decidiq', outcome(decision).label) }}
-						</span>
-						<span
-							:class="`dashboard-list-widget__badge--${publication(decision).variant}`"
-							class="dashboard-list-widget__badge">
-							{{ t('decidiq', publication(decision).label) }}
-						</span>
-					</div>
+			<li
+				v-for="decision in rows"
+				:key="decision.id"
+				:data-testid="`recent-decision-row-${decision.id}`"
+				class="dashboard-list-widget__row"
+				role="button"
+				tabindex="0"
+				@click="openDecision(decision)"
+				@keydown.enter.prevent="openDecision(decision)"
+				@keydown.space.prevent="openDecision(decision)">
+				<span class="dashboard-list-widget__title">{{
+					decision.title || decision.name
+				}}</span>
+				<div class="dashboard-list-widget__aside">
+					<span
+						:class="`dashboard-list-widget__badge--${outcome(decision).variant}`"
+						class="dashboard-list-widget__badge">
+						{{ t('decidiq', outcome(decision).label) }}
+					</span>
+					<span
+						:class="`dashboard-list-widget__badge--${publication(decision).variant}`"
+						class="dashboard-list-widget__badge">
+						{{ t('decidiq', publication(decision).label) }}
+					</span>
 				</div>
 			</li>
 		</ul>
@@ -165,9 +165,48 @@ export default {
 }
 </script>
 
-<style scoped src="./dashboardListWidget.css"></style>
-
 <style scoped>
+.dashboard-list-widget {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	/* The card content box has no padding of its own; every decidiq-local
+	   dashboard widget therefore sits flush at gapTop 0, where shared-library
+	   widgets on the same dashboard inset by ~17px. Same fix as
+	   RunningProcessesWidget, applied to the whole class rather than the one
+	   widget where it happened to show. */
+	padding-block-start: 4px;
+}
+
+.dashboard-list-widget__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.dashboard-list-widget__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--color-border, #e0e0e0);
+	cursor: pointer;
+}
+
+.dashboard-list-widget__row:hover {
+	background: var(--color-background-hover, #f5f5f5);
+}
+
+/* The row is keyboard-focusable, so its focus must be VISIBLE (WCAG 2.4.7).
+   Without this the row could be tabbed to but not seen, which is worse than
+   not being reachable at all. */
+.dashboard-list-widget__row:focus-visible {
+	background: var(--color-background-hover, #f5f5f5);
+	outline: 2px solid var(--color-primary-element, #0082c9);
+	outline-offset: -2px;
+}
+
 .dashboard-list-widget__title {
 	font-weight: 600;
 	overflow: hidden;

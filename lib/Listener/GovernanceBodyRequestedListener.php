@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/governance-body-events/spec.md
+ * @spec openspec/changes/governance-body-events/specs/governance-body-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,7 +30,7 @@ namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Event\GovernanceBodyCreatedEvent;
 use OCA\Decidiq\Event\GovernanceBodyRequestedEvent;
-use OCA\Decidiq\Kernel\Contracts\GovernanceBodyCommandServiceInterface;
+use OCA\Decidiq\Service\GovernanceBodyCommandService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
@@ -42,19 +42,19 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/specs/governance-body-events/spec.md
+ * @spec openspec/changes/governance-body-events/specs/governance-body-events/spec.md
  */
 class GovernanceBodyRequestedListener implements IEventListener {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param GovernanceBodyCommandServiceInterface $commandService The idempotent upsert engine.
+	 * @param GovernanceBodyCommandService $commandService The idempotent upsert engine.
 	 * @param IEventDispatcher $dispatcher Dispatcher for the conclusion event.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly GovernanceBodyCommandServiceInterface $commandService,
+		private readonly GovernanceBodyCommandService $commandService,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
 	) {
@@ -67,38 +67,15 @@ class GovernanceBodyRequestedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/governance-body-events/spec.md
+	 * @spec openspec/changes/governance-body-events/specs/governance-body-events/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof GovernanceBodyRequestedEvent === false) {
 			return;
 		}
 
-		$result = $this->upsertBody(event: $event);
-		if ($result === null) {
-			return;
-		}
-
-		$this->answer(event: $event, result: $result);
-		$this->announce(event: $event, result: $result);
-
-	}//end handle()
-
-	/**
-	 * Create or match the requested body, or log why not.
-	 *
-	 * The producer sees isHandled() === false and decides what to do. Nothing
-	 * is rethrown: an exception out of handle() aborts the whole dispatch, so
-	 * an unrelated listener on the same event would stop running because this
-	 * one failed.
-	 *
-	 * @param GovernanceBodyRequestedEvent $event The command
-	 *
-	 * @return array{id: string, created: bool}|null The result, null on failure.
-	 */
-	private function upsertBody(GovernanceBodyRequestedEvent $event): ?array {
 		try {
-			return $this->commandService->upsert(
+			$result = $this->commandService->upsert(
 				sourceApp: $event->getSourceApp(),
 				externalReference: $event->getExternalReference(),
 				body: ($event->getAttributes() + [
@@ -110,6 +87,10 @@ class GovernanceBodyRequestedListener implements IEventListener {
 				members: $event->getMembers(),
 			);
 		} catch (Throwable $e) {
+			// The producer sees isHandled() === false and decides what to do.
+			// Nothing is rethrown: an exception out of handle() aborts the whole
+			// dispatch, so an unrelated listener on the same event would stop
+			// running because this one failed.
 			$this->logger->error(
 				'Decidiq: GovernanceBodyRequestedEvent not handled',
 				[
@@ -118,19 +99,9 @@ class GovernanceBodyRequestedListener implements IEventListener {
 					'exception' => $e,
 				]
 			);
-			return null;
+			return;
 		}//end try
-	}//end upsertBody()
 
-	/**
-	 * Write the result slots on the command and log that it was handled.
-	 *
-	 * @param GovernanceBodyRequestedEvent      $event  The command
-	 * @param array{id: string, created: bool} $result The upsert result
-	 *
-	 * @return void
-	 */
-	private function answer(GovernanceBodyRequestedEvent $event, array $result): void {
 		$event->setGovernanceBodyId($result['id']);
 		$event->setCreated($result['created']);
 		$event->setHandled(true);
@@ -144,17 +115,7 @@ class GovernanceBodyRequestedListener implements IEventListener {
 				'created' => $result['created'],
 			]
 		);
-	}//end answer()
 
-	/**
-	 * Announce the created or matched body to every listener.
-	 *
-	 * @param GovernanceBodyRequestedEvent      $event  The command
-	 * @param array{id: string, created: bool} $result The upsert result
-	 *
-	 * @return void
-	 */
-	private function announce(GovernanceBodyRequestedEvent $event, array $result): void {
 		$this->dispatcher->dispatchTyped(
 			new GovernanceBodyCreatedEvent(
 				governanceBodyId: $result['id'],
@@ -164,6 +125,7 @@ class GovernanceBodyRequestedListener implements IEventListener {
 				correlationId: $event->getCorrelationId(),
 			)
 		);
-	}//end announce()
+
+	}//end handle()
 
 }//end class

@@ -2,11 +2,11 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 
 <!--
- @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1
- @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.2
- @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
- @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.4
- @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.5
+ @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1
+ @spec openspec/changes/p2-agenda-management/tasks.md#task-4.2
+ @spec openspec/changes/p2-agenda-management/tasks.md#task-4.3
+ @spec openspec/changes/p2-agenda-management/tasks.md#task-4.4
+ @spec openspec/changes/p2-agenda-management/tasks.md#task-4.5
 -->
 <template>
 	<div
@@ -14,9 +14,7 @@
 		role="main"
 		data-testid="meeting-live"
 		:aria-label="t('decidiq', 'Live meeting view')">
-		<!-- The room screen: the same page in projector mode (live-meeting-shared-current-item) -->
-		<MeetingScreen v-if="roomView" :id="id" />
-		<NcLoadingIcon v-else-if="loading" :size="64" />
+		<NcLoadingIcon v-if="loading" :size="64" />
 
 		<template v-else>
 			<!-- Meeting header -->
@@ -30,28 +28,6 @@
 					:aria-label="t('decidiq', 'Back to meeting detail')"
 					@click="$router.push({ name: 'MeetingDetail', params: { id } })">
 					← {{ t('decidiq', 'Back') }}
-				</NcButton>
-				<NcButton
-					data-testid="meeting-live-room-screen"
-					:aria-label="t('decidiq', 'Open the room screen')"
-					@click="
-						$router.push({
-							name: 'LiveMeeting',
-							params: { id },
-							query: { view: 'screen' },
-						})
-					">
-					{{ t('decidiq', 'Room screen') }}
-				</NcButton>
-				<!-- platform-microsoft-365-calendar-and-teams (REQ-M365-005) -->
-				<NcButton
-					v-if="teamsJoinUrl"
-					variant="primary"
-					:href="teamsJoinUrl"
-					target="_blank"
-					rel="noopener noreferrer"
-					data-testid="meeting-live-teams-join">
-					{{ t('decidiq', 'Join in Microsoft Teams') }}
 				</NcButton>
 			</div>
 
@@ -202,44 +178,14 @@
 						{{ t('decidiq', 'Next phase') }}
 					</NcButton>
 				</template>
-
-				<NcButton
-					v-if="canTakeMinutes"
-					data-testid="meeting-live-record-decision"
-					:aria-label="
-						t('decidiq', 'Record a decision on {title}', {
-							title: activeItem.title,
-						})
-					"
-					@click="decisionOpen = true">
-					{{ t('decidiq', 'Record decision') }}
-				</NcButton>
-				<p
-					v-if="decisionRecorded"
-					class="live-meeting__decision-recorded"
-					role="status">
-					{{ t('decidiq', 'Decision recorded.') }}
-				</p>
-				<LiveDecisionDialog
-					v-if="decisionOpen"
-					:meetingId="id"
-					:item="activeItem"
-					@recorded="onDecisionRecorded"
-					@close="decisionOpen = false" />
 			</section>
 
 			<!-- Speaker queue (meeting-efficiency) -->
 			<SpeakerQueuePanel
 				v-if="activeItem"
 				:meetingId="id"
-				:currentItemId="activeItem.id"
 				:participants="participants"
-				:isChair="isChair"
-				:preload="publicSpeakers"
-				:markOutcome="isChair ? markSpeakerOutcome : null" />
-
-			<!-- Seats and the mandate swap (bodies-substitute-mandate-swap) -->
-			<SeatsPanel :meetingId="id" />
+				:isChair="isChair" />
 
 			<!-- Real-time minute taking (minutes-ui-v1) -->
 			<MinutesPanel
@@ -283,46 +229,26 @@
 
 <script>
 import { CnStatusBadge, CnTimelineStages } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
+import { getCurrentUser } from '@nextcloud/auth'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AgendaBuilder from '../components/AgendaBuilder.vue'
 import AgendaItemTimer from '../components/liveMeeting/AgendaItemTimer.vue'
 import MeetingCostPanel from '../components/liveMeeting/MeetingCostPanel.vue'
-import MeetingScreen from '../components/liveMeeting/MeetingScreen.vue'
-import SeatsPanel from '../components/liveMeeting/SeatsPanel.vue'
 import SpeakerQueuePanel from '../components/liveMeeting/SpeakerQueuePanel.vue'
 import MinutesPanel from '../components/minutesEditor/MinutesPanel.vue'
 import AdoptConsentAgendaDialog from '../dialogs/AdoptConsentAgendaDialog.vue'
-import LiveDecisionDialog from '../dialogs/LiveDecisionDialog.vue'
-import {
-	markSpeakingOutcome,
-	queuePreloadFor,
-} from '../services/speakingRequestApi.js'
 import { useObjectStore } from '../store/store.js'
-import {
-	AGENDA_PHASE_STAGES,
-	canAdvancePhase,
-	phaseOf,
-} from '../utils/agendaPhase.js'
-import {
-	formalityUrl,
-	isPendingFormality,
-	pendingFormalities,
-} from '../utils/formalities.js'
-import {
-	FOLLOW_INTERVAL_MS,
-	runsTheMeeting,
-	sharedCurrentItemId,
-} from '../utils/liveMeeting.js'
-import { references } from '../utils/objectRelations.js'
-import { teamsJoinUrl } from '../utils/teamsMeeting.js'
 
-// The phase reads the declared `phase` (agenda-item-phase-is-declared), with
-// the legacy `status` as a fallback; shared with the agenda item page.
-const BOB_STAGES = AGENDA_PHASE_STAGES
+const BOB_STAGES = [
+	{ id: 'beeldvorming', label: 'Beeldvorming' },
+	{ id: 'oordeelsvorming', label: 'Oordeelsvorming' },
+	{ id: 'besluitvorming', label: 'Besluitvorming' },
+]
+
+const BOB_FINAL = 'completed'
 
 /**
- * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1
+ * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1
  */
 export default {
 	name: 'LiveMeeting',
@@ -338,9 +264,6 @@ export default {
 		AgendaItemTimer,
 		SpeakerQueuePanel,
 		MeetingCostPanel,
-		LiveDecisionDialog,
-		MeetingScreen,
-		SeatsPanel,
 	},
 
 	props: {
@@ -357,9 +280,6 @@ export default {
 		return {
 			loading: true,
 			activeItemId: null,
-			// Approved public speakers of the current item, for the speaker
-			// queue (inspreekrecht-plenair REQ-INS-009).
-			publicSpeakers: null,
 			advancingBob: false,
 			processingHamerstukken: false,
 			confirmHamerstukken: false,
@@ -368,13 +288,6 @@ export default {
 			// (30s/60s) when notify_push is unavailable, so the page
 			// works on stacks with or without the WebSocket sidecar.
 			liveSubs: [],
-			// The caller's roles in this meeting, from GET /api/meetings/{id}/my-roles
-			// (live-meeting-shared-current-item): the participant relation the old
-			// check read is written by no screen.
-			myRoles: null,
-			followTimer: null,
-			decisionOpen: false,
-			decisionRecorded: false,
 		}
 	},
 
@@ -386,19 +299,9 @@ export default {
 		// LiveMeeting copied data into local state in fetchData(),
 		// which made the page non-reactive to live updates: the plugin
 		// updated the store cache but the local copy never re-read.
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		meeting() {
 			return this.objectStore.objects?.meeting?.[this.id] ?? {}
-		},
-
-		/**
-		 * The Teams join address of the meeting, or '' (platform-microsoft-365-calendar-and-teams).
-		 *
-		 * @return {string} The join address.
-		 * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/specs/microsoft-365-work/spec.md#requirement-req-m365-005-members-join-the-teams-meeting-from-decidiq
-		 */
-		teamsJoinUrl() {
-			return teamsJoinUrl(this.meeting)
 		},
 
 		/**
@@ -411,7 +314,7 @@ export default {
 		 * where OpenRegister materialised the link into `@self.relations` but the
 		 * scalar property was not round-tripped.
 		 *
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1
 		 */
 		allItems() {
 			const collection = this.objectStore.collections?.['agenda-item'] ?? []
@@ -423,23 +326,12 @@ export default {
 			)
 		},
 
-		/**
-		 * The members of the meeting's body. Participant has no meeting field;
-		 * it names its body (governanceBody), so the meeting's body scopes it.
-		 * The old meeting relation stays as a fallback for older records.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-004-speeches-and-questions-are-logged-per-item
-		 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		participants() {
 			const collection = this.objectStore.collections?.participant ?? []
-			const bodyId =
-				this.meeting?.governanceBody
-				?? this.meeting?.['@self']?.relations?.governanceBody
 			return collection.filter(
 				(p) =>
-					(bodyId
-						&& (p?.governanceBody === bodyId || references(p, bodyId)))
-					|| p?.['@self']?.relations?.meeting === this.id
+					p?.['@self']?.relations?.meeting === this.id
 					|| p?.relations?.meeting === this.id,
 			)
 		},
@@ -460,29 +352,40 @@ export default {
 			return Number.isFinite(rate) && rate > 0 ? rate : 0
 		},
 
-		/**
-		 * The chair, secretary or an admin runs the live meeting: activates
-		 * items, advances phases and records decisions. Asked of the server
-		 * (GET /api/meetings/{id}/my-roles), the same answer the live decision
-		 * endpoint's guard gives.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
-		 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		isChair() {
-			return runsTheMeeting(this.myRoles)
+			const currentUser = getCurrentUser()
+			if (!currentUser) return false
+			// nextcloudUserId is the canonical link (ParticipantResolver);
+			// owner is the legacy fallback for pre-migration records.
+			return this.participants.some(
+				(p) =>
+					(p.nextcloudUserId === currentUser.uid
+						|| (!p.nextcloudUserId && p.owner === currentUser.uid))
+					&& p.role === 'chair',
+			)
 		},
 
 		/**
-		 * Whether the caller may take live minutes and record decisions:
-		 * secretary, chair or admin, as the server answers.
+		 * Whether the current user may take live minutes: secretary (the
+		 * spec's primary actor), chair, or NC admin — mirrors the backend
+		 * chair/secretary/admin guard on the minutes endpoints.
 		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-003-a-decision-is-recorded-when-it-is-taken
+		 * @spec openspec/specs/resolution-minutes/spec.md
 		 */
 		canTakeMinutes() {
-			return runsTheMeeting(this.myRoles)
+			const currentUser = getCurrentUser()
+			if (!currentUser) return false
+			if (currentUser.isAdmin) return true
+			return this.participants.some(
+				(p) =>
+					(p.nextcloudUserId === currentUser.uid
+						|| (!p.nextcloudUserId && p.owner === currentUser.uid))
+					&& ['chair', 'secretary'].includes(p.role),
+			)
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.3 */
 		bobStages() {
 			return BOB_STAGES.map((s) => ({
 				...s,
@@ -490,65 +393,25 @@ export default {
 			}))
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.4 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.4 */
 		hamerstukken() {
-			return pendingFormalities(this.allItems)
+			return this.allItems.filter((i) => (i.tags ?? []).includes('hamerstuk'))
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		regularItems() {
 			return this.allItems
-				.filter((i) => !isPendingFormality(i))
+				.filter((i) => !(i.tags ?? []).includes('hamerstuk'))
 				.sort((a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0))
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.2 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.2 */
 		activeItem() {
 			return this.allItems.find((i) => i.id === this.activeItemId) ?? null
 		},
-
-		/**
-		 * The page shows the room screen instead of the chair's controls
-		 * (?view=screen), for the projector in the room.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-002-a-room-screen-shows-the-current-item-and-vote
-		 */
-		roomView() {
-			return this.$route?.query?.view === 'screen'
-		},
-
-		/**
-		 * The current item as saved on the meeting.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
-		 */
-		sharedItemId() {
-			return sharedCurrentItemId(this.meeting)
-		},
 	},
 
-	watch: {
-		/**
-		 * Follow the item the chair made current.
-		 *
-		 * @param {?string} itemId The shared current item.
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
-		 */
-		sharedItemId(itemId) {
-			if (itemId) this.activeItemId = itemId
-		},
-
-		/**
-		 * Read the approved public speakers of the item that became current.
-		 *
-		 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
-		 */
-		activeItemId() {
-			this.loadPublicSpeakers()
-		},
-	},
-
-	/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
+	/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 	async created() {
 		await this.fetchData()
 
@@ -572,16 +435,6 @@ export default {
 		this.liveSubs.push(await this.objectStore.subscribe('meeting', this.id))
 		this.liveSubs.push(await this.objectStore.subscribe('agenda-item'))
 		this.liveSubs.push(await this.objectStore.subscribe('participant'))
-
-		// Everyone follows the chair's current item within seconds
-		// (live-meeting-shared-current-item): the live-update fallback polls
-		// objects only every 60 s, so the meeting is re-read here.
-		this.activeItemId = sharedCurrentItemId(this.meeting) ?? this.activeItemId
-		await this.fetchMyRoles()
-		this.followTimer = setInterval(
-			() => this.followMeeting(),
-			FOLLOW_INTERVAL_MS,
-		)
 	},
 
 	/** @spec exclude lifecycle teardown; only unsubscribes the live-update handles created in created() */
@@ -591,136 +444,43 @@ export default {
 		for (const handle of this.liveSubs) {
 			try {
 				this.objectStore.unsubscribe(handle)
-			} catch {
+			} catch (e) {
 				// best-effort cleanup
 			}
 		}
 		this.liveSubs = []
-		if (this.followTimer) {
-			clearInterval(this.followTimer)
-			this.followTimer = null
-		}
 	},
 
 	methods: {
 		/**
-		 * Read the approved public speakers of the current item, so the queue
-		 * can place them. Only staff of an opened meeting get them; for
-		 * anyone else the queue stays as it was.
-		 *
-		 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
-		 */
-		async loadPublicSpeakers() {
-			const itemId = this.activeItemId
-			const preload = await queuePreloadFor(
-				{ ...this.meeting, id: this.id },
-				itemId,
-				this.t('decidiq', 'Public speaker'),
-				Date.now(),
-			)
-			if (itemId === this.activeItemId) this.publicSpeakers = preload
-		},
-
-		/**
-		 * Record a public speaker's outcome on their speaking request.
-		 *
-		 * @param {string} requestId The speaking request.
-		 * @param {'spoke'|'no-show'} outcome The outcome.
-		 * @return {Promise<object>} The updated request.
-		 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
-		 */
-		markSpeakerOutcome(requestId, outcome) {
-			return markSpeakingOutcome(requestId, outcome)
-		},
-
-		/**
 		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.3
 		 */
 		currentBobStageIndex(item) {
-			const idx = BOB_STAGES.findIndex((s) => s.id === phaseOf(item))
+			const status = item?.status ?? 'beeldvorming'
+			const idx = BOB_STAGES.findIndex((s) => s.id === status)
 			return idx === -1 ? 0 : idx
 		},
 
 		/**
 		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.3
 		 */
 		canAdvanceBob(item) {
-			return canAdvancePhase(item)
+			return item?.status !== BOB_FINAL && item?.itemType !== 'informational'
 		},
 
 		/**
 		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.2
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.2
 		 */
-		async activateItem(item) {
+		activateItem(item) {
 			this.activeItemId = item.id
-			if (!this.isChair) return
-			// The server saves it on the meeting (chair, secretary or admin
-			// only), so members and the room screen follow.
-			try {
-				await fetch(
-					generateUrl(`/apps/decidiq/api/agendas/${this.id}/current-item`),
-					{
-						method: 'PUT',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ agendaItem: item.id }),
-					},
-				)
-			} catch (e) {
-				// eslint-disable-next-line no-console
-				console.error('Error saving the current agenda item:', e)
-			}
-		},
-
-		/**
-		 * Re-read the meeting so this screen follows the current item.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
-		 */
-		async followMeeting() {
-			try {
-				await this.objectStore.fetchObject('meeting', this.id)
-			} catch {
-				// The next tick tries again.
-			}
-		},
-
-		/**
-		 * Ask the server which roles the caller holds in this meeting.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
-		 */
-		async fetchMyRoles() {
-			try {
-				const response = await fetch(
-					generateUrl(`/apps/decidiq/api/meetings/${this.id}/my-roles`),
-					{ headers: { requesttoken: OC.requestToken } },
-				)
-				this.myRoles = response.ok ? await response.json() : null
-			} catch {
-				this.myRoles = null
-			}
-		},
-
-		/**
-		 * The decision dialog saved a decision on the current item.
-		 *
-		 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-003-a-decision-is-recorded-when-it-is-taken
-		 */
-		onDecisionRecorded() {
-			this.decisionOpen = false
-			this.decisionRecorded = true
 		},
 
 		/**
 		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.3
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.3
 		 */
 		async advanceBobPhase(item) {
 			this.advancingBob = true
@@ -735,20 +495,18 @@ export default {
 					},
 				)
 				if (!response.ok) {
-					// eslint-disable-next-line no-console
 					console.error('Failed to advance BOB phase')
 					return
 				}
 				await this.refreshItems()
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error('Error advancing BOB phase:', e)
 			} finally {
 				this.advancingBob = false
 			}
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.4 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.4 */
 		async processHamerstukken() {
 			this.processingHamerstukken = true
 			this.confirmHamerstukken = false
@@ -763,13 +521,11 @@ export default {
 					},
 				)
 				if (!response.ok) {
-					// eslint-disable-next-line no-console
 					console.error('Failed to process hamerstukken:', response.status)
 					return
 				}
 				await this.refreshItems()
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error('Error processing hamerstukken:', e)
 			} finally {
 				this.processingHamerstukken = false
@@ -778,32 +534,19 @@ export default {
 
 		/**
 		 * @param item
-		 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.4
+		 * @spec openspec/changes/p2-agenda-management/tasks.md#task-4.4
 		 */
 		async removeFromHamerstukken(item) {
+			const tags = (item.tags ?? []).filter((t) => t !== 'hamerstuk')
 			try {
-				const response = await fetch(
-					OC.generateUrl(formalityUrl(this.id, item.id)),
-					{
-						method: 'PUT',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({ isFormality: false }),
-					},
-				)
-				if (!response.ok) {
-					throw new Error(`HTTP ${response.status}`)
-				}
+				await this.objectStore.saveObject('agenda-item', { ...item, tags })
 				await this.refreshItems()
 			} catch (e) {
-				// eslint-disable-next-line no-console
-				console.error('Error taking the formality mark off:', e)
+				console.error('Error removing hamerstuk tag:', e)
 			}
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		async fetchData() {
 			// Trigger initial fetches to populate the shared store cache.
 			// We deliberately don't assign results to local state — the
@@ -841,7 +584,6 @@ export default {
 				// panel renders a no-rate hint when the body / rate is absent.
 				await this.fetchGovernanceBody()
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error('Error fetching live meeting data:', e)
 			} finally {
 				this.loading = false
@@ -862,12 +604,11 @@ export default {
 			try {
 				await this.objectStore.fetchObject('governance-body', bodyId)
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error('Error fetching governance body:', e)
 			}
 		},
 
-		/** @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-4.1 */
+		/** @spec openspec/changes/p2-agenda-management/tasks.md#task-4.1 */
 		async refreshItems() {
 			try {
 				// Same dialect as fetchData() — see the note there on why the
@@ -877,7 +618,6 @@ export default {
 					_limit: 200,
 				})
 			} catch (e) {
-				// eslint-disable-next-line no-console
 				console.error('Error refreshing items:', e)
 			}
 		},

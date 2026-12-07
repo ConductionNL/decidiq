@@ -9,7 +9,7 @@
  * @category Controller
  * @package  OCA\Decidiq\Controller
  *
- * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+ * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,10 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
+use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Service\DecisionLifecycleService;
 use OCA\Decidiq\Service\DecisionPublicationService;
-use OCA\Decidiq\Service\DecisionWithdrawFlow;
 use OCA\Decidiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -33,7 +32,6 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -46,10 +44,9 @@ use Psr\Log\LoggerInterface;
  * and validates outcome/publication state before persisting — preventing the
  * frontend-only guard bypass described in OWASP A01:2021 / ADR-005.
  *
- * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+ * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
  */
 class DecisionController extends Controller {
-	use GovernanceControllerTrait;
 
 	/**
 	 * Owns the server-side publication pipeline (load, validate, persist, activity).
@@ -58,44 +55,30 @@ class DecisionController extends Controller {
 	 */
 	private readonly DecisionPublicationService $publicationService;
 
-
 	/**
 	 * Constructor for DecisionController.
 	 *
 	 * @param IRequest $request The HTTP request
-	 * @param ContainerInterface $container DI container (lazy-loads OpenRegister services and the withdraw flow)
+	 * @param ContainerInterface $container DI container (lazy-loads OpenRegister services for publication)
 	 * @param IUserSession $userSession The current user session
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param LoggerInterface $logger The logger (handed to the publication service)
-	 * @param DecisionLifecycleServiceInterface $lifecycleService Guarded decision state machine
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param DecisionLifecycleService $lifecycleService Guarded decision state machine
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
 	 */
 	public function __construct(
 		IRequest $request,
-		private ContainerInterface $container,
+		ContainerInterface $container,
 		private IUserSession $userSession,
 		private IGroupManager $groupManager,
 		LoggerInterface $logger,
-		private DecisionLifecycleServiceInterface $lifecycleService,
-		private readonly ?IL10N $l10n=null,
+		private DecisionLifecycleService $lifecycleService,
 	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 		$this->publicationService = new DecisionPublicationService(container: $container, logger: $logger);
 
 	}//end __construct()
-
-	/**
-	 * A refusal in the reader's language.
-	 *
-	 * @param string $text The English source.
-	 *
-	 * @return string The translated text, or the source without a translator.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Apply a lifecycle transition to a decision.
@@ -149,7 +132,10 @@ class DecisionController extends Controller {
 		);
 
 		if ($result['success'] === false) {
-			return $this->refused(result: $result);
+			return new JSONResponse(
+				['message' => $result['message']],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
 		}
 
 		return new JSONResponse($result);
@@ -214,7 +200,10 @@ class DecisionController extends Controller {
 		$result = $this->lifecycleService->getAvailableTransitions(decisionId: $decisionId);
 
 		if ($result['success'] === false) {
-			return $this->refused(result: $result, status: Http::STATUS_NOT_FOUND);
+			return new JSONResponse(
+				['message' => $result['message']],
+				Http::STATUS_NOT_FOUND
+			);
 		}
 
 		return new JSONResponse($result);
@@ -256,7 +245,7 @@ class DecisionController extends Controller {
 	 * in-body `isAdmin()` check is kept as defence in depth for any non-HTTP
 	 * caller that bypasses the middleware.
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-6.2
+	 * @spec openspec/changes/p2-minutes-and-decisions/tasks.md#task-6.2
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function publish(string $decisionId): JSONResponse {
@@ -271,7 +260,7 @@ class DecisionController extends Controller {
 		// Only administrators may publish decisions (OWASP A01 — Broken Access Control).
 		if ($this->groupManager->isAdmin($user->getUID()) === false) {
 			return new JSONResponse(
-				['message' => $this->translate(text: 'Forbidden: only administrators may publish decisions.')],
+				['message' => 'Forbidden: only administrators may publish decisions.'],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -286,45 +275,4 @@ class DecisionController extends Controller {
 
 		return new JSONResponse($result['data'], $result['status']);
 	}//end publish()
-
-	/**
-	 * Withdraw a decision, keeping its original outcome readable beside the withdrawal.
-	 *
-	 * Body: `withdrawnBy` (`bestuursorgaan` or `belanghebbende`) and `reason`.
-	 * Administrators only, as publishing is: a withdrawal changes what people
-	 * may rely on, so it is not open to every authenticated user. The
-	 * withdrawal itself runs through DecisionWithdrawFlow: the declared
-	 * `lifecycle → withdrawn` edge, the chair gate when the body's policy
-	 * restricts it, OpenRegister RBAC and the hash-chained audit entry.
-	 *
-	 * @param string $decisionId The decision.
-	 *
-	 * @return JSONResponse The withdrawn decision, or the refusal.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-005)
-	 */
-	#[AuthorizedAdminSetting(AdminSettings::class)]
-	public function withdraw(string $decisionId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Forbidden: only administrators may withdraw decisions.')], Http::STATUS_FORBIDDEN);
-		}
-
-		$result = $this->container->get(DecisionWithdrawFlow::class)->withdraw(
-			decisionId: $decisionId,
-			withdrawnBy: (string)$this->request->getParam('withdrawnBy', ''),
-			reason: (string)$this->request->getParam('reason', ''),
-			currentUserId: $user->getUID()
-		);
-
-		if ($result['success'] === false) {
-			return new JSONResponse(['message' => $result['message']], Http::STATUS_UNPROCESSABLE_ENTITY);
-		}
-
-		return new JSONResponse($result);
-	}//end withdraw()
 }//end class

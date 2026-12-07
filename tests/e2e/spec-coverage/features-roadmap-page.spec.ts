@@ -14,6 +14,8 @@
  * their own org-mode-conditional nav rows. Then asserts the real
  * roadmap surface: the "Features" heading and the "Show roadmap" /
  * "Suggest feature" CTAs.
+ *
+ * @e2e openspec/specs/dashboard/spec.md#view-the-features-and-roadmap-page
  */
 import type { Page } from '@playwright/test'
 
@@ -55,10 +57,7 @@ async function appNavClick(
 	await dismissSupportDialog(page)
 }
 
-// No e2e citation on purpose. No canonical spec describes this page as it
-// ships: app-navigation REQ-NAV-010 still lists FeaturesRoadmapMenu under
-// menu-layout.json#removals, but that list is empty by decision and the
-// footer entry stays. The spec fix is tracked in decidiq#1277.
+// @e2e openspec/specs/dashboard/spec.md#view-the-features-and-roadmap-page
 test('Features & roadmap: app-scoped nav lands on the roadmap surface', async ({
 	page,
 }) => {
@@ -83,10 +82,7 @@ test('Features & roadmap: app-scoped nav lands on the roadmap surface', async ({
 	await expect(suggest).toHaveAttribute('href', /github\.com\/.*\/issues\/new/)
 })
 
-// No e2e citation on purpose. No canonical spec describes this page as it
-// ships: app-navigation REQ-NAV-010 still lists FeaturesRoadmapMenu under
-// menu-layout.json#removals, but that list is empty by decision and the
-// footer entry stays. The spec fix is tracked in decidiq#1277.
+// @e2e openspec/specs/dashboard/spec.md#view-the-features-and-roadmap-page
 test('Features & roadmap: no decidiq-origin console error or 500 on load', async ({
 	page,
 }) => {

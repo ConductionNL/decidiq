@@ -27,14 +27,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
-use OCA\Decidiq\Exception\ParticipationValidationException;
-use OCA\Decidiq\Exception\ParticipationWindowClosedException;
-use OCA\Decidiq\Kernel\Contracts\BudgetVotingServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -47,14 +40,13 @@ use RuntimeException;
  *
  * @spec openspec/specs/citizen-participation/spec.md
  */
-class BudgetVotingService implements BudgetVotingServiceInterface {
+class BudgetVotingService {
 	/**
 	 * Constructor for BudgetVotingService.
 	 *
 	 * @param ParticipationLifecycleService $lifecycleService Status/deadline guards
 	 * @param AdvisoryVoteService $advisoryVoteService Advisory citizen-vote tally machinery
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -64,20 +56,8 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		private readonly ParticipationLifecycleService $lifecycleService,
 		private readonly AdvisoryVoteService $advisoryVoteService,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Translate a refusal, falling back to the English source.
-	 *
-	 * @param string $text The English source string.
-	 *
-	 * @return string The refusal in the reader's language.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -101,7 +81,15 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
+		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
+			return $saved->jsonSerialize();
+		}
+
+		if (is_array($saved) === true) {
+			return $saved;
+		}
+
+		return $fallback;
 	}//end normaliseSaved()
 
 	/**
@@ -119,13 +107,10 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created BudgetProposal object.
 	 *
-	 * @throws RuntimeException When the round is missing.
-	 * @throws ParticipationWindowClosedException When the round is not accepting proposals (HTTP 400).
-	 * @throws ParticipationValidationException When the amount is not positive or exceeds the round (HTTP 422).
-	 * @throws InvalidArgumentException When the title is empty.
+	 * @throws RuntimeException When the round is missing or not accepting proposals.
+	 * @throws InvalidArgumentException When the amount is invalid.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
-	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
 	public function submitProposal(
 		string $budgetId,
@@ -137,28 +122,28 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	): array {
 		$title = trim($title);
 		if ($title === '') {
-			throw new InvalidArgumentException($this->translate(text: 'Proposal title must not be empty'));
+			throw new InvalidArgumentException('Proposal title must not be empty');
 		}
 
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, register: 'decidiq', schema: 'participatory-budget');
 		if ($roundEntity === null) {
-			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
+			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
 		}
 
 		$round = $roundEntity->jsonSerialize();
 
 		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
-			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
+			throw new RuntimeException('This budget round is not open for proposal submission');
 		}
 
 		if ($requested <= 0) {
-			throw new ParticipationValidationException(message: 'requestedAmount must be a positive number');
+			throw new InvalidArgumentException('requestedAmount must be a positive number');
 		}
 
 		$total = (float)($round['totalAmount'] ?? 0);
 		if ($total > 0 && $requested > $total) {
-			throw new ParticipationValidationException(message: 'requestedAmount exceeds the round total amount');
+			throw new InvalidArgumentException('requestedAmount exceeds the round total amount');
 		}
 
 		$proposal = [
@@ -169,12 +154,6 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			'status' => 'submitted',
 			'votesFor' => 0,
 			'votesAgainst' => 0,
-			// The schema's own reference to the round. `relations` below is not a
-			// BudgetProposal property: OpenRegister keeps it only until the next
-			// save, and validateProposal() saves the proposal again. Without this
-			// field castAdvisoryVote() could not find the round after validation
-			// and refused every vote as "voting is closed".
-			'participatoryBudget' => $budgetId,
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'participatory-budget', 'id' => $budgetId],
 			],
@@ -184,10 +163,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			$proposal['category'] = $category;
 		}
 
-		$saved = $objectService->saveObject(
-			object: $proposal,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'budget-proposal', object: $proposal);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
 	}//end submitProposal()
@@ -209,14 +185,14 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 */
 	public function validateProposal(string $proposalId, bool $approve): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		$entity = $objectService->find(id: $proposalId, register: 'decidiq', schema: 'budget-proposal');
 		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
+			throw new RuntimeException("BudgetProposal {$proposalId} not found");
 		}
 
 		$proposal = $entity->jsonSerialize();
 		if ((string)($proposal['status'] ?? '') !== 'submitted') {
-			throw new InvalidArgumentException($this->translate(text: 'Only a submitted proposal can be validated or rejected'));
+			throw new InvalidArgumentException('Only a submitted proposal can be validated or rejected');
 		}
 
 		$proposal['status'] = 'rejected';
@@ -224,10 +200,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 			$proposal['status'] = 'validated';
 		}
 
-		$saved = $objectService->saveObject(
-			object: $proposal,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'budget-proposal', object: $proposal);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
 	}//end validateProposal()
@@ -248,24 +221,23 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 *
 	 * @return array<string, mixed> ['vote' => ..., 'votesFor' => int, 'votesAgainst' => int].
 	 *
-	 * @throws RuntimeException When the proposal is missing or not validated.
-	 * @throws ParticipationWindowClosedException When the round cannot be established or is not in its voting window (HTTP 400).
+	 * @throws RuntimeException When the proposal/round is missing, closed, or not validated.
 	 * @throws InvalidArgumentException When the value is invalid.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/voting-system/spec.md
-	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
+	 * @spec openspec/changes/participation-and-engagement-authorization-guard/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
 	public function castAdvisoryVote(string $proposalId, string $voterId, string $value): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		$entity = $objectService->find(id: $proposalId, register: 'decidiq', schema: 'budget-proposal');
 		if ($entity === null) {
-			throw new RuntimeException($this->translate(text: 'The budget proposal was not found.'));
+			throw new RuntimeException("BudgetProposal {$proposalId} not found");
 		}
 
 		$proposal = $entity->jsonSerialize();
 		if ((string)($proposal['status'] ?? '') !== 'validated') {
-			throw new RuntimeException($this->translate(text: 'Only validated proposals can be voted on'));
+			throw new RuntimeException('Only validated proposals can be voted on');
 		}
 
 		// The voting-window guard FAILS CLOSED. Both of these used to be silent
@@ -278,17 +250,17 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		// established" is not "the round is open".
 		$budgetId = $this->resolveBudgetId(proposal: $proposal);
 		if ($budgetId === null) {
-			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
+			throw new RuntimeException('Voting is closed for this budget round');
 		}
 
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, register: 'decidiq', schema: 'participatory-budget');
 		if ($roundEntity === null) {
-			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
+			throw new RuntimeException('Voting is closed for this budget round');
 		}
 
 		$round = $roundEntity->jsonSerialize();
 		if ($this->lifecycleService->budgetAcceptsVotes(round: $round) === false) {
-			throw new ParticipationWindowClosedException(message: $this->translate(text: 'Voting is closed for this budget round'));
+			throw new RuntimeException('Voting is closed for this budget round');
 		}
 
 		return $this->advisoryVoteService->applyAdvisoryTally(proposalId: $proposalId, voterId: $voterId, value: $value);
@@ -313,9 +285,9 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 */
 	public function calculateAllocation(string $budgetId): array {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$roundEntity = $objectService->find(id: $budgetId, register: 'decidiq', schema: 'participatory-budget');
 		if ($roundEntity === null) {
-			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
+			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
 		}
 
 		$round = $roundEntity->jsonSerialize();
@@ -323,7 +295,22 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 
 		$proposals = $this->fetchValidatedProposals(budgetId: $budgetId);
 
-		usort($proposals, static fn (array $a, array $b): int => self::compareProposals(a: $a, b: $b));
+		usort(
+			$proposals,
+			static function (array $a, array $b): int {
+				$forCmp = ((int)($b['votesFor'] ?? 0) <=> (int)($a['votesFor'] ?? 0));
+				if ($forCmp !== 0) {
+					return $forCmp;
+				}
+
+				$againstCmp = ((int)($a['votesAgainst'] ?? 0) <=> (int)($b['votesAgainst'] ?? 0));
+				if ($againstCmp !== 0) {
+					return $againstCmp;
+				}
+
+				return ((float)($a['requestedAmount'] ?? 0) <=> (float)($b['requestedAmount'] ?? 0));
+			}
+		);
 
 		$allocated = 0.0;
 		$ranked = [];
@@ -337,8 +324,10 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 
 			$proposalId = (string)($proposal['id'] ?? $proposal['uuid'] ?? '');
 
-			if ($funded === true) {
-				$this->persistAward(objectService: $objectService, proposal: $proposal);
+			// Persist the award decision on the proposal.
+			if ($funded === true && $proposalId !== '') {
+				$proposal['status'] = 'awarded';
+				$objectService->saveObject(register: 'decidiq', schema: 'budget-proposal', object: $proposal);
 			}
 
 			$ranked[] = [
@@ -361,52 +350,6 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		];
 
 	}//end calculateAllocation()
-
-	/**
-	 * Ranking order: most votes for first, then fewest votes against, then the smallest request.
-	 *
-	 * @param array<string, mixed> $a A proposal.
-	 * @param array<string, mixed> $b Another proposal.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/specs/citizen-participation/spec.md
-	 */
-	private static function compareProposals(array $a, array $b): int {
-		$forCmp = ((int)($b['votesFor'] ?? 0) <=> (int)($a['votesFor'] ?? 0));
-		if ($forCmp !== 0) {
-			return $forCmp;
-		}
-
-		$againstCmp = ((int)($a['votesAgainst'] ?? 0) <=> (int)($b['votesAgainst'] ?? 0));
-		if ($againstCmp !== 0) {
-			return $againstCmp;
-		}
-
-		return ((float)($a['requestedAmount'] ?? 0) <=> (float)($b['requestedAmount'] ?? 0));
-	}//end compareProposals()
-
-	/**
-	 * Persist the award decision on a funded proposal that has an id.
-	 *
-	 * @param object               $objectService OpenRegister's object service.
-	 * @param array<string, mixed> $proposal      The funded proposal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/citizen-participation/spec.md
-	 */
-	private function persistAward(object $objectService, array $proposal): void {
-		if ((string)($proposal['id'] ?? $proposal['uuid'] ?? '') === '') {
-			return;
-		}
-
-		$proposal['status'] = 'awarded';
-		$objectService->saveObject(
-			object: $proposal,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-		);
-	}//end persistAward()
 
 	/**
 	 * Fetch all validated/awarded proposals for a round.

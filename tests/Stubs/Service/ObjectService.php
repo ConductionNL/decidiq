@@ -41,9 +41,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IUser;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Stub for ObjectService, in signature parity with production.
@@ -92,9 +89,13 @@ abstract class ObjectService {
 	 */
 	abstract public function find(
 		int|string $id,
-		?ObjectFindOptions $options = null,
+		?array $_extend = [],
+		bool $files = false,
+		Register|string|int|null $register = null,
+		Schema|string|int|null $schema = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true
+		bool $_multitenancy = true,
+		bool $_render = true,
 	): ?ObjectEntity;
 
 	/**
@@ -131,9 +132,16 @@ abstract class ObjectService {
 	 */
 	abstract public function saveObject(
 		array|ObjectEntity $object,
-		ObjectSaveOptions $options = new ObjectSaveOptions(),
+		?array $extend = [],
+		Register|string|int|null $register = null,
+		Schema|string|int|null $schema = null,
+		?string $uuid = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true
+		bool $_multitenancy = true,
+		bool $silent = false,
+		?array $uploadedFiles = null,
+		?IUser $currentUser = null,
+		bool $failIfExists = false,
 	): ObjectEntity;
 
 	/**
@@ -153,10 +161,13 @@ abstract class ObjectService {
 	 * @return bool
 	 */
 	abstract public function deleteObject(
-		ObjectDeletion $deletion,
+		string $uuid,
+		Register|string|int|null $register = null,
+		Schema|string|int|null $schema = null,
 		bool $_rbac = true,
 		bool $_multitenancy = true,
-		bool $_retentionSweep = false
+		bool $_retentionSweep = false,
+		?IUser $currentUser = null,
 	): bool;
 
 }//end class

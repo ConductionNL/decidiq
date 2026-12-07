@@ -165,7 +165,7 @@
 						v-if="(node.item.files || []).length > 0"
 						class="agenda-builder__item-attachments"
 						:aria-label="
-							n('decidiq', '{n} attachment', '{n} attachments', (node.item.files || []).length, {
+							t('decidiq', '{n} attachment(s)', {
 								n: (node.item.files || []).length,
 							})
 						">
@@ -177,7 +177,7 @@
 						v-if="coiCount(node.item) > 0"
 						class="agenda-builder__item-coi"
 						:aria-label="
-							n('decidiq', '{n} conflict of interest declaration', '{n} conflict of interest declarations', coiCount(node.item), {
+							t('decidiq', '{n} conflict of interest declaration(s)', {
 								n: coiCount(node.item),
 							})
 						">
@@ -389,7 +389,6 @@ import {
 } from '../services/agendaRules.js'
 import { fetchRecurringAgendaItems } from '../services/recurringAgendaItems.js'
 import { useObjectStore } from '../store/store.js'
-import { saveOrThrow } from '../utils/saveOrThrow.js'
 
 /**
  * @spec openspec/specs/agenda-management/spec.md
@@ -652,7 +651,7 @@ export default {
 				0,
 			)
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					title: payload.title,
 					itemType: payload.itemType,
 					estimatedDuration: payload.estimatedDuration,
@@ -695,7 +694,7 @@ export default {
 		 */
 		async assignSpokesperson(item, participant) {
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					...item,
 					relations: {
 						...(item.relations ?? {}),
@@ -718,7 +717,7 @@ export default {
 			try {
 				const relations = { ...(item.relations ?? {}) }
 				delete relations.spokesperson
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					...item,
 					relations,
 				})
@@ -793,7 +792,7 @@ export default {
 				if (!src) continue
 
 				try {
-					await saveOrThrow(this.objectStore, 'agenda-item', {
+					await this.objectStore.saveObject('agenda-item', {
 						title: src.title,
 						itemType: src.itemType,
 						estimatedDuration: src.estimatedDuration,
@@ -823,7 +822,7 @@ export default {
 			const nextOrder =
 				this.localItems.filter((i) => i.status !== 'voorstel').length + 1
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					...item,
 					status: null,
 					orderNumber: nextOrder,
@@ -840,7 +839,7 @@ export default {
 		 */
 		async rejectProposal(item) {
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					...item,
 					status: 'rejected',
 				})
@@ -860,7 +859,7 @@ export default {
 		 */
 		async submitProposal(payload) {
 			try {
-				await saveOrThrow(this.objectStore, 'agenda-item', {
+				await this.objectStore.saveObject('agenda-item', {
 					title: payload.title,
 					description: payload.description,
 					status: 'voorstel',

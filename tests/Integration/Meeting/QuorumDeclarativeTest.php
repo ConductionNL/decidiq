@@ -31,10 +31,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Integration\Meeting;
 
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Integration tests for quorum declarative schema on Meeting.
@@ -247,7 +243,8 @@ class QuorumDeclarativeTest extends TestCase {
 					'bodyType' => 'legislative',
 					'domain' => 'test',
 				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'governance-body'))
+				register: 'decidiq',
+				schema: 'governance-body',
 			)
 		);
 
@@ -283,7 +280,8 @@ class QuorumDeclarativeTest extends TestCase {
 		$meeting = $this->objectService->runAsSystem(
 			fn () => $this->objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'))
+				register: 'decidiq',
+				schema: 'meeting',
 			)
 		);
 
@@ -322,7 +320,8 @@ class QuorumDeclarativeTest extends TestCase {
 						'governanceBody' => $governanceBodyId,
 						'attendanceStatus' => $status,
 					],
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participant'))
+					register: 'decidiq',
+					schema: 'participant',
 				)
 			);
 		}
@@ -339,7 +338,7 @@ class QuorumDeclarativeTest extends TestCase {
 	private function fetchMeeting(string $meetingId): array {
 		$this->objectService->setRegister('decidiq');
 		$this->objectService->setSchema('meeting');
-		$entity = $this->objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
+		$entity = $this->objectService->find(id: $meetingId, register: 'decidiq', schema: 'meeting');
 
 		if ($entity === null) {
 			return [];
@@ -381,10 +380,9 @@ class QuorumDeclarativeTest extends TestCase {
 					// never once removed a row (#399).
 					$this->objectService->runAsSystem(
 						fn () => $this->objectService->deleteObject(
-							new ObjectDeletion(
-								uuid: $pid,
-								target: new ObjectFindTarget(register: 'decidiq', schema: 'participant')
-							)
+							uuid: $pid,
+							register: 'decidiq',
+							schema: 'participant',
 						)
 					);
 				}
@@ -392,18 +390,16 @@ class QuorumDeclarativeTest extends TestCase {
 
 			$this->objectService->runAsSystem(
 				fn () => $this->objectService->deleteObject(
-					new ObjectDeletion(
-						uuid: $meetingId,
-						target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting')
-					)
+					uuid: $meetingId,
+					register: 'decidiq',
+					schema: 'meeting',
 				)
 			);
 			$this->objectService->runAsSystem(
 				fn () => $this->objectService->deleteObject(
-					new ObjectDeletion(
-						uuid: $governanceBodyId,
-						target: new ObjectFindTarget(register: 'decidiq', schema: 'governance-body')
-					)
+					uuid: $governanceBodyId,
+					register: 'decidiq',
+					schema: 'governance-body',
 				)
 			);
 		} catch (\Throwable) {

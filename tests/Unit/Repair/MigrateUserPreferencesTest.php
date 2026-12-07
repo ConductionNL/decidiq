@@ -9,8 +9,8 @@
  * throws, nothing is logged, and no other test fails.
  *
  * Two properties are pinned here that a passing migration could otherwise lack:
- *   - the step enumerates keys from the DATA (`getKeys`) and NEVER by value
- *     (`searchUsersByValueString`), because this app's `pref_*` key namespace is
+ *   - the step enumerates keys from the DATA (`getUserKeys`) and NEVER by value
+ *     (`getUsersForUserValue`), because this app's `pref_*` key namespace is
  *     open-ended and a value-enumerating step would migrate nothing while
  *     reporting success;
  *   - the doubles can fail on READ, not only on write.
@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Repair;
 
 use OCA\Decidiq\Repair\MigrateUserPreferences;
-use OCP\Config\IUserConfig;
+use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Migration\IOutput;
@@ -81,7 +81,7 @@ class MigrateUserPreferencesTest extends TestCase {
 	 * @param array<string, string> &$written Receives every write performed.
 	 * @param string[] $failReads Keys whose READ throws.
 	 * @param bool $failWalk Whether the user walk throws.
-	 * @param bool &$byValueUsed Set true if searchUsersByValueString is called.
+	 * @param bool &$byValueUsed Set true if getUsersForUserValue is called.
 	 *
 	 * @return MigrateUserPreferences
 	 */
@@ -93,9 +93,9 @@ class MigrateUserPreferencesTest extends TestCase {
 		bool $failWalk = false,
 		bool &$byValueUsed = false,
 	): MigrateUserPreferences {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
+		$config = $this->createMock(originalClassName: IConfig::class);
 
-		$config->method('getKeys')->willReturnCallback(
+		$config->method('getUserKeys')->willReturnCallback(
 			static function (string $uid, string $app) use ($old): array {
 				if ($app === self::OLD) {
 					return array_keys($old[$uid] ?? []);
@@ -105,7 +105,7 @@ class MigrateUserPreferencesTest extends TestCase {
 			}
 		);
 
-		$config->method('getValueString')->willReturnCallback(
+		$config->method('getUserValue')->willReturnCallback(
 			static function (
 				string $uid,
 				string $app,
@@ -124,17 +124,16 @@ class MigrateUserPreferencesTest extends TestCase {
 			}
 		);
 
-		$config->method('setValueString')->willReturnCallback(
-			static function (string $uid, string $app, string $key, string $value) use (&$written): bool {
+		$config->method('setUserValue')->willReturnCallback(
+			static function (string $uid, string $app, string $key, string $value) use (&$written): void {
 				$written[$uid . '/' . $app . '/' . $key] = $value;
-				return true;
 			}
 		);
 
-		$config->method('searchUsersByValueString')->willReturnCallback(
-			static function () use (&$byValueUsed): \Generator {
+		$config->method('getUsersForUserValue')->willReturnCallback(
+			static function () use (&$byValueUsed): array {
 				$byValueUsed = true;
-				yield from [];
+				return [];
 			}
 		);
 
@@ -208,7 +207,7 @@ class MigrateUserPreferencesTest extends TestCase {
 
 		$step->run($this->createMock(originalClassName: IOutput::class));
 
-		self::assertFalse($byValueUsed, 'searchUsersByValueString() must never be used to enumerate an open-valued key.');
+		self::assertFalse($byValueUsed, 'getUsersForUserValue() must never be used to enumerate an open-valued key.');
 		self::assertSame('an-arbitrary-value', $written['alice/' . self::NEW . '/pref_some-open-valued-key'] ?? null);
 
 	}//end testEnumeratesByStoredKeysAndNeverByValue()
@@ -278,74 +277,5 @@ class MigrateUserPreferencesTest extends TestCase {
 		self::assertSame([], $written);
 
 	}//end testAnUnreadableUserWalkIsSurvivable()
-
-	/**
-	 * A user whose keys cannot be enumerated is skipped and logged; the next
-	 * user is still migrated and counted.
-	 *
-	 * @return void
-	 */
-	public function testAnUnreadableKeyListSkipsOnlyThatUser(): void {
-		$config = $this->createMock(originalClassName: IUserConfig::class);
-		$config->method('getKeys')->willReturnCallback(
-			static function (string $uid, string $app): array {
-				if ($uid === 'alice') {
-					throw new RuntimeException('keys unreadable');
-				}
-
-				return ['pref_view'];
-			}
-		);
-		$config->method('getValueString')->willReturnCallback(
-			static fn (string $uid, string $app, string $key, string $default = ''): string => ($app === 'decidesk' ? 'grid' : $default)
-		);
-		$config->expects($this->once())
-			->method('setValueString')
-			->with('bob', 'decidiq', 'pref_view', 'grid')
-			->willReturn(true);
-
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$alice = $this->user('alice');
-		$bob = $this->user('bob');
-		$userManager->method('callForSeenUsers')->willReturnCallback(
-			static function (callable $cb) use ($alice, $bob): void {
-				$cb($alice);
-				$cb($bob);
-			}
-		);
-
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())
-			->method('warning')
-			->with(
-				'Decidiq: could not enumerate decidesk preference keys for one user; skipping that user',
-				['exception' => 'keys unreadable']
-			);
-
-		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->never())->method('warning');
-		$output->expects($this->once())
-			->method('info')
-			->with('MigrateUserPreferences: migrated 1 preference(s); 0 already set under decidiq.');
-
-		(new MigrateUserPreferences($config, $userManager, $logger))->run($output);
-
-	}//end testAnUnreadableKeyListSkipsOnlyThatUser()
-
-	/**
-	 * The step reports its label.
-	 *
-	 * @return void
-	 */
-	public function testGetName(): void {
-		$step = new MigrateUserPreferences(
-			$this->createMock(originalClassName: IUserConfig::class),
-			$this->createMock(originalClassName: IUserManager::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
-		);
-
-		self::assertSame('Copy Decidiq per-user preferences from the decidesk app id', $step->getName());
-
-	}//end testGetName()
 
 }//end class

@@ -35,9 +35,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
 
 /**
@@ -149,10 +146,7 @@ class AdvisoryVoteService {
 			],
 		];
 
-		$saved = $objectService->saveObject(
-			object: $vote,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'citizen-vote'))
-		);
+		$saved = $objectService->saveObject(register: 'decidiq', schema: 'citizen-vote', object: $vote);
 		$savedArr = $this->normaliseSaved(saved: $saved, fallback: $vote);
 
 		// Re-tally all CitizenVotes for this proposal (atomic count path) and persist
@@ -203,15 +197,12 @@ class AdvisoryVoteService {
 			}
 		}
 
-		$proposalEntity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
+		$proposalEntity = $objectService->find(id: $proposalId, register: 'decidiq', schema: 'budget-proposal');
 		if ($proposalEntity !== null) {
 			$proposal = $proposalEntity->jsonSerialize();
 			$proposal['votesFor'] = $for;
 			$proposal['votesAgainst'] = $against;
-			$objectService->saveObject(
-				object: $proposal,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-			);
+			$objectService->saveObject(register: 'decidiq', schema: 'budget-proposal', object: $proposal);
 		}
 
 		return [
@@ -243,6 +234,14 @@ class AdvisoryVoteService {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
+		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
+			return $saved->jsonSerialize();
+		}
+
+		if (is_array($saved) === true) {
+			return $saved;
+		}
+
+		return $fallback;
 	}//end normaliseSaved()
 }//end class

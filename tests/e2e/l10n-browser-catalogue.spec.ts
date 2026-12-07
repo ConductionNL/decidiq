@@ -13,7 +13,7 @@
  *   l10n/<locale>.js   — `OC.L10N.register(<appId>, …)`, the ONLY thing a
  *                        browser ever receives
  *
- * Raw JSON is not served out of an app directory: `l10n/source/nl.json` is a 404.
+ * Raw JSON is not served out of an app directory: `l10n/nl.json` is a 404.
  * With no `.js` half, `t('<app>', key)` has nothing registered and hands the
  * key back, so the whole interface renders English no matter which language
  * the user picked — while every server-rendered string is translated. Nothing

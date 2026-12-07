@@ -11,6 +11,7 @@
 -->
 <template>
 	<div class="user-settings-section" data-testid="communication-section">
+		<h3>{{ t('decidiq', 'Communication preferences') }}</h3>
 		<p class="user-settings-section__hint">
 			{{
 				t(
@@ -26,7 +27,6 @@
 				:label="t('decidiq', 'Governance email')"
 				:placeholder="accountEmailPlaceholder"
 				type="email"
-				autocomplete="email"
 				data-testid="communication-email" />
 			<p class="user-settings-section__hint">
 				{{
@@ -40,7 +40,6 @@
 				v-model="urgentPhone"
 				:label="t('decidiq', 'Phone for urgent matters')"
 				type="tel"
-				autocomplete="tel"
 				data-testid="communication-phone" />
 		</div>
 
@@ -209,4 +208,22 @@ export default {
 }
 </script>
 
-<style scoped src="./userSettingsFields.css"></style>
+<style scoped>
+.user-settings-section {
+	margin-bottom: 24px;
+}
+
+.user-settings-section__hint {
+	color: var(--color-text-maxcontrast);
+	margin-bottom: 8px;
+}
+
+.user-settings-section__field {
+	margin: 12px 0;
+	max-width: 400px;
+}
+
+.user-settings-section__actions {
+	margin-top: 12px;
+}
+</style>

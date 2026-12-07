@@ -18,7 +18,7 @@
  *     isSchemaDenied/isFileDenied/assertPublishable helpers.
  *   - publish-decisions-via-opencatalogi adds the board-governance family and
  *     the lifecycle eligibility gates (its tasks 2.2/2.3) via DENY_TYPES and
- *     isDeniedType/assertEligible.
+ *     isDeniedType/assertEligible/guardDirectPublicationWrite.
  * The two deny-lists are unioned here so the merge reconciles cleanly.
  *
  * @category Service
@@ -44,9 +44,7 @@ namespace OCA\Decidiq\Service;
 use DomainException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\MissingObjectException;
-use OCA\Decidiq\Service\Records\SecurityClassification;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -135,40 +133,17 @@ class PublicationEligibilityService {
 	];
 
 	/**
-	 * Reads the confidentiality restrictions on a decision.
-	 *
-	 * @var ConfidentialityRestrictions
-	 */
-	private readonly ConfidentialityRestrictions $confidentiality;
-
-	/**
-	 * Builds a theme's timeline, so a theme with nothing published is refused.
-	 *
-	 * @var ThemeTimelineBuilder
-	 */
-	private readonly ThemeTimelineBuilder $themeTimeline;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface                  $logger          Logger.
-	 * @param ObjectServiceInterface           $objectService   The OpenRegister object service.
-	 * @param ConfidentialityRestrictions|null $confidentiality Reads the restrictions that keep a
-	 *        decision out of the public. Null builds it on the same object service, so the
-	 *        check always runs; it is never skipped.
-	 * @param ThemeTimelineBuilder|null        $themeTimeline   Builds a theme's timeline; null builds
-	 *        it on the same object service.
+	 * @param LoggerInterface $logger Logger.
+	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
 	 *
-	 * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
+	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		?ConfidentialityRestrictions $confidentiality=null,
-		?ThemeTimelineBuilder $themeTimeline=null,
 	) {
-		$this->confidentiality = ($confidentiality ?? new ConfidentialityRestrictions(objectService: $objectService));
-		$this->themeTimeline   = ($themeTimeline ?? new ThemeTimelineBuilder(objectService: $objectService, logger: $logger));
 	}//end __construct()
 
 	/**
@@ -202,12 +177,6 @@ class PublicationEligibilityService {
 			}
 		}
 
-		// A record labelled above public (records-management-archiving,
-		// REQ-RMA-008) is never published, whatever its lifecycle.
-		if ($this->isClassified(objectData: $objectData) === true) {
-			return true;
-		}
-
 		// Confidential Resolution: a resolution carrying a confidentiality
 		// classification is never publishable (board confidentiality wins).
 		$classification = strtolower((string)($objectData['confidentiality'] ?? $objectData['classification'] ?? ''));
@@ -219,20 +188,6 @@ class PublicationEligibilityService {
 
 		return false;
 	}//end isDeniedType()
-
-	/**
-	 * Whether the record carries a security label above public
-	 * (records-management-archiving, REQ-RMA-008).
-	 *
-	 * @param array<string,mixed> $objectData The object payload
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
-	 */
-	private function isClassified(array $objectData): bool {
-		return (new SecurityClassification())->isPublishable(label: (string)($objectData['securityClassification'] ?? '')) === false;
-	}//end isClassified()
 
 	/**
 	 * Whether a schema slug is on the structural publication deny-list.
@@ -331,13 +286,12 @@ class PublicationEligibilityService {
 		$data = $this->loadObject(schema: $schema, id: $sourceId);
 
 		if ($this->isDeniedType(schema: $schema, objectData: $data) === true) {
-			throw new AccessDeniedException(message: 'This kind of item cannot be published.');
+			throw new AccessDeniedException(message: 'This object type is not publishable.');
 		}
 
 		switch ($sourceType) {
 			case 'decision':
 				$this->assertDecisionEligible(data: $data);
-				$this->assertDecisionNotRestricted(decisionId: $sourceId);
 				break;
 			case 'agenda':
 				$this->assertAgendaEligible(data: $data);
@@ -345,21 +299,46 @@ class PublicationEligibilityService {
 			case 'minutes':
 				$this->assertMinutesEligible(data: $data);
 				break;
-			case 'activity':
-				$this->assertActivityEligible(data: $data);
-				break;
-			case 'theme':
-				$this->assertThemeEligible(data: $data);
-				break;
-			case 'incoming-document':
-				$this->assertIncomingDocumentEligible(data: $data);
-				break;
 			default:
 				throw new AccessDeniedException(message: 'Unknown publication source type: ' . $sourceType);
 		}
 
 		return $data;
 	}//end assertEligible()
+
+	/**
+	 * Guard a direct client write to the flow-owned Decision publication fields.
+	 *
+	 * The publication state fields (isPublished/publishedAt) are derived outputs
+	 * of the publication flow. A client object-update that attempts to set them
+	 * to a value differing from the stored value is rejected — only the
+	 * publication flow may move them (decision-management delta).
+	 *
+	 * @param array<string,mixed> $stored The currently-stored object data.
+	 * @param array<string,mixed> $incoming The incoming update payload.
+	 *
+	 * @spec openspec/specs/decision-management/spec.md
+	 *
+	 * @throws AccessDeniedException When the incoming write changes a flow-owned field.
+	 *
+	 * @return void
+	 */
+	public function guardDirectPublicationWrite(array $stored, array $incoming): void {
+		foreach (['isPublished', 'publishedAt'] as $field) {
+			if (array_key_exists($field, $incoming) === false) {
+				continue;
+			}
+
+			$storedValue = ($stored[$field] ?? null);
+			$incomingValue = ($incoming[$field] ?? null);
+			if ($incomingValue !== $storedValue) {
+				throw new AccessDeniedException(
+					message: "The field '$field' is owned by the publication flow and cannot be written directly."
+				);
+			}
+		}
+
+	}//end guardDirectPublicationWrite()
 
 	/**
 	 * Assert a decision is in a publishable lifecycle (decided|enacted).
@@ -376,110 +355,11 @@ class PublicationEligibilityService {
 		$lifecycle = (string)($data['lifecycle'] ?? '');
 		if (in_array($lifecycle, ['decided', 'enacted'], true) === false) {
 			throw new AccessDeniedException(
-				message: 'Only a decision that was taken or enacted can be published.'
+				message: 'Only decisions in status "decided" or "enacted" are publishable.'
 			);
 		}
 
 	}//end assertDecisionEligible()
-
-	/**
-	 * Refuse a decision under an imposed or ratified confidentiality restriction.
-	 *
-	 * @param string $decisionId The decision id.
-	 *
-	 * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
-	 *
-	 * @throws AccessDeniedException When a restriction keeps the decision out.
-	 * @throws \OCA\Decidiq\Exception\ConfidentialityUnreadableException When the restrictions cannot be read.
-	 *
-	 * @return void
-	 */
-	private function assertDecisionNotRestricted(string $decisionId): void {
-		if ($this->confidentiality->isDecisionRestricted(decisionId: $decisionId) === true) {
-			throw new AccessDeniedException(
-				message: 'This decision is confidential and cannot be published.'
-			);
-		}
-	}//end assertDecisionNotRestricted()
-
-	/**
-	 * Assert a meeting may go on the residents' calendar: it is public. No
-	 * convocation or agenda is needed, which is the difference from `agenda`.
-	 *
-	 * @param array<string,mixed> $data Meeting object data.
-	 *
-	 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-004-staff-publish-a-public-meeting-to-the-residents-calendar
-	 *
-	 * @throws AccessDeniedException When the meeting is not public.
-	 *
-	 * @return void
-	 */
-	private function assertActivityEligible(array $data): void {
-		if (($data['isPublic'] ?? false) !== true) {
-			throw new AccessDeniedException(
-				message: 'Only public meetings can be published to the public calendar.'
-			);
-		}
-	}//end assertActivityEligible()
-
-	/**
-	 * A theme is publishable when the griffie marked it public and at least one
-	 * linked item is published itself: a theme page never reveals an item that
-	 * has no publication of its own.
-	 *
-	 * @param array<string,mixed> $data The theme object data.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-003-a-published-theme-carries-only-published-items
-	 *
-	 * @return void
-	 */
-	private function assertThemeEligible(array $data): void {
-		if (($data['isPublic'] ?? false) !== true) {
-			throw new AccessDeniedException(
-				message: 'Only a theme marked public can be published.'
-			);
-		}
-
-		if ($this->themeTimeline->publishedEntries(theme: $data) === []) {
-			throw new AccessDeniedException(
-				message: 'Publish at least one item of this theme first.'
-			);
-		}
-	}//end assertThemeEligible()
-
-	/**
-	 * Assert an incoming document is publishable: the council confirmed its
-	 * routing (or it is disposed of) at a public meeting, the meeting of the
-	 * "lijst ingekomen stukken" agenda item it was placed on.
-	 *
-	 * @param array<string,mixed> $data IngekomenStuk object data.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-toezeggingen-ingekomen-stukken/specs/ingekomen-stukken-register/spec.md#requirement-req-005-public-publication-with-woo-aware-anonymisation
-	 *
-	 * @throws AccessDeniedException When not eligible.
-	 *
-	 * @return void
-	 */
-	private function assertIncomingDocumentEligible(array $data): void {
-		$lifecycle = (string)($data['lifecycle'] ?? '');
-		if (in_array($lifecycle, ['routing-determined', 'disposed'], true) === false) {
-			throw new AccessDeniedException(
-				message: 'Only an incoming document whose routing the council confirmed can be published.'
-			);
-		}
-
-		$agendaItemId = (string)($data['listAgendaItem'] ?? '');
-		$meetingId    = '';
-		if ($agendaItemId !== '') {
-			$meetingId = (string)($this->loadObject(schema: 'agenda-item', id: $agendaItemId)['meeting'] ?? '');
-		}
-
-		if ($meetingId === '' || ($this->loadObject(schema: 'meeting', id: $meetingId)['isPublic'] ?? false) !== true) {
-			throw new AccessDeniedException(
-				message: 'Only an incoming document confirmed at a public meeting can be published.'
-			);
-		}
-	}//end assertIncomingDocumentEligible()
 
 	/**
 	 * Assert a meeting agenda is publishable (isPublic + convocation sent).
@@ -495,14 +375,14 @@ class PublicationEligibilityService {
 	private function assertAgendaEligible(array $data): void {
 		if (($data['isPublic'] ?? false) !== true) {
 			throw new AccessDeniedException(
-				message: 'Only the agenda of a public meeting can be published.'
+				message: 'Only agendas of meetings flagged isPublic are publishable.'
 			);
 		}
 
 		$convocationSent = ($data['convocationSentAt'] ?? $data['convocationSent'] ?? null);
 		if (empty($convocationSent) === true) {
 			throw new AccessDeniedException(
-				message: 'Send the convocation of the meeting before you publish the agenda.'
+				message: 'The meeting convocation must have been sent before the agenda is publishable.'
 			);
 		}
 
@@ -523,7 +403,7 @@ class PublicationEligibilityService {
 		$lifecycle = (string)($data['lifecycle'] ?? '');
 		if (in_array($lifecycle, ['approved', 'signed', 'published'], true) === false) {
 			throw new AccessDeniedException(
-				message: 'Only approved minutes can be published.'
+				message: 'Only minutes in lifecycle "approved" (or later) are publishable.'
 			);
 		}
 
@@ -542,10 +422,7 @@ class PublicationEligibilityService {
 		return match ($sourceType) {
 			'decision' => 'decision',
 			'agenda' => 'meeting',
-			'activity' => 'meeting',
 			'minutes' => 'minutes',
-			'theme' => 'governance-theme',
-			'incoming-document' => 'ingekomen-stuk',
 			default => $sourceType,
 		};
 
@@ -565,14 +442,14 @@ class PublicationEligibilityService {
 	 */
 	private function loadObject(string $schema, string $id): array {
 		try {
-			$entity = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $this->objectService->find(id: $id, register: 'decidiq', schema: $schema);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq publication: failed to load source object', ['exception' => $e->getMessage()]);
-			throw new MissingObjectException(message: 'The item could not be loaded.');
+			throw new MissingObjectException(message: 'Source object could not be loaded.');
 		}
 
 		if ($entity === null) {
-			throw new MissingObjectException(message: 'The item was not found.');
+			throw new MissingObjectException(message: 'Source object not found: ' . $id);
 		}
 
 		return $entity->jsonSerialize();

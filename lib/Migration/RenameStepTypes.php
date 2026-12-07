@@ -19,9 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
-use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
@@ -39,7 +37,7 @@ use Throwable;
  * `VALUE_MAP` would have planned nothing, rewritten nothing, and reported
  * success — the silent no-op this app keeps meeting.
  *
- * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md
+ * @spec openspec/changes/plain-words-for-groups-and-the-installation-step/specs/plain-words-for-groups-and-the-installation-step/spec.md
  */
 class RenameStepTypes implements IRepairStep {
 	use ReadsLegacyRows;
@@ -94,14 +92,14 @@ class RenameStepTypes implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsServiceInterface    $settingsService Reports whether OpenRegister is usable.
+	 * @param SettingsService    $settingsService Reports whether OpenRegister is usable.
 	 * @param ContainerInterface $container       Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger          Records what was rewritten.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly SettingsService $settingsService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -140,7 +138,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
+	 * @spec openspec/changes/plain-words-for-groups-and-the-installation-step/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
 	 */
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
@@ -174,7 +172,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
+	 * @spec openspec/changes/plain-words-for-groups-and-the-installation-step/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
 	 */
 	private function rewriteAll(object $objectService, IOutput $output): void {
 		$rewritten = 0;
@@ -235,11 +233,10 @@ class RenameStepTypes implements IRepairStep {
 				$objectService->setRegister(self::REGISTER);
 				$objectService->setSchema($schema);
 				$objectService->saveObject(
+					register: self::REGISTER,
+					schema: $schema,
 					object: $payload,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-						uuid: $identifier
-					)
+					uuid: $identifier,
 				);
 				$rewritten++;
 			} catch (Throwable $e) {

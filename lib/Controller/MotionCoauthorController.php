@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+ * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -26,53 +26,39 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\MotionCoauthorServiceInterface;
+use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Service\MotionCoauthorService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
  * Controller for motion co-authoring endpoints.
  *
- * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+ * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
  */
 class MotionCoauthorController extends Controller {
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request
-	 * @param MotionCoauthorServiceInterface $coauthorService Co-author service
+	 * @param MotionCoauthorService $coauthorService Co-author service
 	 * @param IUserSession $userSession Current user session
 	 * @param IGroupManager $groupManager Group manager (for admin checks)
-	 * @param IL10N|null $l10n Translates the relayed refusals; null keeps the English source
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly MotionCoauthorServiceInterface $coauthorService,
+		private readonly MotionCoauthorService $coauthorService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * A relayed refusal in the reader's language.
-	 *
-	 * @param string $text The English source the service threw.
-	 *
-	 * @return string The translated text; a sentence without a catalogue entry stays as it is.
-	 */
-	private function translate(string $text): string {
-		return ($this->l10n?->t($text) ?? $text);
-	}//end translate()
 
 	/**
 	 * Add a coauthor to a motion.
@@ -87,7 +73,7 @@ class MotionCoauthorController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
 	 */
 	public function addCoauthor(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -104,16 +90,25 @@ class MotionCoauthorController extends Controller {
 		}
 
 		$callerUid = $user->getUID();
-		$accessUid = $this->accessUid(callerUid: $callerUid);
+		$callerIsAdmin = $this->groupManager->isAdmin($callerUid);
+		// Admins bypass ownership check; null callerUid skips the access check in the service.
+		$accessUid = $callerUid;
+		if ($callerIsAdmin === true) {
+			$accessUid = null;
+		}
 
-		return $this->serviceAnswer(
-			call: fn (): array => $this->coauthorService->addCoauthor(
+		try {
+			$motion = $this->coauthorService->addCoauthor(
 				motionId: $id,
 				personId: $personId,
 				callerUid: $accessUid,
-			),
-			runtimeStatus: Http::STATUS_NOT_FOUND,
-		);
+			);
+			return new JSONResponse($motion);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (\RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
 
 	}//end addCoauthor()
 
@@ -129,7 +124,7 @@ class MotionCoauthorController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
 	 */
 	public function removeCoauthor(string $id, string $personId): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -138,16 +133,25 @@ class MotionCoauthorController extends Controller {
 		}
 
 		$callerUid = $user->getUID();
-		$accessUid = $this->accessUid(callerUid: $callerUid);
+		$callerIsAdmin = $this->groupManager->isAdmin($callerUid);
+		// Admins bypass ownership check; null callerUid skips the access check in the service.
+		$accessUid = $callerUid;
+		if ($callerIsAdmin === true) {
+			$accessUid = null;
+		}
 
-		return $this->serviceAnswer(
-			call: fn (): array => $this->coauthorService->removeCoauthor(
+		try {
+			$motion = $this->coauthorService->removeCoauthor(
 				motionId: $id,
 				personId: $personId,
 				callerUid: $accessUid,
-			),
-			runtimeStatus: Http::STATUS_NOT_FOUND,
-		);
+			);
+			return new JSONResponse($motion);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (\RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
 
 	}//end removeCoauthor()
 
@@ -164,7 +168,7 @@ class MotionCoauthorController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
 	 */
 	public function updateText(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -183,18 +187,27 @@ class MotionCoauthorController extends Controller {
 		}
 
 		$callerUid = $user->getUID();
-		$accessUid = $this->accessUid(callerUid: $callerUid);
+		$callerIsAdmin = $this->groupManager->isAdmin($callerUid);
+		// Admins bypass ownership check; null callerUid skips the access check in the service.
+		$accessUid = $callerUid;
+		if ($callerIsAdmin === true) {
+			$accessUid = null;
+		}
 
-		return $this->serviceAnswer(
-			call: fn (): array => $this->coauthorService->updateMotionText(
+		try {
+			$motion = $this->coauthorService->updateMotionText(
 				motionId: $id,
 				newText: $text,
 				author: $callerUid,
 				changeSummary: $summary,
 				callerUid: $accessUid,
-			),
-			runtimeStatus: Http::STATUS_CONFLICT,
-		);
+			);
+			return new JSONResponse($motion);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (\RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+		}
 
 	}//end updateText()
 
@@ -214,7 +227,7 @@ class MotionCoauthorController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
+	 * @spec openspec/changes/p4-collaboration/tasks.md#task-9.3
 	 */
 	public function history(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -223,51 +236,24 @@ class MotionCoauthorController extends Controller {
 		}
 
 		$callerUid = $user->getUID();
-		$accessUid = $this->accessUid(callerUid: $callerUid);
+		$callerIsAdmin = $this->groupManager->isAdmin($callerUid);
+		// Admins bypass ownership check; null callerUid skips the access check in the service.
+		$accessUid = $callerUid;
+		if ($callerIsAdmin === true) {
+			$accessUid = null;
+		}
 
-		return $this->serviceAnswer(
-			call: fn (): array => ['history' => $this->coauthorService->getHistory(
+		try {
+			$history = $this->coauthorService->getHistory(
 				motionId: $id,
 				callerUid: $accessUid,
-			)],
-			runtimeStatus: Http::STATUS_NOT_FOUND,
-		);
+			);
+			return new JSONResponse(['history' => $history]);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (\RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
 
 	}//end history()
-	/**
-	 * The uid the service checks motion access for: null for an admin, who bypasses the ownership check.
-	 *
-	 * @param string $callerUid The session user's uid
-	 *
-	 * @return string|null The uid to check, or null to skip the check
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
-	 */
-	private function accessUid(string $callerUid): ?string {
-		if ($this->groupManager->isAdmin($callerUid) === true) {
-			return null;
-		}
-
-		return $callerUid;
-	}//end accessUid()
-
-	/**
-	 * Run a service call and map its refusals: not authorised is 403, a runtime failure the given status.
-	 *
-	 * @param callable(): array<string, mixed> $call The service call
-	 * @param int $runtimeStatus The status for a RuntimeException
-	 *
-	 * @return JSONResponse The answer
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.3
-	 */
-	private function serviceAnswer(callable $call, int $runtimeStatus): JSONResponse {
-		try {
-			return new JSONResponse($call());
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
-		} catch (\RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $runtimeStatus);
-		}
-	}//end serviceAnswer()
 }//end class

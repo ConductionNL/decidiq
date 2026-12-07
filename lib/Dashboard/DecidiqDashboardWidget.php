@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Dashboard;
 
 use DateTimeImmutable;
-use OCA\Decidiq\Kernel\Contracts\DashboardWidgetServiceInterface;
+use OCA\Decidiq\Service\DashboardWidgetService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IButtonWidget;
@@ -57,13 +57,13 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 * @param IL10N $l10n App-scoped translation
 	 * @param IURLGenerator $urlGenerator URL generator (deep links)
 	 * @param ITimeFactory $timeFactory Clock source
-	 * @param DashboardWidgetServiceInterface $widgetService Per-user summary resolver
+	 * @param DashboardWidgetService $widgetService Per-user summary resolver
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ITimeFactory $timeFactory,
-		private readonly DashboardWidgetServiceInterface $widgetService,
+		private readonly DashboardWidgetService $widgetService,
 	) {
 	}//end __construct()
 
@@ -163,7 +163,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @return list<WidgetButton> The widget buttons
+	 * @return WidgetButton[] The widget buttons
 	 */
 	public function getWidgetButtons(string $userId): array {
 		return [

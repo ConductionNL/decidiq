@@ -26,8 +26,7 @@
 			<VotingRoundPanel
 				:motionId="motionId"
 				:motionLifecycle="motionLifecycle"
-				:meetingId="meetingId"
-				:agendaItemId="agendaItemId" />
+				:meetingId="meetingId" />
 		</template>
 	</div>
 </template>
@@ -48,7 +47,6 @@ export default {
 			loading: false,
 			motionLifecycle: '',
 			meetingId: '',
-			agendaItemId: '',
 		}
 	},
 
@@ -117,14 +115,9 @@ export default {
 				// (register.d/67-model-debt-cleanup.json); the object shape is a
 				// bare uuid or an expanded object depending on `_extend`.
 				this.meetingId = String(motion?.meeting?.id ?? motion?.meeting ?? '')
-				// Recusals on the agenda item cover its motions (bod-10).
-				this.agendaItemId = String(
-					motion?.agendaItem?.id ?? motion?.agendaItem ?? '',
-				)
-			} catch {
+			} catch (e) {
 				this.motionLifecycle = ''
 				this.meetingId = ''
-				this.agendaItemId = ''
 			} finally {
 				this.loading = false
 			}
@@ -133,4 +126,16 @@ export default {
 }
 </script>
 
-<style scoped src="./votingRoundTab.css"></style>
+<style scoped>
+.decidiq-tab {
+	display: flex;
+	flex-direction: column;
+	gap: var(--default-grid-baseline);
+	padding: var(--default-grid-baseline);
+}
+
+.decidiq-tab__empty {
+	color: var(--color-text-maxcontrast);
+	margin: 0;
+}
+</style>

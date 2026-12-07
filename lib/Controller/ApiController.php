@@ -21,17 +21,16 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
+ * @spec openspec/changes/p4-integration/tasks.md#task-1
+ * @spec openspec/changes/p4-integration/tasks.md#task-2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\AppInfo\Application;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -51,11 +50,11 @@ use Throwable;
  * OAuthScope register entries declared by `lib/Settings/decidesk_register.json`
  * — Decidiq does not implement custom token validation (REQ-OAUTH-002).
  *
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
- * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-9
+ * @spec openspec/changes/p4-integration/tasks.md#task-1
+ * @spec openspec/changes/p4-integration/tasks.md#task-2
+ * @spec openspec/changes/p4-integration/tasks.md#task-9
  */
-class ApiController extends CorsJsonController {
+class ApiController extends Controller {
 
 	/**
 	 * Map of public REST resource slug → register schema slug.
@@ -146,11 +145,11 @@ class ApiController extends CorsJsonController {
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		IConfig $config,
+		private readonly IConfig $config,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -161,8 +160,8 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse Paginated list envelope or error
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1
+	 * @spec openspec/changes/p4-integration/tasks.md#task-2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -178,7 +177,7 @@ class ApiController extends CorsJsonController {
 
 		$page = (int)$this->request->getParam(key: '_page', default: 1);
 		$limit = (int)$this->request->getParam(key: '_limit', default: 25);
-		if ($this->validPage(page: $page, limit: $limit) === false) {
+		if ($limit > 100 || $limit < 1 || $page < 1) {
 			return $this->errorResponse(message: 'Invalid pagination parameters', status: Http::STATUS_BAD_REQUEST);
 		}
 
@@ -190,14 +189,28 @@ class ApiController extends CorsJsonController {
 		try {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
 			$offset = (($page - 1) * $limit);
+			$filters = [
+				'register' => 'decidiq',
+				'schema' => $schema,
+			];
+			// ADR-005: /motions and /amendments are decisions narrowed by the
+			// decisionType discriminator, not by their own (retired) schema.
+			$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
+			if ($decisionType !== null) {
+				$filters['decisionType'] = $decisionType;
+			}
+
 			$results = $objectService->findAll(
 				[
-					'filters' => $this->listFilters(resource: $resource, schema: $schema),
+					'filters' => $filters,
 					'limit' => $limit,
 					'offset' => $offset,
 				]
 			);
-			$total = $this->countOf(results: $results);
+			$total = 0;
+			if (is_array($results) === true) {
+				$total = count($results);
+			}
 
 			$pages = ((int)ceil((float)$total / max(1, $limit)));
 		} catch (Throwable $e) {
@@ -219,63 +232,6 @@ class ApiController extends CorsJsonController {
 	}//end index()
 
 	/**
-	 * Whether the page and page size are in range: page from 1, limit 1 to 100.
-	 *
-	 * @param int $page  The requested page.
-	 * @param int $limit The requested page size.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
-	 */
-	private function validPage(int $page, int $limit): bool {
-		return $limit <= 100 && $limit >= 1 && $page >= 1;
-	}//end validPage()
-
-	/**
-	 * The list filters for a resource.
-	 *
-	 * ADR-005: /motions and /amendments are decisions narrowed by the
-	 * decisionType discriminator, not by their own (retired) schema.
-	 *
-	 * @param string $resource The API resource.
-	 * @param string $schema   Its schema.
-	 *
-	 * @return array<string, string>
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
-	 */
-	private function listFilters(string $resource, string $schema): array {
-		$filters = [
-			'register' => 'decidiq',
-			'schema' => $schema,
-		];
-		$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
-		if ($decisionType !== null) {
-			$filters['decisionType'] = $decisionType;
-		}
-
-		return $filters;
-	}//end listFilters()
-
-	/**
-	 * The number of results, 0 when findAll() did not answer a list.
-	 *
-	 * @param mixed $results What findAll() returned.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
-	 */
-	private function countOf(mixed $results): int {
-		if (is_array($results) === true) {
-			return count($results);
-		}
-
-		return 0;
-	}//end countOf()
-
-	/**
 	 * Retrieve a single entity by id.
 	 *
 	 * @param string $resource The REST resource slug
@@ -283,7 +239,7 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The serialized entity or error
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
+	 * @spec openspec/changes/p4-integration/tasks.md#task-2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -299,7 +255,7 @@ class ApiController extends CorsJsonController {
 
 		try {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $objectService->find(id: $id, register: 'decidiq', schema: $schema);
 			$object = null;
 			if ($entity !== null) {
 				$object = $entity->jsonSerialize();
@@ -355,7 +311,7 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
+	 * @spec openspec/changes/objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -385,7 +341,7 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
-	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
+	 * @spec openspec/changes/objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -428,10 +384,9 @@ class ApiController extends CorsJsonController {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
 			$stored = $objectService->saveObject(
 				object: $body,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-					uuid: $id
-				)
+				register: 'decidiq',
+				schema: $schema,
+				uuid: $id,
 			);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
@@ -462,7 +417,7 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
 	 */
 	#[NoCSRFRequired]
 	#[NoAdminRequired]
@@ -483,7 +438,7 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
 	 */
 	#[NoCSRFRequired]
 	#[NoAdminRequired]
@@ -495,4 +450,45 @@ class ApiController extends CorsJsonController {
 
 		return $response;
 	}//end preflightItem()
+
+	/**
+	 * Build a consistent JSON error envelope (REQ-API-003).
+	 *
+	 * @param string $message The user-facing message
+	 * @param int $status The HTTP status code
+	 *
+	 * @return JSONResponse The decorated error response
+	 *
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.2
+	 */
+	private function errorResponse(string $message, int $status): JSONResponse {
+		$response = new JSONResponse(['message' => $message, 'code' => $status], $status);
+		$this->applyCorsHeaders(response: $response);
+
+		return $response;
+	}//end errorResponse()
+
+	/**
+	 * Apply CORS headers using the configured proxy origin when available.
+	 *
+	 * @param JSONResponse $response The response to decorate
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 * @spec openspec/changes/p4-integration/tasks.md#task-10.4
+	 */
+	private function applyCorsHeaders(JSONResponse $response): void {
+		$origin = $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '*');
+
+		$allowedOrigin = '*';
+		if ($origin !== '') {
+			$allowedOrigin = $origin;
+		}
+
+		$response->addHeader(name: 'Access-Control-Allow-Origin', value: $allowedOrigin);
+		$response->addHeader(name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS');
+		$response->addHeader(name: 'Access-Control-Allow-Headers', value: 'Authorization, Content-Type, X-Requested-With');
+
+	}//end applyCorsHeaders()
 }//end class

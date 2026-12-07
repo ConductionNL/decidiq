@@ -9,7 +9,7 @@
  * @category Service
  * @package  OCA\Decidiq\Service
  *
- * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3
+ * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,10 +24,7 @@ namespace OCA\Decidiq\Service;
 
 use Exception;
 use OCA\Decidiq\Exception\MissingObjectException;
-use OCA\Decidiq\Kernel\Contracts\ALVMinutesServiceInterface;
-use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Stateless service that generates ALV-specific Dutch minutes templates.
@@ -36,34 +33,14 @@ use Throwable;
  * quorum statements, member rolls, and formal resolution language. Handles
  * distribution of approved minutes to active members via notifications.
  *
- * OpenRegister lookups are delegated to MinutesContextResolver, the body's
- * members to ParticipantResolver and delivery to NotificationPreferenceService;
- * what stays here is the ALV domain rules —
+ * OpenRegister lookups are delegated to MinutesContextResolver and notification
+ * delivery to ParticipantNotifier; what stays here is the ALV domain rules —
  * what counts as an ALV, what quorum means, and when minutes may be
  * distributed.
  *
- * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3
+ * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3
  */
-class ALVMinutesService implements ALVMinutesServiceInterface {
-	/**
-	 * The placeholders of the ALV template, in the order their values are built.
-	 *
-	 * @var list<string>
-	 */
-	private const ALV_PLACEHOLDERS = [
-		'{title}',
-		'{date}',
-		'{location}',
-		'{presentCount}',
-		'{totalCount}',
-		'{quorumStatus}',
-		'{agendaItems}',
-		'{resolutions}',
-		'{secretary}',
-		'{chair}',
-		'{aob}',
-	];
-
+class ALVMinutesService {
 	/**
 	 * ALV Dutch minutes template.
 	 *
@@ -100,7 +77,6 @@ TEMPLATE;
 	private const DISTRIBUTABLE_LIFECYCLES = [
 		'approved',
 		'signed',
-		'published',
 	];
 
 	/**
@@ -108,18 +84,14 @@ TEMPLATE;
 	 *
 	 * @param LoggerInterface $logger The logger
 	 * @param MinutesContextResolver $context Resolves Minutes/Meeting/Participant context
-	 * @param ParticipantResolver $participantResolver Resolves the meeting's members
-	 * @param NotificationPreferenceService $preferences Delivers each notice through the member's own preferences
-	 * @param IFactory $l10nFactory Translates the notice
+	 * @param ParticipantNotifier $notifier Delivers notifications to participants
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3
 	 */
 	public function __construct(
 		private LoggerInterface $logger,
 		private MinutesContextResolver $context,
-		private ParticipantResolver $participantResolver,
-		private NotificationPreferenceService $preferences,
-		private IFactory $l10nFactory,
+		private ParticipantNotifier $notifier,
 	) {
 	}//end __construct()
 
@@ -140,7 +112,7 @@ TEMPLATE;
 	 * @throws MissingObjectException If Minutes or Meeting not found
 	 * @throws Exception If meeting is not ALV type
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
 	public function generateALVDraft(string $minutesId): array {
 		try {
@@ -154,18 +126,26 @@ TEMPLATE;
 			$meeting = $this->context->requireMeeting(meetingId: $meetingId);
 			$this->assertAlvMeeting(meeting: $meeting);
 
-			$run = new AlvDraftRun(minutes: $minutes, meeting: $meeting);
-			$run->memberCount = count($this->currentMembers(meetingId: $meetingId));
-			$run->presentCount = $this->presentCount(memberCount: $run->memberCount, meeting: $meeting);
-			$run->agendaItems = $this->context->agendaItems(meetingId: $meetingId);
+			$participants = $this->context->activeParticipants(
+				bodyId: $this->context->governanceBodyId(meeting: $meeting)
+			);
 
-			$content = $this->renderAlvTemplate(run: $run);
+			$memberCount = count($participants);
+			$presentCount = $this->presentCount(memberCount: $memberCount, meeting: $meeting);
+
+			$content = $this->renderAlvTemplate(
+				minutes: $minutes,
+				meeting: $meeting,
+				agendaItems: $this->context->agendaItems(meetingId: $meetingId),
+				presentCount: $presentCount,
+				memberCount: $memberCount
+			);
 
 			$this->logger->info("ALV draft generated for minutes $minutesId");
 
 			return [
 				'content' => $content,
-				'recipientCount' => $run->memberCount,
+				'recipientCount' => $memberCount,
 			];
 		} catch (Exception $e) {
 			$this->logger->error('ALVMinutesService::generateALVDraft failed: ' . $e->getMessage());
@@ -175,155 +155,46 @@ TEMPLATE;
 	}//end generateALVDraft()
 
 	/**
-	 * Send approved minutes to the members of the meeting's body.
+	 * Distribute approved minutes to all active members.
 	 *
-	 * The minutes must be approved, signed or published. Every current member
-	 * (no leftAt) with a Nextcloud account gets the notice "The minutes of
-	 * <meeting> are available", linking the minutes, through their own
-	 * notification preferences (bell, email or both; event decisionPublished).
-	 * The members come from ParticipantResolver, which reads the body relation
-	 * in both shapes OpenRegister stores it (minutes-draft-and-send, min-07).
+	 * Fetches the Minutes (must be in approved or signed state), fetches
+	 * active Participants of the linked GovernanceBody, and sends Nextcloud
+	 * notifications to each with minutes title and deep link.
 	 *
 	 * @param string $minutesId The Minutes ID
 	 *
-	 * @return int The count of notices delivered
+	 * @return int The count of notifications sent
 	 *
 	 * @throws MissingObjectException If Minutes not found
-	 * @throws Exception If lifecycle is not approved, signed or published (403)
+	 * @throws Exception If lifecycle is not approved or signed
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
-	 * @spec openspec/specs/p2-minutes-and-decisions/spec.md#requirement-req-mds-003-send-approved-minutes-to-the-members
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
 	public function distribute(string $minutesId): int {
-		$minutes = $this->context->requireMinutes(minutesId: $minutesId);
-		$this->assertDistributable(minutes: $minutes);
+		try {
+			$minutes = $this->context->requireMinutes(minutesId: $minutesId);
+			$this->assertDistributable(minutes: $minutes);
 
-		$meetingId = ($this->context->linkedMeetingId(minutes: $minutes) ?? '');
-		if ($meetingId === '') {
-			return 0;
-		}
+			$participants = $this->context->activeParticipants(
+				bodyId: $this->context->governanceBodyIdForMinutes(minutes: $minutes)
+			);
 
-		$uids = $this->memberUids(meetingId: $meetingId);
-		if ($uids === []) {
-			return 0;
-		}
+			$sentCount = $this->notifier->notifyAll(
+				participants: $participants,
+				title: 'Notulen gepubliceerd: ' . ($minutes['title'] ?? 'Untitled'),
+				message: 'De notulen zijn nu beschikbaar.',
+				deepLink: "/minutes/$minutesId"
+			);
 
-		$notice = $this->membersNotice(minutesId: $minutesId, meetingId: $meetingId);
-		$sent = 0;
-		foreach ($uids as $uid) {
-			$sent += $this->sendNotice(uid: $uid, notice: $notice);
-		}
+			$this->logger->info("ALV minutes distributed to $sentCount participants");
 
-		$this->logger->info("Minutes $minutesId sent to members: $sent notices");
+			return $sentCount;
+		} catch (Exception $e) {
+			$this->logger->error('ALVMinutesService::distribute failed: ' . $e->getMessage());
+			throw $e;
+		}//end try
 
-		return $sent;
 	}//end distribute()
-
-	/**
-	 * The notice every member gets: the title naming the meeting (or "this
-	 * meeting" when it has no title or cannot be read), the message, the deep
-	 * link and the in-app payload.
-	 *
-	 * @param string $minutesId The Minutes ID
-	 * @param string $meetingId The linked Meeting ID
-	 *
-	 * @return array{title: string, message: string, deepLink: string, inApp: array<string, mixed>} The notice.
-	 */
-	private function membersNotice(string $minutesId, string $meetingId): array {
-		try {
-			$meeting = $this->context->requireMeeting(meetingId: $meetingId);
-		} catch (MissingObjectException) {
-			$meeting = [];
-		}
-
-		$meetingTitle = (string)($meeting['title'] ?? '');
-		$l10n = $this->l10nFactory->get('decidiq');
-		$named = $meetingTitle;
-		if ($named === '') {
-			$named = $l10n->t('this meeting');
-		}
-
-		return [
-			'title' => $l10n->t('The minutes of %s are available', [$named]),
-			'message' => $l10n->t('Open the minutes in Decidiq to read them.'),
-			'deepLink' => '/minutes/' . $minutesId,
-			'inApp' => [
-				'subject'    => 'minutes_available',
-				'parameters' => ['meetingId' => $meetingId, 'meetingTitle' => $meetingTitle],
-				'objectType' => 'minutes',
-				'objectId'   => $minutesId,
-			],
-		];
-	}//end membersNotice()
-
-	/**
-	 * Send the notice to one member; a failure is logged and counts nothing.
-	 *
-	 * @param string                                                                              $uid    The member's Nextcloud user
-	 * @param array{title: string, message: string, deepLink: string, inApp: array<string, mixed>} $notice The notice
-	 *
-	 * @return int The notices delivered.
-	 */
-	private function sendNotice(string $uid, array $notice): int {
-		try {
-			return $this->preferences->dispatch(
-				personId: $uid,
-				eventType: 'decisionPublished',
-				title: $notice['title'],
-				message: $notice['message'],
-				deepLink: $notice['deepLink'],
-				inApp: $notice['inApp']
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: minutes notice to {userId} failed: {error}',
-				['userId' => $uid, 'error' => $e->getMessage()]
-			);
-			return 0;
-		}
-	}//end sendNotice()
-
-	/**
-	 * The Nextcloud users of the meeting's current members: the linked
-	 * nextcloudUserId, or owner for records made before that field.
-	 *
-	 * @param string $meetingId The meeting UUID
-	 *
-	 * @return array<int, string> Unique user ids
-	 *
-	 * @spec openspec/specs/p2-minutes-and-decisions/spec.md#requirement-req-mds-003-send-approved-minutes-to-the-members
-	 */
-	private function memberUids(string $meetingId): array {
-		$uids = [];
-		foreach ($this->currentMembers(meetingId: $meetingId) as $participant) {
-			$uid = (string)($participant['nextcloudUserId'] ?? $participant['owner'] ?? '');
-			if ($uid !== '') {
-				$uids[$uid] = true;
-			}
-		}
-
-		return array_map('strval', array_keys($uids));
-
-	}//end memberUids()
-
-	/**
-	 * The participants of the meeting's body who have not left. Read through
-	 * ParticipantResolver, which honours the flat relation the object API
-	 * writes; a `_relations.governance-body` filter matches none of those.
-	 *
-	 * @param string $meetingId The meeting
-	 *
-	 * @return array<int, array<string, mixed>> The current members
-	 */
-	private function currentMembers(string $meetingId): array {
-		return array_values(
-			array_filter(
-				$this->participantResolver->resolveMeetingParticipants(meetingId: $meetingId),
-				static fn (array $participant): bool => empty($participant['leftAt']) === true
-			)
-		);
-
-	}//end currentMembers()
 
 	/**
 	 * Assert that a Meeting is an ALV.
@@ -334,7 +205,7 @@ TEMPLATE;
 	 *
 	 * @throws Exception When the meeting is not an ALV (HTTP 422)
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
 	private function assertAlvMeeting(array $meeting): void {
 		$meetingType = strtolower((string)($meeting['meetingType'] ?? ''));
@@ -356,7 +227,7 @@ TEMPLATE;
 	 *
 	 * @throws Exception When the lifecycle is not approved or signed (HTTP 403)
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
 	private function assertDistributable(array $minutes): void {
 		$lifecycle = ($minutes['lifecycle'] ?? null);
@@ -381,7 +252,7 @@ TEMPLATE;
 	 *
 	 * @return int The present count
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
 	private function presentCount(int $memberCount, array $meeting): int {
 		if (empty($meeting['quorumRequired']) === true) {
@@ -394,55 +265,23 @@ TEMPLATE;
 	/**
 	 * Render the ALV Dutch template.
 	 *
-	 * @param AlvDraftRun $run The draft being rendered
+	 * @param array<string,mixed> $minutes The Minutes data
+	 * @param array<string,mixed> $meeting The Meeting data
+	 * @param array<int,array<string,mixed>> $agendaItems The agenda items
+	 * @param int $presentCount The present member count
+	 * @param int $memberCount The total member count
 	 *
 	 * @return string The rendered ALV minutes text
 	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
+	 * @spec openspec/changes/p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
 	 */
-	private function renderAlvTemplate(AlvDraftRun $run): string {
-		return str_replace(self::ALV_PLACEHOLDERS, $this->alvReplacements(run: $run), self::ALV_TEMPLATE);
-	}//end renderAlvTemplate()
-
-	/**
-	 * The value of each ALV placeholder, in ALV_PLACEHOLDERS order.
-	 *
-	 * Every replacement is cast to string. `$minutes` / `$meeting` are
-	 * decoded object payloads, so their values are `mixed` — str_replace
-	 * declares `array<string>|string` and PHP would coerce silently (an array
-	 * replacement raises "Array to string conversion" and substitutes the
-	 * literal "Array").
-	 *
-	 * @param AlvDraftRun $run The draft being rendered
-	 *
-	 * @return list<string> The replacements.
-	 *
-	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-3.1
-	 */
-	private function alvReplacements(AlvDraftRun $run): array {
-		return [
-			(string)($run->minutes['title'] ?? 'Algemene Ledenvergadering'),
-			(string)($run->meeting['scheduledDate'] ?? date('d-m-Y')),
-			(string)($run->meeting['location'] ?? ''),
-			(string)$run->presentCount,
-			(string)$run->memberCount,
-			self::quorumStatus(run: $run),
-			self::agendaText(agendaItems: $run->agendaItems),
-			'[Resoluties met stemming in aparte tabel]',
-			'[Secretaris naam]',
-			'[Voorzitter naam]',
-			'[Rondvraag: geen bijzonderheden / gesloten om ...]',
-		];
-	}//end alvReplacements()
-
-	/**
-	 * The agenda as one line per item: its number and its title.
-	 *
-	 * @param array<int, array<string, mixed>> $agendaItems The agenda items
-	 *
-	 * @return string The agenda text.
-	 */
-	private static function agendaText(array $agendaItems): string {
+	private function renderAlvTemplate(
+		array $minutes,
+		array $meeting,
+		array $agendaItems,
+		int $presentCount,
+		int $memberCount,
+	): string {
 		$agendaText = '';
 		foreach ($agendaItems as $item) {
 			$agendaText .= sprintf(
@@ -452,22 +291,47 @@ TEMPLATE;
 			);
 		}
 
-		return trim($agendaText);
-	}//end agendaText()
-
-	/**
-	 * Whether the quorum is reached, with the present and total member count.
-	 *
-	 * @param AlvDraftRun $run The draft being rendered
-	 *
-	 * @return string The quorum statement.
-	 */
-	private static function quorumStatus(AlvDraftRun $run): string {
-		$counts = $run->presentCount . '/' . $run->memberCount . ' leden';
-		if ($run->presentCount >= ($run->meeting['quorumRequired'] ?? 0)) {
-			return 'Quorum bereikt (' . $counts . ')';
+		$quorumStatus = "Quorum niet bereikt ($presentCount/$memberCount leden)";
+		if ($presentCount >= ($meeting['quorumRequired'] ?? 0)) {
+			$quorumStatus = "Quorum bereikt ($presentCount/$memberCount leden)";
 		}
 
-		return 'Quorum niet bereikt (' . $counts . ')';
-	}//end quorumStatus()
+		$searchKeys = [
+			'{title}',
+			'{date}',
+			'{location}',
+			'{presentCount}',
+			'{totalCount}',
+			'{quorumStatus}',
+			'{agendaItems}',
+			'{resolutions}',
+			'{secretary}',
+			'{chair}',
+			'{aob}',
+		];
+
+		// Every replacement is cast to string. `$minutes` / `$meeting` are
+		// decoded object payloads, so their values are `mixed` — str_replace
+		// declares `array<string>|string` and PHP would coerce silently
+		// (an array replacement raises "Array to string conversion" and
+		// substitutes the literal "Array").
+		return str_replace(
+			$searchKeys,
+			[
+				(string)($minutes['title'] ?? 'Algemene Ledenvergadering'),
+				(string)($meeting['scheduledDate'] ?? date('d-m-Y')),
+				(string)($meeting['location'] ?? ''),
+				(string)$presentCount,
+				(string)$memberCount,
+				(string)$quorumStatus,
+				trim($agendaText),
+				'[Resoluties met stemming in aparte tabel]',
+				'[Secretaris naam]',
+				'[Voorzitter naam]',
+				'[Rondvraag: geen bijzonderheden / gesloten om ...]',
+			],
+			self::ALV_TEMPLATE
+		);
+
+	}//end renderAlvTemplate()
 }//end class

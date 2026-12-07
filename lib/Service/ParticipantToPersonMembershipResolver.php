@@ -46,11 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
  */
-class ParticipantToPersonMembershipResolver implements ParticipantToPersonMembershipResolverInterface {
+class ParticipantToPersonMembershipResolver {
 
 	/**
 	 * The decidesk register slug.
@@ -167,10 +163,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 	 */
 	private function loadParticipant(string $participantId): ?array {
 		try {
-			$entity = $this->objectService->find(
-				id: $participantId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::PARTICIPANT_SCHEMA)
-			);
+			$entity = $this->objectService->find(id: $participantId, register: self::REGISTER, schema: self::PARTICIPANT_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: ParticipantToPersonMembershipResolver could not load the Participant',
@@ -244,7 +237,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 			return null;
 		}
 
-		foreach ($rows as $entity) {
+		foreach ((array)$rows as $entity) {
 			$person = $this->toArray(entity: $entity);
 			if ($person !== null) {
 				return $person;
@@ -278,10 +271,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 		}
 
 		try {
-			$saved = $this->objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::PERSON_SCHEMA))
-			);
+			$saved = $this->objectService->saveObject(object: $payload, register: self::REGISTER, schema: self::PERSON_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: ParticipantToPersonMembershipResolver failed to create a Person',
@@ -314,10 +304,9 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 		try {
 			$saved = $this->objectService->saveObject(
 				object: $updated,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::PERSON_SCHEMA),
-					uuid: $personId
-				)
+				register: self::REGISTER,
+				schema: self::PERSON_SCHEMA,
+				uuid: $personId
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -366,10 +355,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 		}
 
 		try {
-			$saved = $this->objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::MEMBERSHIP_SCHEMA))
-			);
+			$saved = $this->objectService->saveObject(object: $payload, register: self::REGISTER, schema: self::MEMBERSHIP_SCHEMA);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: ParticipantToPersonMembershipResolver failed to create a Membership',
@@ -407,7 +393,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 			return null;
 		}
 
-		foreach ($rows as $entity) {
+		foreach ((array)$rows as $entity) {
 			$membership = $this->toArray(entity: $entity);
 			if ($membership !== null) {
 				return $membership;
@@ -425,6 +411,28 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 	 * @return array<string, mixed>|null
 	 */
 	private function toArray(mixed $entity): ?array {
-		return (new ObjectResultNormaliser())->toArray(entity: $entity);
+		if ($entity === null) {
+			return null;
+		}
+
+		if (is_array($entity) === true) {
+			return $entity;
+		}
+
+		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+			$serialized = $entity->jsonSerialize();
+			if (is_array($serialized) === true) {
+				return $serialized;
+			}
+		}
+
+		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+			$object = $entity->getObject();
+			if (is_array($object) === true) {
+				return $object;
+			}
+		}
+
+		return null;
 	}//end toArray()
 }//end class

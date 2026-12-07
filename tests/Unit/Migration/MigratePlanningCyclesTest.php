@@ -23,12 +23,11 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The rename of the planning and control cycle into plain words.
  *
- * @spec openspec/specs/planning-cycle-in-plain-words/spec.md
+ * @spec openspec/changes/planning-cycle-in-plain-words/specs/planning-cycle-in-plain-words/spec.md
  */
 class MigratePlanningCyclesTest extends TestCase {
 
@@ -71,7 +70,7 @@ class MigratePlanningCyclesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
+	 * @spec openspec/changes/planning-cycle-in-plain-words/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
 	 */
 	public function testAStepPointsAtTheCopiedCycleNotTheRetiredOne(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -109,7 +108,7 @@ class MigratePlanningCyclesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
+	 * @spec openspec/changes/planning-cycle-in-plain-words/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
 	 */
 	public function testTheValuesSurviveTheRename(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -147,7 +146,7 @@ class MigratePlanningCyclesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
+	 * @spec openspec/changes/planning-cycle-in-plain-words/specs/planning-cycle-in-plain-words/spec.md#requirement-existing-cycles-are-carried-across
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -318,9 +317,7 @@ class MigratePlanningCyclesTest extends TestCase {
 			 *
 			 * @return array<string,mixed> The saved object.
 			 */
-			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register;
-				$schema = $options->target->schema;
+			public function saveObject(string $register, string $schema, array $object): array {
 				$id = 'new-' . $schema . '-' . (count($this->saves) + 1);
 				$this->saves[] = [$schema, $object, $id];
 

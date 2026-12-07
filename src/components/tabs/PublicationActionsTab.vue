@@ -38,7 +38,7 @@
 
 		<template v-else>
 			<h3 class="decidiq-tab__title">
-				{{ title || t('decidiq', 'Public publication') }}
+				{{ t('decidiq', 'Public publication') }}
 			</h3>
 
 			<p
@@ -67,8 +67,8 @@
 					variant="primary"
 					data-testid="publication-publish"
 					:disabled="working"
-					@click="publish()">
-					{{ publishLabel || t('decidiq', 'Publish') }}
+					@click="publish">
+					{{ t('decidiq', 'Publish') }}
 				</NcButton>
 				<NcButton
 					v-if="activeRecord"
@@ -114,12 +114,6 @@
 			</div>
 		</template>
 
-		<AccessibilityGateDialog
-			v-if="accessibilityGate"
-			:mode="accessibilityGate.mode"
-			:documents="accessibilityGate.documents"
-			@close="accessibilityGate = null"
-			@confirm="answerAccessibilityGate" />
 		<PublicationWithdrawModal
 			v-if="withdrawModalOpen"
 			@confirm="confirmWithdraw"
@@ -135,16 +129,13 @@
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import AccessibilityGateDialog from '../../dialogs/AccessibilityGateDialog.vue'
 import PublicationRectifyModal from '../../modals/PublicationRectifyModal.vue'
 import PublicationWithdrawModal from '../../modals/PublicationWithdrawModal.vue'
-import { gateRefusal } from '../../utils/documentAccessibility.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'PublicationActionsTab',
 	components: {
-		AccessibilityGateDialog,
 		CnNoteCard,
 		NcButton,
 		NcLoadingIcon,
@@ -173,10 +164,6 @@ export default {
 		objectId: { type: [String, Number], default: '' },
 		// The publication source type — set by the per-schema wrapper tab.
 		sourceType: { type: String, default: 'decision' },
-		/** The heading; the default reads "Public publication". */
-		title: { type: String, default: '' },
-		/** The publish button's label; the default reads "Publish". */
-		publishLabel: { type: String, default: '' },
 	},
 
 	data() {
@@ -188,8 +175,6 @@ export default {
 			source: null,
 			records: [],
 			withdrawModalOpen: false,
-			// The accessibility check held the publication back: {mode, documents}.
-			accessibilityGate: null,
 			rectifyModalOpen: false,
 		}
 	},
@@ -260,10 +245,6 @@ export default {
 					this.source.lifecycle,
 				)
 			}
-			if (this.sourceType === 'activity') {
-				// A calendar entry needs a public meeting, not a convocation.
-				return this.source.isPublic === true
-			}
 			return false
 		},
 	},
@@ -306,7 +287,7 @@ export default {
 			const labels = {
 				'opencatalogi-absent': this.t(
 					'decidiq',
-					'OpenCatalogi is not installed. The record received the public predicate but was not routed to a catalog.',
+					'OpenCatalogi is not installed — the record received the public predicate but was not routed to a catalog.',
 				),
 
 				'catalog-publish-failed': this.t(
@@ -316,12 +297,12 @@ export default {
 
 				'catalog-retraction-failed': this.t(
 					'decidiq',
-					'Retraction from the OpenCatalogi catalog failed and will be retried. The record is no longer publicly readable, but the catalog still lists it.',
+					'Retraction from the OpenCatalogi catalog failed and is pending retry — the record is no longer publicly readable but the catalog still lists it.',
 				),
 
 				'predicate-unavailable': this.t(
 					'decidiq',
-					'The published predicate could not be set on this OpenRegister version. Anonymous read is not yet available.',
+					'The published predicate could not be set on this OpenRegister version — anonymous read is not yet available.',
 				),
 			}
 			return labels[code] || code
@@ -361,9 +342,7 @@ export default {
 		 * @spec openspec/specs/public-publication/spec.md
 		 */
 		sourceSchemaType() {
-			return ['agenda', 'activity'].includes(this.sourceType)
-				? 'meeting'
-				: this.sourceType
+			return this.sourceType === 'agenda' ? 'meeting' : this.sourceType
 		},
 
 		/**
@@ -385,25 +364,15 @@ export default {
 			})
 			const data = await response.json().catch(() => ({}))
 			if (!response.ok) {
-				const error = new Error(
+				throw new Error(
 					data.message || this.t('decidiq', 'The action failed.'),
 				)
-				error.status = response.status
-				error.data = data
-				throw error
 			}
 			return data
 		},
 
-		/**
-		 * Publish, with the publisher's answer to the accessibility check when
-		 * it held an earlier attempt back.
-		 *
-		 * @param {object} [answer] `accessibilityAcknowledged` or `accessibilityOverride`.
-		 * @spec openspec/specs/public-publication/spec.md
-		 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
-		 */
-		async publish(answer = {}) {
+		/** @spec openspec/specs/public-publication/spec.md */
+		async publish() {
 			this.working = true
 			this.error = ''
 			this.warnings = []
@@ -411,31 +380,14 @@ export default {
 				const result = await this.callApi('/publications', {
 					sourceType: this.sourceType,
 					sourceId: this.sourceObjectId,
-					...answer,
 				})
 				this.warnings = result?.warnings || []
 				await this.refresh()
 			} catch (e) {
-				const refusal = gateRefusal(e.status, e.data)
-				if (refusal) {
-					this.accessibilityGate = refusal
-				} else {
-					this.error = e.message
-				}
+				this.error = e.message
 			} finally {
 				this.working = false
 			}
-		},
-
-		/**
-		 * Publish again with the publisher's answer to the accessibility check.
-		 *
-		 * @param {object} answer `accessibilityAcknowledged` or `accessibilityOverride`.
-		 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
-		 */
-		answerAccessibilityGate(answer) {
-			this.accessibilityGate = null
-			this.publish(answer)
 		},
 
 		/**
@@ -493,9 +445,20 @@ export default {
 }
 </script>
 
-<style scoped src="./documentTab.css"></style>
-
 <style scoped>
+.decidiq-tab {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 2);
+	padding: var(--default-grid-baseline);
+}
+
+.decidiq-tab__title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: bold;
+}
+
 .decidiq-tab__actions {
 	display: flex;
 	flex-wrap: wrap;

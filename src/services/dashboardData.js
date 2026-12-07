@@ -8,60 +8,11 @@
  * single module instead of the Pinia store. Every helper resolves to the
  * results array (fetchCollection returns `data.results || data`).
  *
- * Identical reads share one request while it is in flight: the KPI card and
- * the list widget of the same subject (upcoming meetings, pending votes,
- * decisions) mount together and ask OpenRegister the same question, so the
- * first screen used to send each of those reads twice. Only the pending
- * promise is shared; once it settles the next call reads afresh, so nothing
- * is ever served stale.
- *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
-import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import { useObjectStore } from '../store/store.js'
-import {
-	pendingVotingRounds,
-	resolveParticipantId,
-} from '../views/dashboard/widgets/widgetLogic.js'
-
-/** Pending reads by `<type>?<params>`, dropped as soon as they settle. */
-const pendingReads = new Map()
-
-/**
- * Run `read` for (type, params), or join the identical read already in flight.
- *
- * @param {string} type Logical OpenRegister type.
- * @param {object} params Filter params of the read.
- * @param {() => Promise<Array<object>>} read Starts the read; resolves to the results array.
- *
- * @return {Promise<Array<object>>} The read's results.
- */
-export function sharedRead(type, params, read) {
-	const key = type + '?' + JSON.stringify(params ?? {})
-	if (pendingReads.has(key)) {
-		return pendingReads.get(key)
-	}
-	const promise = Promise.resolve()
-		.then(read)
-		.finally(() => pendingReads.delete(key))
-	pendingReads.set(key, promise)
-	return promise
-}
-
-/**
- * Fetch a collection through the shared object store, joining an identical
- * read that is still in flight.
- *
- * @param {string} type Logical OpenRegister type.
- * @param {object} params Filter params.
- *
- * @return {Promise<Array<object>>} The collection.
- */
-function fetchShared(type, params) {
-	return sharedRead(type, params, () => useObjectStore().fetchCollection(type, params))
-}
 
 /**
  * Fetch meetings, optionally narrowed by lifecycle.
@@ -71,7 +22,7 @@ function fetchShared(type, params) {
  * @return {Promise<Array<object>>} Meeting objects.
  */
 export function getMeetings(params = {}) {
-	return fetchShared('meeting', params)
+	return useObjectStore().fetchCollection('meeting', params)
 }
 
 /**
@@ -82,7 +33,7 @@ export function getMeetings(params = {}) {
  * @return {Promise<Array<object>>} Voting-round objects.
  */
 export function getVotingRounds(params = {}) {
-	return fetchShared('voting-round', params)
+	return useObjectStore().fetchCollection('voting-round', params)
 }
 
 /**
@@ -93,7 +44,7 @@ export function getVotingRounds(params = {}) {
  * @return {Promise<Array<object>>} Vote objects.
  */
 export function getVotes(params = {}) {
-	return fetchShared('vote', params)
+	return useObjectStore().fetchCollection('vote', params)
 }
 
 /**
@@ -104,7 +55,7 @@ export function getVotes(params = {}) {
  * @return {Promise<Array<object>>} Action-item objects.
  */
 export function getActionItems(params = {}) {
-	return fetchShared('action-item', params)
+	return useObjectStore().fetchCollection('action-item', params)
 }
 
 /**
@@ -115,7 +66,7 @@ export function getActionItems(params = {}) {
  * @return {Promise<Array<object>>} Motion objects.
  */
 export function getMotions(params = {}) {
-	return fetchShared('motion', params)
+	return useObjectStore().fetchCollection('motion', params)
 }
 
 /**
@@ -126,7 +77,7 @@ export function getMotions(params = {}) {
  * @return {Promise<Array<object>>} Decision objects.
  */
 export function getDecisions(params = {}) {
-	return fetchShared('decision', params)
+	return useObjectStore().fetchCollection('decision', params)
 }
 
 /**
@@ -137,7 +88,7 @@ export function getDecisions(params = {}) {
  * @return {Promise<Array<object>>} Participant objects.
  */
 export function getParticipants(params = {}) {
-	return fetchShared('participant', params)
+	return useObjectStore().fetchCollection('participant', params)
 }
 
 /**
@@ -148,7 +99,7 @@ export function getParticipants(params = {}) {
  * @return {Promise<Array<object>>} Minutes objects.
  */
 export function getMinutes(params = {}) {
-	return fetchShared('minutes', params)
+	return useObjectStore().fetchCollection('minutes', params)
 }
 
 /**
@@ -159,60 +110,5 @@ export function getMinutes(params = {}) {
  * @return {Promise<Array<object>>} Governance-body objects.
  */
 export function getGovernanceBodies(params = {}) {
-	return fetchShared('governance-body', params)
-}
-
-/**
- * Fetch long-term agenda items, optionally narrowed by lifecycle.
- *
- * @param {object} [params] Extra OR filter params (e.g. { lifecycle: ['planned', 'postponed'] }).
- *
- * @return {Promise<Array<object>>} Planned-agenda items.
- *
- * @spec openspec/changes/archive/2026-11-24-termijnagenda/specs/termijnagenda-register/spec.md#requirement-req-lta-010-dashboard-kpi-for-overdue-termijnagenda-items
- */
-export function getPlannedAgendaItems(params = {}) {
-	return sharedRead('planned-agenda-item', params, () =>
-		ensureRelationType('planned-agenda-item').fetchCollection(
-			'planned-agenda-item',
-			params,
-		),
-	)
-}
-
-/**
- * The open voting rounds the current user still has to vote in, read with as
- * little as the dashboard needs: only the user's own participant record (not
- * every participant), and only that participant's votes, which are not read
- * at all when the user is no voting member.
- *
- * @param {string|null|undefined} uid Nextcloud user id of the current user.
- *
- * @return {Promise<Array<object>>} The open rounds awaiting the user's vote.
- */
-export function getPendingVotingRounds(uid) {
-	if (!uid) {
-		return Promise.resolve([])
-	}
-	return sharedRead('pending-voting-rounds', { uid }, () => readPendingVotingRounds(uid))
-}
-
-/**
- * The reads behind getPendingVotingRounds.
- *
- * @param {string} uid Nextcloud user id of the current user.
- *
- * @return {Promise<Array<object>>} The open rounds awaiting the user's vote.
- */
-async function readPendingVotingRounds(uid) {
-	const [participants, openRounds] = await Promise.all([
-		getParticipants({ nextcloudUserId: uid }),
-		getVotingRounds({ lifecycle: 'open' }),
-	])
-	const participantId = resolveParticipantId(participants, uid)
-	if (participantId === null || participantId === undefined || !openRounds?.length) {
-		return []
-	}
-	const votes = await getVotes({ participant: participantId })
-	return pendingVotingRounds(openRounds, votes, participantId)
+	return useObjectStore().fetchCollection('governance-body', params)
 }

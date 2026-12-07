@@ -12,18 +12,12 @@
  *
  * For BOTH translation sets that exist in the app:
  *   • frontend  l10n/en.js   (OC.L10N.register)  -> l10n/<locale>.js
- *   • backend   l10n/source/en.json ({ translations }) -> l10n/source/<locale>.json
+ *   • backend   l10n/en.json ({ translations })  -> l10n/<locale>.json
  * it asserts, for every required locale:
  *   1. the locale file exists,
  *   2. it contains every key present in the English source (no MISSING keys),
  *   3. no value is empty / whitespace-only (no UNTRANSLATED placeholders);
- *      for plural arrays, no element may be empty,
- *   4. every plural array has exactly as many forms as the locale's plural
- *      rule (scripts/l10n-plural-rules.js, the browser's own table): a short
- *      array renders BLANK for the counts whose index it lacks. A locale the
- *      browser has no rule for (rm) must carry NO plural entry, since the
- *      browser would show form 0 for every count; translatePlural then falls
- *      back to the plain singular/plural keys.
+ *      for plural arrays, no element may be empty.
  *
  * Values identical to English are allowed (cognates / proper nouns / acronyms
  * are legitimately the same) and only counted.
@@ -46,7 +40,6 @@
 const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
-const { browserKnows, isPluralKey, npluralsOf, pluralFormFor } = require('../../scripts/l10n-plural-rules.js')
 
 const ROOT = process.cwd()
 const L10N_DIR = path.join(ROOT, 'l10n')
@@ -113,33 +106,12 @@ const sets = [
 		load: loadJs,
 	},
 	{
-		// The source catalogues (scripts/build-l10n-js.js generates the
-		// server's l10n/<locale>.json from them, backend keys only), so the
-		// set keeps its name.
 		kind: 'backend (.json)',
-		enFile: path.join(L10N_DIR, 'source', 'en.json'),
-		file: (loc) => path.join(L10N_DIR, 'source', `${loc}.json`),
+		enFile: path.join(L10N_DIR, 'en.json'),
+		file: (loc) => path.join(L10N_DIR, `${loc}.json`),
 		load: loadJsonSet,
 	},
 ]
-
-/**
- * The source keys a set must cover. The browser en.js leaves out every entry
- * that equals its key (scripts/build-l10n-js.js, SOURCE_LOCALE), so the
- * frontend set takes its keys from source/en.json, completed by en.js.
- *
- * @spec PERF-HANDOFF.md (all apps: drop identity entries from the English catalogue at build time)
- */
-function sourceKeys (set) {
-	const keys = new Set(Object.keys(set.load(set.enFile)))
-	const enJson = path.join(L10N_DIR, 'source', 'en.json')
-	if (set.load === loadJs && fs.existsSync(enJson)) {
-		for (const key of Object.keys(loadJsonSet(enJson))) {
-			keys.add(key)
-		}
-	}
-	return [...keys]
-}
 
 const failures = []
 let checkedSets = 0
@@ -149,7 +121,7 @@ for (const set of sets) {
 		continue // this app does not ship this translation set
 	}
 	checkedSets++
-	const enKeys = sourceKeys(set)
+	const enKeys = Object.keys(set.load(set.enFile))
 	for (const loc of REQUIRED) {
 		const locFile = set.file(loc)
 		if (!fs.existsSync(locFile)) {
@@ -163,16 +135,10 @@ for (const set of sets) {
 			failures.push({ set: set.kind, loc, kind: 'UNPARSEABLE', detail: e.message })
 			continue
 		}
-		const known = browserKnows(loc)
-		const required = enKeys.filter((k) => known || !isPluralKey(k))
-		const missing = required.filter((k) => !Object.hasOwn(locObj, k))
-		const empty = required.filter((k) => Object.hasOwn(locObj, k) && isEmpty(locObj[k]))
-		const forms = npluralsOf(pluralFormFor(loc))
-		const arity = Object.keys(locObj)
-			.filter((k) => isPluralKey(k))
-			.filter((k) => !known || !Array.isArray(locObj[k]) || locObj[k].length !== forms)
-		if (missing.length || empty.length || arity.length) {
-			failures.push({ set: set.kind, loc, kind: 'INCOMPLETE', missing, empty, arity, forms, known, total: required.length })
+		const missing = enKeys.filter((k) => !Object.hasOwn(locObj, k))
+		const empty = enKeys.filter((k) => Object.hasOwn(locObj, k) && isEmpty(locObj[k]))
+		if (missing.length || empty.length) {
+			failures.push({ set: set.kind, loc, kind: 'INCOMPLETE', missing, empty, total: enKeys.length })
 		}
 	}
 }
@@ -198,7 +164,7 @@ for (const f of failures) {
 		console.error(`  • ${f.set} ${f.loc}: cannot parse (${f.detail})`)
 	} else {
 		console.error(`  • ${f.set} ${f.loc}: ${f.missing.length} missing key(s), `
-			+ `${f.empty.length} empty value(s), ${f.arity.length} wrong plural entr(ies) of ${f.total}`)
+			+ `${f.empty.length} empty value(s) of ${f.total}`)
 		for (const k of f.missing.slice(0, 8)) {
 			console.error(`      missing: ${JSON.stringify(k)}`)
 		}
@@ -207,11 +173,6 @@ for (const f of failures) {
 		}
 		for (const k of f.empty.slice(0, 4)) {
 			console.error(`      empty:   ${JSON.stringify(k)}`)
-		}
-		for (const k of f.arity.slice(0, 4)) {
-			console.error(f.known
-				? `      arity:   ${JSON.stringify(k)} needs ${f.forms} forms`
-				: `      plural:  ${JSON.stringify(k)} must be absent (the browser has no plural rule for ${f.loc})`)
 		}
 	}
 }
