@@ -132,7 +132,12 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 		$parts = [];
 		foreach (($clearance['waitingOn'] ?? []) as $waiting) {
 			$actor = (string)($waiting['actor'] ?? '');
-			$route = (string)($waiting['routeName'] ?? ($waiting['route'] ?? 'a route'));
+			// An ad-hoc route has no stored template, so no name and no id:
+			// an empty name reads as "a route", never as a blank.
+			$route = trim((string)($waiting['routeName'] ?? ''));
+			if ($route === '') {
+				$route = 'a route';
+			}
 
 			if ($actor === '') {
 				$parts[] = sprintf('%s, at a step with no actor assigned', $route);

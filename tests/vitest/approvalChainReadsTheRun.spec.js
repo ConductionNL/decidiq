@@ -126,3 +126,18 @@ describe('tasksFromSteps', () => {
 		expect(tasksFromSteps([{ task: 'x', run: 'r', sequence: 1, slot: 1, status: 'cancelled' }], '')[0].state).toBe('terminated')
 	})
 })
+
+describe('the leaf names the host register', () => {
+	it('sends it with a held route and with the steps read', async () => {
+		const { holdRoute } = await import('../../src/integrations/approvalChainLink.js')
+		axios.post.mockResolvedValueOnce({ data: { stages: [], run: 'run-9' } })
+		axios.get.mockResolvedValueOnce({ data: { steps: [] } })
+
+		await holdRoute({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq', actors: ['sanne'] })
+		const { listRouteSteps } = await import('../../src/integrations/approvalChainLink.js')
+		await listRouteSteps('doc-1', 'document', 'dossiq')
+
+		expect(axios.post.mock.calls[0][1]).toMatchObject({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
+		expect(axios.get.mock.calls[0][1].params).toEqual({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
+	})
+})

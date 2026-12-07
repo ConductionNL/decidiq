@@ -133,37 +133,31 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	}//end testTheOldEnginesStagesTravelWithTheSendAndItWritesNothing()
 
 	/**
-	 * Until the leaf, the clearance answer and the route tab read the run, an ad-hoc route stays on the old engine.
+	 * Every send runs as a flow: an ad-hoc route on a decision and on an agenda
+	 * item each start one run, and no stage row is written (task 1.1).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function testAnAdhocRouteStaysOnTheEngineForNow(): void {
-		$route      = ['origin' => 'adhoc', 'steps' => [['actor' => 'sanne']]];
-		$controller = $this->controller(params: ['route' => $route, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
-		$held = new HeldRouteRequest(subject: 'd-1', subjectSchema: 'decision', actors: ['sanne'], name: 'Review');
-		$this->engine->method('heldRouteFrom')->willReturn($held);
-		$this->engine->expects($this->once())->method('holdFor')->willReturn([['id' => 'stage-1']]);
-		$this->flows->expects($this->never())->method('send');
+	public function testAnAdhocRouteOnADecisionAndOnAnAgendaItemEachStartOneRun(): void {
+		$route = ['origin' => 'adhoc', 'steps' => [['order' => 1, 'actorType' => 'person', 'actor' => 'sanne']]];
 
-		$this->assertSame(expected: ['stages' => [['id' => 'stage-1']]], actual: $controller->instantiate()->getData());
-	}//end testAnAdhocRouteStaysOnTheEngineForNow()
+		foreach ([['d-1', 'decision', 'run-1'], ['ai-1', 'agenda-item', 'run-2']] as [$subject, $schema, $run]) {
+			$controller = $this->controller(params: ['route' => $route, 'subject' => $subject, 'subjectSchema' => $schema]);
+			$this->engine->method('stagesFor')->willReturn([]);
+			$this->engine->expects($this->never())->method('holdFor');
+			$this->engine->expects($this->never())->method('instantiate');
+			$this->flows->expects($this->once())->method('send')
+				->with(
+					$this->callback(static fn (array $sent): bool => ($sent['origin'] === 'adhoc')),
+					$this->callback(static fn (array $request): bool => ($request['subject'] === $subject && $request['subjectSchema'] === $schema))
+				)
+				->willReturn(['run' => $run, 'flow' => 'flow-1']);
 
-	/**
-	 * Until then a template route on anything but a decision stays on the old engine too.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
-	 */
-	public function testARouteOnAnAgendaItemStaysOnTheEngineForNow(): void {
-		$controller = $this->controller(params: ['route' => self::ROUTE, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item']);
-		$this->engine->expects($this->once())->method('instantiate')->willReturn([['id' => 'stage-2']]);
-		$this->flows->expects($this->never())->method('send');
-
-		$this->assertSame(expected: ['stages' => [['id' => 'stage-2']]], actual: $controller->instantiate()->getData());
-	}//end testARouteOnAnAgendaItemStaysOnTheEngineForNow()
+			$this->assertSame(expected: ['stages' => [], 'run' => $run], actual: $controller->instantiate()->getData());
+		}
+	}//end testAnAdhocRouteOnADecisionAndOnAnAgendaItemEachStartOneRun()
 
 	/**
 	 * The starter's refusal reaches the caller as a 400 with its reason.

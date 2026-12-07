@@ -125,14 +125,17 @@ export async function listStages(subjectId, limit = 100) {
  *
  * @param {string} subjectId The host object's UUID.
  * @param {string} subjectSchema The host object's schema slug.
+ * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<object[]>} The steps, or `[]`.
  * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
  */
-export async function listRouteSteps(subjectId, subjectSchema) {
+export async function listRouteSteps(subjectId, subjectSchema, subjectRegister = '') {
 	if (!subjectId) return []
+	const params = { subject: subjectId, subjectSchema: subjectSchema || 'decision' }
+	if (subjectRegister) params.subjectRegister = subjectRegister
 	const res = await axios.get(
 		generateUrl('/apps/decidiq/api/approval-routes/steps'),
-		{ params: { subject: subjectId, subjectSchema: subjectSchema || 'decision' } },
+		{ params },
 	)
 	const steps = res && res.data && res.data.steps
 	return Array.isArray(steps) ? steps : []
@@ -187,12 +190,13 @@ export function routeFromSteps(steps) {
  *
  * @param {string} subjectId The host object's UUID.
  * @param {string} subjectSchema The host object's schema slug.
+ * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<{engine: string, stages: object[], actions: object[]}>} The route.
  * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
  */
-export async function readRoute(subjectId, subjectSchema) {
+export async function readRoute(subjectId, subjectSchema, subjectRegister = '') {
 	const [steps, actions] = await Promise.all([
-		listRouteSteps(subjectId, subjectSchema),
+		listRouteSteps(subjectId, subjectSchema, subjectRegister),
 		listActions(subjectId),
 	])
 	if (steps.length > 0) {
@@ -590,6 +594,7 @@ export function mayActOnBehalf(stage, uid, mandates) {
  * @param {object} params The route.
  * @param {string} params.subject The host object's UUID.
  * @param {string} params.subjectSchema The host object's schema slug.
+ * @param {string} [params.subjectRegister] The host object's register.
  * @param {string[]} params.actors The people to ask, in order.
  * @param {string} [params.deadline] One deadline for the whole route.
  * @param {string} [params.name] What to call the route.
@@ -627,12 +632,22 @@ function isAskPoint(askSubstituteAfter) {
  * @return {object} The body.
  */
 function heldRouteBody(params) {
-	const { subject, subjectSchema, actors, deadline, name, askSubstituteAfter } =
-		params
+	const {
+		subject,
+		subjectSchema,
+		subjectRegister,
+		actors,
+		deadline,
+		name,
+		askSubstituteAfter,
+	} = params
 	const substitute = isAskPoint(askSubstituteAfter)
 	const body = {
 		subject,
 		subjectSchema,
+		// The register the subject lives in: a route sent as a flow runs on
+		// the subject where it is, which for a host app's object is not decidiq's.
+		...(subjectRegister ? { subjectRegister } : {}),
 		route: {
 			name: name || 'Review',
 			origin: 'adhoc',
