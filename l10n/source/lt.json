@@ -4242,7 +4242,27 @@
         "Create {count} onboarding or offboarding": "Sukurti įtraukimų ir pašalinimų: {count}",
         "Create {count} onboardings and offboardings": "Sukurti įtraukimų ir pašalinimų: {count}",
         "The file could not be read as a member list (name, email, role).": "Nepavyko nuskaityti failo kaip narių sąrašo (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Sukurta įtraukimų: {onboardings} ir pašalinimų: {offboardings}; nebetaikoma: {rejected}.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Sukurta įtraukimų: {count}.",
+            "Sukurta įtraukimų: {count}.",
+            "Sukurta įtraukimų: {count}."
+        ],
+        "{count} onboarding created.": "Sukurta įtraukimų: {count}.",
+        "{count} onboardings created.": "Sukurta įtraukimų: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Sukurta pašalinimų: {count}.",
+            "Sukurta pašalinimų: {count}.",
+            "Sukurta pašalinimų: {count}."
+        ],
+        "{count} offboarding created.": "Sukurta pašalinimų: {count}.",
+        "{count} offboardings created.": "Sukurta pašalinimų: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Nebetaikoma pasiūlymų: {count}.",
+            "Nebetaikoma pasiūlymų: {count}.",
+            "Nebetaikoma pasiūlymų: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Nebetaikoma pasiūlymų: {count}.",
+        "{count} suggestions no longer applied.": "Nebetaikoma pasiūlymų: {count}.",
         "Member provisioning": "Narių priskyrimas",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Grupės, kurias valdymo organas gali priskirti savo nariams prisijungus ir panaikinti jiems išėjus. Grupes atskirkite kableliais. Administratorių grupė niekada nepriskiriama.",
         "Allowed groups": "Leidžiamos grupės",

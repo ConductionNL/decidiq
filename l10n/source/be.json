@@ -4208,7 +4208,27 @@
         "Create {count} onboarding or offboarding": "Стварыць {count} далучэнне або сыход",
         "Create {count} onboardings and offboardings": "Стварыць {count} далучэнняў і сыходаў",
         "The file could not be read as a member list (name, email, role).": "Не ўдалося прачытаць файл як спіс удзельнікаў (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Створана далучэнняў: {onboardings}, сыходаў: {offboardings}; больш не прымяняюцца: {rejected}.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Створана далучэнняў: {count}.",
+            "Створана далучэнняў: {count}.",
+            "Створана далучэнняў: {count}."
+        ],
+        "{count} onboarding created.": "Створана далучэнняў: {count}.",
+        "{count} onboardings created.": "Створана далучэнняў: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Створана сыходаў: {count}.",
+            "Створана сыходаў: {count}.",
+            "Створана сыходаў: {count}."
+        ],
+        "{count} offboarding created.": "Створана сыходаў: {count}.",
+        "{count} offboardings created.": "Створана сыходаў: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Прапаноў, якія больш не прымяняюцца: {count}.",
+            "Прапаноў, якія больш не прымяняюцца: {count}.",
+            "Прапаноў, якія больш не прымяняюцца: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Прапаноў, якія больш не прымяняюцца: {count}.",
+        "{count} suggestions no longer applied.": "Прапаноў, якія больш не прымяняюцца: {count}.",
         "Member provisioning": "Прызначэнне ўдзельнікаў у групы",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Групы, якія орган кіравання можа прызначаць сваім удзельнікам пры далучэнні і здымаць пры сыходзе. Падзяляйце групы коскамі. Група адміністратараў ніколі не прызначаецца.",
         "Allowed groups": "Дазволеныя групы",

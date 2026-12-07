@@ -1066,7 +1066,7 @@ test('member turnover: diff, deselect one leaver, confirm one batch, filter on i
 		await expect(dialog.getByTestId('member-turnover-confirm')).toBeEnabled()
 		await dialog.getByTestId('member-turnover-confirm').click()
 		await expect(dialog.getByTestId('member-turnover-done')).toContainText(
-			'2 onboardings and 1 offboardings created; 0 no longer applied.',
+			'2 onboardings created. 1 offboarding created. 0 suggestions no longer applied.',
 		)
 
 		// Only the confirmed suggestions became records, all in the one batch.

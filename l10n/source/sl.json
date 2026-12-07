@@ -4230,7 +4230,30 @@
         "Create {count} onboarding or offboarding": "Ustvari {count} uvajanje ali odjavo",
         "Create {count} onboardings and offboardings": "Ustvari {count} uvajanj in odjav",
         "The file could not be read as a member list (name, email, role).": "Datoteke ni bilo mogoče prebrati kot seznam članov (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Ustvarjenih je bilo {onboardings} uvajanj in {offboardings} odjav; {rejected} ni bilo več uporabljenih.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Ustvarjena uvajanja: {count}.",
+            "Ustvarjena uvajanja: {count}.",
+            "Ustvarjena uvajanja: {count}.",
+            "Ustvarjena uvajanja: {count}."
+        ],
+        "{count} onboarding created.": "Ustvarjena uvajanja: {count}.",
+        "{count} onboardings created.": "Ustvarjena uvajanja: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Ustvarjene odjave: {count}.",
+            "Ustvarjene odjave: {count}.",
+            "Ustvarjene odjave: {count}.",
+            "Ustvarjene odjave: {count}."
+        ],
+        "{count} offboarding created.": "Ustvarjene odjave: {count}.",
+        "{count} offboardings created.": "Ustvarjene odjave: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Predlogi, ki ne veljajo več: {count}.",
+            "Predlogi, ki ne veljajo več: {count}.",
+            "Predlogi, ki ne veljajo več: {count}.",
+            "Predlogi, ki ne veljajo več: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Predlogi, ki ne veljajo več: {count}.",
+        "{count} suggestions no longer applied.": "Predlogi, ki ne veljajo več: {count}.",
         "Member provisioning": "Dodeljevanje članov",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Skupine, ki jih lahko upravni organ dodeli svojim članom ob pridružitvi in odvzame ob odhodu. Skupine ločite z vejicami. Skupina admin ni nikoli dodeljena.",
         "Allowed groups": "Dovoljene skupine",

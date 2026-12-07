@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Búa til {count} inngöngu eða útgöngu",
         "Create {count} onboardings and offboardings": "Búa til {count} inngöngur og útgöngur",
         "The file could not be read as a member list (name, email, role).": "Ekki tókst að lesa skrána sem meðlimalista (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} inngöngur og {offboardings} útgöngur búnar til; {rejected} giltu ekki lengur.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} innganga búin til.",
+            "{count} inngöngur búnar til."
+        ],
+        "{count} onboarding created.": "{count} innganga búin til.",
+        "{count} onboardings created.": "{count} inngöngur búnar til.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} útganga búin til.",
+            "{count} útgöngur búnar til."
+        ],
+        "{count} offboarding created.": "{count} útganga búin til.",
+        "{count} offboardings created.": "{count} útgöngur búnar til.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} tillaga gilti ekki lengur.",
+            "{count} tillögur giltu ekki lengur."
+        ],
+        "{count} suggestion no longer applied.": "{count} tillaga gilti ekki lengur.",
+        "{count} suggestions no longer applied.": "{count} tillögur giltu ekki lengur.",
         "Member provisioning": "Úthlutun meðlima",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Hóparnir sem stjórnareining má úthluta meðlimum sínum þegar þeir ganga til liðs og taka af þeim þegar þeir hætta. Aðskildu hópa með kommum. Kerfisstjórahópnum er aldrei úthlutað.",
         "Allowed groups": "Leyfðir hópar",

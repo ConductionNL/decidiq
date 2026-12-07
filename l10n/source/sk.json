@@ -4208,7 +4208,27 @@
         "Create {count} onboarding or offboarding": "Vytvoriť {count} nástup alebo odchod",
         "Create {count} onboardings and offboardings": "Vytvoriť {count} nástupov a odchodov",
         "The file could not be read as a member list (name, email, role).": "Súbor sa nepodarilo prečítať ako zoznam členov (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Vytvorených nástupov: {onboardings}, odchodov: {offboardings}. Už neplatí: {rejected}.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Vytvorené nástupy: {count}.",
+            "Vytvorené nástupy: {count}.",
+            "Vytvorené nástupy: {count}."
+        ],
+        "{count} onboarding created.": "Vytvorené nástupy: {count}.",
+        "{count} onboardings created.": "Vytvorené nástupy: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Vytvorené odchody: {count}.",
+            "Vytvorené odchody: {count}.",
+            "Vytvorené odchody: {count}."
+        ],
+        "{count} offboarding created.": "Vytvorené odchody: {count}.",
+        "{count} offboardings created.": "Vytvorené odchody: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Už neplatné návrhy: {count}.",
+            "Už neplatné návrhy: {count}.",
+            "Už neplatné návrhy: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Už neplatné návrhy: {count}.",
+        "{count} suggestions no longer applied.": "Už neplatné návrhy: {count}.",
         "Member provisioning": "Zriaďovanie členov",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Skupiny, ktoré môže riadiaci orgán priraďovať svojim členom pri vstupe a odoberať im pri odchode. Skupiny oddeľte čiarkami. Skupina admin sa nikdy nepriraďuje.",
         "Allowed groups": "Povolené skupiny",

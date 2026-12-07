@@ -148,6 +148,7 @@ import {
 	postTurnover,
 	rosterRows,
 	selectAll,
+	turnoverSummary,
 } from '../utils/rosterTurnover.js'
 
 export default {
@@ -279,15 +280,11 @@ export default {
 						endDate: this.endDate,
 					}),
 				)
-				this.doneMessage = this.t(
-					'decidiq',
-					'{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.',
-					{
-						onboardings: result.onboardings.length,
-						offboardings: result.offboardings.length,
-						rejected: result.rejected.length,
-					},
-				)
+				this.doneMessage = turnoverSummary({
+					onboardings: result.onboardings.length,
+					offboardings: result.offboardings.length,
+					rejected: result.rejected.length,
+				})
 				this.suggestions = null
 				this.selection = { joining: [], leaving: [] }
 				this.$emit('confirmed', result)

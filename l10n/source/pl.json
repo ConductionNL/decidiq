@@ -4242,7 +4242,27 @@
         "Create {count} onboarding or offboarding": "Utwórz wdrożenia i odejścia: {count}",
         "Create {count} onboardings and offboardings": "Utwórz wdrożenia i odejścia: {count}",
         "The file could not be read as a member list (name, email, role).": "Nie udało się odczytać pliku jako listy członków (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Utworzono wdrożenia: {onboardings} i odejścia: {offboardings}; nie zastosowano już: {rejected}.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "Utworzono wdrożenia: {count}.",
+            "Utworzono wdrożenia: {count}.",
+            "Utworzono wdrożenia: {count}."
+        ],
+        "{count} onboarding created.": "Utworzono wdrożenia: {count}.",
+        "{count} onboardings created.": "Utworzono wdrożenia: {count}.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "Utworzono odejścia: {count}.",
+            "Utworzono odejścia: {count}.",
+            "Utworzono odejścia: {count}."
+        ],
+        "{count} offboarding created.": "Utworzono odejścia: {count}.",
+        "{count} offboardings created.": "Utworzono odejścia: {count}.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "Sugestie, które już nie obowiązywały: {count}.",
+            "Sugestie, które już nie obowiązywały: {count}.",
+            "Sugestie, które już nie obowiązywały: {count}."
+        ],
+        "{count} suggestion no longer applied.": "Sugestie, które już nie obowiązywały: {count}.",
+        "{count} suggestions no longer applied.": "Sugestie, które już nie obowiązywały: {count}.",
         "Member provisioning": "Przydzielanie członków",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Grupy, które organ może przypisać członkom przy dołączeniu i odebrać przy odejściu. Oddziel grupy przecinkami. Grupa admin nigdy nie jest przypisywana.",
         "Allowed groups": "Dozwolone grupy",

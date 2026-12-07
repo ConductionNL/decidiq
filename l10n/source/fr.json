@@ -4224,7 +4224,24 @@
         "Create {count} onboarding or offboarding": "Créer {count} accueil ou départ",
         "Create {count} onboardings and offboardings": "Créer {count} accueils et départs",
         "The file could not be read as a member list (name, email, role).": "Le fichier n'a pas pu être lu comme liste de membres (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} accueils et {offboardings} départs créés ; {rejected} ne s'appliquaient plus.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} accueil créé.",
+            "{count} accueils créés."
+        ],
+        "{count} onboarding created.": "{count} accueil créé.",
+        "{count} onboardings created.": "{count} accueils créés.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} départ créé.",
+            "{count} départs créés."
+        ],
+        "{count} offboarding created.": "{count} départ créé.",
+        "{count} offboardings created.": "{count} départs créés.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} suggestion ne s'appliquait plus.",
+            "{count} suggestions ne s'appliquaient plus."
+        ],
+        "{count} suggestion no longer applied.": "{count} suggestion ne s'appliquait plus.",
+        "{count} suggestions no longer applied.": "{count} suggestions ne s'appliquaient plus.",
         "Member provisioning": "Attribution des membres",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Les groupes qu'un organe de gouvernance peut attribuer à ses membres à leur arrivée, et retirer à leur départ. Séparez les groupes par des virgules. Le groupe admin n'est jamais attribué.",
         "Allowed groups": "Groupes autorisés",

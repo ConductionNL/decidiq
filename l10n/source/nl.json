@@ -1,5 +1,7 @@
 {
     "translations": {
+        "2026": "2026",
+        "2027": "2027",
         "Who may vote": "Wie mag stemmen",
         "All members of the body": "Alle leden van het orgaan",
         "Left out because they are no longer active members: {names}": "Weggelaten omdat zij geen actief lid meer zijn: {names}",
@@ -7,8 +9,6 @@
         "Straw poll": "Proefpeiling",
         "Intake form": "Inspraakformulier",
         "sign-off route": "paraferingsroute",
-        "2026": "2026",
-        "2027": "2027",
         "#": "#",
         "%1$d for, %2$d against, %3$d abstained": "%1$d voor, %2$d tegen, %3$d onthouden",
         "%1$d updates from %2$s": "%1$d updates van %2$s",
@@ -4561,7 +4561,24 @@
         "Create {count} onboarding or offboarding": "{count} instroom- of uitstroomtraject aanmaken",
         "Create {count} onboardings and offboardings": "{count} instroom- en uitstroomtrajecten aanmaken",
         "The file could not be read as a member list (name, email, role).": "Het bestand kon niet worden gelezen als ledenlijst (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} instroom- en {offboardings} uitstroomtrajecten aangemaakt; {rejected} niet meer van toepassing.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} instroomtraject aangemaakt.",
+            "{count} instroomtrajecten aangemaakt."
+        ],
+        "{count} onboarding created.": "{count} instroomtraject aangemaakt.",
+        "{count} onboardings created.": "{count} instroomtrajecten aangemaakt.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} uitstroomtraject aangemaakt.",
+            "{count} uitstroomtrajecten aangemaakt."
+        ],
+        "{count} offboarding created.": "{count} uitstroomtraject aangemaakt.",
+        "{count} offboardings created.": "{count} uitstroomtrajecten aangemaakt.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} suggestie niet meer van toepassing.",
+            "{count} suggesties niet meer van toepassing."
+        ],
+        "{count} suggestion no longer applied.": "{count} suggestie niet meer van toepassing.",
+        "{count} suggestions no longer applied.": "{count} suggesties niet meer van toepassing.",
         "Change note": "Wijzigingsnotitie",
         "Compile a new version": "Nieuwe versie samenstellen",
         "Compile the meeting pack": "Vergaderbundel samenstellen",

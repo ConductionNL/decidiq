@@ -4198,7 +4198,21 @@
         "Create {count} onboarding or offboarding": "{count} katılım ve ayrılma kaydı oluştur",
         "Create {count} onboardings and offboardings": "{count} katılım ve ayrılma kaydı oluştur",
         "The file could not be read as a member list (name, email, role).": "Dosya üye listesi olarak okunamadı (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} katılım ve {offboardings} ayrılma oluşturuldu; {rejected} artık uygulanmadı.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} katılım oluşturuldu."
+        ],
+        "{count} onboarding created.": "{count} katılım oluşturuldu.",
+        "{count} onboardings created.": "{count} katılım oluşturuldu.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} ayrılma oluşturuldu."
+        ],
+        "{count} offboarding created.": "{count} ayrılma oluşturuldu.",
+        "{count} offboardings created.": "{count} ayrılma oluşturuldu.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} öneri artık uygulanmadı."
+        ],
+        "{count} suggestion no longer applied.": "{count} öneri artık uygulanmadı.",
+        "{count} suggestions no longer applied.": "{count} öneri artık uygulanmadı.",
         "Member provisioning": "Üye ataması",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Bir yönetişim organının üyelerine katıldıklarında atayabileceği ve ayrıldıklarında geri alabileceği gruplar. Grupları virgülle ayırın. Yönetici grubu hiçbir zaman atanmaz.",
         "Allowed groups": "İzin verilen gruplar",

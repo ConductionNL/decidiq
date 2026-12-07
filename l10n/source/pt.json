@@ -4220,7 +4220,24 @@
         "Create {count} onboarding or offboarding": "Criar {count} integração ou desvinculação",
         "Create {count} onboardings and offboardings": "Criar {count} integrações e desvinculações",
         "The file could not be read as a member list (name, email, role).": "Não foi possível ler o ficheiro como lista de membros (name, email, role).",
-        "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} integrações e {offboardings} desvinculações criadas; {rejected} já não se aplicavam.",
+        "_{count} onboarding created._::_{count} onboardings created._": [
+            "{count} integração criada.",
+            "{count} integrações criadas."
+        ],
+        "{count} onboarding created.": "{count} integração criada.",
+        "{count} onboardings created.": "{count} integrações criadas.",
+        "_{count} offboarding created._::_{count} offboardings created._": [
+            "{count} desvinculação criada.",
+            "{count} desvinculações criadas."
+        ],
+        "{count} offboarding created.": "{count} desvinculação criada.",
+        "{count} offboardings created.": "{count} desvinculações criadas.",
+        "_{count} suggestion no longer applied._::_{count} suggestions no longer applied._": [
+            "{count} sugestão já não se aplicava.",
+            "{count} sugestões já não se aplicavam."
+        ],
+        "{count} suggestion no longer applied.": "{count} sugestão já não se aplicava.",
+        "{count} suggestions no longer applied.": "{count} sugestões já não se aplicavam.",
         "Member provisioning": "Provisionamento de membros",
         "The groups a governance body may assign to its members when they join, and take away when they leave. Separate groups with commas. The admin group is never assigned.": "Os grupos que um órgão de governança pode atribuir aos seus membros quando entram e retirar quando saem. Separe os grupos por vírgulas. O grupo de administração nunca é atribuído.",
         "Allowed groups": "Grupos permitidos",
