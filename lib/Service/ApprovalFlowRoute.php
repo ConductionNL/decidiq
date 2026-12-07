@@ -43,6 +43,11 @@ final class ApprovalFlowRoute {
 	public const ORIGIN_ADHOC = 'adhoc';
 
 	/**
+	 * The statuses of an old-engine stage that is still waiting on somebody.
+	 */
+	public const OPEN_STAGE_STATUSES = ['active', 'pending'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IGroupManager|null         $groups   Answers whether a nominee is in their step's group;
@@ -56,17 +61,61 @@ final class ApprovalFlowRoute {
 	}//end __construct()
 
 	/**
-	 * Whether the caller sent an ad-hoc route.
+	 * The route as the caller sent it, ready to compile.
 	 *
-	 * @param array<string, mixed> $route The route as the caller sent it.
+	 * An ad-hoc route becomes one task per named person; a template carries the
+	 * approvers the requester named. The nominees and who named them come from
+	 * the request, never from the route body (REQ-DWP-009).
 	 *
-	 * @return bool True for a route held from named people.
+	 * @param array<string, mixed>   $route   The route as the caller sent it.
+	 * @param array<string, mixed>   $request The send: `nominations` (by step order), `requester`, `deadline`.
+	 * @param DateTimeImmutable|null $now     The send moment; the real clock when null.
+	 *
+	 * @return array<string, mixed> The route.
+	 *
+	 * @throws RuntimeException When nobody is named, a nomination is refused, or the deadline cannot be read.
 	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public static function isAdhoc(array $route): bool {
-		return (string)($route['origin'] ?? '') === self::ORIGIN_ADHOC;
-	}//end isAdhoc()
+	public function forFlow(array $route, array $request, ?DateTimeImmutable $now=null): array {
+		if ((string)($route['origin'] ?? '') === self::ORIGIN_ADHOC) {
+			return $this->adhoc(route: $route, deadline: (string)($request['deadline'] ?? ''), now: $now);
+		}
+
+		unset($route['nominations'], $route['nominatedBy']);
+		$nominations = ($request['nominations'] ?? []);
+		if (is_array($nominations) === false) {
+			$nominations = [];
+		}
+
+		return $this->nominated(route: $route, nominations: $nominations, requester: (string)($request['requester'] ?? ''));
+	}//end forFlow()
+
+	/**
+	 * Refuse a send while the subject still has a step open on the old engine.
+	 *
+	 * A route that was half-way on the old engine is never restarted from step
+	 * one (REQ-ARF-008): its open stages keep their rows, and the subject can be
+	 * sent again once they are concluded. Concluded stages are history.
+	 *
+	 * @param array<int, array<string, mixed>> $stages The subject's stages on the old engine.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a stage is still active or pending.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function refuseOpenStages(array $stages): void {
+		foreach ($stages as $stage) {
+			if (in_array((string)($stage['status'] ?? ''), self::OPEN_STAGE_STATUSES, true) === true) {
+				throw new RuntimeException(
+					'This subject is still on a route that started before routes ran as flows; it can be sent again once that route has concluded.'
+				);
+			}
+		}
+	}//end refuseOpenStages()
 
 	/**
 	 * An ad-hoc route as steps: one mandatory endorsement per named person, in the order named, each once.
@@ -94,18 +143,7 @@ final class ApprovalFlowRoute {
 		$dueDates = $this->dueDates(deadline: $deadline, steps: count($named), now: ($now ?? new DateTimeImmutable()));
 		$steps    = [];
 		foreach ($named as $index => $actor) {
-			$step = [
-				'order'     => ($index + 1),
-				'stageType' => 'endorsement',
-				'actorType' => 'person',
-				'actor'     => $actor,
-				'mandatory' => true,
-			];
-			if (isset($dueDates[$index]) === true) {
-				$step['dueAt'] = $dueDates[$index];
-			}
-
-			$steps[] = $step;
+			$steps[] = self::endorsementBy(actor: $actor, order: ($index + 1), dueAt: ($dueDates[$index] ?? null));
 		}
 
 		return [
@@ -147,6 +185,21 @@ final class ApprovalFlowRoute {
 
 		return $route;
 	}//end nominated()
+
+	/**
+	 * One mandatory endorsement step by one person.
+	 *
+	 * @param string      $actor The person's user id.
+	 * @param int         $order The step's order.
+	 * @param string|null $dueAt When the step is due; null for no due date.
+	 *
+	 * @return array<string, mixed> The step.
+	 */
+	private static function endorsementBy(string $actor, int $order, ?string $dueAt): array {
+		$step = ['actor' => $actor, 'actorType' => 'person', 'stageType' => 'endorsement', 'order' => $order, 'mandatory' => true];
+
+		return array_merge($step, array_filter(['dueAt' => $dueAt], static fn (?string $due): bool => $due !== null));
+	}//end endorsementBy()
 
 	/**
 	 * One due date per step, or none without a deadline.

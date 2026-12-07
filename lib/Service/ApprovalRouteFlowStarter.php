@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use OCP\IGroupManager;
 use RuntimeException;
 
 /**
@@ -55,28 +56,79 @@ class ApprovalRouteFlowStarter {
 	 * @param RegisterObjectStore       $store    Reads and writes the decision.
 	 * @param ApprovalStageActivator|null $absences Answers who stands in for a person who
 	 *        recorded an absence; without it nobody is treated as away.
+	 * @param IGroupManager|null $groups Answers whether a nominee is in their step's group;
+	 *        without it a nomination step is refused.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteFlowCompiler $compiler,
 		private readonly ApprovalFlowGateway $gateway,
 		private readonly RegisterObjectStore $store,
 		private readonly ?ApprovalStageActivator $absences = null,
+		private readonly ?IGroupManager $groups = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Send a subject along a route: one run, the subject as its subject.
+	 * Send a decision along a route: one run, the decision as its subject.
 	 *
-	 * A decision, an agenda item, a motion or another app's object: every send
-	 * compiles. The run writes the route fields only where the subject's schema
-	 * declares them, and the send records the run, the route and the engine the
-	 * same way, so a subject without them carries nothing of the route.
+	 * @param array<string, mixed>   $route    The route.
+	 * @param string                 $decision The decision's uuid.
+	 * @param DateTimeImmutable|null $now      The send moment, for the absences in force; the real clock when null.
 	 *
-	 * @param array<string, mixed>   $route           The route.
-	 * @param string                 $subject         The subject's uuid.
-	 * @param DateTimeImmutable|null $now             The send moment, for the absences in force; the real clock when null.
-	 * @param string                 $subjectSchema   The subject's schema slug.
-	 * @param string                 $subjectRegister The subject's register slug; decidiq's when empty.
+	 * @return array{run: string, flow: string} The run and the flow it runs.
+	 *
+	 * @throws RuntimeException When the decision is missing, is already on its route, or the route cannot run.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 */
+	public function start(array $route, string $decision, ?DateTimeImmutable $now=null): array {
+		return $this->run(route: $route, subject: $decision, on: new ApprovalFlowSubject(), now: $now);
+	}//end start()
+
+	/**
+	 * Send any route on any subject as a flow: a template or an ad-hoc route, on
+	 * a decision, an agenda item, a motion or another app's object.
+	 *
+	 * The route is prepared first (an ad-hoc route as one task per named person,
+	 * a template with its nominees), a subject with a step still open on the old
+	 * engine is refused, and the run writes and records only the route fields
+	 * the subject's schema declares.
+	 *
+	 * @param array<string, mixed>   $route   The route as the caller sent it.
+	 * @param array<string, mixed>   $request The send: `subject`, `subjectSchema`, `subjectRegister`, `nominations`,
+	 *        `requester`, `deadline`, and `stages`, the subject's stages on the old engine.
+	 * @param DateTimeImmutable|null $now     The send moment; the real clock when null.
+	 *
+	 * @return array{run: string, flow: string} The run and the flow it runs.
+	 *
+	 * @throws RuntimeException When the send is refused; the message says why.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function send(array $route, array $request, ?DateTimeImmutable $now=null): array {
+		$prepare = new ApprovalFlowRoute(groups: $this->groups);
+		$prepare->refuseOpenStages(stages: (array)($request['stages'] ?? []));
+
+		$on = $this->subjectFor(
+			schema: (string)($request['subjectSchema'] ?? ApprovalFlowSubject::DECISION_SCHEMA),
+			register: (string)($request['subjectRegister'] ?? '')
+		);
+
+		return $this->run(
+			route: $prepare->forFlow(route: $route, request: $request, now: $now),
+			subject: (string)($request['subject'] ?? ''),
+			on: $on,
+			now: $now
+		);
+	}//end send()
+
+	/**
+	 * Start one run of a route with its subject, and record the run where the subject's schema lets it.
+	 *
+	 * @param array<string, mixed>   $route   The route, ready to compile.
+	 * @param string                 $subject The subject's uuid.
+	 * @param ApprovalFlowSubject    $on      Where the subject lives and what it declares.
+	 * @param DateTimeImmutable|null $now     The send moment; the real clock when null.
 	 *
 	 * @return array{run: string, flow: string} The run and the flow it runs.
 	 *
@@ -85,15 +137,13 @@ class ApprovalRouteFlowStarter {
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function start(
-		array $route,
-		string $subject,
-		?DateTimeImmutable $now=null,
-		string $subjectSchema=ApprovalFlowSubject::DECISION_SCHEMA,
-		string $subjectRegister=''
-	): array {
-		$on      = $this->subjectFor(schema: $subjectSchema, register: $subjectRegister);
-		$current = $this->store->findSubject(uuid: $subject, schema: $on->schema, register: $subjectRegister);
+	private function run(array $route, string $subject, ApprovalFlowSubject $on, ?DateTimeImmutable $now): array {
+		$register = '';
+		if ($on->register !== ApprovalFlowSubject::DECISION_REGISTER) {
+			$register = $on->register;
+		}
+
+		$current = $this->store->findSubject(uuid: $subject, schema: $on->schema, register: $register);
 		if ($current === null) {
 			throw new RuntimeException('The subject to send for approval was not found.');
 		}
@@ -115,12 +165,12 @@ class ApprovalRouteFlowStarter {
 				'approvalCurrentOrder' => $this->firstOrder(route: $route),
 			]
 		);
-		if ($recorded !== [] && $on->register === ApprovalFlowSubject::DECISION_REGISTER) {
+		if ($recorded !== [] && $register === '') {
 			$this->store->patch(schema: $on->schema, data: $recorded, uuid: $subject);
 		}
 
 		return ['run' => $runId, 'flow' => $flowId];
-	}//end start()
+	}//end run()
 
 	/**
 	 * Where a subject lives and which route fields it declares.

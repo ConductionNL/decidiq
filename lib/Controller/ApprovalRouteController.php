@@ -32,7 +32,6 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Service\ApprovalPrincipal;
-use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -114,13 +113,21 @@ class ApprovalRouteController extends Controller {
 
 			// Held or instantiated, depending on the route's origin. See
 			// stagesFor() for why an adhoc route writes no template row.
+			// Every route runs as a flow: template or ad-hoc, on any subject. The
+			// nominees and who named them come from the request and the session,
+			// never from the route body (REQ-DWP-009).
 			if ($this->flows !== null) {
-				$this->refuseWhileOnTheOldEngine(subject: $subject);
-				$started = $this->flows->start(
-					route: $this->flowRoute(route: $route),
-					subject: $subject,
-					subjectSchema: $subjectSchema,
-					subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+				$started = $this->flows->send(
+					route: $route,
+					request: [
+						'subject'         => $subject,
+						'subjectSchema'   => $subjectSchema,
+						'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
+						'nominations'     => $this->nominations(),
+						'requester'       => $this->requester(),
+						'deadline'        => (string)$this->request->getParam('deadline', ''),
+						'stages'          => $this->service->stagesFor(subject: $subject),
+					]
 				);
 
 				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
@@ -139,55 +146,6 @@ class ApprovalRouteController extends Controller {
 
 		return new JSONResponse(['stages' => $stages], Http::STATUS_CREATED);
 	}//end instantiate()
-
-	/**
-	 * Refuse a send while the subject still has a step open on the old engine.
-	 *
-	 * Every send runs as a flow, and a route that was half-way on the old engine
-	 * is never restarted from step one (REQ-ARF-008): its open stages keep their
-	 * rows, and the subject can be sent again once they are concluded.
-	 *
-	 * @param string $subject The subject's uuid.
-	 *
-	 * @return void
-	 *
-	 * @throws \RuntimeException When a stage is still active or pending.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
-	 */
-	private function refuseWhileOnTheOldEngine(string $subject): void {
-		foreach ($this->service->stagesFor(subject: $subject) as $stage) {
-			if (in_array((string)($stage['status'] ?? ''), ['active', 'pending'], true) === true) {
-				throw new \RuntimeException(
-					'This subject is still on a route that started before routes ran as flows; it can be sent again once that route has concluded.'
-				);
-			}
-		}
-	}//end refuseWhileOnTheOldEngine()
-
-	/**
-	 * The route ready to compile: an ad-hoc route as one task per named person, a template with its nominees.
-	 *
-	 * The approvers the requester named come from the request and who named
-	 * them is the session's user, never what the route body says (REQ-DWP-009).
-	 *
-	 * @param array<string, mixed> $route The route as the caller sent it.
-	 *
-	 * @return array<string, mixed> The route.
-	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
-	 */
-	private function flowRoute(array $route): array {
-		$prepare = new ApprovalFlowRoute(groups: $this->groupManager);
-		if (ApprovalFlowRoute::isAdhoc(route: $route) === true) {
-			return $prepare->adhoc(route: $route, deadline: (string)$this->request->getParam('deadline', ''));
-		}
-
-		unset($route['nominations'], $route['nominatedBy']);
-
-		return $prepare->nominated(route: $route, nominations: $this->nominations(), requester: $this->requester());
-	}//end flowRoute()
 
 	/**
 	 * The stages this route produces, held or instantiated.

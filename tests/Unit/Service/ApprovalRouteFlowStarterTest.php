@@ -283,7 +283,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 		$this->gateway->expects($this->once())->method('startRun')->with('flow-7', 'ai-1', $agenda)->willReturn('run-7');
 		$this->store->expects($this->never())->method('patch');
 
-		$started = $this->starter->start(route: self::route(), subject: 'ai-1', subjectSchema: 'agenda-item');
+		$started = $this->starter->send(route: self::route(), request: ['subject' => 'ai-1', 'subjectSchema' => 'agenda-item']);
 
 		$this->assertSame(expected: ['run' => 'run-7', 'flow' => 'flow-7'], actual: $started);
 	}//end testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite()
@@ -303,7 +303,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 		$this->gateway->method('startRun')->willReturn('run-8');
 		$this->store->expects($this->once())->method('patch')->with('motion', ['approvalRun' => 'run-8', 'approvalRouteStatus' => 'running'], 'm-1')->willReturn([]);
 
-		$this->starter->start(route: self::route(), subject: 'm-1', subjectSchema: 'motion');
+		$this->starter->send(route: self::route(), request: ['subject' => 'm-1', 'subjectSchema' => 'motion']);
 	}//end testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded()
 
 	/**
@@ -321,6 +321,6 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 		$this->gateway->expects($this->once())->method('startRun')->with('flow-5', 'c-1', $case)->willReturn('run-5');
 		$this->store->expects($this->never())->method('patch');
 
-		$this->starter->start(route: self::route(), subject: 'c-1', subjectSchema: 'case', subjectRegister: 'dossiq');
+		$this->starter->send(route: self::route(), request: ['subject' => 'c-1', 'subjectSchema' => 'case', 'subjectRegister' => 'dossiq']);
 	}//end testAnotherAppsSubjectRunsInItsOwnRegister()
 }//end class
