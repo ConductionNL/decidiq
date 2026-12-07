@@ -97,7 +97,9 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 			->method('send')
 			->with(
 				self::ROUTE,
-				$this->callback(static fn (array $sent): bool => $sent['subject'] === 'd-1' && $sent['subjectSchema'] === 'decision' && $sent['stages'] === [])
+				$this->callback(
+					callback: static fn (array $sent): bool => $sent['subject'] === 'd-1' && $sent['subjectSchema'] === 'decision' && $sent['stages'] === []
+				)
 			)
 			->willReturn(['run' => 'run-42', 'flow' => 'flow-9']);
 
@@ -115,13 +117,13 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	 */
 	public function testTheOldEnginesStagesTravelWithTheSendAndItWritesNothing(): void {
 		$stages     = [['id' => 'stage-3', 'status' => 'active']];
-		$controller = $this->controller(['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
+		$controller = $this->controller(params: ['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
 		$this->engine->method('stagesFor')->willReturn($stages);
 		$this->engine->expects($this->never())->method('instantiate');
 		$this->flows->expects($this->once())
 			->method('send')
-			->with(self::ROUTE, $this->callback(static fn (array $sent): bool => $sent['stages'] === $stages))
-			->willThrowException(new RuntimeException('This subject is still on a route that started before routes ran as flows.'));
+			->with(self::ROUTE, $this->callback(callback: static fn (array $sent): bool => $sent['stages'] === $stages))
+			->willThrowException(new RuntimeException(message: 'This subject is still on a route that started before routes ran as flows.'));
 
 		$response = $controller->instantiate();
 
@@ -137,7 +139,7 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	public function testAnAdhocRouteOnAnAgendaItemIsSentAsAFlow(): void {
 		$route      = ['origin' => 'adhoc', 'steps' => [['actor' => 'sanne']]];
 		$params     = ['route' => $route, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item', 'deadline' => '2026-12-31'];
-		$controller = $this->controller($params);
+		$controller = $this->controller(params: $params);
 		$this->engine->method('stagesFor')->willReturn([]);
 		$this->engine->expects($this->never())->method('holdFor');
 		$this->engine->expects($this->never())->method('instantiate');
@@ -146,7 +148,7 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 			->with(
 				$route,
 				$this->callback(
-					static fn (array $sent): bool => $sent['subject'] === 'ai-1' && $sent['subjectSchema'] === 'agenda-item'
+					callback: static fn (array $sent): bool => $sent['subject'] === 'ai-1' && $sent['subjectSchema'] === 'agenda-item'
 						&& $sent['deadline'] === '2026-12-31' && $sent['nominations'] === []
 				)
 			)
@@ -161,7 +163,8 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	public function testARefusedSendAnswers400WithTheReason(): void {
 		$controller = $this->controller(['route' => self::ROUTE, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
 		$this->engine->method('stagesFor')->willReturn([]);
-		$this->flows->method('send')->willThrowException(new RuntimeException('This proposal is already on its route: step 1 is still open. It can be sent again once the route has concluded.'));
+		$refusal = 'This proposal is already on its route: step 1 is still open. It can be sent again once the route has concluded.';
+		$this->flows->method('send')->willThrowException(new RuntimeException(message: $refusal));
 
 		$response = $controller->instantiate();
 

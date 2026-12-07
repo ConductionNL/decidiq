@@ -49,7 +49,11 @@ class ApprovalFlowRouteTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocRouteIsOneEndorsementPerNamedPerson(): void {
-		$route = ['origin' => 'adhoc', 'name' => 'Collegiale toets', 'steps' => [['order' => 2, 'actor' => 'wouter'], ['order' => 1, 'actor' => 'sanne'], ['order' => 3, 'actor' => 'sanne']]];
+		$route = [
+			'origin' => 'adhoc',
+			'name'   => 'Collegiale toets',
+			'steps'  => [['order' => 2, 'actor' => 'wouter'], ['order' => 1, 'actor' => 'sanne'], ['order' => 3, 'actor' => 'sanne']],
+		];
 
 		$prepared = $this->prepare()->forFlow(route: $route, request: []);
 
@@ -71,8 +75,7 @@ class ApprovalFlowRouteTest extends TestCase {
 
 		$prepared = $this->prepare()->forFlow(
 			route: $route,
-			request: ['deadline' => '2026-12-18T17:00:00+01:00'],
-			now: new DateTimeImmutable('2026-12-07T09:00:00+01:00')
+			request: ['deadline' => '2026-12-18T17:00:00+01:00', 'now' => new DateTimeImmutable('2026-12-07T09:00:00+01:00')]
 		);
 		$dueAt    = array_column($prepared['steps'], 'dueAt');
 

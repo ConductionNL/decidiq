@@ -68,17 +68,21 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 	 * @return ApprovalRouteController The controller.
 	 */
 	private function controller(array $params, RegisterObjectStore $store, ApprovalRouteServiceInterface $engine): ApprovalRouteController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('secretaris');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$gateway = $this->createMock(ApprovalFlowGateway::class);
+		$gateway = $this->createMock(originalClassName: ApprovalFlowGateway::class);
 		$gateway->method('subjectOf')->willReturnCallback(
-			static fn (string $register, string $schema): ApprovalFlowSubject => new ApprovalFlowSubject(register: $register, schema: $schema, properties: ['title', 'meeting'])
+			static fn (string $register, string $schema): ApprovalFlowSubject => new ApprovalFlowSubject(
+				register: $register,
+				schema: $schema,
+				properties: ['title', 'meeting']
+			)
 		);
 		$gateway->method('publishedFlowFor')->willReturnCallback(function (array $document): string {
 			$this->documents[] = $document;
@@ -98,11 +102,11 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 		return new ApprovalRouteController(
 			request: $request,
 			service: $engine,
-			announcer: $this->createMock(ApprovalRouteConclusionAnnouncerInterface::class),
-			clearanceService: $this->createMock(SubjectClearanceServiceInterface::class),
+			announcer: $this->createMock(originalClassName: ApprovalRouteConclusionAnnouncerInterface::class),
+			clearanceService: $this->createMock(originalClassName: SubjectClearanceServiceInterface::class),
 			userSession: $session,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			flows: $starter
 		);
 	}//end controller()
@@ -113,21 +117,27 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocRouteOnADecisionAndOnAnAgendaItemStartsOneRunEachAndNoStage(): void {
-		$route = ['origin' => 'adhoc', 'name' => 'Collegiale toets', 'steps' => [['actor' => 'sanne'], ['actor' => 'wouter'], ['actor' => 'sanne']]];
+		$route = [
+			'origin' => 'adhoc',
+			'name'   => 'Collegiale toets',
+			'steps'  => [['actor' => 'sanne'], ['actor' => 'wouter'], ['actor' => 'sanne']],
+		];
 
-		$store = $this->createMock(RegisterObjectStore::class);
+		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
 		$store->method('findSubject')->willReturnCallback(static fn (string $uuid): array => ['id' => $uuid]);
 		$store->expects($this->never())->method('save');
 		$store->expects($this->never())->method('createInState');
 		$store->expects($this->once())->method('patch')->with('decision', $this->anything(), 'd-1')->willReturn([]);
 
-		$engine = $this->createMock(ApprovalRouteServiceInterface::class);
+		$engine = $this->createMock(originalClassName: ApprovalRouteServiceInterface::class);
 		$engine->method('stagesFor')->willReturn([]);
 		$engine->expects($this->never())->method('instantiate');
 		$engine->expects($this->never())->method('holdFor');
 
-		$onDecision = $this->controller(params: ['route' => $route, 'subject' => 'd-1', 'subjectSchema' => 'decision'], store: $store, engine: $engine)->instantiate();
-		$onAgenda   = $this->controller(params: ['route' => $route, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item'], store: $store, engine: $engine)->instantiate();
+		$decision   = ['route' => $route, 'subject' => 'd-1', 'subjectSchema' => 'decision'];
+		$agenda     = ['route' => $route, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item'];
+		$onDecision = $this->controller(params: $decision, store: $store, engine: $engine)->instantiate();
+		$onAgenda   = $this->controller(params: $agenda, store: $store, engine: $engine)->instantiate();
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $onDecision->getStatus());
 		$this->assertSame(expected: ['stages' => [], 'run' => 'run-1'], actual: $onDecision->getData());
@@ -135,8 +145,9 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 		$this->assertSame(expected: [['d-1', 'decidiq.decision'], ['ai-1', 'decidiq.agenda-item']], actual: $this->runs);
 
 		// Each named person once, in the order named, as an endorsement task.
-		$tasks = array_values(array_filter($this->documents[0]['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_TASK));
-		$this->assertSame(expected: ['sanne', 'wouter'], actual: array_map(static fn (array $n): string => (string)$n['config']['assignee'], $tasks));
+		$isTask    = static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_TASK;
+		$assignees = array_map(static fn (array $n): string => (string)$n['config']['assignee'], array_filter($this->documents[0]['nodes'], $isTask));
+		$this->assertSame(expected: ['sanne', 'wouter'], actual: array_values($assignees));
 		$writes = array_filter($this->documents[1]['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_WRITE);
 		$this->assertSame(expected: [], actual: $writes, message: 'an agenda item gets no route-field write');
 	}//end testAnAdhocRouteOnADecisionAndOnAnAgendaItemStartsOneRunEachAndNoStage()
@@ -147,8 +158,8 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocRouteNamingNobodyIsRefused(): void {
-		$store  = $this->createMock(RegisterObjectStore::class);
-		$engine = $this->createMock(ApprovalRouteServiceInterface::class);
+		$store  = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$engine = $this->createMock(originalClassName: ApprovalRouteServiceInterface::class);
 		$engine->method('stagesFor')->willReturn([]);
 
 		$response = $this->controller(

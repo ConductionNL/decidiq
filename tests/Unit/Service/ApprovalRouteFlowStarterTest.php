@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalFlowGateway;
+use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
@@ -40,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\Service\ApprovalFlowRoute
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
@@ -85,7 +87,9 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 			new ApprovalRouteFlowCompiler(new ApprovalRouteFlowCapabilities([ApprovalRouteFlowCapabilities::RETURN_EDGE])),
 			$this->gateway,
 			$this->store,
-			new ApprovalStageActivator(store: $this->store, resolver: new ApprovalActorResolver(), preferences: $this->preferences)
+			new ApprovalFlowRoute(
+				absences: new ApprovalStageActivator(store: $this->store, resolver: new ApprovalActorResolver(), preferences: $this->preferences)
+			)
 		);
 	}//end starterWithAbsences()
 
@@ -191,7 +195,8 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * Scenario: a proposal is sent. One run, the decision as subject, the run recorded on the decision.
 	 */
 	public function testSendingStartsExactlyOneRunWithTheDecisionAsSubject(): void {
-		$this->store->method('findSubject')->with(self::DECISION, 'decision', '')->willReturn(['id' => self::DECISION, 'title' => 'Verordening parkeren binnenstad 2027']);
+		$decision = ['id' => self::DECISION, 'title' => 'Verordening parkeren binnenstad 2027'];
+		$this->store->method('findSubject')->with(self::DECISION, 'decision', '')->willReturn($decision);
 
 		$this->gateway->expects($this->once())
 			->method('publishedFlowFor')
@@ -257,7 +262,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 		$this->gateway->expects($this->never())->method('startRun');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('The subject to send for approval was not found.');
+		$this->expectExceptionMessage(message: 'The subject to send for approval was not found.');
 		$this->starter->start(self::route(), self::DECISION);
 	}//end testAMissingDecisionIsRefused()
 	/**
@@ -275,7 +280,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 			->method('publishedFlowFor')
 			->with(
 				$this->callback(
-					static fn (array $doc): bool => str_ends_with($doc['name'], ':decidiq.agenda-item:')
+					callback: static fn (array $doc): bool => str_ends_with($doc['name'], ':decidiq.agenda-item:')
 						&& array_filter($doc['nodes'], static fn (array $n): bool => $n['type'] === 'openregister.object-write') === []
 				)
 			)
@@ -301,7 +306,8 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 		$this->store->method('findSubject')->willReturn(['id' => 'm-1']);
 		$this->gateway->method('publishedFlowFor')->willReturn('flow-8');
 		$this->gateway->method('startRun')->willReturn('run-8');
-		$this->store->expects($this->once())->method('patch')->with('motion', ['approvalRun' => 'run-8', 'approvalRouteStatus' => 'running'], 'm-1')->willReturn([]);
+		$recorded = ['approvalRun' => 'run-8', 'approvalRouteStatus' => 'running'];
+		$this->store->expects($this->once())->method('patch')->with('motion', $recorded, 'm-1')->willReturn([]);
 
 		$this->starter->send(route: self::route(), request: ['subject' => 'm-1', 'subjectSchema' => 'motion']);
 	}//end testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded()
