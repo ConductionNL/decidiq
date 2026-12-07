@@ -69,7 +69,8 @@ class AuthorityHolders {
 	 * @param string                 $actor  The Nextcloud account.
 	 * @param DateTimeImmutable|null $moment The moment; now when null.
 	 *
-	 * @return array{readable: bool, authorities: array<int, array{allocation: string, acts: array<int, string>, financialCeiling: float|null, validTo: string|null, delegateGroup: string|null}>}
+	 * @return array{readable: bool, authorities: array<int, array<string, mixed>>} Each authority:
+	 *         allocation, acts, financialCeiling (float|null), validTo and delegateGroup (string|null).
 	 *
 	 * @spec openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md
 	 */
@@ -182,21 +183,38 @@ class AuthorityHolders {
 	 * @param array<int, string>   $acts  Its acts.
 	 * @param AllocationInForce    $rules The row rules.
 	 *
-	 * @return array{allocation: string, acts: array<int, string>, financialCeiling: float|null, validTo: string|null, delegateGroup: string|null}
+	 * @return array<string, mixed> allocation, acts, financialCeiling, validTo and delegateGroup.
 	 */
 	private function describe(array $row, array $acts, AllocationInForce $rules): array {
-		$ceiling = ($row['financialCeiling'] ?? null);
-		$validTo = trim((string)($row['validTo'] ?? ''));
-		$group   = trim((string)($row['delegateGroup'] ?? ''));
+		$ceiling = null;
+		if (is_numeric($row['financialCeiling'] ?? null) === true) {
+			$ceiling = (float)$row['financialCeiling'];
+		}
 
 		return [
 			'allocation'       => $rules->idOf(row: $row),
 			'acts'             => $acts,
-			'financialCeiling' => is_numeric($ceiling) === true ? (float)$ceiling : null,
-			'validTo'          => $validTo !== '' ? $validTo : null,
-			'delegateGroup'    => $group !== '' ? $group : null,
+			'financialCeiling' => $ceiling,
+			'validTo'          => $this->textOrNull(value: ($row['validTo'] ?? null)),
+			'delegateGroup'    => $this->textOrNull(value: ($row['delegateGroup'] ?? null)),
 		];
 	}//end describe()
+
+	/**
+	 * The trimmed text, or null when it is empty.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string|null
+	 */
+	private function textOrNull(mixed $value): ?string {
+		$text = trim((string)$value);
+		if ($text === '') {
+			return null;
+		}
+
+		return $text;
+	}//end textOrNull()
 
 	/**
 	 * The effective delegations, or null when the register cannot be read.

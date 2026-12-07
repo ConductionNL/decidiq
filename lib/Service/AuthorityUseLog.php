@@ -99,11 +99,16 @@ class AuthorityUseLog {
 			return ['recorded' => false, 'reason' => DelegatedAuthorityCheck::REASON_NO_ACT, 'allocation' => null, 'use' => null];
 		}
 
+		$subjectApp = null;
+		if (trim($use->subjectApp) !== '') {
+			$subjectApp = trim($use->subjectApp);
+		}
+
 		$row = [
 			'actor'      => trim($use->actor),
 			'act'        => trim($use->act),
 			'subject'    => $subject,
-			'subjectApp' => (trim($use->subjectApp) !== '' ? trim($use->subjectApp) : null),
+			'subjectApp' => $subjectApp,
 			'amount'     => $use->amount,
 			'allocation' => $answer['allocation'],
 			'usedAt'     => $moment->format(DateTimeInterface::ATOM),

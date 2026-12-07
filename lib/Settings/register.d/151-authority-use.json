@@ -81,7 +81,7 @@
 						"title": "Delegation",
 						"type": "string",
 						"format": "uuid",
-						"$ref": "AuthorityDelegation",
+						"$ref": "authority-delegation",
 						"x-label-field": "subject",
 						"description": "The delegation that authorised the act at that moment."
 					},
