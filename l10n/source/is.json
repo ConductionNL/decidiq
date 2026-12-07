@@ -1989,6 +1989,11 @@
         "Enter paper votes": "Skrá atkvæði af pappír",
         "Save votes": "Vista atkvæði",
         "Not saved: {names}": "Ekki vistað: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Loka atkvæðagreiðslulotu? {notVoted} af {total} meðlimum hefur ekki enn greitt atkvæði.",
+            "Loka atkvæðagreiðslulotu? {notVoted} af {total} meðlimum hafa ekki enn greitt atkvæði."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Loka atkvæðagreiðslulotu? {notVoted} af {total} meðlimum hefur ekki enn greitt atkvæði.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Loka atkvæðagreiðslulotu? {notVoted} af {total} meðlimum hafa ekki enn greitt atkvæði.",
         "Closing time (optional)": "Lokatími (valfrjálst)",
         "Commitment": "Skuldbinding",
@@ -3246,6 +3251,11 @@
         "Release subtitles": "Gefa út skjátexta",
         "Subtitles ({language})": "Skjátextar ({language})",
         "released by {name} at {time}": "gefið út af {name} kl. {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Skjátextar búnir til með {count} línu í {path}. Athugaðu þá áður en þú gefur þá út.",
+            "Skjátextar búnir til með {count} línum í {path}. Athugaðu þá áður en þú gefur þá út."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Skjátextar búnir til með {count} línu í {path}. Athugaðu þá áður en þú gefur þá út.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Skjátextar búnir til með {count} línum í {path}. Athugaðu þá áður en þú gefur þá út.",
         "The subtitles are released.": "Skjátextarnir eru gefnir út.",
         "The subtitles could not be made or released.": "Ekki var hægt að búa til eða gefa út skjátextana.",
@@ -4195,6 +4205,11 @@
         "Leaving ({count})": "Hætta ({count})",
         "Nobody joins.": "Enginn gengur til liðs.",
         "Nobody leaves.": "Enginn hættir.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} línu án netfangs var sleppt.",
+            "{count} línum án netfangs var sleppt."
+        ],
+        "{count} row without an email was left out.": "{count} línu án netfangs var sleppt.",
         "{count} rows without an email were left out.": "{count} línum án netfangs var sleppt.",
         "Batch label": "Heiti hóps",
         "Last day of membership for the leavers": "Síðasti dagur aðildar hjá þeim sem hætta",

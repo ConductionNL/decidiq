@@ -1989,6 +1989,11 @@
         "Enter paper votes": "Sisesta paberil antud hääled",
         "Save votes": "Salvesta hääled",
         "Not saved: {names}": "Salvestamata: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Kas sulgeda hääletusring? {notVoted} liiget {total}-st pole veel hääletanud.",
+            "Kas sulgeda hääletusring? {notVoted} liiget {total}-st pole veel hääletanud."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Kas sulgeda hääletusring? {notVoted} liiget {total}-st pole veel hääletanud.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Kas sulgeda hääletusring? {notVoted} liiget {total}-st pole veel hääletanud.",
         "Closing time (optional)": "Sulgemisaeg (valikuline)",
         "Commitment": "Kohustus",
@@ -3246,6 +3251,11 @@
         "Release subtitles": "Avalda subtiitrid",
         "Subtitles ({language})": "Subtiitrid ({language})",
         "released by {name} at {time}": "avaldas {name} kell {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Subtiitrid loodud, {count} rida failis {path}. Kontrolli neid enne avaldamist.",
+            "Subtiitrid loodud, {count} rida failis {path}. Kontrolli neid enne avaldamist."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Subtiitrid loodud, {count} rida failis {path}. Kontrolli neid enne avaldamist.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Subtiitrid loodud, {count} rida failis {path}. Kontrolli neid enne avaldamist.",
         "The subtitles are released.": "Subtiitrid on avaldatud.",
         "The subtitles could not be made or released.": "Subtiitreid ei õnnestunud luua ega avaldada.",
@@ -4195,6 +4205,11 @@
         "Leaving ({count})": "Lahkuvad ({count})",
         "Nobody joins.": "Keegi ei liitu.",
         "Nobody leaves.": "Keegi ei lahku.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} e-posti aadressita rida jäeti välja.",
+            "{count} e-posti aadressita rida jäeti välja."
+        ],
+        "{count} row without an email was left out.": "{count} e-posti aadressita rida jäeti välja.",
         "{count} rows without an email were left out.": "{count} e-posti aadressita rida jäeti välja.",
         "Batch label": "Partii silt",
         "Last day of membership for the leavers": "Lahkujate liikmelisuse viimane päev",

@@ -2001,6 +2001,12 @@
         "Enter paper votes": "Ievadīt papīra balsis",
         "Save votes": "Saglabāt balsis",
         "Not saved: {names}": "Nav saglabāts: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Slēgt balsošanas kārtu? {notVoted} no {total} dalībniekiem vēl nav balsojuši.",
+            "Slēgt balsošanas kārtu? {notVoted} no {total} dalībniekiem vēl nav balsojis.",
+            "Slēgt balsošanas kārtu? {notVoted} no {total} dalībniekiem vēl nav balsojuši."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Slēgt balsošanas kārtu? {notVoted} no {total} dalībniekiem vēl nav balsojis.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Slēgt balsošanas kārtu? {notVoted} no {total} dalībniekiem vēl nav balsojuši.",
         "Closing time (optional)": "Slēgšanas laiks (nav obligāts)",
         "Commitment": "Apņemšanās",
@@ -3260,6 +3266,12 @@
         "Release subtitles": "Publicēt subtitrus",
         "Subtitles ({language})": "Subtitri ({language})",
         "released by {name} at {time}": "publicēja {name} {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Subtitri izveidoti ar {count} rindām failā {path}. Pārbaudiet tos pirms publicēšanas.",
+            "Subtitri izveidoti ar {count} rindu failā {path}. Pārbaudiet tos pirms publicēšanas.",
+            "Subtitri izveidoti ar {count} rindām failā {path}. Pārbaudiet tos pirms publicēšanas."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Subtitri izveidoti ar {count} rindu failā {path}. Pārbaudiet tos pirms publicēšanas.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Subtitri izveidoti ar {count} rindām failā {path}. Pārbaudiet tos pirms publicēšanas.",
         "The subtitles are released.": "Subtitri ir publicēti.",
         "The subtitles could not be made or released.": "Subtitrus nevarēja izveidot vai publicēt.",
@@ -4213,6 +4225,12 @@
         "Leaving ({count})": "Aiziet ({count})",
         "Nobody joins.": "Neviens nepievienojas.",
         "Nobody leaves.": "Neviens neaiziet.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rindas bez e-pasta tika izlaistas.",
+            "{count} rinda bez e-pasta tika izlaista.",
+            "{count} rindas bez e-pasta tika izlaistas."
+        ],
+        "{count} row without an email was left out.": "{count} rinda bez e-pasta tika izlaista.",
         "{count} rows without an email were left out.": "{count} rindas bez e-pasta tika izlaistas.",
         "Batch label": "Partijas apzīmējums",
         "Last day of membership for the leavers": "Aizejošo dalībnieku pēdējā dalības diena",

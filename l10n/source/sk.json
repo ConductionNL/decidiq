@@ -431,6 +431,12 @@
         "Enter paper votes": "Zadať hlasy z papiera",
         "Save votes": "Uložiť hlasy",
         "Not saved: {names}": "Neuložené: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Uzavrieť hlasovacie kolo? {notVoted} z {total} členov ešte nehlasovalo.",
+            "Uzavrieť hlasovacie kolo? {notVoted} z {total} členov ešte nehlasovalo.",
+            "Uzavrieť hlasovacie kolo? {notVoted} z {total} členov ešte nehlasovalo."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Uzavrieť hlasovacie kolo? {notVoted} z {total} členov ešte nehlasovalo.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Uzavrieť hlasovacie kolo? {notVoted} z {total} členov ešte nehlasovalo.",
         "Closed": "Uzavreté",
         "Closed by": "Uzavrel",
@@ -3164,6 +3170,12 @@
         "Release subtitles": "Zverejniť titulky",
         "Subtitles ({language})": "Titulky ({language})",
         "released by {name} at {time}": "zverejnil(a) {name} o {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Titulky vytvorené, počet riadkov: {count}, v {path}. Pred zverejnením ich skontrolujte.",
+            "Titulky vytvorené, počet riadkov: {count}, v {path}. Pred zverejnením ich skontrolujte.",
+            "Titulky vytvorené, počet riadkov: {count}, v {path}. Pred zverejnením ich skontrolujte."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Titulky vytvorené, počet riadkov: {count}, v {path}. Pred zverejnením ich skontrolujte.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Titulky vytvorené, počet riadkov: {count}, v {path}. Pred zverejnením ich skontrolujte.",
         "The subtitles are released.": "Titulky sú zverejnené.",
         "The subtitles could not be made or released.": "Titulky sa nepodarilo vytvoriť ani zverejniť.",
@@ -4179,6 +4191,12 @@
         "Leaving ({count})": "Odchádzajúci ({count})",
         "Nobody joins.": "Nikto nenastupuje.",
         "Nobody leaves.": "Nikto neodchádza.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "Riadky bez e-mailu ({count}) boli vynechané.",
+            "Riadky bez e-mailu ({count}) boli vynechané.",
+            "Riadky bez e-mailu ({count}) boli vynechané."
+        ],
+        "{count} row without an email was left out.": "Riadky bez e-mailu ({count}) boli vynechané.",
         "{count} rows without an email were left out.": "Riadky bez e-mailu ({count}) boli vynechané.",
         "Batch label": "Označenie dávky",
         "Last day of membership for the leavers": "Posledný deň členstva odchádzajúcich",

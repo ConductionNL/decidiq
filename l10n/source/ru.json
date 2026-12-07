@@ -2001,6 +2001,12 @@
         "Enter paper votes": "Ввести бумажные голоса",
         "Save votes": "Сохранить голоса",
         "Not saved: {names}": "Не сохранено: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Закрыть раунд голосования? {notVoted} из {total} участников ещё не проголосовал.",
+            "Закрыть раунд голосования? {notVoted} из {total} участников ещё не проголосовали.",
+            "Закрыть раунд голосования? {notVoted} из {total} участников ещё не проголосовали."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Закрыть раунд голосования? {notVoted} из {total} участников ещё не проголосовал.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Закрыть раунд голосования? {notVoted} из {total} участников ещё не проголосовали.",
         "Closing time (optional)": "Время закрытия (необязательно)",
         "Commitment": "Обязательство",
@@ -3260,6 +3266,12 @@
         "Release subtitles": "Опубликовать субтитры",
         "Subtitles ({language})": "Субтитры ({language})",
         "released by {name} at {time}": "опубликовал {name} в {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Создано строк субтитров: {count}, в {path}. Проверьте их перед публикацией.",
+            "Создано строк субтитров: {count}, в {path}. Проверьте их перед публикацией.",
+            "Создано строк субтитров: {count}, в {path}. Проверьте их перед публикацией."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Создано строк субтитров: {count}, в {path}. Проверьте их перед публикацией.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Создано строк субтитров: {count}, в {path}. Проверьте их перед публикацией.",
         "The subtitles are released.": "Субтитры опубликованы.",
         "The subtitles could not be made or released.": "Не удалось создать или опубликовать субтитры.",
@@ -4213,6 +4225,12 @@
         "Leaving ({count})": "Выбывают ({count})",
         "Nobody joins.": "Никто не вступает.",
         "Nobody leaves.": "Никто не выбывает.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "Строк без email пропущено: {count}.",
+            "Строк без email пропущено: {count}.",
+            "Строк без email пропущено: {count}."
+        ],
+        "{count} row without an email was left out.": "Строк без email пропущено: {count}.",
         "{count} rows without an email were left out.": "Строк без email пропущено: {count}.",
         "Batch label": "Метка партии",
         "Last day of membership for the leavers": "Последний день членства для выбывающих",

@@ -431,6 +431,11 @@
         "Enter paper votes": "Внеси гласови од хартија",
         "Save votes": "Зачувај гласови",
         "Not saved: {names}": "Не е зачувано: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Да се затвори кругот на гласање? {notVoted} од {total} членови сè уште не гласал.",
+            "Да се затвори кругот на гласање? {notVoted} од {total} членови сè уште не гласале."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Да се затвори кругот на гласање? {notVoted} од {total} членови сè уште не гласал.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Да се затвори кругот на гласање? {notVoted} од {total} членови сè уште не гласале.",
         "Closed": "Затворено",
         "Closed by": "Затворено од",
@@ -3152,6 +3157,11 @@
         "Release subtitles": "Објави титлови",
         "Subtitles ({language})": "Титлови ({language})",
         "released by {name} at {time}": "објавено од {name} во {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Направени се титлови со {count} ред во {path}. Проверете ги пред да ги објавите.",
+            "Направени се титлови со {count} реда во {path}. Проверете ги пред да ги објавите."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Направени се титлови со {count} ред во {path}. Проверете ги пред да ги објавите.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Направени се титлови со {count} реда во {path}. Проверете ги пред да ги објавите.",
         "The subtitles are released.": "Титловите се објавени.",
         "The subtitles could not be made or released.": "Титловите не можеа да се направат или објават.",
@@ -4161,6 +4171,11 @@
         "Leaving ({count})": "Заминуваат ({count})",
         "Nobody joins.": "Никој не се придружува.",
         "Nobody leaves.": "Никој не заминува.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} ред без е-пошта е изоставен.",
+            "{count} редови без е-пошта се изоставени."
+        ],
+        "{count} row without an email was left out.": "{count} ред без е-пошта е изоставен.",
         "{count} rows without an email were left out.": "{count} редови без е-пошта се изоставени.",
         "Batch label": "Ознака на серијата",
         "Last day of membership for the leavers": "Последен ден на членство за оние што заминуваат",

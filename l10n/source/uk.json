@@ -431,6 +431,12 @@
         "Enter paper votes": "Внести паперові голоси",
         "Save votes": "Зберегти голоси",
         "Not saved: {names}": "Не збережено: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Закрити раунд голосування? {notVoted} з {total} учасників ще не проголосував.",
+            "Закрити раунд голосування? {notVoted} з {total} учасників ще не проголосували.",
+            "Закрити раунд голосування? {notVoted} з {total} учасників ще не проголосували."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Закрити раунд голосування? {notVoted} з {total} учасників ще не проголосував.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Закрити раунд голосування? {notVoted} з {total} учасників ще не проголосували.",
         "Closed": "Закрито",
         "Closed by": "Закрив",
@@ -3164,6 +3170,12 @@
         "Release subtitles": "Оприлюднити субтитри",
         "Subtitles ({language})": "Субтитри ({language})",
         "released by {name} at {time}": "оприлюднив {name} о {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Створено субтитри з {count} рядка у {path}. Перевірте їх перед оприлюдненням.",
+            "Створено субтитри з {count} рядків у {path}. Перевірте їх перед оприлюдненням.",
+            "Створено субтитри з {count} рядків у {path}. Перевірте їх перед оприлюдненням."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Створено субтитри з {count} рядка у {path}. Перевірте їх перед оприлюдненням.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Створено субтитри з {count} рядків у {path}. Перевірте їх перед оприлюдненням.",
         "The subtitles are released.": "Субтитри оприлюднено.",
         "The subtitles could not be made or released.": "Не вдалося створити або оприлюднити субтитри.",
@@ -4179,6 +4191,12 @@
         "Leaving ({count})": "Виходять ({count})",
         "Nobody joins.": "Ніхто не приєднується.",
         "Nobody leaves.": "Ніхто не виходить.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "Рядків без електронної пошти пропущено: {count}.",
+            "Рядків без електронної пошти пропущено: {count}.",
+            "Рядків без електронної пошти пропущено: {count}."
+        ],
+        "{count} row without an email was left out.": "Рядків без електронної пошти пропущено: {count}.",
         "{count} rows without an email were left out.": "Рядків без електронної пошти пропущено: {count}.",
         "Batch label": "Позначка пакета",
         "Last day of membership for the leavers": "Останній день членства для тих, хто виходить",

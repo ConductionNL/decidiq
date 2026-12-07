@@ -2001,6 +2001,12 @@
         "Enter paper votes": "Introdu voturile de pe hârtie",
         "Save votes": "Salvează voturile",
         "Not saved: {names}": "Nesalvat: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Închideți runda de vot? {notVoted} din {total} membri nu a votat încă.",
+            "Închideți runda de vot? {notVoted} din {total} membri nu au votat încă.",
+            "Închideți runda de vot? {notVoted} din {total} de membri nu au votat încă."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Închideți runda de vot? {notVoted} din {total} membri nu a votat încă.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Închideți runda de vot? {notVoted} din {total} membri nu au votat încă.",
         "Closing time (optional)": "Ora de închidere (opțional)",
         "Commitment": "Angajament",
@@ -3260,6 +3266,12 @@
         "Release subtitles": "Publică subtitrările",
         "Subtitles ({language})": "Subtitrări ({language})",
         "released by {name} at {time}": "publicate de {name} la {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Subtitrări create cu {count} rând în {path}. Verificați-le înainte de a le publica.",
+            "Subtitrări create cu {count} rânduri în {path}. Verificați-le înainte de a le publica.",
+            "Subtitrări create cu {count} de rânduri în {path}. Verificați-le înainte de a le publica."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Subtitrări create cu {count} rând în {path}. Verificați-le înainte de a le publica.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Subtitrări create cu {count} rânduri în {path}. Verificați-le înainte de a le publica.",
         "The subtitles are released.": "Subtitrările sunt publicate.",
         "The subtitles could not be made or released.": "Subtitrările nu au putut fi create sau publicate.",
@@ -4213,6 +4225,12 @@
         "Leaving ({count})": "Pleacă ({count})",
         "Nobody joins.": "Nu aderă nimeni.",
         "Nobody leaves.": "Nu pleacă nimeni.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rând fără e-mail a fost omis.",
+            "{count} rânduri fără e-mail au fost omise.",
+            "{count} de rânduri fără e-mail au fost omise."
+        ],
+        "{count} row without an email was left out.": "{count} rând fără e-mail a fost omis.",
         "{count} rows without an email were left out.": "{count} rânduri fără e-mail au fost omise.",
         "Batch label": "Eticheta lotului",
         "Last day of membership for the leavers": "Ultima zi de calitate de membru pentru cei care pleacă",

@@ -1989,6 +1989,11 @@
         "Enter paper votes": "Въвеждане на гласове от хартия",
         "Save votes": "Запазване на гласовете",
         "Not saved: {names}": "Не е запазено: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Да се закрие ли кръгът на гласуване? {notVoted} от {total} членове още не е гласувал.",
+            "Да се закрие ли кръгът на гласуване? {notVoted} от {total} членове още не са гласували."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Да се закрие ли кръгът на гласуване? {notVoted} от {total} членове още не е гласувал.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Да се закрие ли кръгът на гласуване? {notVoted} от {total} членове още не са гласували.",
         "Closing time (optional)": "Час на закриване (незадължително)",
         "Commitment": "Ангажимент",
@@ -3246,6 +3251,11 @@
         "Release subtitles": "Пускане на субтитрите",
         "Subtitles ({language})": "Субтитри ({language})",
         "released by {name} at {time}": "пуснато от {name} в {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Създадени са субтитри с {count} ред в {path}. Проверете ги, преди да ги пуснете.",
+            "Създадени са субтитри с {count} реда в {path}. Проверете ги, преди да ги пуснете."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Създадени са субтитри с {count} ред в {path}. Проверете ги, преди да ги пуснете.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Създадени са субтитри с {count} реда в {path}. Проверете ги, преди да ги пуснете.",
         "The subtitles are released.": "Субтитрите са пуснати.",
         "The subtitles could not be made or released.": "Субтитрите не можаха да бъдат създадени или пуснати.",
@@ -4195,6 +4205,11 @@
         "Leaving ({count})": "Напускат ({count})",
         "Nobody joins.": "Никой не се присъединява.",
         "Nobody leaves.": "Никой не напуска.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} ред без имейл беше пропуснат.",
+            "{count} реда без имейл бяха пропуснати."
+        ],
+        "{count} row without an email was left out.": "{count} ред без имейл беше пропуснат.",
         "{count} rows without an email were left out.": "{count} реда без имейл бяха пропуснати.",
         "Batch label": "Етикет на партидата",
         "Last day of membership for the leavers": "Последен ден на членство за напускащите",

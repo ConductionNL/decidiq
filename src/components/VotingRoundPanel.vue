@@ -500,9 +500,11 @@
 			<div v-if="confirmCloseRound" class="decidiq-dialog" role="dialog">
 				<p>
 					{{
-						t(
+						n(
 							'decidiq',
+							'Close voting round? {notVoted} of {total} members has not voted yet.',
 							'Close voting round? {notVoted} of {total} members have not voted yet.',
+							participantCount - tallyTotal,
 							{
 								notVoted: participantCount - tallyTotal,
 								total: participantCount,
