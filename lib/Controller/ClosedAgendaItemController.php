@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\ClosedAgendaItemNumbers;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -97,6 +98,9 @@ class ClosedAgendaItemController extends Controller {
 			}
 
 			return new JSONResponse(['closedItems' => $this->closedItems->forMeeting(meetingId: $meetingId)]);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: closed agenda items could not be read', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The closed agenda items could not be read.')], Http::STATUS_INTERNAL_SERVER_ERROR);

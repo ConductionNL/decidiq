@@ -35,6 +35,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -152,6 +153,9 @@ class MinutesResponder {
 			return new JSONResponse($operation());
 		} catch (MissingObjectException $e) {
 			return $this->notFound(exception: $e);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (Exception $e) {
 			$status = Http::STATUS_BAD_REQUEST;
 			if ((int)$e->getCode() === $honouredStatus) {
@@ -181,6 +185,9 @@ class MinutesResponder {
 			return new JSONResponse($operation());
 		} catch (MissingObjectException $e) {
 			return $this->notFound(exception: $e);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (Throwable $e) {
 			$status = (int)$e->getCode();
 			if (in_array($status, self::CLIENT_ERROR_STATUSES, true) === true) {
