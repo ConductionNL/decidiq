@@ -316,6 +316,76 @@ final class OpenApprovalGuard {
 	}//end isBlocked()
 
 	/**
+	 * The routes a subject waits on, read from the open tasks of its approval runs.
+	 *
+	 * A route sent as a flow has no stage rows: each step is a task the run
+	 * raised, named `step-<order>-<slot>` by the compiler. One run is one
+	 * route; each of its open step tasks is an open approval, shaped like the
+	 * active stage the clearance answer already reads (`sequence`, `label`,
+	 * `assignedPerson`, `dueAt`). A task that is not a step (the run's own
+	 * bookkeeping) is not an approval and is left out. The route id is the one
+	 * the flow's name carries; `required` and `name` are the caller's to add
+	 * from the route object.
+	 *
+	 * @param list<array<string, mixed>> $tasks The open tasks, as ApprovalFlowGateway::openRouteTasksOn() gives them.
+	 *
+	 * @return list<array{id: string, run: string, stages: list<array<string, mixed>>}> One route per run with open steps.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
+	 */
+	public function routesFromOpenTasks(array $tasks): array {
+		$routes = [];
+		foreach ($tasks as $task) {
+			if (is_array($task) === false
+				|| preg_match('/^step-(\d+)-(\d+)$/', (string)($task['node'] ?? ''), $match) !== 1
+			) {
+				continue;
+			}
+
+			$run = (string)($task['run'] ?? '');
+			if (isset($routes[$run]) === false) {
+				$routes[$run] = ['id' => self::routeIdOfFlow(flow: (string)($task['flow'] ?? '')), 'run' => $run, 'stages' => []];
+			}
+
+			$routes[$run]['stages'][] = [
+				'sequence'       => (int)$match[1],
+				'label'          => (string)($task['title'] ?? ''),
+				'assignedPerson' => (string)($task['assignee'] ?? ''),
+				'dueAt'          => (string)($task['dueAt'] ?? ''),
+				'status'         => 'active',
+			];
+		}//end foreach
+
+		foreach ($routes as $run => $route) {
+			usort(
+				$route['stages'],
+				static fn (array $first, array $second): int => ($first['sequence'] <=> $second['sequence'])
+			);
+			$routes[$run] = $route;
+		}
+
+		return array_values($routes);
+	}//end routesFromOpenTasks()
+
+	/**
+	 * The route id a compiled flow's name carries, or '' for any other name.
+	 *
+	 * @param string $flow The flow's name: `decidiq-approval-route:<route>:<version>[...]`.
+	 *
+	 * @return string The route id.
+	 */
+	private static function routeIdOfFlow(string $flow): string {
+		if (str_starts_with($flow, ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+			return '';
+		}
+
+		$rest = substr($flow, strlen(ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX));
+
+		return explode(':', $rest, 2)[0];
+	}//end routeIdOfFlow()
+
+	/**
 	 * One person's open approvals, as work items with their subject, step and
 	 * due date.
 	 *

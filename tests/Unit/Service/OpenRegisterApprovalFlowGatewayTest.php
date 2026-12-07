@@ -107,4 +107,92 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 
 		$this->gateway(queued: 'queued', reached: 'failed', error: 'Subject "decision-1" no longer exists.')->startRun('flow-1', 'decision-1');
 	}//end testAFailedFirstPassRefusesTheSend()
+	/**
+	 * A fake task as OpenRegister's TaskMapper hands it back.
+	 *
+	 * @param string $run      The run that raised it ('' for a standalone task).
+	 * @param string $node     The node id.
+	 * @param bool   $terminal Whether it has concluded.
+	 *
+	 * @return object The task.
+	 */
+	private static function task(string $run, string $node, bool $terminal = false): object {
+		return new class($run, $node, $terminal) {
+			public function __construct(private string $run, private string $node, private bool $terminal) {
+			}
+
+			public function getRunUuid(): string {
+				return $this->run;
+			}
+
+			public function getNodeId(): string {
+				return $this->node;
+			}
+
+			public function getIsTerminal(): bool {
+				return $this->terminal;
+			}
+
+			public function getTitle(): string {
+				return 'Endorse';
+			}
+
+			public function getAssignee(): string {
+				return 'j.jansen';
+			}
+
+			public function getDueAt(): ?\DateTime {
+				return new \DateTime('2026-12-10T00:00:00+00:00');
+			}
+		};
+	}//end task()
+
+	/**
+	 * Only open tasks of approval-route runs are read; other runs' and finished tasks are not.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testOpenRouteTasksAreTheOpenTasksOfApprovalRuns(): void {
+		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);
+		$tasks->method('findByObjectUuid')->with('item-1')->willReturn([
+			self::task(run: 'run-1', node: 'step-1-1'),
+			self::task(run: 'run-1', node: 'step-1-2', terminal: true),
+			self::task(run: 'run-2', node: 'review'),
+			self::task(run: '', node: ''),
+		]);
+
+		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
+		$runs->method('findByUuid')->willReturnCallback(static function (string $uuid): FlowRun {
+			$run = new FlowRun();
+			$run->setUuid($uuid);
+			$run->setFlowId('flow-of-' . $uuid);
+			return $run;
+		});
+
+		$flows = $this->createMock(\OCA\OpenRegister\Db\FlowMapper::class);
+		$flows->method('findByUuid')->willReturnCallback(static fn (string $uuid): object => new class($uuid) {
+			public function __construct(private string $uuid) {
+			}
+
+			public function getName(): string {
+				return ($this->uuid === 'flow-of-run-1') ? 'decidiq-approval-route:route-1:v1' : 'pipelinq-intake';
+			}
+		});
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			['OCA\\OpenRegister\\Db\\TaskMapper', $tasks],
+			['OCA\\OpenRegister\\Db\\FlowRunMapper', $runs],
+			['OCA\\OpenRegister\\Db\\FlowMapper', $flows],
+		]);
+
+		$open = (new OpenRegisterApprovalFlowGateway($container, $this->createMock(IUserSession::class)))->openRouteTasksOn('item-1');
+
+		$this->assertCount(1, $open);
+		$this->assertSame('run-1', $open[0]['run']);
+		$this->assertSame('step-1-1', $open[0]['node']);
+		$this->assertSame('decidiq-approval-route:route-1:v1', $open[0]['flow']);
+		$this->assertSame('j.jansen', $open[0]['assignee']);
+		$this->assertSame('2026-12-10T00:00:00+00:00', $open[0]['dueAt']);
+	}//end testOpenRouteTasksAreTheOpenTasksOfApprovalRuns()
 }//end class
