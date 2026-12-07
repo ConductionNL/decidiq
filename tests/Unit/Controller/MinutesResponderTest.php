@@ -160,14 +160,18 @@ class MinutesResponderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	public function testMissingRecordIsTranslatedForEveryOperation(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['Minutes not found.' => 'Notulen niet gevonden.'][$text] ?? $text);
 		$responder = new MinutesResponder(l10n: $l10n);
-		$missing   = self::throwing(new MissingObjectException('Minutes not found.'));
+		$missing   = self::throwing(error: new MissingObjectException(message: 'Minutes not found.'));
 
-		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runDraft($missing)));
-		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runLifecycle($missing)));
-		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runCoded($missing, 409)));
-		$this->assertSame([404, ['message' => 'Notulen niet gevonden.']], self::answer($responder->runInternal($missing)));
+		$translated = [404, ['message' => 'Notulen niet gevonden.']];
+		$this->assertSame(expected: $translated, actual: self::answer(response: $responder->runDraft(operation: $missing)));
+		$this->assertSame(expected: $translated, actual: self::answer(response: $responder->runLifecycle(operation: $missing)));
+		$this->assertSame(
+			expected: $translated,
+			actual: self::answer(response: $responder->runCoded(operation: $missing, honouredStatus: 409))
+		);
+		$this->assertSame(expected: $translated, actual: self::answer(response: $responder->runInternal(operation: $missing)));
 	}//end testMissingRecordIsTranslatedForEveryOperation()
 }//end class

@@ -346,7 +346,7 @@ class LiveMeetingControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
 	 */
 	public function testRecordLiveDecisionRefusalsAreTranslated(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text): string => [
 				'Meeting not found.' => 'Overleg niet gevonden.',
@@ -354,28 +354,28 @@ class LiveMeetingControllerTest extends TestCase {
 			][$text] ?? $text
 		);
 		$controller = new LiveMeetingController(
-			$this->request,
-			$this->liveDecisionService,
-			$this->userSession,
-			$this->groupManager,
-			$this->participantResolver,
-			$l10n,
+			request: $this->request,
+			liveDecisionService: $this->liveDecisionService,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			participantResolver: $this->participantResolver,
+			l10n: $l10n,
 		);
 		$this->signIn();
 		$this->participantResolver->method('hasRole')->willReturn(true);
 		$this->completeBody();
 		$this->liveDecisionService->method('recordDecision')->willReturnOnConsecutiveCalls(
-			self::throwException(new MissingObjectException('Meeting not found.')),
-			self::throwException(new \Exception('A decision can only be recorded while the meeting is in session.', 409)),
+			self::throwException(exception: new MissingObjectException(message: 'Meeting not found.')),
+			self::throwException(exception: new \Exception(message: 'A decision can only be recorded while the meeting is in session.', code: 409)),
 		);
 
 		$missing = $controller->recordLiveDecision(meetingId: 'ghost');
-		self::assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Overleg niet gevonden.']], [$missing->getStatus(), $missing->getData()]);
+		self::assertSame(expected: [Http::STATUS_NOT_FOUND, ['error' => 'Overleg niet gevonden.']], actual: [$missing->getStatus(), $missing->getData()]);
 
 		$closed = $controller->recordLiveDecision(meetingId: 'meeting-1');
 		self::assertSame(
-			[Http::STATUS_CONFLICT, ['error' => 'Een besluit kan alleen worden vastgelegd tijdens de vergadering.']],
-			[$closed->getStatus(), $closed->getData()]
+			expected: [Http::STATUS_CONFLICT, ['error' => 'Een besluit kan alleen worden vastgelegd tijdens de vergadering.']],
+			actual: [$closed->getStatus(), $closed->getData()]
 		);
 
 	}//end testRecordLiveDecisionRefusalsAreTranslated()
