@@ -52,7 +52,7 @@ final class ApprovalFlowSubject {
 	public readonly array $routeFields;
 
 	/**
-	 * Constructor.
+	 * Constructor. With no arguments, a decision, whose schema declares every route field.
 	 *
 	 * @param string       $register   The subject's register slug.
 	 * @param string       $schema     The subject's schema slug.
@@ -61,23 +61,12 @@ final class ApprovalFlowSubject {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function __construct(
-		public readonly string $register,
-		public readonly string $schema,
-		array $properties,
+		public readonly string $register=self::DECISION_REGISTER,
+		public readonly string $schema=self::DECISION_SCHEMA,
+		array $properties=self::ROUTE_FIELDS,
 	) {
 		$this->routeFields = array_values(array_intersect(self::ROUTE_FIELDS, $properties));
 	}//end __construct()
-
-	/**
-	 * A decision, whose schema declares every route field.
-	 *
-	 * @return self The subject.
-	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
-	 */
-	public static function decision(): self {
-		return new self(register: self::DECISION_REGISTER, schema: self::DECISION_SCHEMA, properties: self::ROUTE_FIELDS);
-	}//end decision()
 
 	/**
 	 * Whether this is the decision subject with every route field, the shape every flow compiled before had.
@@ -93,6 +82,23 @@ final class ApprovalFlowSubject {
 	}//end isDecision()
 
 	/**
+	 * What this subject adds to a compiled flow's key: nothing for a decision, so the
+	 * flows stored for decisions are reused; otherwise its register, schema and route fields,
+	 * since another subject compiles to other writes.
+	 *
+	 * @return string The suffix, empty for a decision.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function flowKeySuffix(): string {
+		if ($this->isDecision() === true) {
+			return '';
+		}
+
+		return sprintf(':%s.%s:%s', $this->register, $this->schema, implode(',', $this->routeFields));
+	}//end flowKeySuffix()
+
+	/**
 	 * The given route field values cut down to the fields this subject declares.
 	 *
 	 * @param array<string, mixed> $values The route field values the flow would write.
@@ -104,4 +110,40 @@ final class ApprovalFlowSubject {
 	public function writable(array $values): array {
 		return array_intersect_key($values, array_flip($this->routeFields));
 	}//end writable()
+
+	/**
+	 * The flow node that keeps this subject's route fields current, or a pass-through when its schema declares none.
+	 *
+	 * The run's item is the subject, so the write matches it by its own id. The
+	 * written object goes under `routeWrite`, leaving the outcomes on the item for
+	 * the exits that read them. With no declared route field the node is a merge
+	 * with one branch, which passes the item on unchanged and keeps the node's
+	 * place in the graph.
+	 *
+	 * @param string               $id     The node id.
+	 * @param array<string, mixed> $values The route field values the flow would write.
+	 *
+	 * @return array<string, mixed> The node.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function routeWriteNode(string $id, array $values): array {
+		$fields = $this->writable(values: $values);
+		if ($fields === []) {
+			return ['id' => $id, 'type' => ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []];
+		}
+
+		return [
+			'id'     => $id,
+			'type'   => ApprovalRouteFlowCompiler::TYPE_WRITE,
+			'config' => [
+				'register'  => $this->register,
+				'schema'    => $this->schema,
+				'operation' => 'update',
+				'match'     => ['uuid' => '{{id}}'],
+				'fields'    => $fields,
+				'output'    => 'routeWrite',
+			],
+		];
+	}//end routeWriteNode()
 }//end class

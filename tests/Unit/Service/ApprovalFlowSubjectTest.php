@@ -22,42 +22,56 @@ use PHPUnit\Framework\TestCase;
 class ApprovalFlowSubjectTest extends TestCase {
 
 	/**
-	 * A decision declares every route field and is the decision subject.
+	 * By default the subject is a decision that declares every route field, and adds nothing to a flow key.
+	 *
+	 * @return void
 	 */
 	public function testADecisionDeclaresEveryRouteField(): void {
-		$subject = ApprovalFlowSubject::decision();
+		$subject = new ApprovalFlowSubject();
 
-		$this->assertSame('decidiq', $subject->register);
-		$this->assertSame('decision', $subject->schema);
-		$this->assertSame(['approvalRouteStatus', 'approvalCurrentOrder'], $subject->routeFields);
-		$this->assertTrue($subject->isDecision());
+		$this->assertSame(expected: 'decidiq', actual: $subject->register);
+		$this->assertSame(expected: 'decision', actual: $subject->schema);
+		$this->assertSame(expected: ['approvalRouteStatus', 'approvalCurrentOrder'], actual: $subject->routeFields);
+		$this->assertTrue(condition: $subject->isDecision());
+		$this->assertSame(expected: '', actual: $subject->flowKeySuffix());
 	}//end testADecisionDeclaresEveryRouteField()
 
 	/**
 	 * The declared route fields keep their own order, whatever order the schema lists them in, and nothing else counts.
+	 *
+	 * @return void
 	 */
 	public function testOnlyRouteFieldsCountInTheirOwnOrder(): void {
-		$subject = new ApprovalFlowSubject('decidiq', 'motion', ['title', 'approvalCurrentOrder', 'approvalRouteStatus']);
+		$subject = new ApprovalFlowSubject(register: 'decidiq', schema: 'motion', properties: ['title', 'approvalCurrentOrder', 'approvalRouteStatus']);
 
-		$this->assertSame(['approvalRouteStatus', 'approvalCurrentOrder'], $subject->routeFields);
-		$this->assertFalse($subject->isDecision(), 'a motion is not the decision subject');
+		$this->assertSame(expected: ['approvalRouteStatus', 'approvalCurrentOrder'], actual: $subject->routeFields);
+		$this->assertFalse(condition: $subject->isDecision(), message: 'a motion is not the decision subject');
+		$this->assertSame(expected: ':decidiq.motion:approvalRouteStatus,approvalCurrentOrder', actual: $subject->flowKeySuffix());
 	}//end testOnlyRouteFieldsCountInTheirOwnOrder()
 
 	/**
 	 * A decision schema that lacks a route field is not the shape every earlier flow had.
+	 *
+	 * @return void
 	 */
 	public function testADecisionWithoutEveryRouteFieldIsNotTheDecisionShape(): void {
-		$this->assertFalse((new ApprovalFlowSubject('decidiq', 'decision', ['approvalRouteStatus']))->isDecision());
+		$subject = new ApprovalFlowSubject(register: 'decidiq', schema: 'decision', properties: ['approvalRouteStatus']);
+
+		$this->assertFalse(condition: $subject->isDecision());
 	}//end testADecisionWithoutEveryRouteFieldIsNotTheDecisionShape()
 
 	/**
 	 * Writable values are cut to the declared fields; with none declared nothing is writable.
+	 *
+	 * @return void
 	 */
 	public function testWritableKeepsOnlyDeclaredFields(): void {
 		$values = ['approvalRouteStatus' => 'running', 'approvalCurrentOrder' => 2];
+		$status = new ApprovalFlowSubject(register: 'a', schema: 'b', properties: ['approvalRouteStatus']);
+		$none   = new ApprovalFlowSubject(register: 'a', schema: 'b', properties: []);
 
-		$this->assertSame(['approvalRouteStatus' => 'running'], (new ApprovalFlowSubject('a', 'b', ['approvalRouteStatus']))->writable($values));
-		$this->assertSame([], (new ApprovalFlowSubject('a', 'b', []))->writable($values));
-		$this->assertSame($values, ApprovalFlowSubject::decision()->writable($values));
+		$this->assertSame(expected: ['approvalRouteStatus' => 'running'], actual: $status->writable(values: $values));
+		$this->assertSame(expected: [], actual: $none->writable(values: $values));
+		$this->assertSame(expected: $values, actual: (new ApprovalFlowSubject())->writable(values: $values));
 	}//end testWritableKeepsOnlyDeclaredFields()
 }//end class

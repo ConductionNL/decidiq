@@ -342,56 +342,70 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	/**
 	 * An agenda item declares no route fields: the flow writes nothing onto it, and the graph keeps its shape.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectWithoutRouteFieldsGetsNoWrite(): void {
-		$subject  = new ApprovalFlowSubject('decidiq', 'agenda-item', ['title', 'meeting', 'status']);
-		$flow     = $this->compiler->compile(self::raadscyclus(), $subject);
-		$decision = $this->compiler->compile(self::raadscyclus());
+		$subject  = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title', 'meeting', 'status']);
+		$flow     = $this->compiler->compile(route: self::raadscyclus(), subject: $subject);
+		$decision = $this->compiler->compile(route: self::raadscyclus());
+		$writes   = array_filter($flow['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_WRITE);
 
-		$this->assertSame([], array_filter($flow['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_WRITE));
+		$this->assertSame(expected: [], actual: $writes);
 		foreach (['order-1', 'order-3', 'route-approved', 'route-rejected', 'route-returned'] as $id) {
-			$this->assertSame(['id' => $id, 'type' => ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []], self::node($flow, $id));
+			$this->assertSame(
+				expected: ['id' => $id, 'type' => ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []],
+				actual: self::node(flow: $flow, id: $id)
+			);
 		}
 
-		$this->assertSame(array_column($decision['nodes'], 'id'), array_column($flow['nodes'], 'id'));
-		$this->assertSame($decision['edges'], $flow['edges']);
+		$this->assertSame(expected: array_column($decision['nodes'], 'id'), actual: array_column($flow['nodes'], 'id'));
+		$this->assertSame(expected: $decision['edges'], actual: $flow['edges']);
 	}//end testASubjectWithoutRouteFieldsGetsNoWrite()
 
 	/**
 	 * A subject that declares only the status gets only the status, written in its own register and schema.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares(): void {
-		$subject = new ApprovalFlowSubject('dossiq', 'case', ['approvalRouteStatus', 'title']);
-		$flow    = $this->compiler->compile(self::raadscyclus(), $subject);
+		$subject = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus', 'title']);
+		$flow    = $this->compiler->compile(route: self::raadscyclus(), subject: $subject);
+		$entry   = self::node(flow: $flow, id: 'order-2');
 
-		$entry = self::node($flow, 'order-2');
-		$this->assertSame(ApprovalRouteFlowCompiler::TYPE_WRITE, $entry['type']);
-		$this->assertSame('dossiq', $entry['config']['register']);
-		$this->assertSame('case', $entry['config']['schema']);
-		$this->assertSame(['approvalRouteStatus' => 'running'], $entry['config']['fields']);
-		$this->assertSame(['approvalRouteStatus' => 'approved'], self::node($flow, 'route-approved')['config']['fields']);
+		$this->assertSame(expected: ApprovalRouteFlowCompiler::TYPE_WRITE, actual: $entry['type']);
+		$this->assertSame(expected: 'dossiq', actual: $entry['config']['register']);
+		$this->assertSame(expected: 'case', actual: $entry['config']['schema']);
+		$this->assertSame(expected: ['approvalRouteStatus' => 'running'], actual: $entry['config']['fields']);
+		$this->assertSame(
+			expected: ['approvalRouteStatus' => 'approved'],
+			actual: self::node(flow: $flow, id: 'route-approved')['config']['fields']
+		);
 	}//end testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares()
 
 	/**
 	 * Another subject compiles to other writes, so it is another flow; a decision keeps the key it had.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey(): void {
 		$route  = self::raadscyclus();
-		$plain  = $this->compiler->flowName($route);
-		$agenda = new ApprovalFlowSubject('decidiq', 'agenda-item', []);
+		$plain  = $this->compiler->flowName(route: $route);
+		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: []);
+		$status = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);
+		$both   = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ApprovalFlowSubject::ROUTE_FIELDS);
 
-		$this->assertSame($plain, $this->compiler->flowName($route, ApprovalFlowSubject::decision()));
-		$this->assertSame($plain, $this->compiler->compile($route, ApprovalFlowSubject::decision())['name']);
-		$this->assertSame($plain.':decidiq.agenda-item:', $this->compiler->flowName($route, $agenda));
-		$this->assertSame($plain.':decidiq.agenda-item:', $this->compiler->compile($route, $agenda)['name']);
+		$this->assertSame(expected: $plain, actual: $this->compiler->flowName(route: $route, subject: new ApprovalFlowSubject()));
+		$this->assertSame(expected: $plain.':decidiq.agenda-item:', actual: $this->compiler->flowName(route: $route, subject: $agenda));
+		$this->assertSame(expected: $plain.':decidiq.agenda-item:', actual: $this->compiler->compile(route: $route, subject: $agenda)['name']);
 		$this->assertNotSame(
-			$this->compiler->flowName($route, new ApprovalFlowSubject('dossiq', 'case', ['approvalRouteStatus'])),
-			$this->compiler->flowName($route, new ApprovalFlowSubject('dossiq', 'case', ApprovalFlowSubject::ROUTE_FIELDS))
+			expected: $this->compiler->flowName(route: $route, subject: $status),
+			actual: $this->compiler->flowName(route: $route, subject: $both)
 		);
 	}//end testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey()
 
