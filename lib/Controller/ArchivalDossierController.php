@@ -33,6 +33,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ArchivalDossierServiceInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -169,6 +170,9 @@ class ArchivalDossierController extends Controller {
 			}
 
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'gaps' => $e->getGaps()], $status);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: archival dossier action failed', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The dossier could not be saved.')], Http::STATUS_INTERNAL_SERVER_ERROR);

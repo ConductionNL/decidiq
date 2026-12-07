@@ -135,6 +135,8 @@ class ProcessTemplateControllerTest extends TestCase {
 		return [
 			'invalid' => [new InvalidArgumentException('bad'), 400, 'bad'],
 			'conflict' => [new RuntimeException('in use'), 409, 'in use'],
+			'missing' => [new \OCA\Decidiq\Exception\NotFoundException('Process template not found.'), 404, 'Process template not found.'],
+			'unknown OpenRegister id' => [new \OCP\AppFramework\Db\DoesNotExistException('x'), 0, ''],
 			'unexpected' => [new TypeError('boom'), 500, 'Failed to update process template.'],
 		];
 	}
@@ -143,6 +145,10 @@ class ProcessTemplateControllerTest extends TestCase {
 	public function testUpdateMapsFailures(\Throwable $error, int $status, string $message): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->service->method('update')->willThrowException($error);
+		if ($status === 0) {
+			// Left to ApiContractMiddleware, which answers 404.
+			$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		}
 
 		$response = $this->controller->update('t-1');
 
@@ -203,6 +209,15 @@ class ProcessTemplateControllerTest extends TestCase {
 
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(['message' => 'Template in use'], $response->getData());
+	}
+
+	public function testDestroyMapsAMissingTemplateTo404(): void {
+		$this->service->method('delete')->willThrowException(new \OCA\Decidiq\Exception\NotFoundException('Process template not found.'));
+
+		$response = $this->controller->destroy('t-1');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Process template not found.'], $response->getData());
 	}
 
 	public function testDestroyHidesUnexpectedErrors(): void {

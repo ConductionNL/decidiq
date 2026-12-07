@@ -5042,7 +5042,8 @@
         "Committee step": "Krok komisji",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Umieść punkt na najbliższym posiedzeniu komisji i wstrzymaj przepływ, dopóki komisja nie podejmie decyzji.",
         "Name the committee whose meeting decides this step.": "Wskaż komisję, której posiedzenie rozstrzyga ten krok.",
-        "Name the key the committee's outcome is written under.": "Wskaż klucz, pod którym zapisywany jest wynik komisji."
+        "Name the key the committee's outcome is written under.": "Wskaż klucz, pod którym zapisywany jest wynik komisji.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Nie masz jeszcze kalendarza zadań. Otwórz raz aplikację Kalendarz i spróbuj ponownie."
     },
     "plurals": null
 }

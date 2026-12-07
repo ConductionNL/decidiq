@@ -166,39 +166,21 @@ object (`DoesNotExistException`) on the API with 404 instead of Nextcloud's HTML
 500 page: that took the routes answering 500 to a made-up id from 111 calls to
 34.
 
-Still 500 on a made-up id or an empty body (their admin/non-admin calls are left
-out of the collections until fixed; the anonymous refusal is asserted):
-- `DELETE /api/process-templates/{id} (admin)`
-- `GET /api/dossiers/{id}/disposition (admin)`
-- `GET /api/meetings/{meetingId}/closed-items (admin)`
-- `GET /api/meetings/{meetingId}/closed-items (user)`
-- `POST /api/action-items (user)`
-- `POST /api/dossiers/{id}/assemble (admin)`
-- `POST /api/dossiers/{id}/assemble (user)`
-- `POST /api/dossiers/{id}/certificate (admin)`
-- `POST /api/dossiers/{id}/close (admin)`
-- `POST /api/dossiers/{id}/close (user)`
-- `POST /api/dossiers/{id}/disposition (admin)`
-- `POST /api/dossiers/{id}/outcome (admin)`
-- `POST /api/meetings/{meetingId}/archival-dossier (admin)`
-- `POST /api/meetings/{meetingId}/archival-dossier (user)`
-- `POST /api/member-competences/{id}/confirm (admin)`
-- `POST /api/member-competences/{id}/confirm (user)`
-- `POST /api/minutes/{minutesId}/extract-action-items (admin)`
-- `POST /api/minutes/{minutesId}/save-extracted-action-items (admin)`
-- `POST /api/minutes/{minutesId}/submit-for-approval (admin)`
-- `POST /api/motions/{id}/citizen-advice/close (admin)`
-- `POST /api/motions/{id}/citizen-advice/open (admin)`
-- `POST /api/process-templates/{id}/duplicate (admin)`
-- `POST /api/publications/{recordId}/rectify (admin)`
-- `PUT /api/agenda-items/{id}/bob-phase (admin)`
-- `PUT /api/agenda-items/{id}/bob-phase (user)`
-- `PUT /api/agendas/{meetingId}/current-item (admin)`
-- `PUT /api/agendas/{meetingId}/items/{itemId}/formality (admin)`
-- `PUT /api/agendas/{meetingId}/revise (admin)`
-- `PUT /api/competences/{id} (admin)`
-- `PUT /api/competences/{id} (user)`
-- `PUT /api/dossiers/{id}/category (admin)`
-- `PUT /api/member-competences/{id} (admin)`
-- `PUT /api/member-competences/{id} (user)`
-- `PUT /api/process-templates/{id} (admin)`
+The last 34 calls that still answered 500 (part 2, 7 Dec 2026) now take their
+error path, and their admin and non-admin calls are back in the collections:
+
+- `SystemObjectStore::read`, `ProcessTemplateService::get` and
+  `ClosedAgendaItemNumbers::authorizeMeetingRead` answer an unknown id as
+  missing (OpenRegister throws instead of returning null), so the services reach
+  their own 404.
+- The catch-alls in nine controllers and `MinutesResponder` let
+  `DoesNotExistException` through to `ApiContractMiddleware` (404) instead of
+  turning it into a 500 (or a 400).
+- A missing process template is 404 on update and delete (was 409).
+- A broadcast action checks the broadcast exists before the streaming
+  connection: an unknown broadcast is 404, not 409.
+- `POST /api/action-items` for a user without a task calendar answers 409 with
+  what to do, not 500.
+
+No call in `decidiq-api-read` or `decidiq-api-write-guards` answers 500 on a
+clean instance.

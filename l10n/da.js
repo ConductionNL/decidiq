@@ -4943,7 +4943,8 @@ OC.L10N.register(
         "Committee step": "Udvalgstrin",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sæt punktet på udvalgets næste møde, og sæt flowet på pause, indtil udvalget har besluttet.",
         "Name the committee whose meeting decides this step.": "Angiv det udvalg, hvis møde afgør dette trin.",
-        "Name the key the committee's outcome is written under.": "Angiv den nøgle, som udvalgets udfald skrives under."
+        "Name the key the committee's outcome is written under.": "Angiv den nøgle, som udvalgets udfald skrives under.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har endnu ingen opgavekalender. Åbn appen Kalender én gang, og prøv igen."
     },
     "nplurals=2; plural=(n != 1);"
 )

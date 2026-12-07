@@ -454,6 +454,33 @@ class ProcessTemplateServiceTest extends TestCase {
 	}//end testMissingTemplateRefusalIsTranslatedWithoutId()
 
 	/**
+	 * OpenRegister throws DoesNotExistException for an unknown id: get() answers
+	 * null and update(), duplicate() and delete() refuse it as a missing template
+	 * instead of letting the exception escape as a 500.
+	 *
+	 * @return void
+	 */
+	public function testUnknownIdFromOpenRegisterIsAMissingTemplate(): void {
+		$this->objectService->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Object not found'));
+
+		self::assertNull($this->service->get(templateId: 'tpl-404'));
+		$calls = [
+			fn () => $this->service->update(templateId: 'tpl-404', template: []),
+			fn () => $this->service->duplicate(templateId: 'tpl-404'),
+			fn () => $this->service->delete(templateId: 'tpl-404'),
+		];
+		foreach ($calls as $call) {
+			try {
+				$call();
+				self::fail('A missing template must be refused.');
+			} catch (\RuntimeException $e) {
+				self::assertSame('Process template not found.', $e->getMessage());
+			}
+		}
+
+	}//end testUnknownIdFromOpenRegisterIsAMissingTemplate()
+
+	/**
 	 * duplicate() copies a built-in into an editable (builtIn=false) copy with a
 	 * fresh identity; the original is untouched.
 	 *

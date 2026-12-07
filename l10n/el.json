@@ -669,7 +669,8 @@
         "Committee step": "Βήμα επιτροπής",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Τοποθετήστε το θέμα στην επόμενη συνεδρίαση της επιτροπής και παύστε τη ροή μέχρι να αποφασίσει η επιτροπή.",
         "Name the committee whose meeting decides this step.": "Ορίστε την επιτροπή της οποίας η συνεδρίαση αποφασίζει για αυτό το βήμα.",
-        "Name the key the committee's outcome is written under.": "Ορίστε το κλειδί κάτω από το οποίο καταγράφεται το αποτέλεσμα της επιτροπής."
+        "Name the key the committee's outcome is written under.": "Ορίστε το κλειδί κάτω από το οποίο καταγράφεται το αποτέλεσμα της επιτροπής.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Δεν έχετε ακόμη ημερολόγιο εργασιών. Ανοίξτε μία φορά την εφαρμογή Ημερολόγιο και δοκιμάστε ξανά."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

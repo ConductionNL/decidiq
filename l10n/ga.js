@@ -4943,7 +4943,8 @@ OC.L10N.register(
         "Committee step": "Céim choiste",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Cuir an mhír ar chlár an chéad chruinnithe eile den choiste, agus cuir an sreabhadh ar sos go dtí go mbeidh cinneadh déanta ag an gcoiste.",
         "Name the committee whose meeting decides this step.": "Ainmnigh an coiste a gcinneann a chruinniú an chéim seo.",
-        "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste."
+        "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Níl féilire tascanna agat fós. Oscail an aip Féilire uair amháin agus bain triail eile as."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

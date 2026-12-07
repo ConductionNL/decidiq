@@ -4937,7 +4937,8 @@ OC.L10N.register(
         "Committee step": "Крок камісіі",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Пастаўце пункт на наступнае пасяджэнне камісіі і прыпыніце паток, пакуль камісія не вырашыць.",
         "Name the committee whose meeting decides this step.": "Укажыце камісію, пасяджэнне якой вырашае гэты крок.",
-        "Name the key the committee's outcome is written under.": "Укажыце ключ, пад якім запісваецца вынік камісіі."
+        "Name the key the committee's outcome is written under.": "Укажыце ключ, пад якім запісваецца вынік камісіі.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "У вас яшчэ няма календара задач. Адкрыйце праграму Каляндар адзін раз і паспрабуйце зноў."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

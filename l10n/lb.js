@@ -4937,7 +4937,8 @@ OC.L10N.register(
         "Committee step": "Kommissiounsschrëtt",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "De Punkt op déi nächst Sëtzung vun der Kommissioun setzen an de Flux pauséieren, bis d'Kommissioun decidéiert huet.",
         "Name the committee whose meeting decides this step.": "Gitt d'Kommissioun un, där hir Sëtzung iwwer dëse Schrëtt decidéiert.",
-        "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt."
+        "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Dir hutt nach keen Aufgabekalenner. Maacht d'App Kalenner eemol op a probéiert et nach eng Kéier."
     },
     "nplurals=2; plural=(n != 1);"
 )

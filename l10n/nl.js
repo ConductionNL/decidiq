@@ -5313,7 +5313,8 @@ OC.L10N.register(
         "Committee step": "Commissiestap",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zet het item op de volgende vergadering van de commissie, en pauzeer de flow tot de commissie heeft besloten.",
         "Name the committee whose meeting decides this step.": "Geef de commissie aan waarvan de vergadering over deze stap beslist.",
-        "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven."
+        "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "U hebt nog geen takenagenda. Open de app Agenda één keer en probeer het opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )

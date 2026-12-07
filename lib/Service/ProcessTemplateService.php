@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -41,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -180,7 +182,13 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 * @return array<string, mixed>|null The template object, or null when not found
 	 */
 	public function get(string $templateId): ?array {
-		$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+		try {
+			$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+		} catch (DoesNotExistException $e) {
+			// OpenRegister throws for an unknown id instead of returning null.
+			return null;
+		}
+
 		if ($entity === null) {
 			return null;
 		}
@@ -231,7 +239,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function update(string $templateId, array $template): array {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException(message: $this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {
@@ -270,7 +278,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function duplicate(string $templateId, ?string $newName = null): array {
 		$source = $this->get(templateId: $templateId);
 		if ($source === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException(message: $this->translate(text: 'Process template not found.'));
 		}
 
 		$copy = $source;
@@ -299,7 +307,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	public function delete(string $templateId): void {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
-			throw new RuntimeException($this->translate(text: 'Process template not found.'));
+			throw new NotFoundException(message: $this->translate(text: 'Process template not found.'));
 		}
 
 		if (($existing['builtIn'] ?? false) === true) {

@@ -174,8 +174,8 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
 	public function recordTestResult(string $broadcastId, string $result, string $note): array {
-		$this->streaming->requireConnected();
 		$broadcast = $this->load(broadcastId: $broadcastId);
+		$this->streaming->requireConnected();
 		if (in_array($result, self::TEST_RESULTS, true) === false) {
 			throw new BroadcastRefusedException(message: 'A test result is ok or problems', status: 422);
 		}
@@ -206,8 +206,8 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
 	public function start(string $broadcastId): array {
-		$this->streaming->requireConnected();
 		$broadcast = $this->load(broadcastId: $broadcastId);
+		$this->streaming->requireConnected();
 		$this->requireState(broadcast: $broadcast, allowed: ['planned', 'testing'], verb: 'started');
 
 		$meetingId = (string)($broadcast['meeting'] ?? '');
@@ -241,8 +241,8 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
 	public function pause(string $broadcastId): array {
-		$this->streaming->requireConnected();
 		$broadcast = $this->load(broadcastId: $broadcastId);
+		$this->streaming->requireConnected();
 		$this->requireState(broadcast: $broadcast, allowed: ['live'], verb: 'paused');
 
 		$meetingId = (string)($broadcast['meeting'] ?? '');
@@ -266,8 +266,8 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
 	public function resume(string $broadcastId): array {
-		$this->streaming->requireConnected();
 		$broadcast = $this->load(broadcastId: $broadcastId);
+		$this->streaming->requireConnected();
 		$this->requireState(broadcast: $broadcast, allowed: ['paused'], verb: 'resumed');
 
 		$meetingId = (string)($broadcast['meeting'] ?? '');
@@ -292,8 +292,8 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
 	public function stop(string $broadcastId): array {
-		$this->streaming->requireConnected();
 		$broadcast = $this->load(broadcastId: $broadcastId);
+		$this->streaming->requireConnected();
 		$this->requireState(broadcast: $broadcast, allowed: ['live', 'paused'], verb: 'stopped');
 
 		$meetingId = (string)($broadcast['meeting'] ?? '');

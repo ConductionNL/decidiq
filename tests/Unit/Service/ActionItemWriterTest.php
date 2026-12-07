@@ -218,6 +218,19 @@ class ActionItemWriterTest extends TestCase {
 	}//end testAFailingCreateIsLoggedAndNull()
 
 	/**
+	 * A user without a task calendar is the caller's precondition: the writer
+	 * passes it on so the controller can say so, instead of a silent null.
+	 *
+	 * @return void
+	 */
+	public function testAMissingTaskCalendarIsPassedOn(): void {
+		$this->tasks->method('createTask')->willThrowException(new \OCA\OpenRegister\Exception\NoVtodoCalendarException(userId: 'u1'));
+
+		$this->expectException(\OCA\OpenRegister\Exception\NoVtodoCalendarException::class);
+		$this->writer()->create(['title' => 'a']);
+	}//end testAMissingTaskCalendarIsPassedOn()
+
+	/**
 	 * An update keeps the round-tripped fields it does not change and applies the changes.
 	 *
 	 * @return void

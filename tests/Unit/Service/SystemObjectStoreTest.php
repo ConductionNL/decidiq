@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -84,6 +85,20 @@ class SystemObjectStoreTest extends TestCase {
 			actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'm-1'));
 		self::assertNull(actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'gone'));
 	}//end testReadDataDropsIdAndSelf()
+
+	/**
+	 * OpenRegister throws DoesNotExistException for an unknown id; the store
+	 * answers null for it, as its contract says, so callers reach their 404.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownIdIsNullNotAnException(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willThrowException(new DoesNotExistException('Object not found'));
+
+		self::assertNull(actual: (new SystemObjectStore())->read(objectService: $objects, schema: 'meeting', id: 'gone'));
+		self::assertNull(actual: (new SystemObjectStore())->readData(objectService: $objects, schema: 'meeting', id: 'gone'));
+	}//end testAnUnknownIdIsNullNotAnException()
 
 	/**
 	 * The write targets the decidiq register and schema with the uuid, in system

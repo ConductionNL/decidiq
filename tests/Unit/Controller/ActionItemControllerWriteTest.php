@@ -157,6 +157,22 @@ class ActionItemControllerWriteTest extends TestCase {
 	}//end testCreateFailureIs500()
 
 	/**
+	 * A user without a task calendar gets a 409 that says what to do, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutATaskCalendarIs409(): void {
+		$this->signIn();
+		$this->request->method('getParams')->willReturn(['title' => 'X']);
+		$this->writer->method('create')->willThrowException(new \OCA\OpenRegister\Exception\NoVtodoCalendarException(userId: 'u1'));
+
+		$response = $this->controller->create();
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['error' => 'You have no task calendar yet. Open the Calendar app once and try again.'], $response->getData());
+	}//end testCreateWithoutATaskCalendarIs409()
+
+	/**
 	 * An anonymous update is 401 and never reaches the writer.
 	 *
 	 * @return void

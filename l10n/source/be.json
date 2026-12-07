@@ -5036,7 +5036,8 @@
         "Committee step": "Крок камісіі",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Пастаўце пункт на наступнае пасяджэнне камісіі і прыпыніце паток, пакуль камісія не вырашыць.",
         "Name the committee whose meeting decides this step.": "Укажыце камісію, пасяджэнне якой вырашае гэты крок.",
-        "Name the key the committee's outcome is written under.": "Укажыце ключ, пад якім запісваецца вынік камісіі."
+        "Name the key the committee's outcome is written under.": "Укажыце ключ, пад якім запісваецца вынік камісіі.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "У вас яшчэ няма календара задач. Адкрыйце праграму Каляндар адзін раз і паспрабуйце зноў."
     },
     "plurals": null
 }
