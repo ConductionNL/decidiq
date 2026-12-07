@@ -27,7 +27,7 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 - [x] 5.1 A full threshold (all of a parallel order) is the join; a partial threshold stays refused at save until OpenRegister offers it (`ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD`). Spec delta on REQ-DWP-002 says so.
 - [x] 5.2 `OpenApprovalGuard` reads open approvals from the run's open tasks instead of active stages.
-  - Built: `ApprovalFlowGateway::openRouteTasksOn()` reads the subject's open tasks raised by `decidiq-approval-route:` runs (mappers, not the caller-scoped flow service, so a flow hidden from the asker cannot clear a subject); `OpenApprovalGuard::routesFromOpenTasks()` shapes each run's open `step-<order>-<slot>` tasks as the route's live stages; `ApprovalRouteService::routesWithStagesFor()` adds them, so the clearance endpoint, the agenda clearance guard and the conclusion announcer all read the run (REQ-AR-014). Tests: `ApprovalClearanceFromRunTasksTest`, `OpenRegisterApprovalFlowGatewayTest`.
+  - Built: `ApprovalFlowGateway::openRouteTasksOn()` reads the subject's open tasks raised by `decidiq-approval-route:` runs (mappers, not the caller-scoped flow service, so a flow hidden from the asker cannot clear a subject); `OpenApprovalGuard::routesFromOpenTasks()` shapes each run's open `step-<order>-<slot>` tasks as the route's live stages; `ApprovalRouteService::routesWithStagesFor()` adds them, so the clearance endpoint, the agenda clearance guard and the conclusion announcer all read the run (REQ-AR-014). Tests: `ApprovalClearanceFromRunTasksTest`, `OpenRegisterApprovalFlowGatewayTest`. Live 7 Dec (NC 34.0.6 + PostgreSQL 16, OR main 0618e49c): a template route sent on a decision answers `cleared: false, waiting on admin` while its run's step task is open, and `cleared: true` once the task is completed with `approved`.
 
 ## 6. Dropped on purpose (spec deltas)
 
@@ -37,6 +37,7 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 ## 7. Route tab and integrations
 
 - [ ] 7.1 `DecisionRouteTab.vue`, `approvalChainLink.js` and `decisionCard.js` read the run only; a decision that still has stage rows shows them read-only as history.
+  - Server half built: `GET /api/approval-routes/steps?subject=&subjectSchema=` answers a subject's route steps from its approval runs' tasks (open and finished, the task to complete, the outcome), after the same reachability check as the clearance question. The three surfaces move onto it next.
 
 ## 8. Docs
 

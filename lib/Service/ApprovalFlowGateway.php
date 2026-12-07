@@ -87,4 +87,19 @@ interface ApprovalFlowGateway {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function openRouteTasksOn(string $subject): array;
+
+	/**
+	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
+	 *
+	 * The rows of openRouteTasksOn(), plus `uuid`, `terminal`, `outcome`,
+	 * `decidedBy` and `decidedAt` (ISO 8601 or ''). The caller checks that its
+	 * user may see the subject before it asks.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array<string, mixed>> The tasks.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function routeTasksOn(string $subject): array;
 }//end interface
