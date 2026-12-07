@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Service\ApprovalPrincipal;
+use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -61,8 +62,8 @@ class ApprovalRouteController extends Controller {
 	 *        whether the caller may declare that a step's silence approves
 	 *        (REQ-AR-015).
 	 * @param LoggerInterface $logger Logger.
-	 * @param ApprovalRouteFlowStarter|null $flows Starts a template route as an OpenRegister flow run;
-	 *        null keeps every send on the old engine.
+	 * @param ApprovalRouteFlowStarter|null $flows Starts every route, template or ad-hoc, on any subject,
+	 *        as an OpenRegister flow run; null keeps every send on the old engine.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -113,8 +114,14 @@ class ApprovalRouteController extends Controller {
 
 			// Held or instantiated, depending on the route's origin. See
 			// stagesFor() for why an adhoc route writes no template row.
-			if ($this->runsAsFlow(route: $route, subject: $subject, subjectSchema: $subjectSchema) === true) {
-				$started = $this->flows->start(route: $route, decision: $subject);
+			if ($this->flows !== null) {
+				$this->refuseWhileOnTheOldEngine(subject: $subject);
+				$started = $this->flows->start(
+					route: $this->flowRoute(route: $route),
+					subject: $subject,
+					subjectSchema: $subjectSchema,
+					subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+				);
 
 				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
 			}
@@ -134,29 +141,53 @@ class ApprovalRouteController extends Controller {
 	}//end instantiate()
 
 	/**
-	 * Whether this send starts an OpenRegister flow run instead of the old engine.
+	 * Refuse a send while the subject still has a step open on the old engine.
 	 *
-	 * A template route sent for a decision runs as a flow. An ad-hoc route, a
-	 * route on another kind of subject, and a decision whose route is already
-	 * under way on the old engine stay where they are: a half-way route is never
-	 * restarted from step one (REQ-ARF-008).
+	 * Every send runs as a flow, and a route that was half-way on the old engine
+	 * is never restarted from step one (REQ-ARF-008): its open stages keep their
+	 * rows, and the subject can be sent again once they are concluded.
 	 *
-	 * @param array<string, mixed> $route         The route as the caller sent it.
-	 * @param string               $subject       The subject's UUID.
-	 * @param string               $subjectSchema The subject's schema slug.
+	 * @param string $subject The subject's uuid.
 	 *
-	 * @return bool True when the send starts a flow run.
+	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @throws \RuntimeException When a stage is still active or pending.
+	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	private function runsAsFlow(array $route, string $subject, string $subjectSchema): bool {
-		if ($this->flows === null || $subjectSchema !== 'decision' || (string)($route['origin'] ?? '') === 'adhoc') {
-			return false;
+	private function refuseWhileOnTheOldEngine(string $subject): void {
+		foreach ($this->service->stagesFor(subject: $subject) as $stage) {
+			if (in_array((string)($stage['status'] ?? ''), ['active', 'pending'], true) === true) {
+				throw new \RuntimeException(
+					'This subject is still on a route that started before routes ran as flows; it can be sent again once that route has concluded.'
+				);
+			}
+		}
+	}//end refuseWhileOnTheOldEngine()
+
+	/**
+	 * The route ready to compile: an ad-hoc route as one task per named person, a template with its nominees.
+	 *
+	 * The approvers the requester named come from the request and who named
+	 * them is the session's user, never what the route body says (REQ-DWP-009).
+	 *
+	 * @param array<string, mixed> $route The route as the caller sent it.
+	 *
+	 * @return array<string, mixed> The route.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	private function flowRoute(array $route): array {
+		$prepare = new ApprovalFlowRoute(groups: $this->groupManager);
+		if (ApprovalFlowRoute::isAdhoc(route: $route) === true) {
+			return $prepare->adhoc(route: $route, deadline: (string)$this->request->getParam('deadline', ''));
 		}
 
-		return $this->service->stagesFor(subject: $subject) === [];
-	}//end runsAsFlow()
+		unset($route['nominations'], $route['nominatedBy']);
+
+		return $prepare->nominated(route: $route, nominations: $this->nominations(), requester: $this->requester());
+	}//end flowRoute()
 
 	/**
 	 * The stages this route produces, held or instantiated.

@@ -32,7 +32,7 @@ use DateTimeImmutable;
 use RuntimeException;
 
 /**
- * Starts the flow run of a route for one decision.
+ * Starts the flow run of a route for one subject.
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
@@ -65,46 +65,88 @@ class ApprovalRouteFlowStarter {
 	}//end __construct()
 
 	/**
-	 * Send a decision along a route: one run, the decision as its subject.
+	 * Send a subject along a route: one run, the subject as its subject.
 	 *
-	 * @param array<string, mixed> $route    The ApprovalRoute object.
-	 * @param string               $decision The decision's uuid.
-	 * @param DateTimeImmutable|null $now    The send moment, for the absences in force; the real clock when null.
+	 * A decision, an agenda item, a motion or another app's object: every send
+	 * compiles. The run writes the route fields only where the subject's schema
+	 * declares them, and the send records the run, the route and the engine the
+	 * same way, so a subject without them carries nothing of the route.
+	 *
+	 * @param array<string, mixed>   $route           The route.
+	 * @param string                 $subject         The subject's uuid.
+	 * @param DateTimeImmutable|null $now             The send moment, for the absences in force; the real clock when null.
+	 * @param string                 $subjectSchema   The subject's schema slug.
+	 * @param string                 $subjectRegister The subject's register slug; decidiq's when empty.
 	 *
 	 * @return array{run: string, flow: string} The run and the flow it runs.
 	 *
-	 * @throws RuntimeException When the decision is missing, is already on its route, or the route cannot run.
+	 * @throws RuntimeException When the subject is missing, is already on its route, or the route cannot run.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function start(array $route, string $decision, ?DateTimeImmutable $now = null): array {
-		$current = $this->store->find(schema: 'decision', uuid: $decision);
+	public function start(
+		array $route,
+		string $subject,
+		?DateTimeImmutable $now=null,
+		string $subjectSchema=ApprovalFlowSubject::DECISION_SCHEMA,
+		string $subjectRegister=''
+	): array {
+		$on      = $this->subjectFor(schema: $subjectSchema, register: $subjectRegister);
+		$current = $this->store->findSubject(uuid: $subject, schema: $on->schema, register: $subjectRegister);
 		if ($current === null) {
-			throw new RuntimeException('The decision to send for approval was not found.');
+			throw new RuntimeException('The subject to send for approval was not found.');
 		}
 
 		$this->refuseWhileOpen(decision: $current, route: $route);
 
 		// Compiled BEFORE anything is stored, so a route that cannot run is
-		// refused without leaving a flow or a half-written decision behind.
-		$document = $this->compiler->compile(route: $this->withSubstitutes(route: $route, now: ($now ?? new DateTimeImmutable())));
+		// refused without leaving a flow or a half-written subject behind.
+		$document = $this->compiler->compile(route: $this->withSubstitutes(route: $route, now: ($now ?? new DateTimeImmutable())), subject: $on);
 		$flowId   = $this->gateway->publishedFlowFor(document: $document);
-		$runId    = $this->gateway->startRun(flowId: $flowId, decision: $decision);
+		$runId    = $this->gateway->startRun(flowId: $flowId, subject: $subject, on: $on);
 
-		$this->store->patch(
-			schema: 'decision',
-			data: [
+		$recorded = $on->writable(
+			values: [
 				'approvalRun'          => $runId,
 				'approvalRoute'        => (string)($route['id'] ?? ($route['@self']['id'] ?? '')),
 				'approvalEngine'       => self::ENGINE_FLOW,
 				'approvalRouteStatus'  => ApprovalRouteFlowCompiler::STATUS_RUNNING,
 				'approvalCurrentOrder' => $this->firstOrder(route: $route),
-			],
-			uuid: $decision
+			]
 		);
+		if ($recorded !== [] && $on->register === ApprovalFlowSubject::DECISION_REGISTER) {
+			$this->store->patch(schema: $on->schema, data: $recorded, uuid: $subject);
+		}
 
 		return ['run' => $runId, 'flow' => $flowId];
 	}//end start()
+
+	/**
+	 * Where a subject lives and which route fields it declares.
+	 *
+	 * A decision declares every route field (register fragment 134), so its
+	 * schema is not read; any other subject's schema is.
+	 *
+	 * @param string $schema   The subject's schema slug.
+	 * @param string $register The subject's register slug; decidiq's when empty.
+	 *
+	 * @return ApprovalFlowSubject The subject.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	private function subjectFor(string $schema, string $register): ApprovalFlowSubject {
+		$register = trim($register);
+		if ($register === '') {
+			$register = ApprovalFlowSubject::DECISION_REGISTER;
+		}
+
+		if ($schema === ApprovalFlowSubject::DECISION_SCHEMA && $register === ApprovalFlowSubject::DECISION_REGISTER) {
+			return new ApprovalFlowSubject();
+		}
+
+		return $this->gateway->subjectOf(register: $register, schema: $schema);
+	}//end subjectFor()
 
 	/**
 	 * The route with the substitute of every person step whose person is away.

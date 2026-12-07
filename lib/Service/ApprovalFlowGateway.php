@@ -44,16 +44,30 @@ interface ApprovalFlowGateway {
 	public function publishedFlowFor(array $document): string;
 
 	/**
-	 * Queue one run of a flow with a decision as its subject.
+	 * Queue one run of a flow with a subject: a decision, an agenda item, or another app's object.
 	 *
-	 * @param string $flowId   The flow.
-	 * @param string $decision The decision's uuid.
+	 * @param string              $flowId  The flow.
+	 * @param string              $subject The subject's uuid.
+	 * @param ApprovalFlowSubject $on      Where the subject lives; a decision by default.
 	 *
 	 * @return string The run's uuid.
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the run.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function startRun(string $flowId, string $decision): string;
+	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string;
+
+	/**
+	 * A subject's register and schema, with the route and send fields its schema declares.
+	 *
+	 * @param string $register The subject's register slug.
+	 * @param string $schema   The subject's schema slug.
+	 *
+	 * @return ApprovalFlowSubject The subject; one that declares no field when the schema cannot be read.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function subjectOf(string $register, string $schema): ApprovalFlowSubject;
 }//end interface

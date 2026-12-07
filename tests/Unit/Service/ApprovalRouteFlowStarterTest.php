@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalFlowGateway;
+use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\ApprovalActorResolver;
@@ -38,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
+ * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
@@ -123,7 +125,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 */
 	public function testAnAbsenceInForceMakesTheSubstituteACandidate(): void {
 		$now = new DateTimeImmutable('2026-10-07T09:00:00+02:00');
-		$this->store->method('find')->willReturn(['id' => self::DECISION]);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION]);
 		$this->store->method('patch')->willReturn([]);
 		$this->preferences->expects($this->once())->method('getActiveDelegate')->with('wouter', $now)->willReturn('lisa');
 
@@ -146,7 +148,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * Nobody away, or an unreadable absence: the step stays with the person.
 	 */
 	public function testNoAbsenceOrAnUnreadableOneLeavesTheStepWithThePerson(): void {
-		$this->store->method('find')->willReturn(['id' => self::DECISION]);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION]);
 		$this->store->method('patch')->willReturn([]);
 		$this->preferences->method('getActiveDelegate')->willReturnOnConsecutiveCalls(null, $this->throwException(new RuntimeException('store down')));
 
@@ -189,13 +191,13 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * Scenario: a proposal is sent. One run, the decision as subject, the run recorded on the decision.
 	 */
 	public function testSendingStartsExactlyOneRunWithTheDecisionAsSubject(): void {
-		$this->store->method('find')->with('decision', self::DECISION)->willReturn(['id' => self::DECISION, 'title' => 'Verordening parkeren binnenstad 2027']);
+		$this->store->method('findSubject')->with(self::DECISION, 'decision', '')->willReturn(['id' => self::DECISION, 'title' => 'Verordening parkeren binnenstad 2027']);
 
 		$this->gateway->expects($this->once())
 			->method('publishedFlowFor')
 			->with($this->callback(static fn (array $doc): bool => str_starts_with($doc['name'], 'decidiq-approval-route:route-1:') && count($doc['nodes']) > 2))
 			->willReturn('flow-9');
-		$this->gateway->expects($this->once())->method('startRun')->with('flow-9', self::DECISION)->willReturn('run-42');
+		$this->gateway->expects($this->once())->method('startRun')->with('flow-9', self::DECISION, new ApprovalFlowSubject())->willReturn('run-42');
 		$this->store->expects($this->once())->method('patch')->with(
 			'decision',
 			['approvalRun' => 'run-42', 'approvalRoute' => 'route-1', 'approvalEngine' => 'flow', 'approvalRouteStatus' => 'running', 'approvalCurrentOrder' => 1],
@@ -209,7 +211,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * Scenario: the same proposal is not sent twice; the refusal names the open step.
 	 */
 	public function testASecondSendWhileTheRouteIsOpenIsRefusedNamingTheOpenStep(): void {
-		$this->store->method('find')->willReturn(['id' => self::DECISION, 'approvalRouteStatus' => 'running', 'approvalCurrentOrder' => 2]);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION, 'approvalRouteStatus' => 'running', 'approvalCurrentOrder' => 2]);
 		$this->gateway->expects($this->never())->method('startRun');
 		$this->gateway->expects($this->never())->method('publishedFlowFor');
 		$this->store->expects($this->never())->method('patch');
@@ -223,7 +225,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * A concluded route can be sent again: a returned proposal goes back on its route.
 	 */
 	public function testAReturnedProposalCanBeSentAgain(): void {
-		$this->store->method('find')->willReturn(['id' => self::DECISION, 'approvalRouteStatus' => 'returned']);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION, 'approvalRouteStatus' => 'returned']);
 		$this->gateway->method('publishedFlowFor')->willReturn('flow-9');
 		$this->gateway->expects($this->once())->method('startRun')->willReturn('run-43');
 		$this->store->method('patch')->willReturn([]);
@@ -237,7 +239,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	public function testARouteThatCannotCompileStoresAndRunsNothing(): void {
 		$route = self::route();
 		$route['steps'][1]['actor'] = '';
-		$this->store->method('find')->willReturn(['id' => self::DECISION]);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION]);
 		$this->gateway->expects($this->never())->method('publishedFlowFor');
 		$this->gateway->expects($this->never())->method('startRun');
 		$this->store->expects($this->never())->method('patch');
@@ -251,11 +253,74 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 * A decision that does not exist is refused.
 	 */
 	public function testAMissingDecisionIsRefused(): void {
-		$this->store->method('find')->willReturn(null);
+		$this->store->method('findSubject')->willReturn(null);
 		$this->gateway->expects($this->never())->method('startRun');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('The decision to send for approval was not found.');
+		$this->expectExceptionMessage('The subject to send for approval was not found.');
 		$this->starter->start(self::route(), self::DECISION);
 	}//end testAMissingDecisionIsRefused()
+	/**
+	 * An agenda item declares no route fields: it is the run's subject, nothing is written onto it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite(): void {
+		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
+		$this->gateway->expects($this->once())->method('subjectOf')->with('decidiq', 'agenda-item')->willReturn($agenda);
+		$this->store->expects($this->once())->method('findSubject')->with('ai-1', 'agenda-item', '')->willReturn(['id' => 'ai-1']);
+		$this->gateway->expects($this->once())
+			->method('publishedFlowFor')
+			->with(
+				$this->callback(
+					static fn (array $doc): bool => str_ends_with($doc['name'], ':decidiq.agenda-item:')
+						&& array_filter($doc['nodes'], static fn (array $n): bool => $n['type'] === 'openregister.object-write') === []
+				)
+			)
+			->willReturn('flow-7');
+		$this->gateway->expects($this->once())->method('startRun')->with('flow-7', 'ai-1', $agenda)->willReturn('run-7');
+		$this->store->expects($this->never())->method('patch');
+
+		$started = $this->starter->start(route: self::route(), subject: 'ai-1', subjectSchema: 'agenda-item');
+
+		$this->assertSame(expected: ['run' => 'run-7', 'flow' => 'flow-7'], actual: $started);
+	}//end testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite()
+
+	/**
+	 * A subject that declares some of the fields gets only those recorded by the send.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded(): void {
+		$motion = new ApprovalFlowSubject(register: 'decidiq', schema: 'motion', properties: ['approvalRun', 'approvalRouteStatus']);
+		$this->gateway->method('subjectOf')->willReturn($motion);
+		$this->store->method('findSubject')->willReturn(['id' => 'm-1']);
+		$this->gateway->method('publishedFlowFor')->willReturn('flow-8');
+		$this->gateway->method('startRun')->willReturn('run-8');
+		$this->store->expects($this->once())->method('patch')->with('motion', ['approvalRun' => 'run-8', 'approvalRouteStatus' => 'running'], 'm-1')->willReturn([]);
+
+		$this->starter->start(route: self::route(), subject: 'm-1', subjectSchema: 'motion');
+	}//end testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded()
+
+	/**
+	 * Another app's object is found in its own register and run there; decidiq's store does not write it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnotherAppsSubjectRunsInItsOwnRegister(): void {
+		$case = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);
+		$this->gateway->expects($this->once())->method('subjectOf')->with('dossiq', 'case')->willReturn($case);
+		$this->store->expects($this->once())->method('findSubject')->with('c-1', 'case', 'dossiq')->willReturn(['id' => 'c-1']);
+		$this->gateway->method('publishedFlowFor')->willReturn('flow-5');
+		$this->gateway->expects($this->once())->method('startRun')->with('flow-5', 'c-1', $case)->willReturn('run-5');
+		$this->store->expects($this->never())->method('patch');
+
+		$this->starter->start(route: self::route(), subject: 'c-1', subjectSchema: 'case', subjectRegister: 'dossiq');
+	}//end testAnotherAppsSubjectRunsInItsOwnRegister()
 }//end class
