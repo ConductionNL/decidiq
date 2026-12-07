@@ -835,6 +835,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Справаздача аўдыту паказвае, ці адпавядаюць публічныя старонкі WCAG 2.1 AA.",
         "Standard": "Стандарт",
         "Sample": "Выбарка",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} старонка, {date}",
+            "{count} старонкі, {date}",
+            "{count} старонак, {date}"
+        ],
+        "{count} page, {date}": "{count} старонка, {date}",
         "{count} pages, {date}": "{count} старонак, {date}",
         "_{count} finding_::_{count} findings_": [
             "Вынікаў праверкі: {count}",
@@ -2975,6 +2981,12 @@
         "yes": "так",
         "{actor}, with {substitute} standing in": "{actor}, замяшчае {substitute}",
         "{completed} of {total} agenda items completed ({percent}%)": "Завершана {completed} з {total} пунктаў парадку дня ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} удзельнік × {rate}/г",
+            "{count} удзельнікі × {rate}/г",
+            "{count} удзельнікаў × {rate}/г"
+        ],
+        "{count} attendee × {rate}/h": "{count} удзельнік × {rate}/г",
         "{count} attendees × {rate}/h": "{count} удзельнікаў × {rate}/г",
         "{count} decision": "Рашэнняў: {count}",
         "{count} decisions": "Рашэнняў: {count}",
@@ -3030,7 +3042,21 @@
         "{n} open action items": "Адкрытых заданняў: {n}",
         "{responded} of {invited} responded": "Адказалі {responded} з {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Адпраўлена {sent}, не ўдалося {failed}, у чаканні {pending}",
-        "{states} states, {transitions} transitions": "Станаў: {states}, пераходаў: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} стан",
+            "{count} станы",
+            "{count} станаў"
+        ],
+        "{count} state": "{count} стан",
+        "{count} states": "{count} станаў",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} пераход",
+            "{count} пераходы",
+            "{count} пераходаў"
+        ],
+        "{count} transition": "{count} пераход",
+        "{count} transitions": "{count} пераходаў",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, ад імя {onBehalfOf}",
         "{who} (under a condition)": "{who} (з умовай)",
@@ -3248,7 +3274,19 @@
         "Participating organisations": "Арганізацыі-ўдзельніцы",
         "Withdrawal date": "Дата выхаду",
         "Withdrawn on {date}": "Выйшла {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Занята {filled} з {seats} месца",
+            "Занята {filled} з {seats} месцаў",
+            "Занята {filled} з {seats} месцаў"
+        ],
+        "{filled} of {seats} seat filled": "Занята {filled} з {seats} месца",
         "{filled} of {seats} seats filled": "Занята {filled} з {seats} месцаў",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Занята месцаў: {filled}",
+            "Занята месцаў: {filled}",
+            "Занята месцаў: {filled}"
+        ],
+        "{filled} seat filled": "Занята месцаў: {filled}",
         "{filled} seats filled": "Занята месцаў: {filled}",
         "Dear %s,": "Паважаны(ая) %s,",
         "Guests can only be invited to a meeting without a governing body.": "Гасцей можна запрашаць толькі на пасяджэнне без органа кіравання.",
@@ -4144,6 +4182,12 @@
         "{count} rows without an email were left out.": "Радкоў без электроннай пошты прапушчана: {count}.",
         "Batch label": "Пазнака партыі",
         "Last day of membership for the leavers": "Апошні дзень членства для тых, хто сыходзіць",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Стварыць {count} далучэнне або сыход",
+            "Стварыць {count} далучэнні і сыходы",
+            "Стварыць {count} далучэнняў і сыходаў"
+        ],
+        "Create {count} onboarding or offboarding": "Стварыць {count} далучэнне або сыход",
         "Create {count} onboardings and offboardings": "Стварыць {count} далучэнняў і сыходаў",
         "The file could not be read as a member list (name, email, role).": "Не ўдалося прачытаць файл як спіс удзельнікаў (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Створана далучэнняў: {onboardings}, сыходаў: {offboardings}; больш не прымяняюцца: {rejected}.",

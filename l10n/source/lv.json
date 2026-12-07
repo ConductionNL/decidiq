@@ -1050,6 +1050,12 @@
         "total": "kopā",
         "votes": "balsis",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} no {total} darba kārtības punktiem pabeigti ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} dalībnieku × {rate}/h",
+            "{count} dalībnieks × {rate}/h",
+            "{count} dalībnieki × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} dalībnieks × {rate}/h",
         "{count} attendees × {rate}/h": "{count} dalībnieki × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} dalībnieki importēti.",
@@ -1076,7 +1082,21 @@
         "{n} conflict of interest declaration": "{n} interešu konflikta deklarāciju",
         "{n} conflict of interest declarations": "{n} interešu konflikta deklarācijas",
         "{n} meeting(s) exceeded the scheduled time": "{n} sanāksme(-es) pārsniedza paredzēto laiku",
-        "{states} states, {transitions} transitions": "{states} stāvokļi, {transitions} pārejas",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} stāvokļu",
+            "{count} stāvoklis",
+            "{count} stāvokļi"
+        ],
+        "{count} state": "{count} stāvoklis",
+        "{count} states": "{count} stāvokļi",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} pāreju",
+            "{count} pāreja",
+            "{count} pārejas"
+        ],
+        "{count} transition": "{count} pāreja",
+        "{count} transitions": "{count} pārejas",
         "Contract": "Līgums",
         "Contract renewal": "Līguma atjaunošana",
         "Report adoption": "Ziņojuma pieņemšana",
@@ -1349,6 +1369,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Audita ziņojums parāda, vai publiskās lapas atbilst WCAG 2.1 AA.",
         "Standard": "Standarts",
         "Sample": "Izlase",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} lapu, {date}",
+            "{count} lapa, {date}",
+            "{count} lapas, {date}"
+        ],
+        "{count} page, {date}": "{count} lapa, {date}",
         "{count} pages, {date}": "{count} lapas, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} konstatējumi",
@@ -1737,7 +1763,19 @@
         "Participating organisations": "Dalīborganizācijas",
         "Withdrawal date": "Izstāšanās datums",
         "Withdrawn on {date}": "Izstājusies {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Aizpildītas {filled} no {seats} vietām",
+            "Aizpildītas {filled} no {seats} vietas",
+            "Aizpildītas {filled} no {seats} vietām"
+        ],
+        "{filled} of {seats} seat filled": "Aizpildītas {filled} no {seats} vietas",
         "{filled} of {seats} seats filled": "Aizpildītas {filled} no {seats} vietām",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Aizpildīts {filled} vietu",
+            "Aizpildīta {filled} vieta",
+            "Aizpildītas {filled} vietas"
+        ],
+        "{filled} seat filled": "Aizpildīta {filled} vieta",
         "{filled} seats filled": "Aizpildītas {filled} vietas",
         "Dear %s,": "Labdien, %s!",
         "Guests can only be invited to a meeting without a governing body.": "Viesus var aicināt tikai uz sanāksmi bez pārvaldes struktūras.",
@@ -4178,6 +4216,12 @@
         "{count} rows without an email were left out.": "{count} rindas bez e-pasta tika izlaistas.",
         "Batch label": "Partijas apzīmējums",
         "Last day of membership for the leavers": "Aizejošo dalībnieku pēdējā dalības diena",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Izveidot {count} pievienošanas un aiziešanas ierakstu",
+            "Izveidot {count} pievienošanas vai aiziešanas ierakstu",
+            "Izveidot {count} pievienošanas un aiziešanas ierakstus"
+        ],
+        "Create {count} onboarding or offboarding": "Izveidot {count} pievienošanas vai aiziešanas ierakstu",
         "Create {count} onboardings and offboardings": "Izveidot {count} pievienošanas un aiziešanas ierakstus",
         "The file could not be read as a member list (name, email, role).": "Failu neizdevās nolasīt kā dalībnieku sarakstu (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Izveidoti {onboardings} pievienošanas un {offboardings} aiziešanas ieraksti; {rejected} vairs netika piemēroti.",

@@ -1048,6 +1048,11 @@
         "total": "totalt",
         "votes": "stemmer",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} av {total} agendapunkter fullført ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} deltaker × {rate}/t",
+            "{count} deltakere × {rate}/t"
+        ],
+        "{count} attendee × {rate}/h": "{count} deltaker × {rate}/t",
         "{count} attendees × {rate}/h": "{count} deltakere × {rate}/t",
         "_{count} member imported._::_{count} members imported._": [
             "{count} medlem importert.",
@@ -1071,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} interessekonflikt-erklæring",
         "{n} conflict of interest declarations": "{n} interessekonflikt-erklæringer",
         "{n} meeting(s) exceeded the scheduled time": "{n} møte(r) overskred planlagt tid",
-        "{states} states, {transitions} transitions": "{states} tilstander, {transitions} overganger",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tilstand",
+            "{count} tilstander"
+        ],
+        "{count} state": "{count} tilstand",
+        "{count} states": "{count} tilstander",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} overgang",
+            "{count} overganger"
+        ],
+        "{count} transition": "{count} overgang",
+        "{count} transitions": "{count} overganger",
         "Contract": "Kontrakt",
         "Contract renewal": "Kontraktfornyelse",
         "Report adoption": "Godkjenning av rapport",
@@ -1344,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Revisjonsrapporten viser om de offentlige sidene oppfyller WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Utvalg",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} side, {date}",
+            "{count} sider, {date}"
+        ],
+        "{count} page, {date}": "{count} side, {date}",
         "{count} pages, {date}": "{count} sider, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} funn",
@@ -1731,7 +1753,17 @@
         "Participating organisations": "Deltakende organisasjoner",
         "Withdrawal date": "Uttredelsesdato",
         "Withdrawn on {date}": "Uttrådt {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} av {seats} plass besatt",
+            "{filled} av {seats} plasser besatt"
+        ],
+        "{filled} of {seats} seat filled": "{filled} av {seats} plass besatt",
         "{filled} of {seats} seats filled": "{filled} av {seats} plasser besatt",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} plass besatt",
+            "{filled} plasser besatt"
+        ],
+        "{filled} seat filled": "{filled} plass besatt",
         "{filled} seats filled": "{filled} plasser besatt",
         "Dear %s,": "Hei %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gjester kan bare inviteres til et møte uten et organ.",
@@ -4166,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} rader uten e-postadresse ble utelatt.",
         "Batch label": "Batchetikett",
         "Last day of membership for the leavers": "Siste dag som medlem for de avgående",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Opprett {count} onboarding eller offboarding",
+            "Opprett {count} onboardinger og offboardinger"
+        ],
+        "Create {count} onboarding or offboarding": "Opprett {count} onboarding eller offboarding",
         "Create {count} onboardings and offboardings": "Opprett {count} onboardinger og offboardinger",
         "The file could not be read as a member list (name, email, role).": "Filen kunne ikke leses som en medlemsliste (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} onboardinger og {offboardings} offboardinger opprettet; {rejected} gjaldt ikke lenger.",
