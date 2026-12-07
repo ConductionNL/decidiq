@@ -78,9 +78,11 @@
 				</fieldset>
 				<p v-if="suggestions.ignored.length" class="member-turnover__note">
 					{{
-						t(
+						n(
 							'decidiq',
+							'{count} row without an email was left out.',
 							'{count} rows without an email were left out.',
+							suggestions.ignored.length,
 							{ count: suggestions.ignored.length },
 						)
 					}}

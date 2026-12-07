@@ -2001,6 +2001,12 @@
         "Enter paper votes": "Įvesti balsus iš popieriaus",
         "Save votes": "Išsaugoti balsus",
         "Not saved: {names}": "Neišsaugota: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Uždaryti balsavimo ratą? {notVoted} iš {total} narių dar nebalsavo.",
+            "Uždaryti balsavimo ratą? {notVoted} iš {total} narių dar nebalsavo.",
+            "Uždaryti balsavimo ratą? {notVoted} iš {total} narių dar nebalsavo."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Uždaryti balsavimo ratą? {notVoted} iš {total} narių dar nebalsavo.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Uždaryti balsavimo ratą? {notVoted} iš {total} narių dar nebalsavo.",
         "Closing time (optional)": "Uždarymo laikas (neprivaloma)",
         "Commitment": "Įsipareigojimas",
@@ -3260,6 +3266,12 @@
         "Release subtitles": "Išleisti subtitrus",
         "Subtitles ({language})": "Subtitrai ({language})",
         "released by {name} at {time}": "išleido {name} {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Subtitrai sukurti, eilučių: {count}, failas {path}. Patikrinkite juos prieš išleisdami.",
+            "Subtitrai sukurti, eilučių: {count}, failas {path}. Patikrinkite juos prieš išleisdami.",
+            "Subtitrai sukurti, eilučių: {count}, failas {path}. Patikrinkite juos prieš išleisdami."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Subtitrai sukurti, eilučių: {count}, failas {path}. Patikrinkite juos prieš išleisdami.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Subtitrai sukurti, eilučių: {count}, failas {path}. Patikrinkite juos prieš išleisdami.",
         "The subtitles are released.": "Subtitrai išleisti.",
         "The subtitles could not be made or released.": "Nepavyko sukurti arba išleisti subtitrų.",
@@ -4213,6 +4225,12 @@
         "Leaving ({count})": "Išeina ({count})",
         "Nobody joins.": "Niekas neprisijungia.",
         "Nobody leaves.": "Niekas neišeina.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "Eilučių be el. pašto praleista: {count}.",
+            "Eilučių be el. pašto praleista: {count}.",
+            "Eilučių be el. pašto praleista: {count}."
+        ],
+        "{count} row without an email was left out.": "Eilučių be el. pašto praleista: {count}.",
         "{count} rows without an email were left out.": "Eilučių be el. pašto praleista: {count}.",
         "Batch label": "Partijos žymė",
         "Last day of membership for the leavers": "Paskutinė narystės diena išeinantiems",

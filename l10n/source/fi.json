@@ -1989,6 +1989,11 @@
         "Enter paper votes": "Syötä paperiäänet",
         "Save votes": "Tallenna äänet",
         "Not saved: {names}": "Ei tallennettu: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Suljetaanko äänestyskierros? {notVoted}/{total} jäsentä ei ole vielä äänestänyt.",
+            "Suljetaanko äänestyskierros? {notVoted}/{total} jäsentä ei ole vielä äänestänyt."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Suljetaanko äänestyskierros? {notVoted}/{total} jäsentä ei ole vielä äänestänyt.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Suljetaanko äänestyskierros? {notVoted}/{total} jäsentä ei ole vielä äänestänyt.",
         "Closing time (optional)": "Päättymisaika (valinnainen)",
         "Commitment": "Sitoumus",
@@ -3246,6 +3251,11 @@
         "Release subtitles": "Julkaise tekstitys",
         "Subtitles ({language})": "Tekstitys ({language})",
         "released by {name} at {time}": "julkaissut {name} {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Tekstitys tehty, {count} rivi tiedostossa {path}. Tarkista se ennen julkaisemista.",
+            "Tekstitys tehty, {count} riviä tiedostossa {path}. Tarkista se ennen julkaisemista."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Tekstitys tehty, {count} rivi tiedostossa {path}. Tarkista se ennen julkaisemista.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Tekstitys tehty, {count} riviä tiedostossa {path}. Tarkista se ennen julkaisemista.",
         "The subtitles are released.": "Tekstitys on julkaistu.",
         "The subtitles could not be made or released.": "Tekstitystä ei voitu tehdä tai julkaista.",
@@ -4195,6 +4205,11 @@
         "Leaving ({count})": "Lähtevät ({count})",
         "Nobody joins.": "Kukaan ei liity.",
         "Nobody leaves.": "Kukaan ei lähde.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rivi ilman sähköpostiosoitetta jätettiin pois.",
+            "{count} riviä ilman sähköpostiosoitetta jätettiin pois."
+        ],
+        "{count} row without an email was left out.": "{count} rivi ilman sähköpostiosoitetta jätettiin pois.",
         "{count} rows without an email were left out.": "{count} riviä ilman sähköpostiosoitetta jätettiin pois.",
         "Batch label": "Erän nimi",
         "Last day of membership for the leavers": "Lähtevien jäsenyyden viimeinen päivä",

@@ -470,6 +470,11 @@
         "Enter paper votes": "Stemmen invoeren",
         "Save votes": "Stemmen opslaan",
         "Not saved: {names}": "Niet opgeslagen: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Stemronde sluiten? {notVoted} van {total} leden heeft nog niet gestemd.",
+            "Stemronde sluiten? {notVoted} van {total} leden hebben nog niet gestemd."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Stemronde sluiten? {notVoted} van {total} leden heeft nog niet gestemd.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Stemronde sluiten? {notVoted} van {total} leden hebben nog niet gestemd.",
         "Closed": "Gesloten",
         "Cancelled": "Afgelast",
@@ -3702,6 +3707,11 @@
         "Release subtitles": "Ondertitels vrijgeven",
         "Subtitles ({language})": "Ondertitels ({language})",
         "released by {name} at {time}": "vrijgegeven door {name} om {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Ondertitels gemaakt met {count} regel in {path}. Controleer ze voordat je ze vrijgeeft.",
+            "Ondertitels gemaakt met {count} regels in {path}. Controleer ze voordat je ze vrijgeeft."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Ondertitels gemaakt met {count} regel in {path}. Controleer ze voordat je ze vrijgeeft.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Ondertitels gemaakt met {count} regels in {path}. Controleer ze voordat je ze vrijgeeft.",
         "The subtitles are released.": "De ondertitels zijn vrijgegeven.",
         "The subtitles could not be made or released.": "De ondertitels konden niet worden gemaakt of vrijgegeven.",
@@ -4536,6 +4546,11 @@
         "Leaving ({count})": "Uitstroom ({count})",
         "Nobody joins.": "Er stroomt niemand in.",
         "Nobody leaves.": "Er stroomt niemand uit.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rij zonder e-mailadres is weggelaten.",
+            "{count} rijen zonder e-mailadres zijn weggelaten."
+        ],
+        "{count} row without an email was left out.": "{count} rij zonder e-mailadres is weggelaten.",
         "{count} rows without an email were left out.": "{count} rijen zonder e-mailadres zijn weggelaten.",
         "Batch label": "Batchlabel",
         "Last day of membership for the leavers": "Laatste dag van het lidmaatschap voor wie uitstroomt",

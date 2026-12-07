@@ -434,6 +434,11 @@
         "Enter paper votes": "Enter paper votes",
         "Save votes": "Save votes",
         "Not saved: {names}": "Not saved: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Close voting round? {notVoted} of {total} members has not voted yet.",
+            "Close voting round? {notVoted} of {total} members have not voted yet."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Close voting round? {notVoted} of {total} members has not voted yet.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Close voting round? {notVoted} of {total} members have not voted yet.",
         "Closed": "Closed",
         "Cancelled": "Cancelled",
@@ -3451,6 +3456,11 @@
         "Release subtitles": "Release subtitles",
         "Subtitles ({language})": "Subtitles ({language})",
         "released by {name} at {time}": "released by {name} at {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Subtitles made with {count} line in {path}. Check them before you release them.",
+            "Subtitles made with {count} lines in {path}. Check them before you release them."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Subtitles made with {count} line in {path}. Check them before you release them.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Subtitles made with {count} lines in {path}. Check them before you release them.",
         "The subtitles are released.": "The subtitles are released.",
         "The subtitles could not be made or released.": "The subtitles could not be made or released.",
@@ -4134,6 +4144,11 @@
         "Leaving ({count})": "Leaving ({count})",
         "Nobody joins.": "Nobody joins.",
         "Nobody leaves.": "Nobody leaves.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} row without an email was left out.",
+            "{count} rows without an email were left out."
+        ],
+        "{count} row without an email was left out.": "{count} row without an email was left out.",
         "{count} rows without an email were left out.": "{count} rows without an email were left out.",
         "Batch label": "Batch label",
         "Last day of membership for the leavers": "Last day of membership for the leavers",

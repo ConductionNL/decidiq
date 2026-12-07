@@ -2001,6 +2001,12 @@
         "Enter paper votes": "Iontráil vótaí páipéir",
         "Save votes": "Sábháil vótaí",
         "Not saved: {names}": "Níor sábháladh: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Dún an babhta vótála? Níor vótáil {notVoted} de {total} ball fós.",
+            "Dún an babhta vótála? Níor vótáil {notVoted} de {total} ball fós.",
+            "Dún an babhta vótála? Níor vótáil {notVoted} de {total} ball fós."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Dún an babhta vótála? Níor vótáil {notVoted} de {total} ball fós.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Dún an babhta vótála? Níor vótáil {notVoted} de {total} ball fós.",
         "Closing time (optional)": "Am deiridh (roghnach)",
         "Commitment": "Gealltanas",
@@ -3260,6 +3266,12 @@
         "Release subtitles": "Scaoil fotheidil",
         "Subtitles ({language})": "Fotheidil ({language})",
         "released by {name} at {time}": "scaoilte ag {name} ag {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Rinneadh fotheidil le {count} líne in {path}. Seiceáil iad sula scaoileann tú iad.",
+            "Rinneadh fotheidil le {count} líne in {path}. Seiceáil iad sula scaoileann tú iad.",
+            "Rinneadh fotheidil le {count} líne in {path}. Seiceáil iad sula scaoileann tú iad."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Rinneadh fotheidil le {count} líne in {path}. Seiceáil iad sula scaoileann tú iad.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Rinneadh fotheidil le {count} líne in {path}. Seiceáil iad sula scaoileann tú iad.",
         "The subtitles are released.": "Tá na fotheidil scaoilte.",
         "The subtitles could not be made or released.": "Níorbh fhéidir na fotheidil a dhéanamh ná a scaoileadh.",
@@ -4213,6 +4225,12 @@
         "Leaving ({count})": "Ag imeacht ({count})",
         "Nobody joins.": "Ní thagann aon duine isteach.",
         "Nobody leaves.": "Ní imíonn aon duine.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "Fágadh {count} sraith gan ríomhphost amach.",
+            "Fágadh {count} sraith gan ríomhphost amach.",
+            "Fágadh {count} sraith gan ríomhphost amach."
+        ],
+        "{count} row without an email was left out.": "Fágadh {count} sraith gan ríomhphost amach.",
         "{count} rows without an email were left out.": "Fágadh {count} sraith gan ríomhphost amach.",
         "Batch label": "Lipéad baisce",
         "Last day of membership for the leavers": "Lá deireanach an bhallraíochta do na daoine atá ag imeacht",

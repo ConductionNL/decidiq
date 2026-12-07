@@ -431,6 +431,11 @@
         "Enter paper votes": "Registrera röster från papper",
         "Save votes": "Spara röster",
         "Not saved: {names}": "Inte sparat: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Stänga omröstningsrundan? {notVoted} av {total} medlemmar har inte röstat ännu.",
+            "Stänga omröstningsrundan? {notVoted} av {total} medlemmar har inte röstat ännu."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Stänga omröstningsrundan? {notVoted} av {total} medlemmar har inte röstat ännu.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Stänga omröstningsrundan? {notVoted} av {total} medlemmar har inte röstat ännu.",
         "Closed": "Stängd",
         "Closed by": "Stängd av",
@@ -3152,6 +3157,11 @@
         "Release subtitles": "Släpp undertexter",
         "Subtitles ({language})": "Undertexter ({language})",
         "released by {name} at {time}": "släppt av {name} {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Undertexter skapade med {count} rad i {path}. Kontrollera dem innan du släpper dem.",
+            "Undertexter skapade med {count} rader i {path}. Kontrollera dem innan du släpper dem."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Undertexter skapade med {count} rad i {path}. Kontrollera dem innan du släpper dem.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Undertexter skapade med {count} rader i {path}. Kontrollera dem innan du släpper dem.",
         "The subtitles are released.": "Undertexterna är släppta.",
         "The subtitles could not be made or released.": "Undertexterna kunde inte skapas eller släppas.",
@@ -4161,6 +4171,11 @@
         "Leaving ({count})": "Lämnar ({count})",
         "Nobody joins.": "Ingen ansluter.",
         "Nobody leaves.": "Ingen lämnar.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rad utan e-postadress utelämnades.",
+            "{count} rader utan e-postadress utelämnades."
+        ],
+        "{count} row without an email was left out.": "{count} rad utan e-postadress utelämnades.",
         "{count} rows without an email were left out.": "{count} rader utan e-postadress utelämnades.",
         "Batch label": "Gruppetikett",
         "Last day of membership for the leavers": "Sista medlemsdag för dem som lämnar",

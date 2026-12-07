@@ -1977,6 +1977,10 @@
         "Enter paper votes": "Kâğıt oyları gir",
         "Save votes": "Oyları kaydet",
         "Not saved: {names}": "Kaydedilmedi: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Oylama turu kapatılsın mı? {total} üyeden {notVoted} kişi henüz oy kullanmadı."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Oylama turu kapatılsın mı? {total} üyeden {notVoted} kişi henüz oy kullanmadı.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Oylama turu kapatılsın mı? {total} üyeden {notVoted} kişi henüz oy kullanmadı.",
         "Closing time (optional)": "Kapanış zamanı (isteğe bağlı)",
         "Commitment": "Taahhüt",
@@ -3232,6 +3236,10 @@
         "Release subtitles": "Altyazıları yayımla",
         "Subtitles ({language})": "Altyazılar ({language})",
         "released by {name} at {time}": "{time} zamanında {name} tarafından yayımlandı",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Altyazılar {path} içinde {count} satırla oluşturuldu. Yayımlamadan önce kontrol edin."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Altyazılar {path} içinde {count} satırla oluşturuldu. Yayımlamadan önce kontrol edin.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Altyazılar {path} içinde {count} satırla oluşturuldu. Yayımlamadan önce kontrol edin.",
         "The subtitles are released.": "Altyazılar yayımlandı.",
         "The subtitles could not be made or released.": "Altyazılar oluşturulamadı veya yayımlanamadı.",
@@ -4177,6 +4185,10 @@
         "Leaving ({count})": "Ayrılanlar ({count})",
         "Nobody joins.": "Kimse katılmıyor.",
         "Nobody leaves.": "Kimse ayrılmıyor.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "E-postası olmayan {count} satır dışarıda bırakıldı."
+        ],
+        "{count} row without an email was left out.": "E-postası olmayan {count} satır dışarıda bırakıldı.",
         "{count} rows without an email were left out.": "E-postası olmayan {count} satır dışarıda bırakıldı.",
         "Batch label": "Toplu iş etiketi",
         "Last day of membership for the leavers": "Ayrılanlar için üyeliğin son günü",

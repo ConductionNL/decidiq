@@ -1989,6 +1989,11 @@
         "Enter paper votes": "Fut votat në letër",
         "Save votes": "Ruaj votat",
         "Not saved: {names}": "Nuk u ruajt: {names}",
+        "_Close voting round? {notVoted} of {total} members has not voted yet._::_Close voting round? {notVoted} of {total} members have not voted yet._": [
+            "Të mbyllet raundi i votimit? {notVoted} nga {total} anëtarë nuk ka votuar ende.",
+            "Të mbyllet raundi i votimit? {notVoted} nga {total} anëtarë nuk kanë votuar ende."
+        ],
+        "Close voting round? {notVoted} of {total} members has not voted yet.": "Të mbyllet raundi i votimit? {notVoted} nga {total} anëtarë nuk ka votuar ende.",
         "Close voting round? {notVoted} of {total} members have not voted yet.": "Të mbyllet raundi i votimit? {notVoted} nga {total} anëtarë nuk kanë votuar ende.",
         "Closing time (optional)": "Ora e mbylljes (opsionale)",
         "Commitment": "Angazhim",
@@ -3246,6 +3251,11 @@
         "Release subtitles": "Publiko titrat",
         "Subtitles ({language})": "Titrat ({language})",
         "released by {name} at {time}": "publikuar nga {name} në {time}",
+        "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": [
+            "Titrat u krijuan me {count} rresht në {path}. Kontrollojini para se t'i publikoni.",
+            "Titrat u krijuan me {count} rreshta në {path}. Kontrollojini para se t'i publikoni."
+        ],
+        "Subtitles made with {count} line in {path}. Check them before you release them.": "Titrat u krijuan me {count} rresht në {path}. Kontrollojini para se t'i publikoni.",
         "Subtitles made with {count} lines in {path}. Check them before you release them.": "Titrat u krijuan me {count} rreshta në {path}. Kontrollojini para se t'i publikoni.",
         "The subtitles are released.": "Titrat u publikuan.",
         "The subtitles could not be made or released.": "Titrat nuk mund të krijoheshin ose të publikoheshin.",
@@ -4195,6 +4205,11 @@
         "Leaving ({count})": "Largohen ({count})",
         "Nobody joins.": "Askush nuk bashkohet.",
         "Nobody leaves.": "Askush nuk largohet.",
+        "_{count} row without an email was left out._::_{count} rows without an email were left out._": [
+            "{count} rresht pa email u la jashtë.",
+            "{count} rreshta pa email u lanë jashtë."
+        ],
+        "{count} row without an email was left out.": "{count} rresht pa email u la jashtë.",
         "{count} rows without an email were left out.": "{count} rreshta pa email u lanë jashtë.",
         "Batch label": "Etiketa e grupit",
         "Last day of membership for the leavers": "Dita e fundit e anëtarësimit për ata që largohen",
