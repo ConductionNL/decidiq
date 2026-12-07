@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "İşlem tamamlanamadı.",
         "The person forwarding the motion was not found.": "Önergeyi ileten kişi bulunamadı.",
         "This amendment carries no replacement text.": "Bu değişiklik önergesi yerine geçecek bir metin içermiyor.",
-        "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor."
+        "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor.",
+        "Transcript not found.": "Döküm bulunamadı."
     },
     "nplurals=1; plural=0;"
 )

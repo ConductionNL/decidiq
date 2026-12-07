@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Níorbh fhéidir an gníomh a chríochnú.",
         "The person forwarding the motion was not found.": "Níor aimsíodh an duine atá ag cur an rúin ar aghaidh.",
         "This amendment carries no replacement text.": "Níl aon téacs ionaid sa leasú seo.",
-        "The passage this amendment replaces does not occur in the motion text.": "Níl an sliocht a gcuireann an leasú seo ina ionad le fáil i dtéacs an rúin."
+        "The passage this amendment replaces does not occur in the motion text.": "Níl an sliocht a gcuireann an leasú seo ina ionad le fáil i dtéacs an rúin.",
+        "Transcript not found.": "Níor aimsíodh an tras-scríbhinn."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "What was decided, how it was framed, and what reached the public.",
         "How rounds ended, and how the votes fell.": "How rounds ended, and how the votes fell.",
         "Where meetings stand, how they are held, and who turned up.": "Where meetings stand, how they are held, and who turned up.",
-        "Who spoke, for how long, and how engaged the room was.": "Who spoke, for how long, and how engaged the room was."
+        "Who spoke, for how long, and how engaged the room was.": "Who spoke, for how long, and how engaged the room was.",
+        "Transcript not found.": "Transcript not found."
     },
     "nplurals=2; plural=(n != 1);"
 )

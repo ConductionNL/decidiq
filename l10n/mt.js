@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "L-azzjoni ma setgħetx titlesta.",
         "The person forwarding the motion was not found.": "Il-persuna li qed tgħaddi l-mozzjoni ma nstabitx.",
         "This amendment carries no replacement text.": "Dan l-emenda ma fiha l-ebda test ta' sostituzzjoni.",
-        "The passage this amendment replaces does not occur in the motion text.": "Is-silta li din l-emenda tissostitwixxi ma tidhirx fit-test tal-mozzjoni."
+        "The passage this amendment replaces does not occur in the motion text.": "Is-silta li din l-emenda tissostitwixxi ma tidhirx fit-test tal-mozzjoni.",
+        "Transcript not found.": "It-traskrizzjoni ma nstabitx."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

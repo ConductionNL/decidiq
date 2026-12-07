@@ -24,7 +24,7 @@
         },
         "to review": {
             "throws": "OCA\\Decidiq\\Exception\\MissingObjectException",
-            "message": "Minutes object \"gone\" not found.",
+            "message": "Minutes not found.",
             "code": 0,
             "calls": [
                 {
@@ -46,7 +46,7 @@
         },
         "to approved": {
             "throws": "OCA\\Decidiq\\Exception\\MissingObjectException",
-            "message": "Minutes object \"gone\" not found.",
+            "message": "Minutes not found.",
             "code": 0,
             "calls": [
                 {
@@ -68,7 +68,7 @@
         },
         "reject": {
             "throws": "OCA\\Decidiq\\Exception\\MissingObjectException",
-            "message": "Minutes object \"gone\" not found.",
+            "message": "Minutes not found.",
             "code": 0,
             "calls": [
                 {
@@ -96,7 +96,7 @@
         },
         "document": {
             "throws": "OCA\\Decidiq\\Exception\\MissingObjectException",
-            "message": "Minutes object \"gone\" not found.",
+            "message": "Minutes not found.",
             "code": 0,
             "calls": [
                 {

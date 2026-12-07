@@ -4909,7 +4909,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Tge ch'è vegnì decidì, co ch'igl è vegnì formulà e tge ch'è arrivà a la publicitad.",
         "How rounds ended, and how the votes fell.": "Co che las rundas èn sa terminadas e co che las vuschs èn idas.",
         "Where meetings stand, how they are held, and who turned up.": "Nua che las radunanzas stattan, co ch'ellas vegnan tegnidas e tgi ch'è cumparì.",
-        "Who spoke, for how long, and how engaged the room was.": "Tgi che ha discurrì, quant ditg e quant engaschada che la sala era."
+        "Who spoke, for how long, and how engaged the room was.": "Tgi che ha discurrì, quant ditg e quant engaschada che la sala era.",
+        "Transcript not found.": "Transcripziun betg chattada."
     },
     "nplurals=1; plural=0;"
 )

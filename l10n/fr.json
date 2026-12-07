@@ -96,6 +96,7 @@
         "Template": "Modèle",
         "Minutes wait for your approval: %s": "Procès-verbal en attente de votre approbation : %s",
         "The minutes were submitted for approval.": "Le procès-verbal a été soumis pour approbation.",
+        "A decision can only be recorded while the meeting is in session.": "Une décision ne peut être enregistrée que pendant la séance.",
         "Papers": "Documents",
         "Your data export is ready to download": "Votre export de données est prêt à être téléchargé",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Votre export de données a échoué. Réessayez, ou consultez le journal de Nextcloud pour en connaître la cause.",
@@ -669,7 +670,8 @@
         "The action could not be completed.": "L'action n'a pas pu être effectuée.",
         "The person forwarding the motion was not found.": "La personne qui transmet la motion est introuvable.",
         "This amendment carries no replacement text.": "Cet amendement ne contient aucun texte de remplacement.",
-        "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion."
+        "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion.",
+        "Transcript not found.": "Transcription introuvable."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n > 1);"

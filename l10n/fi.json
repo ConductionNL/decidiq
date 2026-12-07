@@ -105,6 +105,7 @@
         "Template": "Malli",
         "Minutes wait for your approval: %s": "Pöytäkirja odottaa hyväksyntääsi: %s",
         "The minutes were submitted for approval.": "Pöytäkirja lähetettiin hyväksyttäväksi.",
+        "A decision can only be recorded while the meeting is in session.": "Päätöksen voi kirjata vain kokouksen ollessa käynnissä.",
         "Papers": "Asiakirjat",
         "Your data export is ready to download": "Tietojen vienti on valmis ladattavaksi",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Tietojen vienti epäonnistui. Yritä uudelleen tai katso syy Nextcloudin lokista.",
@@ -684,7 +685,8 @@
         "The action could not be completed.": "Toimintoa ei voitu suorittaa loppuun.",
         "The person forwarding the motion was not found.": "Aloitetta eteenpäin lähettävää henkilöä ei löytynyt.",
         "This amendment carries no replacement text.": "Tämä muutosehdotus ei sisällä korvaavaa tekstiä.",
-        "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä."
+        "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä.",
+        "Transcript not found.": "Litteraattia ei löytynyt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

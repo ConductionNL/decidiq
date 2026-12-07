@@ -104,6 +104,7 @@
         "Template": "Szablon",
         "Minutes wait for your approval: %s": "Protokół czeka na Twoje zatwierdzenie: %s",
         "The minutes were submitted for approval.": "Protokół przesłano do zatwierdzenia.",
+        "A decision can only be recorded while the meeting is in session.": "Decyzję można zapisać tylko w trakcie posiedzenia.",
         "Papers": "Dokumenty",
         "Your data export is ready to download": "Twój eksport danych jest gotowy do pobrania",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Eksport danych nie powiódł się. Spróbuj ponownie lub sprawdź przyczynę w dzienniku Nextcloud.",
@@ -683,7 +684,8 @@
         "The action could not be completed.": "Nie udało się wykonać działania.",
         "The person forwarding the motion was not found.": "Nie znaleziono osoby przekazującej wniosek.",
         "This amendment carries no replacement text.": "Ta poprawka nie zawiera tekstu zastępczego.",
-        "The passage this amendment replaces does not occur in the motion text.": "Fragment zastępowany przez tę poprawkę nie występuje w tekście wniosku."
+        "The passage this amendment replaces does not occur in the motion text.": "Fragment zastępowany przez tę poprawkę nie występuje w tekście wniosku.",
+        "Transcript not found.": "Nie znaleziono transkrypcji."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"

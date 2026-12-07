@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "L'action n'a pas pu être effectuée.",
         "The person forwarding the motion was not found.": "La personne qui transmet la motion est introuvable.",
         "This amendment carries no replacement text.": "Cet amendement ne contient aucun texte de remplacement.",
-        "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion."
+        "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion.",
+        "Transcript not found.": "Transcription introuvable."
     },
     "nplurals=2; plural=(n > 1);"
 )

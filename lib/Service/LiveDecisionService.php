@@ -83,13 +83,13 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 			}
 
 			if ($meeting === null) {
-				throw new MissingObjectException(message: "Meeting not found: $meetingId");
+				throw new MissingObjectException(message: 'Meeting not found.');
 			}
 
 			// Verify lifecycle is 'opened'.
 			$lifecycle = $meeting['lifecycle'] ?? null;
 			if ($lifecycle !== 'opened') {
-				throw new Exception("Meeting is not in 'opened' state (current: $lifecycle)", 409);
+				throw new Exception('A decision can only be recorded while the meeting is in session.', 409);
 			}
 
 			// Ensure draft Minutes exist (side-effect: creates draft if missing).
@@ -267,7 +267,7 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 		}
 
 		if ($meeting === null) {
-			throw new MissingObjectException(message: "Meeting not found: $meetingId");
+			throw new MissingObjectException(message: 'Meeting not found.');
 		}
 
 		$minutesToCreate = [

@@ -123,7 +123,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 		$transcript = $this->fetchObject(id: $transcriptId, schema: 'transcript');
 		if ($transcript === null) {
-			throw new MissingObjectException(message: sprintf('Transcript "%s" not found.', $transcriptId));
+			throw new MissingObjectException(message: 'Transcript not found.');
 		}
 
 		$meetingId = $this->resolveMeetingId(transcript: $transcript);

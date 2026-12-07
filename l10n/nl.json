@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s staat klaar in uw map Decidiq exports",
         "1 update from %s": "1 update van %s",
         "1 update from the bodies you follow": "1 update van de organen die u volgt",
+        "A decision can only be recorded while the meeting is in session.": "Een besluit kan alleen worden vastgelegd tijdens de vergadering.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "Een bestuursgebeurtenis (besluit, vergadering, stemming of resolutie) vond plaats in Decidiq",
         "A revised agenda of %s was published": "Een herziene agenda van %s is gepubliceerd",
         "A sign-off has escalated to you": "Er is een parafering naar jou geëscaleerd",
@@ -680,7 +681,8 @@
         "The action could not be completed.": "De actie kon niet worden voltooid.",
         "The person forwarding the motion was not found.": "De persoon die de motie doorstuurt is niet gevonden.",
         "This amendment carries no replacement text.": "Dit amendement bevat geen vervangende tekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie."
+        "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie.",
+        "Transcript not found.": "Transcript niet gevonden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -105,6 +105,7 @@
         "Template": "Πρότυπο",
         "Minutes wait for your approval: %s": "Πρακτικά περιμένουν την έγκρισή σας: %s",
         "The minutes were submitted for approval.": "Τα πρακτικά υποβλήθηκαν για έγκριση.",
+        "A decision can only be recorded while the meeting is in session.": "Απόφαση καταγράφεται μόνο όσο η συνεδρίαση βρίσκεται σε εξέλιξη.",
         "Papers": "Έγγραφα",
         "Your data export is ready to download": "Η εξαγωγή δεδομένων σας είναι έτοιμη για λήψη",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Η εξαγωγή δεδομένων σας απέτυχε. Δοκιμάστε ξανά ή διαβάστε το αρχείο καταγραφής του Nextcloud για την αιτία.",
@@ -684,7 +685,8 @@
         "The action could not be completed.": "Η ενέργεια δεν ήταν δυνατό να ολοκληρωθεί.",
         "The person forwarding the motion was not found.": "Το πρόσωπο που διαβιβάζει την πρόταση δεν βρέθηκε.",
         "This amendment carries no replacement text.": "Αυτή η τροπολογία δεν περιέχει κείμενο αντικατάστασης.",
-        "The passage this amendment replaces does not occur in the motion text.": "Το απόσπασμα που αντικαθιστά αυτή η τροπολογία δεν υπάρχει στο κείμενο της πρότασης."
+        "The passage this amendment replaces does not occur in the motion text.": "Το απόσπασμα που αντικαθιστά αυτή η τροπολογία δεν υπάρχει στο κείμενο της πρότασης.",
+        "Transcript not found.": "Η απομαγνητοφώνηση δεν βρέθηκε."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

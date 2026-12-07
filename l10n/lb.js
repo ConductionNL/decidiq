@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Wat decidéiert gouf, wéi et formuléiert war a wat un d'Ëffentlechkeet koum.",
         "How rounds ended, and how the votes fell.": "Wéi d'Ronnen opgehalen hunn a wéi d'Stëmme gefall sinn.",
         "Where meetings stand, how they are held, and who turned up.": "Wou d'Sëtzunge stinn, wéi se ofgehale ginn a wien erschénge gouf.",
-        "Who spoke, for how long, and how engaged the room was.": "Wien geschwat huet, wéi laang a wéi engagéiert de Sall war."
+        "Who spoke, for how long, and how engaged the room was.": "Wien geschwat huet, wéi laang a wéi engagéiert de Sall war.",
+        "Transcript not found.": "Transkript net fonnt."
     },
     "nplurals=2; plural=(n != 1);"
 )

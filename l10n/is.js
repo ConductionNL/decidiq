@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Ekki tókst að ljúka aðgerðinni.",
         "The person forwarding the motion was not found.": "Sá sem framsendir tillöguna fannst ekki.",
         "This amendment carries no replacement text.": "Þessi breytingartillaga inniheldur engan texta í staðinn.",
-        "The passage this amendment replaces does not occur in the motion text.": "Kaflinn sem þessi breytingartillaga kemur í stað fyrir finnst ekki í texta tillögunnar."
+        "The passage this amendment replaces does not occur in the motion text.": "Kaflinn sem þessi breytingartillaga kemur í stað fyrir finnst ekki í texta tillögunnar.",
+        "Transcript not found.": "Uppskrift fannst ekki."
     },
     "nplurals=2; plural=(n != 1);"
 )

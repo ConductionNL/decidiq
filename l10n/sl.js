@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Kaj je bilo odločeno, kako je bilo oblikovano in kaj je prišlo v javnost.",
         "How rounds ended, and how the votes fell.": "Kako so se krogi končali in kako so padli glasovi.",
         "Where meetings stand, how they are held, and who turned up.": "Kje so seje, kako potekajo in kdo se je udeležil.",
-        "Who spoke, for how long, and how engaged the room was.": "Kdo je govoril, kako dolgo in kako zavzeta je bila dvorana."
+        "Who spoke, for how long, and how engaged the room was.": "Kdo je govoril, kako dolgo in kako zavzeta je bila dvorana.",
+        "Transcript not found.": "Prepisa ni mogoče najti."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

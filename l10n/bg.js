@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Действието не можа да бъде завършено.",
         "The person forwarding the motion was not found.": "Лицето, което препраща предложението, не е намерено.",
         "This amendment carries no replacement text.": "Тази поправка не съдържа заместващ текст.",
-        "The passage this amendment replaces does not occur in the motion text.": "Пасажът, който тази поправка заменя, не се среща в текста на предложението."
+        "The passage this amendment replaces does not occur in the motion text.": "Пасажът, който тази поправка заменя, не се среща в текста на предложението.",
+        "Transcript not found.": "Стенограмата не е намерена."
     },
     "nplurals=2; plural=(n != 1);"
 )

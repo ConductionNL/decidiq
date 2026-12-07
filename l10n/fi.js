@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Toimintoa ei voitu suorittaa loppuun.",
         "The person forwarding the motion was not found.": "Aloitetta eteenpäin lähettävää henkilöä ei löytynyt.",
         "This amendment carries no replacement text.": "Tämä muutosehdotus ei sisällä korvaavaa tekstiä.",
-        "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä."
+        "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä.",
+        "Transcript not found.": "Litteraattia ei löytynyt."
     },
     "nplurals=2; plural=(n != 1);"
 )

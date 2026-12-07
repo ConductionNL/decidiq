@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Co bylo rozhodnuto, jak to bylo formulováno a co se dostalo na veřejnost.",
         "How rounds ended, and how the votes fell.": "Jak kola skončila a jak padly hlasy.",
         "Where meetings stand, how they are held, and who turned up.": "V jakém stavu jsou schůze, jak se konají a kdo přišel.",
-        "Who spoke, for how long, and how engaged the room was.": "Kdo mluvil, jak dlouho a jak zapojený byl sál."
+        "Who spoke, for how long, and how engaged the room was.": "Kdo mluvil, jak dlouho a jak zapojený byl sál.",
+        "Transcript not found.": "Přepis nebyl nalezen."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

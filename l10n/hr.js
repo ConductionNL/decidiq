@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Radnju nije bilo moguće dovršiti.",
         "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
         "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga."
+        "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga.",
+        "Transcript not found.": "Transkript nije pronađen."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

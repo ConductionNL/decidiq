@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s је спремно у Вашој Decidiq фасцикли за извоз",
         "1 update from %s": "1 ажурирање од %s",
         "1 update from the bodies you follow": "1 ажурирање од тела која пратите",
+        "A decision can only be recorded while the meeting is in session.": "Одлука се може евидентирати само док седница траје.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "У Decidiq-у се десио догађај управљања (одлука, седница, гласање или резолуција)",
         "A revised agenda of %s was published": "Објављен је ревидирани дневни ред за %s",
         "A sign-off has escalated to you": "Одобрење је ескалирано Вама",
@@ -686,7 +687,8 @@
         "The action could not be completed.": "Радњу није било могуће довршити.",
         "The person forwarding the motion was not found.": "Особа која прослеђује предлог није пронађена.",
         "This amendment carries no replacement text.": "Овај амандман не садржи замењујући текст.",
-        "The passage this amendment replaces does not occur in the motion text.": "Одломак који овај амандман замењује не налази се у тексту предлога."
+        "The passage this amendment replaces does not occur in the motion text.": "Одломак који овај амандман замењује не налази се у тексту предлога.",
+        "Transcript not found.": "Транскрипт није пронађен."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
