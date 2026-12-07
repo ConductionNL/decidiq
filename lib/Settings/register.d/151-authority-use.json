@@ -1,0 +1,98 @@
+{
+	"_comment": "ADR-037 register fragment, change authority-holders-and-uses task 3.1 (REQ-DMR-013). An authority use records that an account used a delegation for an act on a subject, at a moment, as the delegated authority check authorised it then. APPEND-ONLY: the secretariat and administrators read it; the write actions are left out on purpose: a schema block replaces the register block whole, so every write stays closed on the object API and only decidiq's AuthorityUseLog writes a row, after the check authorised the use. It replaces dossiq's own mandate use log (MandaatGebruikService, procedures-are-configuration-dossiq T12).",
+	"_spec": "openspec/changes/authority-holders-and-uses/specs/delegatie-mandaatregister/spec.md",
+	"x-openregister": {
+		"_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+	},
+	"components": {
+		"registers": {
+			"decidiq": {
+				"schemas": [
+					"authority-use"
+				]
+			}
+		},
+		"schemas": {
+			"AuthorityUse": {
+				"slug": "authority-use",
+				"icon": "StampOutline",
+				"version": "1.0.0",
+				"title": "Authority use",
+				"description": "One use of a delegation or mandate: who acted, for which act, on which subject, under which delegation and when. Never changed or deleted once written.",
+				"type": "object",
+				"x-schema-org": "schema:AuthorizeAction",
+				"x-openregister": {
+					"schemaType": "schema:AuthorizeAction",
+					"active": true,
+					"hardDelete": false,
+					"searchable": false,
+					"mailEnabled": false
+				},
+				"authorization": {
+					"read": [
+						"decidiq-secretariat",
+						"decidiq-administrators",
+						"decidesk-administrators"
+					]
+				},
+				"required": [
+					"actor",
+					"act",
+					"subject",
+					"allocation",
+					"usedAt"
+				],
+				"properties": {
+					"actor": {
+						"title": "Used by",
+						"type": "string",
+						"maxLength": 255,
+						"facetable": true,
+						"description": "The Nextcloud account that performed the act."
+					},
+					"act": {
+						"title": "Act",
+						"type": "string",
+						"maxLength": 255,
+						"facetable": true,
+						"description": "The act key, as the asking app names it and the delegation lists it."
+					},
+					"subject": {
+						"title": "Subject",
+						"type": "string",
+						"maxLength": 255,
+						"description": "The id of the object the act was performed on, in the asking app."
+					},
+					"subjectApp": {
+						"title": "App",
+						"type": "string",
+						"maxLength": 64,
+						"nullable": true,
+						"facetable": true,
+						"description": "The app the subject lives in, for example dossiq."
+					},
+					"amount": {
+						"title": "Amount",
+						"type": "number",
+						"nullable": true,
+						"description": "The amount in euro the act concerned, when it had one."
+					},
+					"allocation": {
+						"title": "Delegation",
+						"type": "string",
+						"format": "uuid",
+						"$ref": "AuthorityDelegation",
+						"x-label-field": "subject",
+						"description": "The delegation that authorised the act at that moment."
+					},
+					"usedAt": {
+						"title": "Used at",
+						"type": "string",
+						"format": "date-time",
+						"description": "When the act was performed."
+					}
+				}
+			}
+		}
+	}
+}
