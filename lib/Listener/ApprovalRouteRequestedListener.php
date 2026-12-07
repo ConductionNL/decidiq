@@ -29,10 +29,11 @@ namespace OCA\Decidiq\Listener;
 use OCA\Decidiq\Event\ApprovalRouteRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
-use OCA\Decidiq\Service\HeldRouteRequest;
+use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -51,11 +52,13 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 * @param LoggerInterface             $logger         Logger.
 	 * @param ApprovalRouteServiceInterface        $engine         The route engine, for a
 	 *        route held from named people rather than from a template.
+	 * @param ApprovalRouteFlowStarter|null $flows Sends a route from named people as a flow run; null refuses it.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteCommandServiceInterface $commandService,
 		private readonly LoggerInterface $logger,
 		private readonly ApprovalRouteServiceInterface $engine,
+		private readonly ?ApprovalRouteFlowStarter $flows = null,
 	) {
 	}//end __construct()
 
@@ -183,14 +186,39 @@ class ApprovalRouteRequestedListener implements IEventListener {
 			$routeName = 'Review';
 		}
 
-		$held = new HeldRouteRequest(
-			subject: $event->getSubject(),
-			subjectSchema: $event->getSubjectSchema(),
-			actors: $event->getActors(),
-			name: $routeName
-		);
-		$stages = $this->engine->holdFor(request: $held->due(deadline: $event->getDeadline(), askSubstituteAfter: null));
+		if ($this->flows === null) {
+			// The stage engine that held a route from named people without
+			// OpenRegister's flows was retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+		}
 
+		$named  = array_map('strval', $event->getActors());
+		$actors = array_values(array_unique(array_filter($named, static fn (string $actor): bool => trim($actor) !== '')));
+		$steps  = [];
+		foreach ($actors as $index => $actor) {
+			$steps[] = ['order' => ($index + 1), 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => $actor];
+		}
+
+		// One run per travel, as holdRoute() does for a template route: a
+		// subject whose route from named people is still open starts nothing.
+		$open = array_filter(
+			$this->engine->runStepsFor(subject: $event->getSubject()),
+			static fn (array $step): bool => ($step['status'] ?? '') === 'active'
+		);
+		if ($open === []) {
+			$this->flows->send(
+				route: ['name' => $routeName, 'origin' => 'adhoc', 'steps' => $steps],
+				request: [
+					'subject'       => $event->getSubject(),
+					'subjectSchema' => $event->getSubjectSchema(),
+					'nominations'   => [],
+					'requester'     => '',
+					'deadline'      => $event->getDeadline(),
+				]
+			);
+		}
+
+		$stages = $steps;
 		// No route id, because there is no route row. Carrying the producer's
 		// own reference back would read as an id this app can be asked about,
 		// and it cannot.

@@ -28,7 +28,6 @@ namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Event\ApprovalActionRequestedEvent;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -47,12 +46,10 @@ class ApprovalActionRequestedListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ApprovalRouteCommandServiceInterface       $commandService The delegating command engine.
-	 * @param ApprovalRouteConclusionAnnouncerInterface $announcer      The one door a conclusion leaves by.
 	 * @param LoggerInterface                   $logger         Logger.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteCommandServiceInterface $commandService,
-		private readonly ApprovalRouteConclusionAnnouncerInterface $announcer,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -94,18 +91,8 @@ class ApprovalActionRequestedListener implements IEventListener {
 		$event->setCompleted($result['completed']);
 		$event->setHandled(true);
 
-		if ($result['completed'] === false) {
-			return;
-		}
-
-		// Announced through the shared announcer, not dispatched inline: the
-		// REST surface and the task inbox conclude routes too, and three
-		// dispatch sites is how payloads drift apart.
-		$this->announcer->announceIfConcluded(
-			subject: $event->getSubject(),
-			correlationId: $event->getCorrelationId(),
-		);
-
+		// A completed route is announced by its run's end, once, whichever
+		// surface completed the last step (retire-the-stage-approval-engine 2.2).
 	}//end handle()
 
 	/**

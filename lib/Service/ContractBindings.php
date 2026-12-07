@@ -31,8 +31,6 @@ use OCA\Decidiq\Kernel\Contracts\ApprovalActionStateRepairInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\ApprovalStageLapseServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\ApprovalStageTaskProjectorInterface;
 use OCA\Decidiq\Kernel\Contracts\ArchivalDossierServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardBookServiceInterface;
@@ -141,7 +139,6 @@ use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SigningRoundServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SystemWhenNobodySignedInInterface;
-use OCA\Decidiq\Kernel\Contracts\GuardedWritesInterface;
 use OCA\Decidiq\Kernel\Contracts\ThemeRefreshServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionQueueInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
@@ -200,8 +197,6 @@ final class ContractBindings {
 		ApprovalRouteCommandServiceInterface::class => ApprovalRouteCommandService::class,
 		ApprovalRouteConclusionAnnouncerInterface::class => ApprovalRouteConclusionAnnouncer::class,
 		ApprovalRouteServiceInterface::class => ApprovalRouteService::class,
-		ApprovalStageLapseServiceInterface::class => ApprovalStageLapseService::class,
-		ApprovalStageTaskProjectorInterface::class => ApprovalStageTaskProjector::class,
 		ArchivalDossierServiceInterface::class => ArchivalDossierService::class,
 		AuditLogServiceInterface::class => AuditLogService::class,
 		BoardBookServiceInterface::class => BoardBookService::class,
@@ -310,7 +305,6 @@ final class ContractBindings {
 		SigningRoundServiceInterface::class => SigningRoundService::class,
 		SubjectClearanceServiceInterface::class => SubjectClearanceService::class,
 		SystemWhenNobodySignedInInterface::class => SystemWhenNobodySignedIn::class,
-		GuardedWritesInterface::class => GuardedWrites::class,
 		TeamsMeetingServiceInterface::class => TeamsMeetingService::class,
 		ThemeRefreshServiceInterface::class => ThemeRefreshService::class,
 		TranscriptRepositoryInterface::class => TranscriptRepository::class,

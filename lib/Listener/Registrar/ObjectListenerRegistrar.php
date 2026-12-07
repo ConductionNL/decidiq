@@ -32,9 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener\Registrar;
 
-use OCA\Decidiq\Listener\ApprovalBasisChangeListener;
-use OCA\Decidiq\Listener\StepThresholdChangeListener;
-use OCA\Decidiq\Listener\CommitteeStepAgendaListener;
 use OCA\Decidiq\Listener\ConfidentialityLapseListener;
 use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
 use OCA\Decidiq\Listener\AgendaItemChangeListener;
@@ -124,8 +121,6 @@ class ObjectListenerRegistrar {
 
 		$this->subscribeConfidentiality(dispatcher: $dispatcher);
 		$this->subscribeUrgentReport(dispatcher: $dispatcher);
-
-		$this->subscribeStaleApprovals(dispatcher: $dispatcher);
 
 		$this->subscribeGoalProgress(dispatcher: $dispatcher);
 
@@ -379,55 +374,6 @@ class ObjectListenerRegistrar {
 			schemas: [ConfidentialityPublishedListener::SCHEMA_AGENDA_ITEM, ConfidentialityPublishedListener::SCHEMA_DECISION]
 		);
 	}//end subscribeConfidentiality()
-
-	/**
-	 * Stale approvals (the-decision-as-a-walked-process, REQ-DWP-003).
-	 *
-	 * A route's subject can be an object of any schema in any register (a
-	 * decision here, a document or case in the host app), so this one is
-	 * declared for every update. The listener skips the route's own rows
-	 * first, and the service stops after one stage read on a subject whose
-	 * stages declare no approval basis.
-	 *
-	 * Beside it, a changed step threshold recomputes its step and is recorded
-	 * (REQ-DWP-002): that listener reads decision-stage updates only.
-	 *
-	 * @param IEventDispatcher $dispatcher The live event dispatcher.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-003)
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-002)
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
-	 */
-	private function subscribeStaleApprovals(IEventDispatcher $dispatcher): void {
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectUpdatedEvent::class,
-			listener: ApprovalBasisChangeListener::class,
-			registers: null,
-			schemas: null
-		);
-		$this->subscribe(
-			dispatcher: $dispatcher,
-			event: ObjectUpdatedEvent::class,
-			listener: StepThresholdChangeListener::class,
-			registers: null,
-			schemas: [StepThresholdChangeListener::SCHEMA]
-		);
-
-		// A committee step goes on its body's agenda and returns with the
-		// body's decision (REQ-DWP-010).
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $committeeEvent) {
-			$this->subscribe(
-				dispatcher: $dispatcher,
-				event: $committeeEvent,
-				listener: CommitteeStepAgendaListener::class,
-				registers: null,
-				schemas: CommitteeStepAgendaListener::SCHEMAS
-			);
-		}
-	}//end subscribeStaleApprovals()
 
 	/**
 	 * A ratification item placed on a meeting sets the urgent decision's

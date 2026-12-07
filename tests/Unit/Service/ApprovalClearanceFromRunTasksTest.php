@@ -24,9 +24,6 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalFlowGateway;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\ApprovalRouteStepMapper;
-use OCA\Decidiq\Service\ApprovalStageGuard;
-use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\OpenApprovalGuard;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\Decidiq\Service\SubjectClearanceService;
@@ -93,14 +90,9 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 		);
 
 		$flows = $this->createMock(ApprovalFlowGateway::class);
-		$flows->expects($this->once())->method('openRouteTasksOn')->with('item-1')->willReturn(self::openTasks());
+		$flows->expects($this->once())->method('routeTasksOn')->with('item-1')->willReturn(self::openTasks());
 
-		$service = new ApprovalRouteService(
-			store: $store,
-			guard: new ApprovalStageGuard(new MandateDirectory($store)),
-			mapper: new ApprovalRouteStepMapper(),
-			flows: $flows,
-		);
+		$service = new ApprovalRouteService(store: $store, flows: $flows);
 
 		$clearance = (new SubjectClearanceService())->clearanceFor(routes: $service->routesWithStagesFor(subject: 'item-1'));
 
@@ -122,14 +114,9 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 		$store->method('find')->willReturn(['id' => 'route-1', 'name' => 'Courtesy copy', 'required' => false]);
 
 		$flows = $this->createMock(ApprovalFlowGateway::class);
-		$flows->method('openRouteTasksOn')->willReturn(self::openTasks());
+		$flows->method('routeTasksOn')->willReturn(self::openTasks());
 
-		$service = new ApprovalRouteService(
-			store: $store,
-			guard: new ApprovalStageGuard(new MandateDirectory($store)),
-			mapper: new ApprovalRouteStepMapper(),
-			flows: $flows,
-		);
+		$service = new ApprovalRouteService(store: $store, flows: $flows);
 
 		$clearance = (new SubjectClearanceService())->clearanceFor(routes: $service->routesWithStagesFor(subject: 'item-1'));
 
@@ -170,8 +157,8 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 			[['uuid' => 't1', 'run' => 'run-1', 'flow' => self::FLOW, 'node' => 'step-1-1', 'title' => 'Endorse', 'assignee' => 'j.jansen', 'dueAt' => '', 'terminal' => false]]
 		);
 
-		$with = new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper(), flows: $flows);
-		$without = new ApprovalRouteService(store: $store, guard: new ApprovalStageGuard(new MandateDirectory($store)), mapper: new ApprovalRouteStepMapper());
+		$with = new ApprovalRouteService(store: $store, flows: $flows);
+		$without = new ApprovalRouteService(store: $store);
 
 		$this->assertSame('t1', $with->runStepsFor(subject: 'item-1')[0]['task']);
 		$this->assertSame([], $without->runStepsFor(subject: 'item-1'));
@@ -187,5 +174,27 @@ class ApprovalClearanceFromRunTasksTest extends TestCase {
 		$clearance = ['cleared' => false, 'waitingOn' => [['route' => '', 'routeName' => '', 'actor' => 'lid']]];
 
 		$this->assertSame('Still waiting on a route, waiting on lid.', $service->describe(clearance: $clearance));
+	}
+
+	/**
+	 * Stage rows of the retired stage engine hold a subject that was never sent as a flow, and are history once it was.
+	 *
+	 * @return void
+	 */
+	public function testStageRowsHoldOnlyASubjectWithoutARun(): void {
+		$store = $this->createMock(RegisterObjectStore::class);
+		$store->method('findAll')->willReturn([['sequence' => 1, 'status' => 'active', 'assignedPerson' => 'old', 'route' => '']]);
+		$store->method('find')->willReturn(['id' => 'route-1', 'name' => 'Agenda sign-off', 'required' => true]);
+
+		$noRun = $this->createMock(ApprovalFlowGateway::class);
+		$noRun->method('routeTasksOn')->willReturn([]);
+		$stuck = (new SubjectClearanceService())->clearanceFor(routes: (new ApprovalRouteService(store: $store, flows: $noRun))->routesWithStagesFor(subject: 'item-1'));
+		$this->assertFalse($stuck['cleared']);
+		$this->assertSame('old', $stuck['waitingOn'][0]['actor']);
+
+		$resent = $this->createMock(ApprovalFlowGateway::class);
+		$resent->method('routeTasksOn')->willReturn([['run' => 'run-2', 'flow' => self::FLOW, 'node' => 'step-1-1', 'terminal' => true, 'outcome' => 'approved']]);
+		$cleared = (new SubjectClearanceService())->clearanceFor(routes: (new ApprovalRouteService(store: $store, flows: $resent))->routesWithStagesFor(subject: 'item-1'));
+		$this->assertTrue($cleared['cleared']);
 	}
 }

@@ -53,12 +53,12 @@ final class ApprovalFlowRoute {
 	 *
 	 * @param IGroupManager|null          $groups   Answers whether a nominee is in their step's group;
 	 *        without it a nomination step is refused.
-	 * @param ApprovalStageActivator|null $absences Answers who stands in for a person who recorded an
+	 * @param ApprovalAbsences|null $absences Answers who stands in for a person who recorded an
 	 *        absence; without it nobody is treated as away.
 	 */
 	public function __construct(
 		private readonly ?IGroupManager $groups=null,
-		private readonly ?ApprovalStageActivator $absences=null,
+		private readonly ?ApprovalAbsences $absences=null,
 	) {
 	}//end __construct()
 
@@ -88,32 +88,6 @@ final class ApprovalFlowRoute {
 
 		return $this->nominated(route: $route, request: $request);
 	}//end forFlow()
-
-	/**
-	 * Refuse a send while the subject still has a step open on the old engine.
-	 *
-	 * A route that was half-way on the old engine is never restarted from step
-	 * one (REQ-ARF-008): its open stages keep their rows, and the subject can be
-	 * sent again once they are concluded. Concluded stages are history.
-	 *
-	 * @param array<int, array<string, mixed>> $stages The subject's stages on the old engine.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When a stage is still active or pending.
-	 *
-	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
-	 */
-	public function refuseOpenStages(array $stages): void {
-		foreach ($stages as $stage) {
-			if (in_array((string)($stage['status'] ?? ''), self::OPEN_STAGE_STATUSES, true) === true) {
-				throw new RuntimeException(
-					'This subject is still on a route that started before routes ran as flows; it can be sent again once that route has concluded.'
-				);
-			}
-		}
-	}//end refuseOpenStages()
 
 	/**
 	 * The route with the substitute of every person step whose person is away.

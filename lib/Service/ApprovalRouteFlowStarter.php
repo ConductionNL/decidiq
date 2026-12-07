@@ -105,8 +105,6 @@ class ApprovalRouteFlowStarter {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function send(array $route, array $request): array {
-		$this->prepare->refuseOpenStages(stages: (array)($request['stages'] ?? []));
-
 		$on = $this->subjectFor(
 			schema: (string)($request['subjectSchema'] ?? ApprovalFlowSubject::DECISION_SCHEMA),
 			register: (string)($request['subjectRegister'] ?? '')
