@@ -84,9 +84,10 @@ class ApprovalRouteFlowCompiler {
 	 * A flow is reused by name, so a change to what the compiler writes for the same steps must change the name, or
 	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition). 3: a
 	 * step continues in the request that answers it (ADVANCE_IN_REQUEST). 4: the return form's field is an answer kept on
-	 * the task, not written onto the decision.
+	 * the task, not written onto the decision. 5: an intake step is a verdict task that writes the verdict and can end
+	 * the run at intake.
 	 */
-	private const COMPILED_SHAPE = 'shape-4:';
+	private const COMPILED_SHAPE = 'shape-5:';
 
 	/**
 	 * How far a run continues inside the request that completes a step's task: to the next step or the end.
@@ -100,9 +101,11 @@ class ApprovalRouteFlowCompiler {
 	 * Constructor.
 	 *
 	 * @param ApprovalRouteFlowCapabilities $capabilities What the installed OpenRegister offers.
+	 * @param ApprovalIntakeStep            $intake       Shapes and wires intake steps.
 	 */
 	public function __construct(
 		private readonly ApprovalRouteFlowCapabilities $capabilities,
+		private readonly ApprovalIntakeStep $intake=new ApprovalIntakeStep(),
 	) {
 	}//end __construct()
 
@@ -145,12 +148,14 @@ class ApprovalRouteFlowCompiler {
 			);
 		}
 
-		return [
+		$document = [
 			'name'        => $this->flowName(route: $route, subject: $subject),
 			'description' => sprintf('Compiled from approval route %s (%s).', self::routeId(route: $route), self::versionOf(route: $route)),
 			'nodes'       => $nodes,
 			'edges'       => $edges,
 		];
+
+		return $this->intake->wired(document: $document, subject: $subject);
 	}//end compile()
 
 	/**
@@ -271,7 +276,7 @@ class ApprovalRouteFlowCompiler {
 		foreach (array_values($order->steps) as $offset => $step) {
 			$slot      = ($offset + 1);
 			$stepIds[] = self::stepNode(order: $order->number, slot: $slot);
-			$nodes[]   = $this->taskNode(step: $step, order: $order, slot: $slot);
+			$nodes[]   = $this->intake->shaped(node: $this->taskNode(step: $step, order: $order, slot: $slot), step: $step);
 		}
 
 		$this->addEdge(edges: $edges, from: $entry, to: $stepIds);

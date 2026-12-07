@@ -31,6 +31,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
@@ -410,10 +411,132 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey()
 
 	/**
+	 * A route whose first step is an intake step, then the college.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withIntake(): array {
+		return [
+			'id'    => 'route-3',
+			'steps' => [
+				['order' => 1, 'stageType' => 'preparatory', 'stepKind' => 'intake', 'actorType' => 'role', 'actor' => 'intake', 'label' => 'Ontvankelijkheid'],
+				['order' => 2, 'stageType' => 'decisive', 'actorType' => 'body', 'actor' => 'college', 'label' => 'College'],
+			],
+		];
+	}//end withIntake()
+
+	/**
+	 * Scenario: an intake step is a verdict task that asks for its ground; it offers neither a return nor a rejection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnIntakeStepIsAVerdictTaskThatAsksForItsGround(): void {
+		$flow   = $this->compiler->compile(route: self::withIntake());
+		$intake = self::node(flow: $flow, id: 'step-1-1');
+
+		$this->assertSame(expected: ['ontvankelijk', 'niet-ontvankelijk'], actual: $intake['config']['outcomes']);
+		$this->assertSame(
+			expected: [['field' => 'ontvankelijkheidGround', 'required' => true, 'answer' => true]],
+			actual: $intake['config']['formFields']
+		);
+		$this->assertSame(expected: ['niet-ontvankelijk', 'ontvankelijk'], actual: array_column($intake['exits'], 'id'));
+		$this->assertSame(expected: [], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'rejected'));
+		$this->assertSame(expected: [], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'returned'));
+	}//end testAnIntakeStepIsAVerdictTaskThatAsksForItsGround()
+
+	/**
+	 * Scenario: an inadmissible request ends the route at intake, with the verdict written; no later step opens.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnInadmissibleRequestEndsTheRouteAtIntake(): void {
+		$flow = $this->compiler->compile(route: self::withIntake());
+
+		$this->assertSame(expected: ['step-1-1-niet-ontvankelijk'], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'niet-ontvankelijk'));
+		$verdict = self::node(flow: $flow, id: 'step-1-1-niet-ontvankelijk');
+		$this->assertSame(expected: 'openregister.object-write', actual: $verdict['type']);
+		$this->assertSame(
+			expected: [
+				'ontvankelijkheid'          => 'niet-ontvankelijk',
+				'ontvankelijkheidGround'    => '{{step_1_1.answers.ontvankelijkheidGround}}',
+				'ontvankelijkheidDecidedBy' => '{{step_1_1.completedBy}}',
+			],
+			actual: $verdict['config']['fields']
+		);
+		$this->assertSame(expected: 'omit', actual: $verdict['config']['onMissing']);
+		$this->assertSame(expected: ['route-ended-at-intake'], actual: self::targets(flow: $flow, from: 'step-1-1-niet-ontvankelijk'));
+		$this->assertSame(
+			expected: ['approvalRouteStatus' => 'ended-at-intake', 'approvalCurrentOrder' => null],
+			actual: self::node(flow: $flow, id: 'route-ended-at-intake')['config']['fields']
+		);
+		$this->assertSame(expected: ['end-ended-at-intake'], actual: self::targets(flow: $flow, from: 'route-ended-at-intake'));
+	}//end testAnInadmissibleRequestEndsTheRouteAtIntake()
+
+	/**
+	 * An admissible request has its verdict written and walks on to the next step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnAdmissibleRequestWalksOn(): void {
+		$flow = $this->compiler->compile(route: self::withIntake());
+
+		$this->assertSame(expected: ['step-1-1-ontvankelijk'], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'ontvankelijk'));
+		$this->assertSame(expected: 'ontvankelijk', actual: self::node(flow: $flow, id: 'step-1-1-ontvankelijk')['config']['fields']['ontvankelijkheid']);
+		$this->assertSame(expected: ['order-2'], actual: self::targets(flow: $flow, from: 'step-1-1-ontvankelijk'));
+	}//end testAnAdmissibleRequestWalksOn()
+
+	/**
+	 * A subject without the verdict fields gets the verdict on the task only; the run still ends at intake.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectWithoutVerdictFieldsKeepsTheVerdictOnTheTask(): void {
+		$subject = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
+		$flow    = $this->compiler->compile(route: self::withIntake(), subject: $subject);
+
+		$this->assertSame(expected: ApprovalRouteFlowCompiler::TYPE_MERGE, actual: self::node(flow: $flow, id: 'step-1-1-niet-ontvankelijk')['type']);
+		$this->assertSame(expected: ['end-ended-at-intake'], actual: self::targets(flow: $flow, from: 'route-ended-at-intake'));
+	}//end testASubjectWithoutVerdictFieldsKeepsTheVerdictOnTheTask()
+
+	/**
+	 * A route without an intake step compiles as before: no verdict nodes and no intake end.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testARouteWithoutIntakeHasNoIntakeEnd(): void {
+		$ids = array_column($this->compiler->compile(route: self::raadscyclus())['nodes'], 'id');
+
+		$this->assertNotContains(needle: 'route-ended-at-intake', haystack: $ids);
+		$this->assertNotContains(needle: 'end-ended-at-intake', haystack: $ids);
+	}//end testARouteWithoutIntakeHasNoIntakeEnd()
+
+	/**
 	 * Every edge endpoint is a declared node, and every node except the ends has a way out.
 	 */
 	public function testTheDocumentIsClosed(): void {
-		$flow = $this->compiler->compile(self::parallel());
+		foreach ([self::parallel(), self::withIntake()] as $route) {
+			$this->assertClosed(flow: $this->compiler->compile(route: $route));
+		}
+	}//end testTheDocumentIsClosed()
+
+	/**
+	 * Assert every edge endpoint is a declared node, every node but the ends has a way out, and every exit an edge.
+	 *
+	 * @param array<string, mixed> $flow The flow.
+	 *
+	 * @return void
+	 */
+	private function assertClosed(array $flow): void {
 		$ids  = array_column($flow['nodes'], 'id');
 
 		$this->assertSame(count($ids), count(array_unique($ids)), 'node ids are unique');
@@ -440,7 +563,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 				$this->assertNotSame([], self::targets($flow, $node['id'], $exit['id']), $node['id'] . ' exit ' . $exit['id']);
 			}
 		}
-	}//end testTheDocumentIsClosed()
+	}//end assertClosed()
 
 	/**
 	 * The flow is keyed on the route and its version: a changed route is a new key.
