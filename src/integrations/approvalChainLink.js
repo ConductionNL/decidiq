@@ -117,6 +117,116 @@ export async function listStages(subjectId, limit = 100) {
 }
 
 /**
+ * A subject's route steps, read from its approval runs by decidiq.
+ *
+ * One row per step task, open and finished, oldest run first (see
+ * ApprovalRouteController::steps). A subject whose routes ran on the old
+ * engine answers none.
+ *
+ * @param {string} subjectId The host object's UUID.
+ * @param {string} subjectSchema The host object's schema slug.
+ * @return {Promise<object[]>} The steps, or `[]`.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export async function listRouteSteps(subjectId, subjectSchema) {
+	if (!subjectId) return []
+	const res = await axios.get(
+		generateUrl('/apps/decidiq/api/approval-routes/steps'),
+		{ params: { subject: subjectId, subjectSchema: subjectSchema || 'decision' } },
+	)
+	const steps = res && res.data && res.data.steps
+	return Array.isArray(steps) ? steps : []
+}
+
+/** Step statuses that carry no outcome of their own. */
+const NO_OUTCOME = ['active', 'pending', 'cancelled']
+
+/**
+ * The route as the leaf renders it: the newest run's steps as stage rows, and
+ * every concluded step of every run as a recorded action, so an earlier
+ * attempt (a returned step, an earlier send) keeps its outcome.
+ *
+ * @param {object[]} steps The rows listRouteSteps() gives.
+ * @return {{stages: object[], actions: object[]}} Stage rows and actions.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export function routeFromSteps(steps) {
+	const all = Array.isArray(steps) ? steps : []
+	if (all.length === 0) return { stages: [], actions: [] }
+	const newest = String(all[all.length - 1].run || '')
+	const latestBySlot = {}
+	for (const step of all.filter((s) => String(s.run || '') === newest)) {
+		latestBySlot[`${step.sequence}-${step.slot}`] = step
+	}
+	const stages = Object.values(latestBySlot)
+		.map((step) => ({
+			...step,
+			id: step.task,
+			outcome: NO_OUTCOME.includes(step.status) ? '' : step.status,
+		}))
+		.sort(bySequence)
+	const actions = all
+		.filter((step) => !NO_OUTCOME.includes(step.status))
+		.map((step) => ({
+			step: step.sequence,
+			action: step.status,
+			actor: step.decidedBy || '',
+			recordedAt: step.decidedAt || '',
+		}))
+		.sort(byRecordedAt)
+	return { stages, actions }
+}
+
+/**
+ * The route travelling a host object, run first.
+ *
+ * A subject with an approval run reads the run only: its steps are the rows,
+ * and stage rows of an earlier route on the old engine are history, read only
+ * through their recorded actions. A subject without a run still reads its
+ * stage rows, which the old engine acts on until it is deleted.
+ *
+ * @param {string} subjectId The host object's UUID.
+ * @param {string} subjectSchema The host object's schema slug.
+ * @return {Promise<{engine: string, stages: object[], actions: object[]}>} The route.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export async function readRoute(subjectId, subjectSchema) {
+	const [steps, actions] = await Promise.all([
+		listRouteSteps(subjectId, subjectSchema),
+		listActions(subjectId),
+	])
+	if (steps.length > 0) {
+		const fromRun = routeFromSteps(steps)
+		return {
+			engine: 'flow',
+			stages: fromRun.stages,
+			actions: [...actions, ...fromRun.actions].sort(byRecordedAt),
+		}
+	}
+	return { engine: 'stages', stages: await listStages(subjectId), actions }
+}
+
+/**
+ * Complete the task of a step that runs on a flow.
+ *
+ * OpenRegister decides whether the caller may: the task's assignee or a
+ * candidate completes it, anybody else is refused.
+ *
+ * @param {string} task The task's uuid.
+ * @param {string} outcome The verb, e.g. `approved` or `rejected`.
+ * @param {string} [comment] The reason.
+ * @return {Promise<object>} The completed task.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export async function completeStepTask(task, outcome, comment) {
+	const res = await axios.post(
+		generateUrl('/apps/openregister/api/flow-tasks/{task}/complete', { task }),
+		{ outcome, comment: comment || '' },
+	)
+	return (res && res.data) || {}
+}
+
+/**
  * OpenRegister objects endpoint for decidiq `approval-action` objects.
  *
  * @return {string} The resolved objects URL.
@@ -461,6 +571,8 @@ export async function listMandates(uid, today = new Date()) {
  */
 export function mayActOnBehalf(stage, uid, mandates) {
 	if (!stage || String(stage.status || '') !== 'active') return false
+	// A step on a flow completes its task; a mandate there is task 3.2.
+	if (stage.task) return false
 	const assigned = String(stage.assignedPerson || '')
 	if (assigned === '' || assigned === String(uid || '')) return false
 	return Array.isArray(mandates) && mandates.length > 0

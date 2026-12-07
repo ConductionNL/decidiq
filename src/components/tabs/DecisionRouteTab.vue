@@ -214,7 +214,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import { userDisplayNames } from '../../integrations/decisionCard.js'
-import { makerIds, routeFromFlowRun, withMakerNames } from '../../utils/routeFromFlowRun.js'
+import { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames } from '../../utils/routeFromFlowRun.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -255,15 +255,20 @@ function fetchDecisionStages(decisionId) {
 /**
  * The tasks one OpenRegister flow run raised: the steps of a route sent as a flow.
  *
+ * Read through decidiq's steps endpoint, which answers anybody who can reach
+ * the decision; OpenRegister's task inbox shows a person only their own tasks,
+ * so a member reading somebody else's route saw it empty.
+ *
+ * @param {string} decisionId The decision.
  * @param {string} runId The run.
  * @return {Promise<Array<object>>} The tasks.
- * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
  */
-async function fetchRunTasks(runId) {
-	const res = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
-		params: { runUuid: runId, limit: 200 },
+async function fetchRunTasks(decisionId, runId) {
+	const res = await axios.get(generateUrl('/apps/decidiq/api/approval-routes/steps'), {
+		params: { subject: decisionId, subjectSchema: 'decision' },
 	})
-	return Array.isArray(res?.data?.results) ? res.data.results : []
+	return tasksFromSteps(res?.data?.steps, runId)
 }
 
 /**
@@ -583,7 +588,7 @@ export default {
 						'approval-route',
 						decision.approvalRoute,
 					),
-					fetchRunTasks(decision.approvalRun),
+					fetchRunTasks(this.objectId, decision.approvalRun),
 				])
 				const read = routeFromFlowRun(route, tasks)
 				this.stages = withMakerNames(read.stages, await userDisplayNames(makerIds(read.stages)))

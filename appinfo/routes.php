@@ -96,6 +96,8 @@ $extra = [
         // the subject as NOT cleared; absence of an engine is not an approval.
         // @spec openspec/specs/approval-routes/spec.md
         ['name' => 'approvalRoute#clearance',   'url' => '/api/approval-routes/clearance',   'verb' => 'GET'],
+        // The route steps of a subject, read from its approval runs (retire-the-stage-approval-engine 7.1).
+        ['name' => 'approvalRoute#steps',       'url' => '/api/approval-routes/steps',       'verb' => 'GET'],
 
         // Process template management (admin-only — AuthorizedAdminSetting on every method).
         // @spec openspec/specs/process-configuration/spec.md

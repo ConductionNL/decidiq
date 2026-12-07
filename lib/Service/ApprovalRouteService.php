@@ -132,6 +132,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * @param GuardedWritesInterface $writes Runs an authorised act's stage writes past the register's update rule;
 	 *        as the caller when built by hand.
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 * @param ApprovalFlowGateway|null $flows Reads the open tasks of routes sent as flows; null reads stage rows only.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-010)
 	 */
@@ -145,6 +146,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 		private readonly StageLapsePolicy $policy = new StageLapsePolicy(),
 		private readonly GuardedWritesInterface $writes = new CallerWrites(),
 		private readonly ?IL10N $l10n=null,
+		private readonly ?ApprovalFlowGateway $flows=null,
 	) {
 		$this->advancer = new ApprovalRouteAdvancer(store: $store, activator: $activator);
 		$this->openGuard = new OpenApprovalGuard();
@@ -798,24 +800,62 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 
 		$routes = [];
 		foreach ($grouped as $routeId => $stages) {
-			$route = null;
-			if ($routeId !== '') {
-				$route = $this->store->find(schema: 'approval-route', uuid: $routeId);
-			}
+			$routes[] = $this->routeWithStages(routeId: (string)$routeId, stages: $stages);
+		}
 
-			$routes[] = [
-				'id' => $routeId,
-				'name' => (string)($route['name'] ?? ''),
-				// Unset reads as required, here as in the clearance service: a
-				// route somebody bothered to start is one somebody is waiting
-				// on, and a route we could not read must not clear a subject.
-				'required' => (($route['required'] ?? true) !== false),
-				'stages' => $stages,
-			];
+		// A route sent as a flow has no stage rows: its open approvals are the
+		// open step tasks of its run (retire-the-stage-approval-engine 5.2).
+		if ($this->flows !== null) {
+			$open = $this->flows->openRouteTasksOn(subject: $subject);
+			foreach ($this->openGuard->routesFromOpenTasks(tasks: $open) as $run) {
+				$routes[] = $this->routeWithStages(routeId: $run['id'], stages: $run['stages']);
+			}
 		}
 
 		return $routes;
 	}//end routesWithStagesFor()
+
+	/**
+	 * A subject's route steps, read from its approval runs' tasks.
+	 *
+	 * @param string $subject The subject uuid; the caller has checked it is reachable.
+	 *
+	 * @return list<array<string, mixed>> The steps, oldest run first; none without a flow reader.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function runStepsFor(string $subject): array {
+		if ($this->flows === null) {
+			return [];
+		}
+
+		return $this->openGuard->stepsFromRunTasks(tasks: $this->flows->routeTasksOn(subject: $subject));
+	}//end runStepsFor()
+
+	/**
+	 * One route on a subject, in the shape the clearance question reads.
+	 *
+	 * @param string                           $routeId The route's id; '' for a route held without a template.
+	 * @param array<int, array<string, mixed>> $stages  Its stages, or the open steps of its run.
+	 *
+	 * @return array<string, mixed> The route with `id`, `name`, `required` and `stages`.
+	 */
+	private function routeWithStages(string $routeId, array $stages): array {
+		$route = null;
+		if ($routeId !== '') {
+			$route = $this->store->find(schema: 'approval-route', uuid: $routeId);
+		}
+
+		return [
+			'id' => $routeId,
+			'name' => (string)($route['name'] ?? ''),
+			// Unset reads as required, here as in the clearance service: a
+			// route somebody bothered to start is one somebody is waiting
+			// on, and a route we could not read must not clear a subject.
+			'required' => (($route['required'] ?? true) !== false),
+			'stages' => $stages,
+		];
+	}//end routeWithStages()
 
 	/**
 	 * Mirror the subject's stages onto the task surface, best effort.

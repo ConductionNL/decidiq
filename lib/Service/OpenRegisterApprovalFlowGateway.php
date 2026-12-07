@@ -46,6 +46,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const PUBLISH_OPTIONS = 'OCA\\OpenRegister\\Service\\Flow\\FlowPublishOptions';
 	private const ADVANCER        = 'OCA\\OpenRegister\\Service\\Flow\\FlowRunAdvancerInterface';
 	private const SCHEMA_MAPPER   = 'OCA\\OpenRegister\\Db\\SchemaMapper';
+	private const TASK_MAPPER     = 'OCA\\OpenRegister\\Db\\TaskMapper';
+	private const RUN_MAPPER      = 'OCA\\OpenRegister\\Db\\FlowRunMapper';
+	private const FLOW_MAPPER     = 'OCA\\OpenRegister\\Db\\FlowMapper';
 
 	/**
 	 * The run states this gateway reads back from its first pass.
@@ -169,6 +172,118 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		return new ApprovalFlowSubject(register: $register, schema: $schema, properties: array_map('strval', $properties));
 	}//end subjectOf()
+
+	/**
+	 * The open tasks approval-route runs raised on one subject.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}> The open tasks.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function openRouteTasksOn(string $subject): array {
+		$open = [];
+		foreach ($this->routeTasksOn(subject: $subject) as $task) {
+			if ($task['terminal'] === false) {
+				$open[] = $task;
+			}
+		}
+
+		return $open;
+	}//end openRouteTasksOn()
+
+	/**
+	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
+	 *
+	 * An OpenRegister without a task store has never run a route as a flow, so
+	 * it answers none. Any other failure is thrown: a clearance answer that
+	 * could not read the run must not read as cleared.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array<string, mixed>> The tasks.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function routeTasksOn(string $subject): array {
+		if (trim($subject) === '' || class_exists(self::TASK_MAPPER) === false) {
+			return [];
+		}
+
+		$flowNames = [];
+		$rows      = [];
+		foreach ($this->service(name: self::TASK_MAPPER)->findByObjectUuid($subject) as $task) {
+			$run = (string)$task->getRunUuid();
+			if ($run === '') {
+				continue;
+			}
+
+			if (array_key_exists($run, $flowNames) === false) {
+				$flowNames[$run] = $this->flowNameOfRun(run: $run);
+			}
+
+			if (str_starts_with($flowNames[$run], ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+				continue;
+			}
+
+			$rows[] = [
+				'uuid'      => (string)$task->getUuid(),
+				'run'       => $run,
+				'flow'      => $flowNames[$run],
+				'node'      => (string)$task->getNodeId(),
+				'title'     => (string)$task->getTitle(),
+				'assignee'  => (string)$task->getAssignee(),
+				'dueAt'     => self::moment(value: $task->getDueAt()),
+				'terminal'  => ($task->getIsTerminal() === true),
+				'outcome'   => (string)$task->getOutcome(),
+				'decidedBy' => (string)$task->getCompletedBy(),
+				'decidedAt' => self::moment(value: $task->getCompletedAt()),
+				'comment'   => (string)$task->getComment(),
+				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
+				'createdAt' => self::moment(value: $task->getCreated()),
+			];
+		}//end foreach
+
+		return $rows;
+	}//end routeTasksOn()
+
+	/**
+	 * A task's moment as ISO 8601, or '' when it has none.
+	 *
+	 * @param mixed $value The getter's value.
+	 *
+	 * @return string The moment.
+	 */
+	private static function moment(mixed $value): string {
+		if ($value instanceof \DateTimeInterface) {
+			return $value->format(\DateTimeInterface::ATOM);
+		}
+
+		return '';
+	}//end moment()
+
+	/**
+	 * The name of the flow a run runs, or '' when the run or its flow is gone.
+	 *
+	 * Read through the mappers, not the caller-scoped flow service: whether a
+	 * subject waits on a route does not depend on whether the asker may open
+	 * the route's flow, and a flow hidden from the asker must not clear it.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return string The flow's name.
+	 */
+	private function flowNameOfRun(string $run): string {
+		try {
+			$flowId = (string)$this->service(name: self::RUN_MAPPER)->findByUuid($run)->getFlowId();
+			return (string)$this->service(name: self::FLOW_MAPPER)->findByUuid($flowId)->getName();
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return '';
+		}
+	}//end flowNameOfRun()
 
 	/**
 	 * One of OpenRegister's flow option classes, by name.

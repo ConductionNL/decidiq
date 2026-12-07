@@ -92,9 +92,8 @@ import Signature from 'vue-material-design-icons/Signature.vue'
 import {
 	actionsByStep,
 	isOverdue,
-	listActions,
-	listStages,
 	objId,
+	readRoute,
 	stagePolicyLines,
 } from './approvalChainLink.js'
 
@@ -222,6 +221,11 @@ export default {
 			return String(this.objectId || this.integrationContext.objectId || '')
 		},
 
+		/** @spec openspec/changes/retire-the-stage-approval-engine/tasks.md */
+		hostSchema() {
+			return String(this.schema || this.integrationContext.schema || '')
+		},
+
 		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		emptyLabel() {
 			return t('decidiq', 'No sign-off route on this object yet.')
@@ -259,12 +263,12 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const [stages, actions] = await Promise.all([
-					listStages(this.hostObjectId),
-					listActions(this.hostObjectId),
-				])
-				this.stages = stages
-				this.byStep = actionsByStep(actions)
+				// The run first: a subject sent as a flow reads its run's steps,
+				// and old stage rows are history, read through their recorded
+				// actions (retire-the-stage-approval-engine 7.1).
+				const route = await readRoute(this.hostObjectId, this.hostSchema)
+				this.stages = route.stages
+				this.byStep = actionsByStep(route.actions)
 			} catch {
 				this.error = t('decidiq', 'The sign-off route could not be read.')
 			} finally {

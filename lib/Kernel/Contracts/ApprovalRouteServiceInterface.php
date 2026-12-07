@@ -181,6 +181,17 @@ interface ApprovalRouteServiceInterface {
 	public function routesWithStagesFor(string $subject): array;
 
 	/**
+	 * A subject's route steps, read from its approval runs' tasks, oldest run first.
+	 *
+	 * @param string $subject The subject uuid; the caller has checked it is reachable.
+	 *
+	 * @return list<array<string, mixed>> The steps.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function runStepsFor(string $subject): array;
+
+	/**
 	 * The subject's stages, ordered by sequence.
 	 *
 	 * PUBLIC because the cross-app command seam needs to answer "did that action
