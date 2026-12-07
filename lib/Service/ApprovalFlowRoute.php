@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
  * endorsement task per named person, in order, and a nominated approver is the
  * person on their step's task.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 final class ApprovalFlowRoute {
 	/**
@@ -77,7 +77,7 @@ final class ApprovalFlowRoute {
 	 *
 	 * @throws RuntimeException When nobody is named, a nomination is refused, or the deadline cannot be read.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function forFlow(array $route, array $request): array {
 		if ((string)($route['origin'] ?? '') === self::ORIGIN_ADHOC) {
@@ -246,7 +246,7 @@ final class ApprovalFlowRoute {
 	 *
 	 * @return DateTimeImmutable The moment.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function nowOf(array $request): DateTimeImmutable {
 		$now = ($request['now'] ?? null);

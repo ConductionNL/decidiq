@@ -109,7 +109,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return list<array{id: string, run: string, stages: list<array<string, mixed>>}> One route per run with open steps.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 */
 	public function routesFromOpenTasks(array $tasks): array {
@@ -161,7 +161,7 @@ final class OpenApprovalGuard {
 	 *
 	 * @return list<array<string, mixed>> The steps.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function stepsFromRunTasks(array $tasks): array {
 		$steps = [];

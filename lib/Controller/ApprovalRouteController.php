@@ -154,7 +154,7 @@ class ApprovalRouteController extends Controller {
 	 *
 	 * @return bool True when the send starts a flow run.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	private function sendsAsFlow(): bool {
 		return $this->flows !== null;
@@ -336,7 +336,7 @@ class ApprovalRouteController extends Controller {
 	 *   (ApprovalRouteService::assertSubjectAccessible) before any task is read,
 	 *   so a caller who cannot reach the subject gets no steps for it.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function steps(): JSONResponse {

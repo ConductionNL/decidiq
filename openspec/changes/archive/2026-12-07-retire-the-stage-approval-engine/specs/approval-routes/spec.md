@@ -1,6 +1,6 @@
 # approval-routes Specification (delta)
 
-**Status**: planned
+**Status**: archived 2026-12-07
 **Scope**: decidiq
 **OpenSpec changes**:
 - [retire-the-stage-approval-engine](../../) (this delta)

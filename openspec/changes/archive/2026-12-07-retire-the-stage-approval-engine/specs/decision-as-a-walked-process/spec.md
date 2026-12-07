@@ -1,6 +1,6 @@
 # decision-as-a-walked-process Specification (delta)
 
-**Status**: planned
+**Status**: archived 2026-12-07
 **Scope**: decidiq
 **OpenSpec changes**:
 - [retire-the-stage-approval-engine](../../) (this delta)

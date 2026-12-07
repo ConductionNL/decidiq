@@ -266,7 +266,7 @@ export function makerIds(stages) {
  * @param {Array<object>} steps The rows of `GET /api/approval-routes/steps`.
  * @param {string} runId The run to keep; every run when empty.
  * @return {Array<object>} The tasks.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export function tasksFromSteps(steps, runId) {
 	return (Array.isArray(steps) ? steps : [])

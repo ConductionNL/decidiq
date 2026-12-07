@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Decidiq\Service;
 /**
  * Turns a committee step's task node into a committee-step node.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalCommitteeStep {
 	/**
@@ -53,7 +53,7 @@ class ApprovalCommitteeStep {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function shaped(array $node, array $step): array {
 		$body = CommitteeMeetingAgenda::refOf(value: ($step['committeeBody'] ?? null));

@@ -59,7 +59,7 @@ use RuntimeException;
  * which routes it waits on, and what its steps are.
  *
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	/**
@@ -76,7 +76,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * @param ApprovalFlowGateway|null $flows Reads the tasks of routes sent as flows; null reads stage rows only.
 	 * @param IL10N|null               $l10n  Translates the refusals; null keeps the English source.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
@@ -179,7 +179,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * @return array<int, array<string, mixed>> The routes with their waiting steps.
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function routesWithStagesFor(string $subject): array {
 		$tasks = [];
@@ -222,7 +222,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @return list<array<string, mixed>> The steps, oldest run first; none without a flow reader.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function runStepsFor(string $subject): array {
 		if ($this->flows === null) {
