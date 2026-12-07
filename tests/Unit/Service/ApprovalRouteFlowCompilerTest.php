@@ -156,13 +156,17 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testAFourStepRouteCompilesToFourUserTasksInOrder()
 
 	/**
-	 * Each node lists the outcomes its step allows; an advice step can also advise.
+	 * Each node lists the outcomes its step allows: its stage type's granting verb, a rejection and a return (REQ-PRR-001).
 	 */
 	public function testEachNodeListsTheOutcomesItsStepAllows(): void {
 		$flow = $this->compiler->compile(self::raadscyclus());
 
-		$this->assertSame(['advised', 'approved', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
+		$this->assertSame(['advised', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
 		$this->assertSame(['approved', 'rejected', 'returned'], self::node($flow, 'step-2-1')['config']['outcomes']);
+
+		$endorsement = self::raadscyclus();
+		$endorsement['steps'][1]['stageType'] = 'endorsement';
+		$this->assertSame(['endorsed', 'rejected', 'returned'], self::node($this->compiler->compile($endorsement), 'step-2-1')['config']['outcomes']);
 	}//end testEachNodeListsTheOutcomesItsStepAllows()
 
 	/**
@@ -218,13 +222,13 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testTwoStepsWithTheSameOrderRunSideBySideAndJoin()
 
 	/**
-	 * Approving or advising takes the approved exit; the exit reads this step's own outcome.
+	 * Approving, advising or endorsing takes the approved exit; the exit reads this step's own outcome.
 	 */
 	public function testApprovingAndAdvisingShareTheOnwardExit(): void {
 		$exits = self::node($this->compiler->compile(self::raadscyclus()), 'step-1-1')['exits'];
 
 		$this->assertSame('approved', $exits[0]['id']);
-		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised']]], $exits[0]['condition']);
+		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised', 'endorsed']]], $exits[0]['condition']);
 	}//end testApprovingAndAdvisingShareTheOnwardExit()
 
 	/**

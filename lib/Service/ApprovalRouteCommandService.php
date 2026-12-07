@@ -282,6 +282,23 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
 		}
 
+		// REQ-PRR-001: the verb is one the step's stage type offers, and an
+		// advice carries its text. OpenRegister records the offered outcomes on
+		// the task for its inbox but does not refuse another one, so the seam
+		// refuses it here, before anything is written.
+		$verb    = (string)($action['action'] ?? '');
+		$offered = (array)($step['outcomes'] ?? []);
+		if ($offered !== [] && in_array($verb, $offered, true) === false) {
+			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
+		}
+
+		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
+			&& trim((string)($action['advice'] ?? '')) === ''
+			&& trim((string)($action['comment'] ?? '')) === ''
+		) {
+			throw new RuntimeException('An advice needs its text.');
+		}
+
 		$answers = [];
 		if ((int)($action['returnToStep'] ?? 0) > 0) {
 			$answers['returnToStep'] = (int)$action['returnToStep'];
@@ -294,7 +311,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		$this->gateway?->completeTask(
 			task: (string)$step['task'],
-			outcome: self::flowOutcome(verb: (string)($action['action'] ?? '')),
+			outcome: $verb,
 			comment: $comment,
 			answers: $answers,
 			actor: $actor
@@ -324,24 +341,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		return (string)($step['assignedPerson'] ?? '') === $actor
 			|| in_array($actor, (array)($step['candidates'] ?? []), true);
 	}//end names()
-
-	/**
-	 * The step outcome a seam verb completes a task with.
-	 *
-	 * An endorsement is the old engine's word for a granted step; on the flow
-	 * every granting step concludes `approved`.
-	 *
-	 * @param string $verb The verb as the producer sent it.
-	 *
-	 * @return string The outcome.
-	 */
-	private static function flowOutcome(string $verb): string {
-		if ($verb === 'endorsed') {
-			return ApprovalRouteFlowCompiler::OUTCOME_APPROVED;
-		}
-
-		return $verb;
-	}//end flowOutcome()
 
 	/**
 	 * The open steps of the subject's approval runs.
