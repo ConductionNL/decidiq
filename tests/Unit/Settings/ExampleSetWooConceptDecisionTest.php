@@ -87,15 +87,22 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 			$stage = $byKey['stage-woo-lindelaan-'.$step];
 			$this->assertTrue(condition: $stage['optional'] ?? false, message: $step);
 			$this->assertSame(expected: '{{lookup:decision}}', actual: $stage['data']['decision'], message: $step);
+			$where = ['title' => $decision['data']['title'], 'decisionType' => $decision['data']['decisionType']];
 			$this->assertSame(
-				expected: ['schema' => 'decision', 'where' => ['title' => $decision['data']['title'], 'decisionType' => $decision['data']['decisionType']]],
+				expected: ['schema' => 'decision', 'where' => $where],
 				actual: $stage['lookups']['decision'],
 				message: $step
 			);
-			$this->assertGreaterThan(expected: array_search('decision-woo-lindelaan-concept', $keys, true), actual: array_search('stage-woo-lindelaan-'.$step, $keys, true));
+			$this->assertGreaterThan(
+				expected: array_search('decision-woo-lindelaan-concept', $keys, true),
+				actual: array_search('stage-woo-lindelaan-'.$step, $keys, true)
+			);
 		}
 
-		$titles = array_filter($byKey, static fn (array $object): bool => $object['schema'] === 'decision' && ($object['data']['title'] ?? '') === $decision['data']['title']);
+		$titles = array_filter(
+			$byKey,
+			static fn (array $object): bool => $object['schema'] === 'decision' && ($object['data']['title'] ?? '') === $decision['data']['title']
+		);
 		$this->assertCount(expectedCount: 1, haystack: $titles);
 	}//end testWithoutTheCaseTheDecisionAndItsStagesAreLeftOut()
 
