@@ -4933,7 +4933,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "How rounds ended, and how the votes fell.",
         "Where meetings stand, how they are held, and who turned up.": "Where meetings stand, how they are held, and who turned up.",
         "Who spoke, for how long, and how engaged the room was.": "Who spoke, for how long, and how engaged the room was.",
-        "Transcript not found.": "Transcript not found."
+        "Transcript not found.": "Transcript not found.",
+        "Amount": "Amount",
+        "Authority use": "Authority use",
+        "The Nextcloud account that performed the act.": "The Nextcloud account that performed the act.",
+        "The act key, as the asking app names it.": "The act key, as the asking app names it.",
+        "The amount in euro, when the act had one.": "The amount in euro, when the act had one.",
+        "The app the subject lives in.": "The app the subject lives in.",
+        "The delegation that authorised the act.": "The delegation that authorised the act.",
+        "The id of the object acted on, in that app.": "The id of the object acted on, in that app.",
+        "When the act was performed.": "When the act was performed."
     },
     "nplurals=2; plural=(n != 1);"
 )

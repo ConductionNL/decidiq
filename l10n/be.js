@@ -4933,7 +4933,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Як завяршыліся туры і як размеркаваліся галасы.",
         "Where meetings stand, how they are held, and who turned up.": "На якім этапе пасяджэнні, як яны праходзяць і хто прыйшоў.",
         "Who spoke, for how long, and how engaged the room was.": "Хто выступаў, як доўга і наколькі ўцягнутая была зала.",
-        "Transcript not found.": "Стэнаграма не знойдзена."
+        "Transcript not found.": "Стэнаграма не знойдзена.",
+        "Amount": "Сума",
+        "Authority use": "Выкарыстанне паўнамоцтва",
+        "The Nextcloud account that performed the act.": "Уліковы запіс Nextcloud, які выканаў дзеянне.",
+        "The act key, as the asking app names it.": "Ключ дзеяння, як яго называе праграма, што пытаецца.",
+        "The amount in euro, when the act had one.": "Сума ў еўра, калі дзеянне яе мела.",
+        "The app the subject lives in.": "Праграма, у якой знаходзіцца прадмет.",
+        "The delegation that authorised the act.": "Дэлегаванне, якое дазволіла дзеянне.",
+        "The id of the object acted on, in that app.": "Ідэнтыфікатар аб'екта дзеяння ў гэтай праграме.",
+        "When the act was performed.": "Калі было выканана дзеянне."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

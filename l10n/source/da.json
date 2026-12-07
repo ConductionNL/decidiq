@@ -5013,7 +5013,16 @@
         "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
         "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst.",
-        "Transcript not found.": "Transskriptionen blev ikke fundet."
+        "Transcript not found.": "Transskriptionen blev ikke fundet.",
+        "Amount": "Beløb",
+        "Authority use": "Brug af en beføjelse",
+        "The Nextcloud account that performed the act.": "Den Nextcloud-konto, der udførte handlingen.",
+        "The act key, as the asking app names it.": "Handlingens nøgle, som den anmodende app kalder den.",
+        "The amount in euro, when the act had one.": "Beløbet i euro, hvis handlingen havde et.",
+        "The app the subject lives in.": "Den app, emnet findes i.",
+        "The delegation that authorised the act.": "Den delegation, der tillod handlingen.",
+        "The id of the object acted on, in that app.": "Id'et på det objekt, der blev handlet på, i den app.",
+        "When the act was performed.": "Hvornår handlingen blev udført."
     },
     "plurals": null
 }

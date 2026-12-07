@@ -44,38 +44,38 @@
 				],
 				"properties": {
 					"actor": {
-						"title": "Used by",
+						"title": "Actor",
 						"type": "string",
 						"maxLength": 255,
 						"facetable": true,
 						"description": "The Nextcloud account that performed the act."
 					},
 					"act": {
-						"title": "Act",
+						"title": "Action",
 						"type": "string",
 						"maxLength": 255,
 						"facetable": true,
-						"description": "The act key, as the asking app names it and the delegation lists it."
+						"description": "The act key, as the asking app names it."
 					},
 					"subject": {
 						"title": "Subject",
 						"type": "string",
 						"maxLength": 255,
-						"description": "The id of the object the act was performed on, in the asking app."
+						"description": "The id of the object acted on, in that app."
 					},
 					"subjectApp": {
-						"title": "App",
+						"title": "Source app",
 						"type": "string",
 						"maxLength": 64,
 						"nullable": true,
 						"facetable": true,
-						"description": "The app the subject lives in, for example dossiq."
+						"description": "The app the subject lives in."
 					},
 					"amount": {
 						"title": "Amount",
 						"type": "number",
 						"nullable": true,
-						"description": "The amount in euro the act concerned, when it had one."
+						"description": "The amount in euro, when the act had one."
 					},
 					"allocation": {
 						"title": "Delegation",
@@ -83,10 +83,10 @@
 						"format": "uuid",
 						"$ref": "authority-delegation",
 						"x-label-field": "subject",
-						"description": "The delegation that authorised the act at that moment."
+						"description": "The delegation that authorised the act."
 					},
 					"usedAt": {
-						"title": "Used at",
+						"title": "Happened at",
 						"type": "string",
 						"format": "date-time",
 						"description": "When the act was performed."

@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Az indítványt továbbító személy nem található.",
         "This amendment carries no replacement text.": "Ez a módosító javaslat nem tartalmaz helyettesítő szöveget.",
         "The passage this amendment replaces does not occur in the motion text.": "Az a szakasz, amelyet ez a módosító javaslat helyettesít, nem szerepel az indítvány szövegében.",
-        "Transcript not found.": "Az átirat nem található."
+        "Transcript not found.": "Az átirat nem található.",
+        "Amount": "Összeg",
+        "Authority use": "Hatáskör használata",
+        "The Nextcloud account that performed the act.": "A műveletet végrehajtó Nextcloud-fiók.",
+        "The act key, as the asking app names it.": "A művelet kulcsa, ahogy a kérdező alkalmazás nevezi.",
+        "The amount in euro, when the act had one.": "Az összeg euróban, ha a műveletnek volt ilyen.",
+        "The app the subject lives in.": "Az alkalmazás, amelyben a tárgy található.",
+        "The delegation that authorised the act.": "A műveletet engedélyező átruházás.",
+        "The id of the object acted on, in that app.": "A művelet tárgyát képező objektum azonosítója abban az alkalmazásban.",
+        "When the act was performed.": "Mikor hajtották végre a műveletet."
     },
     "nplurals=2; plural=(n != 1);"
 )

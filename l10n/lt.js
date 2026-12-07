@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Pasiūlymą persiunčiantis asmuo nerastas.",
         "This amendment carries no replacement text.": "Šiame pakeitime nėra pakeičiamojo teksto.",
         "The passage this amendment replaces does not occur in the motion text.": "Ištraukos, kurią keičia šis pakeitimas, pasiūlymo tekste nėra.",
-        "Transcript not found.": "Stenograma nerasta."
+        "Transcript not found.": "Stenograma nerasta.",
+        "Amount": "Suma",
+        "Authority use": "Įgaliojimo panaudojimas",
+        "The Nextcloud account that performed the act.": "Nextcloud paskyra, atlikusi veiksmą.",
+        "The act key, as the asking app names it.": "Veiksmo raktas, kaip jį vadina klausianti programa.",
+        "The amount in euro, when the act had one.": "Suma eurais, jei veiksmas ją turėjo.",
+        "The app the subject lives in.": "Programa, kurioje yra dalykas.",
+        "The delegation that authorised the act.": "Delegavimas, leidęs veiksmą.",
+        "The id of the object acted on, in that app.": "Objekto, kuriam atliktas veiksmas, ID toje programoje.",
+        "When the act was performed.": "Kada veiksmas buvo atliktas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -5013,7 +5013,16 @@
         "The person forwarding the motion was not found.": "A pessoa que encaminha a moção não foi encontrada.",
         "This amendment carries no replacement text.": "Esta emenda não contém texto de substituição.",
         "The passage this amendment replaces does not occur in the motion text.": "A passagem que esta emenda substitui não consta do texto da moção.",
-        "Transcript not found.": "Transcrição não encontrada."
+        "Transcript not found.": "Transcrição não encontrada.",
+        "Amount": "Montante",
+        "Authority use": "Utilização de uma competência",
+        "The Nextcloud account that performed the act.": "A conta Nextcloud que praticou o ato.",
+        "The act key, as the asking app names it.": "A chave do ato, tal como a aplicação requerente a designa.",
+        "The amount in euro, when the act had one.": "O montante em euros, quando o ato tinha um.",
+        "The app the subject lives in.": "A aplicação em que o assunto se encontra.",
+        "The delegation that authorised the act.": "A delegação que autorizou o ato.",
+        "The id of the object acted on, in that app.": "O identificador do objeto visado, nessa aplicação.",
+        "When the act was performed.": "Quando o ato foi praticado."
     },
     "plurals": null
 }

@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personi që e përcjell mocionin nuk u gjet.",
         "This amendment carries no replacement text.": "Ky amendament nuk përmban tekst zëvendësues.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasazhi që zëvendëson ky amendament nuk gjendet në tekstin e mocionit.",
-        "Transcript not found.": "Transkripti nuk u gjet."
+        "Transcript not found.": "Transkripti nuk u gjet.",
+        "Amount": "Shuma",
+        "Authority use": "Përdorimi i një autoriteti",
+        "The Nextcloud account that performed the act.": "Llogaria Nextcloud që kreu aktin.",
+        "The act key, as the asking app names it.": "Çelësi i aktit, siç e emërton aplikacioni që pyet.",
+        "The amount in euro, when the act had one.": "Shuma në euro, nëse akti kishte një të tillë.",
+        "The app the subject lives in.": "Aplikacioni ku ndodhet subjekti.",
+        "The delegation that authorised the act.": "Delegimi që e autorizoi aktin.",
+        "The id of the object acted on, in that app.": "ID-ja e objektit të aktit, në atë aplikacion.",
+        "When the act was performed.": "Kur u krye akti."
     },
     "nplurals=2; plural=(n != 1);"
 )

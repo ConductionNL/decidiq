@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personu, kas pārsūta priekšlikumu, neizdevās atrast.",
         "This amendment carries no replacement text.": "Šajā grozījumā nav aizstājējteksta.",
         "The passage this amendment replaces does not occur in the motion text.": "Fragments, ko šis grozījums aizstāj, priekšlikuma tekstā nav atrodams.",
-        "Transcript not found.": "Atšifrējums nav atrasts."
+        "Transcript not found.": "Atšifrējums nav atrasts.",
+        "Amount": "Summa",
+        "Authority use": "Pilnvaru izmantošana",
+        "The Nextcloud account that performed the act.": "Nextcloud konts, kas veica darbību.",
+        "The act key, as the asking app names it.": "Darbības atslēga, kā to nosauc vaicājošā lietotne.",
+        "The amount in euro, when the act had one.": "Summa eiro, ja darbībai tāda bija.",
+        "The app the subject lives in.": "Lietotne, kurā atrodas priekšmets.",
+        "The delegation that authorised the act.": "Deleģējums, kas atļāva darbību.",
+        "The id of the object acted on, in that app.": "Objekta, uz kuru attiecās darbība, ID šajā lietotnē.",
+        "When the act was performed.": "Kad darbība tika veikta."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

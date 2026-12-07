@@ -5038,7 +5038,16 @@
         "The person forwarding the motion was not found.": "Лицо, пересылающее предложение, не найдено.",
         "This amendment carries no replacement text.": "Эта поправка не содержит заменяющего текста.",
         "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, который заменяет эта поправка, отсутствует в тексте предложения.",
-        "Transcript not found.": "Стенограмма не найдена."
+        "Transcript not found.": "Стенограмма не найдена.",
+        "Amount": "Сумма",
+        "Authority use": "Использование полномочия",
+        "The Nextcloud account that performed the act.": "Учётная запись Nextcloud, совершившая действие.",
+        "The act key, as the asking app names it.": "Ключ действия в том виде, как его называет запрашивающее приложение.",
+        "The amount in euro, when the act had one.": "Сумма в евро, если она была у действия.",
+        "The app the subject lives in.": "Приложение, в котором находится предмет.",
+        "The delegation that authorised the act.": "Делегирование, разрешившее действие.",
+        "The id of the object acted on, in that app.": "Идентификатор объекта действия в этом приложении.",
+        "When the act was performed.": "Когда было совершено действие."
     },
     "plurals": null
 }

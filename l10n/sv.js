@@ -4933,7 +4933,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Hur omgångarna slutade och hur rösterna föll.",
         "Where meetings stand, how they are held, and who turned up.": "Var mötena står, hur de hålls och vem som kom.",
         "Who spoke, for how long, and how engaged the room was.": "Vem som talade, hur länge och hur engagerat rummet var.",
-        "Transcript not found.": "Transkriptionen hittades inte."
+        "Transcript not found.": "Transkriptionen hittades inte.",
+        "Amount": "Belopp",
+        "Authority use": "Användning av en befogenhet",
+        "The Nextcloud account that performed the act.": "Det Nextcloud-konto som utförde handlingen.",
+        "The act key, as the asking app names it.": "Handlingens nyckel, så som den frågande appen kallar den.",
+        "The amount in euro, when the act had one.": "Beloppet i euro, om handlingen hade ett.",
+        "The app the subject lives in.": "Den app där ärendet finns.",
+        "The delegation that authorised the act.": "Den delegering som tillät handlingen.",
+        "The id of the object acted on, in that app.": "Id för objektet som handlingen gällde, i den appen.",
+        "When the act was performed.": "När handlingen utfördes."
     },
     "nplurals=2; plural=(n != 1);"
 )

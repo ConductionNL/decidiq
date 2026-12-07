@@ -4933,7 +4933,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Како завршија круговите и како паднаа гласовите.",
         "Where meetings stand, how they are held, and who turned up.": "Каде се седниците, како се одржуваат и кој дојде.",
         "Who spoke, for how long, and how engaged the room was.": "Кој зборуваше, колку долго и колку беше ангажирана салата.",
-        "Transcript not found.": "Транскриптот не е пронајден."
+        "Transcript not found.": "Транскриптот не е пронајден.",
+        "Amount": "Износ",
+        "Authority use": "Користење на овластување",
+        "The Nextcloud account that performed the act.": "Nextcloud сметката што го изврши дејството.",
+        "The act key, as the asking app names it.": "Клучот на дејството, како што го именува апликацијата што прашува.",
+        "The amount in euro, when the act had one.": "Износот во евра, ако дејството имало.",
+        "The app the subject lives in.": "Апликацијата во која се наоѓа предметот.",
+        "The delegation that authorised the act.": "Пренесувањето на овластување што го дозволи дејството.",
+        "The id of the object acted on, in that app.": "ИД на објектот на кој се однесува дејството, во таа апликација.",
+        "When the act was performed.": "Кога е извршено дејството."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

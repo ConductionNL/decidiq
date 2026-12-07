@@ -4933,7 +4933,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Com van acabar les rondes i com es van repartir els vots.",
         "Where meetings stand, how they are held, and who turned up.": "En quin punt són les reunions, com se celebren i qui hi va assistir.",
         "Who spoke, for how long, and how engaged the room was.": "Qui va parlar, durant quant de temps i fins a quin punt la sala hi participava.",
-        "Transcript not found.": "No s'ha trobat la transcripció."
+        "Transcript not found.": "No s'ha trobat la transcripció.",
+        "Amount": "Import",
+        "Authority use": "Ús d'una competència",
+        "The Nextcloud account that performed the act.": "El compte de Nextcloud que va dur a terme l'acte.",
+        "The act key, as the asking app names it.": "La clau de l'acte, tal com l'anomena l'aplicació sol·licitant.",
+        "The amount in euro, when the act had one.": "L'import en euros, si l'acte en tenia.",
+        "The app the subject lives in.": "L'aplicació on es troba l'assumpte.",
+        "The delegation that authorised the act.": "La delegació que va autoritzar l'acte.",
+        "The id of the object acted on, in that app.": "L'identificador de l'objecte afectat, en aquesta aplicació.",
+        "When the act was performed.": "Quan es va dur a terme l'acte."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5013,7 +5013,16 @@
         "The person forwarding the motion was not found.": "Aloitetta eteenpäin lähettävää henkilöä ei löytynyt.",
         "This amendment carries no replacement text.": "Tämä muutosehdotus ei sisällä korvaavaa tekstiä.",
         "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä.",
-        "Transcript not found.": "Litteraattia ei löytynyt."
+        "Transcript not found.": "Litteraattia ei löytynyt.",
+        "Amount": "Summa",
+        "Authority use": "Toimivallan käyttö",
+        "The Nextcloud account that performed the act.": "Nextcloud-tili, joka suoritti toimen.",
+        "The act key, as the asking app names it.": "Toimen avain, kuten pyytävä sovellus sen nimeää.",
+        "The amount in euro, when the act had one.": "Summa euroina, jos toimella oli sellainen.",
+        "The app the subject lives in.": "Sovellus, jossa kohde on.",
+        "The delegation that authorised the act.": "Delegointi, joka salli toimen.",
+        "The id of the object acted on, in that app.": "Kohteena olleen objektin tunniste kyseisessä sovelluksessa.",
+        "When the act was performed.": "Milloin toimi suoritettiin."
     },
     "plurals": null
 }

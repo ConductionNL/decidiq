@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "La personne qui transmet la motion est introuvable.",
         "This amendment carries no replacement text.": "Cet amendement ne contient aucun texte de remplacement.",
         "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion.",
-        "Transcript not found.": "Transcription introuvable."
+        "Transcript not found.": "Transcription introuvable.",
+        "Amount": "Montant",
+        "Authority use": "Utilisation d'une compétence",
+        "The Nextcloud account that performed the act.": "Le compte Nextcloud qui a accompli l'acte.",
+        "The act key, as the asking app names it.": "La clé de l'acte, telle que l'application demandeuse la nomme.",
+        "The amount in euro, when the act had one.": "Le montant en euros, si l'acte en avait un.",
+        "The app the subject lives in.": "L'application dans laquelle se trouve le sujet.",
+        "The delegation that authorised the act.": "La délégation qui a autorisé l'acte.",
+        "The id of the object acted on, in that app.": "L'identifiant de l'objet concerné, dans cette application.",
+        "When the act was performed.": "Quand l'acte a été accompli."
     },
     "nplurals=2; plural=(n > 1);"
 )

@@ -5032,7 +5032,16 @@
         "How rounds ended, and how the votes fell.": "Jak kola skončila a jak padly hlasy.",
         "Where meetings stand, how they are held, and who turned up.": "V jakém stavu jsou schůze, jak se konají a kdo přišel.",
         "Who spoke, for how long, and how engaged the room was.": "Kdo mluvil, jak dlouho a jak zapojený byl sál.",
-        "Transcript not found.": "Přepis nebyl nalezen."
+        "Transcript not found.": "Přepis nebyl nalezen.",
+        "Amount": "Částka",
+        "Authority use": "Použití oprávnění",
+        "The Nextcloud account that performed the act.": "Účet Nextcloud, který úkon provedl.",
+        "The act key, as the asking app names it.": "Klíč úkonu, jak jej nazývá dotazující se aplikace.",
+        "The amount in euro, when the act had one.": "Částka v eurech, pokud úkon nějakou měl.",
+        "The app the subject lives in.": "Aplikace, ve které se předmět nachází.",
+        "The delegation that authorised the act.": "Pověření, které úkon povolilo.",
+        "The id of the object acted on, in that app.": "ID objektu, kterého se úkon týkal, v dané aplikaci.",
+        "When the act was performed.": "Kdy byl úkon proveden."
     },
     "plurals": null
 }

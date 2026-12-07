@@ -5007,7 +5007,16 @@
         "How rounds ended, and how the votes fell.": "Wéi d'Ronnen opgehalen hunn a wéi d'Stëmme gefall sinn.",
         "Where meetings stand, how they are held, and who turned up.": "Wou d'Sëtzunge stinn, wéi se ofgehale ginn a wien erschénge gouf.",
         "Who spoke, for how long, and how engaged the room was.": "Wien geschwat huet, wéi laang a wéi engagéiert de Sall war.",
-        "Transcript not found.": "Transkript net fonnt."
+        "Transcript not found.": "Transkript net fonnt.",
+        "Amount": "Betrag",
+        "Authority use": "Notzung vun enger Befugnis",
+        "The Nextcloud account that performed the act.": "De Nextcloud-Kont, deen d'Handlung virgeholl huet.",
+        "The act key, as the asking app names it.": "De Schlëssel vun der Handlung, sou wéi déi ufroend App en nennt.",
+        "The amount in euro, when the act had one.": "De Betrag an Euro, wann d'Handlung een hat.",
+        "The app the subject lives in.": "D'App, an där de Sujet steet.",
+        "The delegation that authorised the act.": "D'Delegatioun, déi d'Handlung erlaabt huet.",
+        "The id of the object acted on, in that app.": "D'ID vum Objet, op deen d'Handlung sech bezunn huet, an där App.",
+        "When the act was performed.": "Wéini d'Handlung virgeholl gouf."
     },
     "plurals": null
 }

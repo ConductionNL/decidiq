@@ -5032,7 +5032,16 @@
         "How rounds ended, and how the votes fell.": "Како су кругови завршени и како су пали гласови.",
         "Where meetings stand, how they are held, and who turned up.": "Где су седнице, како се одржавају и ко се појавио.",
         "Who spoke, for how long, and how engaged the room was.": "Ко је говорио, колико дуго и колико је сала била ангажована.",
-        "Transcript not found.": "Транскрипт није пронађен."
+        "Transcript not found.": "Транскрипт није пронађен.",
+        "Amount": "Износ",
+        "Authority use": "Коришћење овлашћења",
+        "The Nextcloud account that performed the act.": "Nextcloud налог који је извршио радњу.",
+        "The act key, as the asking app names it.": "Кључ радње, како га назива апликација која пита.",
+        "The amount in euro, when the act had one.": "Износ у еврима, ако га је радња имала.",
+        "The app the subject lives in.": "Апликација у којој се налази предмет.",
+        "The delegation that authorised the act.": "Пренос овлашћења који је дозволио радњу.",
+        "The id of the object acted on, in that app.": "ИД објекта на који се радња односи, у тој апликацији.",
+        "When the act was performed.": "Када је радња извршена."
     },
     "plurals": null
 }

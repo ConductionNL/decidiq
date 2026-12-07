@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
         "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga.",
-        "Transcript not found.": "Transkript nije pronađen."
+        "Transcript not found.": "Transkript nije pronađen.",
+        "Amount": "Iznos",
+        "Authority use": "Korištenje ovlasti",
+        "The Nextcloud account that performed the act.": "Nextcloud račun koji je izvršio radnju.",
+        "The act key, as the asking app names it.": "Ključ radnje, kako ga naziva aplikacija koja pita.",
+        "The amount in euro, when the act had one.": "Iznos u eurima, ako ga je radnja imala.",
+        "The app the subject lives in.": "Aplikacija u kojoj se nalazi predmet.",
+        "The delegation that authorised the act.": "Delegiranje koje je dopustilo radnju.",
+        "The id of the object acted on, in that app.": "ID objekta na koji se radnja odnosi, u toj aplikaciji.",
+        "When the act was performed.": "Kada je radnja izvršena."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

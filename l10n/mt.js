@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Il-persuna li qed tgħaddi l-mozzjoni ma nstabitx.",
         "This amendment carries no replacement text.": "Dan l-emenda ma fiha l-ebda test ta' sostituzzjoni.",
         "The passage this amendment replaces does not occur in the motion text.": "Is-silta li din l-emenda tissostitwixxi ma tidhirx fit-test tal-mozzjoni.",
-        "Transcript not found.": "It-traskrizzjoni ma nstabitx."
+        "Transcript not found.": "It-traskrizzjoni ma nstabitx.",
+        "Amount": "Ammont",
+        "Authority use": "Użu ta' awtorità",
+        "The Nextcloud account that performed the act.": "Il-kont Nextcloud li wettaq l-att.",
+        "The act key, as the asking app names it.": "Iċ-ċavetta tal-att, kif issejħilha l-app li qed tistaqsi.",
+        "The amount in euro, when the act had one.": "L-ammont f'euro, jekk l-att kellu wieħed.",
+        "The app the subject lives in.": "L-app li fiha jinsab is-suġġett.",
+        "The delegation that authorised the act.": "Id-delega li awtorizzat l-att.",
+        "The id of the object acted on, in that app.": "L-ID tal-oġġett li fuqu sar l-att, f'dik l-app.",
+        "When the act was performed.": "Meta twettaq l-att."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

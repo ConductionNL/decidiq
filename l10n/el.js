@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Το πρόσωπο που διαβιβάζει την πρόταση δεν βρέθηκε.",
         "This amendment carries no replacement text.": "Αυτή η τροπολογία δεν περιέχει κείμενο αντικατάστασης.",
         "The passage this amendment replaces does not occur in the motion text.": "Το απόσπασμα που αντικαθιστά αυτή η τροπολογία δεν υπάρχει στο κείμενο της πρότασης.",
-        "Transcript not found.": "Η απομαγνητοφώνηση δεν βρέθηκε."
+        "Transcript not found.": "Η απομαγνητοφώνηση δεν βρέθηκε.",
+        "Amount": "Ποσό",
+        "Authority use": "Χρήση αρμοδιότητας",
+        "The Nextcloud account that performed the act.": "Ο λογαριασμός Nextcloud που εκτέλεσε την πράξη.",
+        "The act key, as the asking app names it.": "Το κλειδί της πράξης, όπως το ονομάζει η εφαρμογή που ρωτά.",
+        "The amount in euro, when the act had one.": "Το ποσό σε ευρώ, αν η πράξη είχε ποσό.",
+        "The app the subject lives in.": "Η εφαρμογή στην οποία βρίσκεται το αντικείμενο.",
+        "The delegation that authorised the act.": "Η μεταβίβαση που επέτρεψε την πράξη.",
+        "The id of the object acted on, in that app.": "Το αναγνωριστικό του αντικειμένου της πράξης, σε εκείνη την εφαρμογή.",
+        "When the act was performed.": "Πότε εκτελέστηκε η πράξη."
     },
     "nplurals=2; plural=(n != 1);"
 )

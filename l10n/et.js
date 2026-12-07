@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Ettepanekut edastavat isikut ei leitud.",
         "This amendment carries no replacement text.": "See muudatusettepanek ei sisalda asendusteksti.",
         "The passage this amendment replaces does not occur in the motion text.": "Lõiku, mille see muudatusettepanek asendab, ettepaneku tekstis ei esine.",
-        "Transcript not found.": "Transkriptsiooni ei leitud."
+        "Transcript not found.": "Transkriptsiooni ei leitud.",
+        "Amount": "Summa",
+        "Authority use": "Volituse kasutamine",
+        "The Nextcloud account that performed the act.": "Nextcloudi konto, mis toimingu tegi.",
+        "The act key, as the asking app names it.": "Toimingu võti, nagu küsiv rakendus seda nimetab.",
+        "The amount in euro, when the act had one.": "Summa eurodes, kui toimingul see oli.",
+        "The app the subject lives in.": "Rakendus, milles teema asub.",
+        "The delegation that authorised the act.": "Delegeerimine, mis toimingu lubas.",
+        "The id of the object acted on, in that app.": "Toimingu objekti ID selles rakenduses.",
+        "When the act was performed.": "Millal toiming tehti."
     },
     "nplurals=2; plural=(n != 1);"
 )

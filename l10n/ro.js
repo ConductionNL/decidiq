@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Persoana care transmite moțiunea nu a fost găsită.",
         "This amendment carries no replacement text.": "Acest amendament nu conține text de înlocuire.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii.",
-        "Transcript not found.": "Transcrierea nu a fost găsită."
+        "Transcript not found.": "Transcrierea nu a fost găsită.",
+        "Amount": "Sumă",
+        "Authority use": "Utilizarea unei competențe",
+        "The Nextcloud account that performed the act.": "Contul Nextcloud care a efectuat actul.",
+        "The act key, as the asking app names it.": "Cheia actului, așa cum o numește aplicația solicitantă.",
+        "The amount in euro, when the act had one.": "Suma în euro, dacă actul avea una.",
+        "The app the subject lives in.": "Aplicația în care se află subiectul.",
+        "The delegation that authorised the act.": "Delegarea care a autorizat actul.",
+        "The id of the object acted on, in that app.": "ID-ul obiectului vizat, în acea aplicație.",
+        "When the act was performed.": "Când a fost efectuat actul."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

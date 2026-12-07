@@ -4910,7 +4910,16 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Co che las rundas èn sa terminadas e co che las vuschs èn idas.",
         "Where meetings stand, how they are held, and who turned up.": "Nua che las radunanzas stattan, co ch'ellas vegnan tegnidas e tgi ch'è cumparì.",
         "Who spoke, for how long, and how engaged the room was.": "Tgi che ha discurrì, quant ditg e quant engaschada che la sala era.",
-        "Transcript not found.": "Transcripziun betg chattada."
+        "Transcript not found.": "Transcripziun betg chattada.",
+        "Amount": "Import",
+        "Authority use": "Utilisaziun d'ina cumpetenza",
+        "The Nextcloud account that performed the act.": "Il conto Nextcloud che ha fatg l'act.",
+        "The act key, as the asking app names it.": "La clav da l'act, sco che l'app che dumonda la numna.",
+        "The amount in euro, when the act had one.": "L'import en euros, sch'il act aveva in.",
+        "The app the subject lives in.": "L'app en la quala sa chatta l'object.",
+        "The delegation that authorised the act.": "La delegaziun che ha permess l'act.",
+        "The id of the object acted on, in that app.": "L'ID da l'object da l'act, en quella app.",
+        "When the act was performed.": "Cura che l'act è vegnì fatg."
     },
     "nplurals=1; plural=0;"
 )

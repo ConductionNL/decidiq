@@ -4939,7 +4939,16 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Die Person, die den Antrag weiterleitet, wurde nicht gefunden.",
         "This amendment carries no replacement text.": "Dieser Änderungsantrag enthält keinen Ersatztext.",
         "The passage this amendment replaces does not occur in the motion text.": "Die Passage, die dieser Änderungsantrag ersetzt, kommt im Text des Antrags nicht vor.",
-        "Transcript not found.": "Transkript nicht gefunden."
+        "Transcript not found.": "Transkript nicht gefunden.",
+        "Amount": "Betrag",
+        "Authority use": "Nutzung einer Befugnis",
+        "The Nextcloud account that performed the act.": "Das Nextcloud-Konto, das die Handlung vorgenommen hat.",
+        "The act key, as the asking app names it.": "Der Schlüssel der Handlung, wie die anfragende App sie nennt.",
+        "The amount in euro, when the act had one.": "Der Betrag in Euro, falls die Handlung einen hatte.",
+        "The app the subject lives in.": "Die App, in der sich der Gegenstand befindet.",
+        "The delegation that authorised the act.": "Die Übertragung, die die Handlung erlaubt hat.",
+        "The id of the object acted on, in that app.": "Die ID des Objekts, auf das sich die Handlung bezog, in dieser App.",
+        "When the act was performed.": "Wann die Handlung vorgenommen wurde."
     },
     "nplurals=2; plural=(n != 1);"
 )

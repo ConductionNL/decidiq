@@ -5383,7 +5383,16 @@
         "The person forwarding the motion was not found.": "De persoon die de motie doorstuurt is niet gevonden.",
         "This amendment carries no replacement text.": "Dit amendement bevat geen vervangende tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie.",
-        "Transcript not found.": "Transcript niet gevonden."
+        "Transcript not found.": "Transcript niet gevonden.",
+        "Amount": "Bedrag",
+        "Authority use": "Gebruik van bevoegdheid",
+        "The Nextcloud account that performed the act.": "Het Nextcloud-account dat de handeling verrichtte.",
+        "The act key, as the asking app names it.": "De sleutel van de handeling, zoals de vragende app die noemt.",
+        "The amount in euro, when the act had one.": "Het bedrag in euro, als de handeling er een had.",
+        "The app the subject lives in.": "De app waarin het onderwerp staat.",
+        "The delegation that authorised the act.": "De toedeling die de handeling toestond.",
+        "The id of the object acted on, in that app.": "Het id van het object waarop gehandeld is, in die app.",
+        "When the act was performed.": "Wanneer de handeling verricht is."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
