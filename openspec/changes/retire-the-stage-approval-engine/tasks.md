@@ -12,7 +12,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 ## 2. The cross-app seam on the flow
 
 - [ ] 2.1 `ApprovalRouteCommandService` hold/start/record (REQ-ARE-002..004) go through `ApprovalRouteFlowStarter` and OpenRegister task actions; the command and answer shapes stay. **Acceptance:** the existing seam tests pass unchanged against the flow path.
-- [ ] 2.2 `ApprovalRouteConcludedEvent` is raised once from the run's end (approved, rejected, returned, ended-at-intake) (REQ-ARE-006, REQ-PRR-005).
+- [x] 2.2 `ApprovalRouteConcludedEvent` is raised once from the run's end (approved, rejected, returned, ended-at-intake) (REQ-ARE-006, REQ-PRR-005).
+  - Built: `ApprovalRunEndedListener` on OpenRegister's `FlowRunTerminalEvent` (registered with the flow nodes, only when OpenRegister has the event) hands the run to `ApprovalRouteConclusionAnnouncer::announceRunEnded()`, which reads the run's subject (`ApprovalFlowGateway::approvalRunSubject()`), takes the outcome of the run's last concluded step (`niet-ontvankelijk` is `ended-at-intake`), the run's steps as the action trail, and the route's producer and reference. OpenRegister may dispatch the terminal event more than once per run, so a per-run app-config marker makes the announcement once-only. A route on a flow has no stage rows, so `announceIfConcluded()` stays silent for it. Live 7 Dec: a dossiq-sourced route sent on a decision, its task completed by the assignee: one event, `approved`, actor `lid`, correlation id the route's external reference, clearance `cleared: true` (before the marker the same run announced twice).
 
 ## 3. Parafering on tasks
 

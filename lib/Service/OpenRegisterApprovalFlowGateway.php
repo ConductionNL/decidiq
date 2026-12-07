@@ -251,6 +251,35 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end routeTasksOn()
 
 	/**
+	 * The subject of an approval-route run, or null for any other run.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return array{subject: string, schema: string, flow: string}|null The run's subject, its schema and its flow's name.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function approvalRunSubject(string $run): ?array {
+		if (trim($run) === '' || class_exists(self::RUN_MAPPER) === false) {
+			return null;
+		}
+
+		$flow = $this->flowNameOfRun(run: $run);
+		if (str_starts_with($flow, ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+			return null;
+		}
+
+		$found   = $this->service(name: self::RUN_MAPPER)->findByUuid($run);
+		$subject = (string)$found->getSubjectUuid();
+		if ($subject === '') {
+			return null;
+		}
+
+		return ['subject' => $subject, 'schema' => (string)$found->getSubjectSchema(), 'flow' => $flow];
+	}//end approvalRunSubject()
+
+	/**
 	 * A task's moment as ISO 8601, or '' when it has none.
 	 *
 	 * @param mixed $value The getter's value.

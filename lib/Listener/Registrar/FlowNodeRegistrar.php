@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Listener\Registrar;
 use OCA\Decidiq\AppInfo\OpenRegisterAutoloader;
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Flow\DecidiqFlowNodeListener;
+use OCA\Decidiq\Listener\ApprovalRunEndedListener;
 use OCA\Decidiq\Listener\FlowDecisionConcludedListener;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -83,6 +84,15 @@ class FlowNodeRegistrar {
 
 		$context->registerEventListener(event: RegisterFlowNodesEvent::class, listener: DecidiqFlowNodeListener::class);
 		$context->registerEventListener(event: DecisionConcludedEvent::class, listener: FlowDecisionConcludedListener::class);
+
+		// A route that ran as a flow concludes when its run ends, once, whoever
+		// completed the last task (retire-the-stage-approval-engine 2.2).
+		if (class_exists('OCA\\OpenRegister\\Event\\FlowRunTerminalEvent') === true) {
+			$context->registerEventListener(
+				event: 'OCA\\OpenRegister\\Event\\FlowRunTerminalEvent',
+				listener: ApprovalRunEndedListener::class
+			);
+		}
 
 		// Typed flow principals (8.1): a step may name `{type: 'position', id}`,
 		// answered by whoever holds that position today. By name: an engine

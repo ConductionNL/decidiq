@@ -103,4 +103,15 @@ interface ApprovalFlowGateway {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function routeTasksOn(string $subject): array;
+
+	/**
+	 * The subject of an approval-route run, or null for any other run.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return array{subject: string, schema: string, flow: string}|null The run's subject, its schema and its flow's name.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function approvalRunSubject(string $run): ?array;
 }//end interface

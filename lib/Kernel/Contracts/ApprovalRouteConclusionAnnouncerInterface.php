@@ -57,4 +57,18 @@ interface ApprovalRouteConclusionAnnouncerInterface {
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
 	 */
 	public function announceIfConcluded(string $subject, string $correlationId = ''): void;
+
+	/**
+	 * Announce the conclusion of an approval route that ran as a flow, when its run ended.
+	 *
+	 * Called once per run, from OpenRegister's run-terminal event, whoever
+	 * completed the last task. Never throws, for the same reason as above.
+	 *
+	 * @param string $run The run's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function announceRunEnded(string $run): void;
 }//end interface
