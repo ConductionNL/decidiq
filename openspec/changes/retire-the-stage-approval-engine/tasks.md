@@ -4,7 +4,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 1. Every send compiles
 
-- [x] 1.1 `ApprovalRouteController::runsAsFlow()` returns true for every route and subject; an ad-hoc route (`origin: adhoc`) compiles with each nominated person assigned on their step's task (`ApprovalNomination` feeds the compiler, not `heldRouteFrom`). **Acceptance:** a test sends an ad-hoc route for a decision and for an agenda item and asserts one run each and no `approval-stage` row.
+- [ ] 1.1 `ApprovalRouteController::runsAsFlow()` returns true for every route and subject; an ad-hoc route (`origin: adhoc`) compiles with each nominated person assigned on their step's task (`ApprovalNomination` feeds the compiler, not `heldRouteFrom`). **Acceptance:** a test sends an ad-hoc route for a decision and for an agenda item and asserts one run each and no `approval-stage` row.
+  - Built (#2813): `ApprovalRouteFlowStarter::send()` runs any route on any subject (acceptance test at the starter, `ApprovalRouteFlowStarterSendTest`). Not yet switched on in the controller (`sendsAsFlow()`): the approval-chain leaf and the clearance answer read stage rows and the route tab finds a run through `approvalRoute`, so ad-hoc routes and non-decision subjects stay on the old engine until 5.2 and 7.1 read the run; then `sendsAsFlow()` becomes `flows !== null` and this box closes.
 - [x] 1.2 `ApprovalRouteFlowCompiler` writes route fields only where the run subject's schema declares them; a subject without them gets none. **Acceptance:** compiler test with an agenda-item subject.
 
 ## 2. The cross-app seam on the flow

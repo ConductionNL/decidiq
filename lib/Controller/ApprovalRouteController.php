@@ -113,10 +113,10 @@ class ApprovalRouteController extends Controller {
 
 			// Held or instantiated, depending on the route's origin. See
 			// stagesFor() for why an adhoc route writes no template row.
-			// Every route runs as a flow: template or ad-hoc, on any subject. The
-			// nominees and who named them come from the request and the session,
-			// never from the route body (REQ-DWP-009).
-			if ($this->flows !== null) {
+			// A template route on a decision runs as a flow; the nominees and who
+			// named them come from the request and the session, never from the
+			// route body (REQ-DWP-009). See sendsAsFlow() for what still waits.
+			if ($this->sendsAsFlow(route: $route, subjectSchema: $subjectSchema) === true) {
 				$started = $this->flows->send(
 					route: $route,
 					request: [
@@ -146,6 +146,29 @@ class ApprovalRouteController extends Controller {
 
 		return new JSONResponse(['stages' => $stages], Http::STATUS_CREATED);
 	}//end instantiate()
+
+	/**
+	 * Whether this send runs as a flow now.
+	 *
+	 * The flow starter runs any route on any subject
+	 * (retire-the-stage-approval-engine 1.1), but what reads a route back does
+	 * not follow yet: the approval-chain leaf and the clearance answer read stage
+	 * rows, and the route tab finds a run through the decision's `approvalRoute`.
+	 * So until they read the run (tasks 5.2 and 7.1), an ad-hoc route and a route
+	 * on anything but a decision stay on the old engine, where they are seen.
+	 *
+	 * @param array<string, mixed> $route         The route as the caller sent it.
+	 * @param string               $subjectSchema The subject's schema slug.
+	 *
+	 * @return bool True when the send starts a flow run.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	private function sendsAsFlow(array $route, string $subjectSchema): bool {
+		return $this->flows !== null
+			&& $subjectSchema === 'decision'
+			&& (string)($route['origin'] ?? '') !== 'adhoc';
+	}//end sendsAsFlow()
 
 	/**
 	 * The stages this route produces, held or instantiated.
