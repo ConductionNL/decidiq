@@ -49,6 +49,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const TASK_MAPPER     = 'OCA\\OpenRegister\\Db\\TaskMapper';
 	private const RUN_MAPPER      = 'OCA\\OpenRegister\\Db\\FlowRunMapper';
 	private const FLOW_MAPPER     = 'OCA\\OpenRegister\\Db\\FlowMapper';
+	private const COMPLETION      = 'OCA\\OpenRegister\\Service\\Task\\TaskFormCompletionInterface';
+	private const COMPLETION_REQ  = 'OCA\\OpenRegister\\Service\\Task\\FormCompletionRequest';
+	private const TASK_ANSWER     = 'OCA\\OpenRegister\\Service\\Task\\TaskAnswer';
 
 	/**
 	 * The run states this gateway reads back from its first pass.
@@ -244,6 +247,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				'comment'   => (string)$task->getComment(),
 				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
 				'createdAt' => self::moment(value: $task->getCreated()),
+				'candidates' => array_values(array_map('strval', (array)($task->getCandidateUsers() ?? []))),
 			];
 		}//end foreach
 
@@ -278,6 +282,41 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		return ['subject' => $subject, 'schema' => (string)$found->getSubjectSchema(), 'flow' => $flow];
 	}//end approvalRunSubject()
+
+	/**
+	 * Complete a step task as a named person, the way the task inbox completes it.
+	 *
+	 * @param string               $task    The task's uuid.
+	 * @param string               $outcome The outcome.
+	 * @param string               $comment The reason.
+	 * @param array<string, mixed> $answers Form answers, such as `returnToStep`.
+	 * @param string               $actor   Who completes it.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the completion.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function completeTask(string $task, string $outcome, string $comment, array $answers, string $actor): void {
+		$answerClass  = $this->optionsClass(name: self::TASK_ANSWER);
+		$requestClass = $this->optionsClass(name: self::COMPLETION_REQ);
+
+		$comment = trim($comment);
+		if ($comment === '') {
+			$comment = null;
+		}
+
+		$this->service(name: self::COMPLETION)->complete(
+			new $requestClass(
+				uuid: $task,
+				answer: new $answerClass(outcome: $outcome, resultText: null, comment: $comment),
+				data: $answers
+			),
+			$actor
+		);
+	}//end completeTask()
 
 	/**
 	 * A task's moment as ISO 8601, or '' when it has none.
