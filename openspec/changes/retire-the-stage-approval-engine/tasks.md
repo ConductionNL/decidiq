@@ -29,8 +29,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 6. Dropped on purpose (spec deltas)
 
-- [ ] 6.1 REQ-DWP-003 (grant goes stale when its basis changes) is removed from `decision-as-a-walked-process`; `approvalBasis` stays on the schema as unused history.
-- [ ] 6.2 approval-routes REQ-AR-012/013 (approver found from the organisation, decided-no row rou-02) and REQ-AR-015..017 (declared meaning of silence, decided-no row rou-03, decided 28 Sep 2026) are removed; REQ-AR-014 (an unconcluded required route blocks clearance) stays and is met by 5.2.
+- [x] 6.1 REQ-DWP-003 (grant goes stale when its basis changes) is removed from `decision-as-a-walked-process`; `approvalBasis` stays on the schema as unused history.
+- [x] 6.2 approval-routes REQ-AR-012/013 (approver found from the organisation, decided-no row rou-02) and REQ-AR-015..017 (declared meaning of silence, decided-no row rou-03, decided 28 Sep 2026) are removed; REQ-AR-014 (an unconcluded required route blocks clearance) stays and is met by 5.2.
 
 ## 7. Route tab and integrations
 
