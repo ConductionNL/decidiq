@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} заседание(й) превысило запланированное время",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} состояние","{count} состояния","{count} состояний"],
+        "_{count} decision_::_{count} decisions_": ["{count} решение","{count} решения","{count} решений"],
         "{count} state": "{count} состояние",
         "{count} states": "{count} состояний",
         "_{count} transition_::_{count} transitions_": ["{count} переход","{count} перехода","{count} переходов"],

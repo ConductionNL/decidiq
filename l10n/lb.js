@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} geschéckt, {failed} feelgeschloen, {pending} waarden",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} Zoustand","{count} Zoustänn"],
+        "_{count} decision_::_{count} decisions_": ["{count} Decisioun","{count} Decisiounen"],
         "{count} state": "{count} Zoustand",
         "{count} states": "{count} Zoustänn",
         "_{count} transition_::_{count} transitions_": ["{count} Iwwergang","{count} Iwwergäng"],

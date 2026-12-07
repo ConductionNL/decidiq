@@ -1088,6 +1088,11 @@
             "{count} stāvoklis",
             "{count} stāvokļi"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} lēmumu",
+            "{count} lēmums",
+            "{count} lēmumi"
+        ],
         "{count} state": "{count} stāvoklis",
         "{count} states": "{count} stāvokļi",
         "_{count} transition_::_{count} transitions_": [

@@ -1081,6 +1081,10 @@
             "{count} състояние",
             "{count} състояния"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} решение",
+            "{count} решения"
+        ],
         "{count} state": "{count} състояние",
         "{count} states": "{count} състояния",
         "_{count} transition_::_{count} transitions_": [

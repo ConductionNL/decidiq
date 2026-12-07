@@ -1095,6 +1095,12 @@
             "{count} stati",
             "{count} stati"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} deċiżjoni",
+            "{count} deċiżjonijiet",
+            "{count} deċiżjoni",
+            "{count} deċiżjoni"
+        ],
         "{count} state": "{count} stat",
         "{count} states": "{count} stati",
         "_{count} transition_::_{count} transitions_": [

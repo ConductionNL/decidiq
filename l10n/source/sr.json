@@ -3054,6 +3054,11 @@
             "{count} стања",
             "{count} стања"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} одлука",
+            "{count} одлуке",
+            "{count} одлука"
+        ],
         "{count} state": "{count} стање",
         "{count} states": "{count} стања",
         "_{count} transition_::_{count} transitions_": [

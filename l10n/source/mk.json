@@ -3042,6 +3042,10 @@
             "{count} состојба",
             "{count} состојби"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} одлука",
+            "{count} одлуки"
+        ],
         "{count} state": "{count} состојба",
         "{count} states": "{count} состојби",
         "_{count} transition_::_{count} transitions_": [

@@ -1081,6 +1081,10 @@
             "{count} κατάσταση",
             "{count} καταστάσεις"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} απόφαση",
+            "{count} αποφάσεις"
+        ],
         "{count} state": "{count} κατάσταση",
         "{count} states": "{count} καταστάσεις",
         "_{count} transition_::_{count} transitions_": [

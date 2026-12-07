@@ -1088,6 +1088,11 @@
             "{count} stări",
             "{count} de stări"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} decizie",
+            "{count} decizii",
+            "{count} de decizii"
+        ],
         "{count} state": "{count} stare",
         "{count} states": "{count} stări",
         "_{count} transition_::_{count} transitions_": [

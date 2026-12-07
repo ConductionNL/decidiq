@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "Odesláno {sent}, selhalo {failed}, čeká {pending}",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stav","{count} stavy","{count} stavů"],
+        "_{count} decision_::_{count} decisions_": ["{count} rozhodnutí","{count} rozhodnutí","{count} rozhodnutí"],
         "{count} state": "{count} stav",
         "{count} states": "{count} stavů",
         "_{count} transition_::_{count} transitions_": ["{count} přechod","{count} přechody","{count} přechodů"],

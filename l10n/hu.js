@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} ülés túllépte az ütemezett időt",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} állapot","{count} állapot"],
+        "_{count} decision_::_{count} decisions_": ["{count} határozat","{count} határozat"],
         "{count} state": "{count} állapot",
         "{count} states": "{count} állapot",
         "_{count} transition_::_{count} transitions_": ["{count} átmenet","{count} átmenet"],

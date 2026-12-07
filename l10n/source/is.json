@@ -1081,6 +1081,10 @@
             "{count} staða",
             "{count} stöður"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} ákvörðun",
+            "{count} ákvarðanir"
+        ],
         "{count} state": "{count} staða",
         "{count} states": "{count} stöður",
         "_{count} transition_::_{count} transitions_": [

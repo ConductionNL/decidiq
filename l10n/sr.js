@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "Послато {sent}, неуспешно {failed}, чека {pending}",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} стање","{count} стања","{count} стања"],
+        "_{count} decision_::_{count} decisions_": ["{count} одлука","{count} одлуке","{count} одлука"],
         "{count} state": "{count} стање",
         "{count} states": "{count} стања",
         "_{count} transition_::_{count} transitions_": ["{count} прелаз","{count} прелаза","{count} прелаза"],

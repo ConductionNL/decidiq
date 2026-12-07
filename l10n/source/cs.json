@@ -3054,6 +3054,11 @@
             "{count} stavy",
             "{count} stavů"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} rozhodnutí",
+            "{count} rozhodnutí",
+            "{count} rozhodnutí"
+        ],
         "{count} state": "{count} stav",
         "{count} states": "{count} stavů",
         "_{count} transition_::_{count} transitions_": [

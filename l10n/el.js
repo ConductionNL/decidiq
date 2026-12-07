@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} συνεδρίαση/συνεδριάσεις υπερέβη/αν τον προγραμματισμένο χρόνο",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} κατάσταση","{count} καταστάσεις"],
+        "_{count} decision_::_{count} decisions_": ["{count} απόφαση","{count} αποφάσεις"],
         "{count} state": "{count} κατάσταση",
         "{count} states": "{count} καταστάσεις",
         "_{count} transition_::_{count} transitions_": ["{count} μετάβαση","{count} μεταβάσεις"],

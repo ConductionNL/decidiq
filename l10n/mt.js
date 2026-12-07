@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} laqgħa/laqgħat qabżet/qabżu l-ħin skedat",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stat","{count} stati","{count} stati","{count} stati"],
+        "_{count} decision_::_{count} decisions_": ["{count} deċiżjoni","{count} deċiżjonijiet","{count} deċiżjoni","{count} deċiżjoni"],
         "{count} state": "{count} stat",
         "{count} states": "{count} stati",
         "_{count} transition_::_{count} transitions_": ["{count} tranżizzjoni","{count} tranżizzjonijiet","{count} tranżizzjonijiet","{count} tranżizzjonijiet"],

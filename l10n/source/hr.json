@@ -1088,6 +1088,11 @@
             "{count} stanja",
             "{count} stanja"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} odluka",
+            "{count} odluke",
+            "{count} odluka"
+        ],
         "{count} state": "{count} stanje",
         "{count} states": "{count} stanja",
         "_{count} transition_::_{count} transitions_": [

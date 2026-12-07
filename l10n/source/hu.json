@@ -1081,6 +1081,10 @@
             "{count} állapot",
             "{count} állapot"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} határozat",
+            "{count} határozat"
+        ],
         "{count} state": "{count} állapot",
         "{count} states": "{count} állapot",
         "_{count} transition_::_{count} transitions_": [

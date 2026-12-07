@@ -3066,6 +3066,12 @@
             "{count} stanja",
             "{count} stanj"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} odločitev",
+            "{count} odločitvi",
+            "{count} odločitve",
+            "{count} odločitev"
+        ],
         "{count} state": "{count} stanje",
         "{count} states": "{count} stanj",
         "_{count} transition_::_{count} transitions_": [

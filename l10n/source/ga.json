@@ -1088,6 +1088,11 @@
             "{count} staid",
             "{count} staid"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} cinneadh",
+            "{count} cinneadh",
+            "{count} cinneadh"
+        ],
         "{count} state": "{count} staid",
         "{count} states": "{count} staid",
         "_{count} transition_::_{count} transitions_": [

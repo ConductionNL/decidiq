@@ -1088,6 +1088,11 @@
             "{count} состояния",
             "{count} состояний"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} решение",
+            "{count} решения",
+            "{count} решений"
+        ],
         "{count} state": "{count} состояние",
         "{count} states": "{count} состояний",
         "_{count} transition_::_{count} transitions_": [

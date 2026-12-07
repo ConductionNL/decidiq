@@ -1081,6 +1081,10 @@
             "{count} gjendje",
             "{count} gjendje"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} vendim",
+            "{count} vendime"
+        ],
         "{count} state": "{count} gjendje",
         "{count} states": "{count} gjendje",
         "_{count} transition_::_{count} transitions_": [

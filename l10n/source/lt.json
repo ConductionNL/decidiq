@@ -1088,6 +1088,11 @@
             "{count} būsenos",
             "{count} būsenų"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} sprendimas",
+            "{count} sprendimai",
+            "{count} sprendimų"
+        ],
         "{count} state": "{count} būsena",
         "{count} states": "{count} būsenos",
         "_{count} transition_::_{count} transitions_": [

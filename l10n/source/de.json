@@ -1081,6 +1081,10 @@
             "{count} Zustand",
             "{count} Zustände"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} Beschluss",
+            "{count} Beschlüsse"
+        ],
         "{count} state": "{count} Zustand",
         "{count} states": "{count} Zustände",
         "_{count} transition_::_{count} transitions_": [
