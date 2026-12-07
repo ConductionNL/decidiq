@@ -31,7 +31,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @covers \OCA\Decidiq\Service\LegacyApprovalRoutes
  * @covers \OCA\Decidiq\Command\ApprovalRoutesLegacyCommand
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
  */
 class LegacyApprovalRoutesTest extends TestCase {
 

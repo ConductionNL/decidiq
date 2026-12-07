@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Stores, publishes and runs compiled approval routes in OpenRegister.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
 class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const FLOW_SERVICE    = 'OCA\\OpenRegister\\Service\\Flow\\FlowServiceInterface';
@@ -70,7 +70,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @return string The flow's uuid.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
 	public function publishedFlowFor(array $document): string {
 		$flows = $this->service(name: self::FLOW_SERVICE);
@@ -113,7 +113,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the run or its first pass fails.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 */
 	public function startRun(string $flowId, string $decision): string {
 		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);

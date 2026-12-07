@@ -257,7 +257,7 @@ function fetchDecisionStages(decisionId) {
  *
  * @param {string} runId The run.
  * @return {Promise<Array<object>>} The tasks.
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 async function fetchRunTasks(runId) {
 	const res = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {

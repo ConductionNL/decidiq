@@ -1,0 +1,45 @@
+# Tasks: retire-the-stage-approval-engine
+
+Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), delete the old approval engine now. Each port task below has a unit test that is red before and green after, against the real sibling classes; the delete (task 9) lands last, in its own PR.
+
+## 1. Every send compiles
+
+- [ ] 1.1 `ApprovalRouteController::runsAsFlow()` returns true for every route and subject; an ad-hoc route (`origin: adhoc`) compiles with each nominated person assigned on their step's task (`ApprovalNomination` feeds the compiler, not `heldRouteFrom`). **Acceptance:** a test sends an ad-hoc route for a decision and for an agenda item and asserts one run each and no `approval-stage` row.
+- [ ] 1.2 `ApprovalRouteFlowCompiler` writes route fields only where the run subject's schema declares them; a subject without them gets none. **Acceptance:** compiler test with an agenda-item subject.
+
+## 2. The cross-app seam on the flow
+
+- [ ] 2.1 `ApprovalRouteCommandService` hold/start/record (REQ-ARE-002..004) go through `ApprovalRouteFlowStarter` and OpenRegister task actions; the command and answer shapes stay. **Acceptance:** the existing seam tests pass unchanged against the flow path.
+- [ ] 2.2 `ApprovalRouteConcludedEvent` is raised once from the run's end (approved, rejected, returned, ended-at-intake) (REQ-ARE-006, REQ-PRR-005).
+
+## 3. Parafering on tasks
+
+- [ ] 3.1 The completing verb per stage type (REQ-PRR-001) is the task form's outcome set; the signer on turn completes without an update right on the subject (REQ-PRR-007).
+- [ ] 3.2 A mandated delegate is a candidate on the signing task, the same way the substitute is (REQ-PRR-002, REQ-RAS-002, REQ-ARF-006).
+
+## 4. Intake and committee steps
+
+- [ ] 4.1 An intake step compiles to a user task with `ontvankelijk`/`niet-ontvankelijk` and a `ground` answer; `niet-ontvankelijk` ends the run `ended-at-intake` and the verdict is written on the subject (REQ-DWP-004).
+- [ ] 4.2 A committee step places the subject on its body's agenda when the step's task opens (decision-as-a-walked-process, committee step).
+
+## 5. Thresholds and open approvals
+
+- [ ] 5.1 A full threshold (all of a parallel order) is the join; a partial threshold stays refused at save until OpenRegister offers it (`ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD`). Spec delta on REQ-DWP-002 says so.
+- [ ] 5.2 `OpenApprovalGuard` reads open approvals from the run's open tasks instead of active stages.
+
+## 6. Dropped on purpose (spec deltas)
+
+- [ ] 6.1 REQ-DWP-003 (grant goes stale when its basis changes) is removed from `decision-as-a-walked-process`; `approvalBasis` stays on the schema as unused history.
+- [ ] 6.2 approval-routes REQ-AR-012/013 (approver found from the organisation, decided-no row rou-02) and REQ-AR-015..017 (declared meaning of silence, decided-no row rou-03, decided 28 Sep 2026) are removed; REQ-AR-014 (an unconcluded required route blocks clearance) stays and is met by 5.2.
+
+## 7. Route tab and integrations
+
+- [ ] 7.1 `DecisionRouteTab.vue`, `approvalChainLink.js` and `decisionCard.js` read the run only; a decision that still has stage rows shows them read-only as history.
+
+## 8. Docs
+
+- [ ] 8.1 `docs/Features/approval-routes.md` describes the flow engine only.
+
+## 9. Delete the old engine (own PR, after 1-7)
+
+- [ ] 9.1 Delete `ApprovalRouteAdvancer`, `ApprovalStageActivator`, `ApprovalStageLapseService` (+ interface, `ContractBindings` row), `ApprovalStageLapseJob` (+ `appinfo/info.xml`), `ApprovalActorResolver`, `ActorResolution`, `StageLapsePolicy`, `ApprovalThresholdCalculator`, `StepThresholdSettler`, `StepThresholdRecomputer`, `ApprovalStageTaskProjector` (+ interface), `ApprovalTaskDecisionListener`, `ApprovalStalenessService`, `ApprovalWithdrawalNotifier`, `ApprovalBasisChangeListener` (+ `ObjectListenerRegistrar::subscribeStaleApprovals()`), `ApprovalBasisWatcher`, `SubjectVersions`, `LegacyApprovalRoutes`, `MarkLegacyApprovalRoutes`, `ApprovalRoutesLegacyCommand` and their tests; `ApprovalRouteService` keeps only what the flow path calls. **Acceptance:** `composer check:strict` green, hydra gate 23 no longer matches an approval engine in decidiq, Playwright `approval-route-flow.spec.ts` 7/7 live.

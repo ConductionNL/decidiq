@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Turns an ApprovalRoute into a flow document OpenRegister can run.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
 class ApprovalRouteFlowCompiler {
 	/**
@@ -121,8 +121,8 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @throws RuntimeException When the route cannot run as a flow; the message names the step and the reason.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
 	 */
 	public function compile(array $route): array {
 		$refusals = $this->refusals(route: $route);
@@ -166,7 +166,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return list<string> The refusals; empty when the route compiles.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
 	 */
 	public function refusals(array $route): array {
 		$steps = $this->steps(route: $route);
@@ -193,7 +193,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
 	public function flowName(array $route): string {
 		return sprintf('decidiq-approval-route:%s:%s', self::routeId(route: $route), self::versionOf(route: $route));
@@ -209,7 +209,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
 	public static function outcomeKey(int $order, int $slot): string {
 		return sprintf('step_%d_%d', $order, $slot);
@@ -223,7 +223,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return string The node id.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
 	public static function stepNode(int $order, int $slot): string {
 		return sprintf('step-%d-%d', $order, $slot);
@@ -236,7 +236,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return string The node id.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 */
 	public static function orderEntry(int $order): string {
 		return sprintf('order-%d', $order);
@@ -293,8 +293,8 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-005-a-steps-silence-has-the-outcome-the-route-declared-applied-once
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-005-a-steps-silence-has-the-outcome-the-route-declared-applied-once
 	 */
 	private function taskNode(array $step, ApprovalFlowOrder $order, int $slot): array {
 		$key    = self::outcomeKey(order: $order->number, slot: $slot);
@@ -583,7 +583,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return array<string, string|list<string>> The performer keys of the task node.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-006-a-substitute-can-act-while-the-approver-is-away
 	 */
 	private static function performerOf(array $step): array {
 		$actor = trim((string)($step['actor'] ?? ''));
@@ -615,7 +615,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @return array<string, mixed> The form keys of the task node; empty for the first step.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-004-a-return-re-opens-an-earlier-step-and-keeps-the-earlier-outcome
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-004-a-return-re-opens-an-earlier-step-and-keeps-the-earlier-outcome
 	 */
 	private static function returnFormOf(array $earlier): array {
 		if ($earlier === []) {

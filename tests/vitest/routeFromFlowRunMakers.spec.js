@@ -4,7 +4,7 @@
 /**
  * The route tab names who decides a flow-run step, by display name.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 import { describe, expect, it } from 'vitest'
 import { makerIds, routeFromFlowRun, withMakerNames } from '../../src/utils/routeFromFlowRun.js'
