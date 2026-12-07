@@ -70,4 +70,21 @@ interface ApprovalFlowGateway {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function subjectOf(string $register, string $schema): ApprovalFlowSubject;
+
+	/**
+	 * The open tasks that approval-route runs raised on one subject.
+	 *
+	 * Each row is one task that is not terminal, raised by a run of a compiled
+	 * approval-route flow: `run`, `flow` (the flow's name, which carries the
+	 * route id), `node` (`step-<order>-<slot>`), `title`, `assignee` and
+	 * `dueAt` (ISO 8601 or ''). The caller checks that its user may see the
+	 * subject before it asks.
+	 *
+	 * @param string $subject The subject's uuid.
+	 *
+	 * @return list<array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}> The open tasks.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function openRouteTasksOn(string $subject): array;
 }//end interface

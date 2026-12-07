@@ -26,7 +26,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 ## 5. Thresholds and open approvals
 
 - [x] 5.1 A full threshold (all of a parallel order) is the join; a partial threshold stays refused at save until OpenRegister offers it (`ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD`). Spec delta on REQ-DWP-002 says so.
-- [ ] 5.2 `OpenApprovalGuard` reads open approvals from the run's open tasks instead of active stages.
+- [x] 5.2 `OpenApprovalGuard` reads open approvals from the run's open tasks instead of active stages.
+  - Built: `ApprovalFlowGateway::openRouteTasksOn()` reads the subject's open tasks raised by `decidiq-approval-route:` runs (mappers, not the caller-scoped flow service, so a flow hidden from the asker cannot clear a subject); `OpenApprovalGuard::routesFromOpenTasks()` shapes each run's open `step-<order>-<slot>` tasks as the route's live stages; `ApprovalRouteService::routesWithStagesFor()` adds them, so the clearance endpoint, the agenda clearance guard and the conclusion announcer all read the run (REQ-AR-014). Tests: `ApprovalClearanceFromRunTasksTest`, `OpenRegisterApprovalFlowGatewayTest`.
 
 ## 6. Dropped on purpose (spec deltas)
 

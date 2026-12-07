@@ -62,6 +62,13 @@ class ApprovalRouteFlowCompiler {
 	 * The route statuses the flow writes onto the decision.
 	 */
 	public const STATUS_RUNNING  = 'running';
+
+	/**
+	 * How every compiled route's flow name starts; the route id follows it.
+	 *
+	 * @var string
+	 */
+	public const FLOW_NAME_PREFIX = 'decidiq-approval-route:';
 	public const STATUS_APPROVED = 'approved';
 	public const STATUS_REJECTED = 'rejected';
 	public const STATUS_RETURNED = 'returned';
@@ -205,7 +212,8 @@ class ApprovalRouteFlowCompiler {
 	 */
 	public function flowName(array $route, ApprovalFlowSubject $subject = new ApprovalFlowSubject()): string {
 		return sprintf(
-			'decidiq-approval-route:%s:%s%s',
+			'%s%s:%s%s',
+			self::FLOW_NAME_PREFIX,
 			self::routeId(route: $route),
 			self::versionOf(route: $route),
 			$subject->flowKeySuffix()
