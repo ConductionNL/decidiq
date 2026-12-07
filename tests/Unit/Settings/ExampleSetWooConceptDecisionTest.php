@@ -69,6 +69,37 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 	}//end testTheConceptDecisionPointsAtTheDossiqCase()
 
 	/**
+	 * Without portaliq (or with no case MZ-ZDR-2026-0412) the concept decision is left out, and so are its
+	 * stages, which find it by lookup instead of by key: the set still installs.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheCaseTheDecisionAndItsStagesAreLeftOut(): void {
+		$byKey = [];
+		foreach (self::fragment()['objects'] as $object) {
+			$byKey[$object['key']] = $object;
+		}
+
+		$decision = $byKey['decision-woo-lindelaan-concept'];
+		$this->assertTrue(condition: $decision['optional'] ?? false);
+		$keys = array_keys($byKey);
+		foreach (['opgesteld', 'paraaf', 'ondertekenen', 'bekendmaken'] as $step) {
+			$stage = $byKey['stage-woo-lindelaan-'.$step];
+			$this->assertTrue(condition: $stage['optional'] ?? false, message: $step);
+			$this->assertSame(expected: '{{lookup:decision}}', actual: $stage['data']['decision'], message: $step);
+			$this->assertSame(
+				expected: ['schema' => 'decision', 'where' => ['title' => $decision['data']['title'], 'decisionType' => $decision['data']['decisionType']]],
+				actual: $stage['lookups']['decision'],
+				message: $step
+			);
+			$this->assertGreaterThan(expected: array_search('decision-woo-lindelaan-concept', $keys, true), actual: array_search('stage-woo-lindelaan-'.$step, $keys, true));
+		}
+
+		$titles = array_filter($byKey, static fn (array $object): bool => $object['schema'] === 'decision' && ($object['data']['title'] ?? '') === $decision['data']['title']);
+		$this->assertCount(expectedCount: 1, haystack: $titles);
+	}//end testWithoutTheCaseTheDecisionAndItsStagesAreLeftOut()
+
+	/**
 	 * Drafted, initials active, signature and announcement still pending.
 	 *
 	 * @return void
@@ -76,7 +107,7 @@ class ExampleSetWooConceptDecisionTest extends TestCase {
 	public function testTheStagesAwaitInitialsAndSignature(): void {
 		$stages = [];
 		foreach (self::fragment()['objects'] as $object) {
-			if ($object['schema'] === 'decision-stage' && ($object['data']['decision'] ?? '') === '{{object:decision-woo-lindelaan-concept.id}}') {
+			if ($object['schema'] === 'decision-stage' && str_starts_with((string)$object['key'], 'stage-woo-lindelaan-') === true) {
 				$stages[(int)$object['data']['sequence']] = [$object['data']['status'], $object['data']['method']];
 			}
 		}
