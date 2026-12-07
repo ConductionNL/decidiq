@@ -107,11 +107,11 @@ describe('acting on a run step', () => {
 		)
 	})
 
-	it('offers no mandate signing on a run step', () => {
+	it('offers mandate signing on a run step too, through decidiq', () => {
 		const stage = { status: 'active', assignedPerson: 'pieter', task: 't3' }
 
-		expect(mayActOnBehalf(stage, 'lisa', [{ id: 'm1' }])).toBe(false)
-		expect(mayActOnBehalf({ ...stage, task: undefined }, 'lisa', [{ id: 'm1' }])).toBe(true)
+		expect(mayActOnBehalf(stage, 'lisa', [{ id: 'm1' }])).toBe(true)
+		expect(mayActOnBehalf(stage, 'pieter', [{ id: 'm1' }])).toBe(false)
 	})
 })
 

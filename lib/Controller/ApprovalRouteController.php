@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
@@ -63,6 +64,8 @@ class ApprovalRouteController extends Controller {
 	 * @param LoggerInterface $logger Logger.
 	 * @param ApprovalRouteFlowStarter|null $flows Starts every route, template or ad-hoc, on any subject,
 	 *        as an OpenRegister flow run; null keeps every send on the old engine.
+	 * @param ApprovalRouteCommandServiceInterface|null $runActions Records an action on a subject whose route
+	 *        runs as a flow by completing its step task; null records on the old engine only.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -73,6 +76,7 @@ class ApprovalRouteController extends Controller {
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?ApprovalRouteFlowStarter $flows = null,
+		private readonly ?ApprovalRouteCommandServiceInterface $runActions = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -320,6 +324,12 @@ class ApprovalRouteController extends Controller {
 		];
 
 		try {
+			// A route on a flow: the action completes the step task, and the
+			// run's end announces the conclusion (retire-the-stage-approval-engine 3.2).
+			if ($this->runActions !== null && $this->hasOpenRunStep(subject: $action['subject']) === true) {
+				return new JSONResponse($this->runActions->recordAction(action: $action), Http::STATUS_CREATED);
+			}
+
 			$recorded = $this->service->record(action: $action);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -450,4 +460,21 @@ class ApprovalRouteController extends Controller {
 
 		return new JSONResponse(['steps' => $steps], Http::STATUS_OK);
 	}//end steps()
+
+	/**
+	 * Whether a subject has a step open on an approval run.
+	 *
+	 * @param string $subject The subject uuid.
+	 *
+	 * @return bool True when a run step waits.
+	 */
+	private function hasOpenRunStep(string $subject): bool {
+		foreach ($this->service->runStepsFor(subject: $subject) as $step) {
+			if (($step['status'] ?? '') === 'active') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasOpenRunStep()
 }//end class

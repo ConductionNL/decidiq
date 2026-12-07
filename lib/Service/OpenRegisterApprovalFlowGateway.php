@@ -52,6 +52,9 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const COMPLETION      = 'OCA\\OpenRegister\\Service\\Task\\TaskFormCompletionInterface';
 	private const COMPLETION_REQ  = 'OCA\\OpenRegister\\Service\\Task\\FormCompletionRequest';
 	private const TASK_ANSWER     = 'OCA\\OpenRegister\\Service\\Task\\TaskAnswer';
+	private const TASK_SERVICE    = 'OCA\\OpenRegister\\Service\\Task\\TaskServiceInterface';
+	private const TASK_ACTOR_REF  = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\TaskActorRef';
+	private const TASK_DELEGATION = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\TaskDelegation';
 
 	/**
 	 * The run states this gateway reads back from its first pass.
@@ -318,6 +321,31 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			$actor
 		);
 	}//end completeTask()
+
+	/**
+	 * Hand a step task to a mandated delegate, in the name of the person it waits on.
+	 *
+	 * @param string $task     The task's uuid.
+	 * @param string $delegate Who signs under the mandate.
+	 * @param string $mandate  The mandate reference relied on.
+	 * @param string $assignee The person the task waits on.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the delegation.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function delegateTask(string $task, string $delegate, string $mandate, string $assignee): void {
+		$refClass        = $this->optionsClass(name: self::TASK_ACTOR_REF);
+		$delegationClass = $this->optionsClass(name: self::TASK_DELEGATION);
+
+		$this->service(name: self::TASK_SERVICE)->delegate(
+			new $refClass(uuid: $task, actor: $assignee),
+			new $delegationClass(delegate: $delegate, mandate: $mandate)
+		);
+	}//end delegateTask()
 
 	/**
 	 * A task's moment as ISO 8601, or '' when it has none.
