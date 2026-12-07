@@ -248,6 +248,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
 				'createdAt' => self::moment(value: $task->getCreated()),
 				'candidates' => array_values(array_map('strval', (array)($task->getCandidateUsers() ?? []))),
+				'outcomes'  => array_values(array_map('strval', (array)(((array)($task->getMetadata() ?? []))['outcomes'] ?? []))),
 			];
 		}//end foreach
 

@@ -211,6 +211,19 @@ export async function readRoute(subjectId, subjectSchema, subjectRegister = '') 
 }
 
 /**
+ * The verb a step on a flow is granted with: its stage type's own (advised,
+ * endorsed or approved), as the task offers it (REQ-PRR-001).
+ *
+ * @param {object} stage The run step.
+ * @return {string} The granting outcome; `approved` when the task names none.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export function grantingOutcome(stage) {
+	const offered = Array.isArray(stage && stage.outcomes) ? stage.outcomes : []
+	return offered.find((o) => o !== 'rejected' && o !== 'returned') || 'approved'
+}
+
+/**
  * Complete the task of a step that runs on a flow.
  *
  * OpenRegister decides whether the caller may: the task's assignee or a

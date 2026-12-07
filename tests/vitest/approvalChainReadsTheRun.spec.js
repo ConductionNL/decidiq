@@ -14,6 +14,7 @@ import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	completeStepTask,
+	grantingOutcome,
 	mayActOnBehalf,
 	readRoute,
 	routeFromSteps,
@@ -139,5 +140,13 @@ describe('the leaf names the host register', () => {
 
 		expect(axios.post.mock.calls[0][1]).toMatchObject({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
 		expect(axios.get.mock.calls[0][1].params).toEqual({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
+	})
+})
+
+describe('grantingOutcome', () => {
+	it('is the step task own granting verb', () => {
+		expect(grantingOutcome({ outcomes: ['endorsed', 'rejected', 'returned'] })).toBe('endorsed')
+		expect(grantingOutcome({ outcomes: ['advised', 'rejected', 'returned'] })).toBe('advised')
+		expect(grantingOutcome({})).toBe('approved')
 	})
 })

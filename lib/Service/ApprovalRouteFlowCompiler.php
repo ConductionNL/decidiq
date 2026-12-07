@@ -55,6 +55,7 @@ class ApprovalRouteFlowCompiler {
 	 */
 	public const OUTCOME_APPROVED = 'approved';
 	public const OUTCOME_ADVISED  = 'advised';
+	public const OUTCOME_ENDORSED = 'endorsed';
 	public const OUTCOME_REJECTED = 'rejected';
 	public const OUTCOME_RETURNED = 'returned';
 
@@ -62,6 +63,13 @@ class ApprovalRouteFlowCompiler {
 	 * The route statuses the flow writes onto the decision.
 	 */
 	public const STATUS_RUNNING  = 'running';
+
+	/**
+	 * The outcomes that grant a step and move the route on.
+	 *
+	 * @var list<string>
+	 */
+	public const GRANTING = [self::OUTCOME_APPROVED, self::OUTCOME_ADVISED, self::OUTCOME_ENDORSED];
 
 	/**
 	 * How every compiled route's flow name starts; the route id follows it.
@@ -92,9 +100,9 @@ class ApprovalRouteFlowCompiler {
 	 * every route compiled before keeps the old flow. 2: a step's plain return is its else (no condition). 3: a
 	 * step continues in the request that answers it (ADVANCE_IN_REQUEST). 4: the return form's field is an answer kept on
 	 * the task, not written onto the decision. 5: an intake step is a verdict task that writes the verdict and can end
-	 * the run at intake.
+	 * the run at intake. 6: a step's granting outcome is its stage type's verb (advised, endorsed, approved).
 	 */
-	private const COMPILED_SHAPE = 'shape-5:';
+	private const COMPILED_SHAPE = 'shape-6:';
 
 	/**
 	 * How far a run continues inside the request that completes a step's task: to the next step or the end.
@@ -372,7 +380,7 @@ class ApprovalRouteFlowCompiler {
 		$named   = ['var' => 'json.' . $key . '.answers.' . self::RETURN_TO_ANSWER];
 
 		$exits = [
-			['id' => self::OUTCOME_APPROVED, 'condition' => ['in' => [$outcome, [self::OUTCOME_APPROVED, self::OUTCOME_ADVISED]]]],
+			['id' => self::OUTCOME_APPROVED, 'condition' => ['in' => [$outcome, self::GRANTING]]],
 			['id' => self::OUTCOME_REJECTED, 'condition' => ['==' => [$outcome, self::OUTCOME_REJECTED]]],
 		];
 		foreach ($earlier as $target) {
@@ -383,7 +391,7 @@ class ApprovalRouteFlowCompiler {
 		}
 
 		// The plain return is the else: OpenRegister refuses a node whose exits are all conditional, since a token no
-		// condition takes would strand the run. Every outcome but approved, advised, rejected and a named return is a
+		// condition takes would strand the run. Every outcome but a granting one, rejected and a named return is a
 		// return to the sender, which is what an unknown outcome should be too.
 		$exits[] = ['id' => self::OUTCOME_RETURNED];
 
@@ -557,20 +565,41 @@ class ApprovalRouteFlowCompiler {
 	}//end titleOf()
 
 	/**
-	 * The outcomes a step allows; an advice step can also advise.
+	 * The outcomes a step allows: its stage type's granting verb, a rejection and a return.
+	 *
+	 * An advisory step completes with `advised`, an endorsement with
+	 * `endorsed`, any other step with `approved` (REQ-PRR-001); OpenRegister
+	 * refuses an outcome the task does not offer, so a verb the stage type did
+	 * not ask for is refused before anything is written, and it requires a
+	 * comment on a rejection or a return.
 	 *
 	 * @param array<string, mixed> $step The step.
 	 *
 	 * @return list<string> The outcomes.
+	 *
+	 * @spec openspec/specs/parafering-route-runtime/spec.md (REQ-PRR-001)
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	private static function outcomesOf(array $step): array {
-		$outcomes = [self::OUTCOME_APPROVED, self::OUTCOME_REJECTED, self::OUTCOME_RETURNED];
-		if ((string)($step['stageType'] ?? '') === 'advisory') {
-			array_unshift($outcomes, self::OUTCOME_ADVISED);
-		}
-
-		return $outcomes;
+		return [self::grantingOutcomeOf(step: $step), self::OUTCOME_REJECTED, self::OUTCOME_RETURNED];
 	}//end outcomesOf()
+
+	/**
+	 * The verb that grants a step of this stage type.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return string `advised`, `endorsed` or `approved`.
+	 *
+	 * @spec openspec/specs/parafering-route-runtime/spec.md (REQ-PRR-001)
+	 */
+	public static function grantingOutcomeOf(array $step): string {
+		return match ((string)($step['stageType'] ?? '')) {
+			'advisory' => self::OUTCOME_ADVISED,
+			'endorsement' => self::OUTCOME_ENDORSED,
+			default => self::OUTCOME_APPROVED,
+		};
+	}//end grantingOutcomeOf()
 
 	/**
 	 * Who a step's task is for.

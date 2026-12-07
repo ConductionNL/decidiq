@@ -194,6 +194,7 @@ import Close from 'vue-material-design-icons/Close.vue'
 import Signature from 'vue-material-design-icons/Signature.vue'
 import {
 	completeStepTask,
+	grantingOutcome,
 	holdRoute,
 	isCurrentActor,
 	isOverdue,
@@ -571,7 +572,10 @@ export default {
 				if (this.current.task) {
 					// A step on a flow is its task: completing it is the act,
 					// and OpenRegister refuses anybody the task does not name.
-					await completeStepTask(this.current.task, verb, this.reason)
+					// The button grants or rejects; the granting verb is the step's
+					// own stage type's (advised, endorsed, approved).
+					const outcome = verb === 'approved' ? grantingOutcome(this.current) : verb
+					await completeStepTask(this.current.task, outcome, this.reason)
 				} else {
 					await recordAction({
 						subject: this.hostObjectId,

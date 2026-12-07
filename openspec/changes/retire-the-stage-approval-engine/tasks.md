@@ -18,7 +18,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 3. Parafering on tasks
 
-- [ ] 3.1 The completing verb per stage type (REQ-PRR-001) is the task form's outcome set; the signer on turn completes without an update right on the subject (REQ-PRR-007).
+- [x] 3.1 The completing verb per stage type (REQ-PRR-001) is the task form's outcome set; the signer on turn completes without an update right on the subject (REQ-PRR-007).
+  - Built: a step's task offers its stage type's granting verb (`advised`, `endorsed`, `approved`) with `rejected` and `returned` (`ApprovalRouteFlowCompiler::grantingOutcomeOf()`, compiled shape 6, so new sends compile fresh flows); all three granting verbs take the onward exit. OpenRegister requires a comment on `rejected`/`returned`. OpenRegister records the offered outcomes for its inbox but does not refuse another one through its API, so the seam refuses a verb the step does not offer and an advice without its text before anything is written, and the leaf completes with the step's own granting verb (`grantingOutcome()`). Live 7 Dec: an endorsement step's task offered `endorsed, rejected, returned`; `lid`, refused a direct update of the decision (403), completed it and the run wrote `approvalRouteStatus: approved` on the decision (REQ-PRR-007). Follow-up for OpenRegister (coordinator queue): refuse a completion outcome a task does not offer.
 - [ ] 3.2 A mandated delegate is a candidate on the signing task, the same way the substitute is (REQ-PRR-002, REQ-RAS-002, REQ-ARF-006).
 
 ## 4. Intake and committee steps

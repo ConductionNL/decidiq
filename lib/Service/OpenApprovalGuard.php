@@ -418,6 +418,7 @@ final class OpenApprovalGuard {
 				'lapsed'         => (($task['lapsed'] ?? false) === true),
 				'createdAt'      => (string)($task['createdAt'] ?? ''),
 				'candidates'     => array_values((array)($task['candidates'] ?? [])),
+				'outcomes'       => array_values((array)($task['outcomes'] ?? [])),
 				'order'          => $index,
 			];
 		}//end foreach

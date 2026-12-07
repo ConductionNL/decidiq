@@ -93,8 +93,9 @@ interface ApprovalFlowGateway {
 	 *
 	 * The rows of openRouteTasksOn(), plus `uuid`, `terminal`, `outcome`,
 	 * `decidedBy`, `decidedAt` and `createdAt` (ISO 8601 or ''), `comment`, and
-	 * `lapsed` (the task ended on its deadline), and `candidates` (the user ids
-	 * besides the assignee who may complete it). The caller checks that its
+	 * `lapsed` (the task ended on its deadline), `candidates` (the user ids
+	 * besides the assignee who may complete it) and `outcomes` (what the task
+	 * may complete with). The caller checks that its
 	 * user may see the subject before it asks.
 	 *
 	 * @param string $subject The subject's uuid.

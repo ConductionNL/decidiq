@@ -138,7 +138,7 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 			[],
 			[['run' => 'run-1', 'route' => 'route-7', 'status' => 'approved', 'task' => 't1', 'decidedAt' => '2026-12-07T10:00:00+00:00']],
 		);
-		$this->gateway->expects($this->once())->method('completeTask')->with('t1', 'approved');
+		$this->gateway->expects($this->once())->method('completeTask')->with('t1', 'endorsed');
 
 		$this->assertSame(['recorded' => true, 'completed' => true], $service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'sanne', 'action' => 'endorsed']));
 		$this->assertSame('approved', $service->finalOutcomeOf(subject: 'doc-1'));
@@ -183,5 +183,41 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 		$this->gateway->expects($this->once())->method('completeTask')->with('t1', 'approved', '', [], 'lisa');
 
 		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'lisa', 'action' => 'approved']);
+	}
+
+	/**
+	 * A verb the step's stage type does not offer, or an advice without text, is refused before OpenRegister is asked.
+	 *
+	 * @return void
+	 */
+	public function testAVerbTheStepDoesNotOfferIsRefused(): void {
+		$service = $this->service();
+		$this->engine->method('runStepsFor')->willReturn(
+			[['run' => 'run-1', 'status' => 'active', 'task' => 't1', 'assignedPerson' => 'sanne', 'outcomes' => ['endorsed', 'rejected', 'returned']]]
+		);
+		$this->gateway->expects($this->never())->method('completeTask');
+
+		try {
+			$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'sanne', 'action' => 'approved']);
+			$this->fail('approved on an endorsement step was not refused');
+		} catch (RuntimeException $e) {
+			$this->assertSame('This step completes with endorsed, rejected, returned, not with approved.', $e->getMessage());
+		}
+	}
+
+	/**
+	 * An advice without its text is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAdviceWithoutTextIsRefused(): void {
+		$service = $this->service();
+		$this->engine->method('runStepsFor')->willReturn(
+			[['run' => 'run-1', 'status' => 'active', 'task' => 't1', 'assignedPerson' => 'sanne', 'outcomes' => ['advised', 'rejected', 'returned']]]
+		);
+		$this->gateway->expects($this->never())->method('completeTask');
+		$this->expectExceptionMessage('An advice needs its text.');
+
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'sanne', 'action' => 'advised']);
 	}
 }
