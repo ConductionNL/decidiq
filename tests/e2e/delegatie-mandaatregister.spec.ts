@@ -294,6 +294,63 @@ test('the register index lists the run and offers the mass export', async ({
 	}
 })
 
+// @e2e delegatie-mandaatregister::who-may-decide-what-on-a-given-date
+test('choosing a day lists exactly the delegations in force on it', async ({
+	page,
+}) => {
+	// Eight days out: the mandate that starts next week is in force by then,
+	// so the list can only be right if it reads the chosen day, not today.
+	const day = dateFromToday(8)
+	await page.goto(`${APP}/authority-delegations`)
+	await page.getByLabel('In force on').fill(day)
+	await expect(page).toHaveURL(/validFrom/, { timeout: 20_000 })
+	const search = page.getByPlaceholder('Search in this list')
+	await search.fill(tag)
+
+	for (const subject of [
+		'subsidy applications',
+		'parking permits',
+		'future grants',
+		'small subsidy applications',
+	]) {
+		await expect(
+			page.getByText(`${tag} ${subject}`, { exact: true }).first(),
+			`${subject} is in force on ${day}`,
+		).toBeVisible({ timeout: 20_000 })
+	}
+	for (const subject of ['ended grants', 'withdrawn grants', 'unpublished draft']) {
+		await expect(
+			page.getByText(`${tag} ${subject}`, { exact: true }),
+			`${subject} is not in force on ${day}`,
+		).toHaveCount(0)
+	}
+})
+
+// @e2e delegatie-mandaatregister::ondermandaat-under-a-permitting-parent
+test('a sub-mandate shows depth 1 and the chain up to its mandate', async ({
+	page,
+}) => {
+	await page.goto(`${APP}/authority-delegations/${ids.subMandate}`)
+	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b1\b/, {
+		timeout: 20_000,
+	})
+	const breadcrumb = page.getByTestId('delegation-chain-breadcrumb')
+	await expect(breadcrumb).toBeVisible()
+	const parent = breadcrumb.getByTestId('delegation-chain-ancestor')
+	await expect(parent).toHaveCount(1)
+	await expect(parent).toContainText(`${tag} subsidy applications`)
+	await expect(breadcrumb).toContainText(`${tag} small subsidy applications`)
+
+	// The parent crumb opens the mandate it hangs under.
+	await parent.click()
+	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.inForce}`), {
+		timeout: 20_000,
+	})
+	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b0\b/, {
+		timeout: 20_000,
+	})
+})
+
 test('a published delegation is readable anonymously; an unpublished one is not', async () => {
 	const { status, found } = await anonymousRegister()
 	expect(status).toBe(200)
@@ -342,6 +399,7 @@ test('the delegation detail shows its sub-mandate in the chain', async ({
 	await expect(child).toHaveJSProperty('tagName', 'BUTTON')
 })
 
+// @e2e delegatie-mandaatregister::decision-records-the-mandate-it-was-taken-under
 test('a decision taken under the mandate links to it and saves without any check', async ({
 	page,
 }) => {
@@ -363,8 +421,14 @@ test('a decision taken under the mandate links to it and saves without any check
 	})
 	expect(underWithdrawn.authorityBasis).toBe(ids.withdrawn)
 
+	// The decision's detail names the mandate under "Taken under", and the
+	// name opens the mandate's own page.
 	await page.goto(`${APP}/decisions/${id}`)
-	await expect(page.getByText(`${tag} subsidy applications`).first()).toBeVisible({
+	const takenUnder = page.getByText(`${tag} subsidy applications`, { exact: true }).first()
+	await expect(takenUnder).toBeVisible({ timeout: 20_000 })
+	await expect(page.getByText('Taken under', { exact: true }).first()).toBeVisible()
+	await takenUnder.click()
+	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.inForce}`), {
 		timeout: 20_000,
 	})
 
