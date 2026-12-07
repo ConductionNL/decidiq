@@ -142,7 +142,8 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 	public function testAnAdhocRouteStaysOnTheEngineForNow(): void {
 		$route      = ['origin' => 'adhoc', 'steps' => [['actor' => 'sanne']]];
 		$controller = $this->controller(params: ['route' => $route, 'subject' => 'd-1', 'subjectSchema' => 'decision']);
-		$this->engine->method('heldRouteFrom')->willReturn(new HeldRouteRequest(subject: 'd-1', subjectSchema: 'decision', actors: ['sanne'], name: 'Review'));
+		$held = new HeldRouteRequest(subject: 'd-1', subjectSchema: 'decision', actors: ['sanne'], name: 'Review');
+		$this->engine->method('heldRouteFrom')->willReturn($held);
 		$this->engine->expects($this->once())->method('holdFor')->willReturn([['id' => 'stage-1']]);
 		$this->flows->expects($this->never())->method('send');
 
