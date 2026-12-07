@@ -23,7 +23,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
  * @uses   \OCA\Decidiq\Service\WorkingDayDeadlineSplitter
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalFlowRouteTest extends TestCase {
 

@@ -47,7 +47,7 @@ interface ApprovalRouteConclusionAnnouncerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function announceRunEnded(string $run): void;
 }//end interface

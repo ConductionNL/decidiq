@@ -182,7 +182,7 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 	/**
 	 * Only open tasks of approval-route runs are read; other runs' and finished tasks are not.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testOpenRouteTasksAreTheOpenTasksOfApprovalRuns(): void {
 		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);
@@ -231,7 +231,7 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 	/**
 	 * A run waiting at a step with no task (a committee step) reads as an open step with its agenda item.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAStepWaitingWithoutATaskIsAnOpenStep(): void {
 		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);

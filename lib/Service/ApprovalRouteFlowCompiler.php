@@ -139,7 +139,7 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function compile(array $route, ApprovalFlowSubject $subject = new ApprovalFlowSubject()): array {
 		$refusals = $this->refusals(route: $route);
@@ -219,7 +219,7 @@ class ApprovalRouteFlowCompiler {
 	 * @return string The key.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function flowName(array $route, ApprovalFlowSubject $subject = new ApprovalFlowSubject()): string {
 		return sprintf(
@@ -584,7 +584,7 @@ class ApprovalRouteFlowCompiler {
 	 * @return list<string> The outcomes.
 	 *
 	 * @spec openspec/specs/parafering-route-runtime/spec.md (REQ-PRR-001)
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	private static function outcomesOf(array $step): array {
 		return [self::grantingOutcomeOf(step: $step), self::OUTCOME_REJECTED, self::OUTCOME_RETURNED];

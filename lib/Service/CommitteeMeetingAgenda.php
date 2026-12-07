@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
 /**
  * Places a subject on a body's next meeting and reads the body's decision on it.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class CommitteeMeetingAgenda {
 	/**
@@ -40,7 +40,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @var list<string>
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	private const CLOSED_MEETING_STATES = ['closed', 'cancelled', 'archived', 'completed'];
 
@@ -70,7 +70,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @return array<string, mixed>|null The meeting.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function nextMeeting(string $bodyId): ?array {
 		if (trim($bodyId) === '') {
@@ -93,7 +93,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @return bool True when an item can be put on it.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function takesItems(array $meeting): bool {
 		$open = ($meeting['meetingType'] ?? '') === 'regular'
@@ -118,7 +118,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @return array<string, mixed> The agenda item.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function placeOn(array $meeting, string $title, string $description): array {
 		$meetingId = (string)$meeting['id'];
@@ -146,7 +146,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @return string The outcome.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function outcomeOn(string $agendaItemId): string {
 		if (trim($agendaItemId) === '') {
@@ -175,7 +175,7 @@ class CommitteeMeetingAgenda {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public static function refOf(mixed $value): string {
 		if (is_array($value) === true) {

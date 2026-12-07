@@ -270,7 +270,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite(): void {
 		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
@@ -298,7 +298,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded(): void {
 		$motion = new ApprovalFlowSubject(register: 'decidiq', schema: 'motion', properties: ['approvalRun', 'approvalRouteStatus']);
@@ -317,7 +317,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnotherAppsSubjectRunsInItsOwnRegister(): void {
 		$case = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);

@@ -7,7 +7,7 @@
  * stage rows of an earlier route are history, and acting on a run step
  * completes its task.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 import axios from '@nextcloud/axios'

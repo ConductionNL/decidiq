@@ -48,7 +48,8 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 8. Docs
 
-- [ ] 8.1 `docs/Features/approval-routes.md` describes the flow engine only.
+- [x] 8.1 `docs/Features/approval-routes.md` describes the flow engine only.
+  - Rewritten (Dutch, English summary): sending, who acts (person, body or role, absence substitute, mandated delegate), the verb per stage type, reject and return, parallel steps, intake, the committee step, the clearance and steps endpoints, the conclusion event once at the run's end, and what happened to routes from before the flow engine.
 
 ## 9. Delete the old engine (own PR, after 1-7)
 

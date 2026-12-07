@@ -1,6 +1,6 @@
 {
 	"_note": "retire-the-stage-approval-engine 4.1: an intake step on a flow that finds the request inadmissible ends the run, and the run writes `ended-at-intake` as the decision's approval status (REQ-DWP-004). Redeclares approvalRouteStatus from 134-approval-routes-on-flows.json with that value added; nothing else changes.",
-	"_spec": "openspec/changes/retire-the-stage-approval-engine/tasks.md",
+	"_spec": "openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md",
 	"components": {
 		"schemas": {
 			"Decision": {

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Decidiq\Service;
  * `ended-at-intake`, so no later step opens (REQ-DWP-004). The verdict lands on
  * the subject only where its schema declares the verdict fields.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 final class ApprovalIntakeStep {
 	/**
@@ -68,7 +68,7 @@ final class ApprovalIntakeStep {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function shaped(array $node, array $step): array {
 		if ((string)($step['stepKind'] ?? '') !== AdmissibilityVerdictService::STEP_KIND_INTAKE) {
@@ -104,7 +104,7 @@ final class ApprovalIntakeStep {
 	 *
 	 * @return array<string, mixed> The flow.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function wired(array $document, ApprovalFlowSubject $subject): array {
 		$intakes = array_values(array_filter($document['nodes'], [$this, 'isIntakeTask']));
@@ -133,7 +133,7 @@ final class ApprovalIntakeStep {
 	 *
 	 * @return bool True for an intake task.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function isIntakeTask(array $node): bool {
 		return ($node['type'] ?? '') === ApprovalRouteFlowCompiler::TYPE_TASK

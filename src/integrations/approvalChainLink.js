@@ -127,7 +127,7 @@ export async function listStages(subjectId, limit = 100) {
  * @param {string} subjectSchema The host object's schema slug.
  * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<object[]>} The steps, or `[]`.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function listRouteSteps(subjectId, subjectSchema, subjectRegister = '') {
 	if (!subjectId) return []
@@ -151,7 +151,7 @@ const NO_OUTCOME = ['active', 'pending', 'cancelled']
  *
  * @param {object[]} steps The rows listRouteSteps() gives.
  * @return {{stages: object[], actions: object[]}} Stage rows and actions.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export function routeFromSteps(steps) {
 	const all = Array.isArray(steps) ? steps : []
@@ -192,7 +192,7 @@ export function routeFromSteps(steps) {
  * @param {string} subjectSchema The host object's schema slug.
  * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<{engine: string, stages: object[], actions: object[]}>} The route.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function readRoute(subjectId, subjectSchema, subjectRegister = '') {
 	const [steps, actions] = await Promise.all([
@@ -216,7 +216,7 @@ export async function readRoute(subjectId, subjectSchema, subjectRegister = '') 
  *
  * @param {object} stage The run step.
  * @return {string} The granting outcome; `approved` when the task names none.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export function grantingOutcome(stage) {
 	const offered = Array.isArray(stage && stage.outcomes) ? stage.outcomes : []
@@ -233,7 +233,7 @@ export function grantingOutcome(stage) {
  * @param {string} outcome The verb, e.g. `approved` or `rejected`.
  * @param {string} [comment] The reason.
  * @return {Promise<object>} The completed task.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function completeStepTask(task, outcome, comment) {
 	const res = await axios.post(

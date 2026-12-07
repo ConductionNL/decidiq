@@ -310,7 +310,7 @@ export default {
 			return String(this.schema || this.integrationContext.schema || '')
 		},
 
-		/** @spec openspec/changes/retire-the-stage-approval-engine/tasks.md */
+		/** @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md */
 		hostRegister() {
 			return String(this.register || this.integrationContext.register || '')
 		},

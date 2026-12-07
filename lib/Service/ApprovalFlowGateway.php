@@ -55,7 +55,7 @@ interface ApprovalFlowGateway {
 	 * @throws RuntimeException When OpenRegister refuses the run.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string;
 
@@ -67,7 +67,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @return ApprovalFlowSubject The subject; one that declares no field when the schema cannot be read.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function subjectOf(string $register, string $schema): ApprovalFlowSubject;
 
@@ -84,7 +84,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @return list<array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}> The open tasks.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function openRouteTasksOn(string $subject): array;
 
@@ -102,7 +102,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @return list<array<string, mixed>> The tasks.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function routeTasksOn(string $subject): array;
 
@@ -113,7 +113,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @return array{subject: string, schema: string, flow: string}|null The run's subject, its schema and its flow's name.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function approvalRunSubject(string $run): ?array;
 
@@ -133,7 +133,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the completion.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function completeTask(string $task, string $outcome, string $comment, array $answers, string $actor): void;
 
@@ -152,7 +152,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the delegation.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function delegateTask(string $task, string $delegate, string $mandate, string $assignee): void;
 }//end interface
