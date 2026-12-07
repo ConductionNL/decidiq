@@ -24,7 +24,7 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 5. Thresholds and open approvals
 
-- [ ] 5.1 A full threshold (all of a parallel order) is the join; a partial threshold stays refused at save until OpenRegister offers it (`ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD`). Spec delta on REQ-DWP-002 says so.
+- [x] 5.1 A full threshold (all of a parallel order) is the join; a partial threshold stays refused at save until OpenRegister offers it (`ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD`). Spec delta on REQ-DWP-002 says so.
 - [ ] 5.2 `OpenApprovalGuard` reads open approvals from the run's open tasks instead of active stages.
 
 ## 6. Dropped on purpose (spec deltas)

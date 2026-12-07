@@ -651,6 +651,46 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testEveryMissingFeatureIsNamedWithItsStep()
 
 	/**
+	 * Scenario: all of a parallel order is the join; a declared `all` threshold compiles like no threshold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 */
+	public function testAllOfAParallelOrderIsTheJoin(): void {
+		$route = self::parallel();
+		$route['steps'][1]['thresholdKind'] = 'all';
+		$route['steps'][2]['thresholdKind'] = 'all';
+
+		$this->assertSame(expected: [], actual: $this->compiler->refusals(route: $route));
+		$flow = $this->compiler->compile(route: $route);
+		$this->assertSame(expected: ['order-2-join'], actual: self::targets(flow: $flow, from: 'step-2-1', exit: 'approved'));
+		$this->assertSame(expected: ['order-2-join'], actual: self::targets(flow: $flow, from: 'step-2-2', exit: 'approved'));
+		$this->assertTrue(condition: self::node(flow: $flow, id: 'order-2-join')['join']);
+		$this->assertSame(expected: ['route-rejected'], actual: self::targets(flow: $flow, from: 'step-2-2', exit: 'rejected'));
+	}//end testAllOfAParallelOrderIsTheJoin()
+
+	/**
+	 * Scenario: a partial threshold, by share or by count, is refused at save naming the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 */
+	public function testAPartialThresholdIsRefusedAtSave(): void {
+		foreach (['share' => 0.6, 'count' => 1] as $kind => $value) {
+			$route = self::parallel();
+			$route['steps'][1]['thresholdKind']  = $kind;
+			$route['steps'][1]['thresholdValue'] = $value;
+
+			$this->assertSame(
+				expected: ['Step 2 uses threshold of some of the parallel steps, which the installed OpenRegister does not offer, so the route cannot be saved.'],
+				actual: $this->compiler->refusals(route: $route)
+			);
+		}
+	}//end testAPartialThresholdIsRefusedAtSave()
+
+	/**
 	 * The same route passes once OpenRegister offers what it needs.
 	 */
 	public function testARouteIsAcceptedOnceOpenRegisterOffersTheFeature(): void {
