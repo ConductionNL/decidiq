@@ -414,6 +414,9 @@ final class OpenApprovalGuard {
 				'status'         => $status,
 				'decidedBy'      => (string)($task['decidedBy'] ?? ''),
 				'decidedAt'      => (string)($task['decidedAt'] ?? ''),
+				'comment'        => (string)($task['comment'] ?? ''),
+				'lapsed'         => (($task['lapsed'] ?? false) === true),
+				'createdAt'      => (string)($task['createdAt'] ?? ''),
 				'order'          => $index,
 			];
 		}//end foreach

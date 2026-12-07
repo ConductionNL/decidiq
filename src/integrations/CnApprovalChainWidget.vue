@@ -193,14 +193,15 @@ import Check from 'vue-material-design-icons/Check.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import Signature from 'vue-material-design-icons/Signature.vue'
 import {
+	completeStepTask,
 	holdRoute,
 	isCurrentActor,
 	isOverdue,
 	listMandates,
-	listStages,
 	liveStage,
 	mayActOnBehalf,
 	parseActors,
+	readRoute,
 	reasonTemplateOptions,
 	recordAction,
 } from './approvalChainLink.js'
@@ -525,7 +526,9 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				this.stages = await listStages(this.hostObjectId)
+				// The run first: a subject sent as a flow reads its run's steps,
+				// and old stage rows are history (retire-the-stage-approval-engine 7.1).
+				this.stages = (await readRoute(this.hostObjectId, this.hostSchema)).stages
 				await this.loadMandates()
 			} catch {
 				this.error = t('decidiq', 'The sign-off route could not be read.')
@@ -560,21 +563,27 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await recordAction({
-					subject: this.hostObjectId,
-					subjectSchema: this.hostSchema,
-					step: Number(this.current.sequence || 0),
-					action: verb,
-					comment: this.reason,
-					...(forAssignee && this.mandate
-						? {
-								onBehalfOf: String(
-									this.current.assignedPerson || '',
-								),
-								mandate: String(this.mandate.id || ''),
-							}
-						: {}),
-				})
+				if (this.current.task) {
+					// A step on a flow is its task: completing it is the act,
+					// and OpenRegister refuses anybody the task does not name.
+					await completeStepTask(this.current.task, verb, this.reason)
+				} else {
+					await recordAction({
+						subject: this.hostObjectId,
+						subjectSchema: this.hostSchema,
+						step: Number(this.current.sequence || 0),
+						action: verb,
+						comment: this.reason,
+						...(forAssignee && this.mandate
+							? {
+									onBehalfOf: String(
+										this.current.assignedPerson || '',
+									),
+									mandate: String(this.mandate.id || ''),
+								}
+							: {}),
+					})
+				}
 				this.reason = ''
 				this.mandate = null
 				// Re-read rather than patch the local copy: the engine decides

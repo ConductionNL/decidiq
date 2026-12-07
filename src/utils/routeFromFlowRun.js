@@ -256,3 +256,38 @@ export function makerIds(stages) {
 		.filter((row) => row.decisionMakerType === 'person' && row.actor)
 		.map((row) => String(row.actor)))]
 }
+
+/**
+ * One run's steps, as decidiq's steps endpoint answers them, in the task shape
+ * routeFromFlowRun() reads. The endpoint reads the run's tasks for anybody who
+ * can reach the decision, where OpenRegister's task inbox shows a person only
+ * the tasks that are theirs.
+ *
+ * @param {Array<object>} steps The rows of `GET /api/approval-routes/steps`.
+ * @param {string} runId The run to keep; every run when empty.
+ * @return {Array<object>} The tasks.
+ * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ */
+export function tasksFromSteps(steps, runId) {
+	return (Array.isArray(steps) ? steps : [])
+		.filter((step) => step && (!runId || String(step.run || '') === String(runId)))
+		.map((step) => {
+			const status = String(step.status || '')
+			let state = 'completed'
+			if (status === 'active') state = 'open'
+			if (status === 'cancelled') state = 'terminated'
+			return {
+				uuid: step.task,
+				metadata: {
+					flowNode: `step-${step.sequence}-${step.slot}`,
+					timedOut: step.lapsed === true,
+				},
+				state,
+				outcome: state === 'completed' ? status : '',
+				completedAt: step.decidedAt || '',
+				completedBy: step.decidedBy || '',
+				comment: step.comment || '',
+				created: step.createdAt || '',
+			}
+		})
+}

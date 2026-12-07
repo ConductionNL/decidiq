@@ -92,7 +92,8 @@ interface ApprovalFlowGateway {
 	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
 	 *
 	 * The rows of openRouteTasksOn(), plus `uuid`, `terminal`, `outcome`,
-	 * `decidedBy` and `decidedAt` (ISO 8601 or ''). The caller checks that its
+	 * `decidedBy`, `decidedAt` and `createdAt` (ISO 8601 or ''), `comment`, and
+	 * `lapsed` (the task ended on its deadline). The caller checks that its
 	 * user may see the subject before it asks.
 	 *
 	 * @param string $subject The subject's uuid.
