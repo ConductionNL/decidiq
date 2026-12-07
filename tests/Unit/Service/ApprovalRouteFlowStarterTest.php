@@ -25,9 +25,8 @@ use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
-use OCA\Decidiq\Service\ApprovalActorResolver;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
-use OCA\Decidiq\Service\ApprovalStageActivator;
+use OCA\Decidiq\Service\ApprovalAbsences;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\RegisterObjectStore;
@@ -89,7 +88,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 			$this->gateway,
 			$this->store,
 			new ApprovalFlowRoute(
-				absences: new ApprovalStageActivator(store: $this->store, resolver: new ApprovalActorResolver(), preferences: $this->preferences)
+				absences: new ApprovalAbsences(preferences: $this->preferences)
 			)
 		);
 	}//end starterWithAbsences()

@@ -143,22 +143,4 @@ class ApprovalFlowRouteTest extends TestCase {
 		$this->prepare(members: ['juristen' => ['lisa']])->forFlow(route: $route, request: ['nominations' => ['1' => 'mallory']]);
 	}//end testANomineeOutsideTheGroupIsRefused()
 
-	/**
-	 * An open old-engine stage refuses the send; concluded stages are history.
-	 *
-	 * @return void
-	 */
-	public function testOnlyAnOpenOldEngineStageRefusesTheSend(): void {
-		$prepare = $this->prepare();
-		$prepare->refuseOpenStages(stages: [['status' => 'completed'], ['status' => 'rejected']]);
-
-		foreach (['active', 'pending'] as $status) {
-			try {
-				$prepare->refuseOpenStages(stages: [['status' => 'completed'], ['status' => $status]]);
-				$this->fail(message: $status.' must refuse the send');
-			} catch (RuntimeException $e) {
-				$this->assertStringContainsString(needle: 'started before routes ran as flows', haystack: $e->getMessage());
-			}
-		}
-	}//end testOnlyAnOpenOldEngineStageRefusesTheSend()
 }//end class

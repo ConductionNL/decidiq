@@ -79,7 +79,6 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 	public function testAHeldRouteWithASubjectTravelsAsOneRun(): void {
 		$service = $this->service();
 		$this->engine->method('runStepsFor')->willReturn([]);
-		$this->engine->expects($this->never())->method('instantiate');
 		$this->flows->expects($this->once())->method('send')
 			->with($this->callback(static fn (array $route): bool => $route['id'] === 'route-7' && $route['sourceApp'] === 'dossiq'), $this->callback(static fn (array $request): bool => $request['subject'] === 'doc-1' && $request['subjectSchema'] === 'document'))
 			->willReturn(['run' => 'run-1', 'flow' => 'flow-1']);
@@ -118,7 +117,6 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 			],
 			[['run' => 'run-1', 'route' => 'route-7', 'status' => 'active', 'task' => 't-sanne', 'assignedPerson' => 'sanne']],
 		);
-		$this->engine->expects($this->never())->method('record');
 		$this->gateway->expects($this->once())->method('completeTask')->with('t-pieter', 'rejected', 'Bijlage ontbreekt', ['returnToStep' => 1], 'pieter');
 
 		$answer = $service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'pieter', 'action' => 'rejected', 'comment' => 'Bijlage ontbreekt', 'returnToStep' => 1]);

@@ -124,17 +124,9 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			// open starts nothing, as instantiate() never doubled the stages.
 			$stageCount = $this->travelAsFlow(route: $stored, routeId: $routeId, subject: $subject, subjectSchema: $subjectSchema);
 		} else if ($subject !== '') {
-			// Delegated, not reimplemented. instantiate() already returns the
-			// existing stages when the subject has any, so travelling twice does
-			// not double the stages — inherited deliberately and pinned by a test,
-			// because a behaviour relied on across an app boundary should fail
-			// loudly if it ever changes.
-			$stages = $this->engine->instantiate(
-				route: $stored,
-				subject: $subject,
-				subjectSchema: $subjectSchema,
-			);
-			$stageCount = count($stages);
+			// The stage engine that travelled a route without OpenRegister's
+			// flows was retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
 		}
 
 		return [
@@ -163,19 +155,9 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			return $this->recordOnRun(action: $action, open: $open);
 		}
 
-		// Straight through. Every refusal below this line is the engine's, and
-		// its message is the one the producer sees, because "you are not the
-		// named actor" and "there is nothing to act on" need different handling
-		// and a bare false collapses them.
-		$this->engine->record(action: $action);
-
-		$subject = (string)($action['subject'] ?? '');
-		$completed = ($this->activeStageOf(subject: $subject) === null);
-
-		return [
-			'recorded' => true,
-			'completed' => $completed,
-		];
+		// Stage rows of the retired stage engine are history: nothing acts on
+		// them any more (retire-the-stage-approval-engine 9.1).
+		throw new RuntimeException('This subject has no step waiting on a person; there is nothing to act on.');
 
 	}//end recordAction()
 
@@ -433,27 +415,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return $outcome;
 	}//end runOutcomeOf()
-
-	/**
-	 * Whether the subject still has a stage waiting on somebody.
-	 *
-	 * Asks the engine for the stages rather than querying them here, so the seam
-	 * and the engine cannot disagree about what a route's state is.
-	 *
-	 * @param string $subject The subject uuid.
-	 *
-	 * @return array<string, mixed>|null The active stage, or null.
-	 */
-	private function activeStageOf(string $subject): ?array {
-		foreach ($this->engine->stagesFor(subject: $subject) as $stage) {
-			if ((string)($stage['status'] ?? '') === 'active') {
-				return $stage;
-			}
-		}
-
-		return null;
-
-	}//end activeStageOf()
 
 	/**
 	 * Build the template object to store.

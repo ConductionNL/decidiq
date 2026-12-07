@@ -82,36 +82,6 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	}//end __construct()
 
 	/**
-	 * Announce the subject's conclusion, when it has one.
-	 *
-	 * Safe to call after every recorded action: a route that still holds an
-	 * active stage is not concluded and announces nothing, and a subject with
-	 * no stages at all never travelled a route.
-	 *
-	 * Never throws: the action that concluded the route is already recorded,
-	 * and an announcement failure must not read as a refusal of the signature.
-	 *
-	 * @param string $subject The subject uuid.
-	 * @param string $correlationId Correlation id to echo when the caller holds
-	 *        one (the cross-app command path does); resolved from the route's
-	 *        external reference otherwise.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
-	 */
-	public function announceIfConcluded(string $subject, string $correlationId = ''): void {
-		try {
-			$this->announce(subject: $subject, correlationId: $correlationId);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Decidiq: could not announce a concluded approval route',
-				['subject' => $subject, 'error' => $e->getMessage()]
-			);
-		}
-	}//end announceIfConcluded()
-
-	/**
 	 * Announce the conclusion of an approval route that ran as a flow, when its run ended.
 	 *
 	 * The run's end is the one moment a flow route concludes, whether the last
@@ -224,57 +194,6 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	}//end announceRun()
 
 	/**
-	 * The unguarded announcement.
-	 *
-	 * @param string $subject The subject uuid.
-	 * @param string $correlationId Correlation override from the caller.
-	 *
-	 * @return void
-	 */
-	private function announce(string $subject, string $correlationId): void {
-		$conclusion = $this->conclusionOf(stages: $this->engine->stagesFor(subject: $subject));
-		if ($conclusion === null) {
-			return;
-		}
-
-		[$subjectSchema, $routeId, $outcome] = $conclusion;
-
-		[$sourceApp, $externalReference] = $this->provenanceOf(routeId: $routeId);
-		if ($sourceApp === '') {
-			// Internal route: no producer is waiting on an event.
-			return;
-		}
-
-		$actions = $this->actionTrail(subject: $subject);
-		$actor = '';
-		if ($actions !== []) {
-			$actor = (string)($actions[(count($actions) - 1)]['actor'] ?? '');
-		}
-
-		if ($correlationId === '') {
-			$correlationId = $externalReference;
-		}
-
-		$this->dispatcher->dispatchTyped(
-			new ApprovalRouteConcludedEvent(
-				subject: $subject,
-				sourceApp: $sourceApp,
-				outcome: $outcome,
-				actor: $actor,
-				correlationId: $correlationId,
-				subjectSchema: $subjectSchema,
-				externalReference: $externalReference,
-				actions: $actions,
-				// A route concluding is not the same as a subject being
-				// cleared: another required route on the same subject may still
-				// be waiting, and a consumer that read this conclusion as the
-				// clearance would close past it.
-				clearance: $this->clearanceOf(subject: $subject),
-			)
-		);
-	}//end announce()
-
-	/**
 	 * The clearance answer to carry on the conclusion.
 	 *
 	 * @param string $subject The subject uuid.
@@ -309,53 +228,6 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	}//end clearanceOf()
 
 	/**
-	 * What the stages say, when they say "concluded".
-	 *
-	 * Null when the subject never travelled a route, is still travelling (an
-	 * active stage remains), or was instantiated and never touched (no stage
-	 * ever decided anything).
-	 *
-	 * @param array<int, array<string, mixed>> $stages The subject's stages.
-	 *
-	 * @return array{0: string, 1: string, 2: string}|null [subjectSchema, routeId, outcome].
-	 */
-	private function conclusionOf(array $stages): ?array {
-		if ($stages === []) {
-			return null;
-		}
-
-		$subjectSchema = '';
-		$routeId = '';
-		$outcome = '';
-		foreach ($stages as $stage) {
-			if ((string)($stage['status'] ?? '') === 'active') {
-				// Still travelling.
-				return null;
-			}
-
-			$stageOutcome = (string)($stage['outcome'] ?? '');
-			if ($stageOutcome !== '') {
-				$outcome = $stageOutcome;
-			}
-
-			if ($subjectSchema === '') {
-				$subjectSchema = (string)($stage['note'] ?? '');
-			}
-
-			if ($routeId === '') {
-				$routeId = (string)($stage['route'] ?? '');
-			}
-		}
-
-		if ($outcome === '') {
-			// No stage ever decided: instantiated and untouched, not concluded.
-			return null;
-		}
-
-		return [$subjectSchema, $routeId, $outcome];
-	}//end conclusionOf()
-
-	/**
 	 * The provenance pair of the route these stages came from.
 	 *
 	 * Resolved with find(), NOT findAll() with a top-level 'id' filter: that
@@ -383,25 +255,5 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 			(string)($row['externalReference'] ?? ''),
 		];
 	}//end provenanceOf()
-
-	/**
-	 * Every action recorded against the subject, chronological.
-	 *
-	 * @param string $subject The subject uuid.
-	 *
-	 * @return array<int, array<string, mixed>> The actions.
-	 */
-	private function actionTrail(string $subject): array {
-		$rows = $this->store->findAll(schema: 'approval-action', filters: ['subject' => $subject]);
-		usort(
-			$rows,
-			static fn (array $a, array $b): int => strcmp(
-				(string)($a['recordedAt'] ?? ''),
-				(string)($b['recordedAt'] ?? '')
-			)
-		);
-
-		return $rows;
-	}//end actionTrail()
 
 }//end class

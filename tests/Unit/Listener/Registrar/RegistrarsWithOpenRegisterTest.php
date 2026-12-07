@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener\Registrar;
 
-use OCA\Decidiq\Listener\ApprovalTaskDecisionListener;
 use OCA\Decidiq\Listener\DocumentTypeFieldsGuardListener;
 use OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
@@ -84,32 +83,4 @@ class RegistrarsWithOpenRegisterTest extends TestCase {
 		);
 	}//end testEveryListenerGoesThroughTheFilteredSubscription()
 
-	public function testTheApprovalTaskListenerIsRegisteredWhenOpenRegisterSendsTaskEvents(): void {
-		eval('namespace OCA\OpenRegister\Event; class TaskTerminalEvent {}');
-		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			function (string $event, string $listener) use (&$registered): void {
-				$registered[] = [$event, $listener];
-			}
-		);
-
-		(new CrossAppEventRegistrar())->register($context);
-
-		self::assertContains(['OCA\OpenRegister\Event\TaskTerminalEvent', ApprovalTaskDecisionListener::class], $registered);
-	}//end testTheApprovalTaskListenerIsRegisteredWhenOpenRegisterSendsTaskEvents()
-
-	public function testWithoutTaskEventsTheApprovalTaskListenerIsNotRegistered(): void {
-		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerEventListener')->willReturnCallback(
-			function (string $event, string $listener) use (&$registered): void {
-				$registered[] = $listener;
-			}
-		);
-
-		(new CrossAppEventRegistrar())->register($context);
-
-		self::assertNotContains(ApprovalTaskDecisionListener::class, $registered);
-	}//end testWithoutTaskEventsTheApprovalTaskListenerIsNotRegistered()
 }//end class
