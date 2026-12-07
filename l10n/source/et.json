@@ -1081,6 +1081,10 @@
             "{count} olek",
             "{count} olekut"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} otsus",
+            "{count} otsust"
+        ],
         "{count} state": "{count} olek",
         "{count} states": "{count} olekut",
         "_{count} transition_::_{count} transitions_": [

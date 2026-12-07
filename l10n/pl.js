@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} spotkanie(-ń) przekroczyło zaplanowany czas",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stan","{count} stany","{count} stanów"],
+        "_{count} decision_::_{count} decisions_": ["{count} decyzja","{count} decyzje","{count} decyzji"],
         "{count} state": "{count} stan",
         "{count} states": "{count} stanów",
         "_{count} transition_::_{count} transitions_": ["{count} przejście","{count} przejścia","{count} przejść"],

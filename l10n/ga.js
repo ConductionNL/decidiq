@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "Sháigh {n} cruinniú/cruinnithe an t-am sceidealaithe",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} staid","{count} staid","{count} staid"],
+        "_{count} decision_::_{count} decisions_": ["{count} cinneadh","{count} cinneadh","{count} cinneadh"],
         "{count} state": "{count} staid",
         "{count} states": "{count} staid",
         "_{count} transition_::_{count} transitions_": ["{count} trasdul","{count} trasdul","{count} trasdultan"],

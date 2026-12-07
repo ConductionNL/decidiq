@@ -1081,6 +1081,10 @@
             "{count} tilstand",
             "{count} tilstander"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} beslutning",
+            "{count} beslutninger"
+        ],
         "{count} state": "{count} tilstand",
         "{count} states": "{count} tilstander",
         "_{count} transition_::_{count} transitions_": [

@@ -944,6 +944,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} meeting(s) exceeded the scheduled time",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} state","{count} states"],
+        "_{count} decision_::_{count} decisions_": ["{count} decision","{count} decisions"],
         "{count} state": "{count} state",
         "{count} states": "{count} states",
         "_{count} transition_::_{count} transitions_": ["{count} transition","{count} transitions"],

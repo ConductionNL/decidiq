@@ -1081,6 +1081,10 @@
             "{count} tila",
             "{count} tilaa"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} päätös",
+            "{count} päätöstä"
+        ],
         "{count} state": "{count} tila",
         "{count} states": "{count} tilaa",
         "_{count} transition_::_{count} transitions_": [

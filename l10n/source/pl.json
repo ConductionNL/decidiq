@@ -1088,6 +1088,11 @@
             "{count} stany",
             "{count} stanów"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} decyzja",
+            "{count} decyzje",
+            "{count} decyzji"
+        ],
         "{count} state": "{count} stan",
         "{count} states": "{count} stanów",
         "_{count} transition_::_{count} transitions_": [

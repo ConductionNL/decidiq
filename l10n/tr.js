@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} toplantı planlanan süreyi aştı",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} durum"],
+        "_{count} decision_::_{count} decisions_": ["{count} karar"],
         "{count} state": "{count} durum",
         "{count} states": "{count} durum",
         "_{count} transition_::_{count} transitions_": ["{count} geçiş"],

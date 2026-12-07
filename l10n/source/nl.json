@@ -3579,6 +3579,10 @@
             "{count} status",
             "{count} statussen"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} besluit",
+            "{count} besluiten"
+        ],
         "{count} state": "{count} status",
         "{count} states": "{count} statussen",
         "_{count} transition_::_{count} transitions_": [

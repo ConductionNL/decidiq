@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} møde(r) overskred den planlagte tid",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tilstand","{count} tilstande"],
+        "_{count} decision_::_{count} decisions_": ["{count} beslutning","{count} beslutninger"],
         "{count} state": "{count} tilstand",
         "{count} states": "{count} tilstande",
         "_{count} transition_::_{count} transitions_": ["{count} overgang","{count} overgange"],

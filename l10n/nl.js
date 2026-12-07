@@ -3541,6 +3541,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} verzonden, {failed} mislukt, {pending} wachtend",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} status","{count} statussen"],
+        "_{count} decision_::_{count} decisions_": ["{count} besluit","{count} besluiten"],
         "{count} state": "{count} status",
         "{count} states": "{count} statussen",
         "_{count} transition_::_{count} transitions_": ["{count} overgang","{count} overgangen"],

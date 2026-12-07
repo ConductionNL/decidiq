@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} skickade, {failed} misslyckade, {pending} väntar",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tillstånd","{count} tillstånd"],
+        "_{count} decision_::_{count} decisions_": ["{count} beslut","{count} beslut"],
         "{count} state": "{count} tillstånd",
         "{count} states": "{count} tillstånd",
         "_{count} transition_::_{count} transitions_": ["{count} övergång","{count} övergångar"],

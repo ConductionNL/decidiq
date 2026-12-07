@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} susirinkimas (-ai) viršijo suplanuotą laiką",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} būsena","{count} būsenos","{count} būsenų"],
+        "_{count} decision_::_{count} decisions_": ["{count} sprendimas","{count} sprendimai","{count} sprendimų"],
         "{count} state": "{count} būsena",
         "{count} states": "{count} būsenos",
         "_{count} transition_::_{count} transitions_": ["{count} perėjimas","{count} perėjimai","{count} perėjimų"],

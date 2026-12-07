@@ -1081,6 +1081,10 @@
             "{count} estado",
             "{count} estados"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} decisión",
+            "{count} decisiones"
+        ],
         "{count} state": "{count} estado",
         "{count} states": "{count} estados",
         "_{count} transition_::_{count} transitions_": [

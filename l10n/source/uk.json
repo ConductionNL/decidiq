@@ -3054,6 +3054,11 @@
             "{count} стани",
             "{count} станів"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} рішення",
+            "{count} рішення",
+            "{count} рішень"
+        ],
         "{count} state": "{count} стан",
         "{count} states": "{count} станів",
         "_{count} transition_::_{count} transitions_": [

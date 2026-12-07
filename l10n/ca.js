@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} enviats, {failed} fallits, {pending} en espera",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} estat","{count} estats"],
+        "_{count} decision_::_{count} decisions_": ["{count} decisió","{count} decisions"],
         "{count} state": "{count} estat",
         "{count} states": "{count} estats",
         "_{count} transition_::_{count} transitions_": ["{count} transició","{count} transicions"],

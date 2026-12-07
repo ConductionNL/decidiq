@@ -3341,6 +3341,10 @@
             "{count} state",
             "{count} states"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} decision",
+            "{count} decisions"
+        ],
         "{count} state": "{count} state",
         "{count} states": "{count} states",
         "_{count} transition_::_{count} transitions_": [

@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} kokous/kokousta ylitti aikataulun",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tila","{count} tilaa"],
+        "_{count} decision_::_{count} decisions_": ["{count} päätös","{count} päätöstä"],
         "{count} state": "{count} tila",
         "{count} states": "{count} tilaa",
         "_{count} transition_::_{count} transitions_": ["{count} siirtymä","{count} siirtymää"],

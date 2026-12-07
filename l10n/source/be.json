@@ -3054,6 +3054,11 @@
             "{count} станы",
             "{count} станаў"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} рашэнне",
+            "{count} рашэнні",
+            "{count} рашэнняў"
+        ],
         "{count} state": "{count} стан",
         "{count} states": "{count} станаў",
         "_{count} transition_::_{count} transitions_": [

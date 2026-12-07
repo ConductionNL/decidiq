@@ -1074,6 +1074,9 @@
         "_{count} state_::_{count} states_": [
             "{count} durum"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} karar"
+        ],
         "{count} state": "{count} durum",
         "{count} states": "{count} durum",
         "_{count} transition_::_{count} transitions_": [
