@@ -7,34 +7,24 @@
 
 declare(strict_types=1);
 
-namespace OCA\Decidiq\Tests\Unit\Controller;
+namespace OCA\Decidiq\Tests\Unit\Service;
 
-use OCA\Decidiq\Controller\ApprovalRouteController;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
-use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Service\ApprovalFlowGateway;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCA\Decidiq\Service\RegisterObjectStore;
-use OCP\AppFramework\Http;
-use OCP\IGroupManager;
-use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Every send compiles: an ad-hoc route on a decision and on an agenda item each start one run and write no stage.
  *
- * The controller, the starter and the compiler are real; OpenRegister (the gateway) and the object store are not.
+ * The starter, the route preparation and the compiler are real; OpenRegister (the gateway) and the object store are not.
  *
- * @covers \OCA\Decidiq\Controller\ApprovalRouteController
+ * @covers \OCA\Decidiq\Service\ApprovalRouteFlowStarter
  * @covers \OCA\Decidiq\Service\ApprovalFlowRoute
- * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowStarter
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
@@ -43,7 +33,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
  */
-class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
+class ApprovalRouteFlowStarterSendTest extends TestCase {
 
 	/**
 	 * The runs OpenRegister was asked to start: [subject uuid, register.schema].
@@ -60,23 +50,13 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 	private array $documents = [];
 
 	/**
-	 * A controller over a real starter and compiler, for one request.
+	 * A real starter and compiler over a fake OpenRegister.
 	 *
-	 * @param array<string, mixed>             $params The request.
-	 * @param RegisterObjectStore              $store  The object store.
-	 * @param ApprovalRouteServiceInterface    $engine The old engine.
+	 * @param RegisterObjectStore $store The object store.
 	 *
-	 * @return ApprovalRouteController The controller.
+	 * @return ApprovalRouteFlowStarter The starter.
 	 */
-	private function controller(array $params, RegisterObjectStore $store, ApprovalRouteServiceInterface $engine): ApprovalRouteController {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-
-		$user = $this->createMock(originalClassName: IUser::class);
-		$user->method('getUID')->willReturn('secretaris');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-
+	private function starter(RegisterObjectStore $store): ApprovalRouteFlowStarter {
 		$gateway = $this->createMock(originalClassName: ApprovalFlowGateway::class);
 		$gateway->method('subjectOf')->willReturnCallback(
 			static fn (string $register, string $schema): ApprovalFlowSubject => new ApprovalFlowSubject(
@@ -94,23 +74,12 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 			return 'run-'.count($this->runs);
 		});
 
-		$starter = new ApprovalRouteFlowStarter(
+		return new ApprovalRouteFlowStarter(
 			compiler: new ApprovalRouteFlowCompiler(capabilities: new ApprovalRouteFlowCapabilities(offered: [ApprovalRouteFlowCapabilities::RETURN_EDGE])),
 			gateway: $gateway,
 			store: $store
 		);
-
-		return new ApprovalRouteController(
-			request: $request,
-			service: $engine,
-			announcer: $this->createMock(originalClassName: ApprovalRouteConclusionAnnouncerInterface::class),
-			clearanceService: $this->createMock(originalClassName: SubjectClearanceServiceInterface::class),
-			userSession: $session,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			flows: $starter
-		);
-	}//end controller()
+	}//end starter()
 
 	/**
 	 * Acceptance 1.1: an ad-hoc route sent for a decision and for an agenda item starts one run each and no stage row.
@@ -130,19 +99,12 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 		$store->expects($this->never())->method('createInState');
 		$store->expects($this->once())->method('patch')->with('decision', $this->anything(), 'd-1')->willReturn([]);
 
-		$engine = $this->createMock(originalClassName: ApprovalRouteServiceInterface::class);
-		$engine->method('stagesFor')->willReturn([]);
-		$engine->expects($this->never())->method('instantiate');
-		$engine->expects($this->never())->method('holdFor');
+		$starter    = $this->starter(store: $store);
+		$onDecision = $starter->send(route: $route, request: ['subject' => 'd-1', 'subjectSchema' => 'decision']);
+		$onAgenda   = $starter->send(route: $route, request: ['subject' => 'ai-1', 'subjectSchema' => 'agenda-item']);
 
-		$decision   = ['route' => $route, 'subject' => 'd-1', 'subjectSchema' => 'decision'];
-		$agenda     = ['route' => $route, 'subject' => 'ai-1', 'subjectSchema' => 'agenda-item'];
-		$onDecision = $this->controller(params: $decision, store: $store, engine: $engine)->instantiate();
-		$onAgenda   = $this->controller(params: $agenda, store: $store, engine: $engine)->instantiate();
-
-		$this->assertSame(expected: Http::STATUS_CREATED, actual: $onDecision->getStatus());
-		$this->assertSame(expected: ['stages' => [], 'run' => 'run-1'], actual: $onDecision->getData());
-		$this->assertSame(expected: ['stages' => [], 'run' => 'run-2'], actual: $onAgenda->getData());
+		$this->assertSame(expected: ['run' => 'run-1', 'flow' => 'flow-1'], actual: $onDecision);
+		$this->assertSame(expected: ['run' => 'run-2', 'flow' => 'flow-2'], actual: $onAgenda);
 		$this->assertSame(expected: [['d-1', 'decidiq.decision'], ['ai-1', 'decidiq.agenda-item']], actual: $this->runs);
 
 		// Each named person once, in the order named, as an endorsement task.
@@ -159,18 +121,16 @@ class ApprovalRouteControllerEverySendCompilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdhocRouteNamingNobodyIsRefused(): void {
-		$store  = $this->createMock(originalClassName: RegisterObjectStore::class);
-		$engine = $this->createMock(originalClassName: ApprovalRouteServiceInterface::class);
-		$engine->method('stagesFor')->willReturn([]);
+		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
+		$store->expects($this->never())->method('findSubject');
 
-		$response = $this->controller(
-			params: ['route' => ['origin' => 'adhoc', 'steps' => []], 'subject' => 'd-1', 'subjectSchema' => 'decision'],
-			store: $store,
-			engine: $engine
-		)->instantiate();
+		try {
+			$this->starter(store: $store)->send(route: ['origin' => 'adhoc', 'steps' => []], request: ['subject' => 'd-1']);
+			$this->fail(message: 'a route naming nobody must be refused');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'A route held from named people needs at least one person.', actual: $e->getMessage());
+		}
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
-		$this->assertSame(expected: 'A route held from named people needs at least one person.', actual: $response->getData()['message']);
 		$this->assertSame(expected: [], actual: $this->runs);
 	}//end testAnAdhocRouteNamingNobodyIsRefused()
 }//end class
