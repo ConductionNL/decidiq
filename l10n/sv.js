@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Vad som beslutades, hur det formulerades och vad som nådde allmänheten.",
         "How rounds ended, and how the votes fell.": "Hur omgångarna slutade och hur rösterna föll.",
         "Where meetings stand, how they are held, and who turned up.": "Var mötena står, hur de hålls och vem som kom.",
-        "Who spoke, for how long, and how engaged the room was.": "Vem som talade, hur länge och hur engagerat rummet var."
+        "Who spoke, for how long, and how engaged the room was.": "Vem som talade, hur länge och hur engagerat rummet var.",
+        "Transcript not found.": "Transkriptionen hittades inte."
     },
     "nplurals=2; plural=(n != 1);"
 )

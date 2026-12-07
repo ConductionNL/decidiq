@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s ass an Ärem Decidiq-Exportdossier prett",
         "1 update from %s": "1 Aktualiséierung vun %s",
         "1 update from the bodies you follow": "1 Aktualiséierung vun de Gremien, deenen Dir follegt",
+        "A decision can only be recorded while the meeting is in session.": "Eng Decisioun kann nëmmen agedroe ginn, während d'Sëtzung leeft.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "E Governance-Evenement (Decisioun, Sëtzung, Ofstëmmung oder Resolutioun) ass an Decidiq geschitt",
         "A revised agenda of %s was published": "En iwwerschaffte Dagesuerdnung vun %s gouf publizéiert",
         "A sign-off has escalated to you": "Eng Approbatioun gouf un Iech eskaléiert",
@@ -681,7 +682,8 @@
         "The action could not be completed.": "D'Aktioun konnt net ofgeschloss ginn.",
         "The person forwarding the motion was not found.": "D'Persoun, déi d'Motioun weiderleet, gouf net fonnt.",
         "This amendment carries no replacement text.": "Dësen Amendement enthält keen Ersatztext.",
-        "The passage this amendment replaces does not occur in the motion text.": "De Passage, deen dësen Amendement ersetzt, kënnt am Text vun der Motioun net vir."
+        "The passage this amendment replaces does not occur in the motion text.": "De Passage, deen dësen Amendement ersetzt, kënnt am Text vun der Motioun net vir.",
+        "Transcript not found.": "Transkript net fonnt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

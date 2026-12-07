@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Darbību nevarēja pabeigt.",
         "The person forwarding the motion was not found.": "Personu, kas pārsūta priekšlikumu, neizdevās atrast.",
         "This amendment carries no replacement text.": "Šajā grozījumā nav aizstājējteksta.",
-        "The passage this amendment replaces does not occur in the motion text.": "Fragments, ko šis grozījums aizstāj, priekšlikuma tekstā nav atrodams."
+        "The passage this amendment replaces does not occur in the motion text.": "Fragments, ko šis grozījums aizstāj, priekšlikuma tekstā nav atrodams.",
+        "Transcript not found.": "Atšifrējums nav atrasts."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

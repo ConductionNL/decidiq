@@ -75,7 +75,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 		return $this->fetchObject(
 			id: $meetingId,
 			schema: 'meeting',
-			absentMessage: sprintf('Meeting "%s" not found.', $meetingId)
+			absentMessage: 'Meeting not found.'
 		);
 
 	}//end fetchMeeting()
@@ -95,7 +95,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 		return $this->fetchObject(
 			id: $transcriptId,
 			schema: 'transcript',
-			absentMessage: sprintf('Transcript "%s" not found.', $transcriptId)
+			absentMessage: 'Transcript not found.'
 		);
 
 	}//end fetchTranscript()

@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Nie udało się wykonać działania.",
         "The person forwarding the motion was not found.": "Nie znaleziono osoby przekazującej wniosek.",
         "This amendment carries no replacement text.": "Ta poprawka nie zawiera tekstu zastępczego.",
-        "The passage this amendment replaces does not occur in the motion text.": "Fragment zastępowany przez tę poprawkę nie występuje w tekście wniosku."
+        "The passage this amendment replaces does not occur in the motion text.": "Fragment zastępowany przez tę poprawkę nie występuje w tekście wniosku.",
+        "Transcript not found.": "Nie znaleziono transkrypcji."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

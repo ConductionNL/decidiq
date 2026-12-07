@@ -83,7 +83,7 @@ class MinutesResponder {
 	/**
 	 * Run a draft-generation operation.
 	 *
-	 * InvalidArgumentException (including MissingObjectException) is 404,
+	 * MissingObjectException and any other InvalidArgumentException are 404,
 	 * MissingRelationException is 422, any other RuntimeException is 503.
 	 *
 	 * @param callable():array<string,mixed> $operation The operation to run
@@ -95,6 +95,8 @@ class MinutesResponder {
 	public function runDraft(callable $operation): JSONResponse {
 		try {
 			return new JSONResponse($operation());
+		} catch (MissingObjectException $e) {
+			return $this->notFound(exception: $e);
 		} catch (MissingRelationException $e) {
 			return $this->failure(exception: $e, status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (InvalidArgumentException $e) {
@@ -121,7 +123,7 @@ class MinutesResponder {
 		try {
 			return new JSONResponse($operation());
 		} catch (MissingObjectException $e) {
-			return $this->failure(exception: $e, status: Http::STATUS_NOT_FOUND);
+			return $this->notFound(exception: $e);
 		} catch (MissingRelationException $e) {
 			return $this->failure(exception: $e, status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (InvalidArgumentException $e) {
@@ -149,7 +151,7 @@ class MinutesResponder {
 		try {
 			return new JSONResponse($operation());
 		} catch (MissingObjectException $e) {
-			return $this->failure(exception: $e, status: Http::STATUS_NOT_FOUND);
+			return $this->notFound(exception: $e);
 		} catch (Exception $e) {
 			$status = Http::STATUS_BAD_REQUEST;
 			if ((int)$e->getCode() === $honouredStatus) {
@@ -178,7 +180,7 @@ class MinutesResponder {
 		try {
 			return new JSONResponse($operation());
 		} catch (MissingObjectException $e) {
-			return $this->failure(exception: $e, status: Http::STATUS_NOT_FOUND);
+			return $this->notFound(exception: $e);
 		} catch (Throwable $e) {
 			$status = (int)$e->getCode();
 			if (in_array($status, self::CLIENT_ERROR_STATUSES, true) === true) {
@@ -205,6 +207,23 @@ class MinutesResponder {
 	public function badRequest(string $message): JSONResponse {
 		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
 	}//end badRequest()
+
+	/**
+	 * Report a missing record: 404 with its message translated.
+	 *
+	 * The services throw MissingObjectException with a fixed English sentence
+	 * and no record id, so the message is a catalogue key.
+	 *
+	 * @param MissingObjectException $exception The missing-record refusal
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
+	 */
+	private function notFound(MissingObjectException $exception): JSONResponse {
+		$message = $exception->getMessage();
+		return new JSONResponse(['message' => ($this->l10n?->t($message) ?? $message)], Http::STATUS_NOT_FOUND);
+	}//end notFound()
 
 	/**
 	 * Build the failure response body.

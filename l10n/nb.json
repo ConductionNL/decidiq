@@ -101,6 +101,7 @@
         "Template": "Mal",
         "Minutes wait for your approval: %s": "Referat venter på din godkjenning: %s",
         "The minutes were submitted for approval.": "Referatet er sendt til godkjenning.",
+        "A decision can only be recorded while the meeting is in session.": "Et vedtak kan bare registreres mens møtet pågår.",
         "Papers": "Dokumenter",
         "Your data export is ready to download": "Dataeksporten din er klar til nedlasting",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Dataeksporten din mislyktes. Prøv igjen, eller les Nextcloud-loggen for årsaken.",
@@ -677,7 +678,8 @@
         "The action could not be completed.": "Handlingen kunne ikke fullføres.",
         "The person forwarding the motion was not found.": "Personen som videresender forslaget, ble ikke funnet.",
         "This amendment carries no replacement text.": "Dette endringsforslaget inneholder ingen erstatningstekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet dette endringsforslaget erstatter, finnes ikke i forslagets tekst."
+        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet dette endringsforslaget erstatter, finnes ikke i forslagets tekst.",
+        "Transcript not found.": "Fant ikke transkripsjonen."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

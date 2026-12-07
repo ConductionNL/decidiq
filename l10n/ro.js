@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Acțiunea nu a putut fi finalizată.",
         "The person forwarding the motion was not found.": "Persoana care transmite moțiunea nu a fost găsită.",
         "This amendment carries no replacement text.": "Acest amendament nu conține text de înlocuire.",
-        "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii."
+        "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii.",
+        "Transcript not found.": "Transcrierea nu a fost găsită."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s är klar i din exportmapp i Decidiq",
         "1 update from %s": "1 uppdatering från %s",
         "1 update from the bodies you follow": "1 uppdatering från de organ du följer",
+        "A decision can only be recorded while the meeting is in session.": "Ett beslut kan bara registreras medan mötet pågår.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "En styrningshändelse (beslut, möte, omröstning eller resolution) inträffade i Decidiq",
         "A revised agenda of %s was published": "En reviderad dagordning för %s har publicerats",
         "A sign-off has escalated to you": "Ett godkännande har eskalerats till dig",
@@ -679,7 +680,8 @@
         "The action could not be completed.": "Åtgärden kunde inte slutföras.",
         "The person forwarding the motion was not found.": "Personen som vidarebefordrar motionen hittades inte.",
         "This amendment carries no replacement text.": "Detta ändringsförslag innehåller ingen ersättningstext.",
-        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet som detta ändringsförslag ersätter förekommer inte i motionens text."
+        "The passage this amendment replaces does not occur in the motion text.": "Avsnittet som detta ändringsförslag ersätter förekommer inte i motionens text.",
+        "Transcript not found.": "Transkriptionen hittades inte."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

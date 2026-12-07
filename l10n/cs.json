@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s je připraveno ve vaší složce exportů Decidiq",
         "1 update from %s": "1 aktualizace od %s",
         "1 update from the bodies you follow": "1 aktualizace od orgánů, které sledujete",
+        "A decision can only be recorded while the meeting is in session.": "Rozhodnutí lze zaznamenat pouze během probíhající schůze.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "V Decidiq proběhla událost řízení (rozhodnutí, schůze, hlasování nebo usnesení)",
         "A revised agenda of %s was published": "Byl zveřejněn upravený program %s",
         "A sign-off has escalated to you": "Schválení bylo eskalováno na vás",
@@ -684,7 +685,8 @@
         "The action could not be completed.": "Akci se nepodařilo dokončit.",
         "The person forwarding the motion was not found.": "Osoba, která návrh předává, nebyla nalezena.",
         "This amendment carries no replacement text.": "Tento pozměňovací návrh neobsahuje žádný náhradní text.",
-        "The passage this amendment replaces does not occur in the motion text.": "Pasáž, kterou tento pozměňovací návrh nahrazuje, se v textu návrhu nevyskytuje."
+        "The passage this amendment replaces does not occur in the motion text.": "Pasáž, kterou tento pozměňovací návrh nahrazuje, se v textu návrhu nevyskytuje.",
+        "Transcript not found.": "Přepis nebyl nalezen."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

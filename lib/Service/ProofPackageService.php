@@ -125,7 +125,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 		$meetingEntity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
 		if ($meetingEntity === null) {
 			throw new MissingObjectException(
-				message: sprintf('Meeting "%s" not found.', $meetingId)
+				message: 'Meeting not found.'
 			);
 		}
 

@@ -101,6 +101,7 @@
         "Template": "Skabelon",
         "Minutes wait for your approval: %s": "Referat venter på din godkendelse: %s",
         "The minutes were submitted for approval.": "Referatet er sendt til godkendelse.",
+        "A decision can only be recorded while the meeting is in session.": "En beslutning kan kun registreres, mens mødet er i gang.",
         "Papers": "Bilag",
         "Your data export is ready to download": "Din dataeksport er klar til download",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Din dataeksport mislykkedes. Prøv igen, eller læs Nextcloud-loggen for årsagen.",
@@ -675,7 +676,8 @@
         "The action could not be completed.": "Handlingen kunne ikke gennemføres.",
         "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
         "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst."
+        "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst.",
+        "Transcript not found.": "Transskriptionen blev ikke fundet."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

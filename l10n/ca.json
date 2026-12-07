@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s ja és a la vostra carpeta d'exportacions de Decidiq",
         "1 update from %s": "1 actualització de %s",
         "1 update from the bodies you follow": "1 actualització dels òrgans que seguiu",
+        "A decision can only be recorded while the meeting is in session.": "Només es pot registrar una decisió mentre la reunió és en curs.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "S'ha produït un esdeveniment de govern (decisió, reunió, votació o resolució) a Decidiq",
         "A revised agenda of %s was published": "S'ha publicat un ordre del dia revisat de %s",
         "A sign-off has escalated to you": "Se us ha escalat una aprovació",
@@ -676,7 +677,8 @@
         "The action could not be completed.": "No s'ha pogut completar l'acció.",
         "The person forwarding the motion was not found.": "No s'ha trobat la persona que reenvia la moció.",
         "This amendment carries no replacement text.": "Aquesta esmena no conté cap text de substitució.",
-        "The passage this amendment replaces does not occur in the motion text.": "El passatge que substitueix aquesta esmena no apareix al text de la moció."
+        "The passage this amendment replaces does not occur in the motion text.": "El passatge que substitueix aquesta esmena no apareix al text de la moció.",
+        "Transcript not found.": "No s'ha trobat la transcripció."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

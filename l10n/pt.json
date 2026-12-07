@@ -103,6 +103,7 @@
         "Template": "Modelo",
         "Minutes wait for your approval: %s": "Ata aguarda a sua aprovação: %s",
         "The minutes were submitted for approval.": "A ata foi submetida para aprovação.",
+        "A decision can only be recorded while the meeting is in session.": "Uma decisão só pode ser registada durante a reunião.",
         "Papers": "Documentos",
         "Your data export is ready to download": "A sua exportação de dados está pronta para transferir",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "A exportação de dados falhou. Tente novamente ou consulte o registo do Nextcloud para saber a causa.",
@@ -681,7 +682,8 @@
         "The action could not be completed.": "Não foi possível concluir a ação.",
         "The person forwarding the motion was not found.": "A pessoa que encaminha a moção não foi encontrada.",
         "This amendment carries no replacement text.": "Esta emenda não contém texto de substituição.",
-        "The passage this amendment replaces does not occur in the motion text.": "A passagem que esta emenda substitui não consta do texto da moção."
+        "The passage this amendment replaces does not occur in the motion text.": "A passagem que esta emenda substitui não consta do texto da moção.",
+        "Transcript not found.": "Transcrição não encontrada."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

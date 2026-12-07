@@ -4932,7 +4932,8 @@ OC.L10N.register(
         "What was decided, how it was framed, and what reached the public.": "Що вирішено, як це сформульовано і що дійшло до громадськості.",
         "How rounds ended, and how the votes fell.": "Як завершилися раунди і як розподілилися голоси.",
         "Where meetings stand, how they are held, and who turned up.": "На якому етапі засідання, як вони проходять і хто прийшов.",
-        "Who spoke, for how long, and how engaged the room was.": "Хто виступав, як довго і наскільки залученою була зала."
+        "Who spoke, for how long, and how engaged the room was.": "Хто виступав, як довго і наскільки залученою була зала.",
+        "Transcript not found.": "Стенограму не знайдено."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Handlingen kunne ikke gennemføres.",
         "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
         "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst."
+        "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst.",
+        "Transcript not found.": "Transskriptionen blev ikke fundet."
     },
     "nplurals=2; plural=(n != 1);"
 )

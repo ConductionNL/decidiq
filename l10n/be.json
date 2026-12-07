@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s гатовы ў вашай папцы экспарту Decidiq",
         "1 update from %s": "1 абнаўленне ад %s",
         "1 update from the bodies you follow": "1 абнаўленне ад органаў, за якімі вы сочыце",
+        "A decision can only be recorded while the meeting is in session.": "Рашэнне можна зафіксаваць толькі падчас пасяджэння.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "У Decidiq адбылася падзея кіравання (рашэнне, пасяджэнне, галасаванне або пастанова)",
         "A revised agenda of %s was published": "Апублікаваны перагледжаны парадак дня %s",
         "A sign-off has escalated to you": "Зацвярджэнне перададзена вам",
@@ -686,7 +687,8 @@
         "The action could not be completed.": "Не ўдалося выканаць дзеянне.",
         "The person forwarding the motion was not found.": "Асоба, якая перасылае прапанову, не знойдзена.",
         "This amendment carries no replacement text.": "Гэтая папраўка не змяшчае тэксту для замены.",
-        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, які замяняе гэтая папраўка, адсутнічае ў тэксце прапановы."
+        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, які замяняе гэтая папраўка, адсутнічае ў тэксце прапановы.",
+        "Transcript not found.": "Стэнаграма не знойдзена."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

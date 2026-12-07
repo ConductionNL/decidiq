@@ -91,7 +91,7 @@ class MinutesRecordReader {
 		$minutes = $this->find(minutesId: $minutesId);
 		if ($minutes === null) {
 			throw new MissingObjectException(
-				message: sprintf('Minutes object "%s" not found.', $minutesId)
+				message: 'Minutes not found.'
 			);
 		}
 

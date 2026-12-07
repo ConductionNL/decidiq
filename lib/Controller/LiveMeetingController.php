@@ -162,7 +162,7 @@ class LiveMeetingController extends Controller {
 				]
 			);
 		} catch (MissingObjectException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 404);
+			return new JSONResponse(['error' => $this->translate(text: $e->getMessage())], 404);
 		} catch (\Exception $e) {
 			return $this->failureResponse(exception: $e);
 		}//end try
@@ -202,7 +202,7 @@ class LiveMeetingController extends Controller {
 	}//end lacksRequiredField()
 
 	/**
-	 * The response for a failed recording: 409 passes its message, anything else is a generic 500.
+	 * The response for a failed recording: 409 passes its message translated, anything else is a generic 500.
 	 *
 	 * @param \Exception $exception The failure
 	 *
@@ -210,7 +210,7 @@ class LiveMeetingController extends Controller {
 	 */
 	private function failureResponse(\Exception $exception): JSONResponse {
 		if ((int)$exception->getCode() === 409) {
-			return new JSONResponse(['error' => $exception->getMessage()], 409);
+			return new JSONResponse(['error' => $this->translate(text: $exception->getMessage())], 409);
 		}
 
 		return new JSONResponse(['error' => $this->translate(text: 'Internal server error.')], 500);

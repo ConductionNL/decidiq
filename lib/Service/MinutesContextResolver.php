@@ -88,7 +88,7 @@ class MinutesContextResolver {
 	public function requireMinutes(string $minutesId): array {
 		$minutes = $this->findMinutes(minutesId: $minutesId);
 		if ($minutes === null) {
-			throw new MissingObjectException(message: "Minutes not found: $minutesId");
+			throw new MissingObjectException(message: 'Minutes not found.');
 		}
 
 		return $minutes;
@@ -108,7 +108,7 @@ class MinutesContextResolver {
 	public function requireMeeting(string $meetingId): array {
 		$meeting = $this->findObject(id: $meetingId, schema: 'meeting');
 		if ($meeting === null) {
-			throw new MissingObjectException(message: "Meeting not found: $meetingId");
+			throw new MissingObjectException(message: 'Meeting not found.');
 		}
 
 		return $meeting;

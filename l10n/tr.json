@@ -106,6 +106,7 @@
         "Template": "Şablon",
         "Minutes wait for your approval: %s": "Tutanak onayınızı bekliyor: %s",
         "The minutes were submitted for approval.": "Tutanak onaya gönderildi.",
+        "A decision can only be recorded while the meeting is in session.": "Karar yalnızca toplantı sürerken kaydedilebilir.",
         "Papers": "Belgeler",
         "Your data export is ready to download": "Veri dışa aktarımınız indirilmeye hazır",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Veri dışa aktarımınız başarısız oldu. Yeniden deneyin veya nedeni için Nextcloud günlüğünü okuyun.",
@@ -683,7 +684,8 @@
         "The action could not be completed.": "İşlem tamamlanamadı.",
         "The person forwarding the motion was not found.": "Önergeyi ileten kişi bulunamadı.",
         "This amendment carries no replacement text.": "Bu değişiklik önergesi yerine geçecek bir metin içermiyor.",
-        "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor."
+        "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor.",
+        "Transcript not found.": "Döküm bulunamadı."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

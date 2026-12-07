@@ -101,6 +101,7 @@
         "Template": "Predložak",
         "Minutes wait for your approval: %s": "Zapisnik čeka vaše odobrenje: %s",
         "The minutes were submitted for approval.": "Zapisnik je podnesen na odobrenje.",
+        "A decision can only be recorded while the meeting is in session.": "Odluka se može zabilježiti samo dok sjednica traje.",
         "Papers": "Dokumenti",
         "Your data export is ready to download": "Vaš izvoz podataka spreman je za preuzimanje",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Izvoz podataka nije uspio. Pokušajte ponovno ili pročitajte uzrok u zapisniku Nextclouda.",
@@ -681,7 +682,8 @@
         "The action could not be completed.": "Radnju nije bilo moguće dovršiti.",
         "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
         "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
-        "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga."
+        "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga.",
+        "Transcript not found.": "Transkript nije pronađen."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Veprimi nuk mund të përfundohej.",
         "The person forwarding the motion was not found.": "Personi që e përcjell mocionin nuk u gjet.",
         "This amendment carries no replacement text.": "Ky amendament nuk përmban tekst zëvendësues.",
-        "The passage this amendment replaces does not occur in the motion text.": "Pasazhi që zëvendëson ky amendament nuk gjendet në tekstin e mocionit."
+        "The passage this amendment replaces does not occur in the motion text.": "Pasazhi që zëvendëson ky amendament nuk gjendet në tekstin e mocionit.",
+        "Transcript not found.": "Transkripti nuk u gjet."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -7,6 +7,7 @@
         "%s is ready in your Decidiq exports folder": "%s è pront en Voss ordinatur d'exports da Decidiq",
         "1 update from %s": "1 actualisaziun da %s",
         "1 update from the bodies you follow": "1 actualisaziun dals organs che Vus suandais",
+        "A decision can only be recorded while the meeting is in session.": "Ina decisiun po mo vegnir registrada durant che la radunanza è en sesida.",
         "A governance event (decision, meeting, vote or resolution) happened in Decidiq": "In eveniment da direcziun (decisiun, radunanza, votaziun u resoluziun) è capità en Decidiq",
         "A revised agenda of %s was published": "Ina glista da tractandas revedida da %s è vegnida publitgada",
         "A sign-off has escalated to you": "Ina approvaziun è vegnida escalada a Vus",
@@ -676,7 +677,8 @@
         "The action could not be completed.": "L'acziun n'ha betg pudì vegnir terminada.",
         "The person forwarding the motion was not found.": "La persuna che transmetta la moziun n'è betg vegnida chattada.",
         "This amendment carries no replacement text.": "Quest amendament na cuntegna nagin text da remplazzament.",
-        "The passage this amendment replaces does not occur in the motion text.": "Il passus che quest amendament remplazza na cumpara betg en il text da la moziun."
+        "The passage this amendment replaces does not occur in the motion text.": "Il passus che quest amendament remplazza na cumpara betg en il text da la moziun.",
+        "Transcript not found.": "Transcripziun betg chattada."
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

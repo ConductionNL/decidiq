@@ -4938,7 +4938,8 @@ OC.L10N.register(
         "The action could not be completed.": "Non è stato possibile completare l'azione.",
         "The person forwarding the motion was not found.": "La persona che inoltra la mozione non è stata trovata.",
         "This amendment carries no replacement text.": "Questo emendamento non contiene testo sostitutivo.",
-        "The passage this amendment replaces does not occur in the motion text.": "Il passaggio che questo emendamento sostituisce non compare nel testo della mozione."
+        "The passage this amendment replaces does not occur in the motion text.": "Il passaggio che questo emendamento sostituisce non compare nel testo della mozione.",
+        "Transcript not found.": "Trascrizione non trovata."
     },
     "nplurals=2; plural=(n != 1);"
 )

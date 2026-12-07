@@ -5037,7 +5037,8 @@
         "The action could not be completed.": "Не удалось выполнить действие.",
         "The person forwarding the motion was not found.": "Лицо, пересылающее предложение, не найдено.",
         "This amendment carries no replacement text.": "Эта поправка не содержит заменяющего текста.",
-        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, который заменяет эта поправка, отсутствует в тексте предложения."
+        "The passage this amendment replaces does not occur in the motion text.": "Фрагмент, который заменяет эта поправка, отсутствует в тексте предложения.",
+        "Transcript not found.": "Стенограмма не найдена."
     },
     "plurals": null
 }

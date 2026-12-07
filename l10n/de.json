@@ -105,6 +105,7 @@
         "Template": "Vorlage",
         "Minutes wait for your approval: %s": "Protokoll wartet auf Ihre Genehmigung: %s",
         "The minutes were submitted for approval.": "Das Protokoll wurde zur Genehmigung eingereicht.",
+        "A decision can only be recorded while the meeting is in session.": "Ein Beschluss kann nur während der laufenden Sitzung erfasst werden.",
         "Papers": "Unterlagen",
         "Your data export is ready to download": "Ihr Datenexport steht zum Herunterladen bereit",
         "Your data export failed. Try again, or read the Nextcloud log for the cause.": "Ihr Datenexport ist fehlgeschlagen. Versuchen Sie es erneut oder lesen Sie das Nextcloud-Protokoll für die Ursache.",
@@ -682,7 +683,8 @@
         "The action could not be completed.": "Die Aktion konnte nicht abgeschlossen werden.",
         "The person forwarding the motion was not found.": "Die Person, die den Antrag weiterleitet, wurde nicht gefunden.",
         "This amendment carries no replacement text.": "Dieser Änderungsantrag enthält keinen Ersatztext.",
-        "The passage this amendment replaces does not occur in the motion text.": "Die Passage, die dieser Änderungsantrag ersetzt, kommt im Text des Antrags nicht vor."
+        "The passage this amendment replaces does not occur in the motion text.": "Die Passage, die dieser Änderungsantrag ersetzt, kommt im Text des Antrags nicht vor.",
+        "Transcript not found.": "Transkript nicht gefunden."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
