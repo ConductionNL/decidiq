@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
+ * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
@@ -336,6 +338,62 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 		$this->assertSame(['approvalRouteStatus' => 'running', 'approvalCurrentOrder' => 3], $write['config']['fields']);
 		$this->assertSame('decision', $write['config']['schema']);
 	}//end testEnteringAnOrderWritesTheDecisionsRouteFields()
+
+	/**
+	 * An agenda item declares no route fields: the flow writes nothing onto it, and the graph keeps its shape.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectWithoutRouteFieldsGetsNoWrite(): void {
+		$subject  = new ApprovalFlowSubject('decidiq', 'agenda-item', ['title', 'meeting', 'status']);
+		$flow     = $this->compiler->compile(self::raadscyclus(), $subject);
+		$decision = $this->compiler->compile(self::raadscyclus());
+
+		$this->assertSame([], array_filter($flow['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_WRITE));
+		foreach (['order-1', 'order-3', 'route-approved', 'route-rejected', 'route-returned'] as $id) {
+			$this->assertSame(['id' => $id, 'type' => ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []], self::node($flow, $id));
+		}
+
+		$this->assertSame(array_column($decision['nodes'], 'id'), array_column($flow['nodes'], 'id'));
+		$this->assertSame($decision['edges'], $flow['edges']);
+	}//end testASubjectWithoutRouteFieldsGetsNoWrite()
+
+	/**
+	 * A subject that declares only the status gets only the status, written in its own register and schema.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares(): void {
+		$subject = new ApprovalFlowSubject('dossiq', 'case', ['approvalRouteStatus', 'title']);
+		$flow    = $this->compiler->compile(self::raadscyclus(), $subject);
+
+		$entry = self::node($flow, 'order-2');
+		$this->assertSame(ApprovalRouteFlowCompiler::TYPE_WRITE, $entry['type']);
+		$this->assertSame('dossiq', $entry['config']['register']);
+		$this->assertSame('case', $entry['config']['schema']);
+		$this->assertSame(['approvalRouteStatus' => 'running'], $entry['config']['fields']);
+		$this->assertSame(['approvalRouteStatus' => 'approved'], self::node($flow, 'route-approved')['config']['fields']);
+	}//end testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares()
+
+	/**
+	 * Another subject compiles to other writes, so it is another flow; a decision keeps the key it had.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey(): void {
+		$route  = self::raadscyclus();
+		$plain  = $this->compiler->flowName($route);
+		$agenda = new ApprovalFlowSubject('decidiq', 'agenda-item', []);
+
+		$this->assertSame($plain, $this->compiler->flowName($route, ApprovalFlowSubject::decision()));
+		$this->assertSame($plain, $this->compiler->compile($route, ApprovalFlowSubject::decision())['name']);
+		$this->assertSame($plain.':decidiq.agenda-item:', $this->compiler->flowName($route, $agenda));
+		$this->assertSame($plain.':decidiq.agenda-item:', $this->compiler->compile($route, $agenda)['name']);
+		$this->assertNotSame(
+			$this->compiler->flowName($route, new ApprovalFlowSubject('dossiq', 'case', ['approvalRouteStatus'])),
+			$this->compiler->flowName($route, new ApprovalFlowSubject('dossiq', 'case', ApprovalFlowSubject::ROUTE_FIELDS))
+		);
+	}//end testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey()
 
 	/**
 	 * Every edge endpoint is a declared node, and every node except the ends has a way out.

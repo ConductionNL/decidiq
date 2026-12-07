@@ -67,12 +67,6 @@ class ApprovalRouteFlowCompiler {
 	public const STATUS_RETURNED = 'returned';
 
 	/**
-	 * Where the decision lives, for the object-write nodes.
-	 */
-	private const REGISTER = 'decidiq';
-	private const SCHEMA   = 'decision';
-
-	/**
 	 * The answer key on a task's form that names the step to return to.
 	 */
 	public const RETURN_TO_ANSWER = 'returnToStep';
@@ -115,7 +109,8 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * The flow document for a route.
 	 *
-	 * @param array<string, mixed> $route The ApprovalRoute object.
+	 * @param array<string, mixed>     $route   The ApprovalRoute object.
+	 * @param ApprovalFlowSubject|null $subject What the run runs on; a decision when null.
 	 *
 	 * @return array<string, mixed> The flow: name, description, nodes, edges.
 	 *
@@ -123,8 +118,10 @@ class ApprovalRouteFlowCompiler {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-003-each-step-is-a-task-and-its-outcome-moves-the-route
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function compile(array $route): array {
+	public function compile(array $route, ?ApprovalFlowSubject $subject = null): array {
+		$subject ??= ApprovalFlowSubject::decision();
 		$refusals = $this->refusals(route: $route);
 		if ($refusals !== []) {
 			throw new RuntimeException($refusals[0]);
@@ -134,7 +131,7 @@ class ApprovalRouteFlowCompiler {
 		$nodes  = [['id' => 'start', 'type' => self::TYPE_TRIGGER, 'config' => []]];
 		$edges  = [];
 
-		$nodes = array_merge($nodes, $this->endNodes());
+		$nodes = array_merge($nodes, $this->endNodes(subject: $subject));
 		$this->addEdge(edges: $edges, from: 'start', to: [self::orderEntry(order: array_key_first($orders))]);
 
 		$orderNumbers = array_keys($orders);
@@ -144,12 +141,13 @@ class ApprovalRouteFlowCompiler {
 			$this->compileOrder(
 				order: new ApprovalFlowOrder(number: $order, steps: $orders[$order], next: $next, earlier: $earlier),
 				nodes: $nodes,
-				edges: $edges
+				edges: $edges,
+				subject: $subject
 			);
 		}
 
 		return [
-			'name'        => $this->flowName(route: $route),
+			'name'        => $this->flowName(route: $route, subject: $subject),
 			'description' => sprintf('Compiled from approval route %s (%s).', self::routeId(route: $route), self::versionOf(route: $route)),
 			'nodes'       => $nodes,
 			'edges'       => $edges,
@@ -189,14 +187,25 @@ class ApprovalRouteFlowCompiler {
 	 * A changed route is a new key, so a run that started keeps the flow it
 	 * started on while new sends use the new one.
 	 *
-	 * @param array<string, mixed> $route The ApprovalRoute object.
+	 * A subject other than a decision compiles to other writes, so its schema and
+	 * the route fields it declares are part of the key; a decision keeps the key
+	 * it always had, so the flows already stored for decisions are reused.
+	 *
+	 * @param array<string, mixed>     $route   The ApprovalRoute object.
+	 * @param ApprovalFlowSubject|null $subject What the run runs on; a decision when null.
 	 *
 	 * @return string The key.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-001-a-route-template-compiles-to-a-flow-of-user-tasks
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	public function flowName(array $route): string {
-		return sprintf('decidiq-approval-route:%s:%s', self::routeId(route: $route), self::versionOf(route: $route));
+	public function flowName(array $route, ?ApprovalFlowSubject $subject = null): string {
+		$name = sprintf('decidiq-approval-route:%s:%s', self::routeId(route: $route), self::versionOf(route: $route));
+		if ($subject === null || $subject->isDecision() === true) {
+			return $name;
+		}
+
+		return sprintf('%s:%s.%s:%s', $name, $subject->register, $subject->schema, implode(',', $subject->routeFields));
 	}//end flowName()
 
 	/**
@@ -245,15 +254,20 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * Compile one order: its entry write, its step nodes and, for a parallel order, the join.
 	 *
-	 * @param ApprovalFlowOrder                $order The order, its steps and where it leads.
-	 * @param list<array<string, mixed>>       $nodes The nodes so far.
-	 * @param list<array<string, mixed>>       $edges The edges so far.
+	 * @param ApprovalFlowOrder          $order   The order, its steps and where it leads.
+	 * @param list<array<string, mixed>> $nodes   The nodes so far.
+	 * @param list<array<string, mixed>> $edges   The edges so far.
+	 * @param ApprovalFlowSubject        $subject What the run runs on.
 	 *
 	 * @return void
 	 */
-	private function compileOrder(ApprovalFlowOrder $order, array &$nodes, array &$edges): void {
+	private function compileOrder(ApprovalFlowOrder $order, array &$nodes, array &$edges, ApprovalFlowSubject $subject): void {
 		$entry   = self::orderEntry(order: $order->number);
-		$nodes[] = $this->writeNode(id: $entry, fields: ['approvalRouteStatus' => self::STATUS_RUNNING, 'approvalCurrentOrder' => $order->number]);
+		$nodes[] = $this->writeNode(
+			id: $entry,
+			fields: ['approvalRouteStatus' => self::STATUS_RUNNING, 'approvalCurrentOrder' => $order->number],
+			subject: $subject
+		);
 
 		$stepIds = [];
 		foreach (array_values($order->steps) as $offset => $step) {
@@ -368,13 +382,15 @@ class ApprovalRouteFlowCompiler {
 	/**
 	 * The concluding writes and ends: approved, rejected, returned to the sender.
 	 *
+	 * @param ApprovalFlowSubject $subject What the run runs on.
+	 *
 	 * @return list<array<string, mixed>> The nodes.
 	 */
-	private function endNodes(): array {
+	private function endNodes(ApprovalFlowSubject $subject): array {
 		return [
-			$this->writeNode(id: 'route-approved', fields: ['approvalRouteStatus' => self::STATUS_APPROVED, 'approvalCurrentOrder' => null]),
-			$this->writeNode(id: 'route-rejected', fields: ['approvalRouteStatus' => self::STATUS_REJECTED, 'approvalCurrentOrder' => null]),
-			$this->writeNode(id: 'route-returned', fields: ['approvalRouteStatus' => self::STATUS_RETURNED, 'approvalCurrentOrder' => null]),
+			$this->writeNode(id: 'route-approved', fields: ['approvalRouteStatus' => self::STATUS_APPROVED, 'approvalCurrentOrder' => null], subject: $subject),
+			$this->writeNode(id: 'route-rejected', fields: ['approvalRouteStatus' => self::STATUS_REJECTED, 'approvalCurrentOrder' => null], subject: $subject),
+			$this->writeNode(id: 'route-returned', fields: ['approvalRouteStatus' => self::STATUS_RETURNED, 'approvalCurrentOrder' => null], subject: $subject),
 			['id' => 'end-approved', 'type' => self::TYPE_END, 'config' => []],
 			['id' => 'end-rejected', 'type' => self::TYPE_END, 'config' => []],
 			['id' => 'end-returned', 'type' => self::TYPE_END, 'config' => []],
@@ -382,24 +398,35 @@ class ApprovalRouteFlowCompiler {
 	}//end endNodes()
 
 	/**
-	 * A write of the decision's route fields.
+	 * A write of the subject's route fields, or a pass-through when its schema declares none.
 	 *
-	 * The run's item is the decision, so the write matches it by its own id.
+	 * The run's item is the subject, so the write matches it by its own id.
 	 * The written object goes under `routeWrite`, leaving the outcomes on the
-	 * item for the exits that read them.
+	 * item for the exits that read them. Only the route fields the subject's
+	 * schema declares are written; with none, the node is a merge with one
+	 * branch, which passes the item on unchanged and keeps the node's place
+	 * in the graph.
 	 *
-	 * @param string               $id     The node id.
-	 * @param array<string, mixed> $fields The fields to write.
+	 * @param string               $id      The node id.
+	 * @param array<string, mixed> $fields  The route field values to write.
+	 * @param ApprovalFlowSubject  $subject What the run runs on.
 	 *
 	 * @return array<string, mixed> The node.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
-	private function writeNode(string $id, array $fields): array {
+	private function writeNode(string $id, array $fields, ApprovalFlowSubject $subject): array {
+		$fields = $subject->writable(values: $fields);
+		if ($fields === []) {
+			return ['id' => $id, 'type' => self::TYPE_MERGE, 'config' => []];
+		}
+
 		return [
 			'id'     => $id,
 			'type'   => self::TYPE_WRITE,
 			'config' => [
-				'register'  => self::REGISTER,
-				'schema'    => self::SCHEMA,
+				'register'  => $subject->register,
+				'schema'    => $subject->schema,
 				'operation' => 'update',
 				'match'     => ['uuid' => '{{id}}'],
 				'fields'    => $fields,
@@ -609,7 +636,9 @@ class ApprovalRouteFlowCompiler {
 	 * marked as an answer: OpenRegister keeps it on the task, where the step's
 	 * exits read it as `answers.returnToStep`, and never writes it onto the
 	 * decision, so an approver needs no update right on the decision to return
-	 * it (FINISH-ORDER DECISIONS 2026-12-06T22:35:38Z, option (a)).
+	 * it (FINISH-ORDER DECISIONS 2026-12-06T22:35:38Z, option (a)). Because the
+	 * answer is never written, the decision schema describes the field for a run
+	 * on any subject.
 	 *
 	 * @param list<int> $earlier The orders before the step.
 	 *
@@ -624,7 +653,7 @@ class ApprovalRouteFlowCompiler {
 
 		return [
 			'formKind'   => 'fields',
-			'formSchema' => self::SCHEMA,
+			'formSchema' => ApprovalFlowSubject::DECISION_SCHEMA,
 			'formFields' => [['field' => self::RETURN_TO_ANSWER, 'required' => false, 'answer' => true]],
 		];
 	}//end returnFormOf()
