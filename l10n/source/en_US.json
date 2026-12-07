@@ -932,6 +932,11 @@
         "scheduled": "scheduled",
         "total": "total",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} of {total} agenda items completed ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} attendee × {rate}/h",
+            "{count} attendees × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} attendee × {rate}/h",
         "{count} attendees × {rate}/h": "{count} attendees × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} member imported.",
@@ -954,7 +959,19 @@
         "{n} conflict of interest declaration": "{n} conflict of interest declaration",
         "{n} conflict of interest declarations": "{n} conflict of interest declarations",
         "{n} meeting(s) exceeded the scheduled time": "{n} meeting(s) exceeded the scheduled time",
-        "{states} states, {transitions} transitions": "{states} states, {transitions} transitions",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} state",
+            "{count} states"
+        ],
+        "{count} state": "{count} state",
+        "{count} states": "{count} states",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} transition",
+            "{count} transitions"
+        ],
+        "{count} transition": "{count} transition",
+        "{count} transitions": "{count} transitions",
         "Asked of the manager of the person who acts": "Asked of the manager of the person who acts",
         "Asked of the manager of whoever owns the subject": "Asked of the manager of whoever owns the subject",
         "Asked of the substitute of the person who acts": "Asked of the substitute of the person who acts",
@@ -1549,6 +1566,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "The audit report shows whether the public pages meet WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Sample",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} page, {date}",
+            "{count} pages, {date}"
+        ],
+        "{count} page, {date}": "{count} page, {date}",
         "{count} pages, {date}": "{count} pages, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} finding",
@@ -3566,7 +3588,17 @@
         "Participating organisations": "Participating organizations",
         "Withdrawal date": "Withdrawal date",
         "Withdrawn on {date}": "Withdrawn on {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} of {seats} seat filled",
+            "{filled} of {seats} seats filled"
+        ],
+        "{filled} of {seats} seat filled": "{filled} of {seats} seat filled",
         "{filled} of {seats} seats filled": "{filled} of {seats} seats filled",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} seat filled",
+            "{filled} seats filled"
+        ],
+        "{filled} seat filled": "{filled} seat filled",
         "{filled} seats filled": "{filled} seats filled",
         "Dear %s,": "Dear %s,",
         "Guests can only be invited to a meeting without a governing body.": "Guests can only be invited to a meeting without a governing body.",
@@ -4132,6 +4164,11 @@
         "{count} rows without an email were left out.": "{count} rows without an email were left out.",
         "Batch label": "Batch label",
         "Last day of membership for the leavers": "Last day of membership for the leavers",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Create {count} onboarding or offboarding",
+            "Create {count} onboardings and offboardings"
+        ],
+        "Create {count} onboarding or offboarding": "Create {count} onboarding or offboarding",
         "Create {count} onboardings and offboardings": "Create {count} onboardings and offboardings",
         "The file could not be read as a member list (name, email, role).": "The file could not be read as a member list (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.",

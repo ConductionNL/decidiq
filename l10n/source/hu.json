@@ -1048,6 +1048,11 @@
         "total": "összesen",
         "votes": "szavazatok",
         "{completed} of {total} agenda items completed ({percent}%)": "{total} napirendi pontból {completed} teljesítve ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} résztvevő × {rate}/h",
+            "{count} résztvevő × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} résztvevő × {rate}/h",
         "{count} attendees × {rate}/h": "{count} résztvevő × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} tag importálva.",
@@ -1071,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} érdekkonfliktus-nyilatkozat",
         "{n} conflict of interest declarations": "{n} érdekkonfliktus-nyilatkozat",
         "{n} meeting(s) exceeded the scheduled time": "{n} ülés túllépte az ütemezett időt",
-        "{states} states, {transitions} transitions": "{states} állapot, {transitions} átmenet",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} állapot",
+            "{count} állapot"
+        ],
+        "{count} state": "{count} állapot",
+        "{count} states": "{count} állapot",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} átmenet",
+            "{count} átmenet"
+        ],
+        "{count} transition": "{count} átmenet",
+        "{count} transitions": "{count} átmenet",
         "Contract": "Szerződés",
         "Contract renewal": "Szerződés megújítása",
         "Report adoption": "Jelentés elfogadása",
@@ -1344,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Az auditjelentés megmutatja, hogy a nyilvános oldalak megfelelnek-e a WCAG 2.1 AA-nak.",
         "Standard": "Szabvány",
         "Sample": "Minta",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} oldal, {date}",
+            "{count} oldal, {date}"
+        ],
+        "{count} page, {date}": "{count} oldal, {date}",
         "{count} pages, {date}": "{count} oldal, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} megállapítás",
@@ -1731,7 +1753,17 @@
         "Participating organisations": "Részt vevő szervezetek",
         "Withdrawal date": "Kilépés dátuma",
         "Withdrawn on {date}": "Kilépett: {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{seats} helyből {filled} betöltve",
+            "{seats} helyből {filled} betöltve"
+        ],
+        "{filled} of {seats} seat filled": "{seats} helyből {filled} betöltve",
         "{filled} of {seats} seats filled": "{seats} helyből {filled} betöltve",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} hely betöltve",
+            "{filled} hely betöltve"
+        ],
+        "{filled} seat filled": "{filled} hely betöltve",
         "{filled} seats filled": "{filled} hely betöltve",
         "Dear %s,": "Kedves %s!",
         "Guests can only be invited to a meeting without a governing body.": "Vendég csak testület nélküli megbeszélésre hívható meg.",
@@ -4166,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} e-mail nélküli sor kimaradt.",
         "Batch label": "Köteg címkéje",
         "Last day of membership for the leavers": "A kilépők tagságának utolsó napja",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} beléptetés vagy kiléptetés létrehozása",
+            "{count} beléptetés és kiléptetés létrehozása"
+        ],
+        "Create {count} onboarding or offboarding": "{count} beléptetés vagy kiléptetés létrehozása",
         "Create {count} onboardings and offboardings": "{count} beléptetés és kiléptetés létrehozása",
         "The file could not be read as a member list (name, email, role).": "A fájl nem olvasható tagjegyzékként (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} beléptetés és {offboardings} kiléptetés létrehozva; {rejected} már nem érvényes.",

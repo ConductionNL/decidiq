@@ -1048,6 +1048,11 @@
         "total": "σύνολο",
         "votes": "ψήφοι",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} από {total} θέματα ημερήσιας διάταξης ολοκληρώθηκαν ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} παρευρισκόμενος × {rate}/h",
+            "{count} παρευρισκόμενοι × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} παρευρισκόμενος × {rate}/h",
         "{count} attendees × {rate}/h": "{count} παρευρισκόμενοι × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} μέλος εισήχθη.",
@@ -1071,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} δήλωση σύγκρουσης συμφερόντων",
         "{n} conflict of interest declarations": "{n} δηλώσεις σύγκρουσης συμφερόντων",
         "{n} meeting(s) exceeded the scheduled time": "{n} συνεδρίαση/συνεδριάσεις υπερέβη/αν τον προγραμματισμένο χρόνο",
-        "{states} states, {transitions} transitions": "{states} καταστάσεις, {transitions} μεταβάσεις",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} κατάσταση",
+            "{count} καταστάσεις"
+        ],
+        "{count} state": "{count} κατάσταση",
+        "{count} states": "{count} καταστάσεις",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} μετάβαση",
+            "{count} μεταβάσεις"
+        ],
+        "{count} transition": "{count} μετάβαση",
+        "{count} transitions": "{count} μεταβάσεις",
         "Contract": "Σύμβαση",
         "Contract renewal": "Ανανέωση σύμβασης",
         "Report adoption": "Έγκριση έκθεσης",
@@ -1344,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Η αναφορά ελέγχου δείχνει αν οι δημόσιες σελίδες πληρούν το WCAG 2.1 AA.",
         "Standard": "Πρότυπο",
         "Sample": "Δείγμα",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} σελίδα, {date}",
+            "{count} σελίδες, {date}"
+        ],
+        "{count} page, {date}": "{count} σελίδα, {date}",
         "{count} pages, {date}": "{count} σελίδες, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} εύρημα",
@@ -1731,7 +1753,17 @@
         "Participating organisations": "Συμμετέχοντες οργανισμοί",
         "Withdrawal date": "Ημερομηνία αποχώρησης",
         "Withdrawn on {date}": "Αποχώρησε στις {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} από {seats} έδρα καλυμμένη",
+            "{filled} από {seats} έδρες καλυμμένες"
+        ],
+        "{filled} of {seats} seat filled": "{filled} από {seats} έδρα καλυμμένη",
         "{filled} of {seats} seats filled": "{filled} από {seats} έδρες καλυμμένες",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} έδρα καλυμμένη",
+            "{filled} έδρες καλυμμένες"
+        ],
+        "{filled} seat filled": "{filled} έδρα καλυμμένη",
         "{filled} seats filled": "{filled} έδρες καλυμμένες",
         "Dear %s,": "Αγαπητέ/ή %s,",
         "Guests can only be invited to a meeting without a governing body.": "Οι επισκέπτες μπορούν να προσκληθούν μόνο σε σύσκεψη χωρίς όργανο.",
@@ -4166,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} γραμμές χωρίς email παραλείφθηκαν.",
         "Batch label": "Ετικέτα παρτίδας",
         "Last day of membership for the leavers": "Τελευταία ημέρα συμμετοχής για όσους αποχωρούν",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Δημιουργία {count} ένταξης ή αποχώρησης",
+            "Δημιουργία {count} εντάξεων και αποχωρήσεων"
+        ],
+        "Create {count} onboarding or offboarding": "Δημιουργία {count} ένταξης ή αποχώρησης",
         "Create {count} onboardings and offboardings": "Δημιουργία {count} εντάξεων και αποχωρήσεων",
         "The file could not be read as a member list (name, email, role).": "Δεν ήταν δυνατή η ανάγνωση του αρχείου ως λίστας μελών (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Δημιουργήθηκαν {onboardings} εντάξεις και {offboardings} αποχωρήσεις· {rejected} δεν ισχύουν πλέον.",

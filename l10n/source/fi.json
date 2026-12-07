@@ -1048,6 +1048,11 @@
         "total": "yhteensä",
         "votes": "äänet",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} / {total} esityslistan kohdasta valmis ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} osallistuja × {rate}/h",
+            "{count} osallistujaa × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} osallistuja × {rate}/h",
         "{count} attendees × {rate}/h": "{count} osallistujaa × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} jäsentä tuotu.",
@@ -1071,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} eturistiriitailmoitus",
         "{n} conflict of interest declarations": "{n} eturistiriitailmoitusta",
         "{n} meeting(s) exceeded the scheduled time": "{n} kokous/kokousta ylitti aikataulun",
-        "{states} states, {transitions} transitions": "{states} tilaa, {transitions} siirtymää",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tila",
+            "{count} tilaa"
+        ],
+        "{count} state": "{count} tila",
+        "{count} states": "{count} tilaa",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} siirtymä",
+            "{count} siirtymää"
+        ],
+        "{count} transition": "{count} siirtymä",
+        "{count} transitions": "{count} siirtymää",
         "Contract": "Sopimus",
         "Contract renewal": "Sopimuksen uusiminen",
         "Report adoption": "Raportin hyväksyminen",
@@ -1344,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Auditointiraportti näyttää, täyttävätkö julkiset sivut WCAG 2.1 AA -tason.",
         "Standard": "Standardi",
         "Sample": "Otos",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sivu, {date}",
+            "{count} sivua, {date}"
+        ],
+        "{count} page, {date}": "{count} sivu, {date}",
         "{count} pages, {date}": "{count} sivua, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} havainto",
@@ -1731,7 +1753,17 @@
         "Participating organisations": "Osallistuvat organisaatiot",
         "Withdrawal date": "Eroamispäivä",
         "Withdrawn on {date}": "Eronnut {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled}/{seats} paikka täytetty",
+            "{filled}/{seats} paikkaa täytetty"
+        ],
+        "{filled} of {seats} seat filled": "{filled}/{seats} paikka täytetty",
         "{filled} of {seats} seats filled": "{filled}/{seats} paikkaa täytetty",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} paikka täytetty",
+            "{filled} paikkaa täytetty"
+        ],
+        "{filled} seat filled": "{filled} paikka täytetty",
         "{filled} seats filled": "{filled} paikkaa täytetty",
         "Dear %s,": "Hei %s,",
         "Guests can only be invited to a meeting without a governing body.": "Vieraita voi kutsua vain kokoukseen, jolla ei ole toimielintä.",
@@ -4166,6 +4198,11 @@
         "{count} rows without an email were left out.": "{count} riviä ilman sähköpostiosoitetta jätettiin pois.",
         "Batch label": "Erän nimi",
         "Last day of membership for the leavers": "Lähtevien jäsenyyden viimeinen päivä",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Luo {count} perehdytys tai poistuminen",
+            "Luo {count} perehdytystä ja poistumista"
+        ],
+        "Create {count} onboarding or offboarding": "Luo {count} perehdytys tai poistuminen",
         "Create {count} onboardings and offboardings": "Luo {count} perehdytystä ja poistumista",
         "The file could not be read as a member list (name, email, role).": "Tiedostoa ei voitu lukea jäsenluettelona (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} perehdytystä ja {offboardings} poistumista luotu; {rejected} ei enää voimassa.",

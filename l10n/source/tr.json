@@ -415,7 +415,6 @@
         "Import from Nextcloud group": "Nextcloud grubundan içe aktar",
         "Import members": "Üyeleri içe aktar",
         "_Import {count} member_::_Import {count} members_": [
-            "{count} üyeyi içe aktar",
             "{count} üyeyi içe aktar"
         ],
         "Import {count} member": "{count} üyeyi içe aktar",
@@ -1047,9 +1046,12 @@
         "total": "toplam",
         "votes": "oylar",
         "{completed} of {total} agenda items completed ({percent}%)": "{total} gündem maddesinden {completed} tanesi tamamlandı ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} katılımcı × {rate}/sa"
+        ],
+        "{count} attendee × {rate}/h": "{count} katılımcı × {rate}/sa",
         "{count} attendees × {rate}/h": "{count} katılımcı × {rate}/sa",
         "_{count} member imported._::_{count} members imported._": [
-            "{count} üye içe aktarıldı.",
             "{count} üye içe aktarıldı."
         ],
         "{count} member imported.": "{count} üye içe aktarıldı.",
@@ -1068,7 +1070,17 @@
         "{n} conflict of interest declaration": "{n} çıkar çatışması beyanı",
         "{n} conflict of interest declarations": "{n} çıkar çatışması beyanı",
         "{n} meeting(s) exceeded the scheduled time": "{n} toplantı planlanan süreyi aştı",
-        "{states} states, {transitions} transitions": "{states} durum, {transitions} geçiş",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} durum"
+        ],
+        "{count} state": "{count} durum",
+        "{count} states": "{count} durum",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} geçiş"
+        ],
+        "{count} transition": "{count} geçiş",
+        "{count} transitions": "{count} geçiş",
         "Contract": "Sözleşme",
         "Contract renewal": "Sözleşme yenileme",
         "Report adoption": "Rapor kabulü",
@@ -1341,9 +1353,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Denetim raporu, herkese açık sayfaların WCAG 2.1 AA'yı karşılayıp karşılamadığını gösterir.",
         "Standard": "Standart",
         "Sample": "Örneklem",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sayfa, {date}"
+        ],
+        "{count} page, {date}": "{count} sayfa, {date}",
         "{count} pages, {date}": "{count} sayfa, {date}",
         "_{count} finding_::_{count} findings_": [
-            "{count} bulgu",
             "{count} bulgu"
         ],
         "{count} finding": "{count} bulgu",
@@ -1728,7 +1743,15 @@
         "Participating organisations": "Katılımcı kuruluşlar",
         "Withdrawal date": "Ayrılma tarihi",
         "Withdrawn on {date}": "{date} tarihinde ayrıldı",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{seats} koltuktan {filled} dolu"
+        ],
+        "{filled} of {seats} seat filled": "{seats} koltuktan {filled} dolu",
         "{filled} of {seats} seats filled": "{seats} koltuktan {filled} dolu",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} koltuk dolu"
+        ],
+        "{filled} seat filled": "{filled} koltuk dolu",
         "{filled} seats filled": "{filled} koltuk dolu",
         "Dear %s,": "Sayın %s,",
         "Guests can only be invited to a meeting without a governing body.": "Konuklar yalnızca bir kurula bağlı olmayan toplantıya davet edilebilir.",
@@ -3089,7 +3112,6 @@
         "{count} decision": "{count} karar",
         "{count} decisions": "{count} karar",
         "_{decided} of {total} stage decided_::_{decided} of {total} stages decided_": [
-            "{total} aşamadan {decided} tanesi karara bağlandı",
             "{total} aşamadan {decided} tanesi karara bağlandı"
         ],
         "{decided} of {total} stage decided": "{total} aşamadan {decided} tanesi karara bağlandı",
@@ -4158,6 +4180,10 @@
         "{count} rows without an email were left out.": "E-postası olmayan {count} satır dışarıda bırakıldı.",
         "Batch label": "Toplu iş etiketi",
         "Last day of membership for the leavers": "Ayrılanlar için üyeliğin son günü",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} katılım ve ayrılma kaydı oluştur"
+        ],
+        "Create {count} onboarding or offboarding": "{count} katılım ve ayrılma kaydı oluştur",
         "Create {count} onboardings and offboardings": "{count} katılım ve ayrılma kaydı oluştur",
         "The file could not be read as a member list (name, email, role).": "Dosya üye listesi olarak okunamadı (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} katılım ve {offboardings} ayrılma oluşturuldu; {rejected} artık uygulanmadı.",

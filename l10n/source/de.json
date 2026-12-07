@@ -1048,6 +1048,11 @@
         "total": "gesamt",
         "votes": "Stimmen",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} von {total} Tagesordnungspunkten abgeschlossen ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} Teilnehmer × {rate}/Std.",
+            "{count} Teilnehmer × {rate}/Std."
+        ],
+        "{count} attendee × {rate}/h": "{count} Teilnehmer × {rate}/Std.",
         "{count} attendees × {rate}/h": "{count} Teilnehmer × {rate}/Std.",
         "_{count} member imported._::_{count} members imported._": [
             "{count} Mitglied importiert.",
@@ -1071,7 +1076,19 @@
         "{n} conflict of interest declaration": "{n} Befangenheitserklärung",
         "{n} conflict of interest declarations": "{n} Befangenheitserklärungen",
         "{n} meeting(s) exceeded the scheduled time": "{n} Sitzung(en) haben die geplante Zeit überschritten",
-        "{states} states, {transitions} transitions": "{states} Zustände, {transitions} Übergänge",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} Zustand",
+            "{count} Zustände"
+        ],
+        "{count} state": "{count} Zustand",
+        "{count} states": "{count} Zustände",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} Übergang",
+            "{count} Übergänge"
+        ],
+        "{count} transition": "{count} Übergang",
+        "{count} transitions": "{count} Übergänge",
         "Contract": "Vertrag",
         "Contract renewal": "Vertragsverlängerung",
         "Report adoption": "Annahme des Berichts",
@@ -1344,6 +1361,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Der Prüfbericht zeigt, ob die öffentlichen Seiten WCAG 2.1 AA erfüllen.",
         "Standard": "Norm",
         "Sample": "Stichprobe",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} Seite, {date}",
+            "{count} Seiten, {date}"
+        ],
+        "{count} page, {date}": "{count} Seite, {date}",
         "{count} pages, {date}": "{count} Seiten, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} Befund",
@@ -1879,7 +1901,17 @@
         "Participating organisations": "Beteiligte Organisationen",
         "Withdrawal date": "Austrittsdatum",
         "Withdrawn on {date}": "Ausgetreten am {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} von {seats} Sitz besetzt",
+            "{filled} von {seats} Sitzen besetzt"
+        ],
+        "{filled} of {seats} seat filled": "{filled} von {seats} Sitz besetzt",
         "{filled} of {seats} seats filled": "{filled} von {seats} Sitzen besetzt",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} Sitz besetzt",
+            "{filled} Sitze besetzt"
+        ],
+        "{filled} seat filled": "{filled} Sitz besetzt",
         "{filled} seats filled": "{filled} Sitze besetzt",
         "Dear %s,": "Guten Tag %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gäste können nur zu einer Besprechung ohne Gremium eingeladen werden.",
@@ -4170,6 +4202,11 @@
         "{count} rows without an email were left out.": "{count} Zeilen ohne E-Mail-Adresse wurden ausgelassen.",
         "Batch label": "Bezeichnung des Stapels",
         "Last day of membership for the leavers": "Letzter Tag der Mitgliedschaft für die Ausscheidenden",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} Eintritt oder Austritt anlegen",
+            "{count} Eintritte und Austritte anlegen"
+        ],
+        "Create {count} onboarding or offboarding": "{count} Eintritt oder Austritt anlegen",
         "Create {count} onboardings and offboardings": "{count} Eintritte und Austritte anlegen",
         "The file could not be read as a member list (name, email, role).": "Die Datei konnte nicht als Mitgliederliste (name, email, role) gelesen werden.",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} Eintritte und {offboardings} Austritte angelegt; {rejected} nicht mehr angewendet.",

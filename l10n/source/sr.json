@@ -835,6 +835,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Извештај ревизије показује да ли јавне странице испуњавају WCAG 2.1 AA.",
         "Standard": "Стандард",
         "Sample": "Узорак",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} страница, {date}",
+            "{count} странице, {date}",
+            "{count} страница, {date}"
+        ],
+        "{count} page, {date}": "{count} страница, {date}",
         "{count} pages, {date}": "{count} страница, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} налаз",
@@ -2975,6 +2981,12 @@
         "yes": "да",
         "{actor}, with {substitute} standing in": "{actor}, уз замену {substitute}",
         "{completed} of {total} agenda items completed ({percent}%)": "Завршено {completed} од {total} тачака дневног реда ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} присутан × {rate}/ч",
+            "{count} присутна × {rate}/ч",
+            "{count} присутних × {rate}/ч"
+        ],
+        "{count} attendee × {rate}/h": "{count} присутан × {rate}/ч",
         "{count} attendees × {rate}/h": "{count} присутних × {rate}/ч",
         "{count} decision": "{count} одлука",
         "{count} decisions": "{count} одлука",
@@ -3030,7 +3042,21 @@
         "{n} open action items": "Отворених задатака: {n}",
         "{responded} of {invited} responded": "Одговорило {responded} од {invited}",
         "{sent} sent, {failed} failed, {pending} waiting": "Послато {sent}, неуспешно {failed}, чека {pending}",
-        "{states} states, {transitions} transitions": "Стања: {states}, прелаза: {transitions}",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} стање",
+            "{count} стања",
+            "{count} стања"
+        ],
+        "{count} state": "{count} стање",
+        "{count} states": "{count} стања",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} прелаз",
+            "{count} прелаза",
+            "{count} прелаза"
+        ],
+        "{count} transition": "{count} прелаз",
+        "{count} transitions": "{count} прелаза",
         "{verb} by {actor}": "{verb}: {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb}: {actor}, у име {onBehalfOf}",
         "{who} (under a condition)": "{who} (под условом)",
@@ -3248,7 +3274,19 @@
         "Participating organisations": "Организације учеснице",
         "Withdrawal date": "Датум иступања",
         "Withdrawn on {date}": "Иступила дана {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Попуњено {filled} од {seats} места",
+            "Попуњено {filled} од {seats} места",
+            "Попуњено {filled} од {seats} места"
+        ],
+        "{filled} of {seats} seat filled": "Попуњено {filled} од {seats} места",
         "{filled} of {seats} seats filled": "Попуњено {filled} од {seats} места",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Попуњено места: {filled}",
+            "Попуњено места: {filled}",
+            "Попуњено места: {filled}"
+        ],
+        "{filled} seat filled": "Попуњено места: {filled}",
         "{filled} seats filled": "Попуњено места: {filled}",
         "Dear %s,": "Поштовани/а %s,",
         "Guests can only be invited to a meeting without a governing body.": "Гости могу да се позову само на седницу без управног тела.",
@@ -4144,6 +4182,12 @@
         "{count} rows without an email were left out.": "{count} редова без е-адресе је изостављено.",
         "Batch label": "Ознака серије",
         "Last day of membership for the leavers": "Последњи дан чланства за оне који одлазе",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Направи {count} улазак или излазак",
+            "Направи {count} уласка и изласка",
+            "Направи {count} улазака и излазака"
+        ],
+        "Create {count} onboarding or offboarding": "Направи {count} улазак или излазак",
         "Create {count} onboardings and offboardings": "Направи {count} уласка и изласка",
         "The file could not be read as a member list (name, email, role).": "Датотека није могла да се прочита као списак чланова (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Направљено: {onboardings} уласка и {offboardings} изласка; {rejected} више није примењено.",

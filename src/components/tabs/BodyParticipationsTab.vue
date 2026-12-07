@@ -87,16 +87,18 @@
 						<td data-testid="body-participations-seats">
 							<template v-if="row.seats !== null">
 								{{
-									t(
+									n(
 										'decidiq',
+										'{filled} of {seats} seat filled',
 										'{filled} of {seats} seats filled',
+										row.seats,
 										{ filled: row.filled, seats: row.seats },
 									)
 								}}
 							</template>
 							<template v-else>
 								{{
-									t('decidiq', '{filled} seats filled', {
+									n('decidiq', '{filled} seat filled', '{filled} seats filled', row.filled, {
 										filled: row.filled,
 									})
 								}}

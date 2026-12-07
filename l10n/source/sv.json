@@ -835,6 +835,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Granskningsrapporten visar om de offentliga sidorna uppfyller WCAG 2.1 AA.",
         "Standard": "Standard",
         "Sample": "Urval",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} sida, {date}",
+            "{count} sidor, {date}"
+        ],
+        "{count} page, {date}": "{count} sida, {date}",
         "{count} pages, {date}": "{count} sidor, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} fynd",
@@ -2972,6 +2977,11 @@
         "yes": "ja",
         "{actor}, with {substitute} standing in": "{actor}, med {substitute} som ersättare",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} av {total} dagordningspunkter slutförda ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} deltagare × {rate}/h",
+            "{count} deltagare × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} deltagare × {rate}/h",
         "{count} attendees × {rate}/h": "{count} deltagare × {rate}/h",
         "{count} decision": "{count} beslut",
         "{count} decisions": "{count} beslut",
@@ -3022,7 +3032,19 @@
         "{n} open action items": "{n} öppna åtgärdspunkter",
         "{responded} of {invited} responded": "{responded} av {invited} har svarat",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} skickade, {failed} misslyckade, {pending} väntar",
-        "{states} states, {transitions} transitions": "{states} tillstånd, {transitions} övergångar",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} tillstånd",
+            "{count} tillstånd"
+        ],
+        "{count} state": "{count} tillstånd",
+        "{count} states": "{count} tillstånd",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} övergång",
+            "{count} övergångar"
+        ],
+        "{count} transition": "{count} övergång",
+        "{count} transitions": "{count} övergångar",
         "{verb} by {actor}": "{verb} av {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} av {actor}, för {onBehalfOf}",
         "{who} (under a condition)": "{who} (under ett villkor)",
@@ -3240,7 +3262,17 @@
         "Participating organisations": "Deltagande organisationer",
         "Withdrawal date": "Datum för utträde",
         "Withdrawn on {date}": "Utträdde {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} av {seats} plats tillsatt",
+            "{filled} av {seats} platser tillsatta"
+        ],
+        "{filled} of {seats} seat filled": "{filled} av {seats} plats tillsatt",
         "{filled} of {seats} seats filled": "{filled} av {seats} platser tillsatta",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} plats tillsatt",
+            "{filled} platser tillsatta"
+        ],
+        "{filled} seat filled": "{filled} plats tillsatt",
         "{filled} seats filled": "{filled} platser tillsatta",
         "Dear %s,": "Hej %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gäster kan bara bjudas in till ett möte utan styrande organ.",
@@ -4132,6 +4164,11 @@
         "{count} rows without an email were left out.": "{count} rader utan e-postadress utelämnades.",
         "Batch label": "Gruppetikett",
         "Last day of membership for the leavers": "Sista medlemsdag för dem som lämnar",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Skapa {count} introduktion eller avslutning",
+            "Skapa {count} introduktioner och avslutningar"
+        ],
+        "Create {count} onboarding or offboarding": "Skapa {count} introduktion eller avslutning",
         "Create {count} onboardings and offboardings": "Skapa {count} introduktioner och avslutningar",
         "The file could not be read as a member list (name, email, role).": "Filen kunde inte läsas som en medlemslista (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} introduktioner och {offboardings} avslutningar skapade. {rejected} tillämpades inte längre.",

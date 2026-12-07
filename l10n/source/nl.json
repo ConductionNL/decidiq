@@ -923,6 +923,11 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Het auditrapport laat zien of de publieke pagina’s aan WCAG 2.1 AA voldoen.",
         "Standard": "Norm",
         "Sample": "Steekproef",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} pagina, {date}",
+            "{count} pagina’s, {date}"
+        ],
+        "{count} page, {date}": "{count} pagina, {date}",
         "{count} pages, {date}": "{count} pagina’s, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} bevinding",
@@ -3509,6 +3514,11 @@
         "yes": "ja",
         "{actor}, with {substitute} standing in": "{actor}, met {substitute} als vervanger",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} van {total} agendapunten afgerond ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} aanwezige × {rate}/u",
+            "{count} aanwezigen × {rate}/u"
+        ],
+        "{count} attendee × {rate}/h": "{count} aanwezige × {rate}/u",
         "{count} attendees × {rate}/h": "{count} aanwezigen × {rate}/u",
         "{count} decision": "{count} besluit",
         "{count} decisions": "{count} besluiten",
@@ -3559,7 +3569,19 @@
         "{n} open action items": "{n} openstaande actiepunten",
         "{responded} of {invited} responded": "{responded} van {invited} gereageerd",
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} verzonden, {failed} mislukt, {pending} wachtend",
-        "{states} states, {transitions} transitions": "{states} statussen, {transitions} overgangen",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} status",
+            "{count} statussen"
+        ],
+        "{count} state": "{count} status",
+        "{count} states": "{count} statussen",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} overgang",
+            "{count} overgangen"
+        ],
+        "{count} transition": "{count} overgang",
+        "{count} transitions": "{count} overgangen",
         "{verb} by {actor}": "{verb} door {actor}",
         "{verb} by {actor}, on behalf of {onBehalfOf}": "{verb} door {actor}, namens {onBehalfOf}",
         "{who} (under a condition)": "{who} (onder een voorwaarde)",
@@ -3869,7 +3891,17 @@
         "On behalf of": "Namens",
         "Withdrawal date": "Datum uittreding",
         "Withdrawn on {date}": "Uitgetreden op {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "{filled} van {seats} zetel bezet",
+            "{filled} van {seats} zetels bezet"
+        ],
+        "{filled} of {seats} seat filled": "{filled} van {seats} zetel bezet",
         "{filled} of {seats} seats filled": "{filled} van {seats} zetels bezet",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "{filled} zetel bezet",
+            "{filled} zetels bezet"
+        ],
+        "{filled} seat filled": "{filled} zetel bezet",
         "{filled} seats filled": "{filled} zetels bezet",
         "Dear %s,": "Beste %s,",
         "Guests can only be invited to a meeting without a governing body.": "Gasten kunnen alleen worden uitgenodigd voor een overleg zonder orgaan.",
@@ -4507,6 +4539,11 @@
         "{count} rows without an email were left out.": "{count} rijen zonder e-mailadres zijn weggelaten.",
         "Batch label": "Batchlabel",
         "Last day of membership for the leavers": "Laatste dag van het lidmaatschap voor wie uitstroomt",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "{count} instroom- of uitstroomtraject aanmaken",
+            "{count} instroom- en uitstroomtrajecten aanmaken"
+        ],
+        "Create {count} onboarding or offboarding": "{count} instroom- of uitstroomtraject aanmaken",
         "Create {count} onboardings and offboardings": "{count} instroom- en uitstroomtrajecten aanmaken",
         "The file could not be read as a member list (name, email, role).": "Het bestand kon niet worden gelezen als ledenlijst (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "{onboardings} instroom- en {offboardings} uitstroomtrajecten aangemaakt; {rejected} niet meer van toepassing.",

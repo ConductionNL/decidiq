@@ -1050,6 +1050,12 @@
         "total": "iš viso",
         "votes": "balsai",
         "{completed} of {total} agenda items completed ({percent}%)": "{completed} iš {total} darbotvarkės punktų atlikta ({percent}%)",
+        "_{count} attendee × {rate}/h_::_{count} attendees × {rate}/h_": [
+            "{count} dalyvis × {rate}/h",
+            "{count} dalyviai × {rate}/h",
+            "{count} dalyvių × {rate}/h"
+        ],
+        "{count} attendee × {rate}/h": "{count} dalyvis × {rate}/h",
         "{count} attendees × {rate}/h": "{count} dalyviai × {rate}/h",
         "_{count} member imported._::_{count} members imported._": [
             "{count} narys importuotas.",
@@ -1076,7 +1082,21 @@
         "{n} conflict of interest declaration": "{n} interesų konflikto deklaracija",
         "{n} conflict of interest declarations": "{n} interesų konflikto deklaracijų",
         "{n} meeting(s) exceeded the scheduled time": "{n} susirinkimas (-ai) viršijo suplanuotą laiką",
-        "{states} states, {transitions} transitions": "{states} būsenos, {transitions} perėjimai",
+        "{states}, {transitions}": "{states}, {transitions}",
+        "_{count} state_::_{count} states_": [
+            "{count} būsena",
+            "{count} būsenos",
+            "{count} būsenų"
+        ],
+        "{count} state": "{count} būsena",
+        "{count} states": "{count} būsenos",
+        "_{count} transition_::_{count} transitions_": [
+            "{count} perėjimas",
+            "{count} perėjimai",
+            "{count} perėjimų"
+        ],
+        "{count} transition": "{count} perėjimas",
+        "{count} transitions": "{count} perėjimai",
         "Contract": "Sutartis",
         "Contract renewal": "Sutarties atnaujinimas",
         "Report adoption": "Ataskaitos priėmimas",
@@ -1349,6 +1369,12 @@
         "The audit report shows whether the public pages meet WCAG 2.1 AA.": "Audito ataskaita rodo, ar viešieji puslapiai atitinka WCAG 2.1 AA.",
         "Standard": "Standartas",
         "Sample": "Imtis",
+        "_{count} page, {date}_::_{count} pages, {date}_": [
+            "{count} puslapis, {date}",
+            "{count} puslapiai, {date}",
+            "{count} puslapių, {date}"
+        ],
+        "{count} page, {date}": "{count} puslapis, {date}",
         "{count} pages, {date}": "{count} puslapiai, {date}",
         "_{count} finding_::_{count} findings_": [
             "{count} radinys",
@@ -1737,7 +1763,19 @@
         "Participating organisations": "Dalyvaujančios organizacijos",
         "Withdrawal date": "Pasitraukimo data",
         "Withdrawn on {date}": "Pasitraukė {date}",
+        "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": [
+            "Užimta {filled} iš {seats} vietos",
+            "Užimta {filled} iš {seats} vietų",
+            "Užimta {filled} iš {seats} vietų"
+        ],
+        "{filled} of {seats} seat filled": "Užimta {filled} iš {seats} vietos",
         "{filled} of {seats} seats filled": "Užimta {filled} iš {seats} vietų",
+        "_{filled} seat filled_::_{filled} seats filled_": [
+            "Užimta vietų: {filled}",
+            "Užimta vietų: {filled}",
+            "Užimta vietų: {filled}"
+        ],
+        "{filled} seat filled": "Užimta vietų: {filled}",
         "{filled} seats filled": "Užimta vietų: {filled}",
         "Dear %s,": "Sveiki, %s,",
         "Guests can only be invited to a meeting without a governing body.": "Svečius galima kviesti tik į susitikimą be valdymo organo.",
@@ -4178,6 +4216,12 @@
         "{count} rows without an email were left out.": "Eilučių be el. pašto praleista: {count}.",
         "Batch label": "Partijos žymė",
         "Last day of membership for the leavers": "Paskutinė narystės diena išeinantiems",
+        "_Create {count} onboarding or offboarding_::_Create {count} onboardings and offboardings_": [
+            "Sukurti įtraukimų ir pašalinimų: {count}",
+            "Sukurti įtraukimų ir pašalinimų: {count}",
+            "Sukurti įtraukimų ir pašalinimų: {count}"
+        ],
+        "Create {count} onboarding or offboarding": "Sukurti įtraukimų ir pašalinimų: {count}",
         "Create {count} onboardings and offboardings": "Sukurti įtraukimų ir pašalinimų: {count}",
         "The file could not be read as a member list (name, email, role).": "Nepavyko nuskaityti failo kaip narių sąrašo (name, email, role).",
         "{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.": "Sukurta įtraukimų: {onboardings} ir pašalinimų: {offboardings}; nebetaikoma: {rejected}.",
