@@ -97,13 +97,14 @@ class DecidiqRequestDecisionNodeTest extends TestCase {
 			->getMock();
 
 		$decisions->method('raise')->willReturnCallback(
-			function (string $decisionType, string $externalReference, array $subject, array $context, string $actorId) use ($ref): string {
+			function (string $decisionType, string $externalReference, array $subject, array $context, string $actorId, string $governanceBody = '') use ($ref): string {
 				$this->raises[] = [
 					'decisionType' => $decisionType,
 					'externalReference' => $externalReference,
 					'subject' => $subject,
 					'context' => $context,
 					'actorId' => $actorId,
+					'governanceBody' => $governanceBody,
 				];
 
 				if ($ref === null) {
@@ -246,6 +247,56 @@ class DecidiqRequestDecisionNodeTest extends TestCase {
 		self::assertSame('x-1', $this->raises[0]['subject']['subjectId']);
 		self::assertSame('report-adoption', $this->raises[0]['decisionType']);
 	}//end testAnExpandedRegisterAndSchemaAreNamedBySlug()
+
+	/**
+	 * Run one raise and hand back the governance body it named.
+	 *
+	 * @param array $items The input items
+	 * @param array $config The step configuration
+	 *
+	 * @return string The governance body the raise named
+	 */
+	private function raisedBody(array $items, array $config): string {
+		try {
+			$this->node()->execute(new FlowNodeCall(items: $items, config: $config, context: self::context(self::resumeSlot('n'))));
+		} catch (FlowSuspension $e) {
+			// expected
+		}
+
+		self::assertCount(1, $this->raises);
+
+		return $this->raises[0]['governanceBody'];
+	}//end raisedBody()
+
+	public function testTheStepNamesTheBodyThatDecides(): void {
+		self::assertSame(
+			'body-ops',
+			$this->raisedBody(items: $this->items(), config: $this->config() + ['governanceBody' => ' body-ops ']),
+			'The configured body is the deciding body, so the decision leaves the restricted domain.'
+		);
+	}//end testTheStepNamesTheBodyThatDecides()
+
+	public function testTheStepsBodyWinsOverTheObjectsOwn(): void {
+		$items = $this->items();
+		$items[0]['json']['governanceBody'] = 'body-of-the-object';
+
+		self::assertSame('body-ops', $this->raisedBody(items: $items, config: $this->config() + ['governanceBody' => 'body-ops']));
+	}//end testTheStepsBodyWinsOverTheObjectsOwn()
+
+	public function testWithoutAConfiguredBodyTheObjectsOwnBodyDecides(): void {
+		$items = $this->items();
+		$items[0]['json']['governanceBody'] = ['id' => 'body-council', 'name' => 'Gemeenteraad'];
+
+		self::assertSame('body-council', $this->raisedBody(items: $items, config: $this->config()));
+	}//end testWithoutAConfiguredBodyTheObjectsOwnBodyDecides()
+
+	public function testWithNoBodyAnywhereTheRaiseNamesNone(): void {
+		self::assertSame(
+			'',
+			$this->raisedBody(items: $this->items(), config: $this->config() + ['governanceBody' => '  ']),
+			'No body is invented: the decision stays fail-closed and its refusal names the missing body.'
+		);
+	}//end testWithNoBodyAnywhereTheRaiseNamesNone()
 
 	public function testWithoutARunUuidTheReferenceFallsBackToTheObject(): void {
 		$context = self::context(self::resumeSlot('n'));
@@ -488,9 +539,9 @@ class DecidiqRequestDecisionNodeTest extends TestCase {
 
 		self::assertSame('decidiq.request-decision', $node->getId());
 		self::assertSame(
-			['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes'],
+			['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes', 'governanceBody'],
 			$node->configKeys(),
-			'The config keys are dossiq.requestDecision\'s, name for name.'
+			'The config keys are dossiq.requestDecision\'s, name for name, plus the deciding body.'
 		);
 		self::assertSame('Request a decision', $node->getDisplayName());
 		self::assertNotSame('', $node->getDescription());
