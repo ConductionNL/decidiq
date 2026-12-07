@@ -9777,6 +9777,48 @@
         "resolvedBy": "griffier",
         "resolvedAt": "2026-11-03T12:00:00+00:00",
         "resolution": "De griffie had de zaal al omgeboekt."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-1"
+        },
+        "actor": "alice",
+        "act": "sign-fixture-letter",
+        "subject": "00000000-0000-4000-8000-000000000001",
+        "subjectApp": "dossiq",
+        "amount": 1250.0,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-02T09:15:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-2"
+        },
+        "actor": "bob",
+        "act": "subsidy-decision",
+        "subject": "00000000-0000-4000-8000-000000000002",
+        "subjectApp": "dossiq",
+        "amount": 18000.0,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-03T14:40:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-3"
+        },
+        "actor": "alice",
+        "act": "sign-fixture-letter",
+        "subject": "00000000-0000-4000-8000-000000000003",
+        "subjectApp": "decidiq",
+        "amount": null,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-04T11:05:00+00:00"
       }
     ]
   }
