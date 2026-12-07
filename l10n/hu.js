@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Az indítványt továbbító személy nem található.",
         "This amendment carries no replacement text.": "Ez a módosító javaslat nem tartalmaz helyettesítő szöveget.",
         "The passage this amendment replaces does not occur in the motion text.": "Az a szakasz, amelyet ez a módosító javaslat helyettesít, nem szerepel az indítvány szövegében.",
-        "Transcript not found.": "Az átirat nem található."
+        "Transcript not found.": "Az átirat nem található.",
+        "Committee step": "Bizottsági lépés",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vegye fel a pontot a bizottság következő ülésére, és szüneteltesse a folyamatot, amíg a bizottság nem döntött.",
+        "Name the committee whose meeting decides this step.": "Adja meg a bizottságot, amelynek ülése dönt erről a lépésről.",
+        "Name the key the committee's outcome is written under.": "Adja meg a kulcsot, amely alá a bizottság döntése kerül."
     },
     "nplurals=2; plural=(n != 1);"
 )

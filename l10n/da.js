@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
         "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst.",
-        "Transcript not found.": "Transskriptionen blev ikke fundet."
+        "Transcript not found.": "Transskriptionen blev ikke fundet.",
+        "Committee step": "Udvalgstrin",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sæt punktet på udvalgets næste møde, og sæt flowet på pause, indtil udvalget har besluttet.",
+        "Name the committee whose meeting decides this step.": "Angiv det udvalg, hvis møde afgør dette trin.",
+        "Name the key the committee's outcome is written under.": "Angiv den nøgle, som udvalgets udfald skrives under."
     },
     "nplurals=2; plural=(n != 1);"
 )

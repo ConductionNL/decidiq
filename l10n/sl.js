@@ -4933,7 +4933,11 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Kako so se krogi končali in kako so padli glasovi.",
         "Where meetings stand, how they are held, and who turned up.": "Kje so seje, kako potekajo in kdo se je udeležil.",
         "Who spoke, for how long, and how engaged the room was.": "Kdo je govoril, kako dolgo in kako zavzeta je bila dvorana.",
-        "Transcript not found.": "Prepisa ni mogoče najti."
+        "Transcript not found.": "Prepisa ni mogoče najti.",
+        "Committee step": "Korak odbora",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Uvrstite točko na naslednjo sejo odbora in zaustavite tok, dokler odbor ne odloči.",
+        "Name the committee whose meeting decides this step.": "Navedite odbor, katerega seja odloča o tem koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ, pod katerim se zapiše izid odbora."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

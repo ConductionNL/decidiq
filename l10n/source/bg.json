@@ -5013,7 +5013,11 @@
         "The person forwarding the motion was not found.": "Лицето, което препраща предложението, не е намерено.",
         "This amendment carries no replacement text.": "Тази поправка не съдържа заместващ текст.",
         "The passage this amendment replaces does not occur in the motion text.": "Пасажът, който тази поправка заменя, не се среща в текста на предложението.",
-        "Transcript not found.": "Стенограмата не е намерена."
+        "Transcript not found.": "Стенограмата не е намерена.",
+        "Committee step": "Стъпка на комисия",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставете точката в следващото заседание на комисията и спрете потока, докато комисията реши.",
+        "Name the committee whose meeting decides this step.": "Посочете комисията, чието заседание решава тази стъпка.",
+        "Name the key the committee's outcome is written under.": "Посочете ключа, под който се записва решението на комисията."
     },
     "plurals": null
 }

@@ -4988,7 +4988,11 @@
         "The person forwarding the motion was not found.": "Önergeyi ileten kişi bulunamadı.",
         "This amendment carries no replacement text.": "Bu değişiklik önergesi yerine geçecek bir metin içermiyor.",
         "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor.",
-        "Transcript not found.": "Döküm bulunamadı."
+        "Transcript not found.": "Döküm bulunamadı.",
+        "Committee step": "Komisyon adımı",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Maddeyi komisyonun bir sonraki toplantısına koyun ve komisyon karar verene kadar akışı duraklatın.",
+        "Name the committee whose meeting decides this step.": "Toplantısı bu adıma karar veren komisyonu belirtin.",
+        "Name the key the committee's outcome is written under.": "Komisyonun sonucunun altına yazıldığı anahtarı belirtin."
     },
     "plurals": null
 }

@@ -5032,7 +5032,11 @@
         "How rounds ended, and how the votes fell.": "Ako kolá skončili a ako padli hlasy.",
         "Where meetings stand, how they are held, and who turned up.": "V akom stave sú zasadnutia, ako sa konajú a kto prišiel.",
         "Who spoke, for how long, and how engaged the room was.": "Kto hovoril, ako dlho a ako zapojená bola sála.",
-        "Transcript not found.": "Prepis sa nenašiel."
+        "Transcript not found.": "Prepis sa nenašiel.",
+        "Committee step": "Krok komisie",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zaraďte bod na najbližšie zasadnutie komisie a pozastavte tok, kým komisia nerozhodne.",
+        "Name the committee whose meeting decides this step.": "Uveďte komisiu, ktorej zasadnutie rozhoduje o tomto kroku.",
+        "Name the key the committee's outcome is written under.": "Uveďte kľúč, pod ktorý sa zapíše výsledok komisie."
     },
     "plurals": null
 }

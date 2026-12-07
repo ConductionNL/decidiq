@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Persoana care transmite moțiunea nu a fost găsită.",
         "This amendment carries no replacement text.": "Acest amendament nu conține text de înlocuire.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii.",
-        "Transcript not found.": "Transcrierea nu a fost găsită."
+        "Transcript not found.": "Transcrierea nu a fost găsită.",
+        "Committee step": "Pas de comisie",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Puneți punctul pe ordinea de zi a următoarei ședințe a comisiei și întrerupeți fluxul până când comisia a decis.",
+        "Name the committee whose meeting decides this step.": "Indicați comisia a cărei ședință decide acest pas.",
+        "Name the key the committee's outcome is written under.": "Indicați cheia sub care se scrie rezultatul comisiei."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

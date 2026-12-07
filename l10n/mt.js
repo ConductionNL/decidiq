@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Il-persuna li qed tgħaddi l-mozzjoni ma nstabitx.",
         "This amendment carries no replacement text.": "Dan l-emenda ma fiha l-ebda test ta' sostituzzjoni.",
         "The passage this amendment replaces does not occur in the motion text.": "Is-silta li din l-emenda tissostitwixxi ma tidhirx fit-test tal-mozzjoni.",
-        "Transcript not found.": "It-traskrizzjoni ma nstabitx."
+        "Transcript not found.": "It-traskrizzjoni ma nstabitx.",
+        "Committee step": "Pass tal-kumitat",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Poġġi l-punt fil-laqgħa li jmiss tal-kumitat, u waqqaf il-fluss sakemm il-kumitat jiddeċiedi.",
+        "Name the committee whose meeting decides this step.": "Semmi l-kumitat li l-laqgħa tiegħu tiddeċiedi dan il-pass.",
+        "Name the key the committee's outcome is written under.": "Semmi ċ-ċavetta li taħtha jinkiteb l-eżitu tal-kumitat."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

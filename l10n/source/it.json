@@ -5013,7 +5013,11 @@
         "The person forwarding the motion was not found.": "La persona che inoltra la mozione non è stata trovata.",
         "This amendment carries no replacement text.": "Questo emendamento non contiene testo sostitutivo.",
         "The passage this amendment replaces does not occur in the motion text.": "Il passaggio che questo emendamento sostituisce non compare nel testo della mozione.",
-        "Transcript not found.": "Trascrizione non trovata."
+        "Transcript not found.": "Trascrizione non trovata.",
+        "Committee step": "Passaggio in commissione",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Mettere il punto all'ordine del giorno della prossima riunione della commissione e sospendere il flusso finché la commissione non ha deciso.",
+        "Name the committee whose meeting decides this step.": "Indica la commissione la cui riunione decide questo passaggio.",
+        "Name the key the committee's outcome is written under.": "Indica la chiave sotto cui viene scritto l'esito della commissione."
     },
     "plurals": null
 }

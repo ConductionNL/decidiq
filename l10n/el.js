@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Το πρόσωπο που διαβιβάζει την πρόταση δεν βρέθηκε.",
         "This amendment carries no replacement text.": "Αυτή η τροπολογία δεν περιέχει κείμενο αντικατάστασης.",
         "The passage this amendment replaces does not occur in the motion text.": "Το απόσπασμα που αντικαθιστά αυτή η τροπολογία δεν υπάρχει στο κείμενο της πρότασης.",
-        "Transcript not found.": "Η απομαγνητοφώνηση δεν βρέθηκε."
+        "Transcript not found.": "Η απομαγνητοφώνηση δεν βρέθηκε.",
+        "Committee step": "Βήμα επιτροπής",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Τοποθετήστε το θέμα στην επόμενη συνεδρίαση της επιτροπής και παύστε τη ροή μέχρι να αποφασίσει η επιτροπή.",
+        "Name the committee whose meeting decides this step.": "Ορίστε την επιτροπή της οποίας η συνεδρίαση αποφασίζει για αυτό το βήμα.",
+        "Name the key the committee's outcome is written under.": "Ορίστε το κλειδί κάτω από το οποίο καταγράφεται το αποτέλεσμα της επιτροπής."
     },
     "nplurals=2; plural=(n != 1);"
 )

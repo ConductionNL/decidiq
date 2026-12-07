@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Sá sem framsendir tillöguna fannst ekki.",
         "This amendment carries no replacement text.": "Þessi breytingartillaga inniheldur engan texta í staðinn.",
         "The passage this amendment replaces does not occur in the motion text.": "Kaflinn sem þessi breytingartillaga kemur í stað fyrir finnst ekki í texta tillögunnar.",
-        "Transcript not found.": "Uppskrift fannst ekki."
+        "Transcript not found.": "Uppskrift fannst ekki.",
+        "Committee step": "Nefndarskref",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Settu málið á næsta fund nefndarinnar og gerðu hlé á flæðinu þar til nefndin hefur ákveðið.",
+        "Name the committee whose meeting decides this step.": "Tilgreindu nefndina sem ákveður þetta skref á fundi sínum.",
+        "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir."
     },
     "nplurals=2; plural=(n != 1);"
 )

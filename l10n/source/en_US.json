@@ -5007,6 +5007,10 @@
         "How rounds ended, and how the votes fell.": "How rounds ended, and how the votes fell.",
         "Where meetings stand, how they are held, and who turned up.": "Where meetings stand, how they are held, and who turned up.",
         "Who spoke, for how long, and how engaged the room was.": "Who spoke, for how long, and how engaged the room was.",
-        "Transcript not found.": "Transcript not found."
+        "Transcript not found.": "Transcript not found.",
+        "Committee step": "Committee step",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Put the item on the committee's next meeting, and pause the flow until the committee has decided.",
+        "Name the committee whose meeting decides this step.": "Name the committee whose meeting decides this step.",
+        "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under."
     }
 }

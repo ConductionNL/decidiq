@@ -688,7 +688,11 @@
         "The person forwarding the motion was not found.": "Osebe, ki posreduje predlog, ni bilo mogoče najti.",
         "This amendment carries no replacement text.": "Ta amandma ne vsebuje nadomestnega besedila.",
         "The passage this amendment replaces does not occur in the motion text.": "Odlomka, ki ga ta amandma nadomešča, v besedilu predloga ni.",
-        "Transcript not found.": "Prepisa ni mogoče najti."
+        "Transcript not found.": "Prepisa ni mogoče najti.",
+        "Committee step": "Korak odbora",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Uvrstite točko na naslednjo sejo odbora in zaustavite tok, dokler odbor ne odloči.",
+        "Name the committee whose meeting decides this step.": "Navedite odbor, katerega seja odloča o tem koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ, pod katerim se zapiše izid odbora."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"

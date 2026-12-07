@@ -4939,7 +4939,11 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Pasiūlymą persiunčiantis asmuo nerastas.",
         "This amendment carries no replacement text.": "Šiame pakeitime nėra pakeičiamojo teksto.",
         "The passage this amendment replaces does not occur in the motion text.": "Ištraukos, kurią keičia šis pakeitimas, pasiūlymo tekste nėra.",
-        "Transcript not found.": "Stenograma nerasta."
+        "Transcript not found.": "Stenograma nerasta.",
+        "Committee step": "Komiteto žingsnis",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Įtraukite klausimą į kito komiteto posėdžio darbotvarkę ir sustabdykite srautą, kol komitetas nuspręs.",
+        "Name the committee whose meeting decides this step.": "Nurodykite komitetą, kurio posėdis sprendžia šį žingsnį.",
+        "Name the key the committee's outcome is written under.": "Nurodykite raktą, kuriuo įrašomas komiteto sprendimas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

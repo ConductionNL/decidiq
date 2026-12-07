@@ -688,7 +688,11 @@
         "The person forwarding the motion was not found.": "Níor aimsíodh an duine atá ag cur an rúin ar aghaidh.",
         "This amendment carries no replacement text.": "Níl aon téacs ionaid sa leasú seo.",
         "The passage this amendment replaces does not occur in the motion text.": "Níl an sliocht a gcuireann an leasú seo ina ionad le fáil i dtéacs an rúin.",
-        "Transcript not found.": "Níor aimsíodh an tras-scríbhinn."
+        "Transcript not found.": "Níor aimsíodh an tras-scríbhinn.",
+        "Committee step": "Céim choiste",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Cuir an mhír ar chlár an chéad chruinnithe eile den choiste, agus cuir an sreabhadh ar sos go dtí go mbeidh cinneadh déanta ag an gcoiste.",
+        "Name the committee whose meeting decides this step.": "Ainmnigh an coiste a gcinneann a chruinniú an chéim seo.",
+        "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

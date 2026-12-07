@@ -261,6 +261,12 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @throws RuntimeException When the action cannot be recorded on a flow step.
 	 */
 	private function recordOnRun(array $action, array $open): array {
+		// A committee step waits on the committee's meeting, not on a person.
+		$open = array_values(array_filter($open, static fn (array $step): bool => (string)($step['task'] ?? '') !== ''));
+		if ($open === []) {
+			throw new RuntimeException('This step waits on the committee\'s decision at its meeting, not on a person.');
+		}
+
 		$actor      = (string)($action['actor'] ?? '');
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		$mandate    = trim((string)($action['mandate'] ?? ''));

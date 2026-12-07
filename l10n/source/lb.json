@@ -5007,7 +5007,11 @@
         "How rounds ended, and how the votes fell.": "Wéi d'Ronnen opgehalen hunn a wéi d'Stëmme gefall sinn.",
         "Where meetings stand, how they are held, and who turned up.": "Wou d'Sëtzunge stinn, wéi se ofgehale ginn a wien erschénge gouf.",
         "Who spoke, for how long, and how engaged the room was.": "Wien geschwat huet, wéi laang a wéi engagéiert de Sall war.",
-        "Transcript not found.": "Transkript net fonnt."
+        "Transcript not found.": "Transkript net fonnt.",
+        "Committee step": "Kommissiounsschrëtt",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "De Punkt op déi nächst Sëtzung vun der Kommissioun setzen an de Flux pauséieren, bis d'Kommissioun decidéiert huet.",
+        "Name the committee whose meeting decides this step.": "Gitt d'Kommissioun un, där hir Sëtzung iwwer dëse Schrëtt decidéiert.",
+        "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt."
     },
     "plurals": null
 }

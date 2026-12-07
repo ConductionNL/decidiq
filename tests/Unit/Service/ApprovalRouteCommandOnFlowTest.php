@@ -277,4 +277,18 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * Nobody acts on a committee step: it waits on the committee's meeting.
+	 *
+	 * @return void
+	 */
+	public function testNobodyActsOnACommitteeStep(): void {
+		$service = $this->service();
+		$this->engine->method('runStepsFor')->willReturn([['run' => 'run-1', 'status' => 'active', 'task' => '', 'assignedPerson' => '', 'waitingOn' => 'committee']]);
+		$this->gateway->expects($this->never())->method('completeTask');
+		$this->expectExceptionMessage("This step waits on the committee's decision at its meeting, not on a person.");
+
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'sanne', 'action' => 'approved']);
+	}
 }
