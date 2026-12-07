@@ -136,4 +136,23 @@ interface ApprovalFlowGateway {
 	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
 	 */
 	public function completeTask(string $task, string $outcome, string $comment, array $answers, string $actor): void;
+
+	/**
+	 * Hand a step task to a mandated delegate, in the name of the person it waits on.
+	 *
+	 * The task keeps naming that person as `onBehalfOf` and carries the mandate;
+	 * OpenRegister refuses a delegate who cannot read the subject.
+	 *
+	 * @param string $task     The task's uuid.
+	 * @param string $delegate Who signs under the mandate.
+	 * @param string $mandate  The mandate reference relied on.
+	 * @param string $assignee The person the task waits on.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the delegation.
+	 *
+	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 */
+	public function delegateTask(string $task, string $delegate, string $mandate, string $assignee): void;
 }//end interface

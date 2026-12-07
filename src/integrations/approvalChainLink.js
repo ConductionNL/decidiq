@@ -588,8 +588,6 @@ export async function listMandates(uid, today = new Date()) {
  */
 export function mayActOnBehalf(stage, uid, mandates) {
 	if (!stage || String(stage.status || '') !== 'active') return false
-	// A step on a flow completes its task; a mandate there is task 3.2.
-	if (stage.task) return false
 	const assigned = String(stage.assignedPerson || '')
 	if (assigned === '' || assigned === String(uid || '')) return false
 	return Array.isArray(mandates) && mandates.length > 0

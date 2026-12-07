@@ -220,4 +220,61 @@ class ApprovalRouteCommandOnFlowTest extends TestCase {
 
 		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'sanne', 'action' => 'advised']);
 	}
+
+	/**
+	 * A mandated delegate signs for the person a step waits on: the task is handed to them, then they complete it.
+	 *
+	 * @return void
+	 */
+	public function testAMandatedDelegateSignsForThePersonTheStepWaitsOn(): void {
+		$store = $this->createMock(RegisterObjectStore::class);
+		$this->engine  = $this->createMock(ApprovalRouteService::class);
+		$this->gateway = $this->createMock(ApprovalFlowGateway::class);
+		$mandates = $this->createMock(\OCA\Decidiq\Service\MandateDirectory::class);
+		$mandates->expects($this->once())->method('assertMayActUnder')->with('m-1', 'lisa');
+		$this->engine->method('runStepsFor')->willReturn([['run' => 'run-1', 'status' => 'active', 'task' => 't1', 'assignedPerson' => 'sanne', 'outcomes' => ['endorsed', 'rejected', 'returned']]]);
+
+		$calls = [];
+		$this->gateway->expects($this->once())->method('delegateTask')->willReturnCallback(
+			static function (string $task, string $delegate, string $mandate, string $assignee) use (&$calls): void {
+				$calls[] = ['delegate', $task, $delegate, $mandate, $assignee];
+			}
+		);
+		$this->gateway->expects($this->once())->method('completeTask')->willReturnCallback(
+			static function (string $task, string $outcome, string $comment, array $answers, string $actor) use (&$calls): void {
+				$calls[] = ['complete', $task, $outcome, $actor];
+			}
+		);
+
+		$service = new ApprovalRouteCommandService(store: $store, engine: $this->engine, gateway: $this->gateway, mandates: $mandates);
+		$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'lisa', 'action' => 'endorsed', 'onBehalfOf' => 'sanne', 'mandate' => 'm-1']);
+
+		$this->assertSame([['delegate', 't1', 'lisa', 'm-1', 'sanne'], ['complete', 't1', 'endorsed', 'lisa']], $calls);
+	}
+
+	/**
+	 * A delegate who names somebody else than the person the step waits on, or whose mandate refuses, is refused.
+	 *
+	 * @return void
+	 */
+	public function testADelegateForTheWrongPersonOrUnderARefusedMandateIsRefused(): void {
+		$store = $this->createMock(RegisterObjectStore::class);
+		$this->engine  = $this->createMock(ApprovalRouteService::class);
+		$this->gateway = $this->createMock(ApprovalFlowGateway::class);
+		$mandates = $this->createMock(\OCA\Decidiq\Service\MandateDirectory::class);
+		$mandates->method('assertMayActUnder')->willThrowException(new RuntimeException('This mandate names a different delegate.'));
+		$this->engine->method('runStepsFor')->willReturn([['run' => 'run-1', 'status' => 'active', 'task' => 't1', 'assignedPerson' => 'sanne']]);
+		$this->gateway->expects($this->never())->method('delegateTask');
+		$this->gateway->expects($this->never())->method('completeTask');
+		$service = new ApprovalRouteCommandService(store: $store, engine: $this->engine, gateway: $this->gateway, mandates: $mandates);
+
+		foreach ([['onBehalfOf' => 'dave', 'mandate' => 'm-1'], ['onBehalfOf' => 'sanne', 'mandate' => ''], ['onBehalfOf' => 'sanne', 'mandate' => 'm-2']] as $presented) {
+			try {
+				$service->recordAction(action: ['subject' => 'doc-1', 'actor' => 'lisa', 'action' => 'approved'] + $presented);
+				$this->fail('accepted ' . json_encode($presented));
+			} catch (RuntimeException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+	}
 }

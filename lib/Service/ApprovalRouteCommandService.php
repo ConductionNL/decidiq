@@ -58,12 +58,14 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @param ApprovalRouteService          $engine  The route engine every rule lives in.
 	 * @param ApprovalRouteFlowStarter|null $flows   Sends a held route as an OpenRegister flow run; null keeps the old engine.
 	 * @param ApprovalFlowGateway|null      $gateway Completes a step task for an action that arrives over the seam.
+	 * @param MandateDirectory|null         $mandates Judges a mandate a delegate signs under; null refuses signing on behalf.
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
 		private readonly ApprovalRouteService $engine,
 		private readonly ?ApprovalRouteFlowStarter $flows = null,
 		private readonly ?ApprovalFlowGateway $gateway = null,
+		private readonly ?MandateDirectory $mandates = null,
 	) {
 	}//end __construct()
 
@@ -259,17 +261,23 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @throws RuntimeException When the action cannot be recorded on a flow step.
 	 */
 	private function recordOnRun(array $action, array $open): array {
-		if (trim((string)($action['onBehalfOf'] ?? '')) !== '' || trim((string)($action['mandate'] ?? '')) !== '') {
-			throw new RuntimeException('Signing on behalf of somebody under a mandate is not yet possible on a route that runs as a flow.');
-		}
+		$actor      = (string)($action['actor'] ?? '');
+		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
+		$mandate    = trim((string)($action['mandate'] ?? ''));
 
-		$actor = (string)($action['actor'] ?? '');
-		$step  = $open[0];
+		$step = $open[0];
 		foreach ($open as $candidate) {
-			if (self::names(step: $candidate, actor: $actor) === true) {
+			if (self::names(step: $candidate, actor: $actor) === true
+				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
+			) {
 				$step = $candidate;
 				break;
 			}
+		}
+
+		if ($onBehalfOf !== '' || $mandate !== '') {
+			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
+			$step['assignedPerson'] = $actor;
 		}
 
 		// The seam's rule, as on the old engine: only the person a step names
@@ -324,6 +332,34 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return ['recorded' => true, 'completed' => ($stillOpen === [])];
 	}//end recordOnRun()
+
+	/**
+	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
+	 *
+	 * Accepted only when `onBehalfOf` names exactly the person the step waits
+	 * on and a mandate is presented; a mandate this register holds must be
+	 * effective, within its window and name this delegate, while a reference it
+	 * does not hold is carried verbatim as an external mandate. The task then
+	 * waits on the delegate and keeps naming the person as `onBehalfOf`.
+	 *
+	 * @param array<string, mixed> $step       The open step.
+	 * @param string               $actor      The delegate.
+	 * @param string               $onBehalfOf The person the delegate signs for.
+	 * @param string               $mandate    The mandate reference.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the delegate may not sign for that person.
+	 */
+	private function handToMandatedDelegate(array $step, string $actor, string $onBehalfOf, string $mandate): void {
+		$assignee = (string)($step['assignedPerson'] ?? '');
+		if ($this->mandates === null || $onBehalfOf === '' || $mandate === '' || $onBehalfOf !== $assignee) {
+			throw new RuntimeException('Signing for somebody else needs a mandate and must name the person this step waits on.');
+		}
+
+		$this->mandates->assertMayActUnder(mandate: $mandate, actor: $actor);
+		$this->gateway?->delegateTask(task: (string)$step['task'], delegate: $actor, mandate: $mandate, assignee: $assignee);
+	}//end handToMandatedDelegate()
 
 	/**
 	 * Whether a step names this person: its assignee or one of its candidate users.
