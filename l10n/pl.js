@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Aplikacja, w której znajduje się przedmiot.",
         "The delegation that authorised the act.": "Upoważnienie, które zezwoliło na czynność.",
         "The id of the object acted on, in that app.": "Identyfikator obiektu, którego dotyczyła czynność, w tej aplikacji.",
-        "When the act was performed.": "Kiedy dokonano czynności."
+        "When the act was performed.": "Kiedy dokonano czynności.",
+        "Committee step": "Krok komisji",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Umieść punkt na najbliższym posiedzeniu komisji i wstrzymaj przepływ, dopóki komisja nie podejmie decyzji.",
+        "Name the committee whose meeting decides this step.": "Wskaż komisję, której posiedzenie rozstrzyga ten krok.",
+        "Name the key the committee's outcome is written under.": "Wskaż klucz, pod którym zapisywany jest wynik komisji."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

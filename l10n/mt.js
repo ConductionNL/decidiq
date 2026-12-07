@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "L-app li fiha jinsab is-suġġett.",
         "The delegation that authorised the act.": "Id-delega li awtorizzat l-att.",
         "The id of the object acted on, in that app.": "L-ID tal-oġġett li fuqu sar l-att, f'dik l-app.",
-        "When the act was performed.": "Meta twettaq l-att."
+        "When the act was performed.": "Meta twettaq l-att.",
+        "Committee step": "Pass tal-kumitat",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Poġġi l-punt fil-laqgħa li jmiss tal-kumitat, u waqqaf il-fluss sakemm il-kumitat jiddeċiedi.",
+        "Name the committee whose meeting decides this step.": "Semmi l-kumitat li l-laqgħa tiegħu tiddeċiedi dan il-pass.",
+        "Name the key the committee's outcome is written under.": "Semmi ċ-ċavetta li taħtha jinkiteb l-eżitu tal-kumitat."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

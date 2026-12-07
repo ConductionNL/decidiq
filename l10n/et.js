@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Rakendus, milles teema asub.",
         "The delegation that authorised the act.": "Delegeerimine, mis toimingu lubas.",
         "The id of the object acted on, in that app.": "Toimingu objekti ID selles rakenduses.",
-        "When the act was performed.": "Millal toiming tehti."
+        "When the act was performed.": "Millal toiming tehti.",
+        "Committee step": "Komisjoni samm",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Pane punkt komisjoni järgmise koosoleku päevakorda ja peata voog, kuni komisjon on otsustanud.",
+        "Name the committee whose meeting decides this step.": "Märgi komisjon, kelle koosolek selle sammu üle otsustab.",
+        "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse."
     },
     "nplurals=2; plural=(n != 1);"
 )

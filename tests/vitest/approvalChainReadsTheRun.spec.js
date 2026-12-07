@@ -7,13 +7,14 @@
  * stage rows of an earlier route are history, and acting on a run step
  * completes its task.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	completeStepTask,
+	grantingOutcome,
 	mayActOnBehalf,
 	readRoute,
 	routeFromSteps,
@@ -106,11 +107,11 @@ describe('acting on a run step', () => {
 		)
 	})
 
-	it('offers no mandate signing on a run step', () => {
+	it('offers mandate signing on a run step too, through decidiq', () => {
 		const stage = { status: 'active', assignedPerson: 'pieter', task: 't3' }
 
-		expect(mayActOnBehalf(stage, 'lisa', [{ id: 'm1' }])).toBe(false)
-		expect(mayActOnBehalf({ ...stage, task: undefined }, 'lisa', [{ id: 'm1' }])).toBe(true)
+		expect(mayActOnBehalf(stage, 'lisa', [{ id: 'm1' }])).toBe(true)
+		expect(mayActOnBehalf(stage, 'pieter', [{ id: 'm1' }])).toBe(false)
 	})
 })
 
@@ -139,5 +140,13 @@ describe('the leaf names the host register', () => {
 
 		expect(axios.post.mock.calls[0][1]).toMatchObject({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
 		expect(axios.get.mock.calls[0][1].params).toEqual({ subject: 'doc-1', subjectSchema: 'document', subjectRegister: 'dossiq' })
+	})
+})
+
+describe('grantingOutcome', () => {
+	it('is the step task own granting verb', () => {
+		expect(grantingOutcome({ outcomes: ['endorsed', 'rejected', 'returned'] })).toBe('endorsed')
+		expect(grantingOutcome({ outcomes: ['advised', 'rejected', 'returned'] })).toBe('advised')
+		expect(grantingOutcome({})).toBe('approved')
 	})
 })

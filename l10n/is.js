@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Forritið sem viðfangsefnið er í.",
         "The delegation that authorised the act.": "Framsalið sem heimilaði athöfnina.",
         "The id of the object acted on, in that app.": "Auðkenni hlutarins sem athöfnin varðaði, í því forriti.",
-        "When the act was performed.": "Hvenær athöfnin var framkvæmd."
+        "When the act was performed.": "Hvenær athöfnin var framkvæmd.",
+        "Committee step": "Nefndarskref",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Settu málið á næsta fund nefndarinnar og gerðu hlé á flæðinu þar til nefndin hefur ákveðið.",
+        "Name the committee whose meeting decides this step.": "Tilgreindu nefndina sem ákveður þetta skref á fundi sínum.",
+        "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir."
     },
     "nplurals=2; plural=(n != 1);"
 )

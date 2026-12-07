@@ -156,13 +156,17 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testAFourStepRouteCompilesToFourUserTasksInOrder()
 
 	/**
-	 * Each node lists the outcomes its step allows; an advice step can also advise.
+	 * Each node lists the outcomes its step allows: its stage type's granting verb, a rejection and a return (REQ-PRR-001).
 	 */
 	public function testEachNodeListsTheOutcomesItsStepAllows(): void {
 		$flow = $this->compiler->compile(self::raadscyclus());
 
-		$this->assertSame(['advised', 'approved', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
+		$this->assertSame(['advised', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
 		$this->assertSame(['approved', 'rejected', 'returned'], self::node($flow, 'step-2-1')['config']['outcomes']);
+
+		$endorsement = self::raadscyclus();
+		$endorsement['steps'][1]['stageType'] = 'endorsement';
+		$this->assertSame(['endorsed', 'rejected', 'returned'], self::node($this->compiler->compile($endorsement), 'step-2-1')['config']['outcomes']);
 	}//end testEachNodeListsTheOutcomesItsStepAllows()
 
 	/**
@@ -218,13 +222,13 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testTwoStepsWithTheSameOrderRunSideBySideAndJoin()
 
 	/**
-	 * Approving or advising takes the approved exit; the exit reads this step's own outcome.
+	 * Approving, advising or endorsing takes the approved exit; the exit reads this step's own outcome.
 	 */
 	public function testApprovingAndAdvisingShareTheOnwardExit(): void {
 		$exits = self::node($this->compiler->compile(self::raadscyclus()), 'step-1-1')['exits'];
 
 		$this->assertSame('approved', $exits[0]['id']);
-		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised']]], $exits[0]['condition']);
+		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised', 'endorsed']]], $exits[0]['condition']);
 	}//end testApprovingAndAdvisingShareTheOnwardExit()
 
 	/**
@@ -345,7 +349,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectWithoutRouteFieldsGetsNoWrite(): void {
 		$subject  = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title', 'meeting', 'status']);
@@ -370,7 +374,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares(): void {
 		$subject = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus', 'title']);
@@ -392,7 +396,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey(): void {
 		$route  = self::raadscyclus();
@@ -430,7 +434,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnIntakeStepIsAVerdictTaskThatAsksForItsGround(): void {
 		$flow   = $this->compiler->compile(route: self::withIntake());
@@ -451,7 +455,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnInadmissibleRequestEndsTheRouteAtIntake(): void {
 		$flow = $this->compiler->compile(route: self::withIntake());
@@ -481,7 +485,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnAdmissibleRequestWalksOn(): void {
 		$flow = $this->compiler->compile(route: self::withIntake());
@@ -496,7 +500,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectWithoutVerdictFieldsKeepsTheVerdictOnTheTask(): void {
 		$subject = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
@@ -511,7 +515,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testARouteWithoutIntakeHasNoIntakeEnd(): void {
 		$ids = array_column($this->compiler->compile(route: self::raadscyclus())['nodes'], 'id');
@@ -655,7 +659,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
 	 */
 	public function testAllOfAParallelOrderIsTheJoin(): void {
 		$route = self::parallel();
@@ -675,7 +679,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
 	 */
 	public function testAPartialThresholdIsRefusedAtSave(): void {
 		foreach (['share' => 0.6, 'count' => 1] as $kind => $value) {

@@ -38,23 +38,16 @@ namespace OCA\Decidiq\Kernel\Contracts;
 interface ApprovalRouteConclusionAnnouncerInterface {
 
 	/**
-	 * Announce the subject's conclusion, when it has one.
+	 * Announce the conclusion of an approval route that ran as a flow, when its run ended.
 	 *
-	 * Safe to call after every recorded action: a route that still holds an
-	 * active stage is not concluded and announces nothing, and a subject with
-	 * no stages at all never travelled a route.
+	 * Called once per run, from OpenRegister's run-terminal event, whoever
+	 * completed the last task. Never throws, for the same reason as above.
 	 *
-	 * Never throws: the action that concluded the route is already recorded,
-	 * and an announcement failure must not read as a refusal of the signature.
-	 *
-	 * @param string $subject The subject uuid.
-	 * @param string $correlationId Correlation id to echo when the caller holds
-	 *        one (the cross-app command path does); resolved from the route's
-	 *        external reference otherwise.
+	 * @param string $run The run's uuid.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/parafering-route-runtime/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	public function announceIfConcluded(string $subject, string $correlationId = ''): void;
+	public function announceRunEnded(string $run): void;
 }//end interface

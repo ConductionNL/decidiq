@@ -4942,7 +4942,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Aplikacija u kojoj se nalazi predmet.",
         "The delegation that authorised the act.": "Delegiranje koje je dozvolilo radnju.",
         "The id of the object acted on, in that app.": "ID objekta na koji se radnja odnosi, u toj aplikaciji.",
-        "When the act was performed.": "Kada je radnja izvršena."
+        "When the act was performed.": "Kada je radnja izvršena.",
+        "Committee step": "Korak komisije",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite tačku na sljedeću sjednicu komisije i pauzirajte tok dok komisija ne odluči.",
+        "Name the committee whose meeting decides this step.": "Navedite komisiju čija sjednica odlučuje o ovom koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se upisuje ishod komisije."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

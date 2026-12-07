@@ -5047,7 +5047,11 @@
         "The app the subject lives in.": "An aip ina bhfuil an t-ábhar.",
         "The delegation that authorised the act.": "An tarmligean a cheadaigh an gníomh.",
         "The id of the object acted on, in that app.": "Aitheantas an ruda ar a ndearnadh an gníomh, san aip sin.",
-        "When the act was performed.": "Cathain a rinneadh an gníomh."
+        "When the act was performed.": "Cathain a rinneadh an gníomh.",
+        "Committee step": "Céim choiste",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Cuir an mhír ar chlár an chéad chruinnithe eile den choiste, agus cuir an sreabhadh ar sos go dtí go mbeidh cinneadh déanta ag an gcoiste.",
+        "Name the committee whose meeting decides this step.": "Ainmnigh an coiste a gcinneann a chruinniú an chéim seo.",
+        "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste."
     },
     "plurals": null
 }

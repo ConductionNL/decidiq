@@ -5041,7 +5041,11 @@
         "The app the subject lives in.": "Aplikácia, v ktorej sa predmet nachádza.",
         "The delegation that authorised the act.": "Poverenie, ktoré úkon povolilo.",
         "The id of the object acted on, in that app.": "ID objektu, ktorého sa úkon týkal, v danej aplikácii.",
-        "When the act was performed.": "Kedy bol úkon vykonaný."
+        "When the act was performed.": "Kedy bol úkon vykonaný.",
+        "Committee step": "Krok komisie",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zaraďte bod na najbližšie zasadnutie komisie a pozastavte tok, kým komisia nerozhodne.",
+        "Name the committee whose meeting decides this step.": "Uveďte komisiu, ktorej zasadnutie rozhoduje o tomto kroku.",
+        "Name the key the committee's outcome is written under.": "Uveďte kľúč, pod ktorý sa zapíše výsledok komisie."
     },
     "plurals": null
 }

@@ -5022,7 +5022,11 @@
         "The app the subject lives in.": "A aplicação em que o assunto se encontra.",
         "The delegation that authorised the act.": "A delegação que autorizou o ato.",
         "The id of the object acted on, in that app.": "O identificador do objeto visado, nessa aplicação.",
-        "When the act was performed.": "Quando o ato foi praticado."
+        "When the act was performed.": "Quando o ato foi praticado.",
+        "Committee step": "Passo de comissão",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Colocar o ponto na próxima reunião da comissão e pausar o fluxo até que a comissão tenha decidido.",
+        "Name the committee whose meeting decides this step.": "Indique a comissão cuja reunião decide este passo.",
+        "Name the key the committee's outcome is written under.": "Indique a chave sob a qual o resultado da comissão é escrito."
     },
     "plurals": null
 }

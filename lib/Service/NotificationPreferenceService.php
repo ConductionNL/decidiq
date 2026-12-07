@@ -72,17 +72,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	/**
 	 * Event types addressed to one person about their own work.
 	 *
-	 * These pass the per-event filter for everyone: a lapsed sign-off, an
-	 * escalation or a substitute request is the recipient's own task, not a
-	 * broadcast they can opt out of. The delivery method still applies.
-	 * Before this list the lapse notices of ApprovalStageLapseService were
-	 * dropped for every person, because no default or toggle named them
-	 * (issue #1395).
+	 * These pass the per-event filter for everyone. The delivery method still
+	 * applies. (The stage engine's lapse notices were on this list until that
+	 * engine was retired; a step's deadline is now its OpenRegister task's.)
 	 *
 	 * @var string[]
 	 */
 	public const ALWAYS_ON_EVENTS = [
-		ApprovalStageLapseService::EVENT_TYPE,
 		// A publication digest reaches only a member who subscribed: the
 		// subscription is the opt-in (publication-subscriptions-and-daily-digest).
 		PublicationDigestService::EVENT_TYPE,

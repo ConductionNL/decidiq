@@ -102,11 +102,9 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @throws RuntimeException When the send is refused; the message says why.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function send(array $route, array $request): array {
-		$this->prepare->refuseOpenStages(stages: (array)($request['stages'] ?? []));
-
 		$on = $this->subjectFor(
 			schema: (string)($request['subjectSchema'] ?? ApprovalFlowSubject::DECISION_SCHEMA),
 			register: (string)($request['subjectRegister'] ?? '')
@@ -130,7 +128,7 @@ class ApprovalRouteFlowStarter {
 	 * @throws RuntimeException When the subject is missing, is already on its route, or the route cannot run.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	private function run(array $route, string $subject, ApprovalFlowSubject $on): array {
 		$register = '';
@@ -178,7 +176,7 @@ class ApprovalRouteFlowStarter {
 	 *
 	 * @return ApprovalFlowSubject The subject.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	private function subjectFor(string $schema, string $register): ApprovalFlowSubject {
 		$register = trim($register);

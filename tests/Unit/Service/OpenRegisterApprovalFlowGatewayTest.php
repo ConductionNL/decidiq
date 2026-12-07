@@ -157,6 +157,10 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 				return $this->terminal ? 'j.jansen' : null;
 			}
 
+			public function getCandidateUsers(): ?array {
+				return ['lisa'];
+			}
+
 			public function getComment(): ?string {
 				return $this->terminal ? 'Akkoord' : null;
 			}
@@ -178,7 +182,7 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 	/**
 	 * Only open tasks of approval-route runs are read; other runs' and finished tasks are not.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testOpenRouteTasksAreTheOpenTasksOfApprovalRuns(): void {
 		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);
@@ -223,4 +227,58 @@ class OpenRegisterApprovalFlowGatewayTest extends TestCase {
 		$this->assertSame('j.jansen', $open[0]['assignee']);
 		$this->assertSame('2026-12-10T00:00:00+00:00', $open[0]['dueAt']);
 	}//end testOpenRouteTasksAreTheOpenTasksOfApprovalRuns()
+
+	/**
+	 * A run waiting at a step with no task (a committee step) reads as an open step with its agenda item.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAStepWaitingWithoutATaskIsAnOpenStep(): void {
+		$tasks = $this->createMock(\OCA\OpenRegister\Db\TaskMapper::class);
+		$tasks->method('findByObjectUuid')->willReturn([]);
+
+		$run = new class {
+			public function getUuid(): string {
+				return 'run-1';
+			}
+
+			public function getFlowId(): string {
+				return 'flow-1';
+			}
+
+			public function getMarking(): array {
+				return ['step-2-1' => 1, 'order-2' => 0];
+			}
+
+			public function getContext(): array {
+				return ['resumeState' => ['step-2-1' => ['agendaItem' => 'item-4']]];
+			}
+		};
+		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
+		$runs->method('findActive')->willReturn([$run]);
+
+		$flow = new class {
+			public function getName(): string {
+				return 'decidiq-approval-route:route-7:v1';
+			}
+
+			public function getNodes(): array {
+				return [['id' => 'step-2-1', 'label' => 'Commissie Ruimte']];
+			}
+		};
+		$flows = $this->createMock(\OCA\OpenRegister\Db\FlowMapper::class);
+		$flows->method('findByUuid')->willReturn($flow);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			['OCA\\OpenRegister\\Db\\TaskMapper', $tasks],
+			['OCA\\OpenRegister\\Db\\FlowRunMapper', $runs],
+			['OCA\\OpenRegister\\Db\\FlowMapper', $flows],
+		]);
+
+		$rows = (new OpenRegisterApprovalFlowGateway($container, $this->createMock(IUserSession::class)))->routeTasksOn('dec-1');
+
+		$this->assertCount(1, $rows);
+		$this->assertSame(['', 'run-1', 'step-2-1', 'Commissie Ruimte', false, 'committee', 'item-4'], [$rows[0]['uuid'], $rows[0]['run'], $rows[0]['node'], $rows[0]['title'], $rows[0]['terminal'], $rows[0]['waitingOn'], $rows[0]['agendaItem']]);
+	}//end testAStepWaitingWithoutATaskIsAnOpenStep()
 }//end class

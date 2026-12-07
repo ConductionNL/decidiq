@@ -4942,7 +4942,11 @@ OC.L10N.register(
         "The app the subject lives in.": "The app the subject lives in.",
         "The delegation that authorised the act.": "The delegation that authorised the act.",
         "The id of the object acted on, in that app.": "The id of the object acted on, in that app.",
-        "When the act was performed.": "When the act was performed."
+        "When the act was performed.": "When the act was performed.",
+        "Committee step": "Committee step",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Put the item on the committee's next meeting, and pause the flow until the committee has decided.",
+        "Name the committee whose meeting decides this step.": "Name the committee whose meeting decides this step.",
+        "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under."
     },
     "nplurals=2; plural=(n != 1);"
 )

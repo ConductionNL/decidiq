@@ -54,6 +54,7 @@ class DecidiqFlowNodeListener implements IEventListener {
 	 */
 	private const NODES = [
 		DecidiqRequestDecisionNode::class,
+		DecidiqCommitteeStepNode::class,
 	];
 
 	/**

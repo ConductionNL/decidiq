@@ -127,7 +127,7 @@ export async function listStages(subjectId, limit = 100) {
  * @param {string} subjectSchema The host object's schema slug.
  * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<object[]>} The steps, or `[]`.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function listRouteSteps(subjectId, subjectSchema, subjectRegister = '') {
 	if (!subjectId) return []
@@ -151,7 +151,7 @@ const NO_OUTCOME = ['active', 'pending', 'cancelled']
  *
  * @param {object[]} steps The rows listRouteSteps() gives.
  * @return {{stages: object[], actions: object[]}} Stage rows and actions.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export function routeFromSteps(steps) {
 	const all = Array.isArray(steps) ? steps : []
@@ -192,7 +192,7 @@ export function routeFromSteps(steps) {
  * @param {string} subjectSchema The host object's schema slug.
  * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
  * @return {Promise<{engine: string, stages: object[], actions: object[]}>} The route.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function readRoute(subjectId, subjectSchema, subjectRegister = '') {
 	const [steps, actions] = await Promise.all([
@@ -211,6 +211,19 @@ export async function readRoute(subjectId, subjectSchema, subjectRegister = '') 
 }
 
 /**
+ * The verb a step on a flow is granted with: its stage type's own (advised,
+ * endorsed or approved), as the task offers it (REQ-PRR-001).
+ *
+ * @param {object} stage The run step.
+ * @return {string} The granting outcome; `approved` when the task names none.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export function grantingOutcome(stage) {
+	const offered = Array.isArray(stage && stage.outcomes) ? stage.outcomes : []
+	return offered.find((o) => o !== 'rejected' && o !== 'returned') || 'approved'
+}
+
+/**
  * Complete the task of a step that runs on a flow.
  *
  * OpenRegister decides whether the caller may: the task's assignee or a
@@ -220,7 +233,7 @@ export async function readRoute(subjectId, subjectSchema, subjectRegister = '') 
  * @param {string} outcome The verb, e.g. `approved` or `rejected`.
  * @param {string} [comment] The reason.
  * @return {Promise<object>} The completed task.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export async function completeStepTask(task, outcome, comment) {
 	const res = await axios.post(
@@ -575,8 +588,6 @@ export async function listMandates(uid, today = new Date()) {
  */
 export function mayActOnBehalf(stage, uid, mandates) {
 	if (!stage || String(stage.status || '') !== 'active') return false
-	// A step on a flow completes its task; a mandate there is task 3.2.
-	if (stage.task) return false
 	const assigned = String(stage.assignedPerson || '')
 	if (assigned === '' || assigned === String(uid || '')) return false
 	return Array.isArray(mandates) && mandates.length > 0

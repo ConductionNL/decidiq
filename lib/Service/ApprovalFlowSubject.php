@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Decidiq\Service;
  * declares them; OpenRegister refuses a write of a property the schema lacks, so
  * a subject without them gets no write at all.
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 final class ApprovalFlowSubject {
 	/**
@@ -75,7 +75,7 @@ final class ApprovalFlowSubject {
 	 * @param string       $schema     The subject's schema slug.
 	 * @param list<string> $properties The property names the subject's schema declares.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function __construct(
 		public readonly string $register=self::DECISION_REGISTER,
@@ -93,7 +93,7 @@ final class ApprovalFlowSubject {
 	 *
 	 * @return bool True for a decision.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function isDecision(): bool {
 		return $this->register === self::DECISION_REGISTER
@@ -108,7 +108,7 @@ final class ApprovalFlowSubject {
 	 *
 	 * @return string The suffix, empty for a decision.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function flowKeySuffix(): string {
 		if ($this->isDecision() === true) {
@@ -125,7 +125,7 @@ final class ApprovalFlowSubject {
 	 *
 	 * @return array<string, mixed> The values it may write; empty when the schema declares none.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function writable(array $values): array {
 		return array_intersect_key($values, array_flip($this->declared));
@@ -145,7 +145,7 @@ final class ApprovalFlowSubject {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function routeWriteNode(string $id, array $values): array {
 		$fields = $this->writable(values: $values);

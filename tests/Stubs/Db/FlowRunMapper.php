@@ -53,4 +53,16 @@ class FlowRunMapper {
 	public function findSuspendedBySubject(string $subjectUuid, int $limit = 25): array {
 		return [];
 	}
+
+	/**
+	 * The active runs in a scope.
+	 *
+	 * @param FlowRunSubjectScope $scope The scope.
+	 * @param int                 $limit The page size.
+	 *
+	 * @return array<int, FlowRun> The runs.
+	 */
+	public function findActive(FlowRunSubjectScope $scope, int $limit = 25): array {
+		return [];
+	}
 }//end class

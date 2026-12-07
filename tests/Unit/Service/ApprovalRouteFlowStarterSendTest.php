@@ -31,7 +31,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
  * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalRouteFlowStarterSendTest extends TestCase {
 

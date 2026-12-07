@@ -262,7 +262,7 @@ function fetchDecisionStages(decisionId) {
  * @param {string} decisionId The decision.
  * @param {string} runId The run.
  * @return {Promise<Array<object>>} The tasks.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 async function fetchRunTasks(decisionId, runId) {
 	const res = await axios.get(generateUrl('/apps/decidiq/api/approval-routes/steps'), {

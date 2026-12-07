@@ -4919,7 +4919,11 @@ OC.L10N.register(
         "The app the subject lives in.": "L'app en la quala sa chatta l'object.",
         "The delegation that authorised the act.": "La delegaziun che ha permess l'act.",
         "The id of the object acted on, in that app.": "L'ID da l'object da l'act, en quella app.",
-        "When the act was performed.": "Cura che l'act è vegnì fatg."
+        "When the act was performed.": "Cura che l'act è vegnì fatg.",
+        "Committee step": "Pass da cumissiun",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Metter il punct sin la proxima sesida da la cumissiun e pausar il flux fin che la cumissiun ha decidì.",
+        "Name the committee whose meeting decides this step.": "Inditgai la cumissiun che decida en sia sesida davart quest pass.",
+        "Name the key the committee's outcome is written under.": "Inditgai la clav sut la quala il resultat da la cumissiun vegn scrit."
     },
     "nplurals=1; plural=0;"
 )

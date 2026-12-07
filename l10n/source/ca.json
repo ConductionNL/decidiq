@@ -5016,7 +5016,11 @@
         "The app the subject lives in.": "L'aplicació on es troba l'assumpte.",
         "The delegation that authorised the act.": "La delegació que va autoritzar l'acte.",
         "The id of the object acted on, in that app.": "L'identificador de l'objecte afectat, en aquesta aplicació.",
-        "When the act was performed.": "Quan es va dur a terme l'acte."
+        "When the act was performed.": "Quan es va dur a terme l'acte.",
+        "Committee step": "Pas de comissió",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Posa el punt a la propera reunió de la comissió i atura el flux fins que la comissió hagi decidit.",
+        "Name the committee whose meeting decides this step.": "Indica la comissió la reunió de la qual decideix aquest pas.",
+        "Name the key the committee's outcome is written under.": "Indica la clau sota la qual s'escriu el resultat de la comissió."
     },
     "plurals": null
 }

@@ -4942,7 +4942,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Den app där ärendet finns.",
         "The delegation that authorised the act.": "Den delegering som tillät handlingen.",
         "The id of the object acted on, in that app.": "Id för objektet som handlingen gällde, i den appen.",
-        "When the act was performed.": "När handlingen utfördes."
+        "When the act was performed.": "När handlingen utfördes.",
+        "Committee step": "Utskottssteg",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sätt punkten på utskottets nästa möte och pausa flödet tills utskottet har beslutat.",
+        "Name the committee whose meeting decides this step.": "Ange det utskott vars möte avgör detta steg.",
+        "Name the key the committee's outcome is written under.": "Ange nyckeln som utskottets utfall skrivs under."
     },
     "nplurals=2; plural=(n != 1);"
 )

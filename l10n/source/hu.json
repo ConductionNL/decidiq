@@ -5022,7 +5022,11 @@
         "The app the subject lives in.": "Az alkalmazás, amelyben a tárgy található.",
         "The delegation that authorised the act.": "A műveletet engedélyező átruházás.",
         "The id of the object acted on, in that app.": "A művelet tárgyát képező objektum azonosítója abban az alkalmazásban.",
-        "When the act was performed.": "Mikor hajtották végre a műveletet."
+        "When the act was performed.": "Mikor hajtották végre a műveletet.",
+        "Committee step": "Bizottsági lépés",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vegye fel a pontot a bizottság következő ülésére, és szüneteltesse a folyamatot, amíg a bizottság nem döntött.",
+        "Name the committee whose meeting decides this step.": "Adja meg a bizottságot, amelynek ülése dönt erről a lépésről.",
+        "Name the key the committee's outcome is written under.": "Adja meg a kulcsot, amely alá a bizottság döntése kerül."
     },
     "plurals": null
 }

@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Sovellus, jossa kohde on.",
         "The delegation that authorised the act.": "Delegointi, joka salli toimen.",
         "The id of the object acted on, in that app.": "Kohteena olleen objektin tunniste kyseisessä sovelluksessa.",
-        "When the act was performed.": "Milloin toimi suoritettiin."
+        "When the act was performed.": "Milloin toimi suoritettiin.",
+        "Committee step": "Valiokuntavaihe",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Lisää asia valiokunnan seuraavan kokouksen esityslistalle ja keskeytä työnkulku, kunnes valiokunta on päättänyt.",
+        "Name the committee whose meeting decides this step.": "Nimeä valiokunta, jonka kokous ratkaisee tämän vaiheen.",
+        "Name the key the committee's outcome is written under.": "Nimeä avain, jonka alle valiokunnan päätös kirjoitetaan."
     },
     "nplurals=2; plural=(n != 1);"
 )

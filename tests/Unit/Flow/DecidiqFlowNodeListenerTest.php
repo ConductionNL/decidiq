@@ -56,13 +56,23 @@ class DecidiqFlowNodeListenerTest extends TestCase {
 			new NullLogger()
 		);
 
+		$committee = new \OCA\Decidiq\Flow\DecidiqCommitteeStepNode(
+			$this->createMock(\OCA\Decidiq\Service\CommitteeMeetingAgenda::class),
+			$this->createMock(IL10N::class),
+			new NullLogger()
+		);
+
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(DecidiqRequestDecisionNode::class)->willReturn($node);
+		$container->method('get')->willReturnMap([
+			[DecidiqRequestDecisionNode::class, $node],
+			[\OCA\Decidiq\Flow\DecidiqCommitteeStepNode::class, $committee],
+		]);
 
 		$registry = new FlowNodeRegistry(dispatcher: $this->createMock(IEventDispatcher::class), logger: new NullLogger());
 		(new DecidiqFlowNodeListener($container, new NullLogger()))->handle(new RegisterFlowNodesEvent($registry));
 
 		self::assertSame($node, $registry->get('decidiq.request-decision'));
+		self::assertSame($committee, $registry->get('decidiq.committee-step'));
 	}//end testTheEngineCatalogueHoldsTheNode()
 
 	public function testANodeThatCannotBeBuiltIsLeftOutWithoutThrowing(): void {
@@ -85,21 +95,27 @@ class DecidiqFlowNodeListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('interface not found'));
 
+		$warned = [];
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::once())
+		$logger->expects(self::exactly(2))
 			->method('warning')
-			->with(
-				'Decidiq: could not construct a flow node; it will not be offered',
-				['node' => DecidiqRequestDecisionNode::class, 'error' => 'interface not found']
+			->willReturnCallback(
+				static function (string $message, array $context) use (&$warned): void {
+					self::assertSame('Decidiq: could not construct a flow node; it will not be offered', $message);
+					self::assertSame('interface not found', $context['error']);
+					$warned[] = $context['node'];
+				}
 			);
 
 		$registry = new FlowNodeRegistry(dispatcher: $this->createMock(IEventDispatcher::class), logger: new NullLogger());
 		(new DecidiqFlowNodeListener($container, $logger))->handle(new RegisterFlowNodesEvent($registry));
+
+		self::assertSame([DecidiqRequestDecisionNode::class, \OCA\Decidiq\Flow\DecidiqCommitteeStepNode::class], $warned);
 	}//end testAFailedConstructionIsLoggedWithTheNodeAndReason()
 
 	public function testAResolvedObjectThatIsNotAFlowNodeIsNotRegistered(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(DecidiqRequestDecisionNode::class)->willReturn(new stdClass());
+		$container->method('get')->willReturn(new stdClass());
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');

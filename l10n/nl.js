@@ -5318,7 +5318,11 @@ OC.L10N.register(
         "The app the subject lives in.": "De app waarin het onderwerp staat.",
         "The delegation that authorised the act.": "De toedeling die de handeling toestond.",
         "The id of the object acted on, in that app.": "Het id van het object waarop gehandeld is, in die app.",
-        "When the act was performed.": "Wanneer de handeling verricht is."
+        "When the act was performed.": "Wanneer de handeling verricht is.",
+        "Committee step": "Commissiestap",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zet het item op de volgende vergadering van de commissie, en pauzeer de flow tot de commissie heeft besloten.",
+        "Name the committee whose meeting decides this step.": "Geef de commissie aan waarvan de vergadering over deze stap beslist.",
+        "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven."
     },
     "nplurals=2; plural=(n != 1);"
 )

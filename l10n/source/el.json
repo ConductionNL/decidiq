@@ -5022,7 +5022,11 @@
         "The app the subject lives in.": "Η εφαρμογή στην οποία βρίσκεται το αντικείμενο.",
         "The delegation that authorised the act.": "Η μεταβίβαση που επέτρεψε την πράξη.",
         "The id of the object acted on, in that app.": "Το αναγνωριστικό του αντικειμένου της πράξης, σε εκείνη την εφαρμογή.",
-        "When the act was performed.": "Πότε εκτελέστηκε η πράξη."
+        "When the act was performed.": "Πότε εκτελέστηκε η πράξη.",
+        "Committee step": "Βήμα επιτροπής",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Τοποθετήστε το θέμα στην επόμενη συνεδρίαση της επιτροπής και παύστε τη ροή μέχρι να αποφασίσει η επιτροπή.",
+        "Name the committee whose meeting decides this step.": "Ορίστε την επιτροπή της οποίας η συνεδρίαση αποφασίζει για αυτό το βήμα.",
+        "Name the key the committee's outcome is written under.": "Ορίστε το κλειδί κάτω από το οποίο καταγράφεται το αποτέλεσμα της επιτροπής."
     },
     "plurals": null
 }

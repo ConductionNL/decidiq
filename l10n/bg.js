@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Приложението, в което се намира предметът.",
         "The delegation that authorised the act.": "Делегирането, което е разрешило действието.",
         "The id of the object acted on, in that app.": "Идентификаторът на обекта, засегнат от действието, в това приложение.",
-        "When the act was performed.": "Кога е извършено действието."
+        "When the act was performed.": "Кога е извършено действието.",
+        "Committee step": "Стъпка на комисия",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставете точката в следващото заседание на комисията и спрете потока, докато комисията реши.",
+        "Name the committee whose meeting decides this step.": "Посочете комисията, чието заседание решава тази стъпка.",
+        "Name the key the committee's outcome is written under.": "Посочете ключа, под който се записва решението на комисията."
     },
     "nplurals=2; plural=(n != 1);"
 )

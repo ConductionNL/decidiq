@@ -21,9 +21,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\ApprovalRouteStepMapper;
-use OCA\Decidiq\Service\ApprovalStageGuard;
-use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -63,11 +60,7 @@ class ApprovalRouteSubjectAccessTest extends TestCase {
 	private function service(): ApprovalRouteService {
 		$store = new RegisterObjectStore(objectService: $this->objects);
 
-		return new ApprovalRouteService(
-			store: $store,
-			guard: new ApprovalStageGuard(mandates: new MandateDirectory(store: $store)),
-			mapper: new ApprovalRouteStepMapper(),
-		);
+		return new ApprovalRouteService(store: $store);
 	}//end service()
 
 	/**

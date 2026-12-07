@@ -25,9 +25,8 @@ use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
-use OCA\Decidiq\Service\ApprovalActorResolver;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
-use OCA\Decidiq\Service\ApprovalStageActivator;
+use OCA\Decidiq\Service\ApprovalAbsences;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\RegisterObjectStore;
@@ -89,7 +88,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 			$this->gateway,
 			$this->store,
 			new ApprovalFlowRoute(
-				absences: new ApprovalStageActivator(store: $this->store, resolver: new ApprovalActorResolver(), preferences: $this->preferences)
+				absences: new ApprovalAbsences(preferences: $this->preferences)
 			)
 		);
 	}//end starterWithAbsences()
@@ -271,7 +270,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite(): void {
 		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
@@ -299,7 +298,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded(): void {
 		$motion = new ApprovalFlowSubject(register: 'decidiq', schema: 'motion', properties: ['approvalRun', 'approvalRouteStatus']);
@@ -318,7 +317,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnotherAppsSubjectRunsInItsOwnRegister(): void {
 		$case = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);

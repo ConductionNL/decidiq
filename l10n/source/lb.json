@@ -5016,7 +5016,11 @@
         "The app the subject lives in.": "D'App, an där de Sujet steet.",
         "The delegation that authorised the act.": "D'Delegatioun, déi d'Handlung erlaabt huet.",
         "The id of the object acted on, in that app.": "D'ID vum Objet, op deen d'Handlung sech bezunn huet, an där App.",
-        "When the act was performed.": "Wéini d'Handlung virgeholl gouf."
+        "When the act was performed.": "Wéini d'Handlung virgeholl gouf.",
+        "Committee step": "Kommissiounsschrëtt",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "De Punkt op déi nächst Sëtzung vun der Kommissioun setzen an de Flux pauséieren, bis d'Kommissioun decidéiert huet.",
+        "Name the committee whose meeting decides this step.": "Gitt d'Kommissioun un, där hir Sëtzung iwwer dëse Schrëtt decidéiert.",
+        "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt."
     },
     "plurals": null
 }

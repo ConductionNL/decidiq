@@ -4948,7 +4948,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Die App, in der sich der Gegenstand befindet.",
         "The delegation that authorised the act.": "Die Übertragung, die die Handlung erlaubt hat.",
         "The id of the object acted on, in that app.": "Die ID des Objekts, auf das sich die Handlung bezog, in dieser App.",
-        "When the act was performed.": "Wann die Handlung vorgenommen wurde."
+        "When the act was performed.": "Wann die Handlung vorgenommen wurde.",
+        "Committee step": "Ausschussschritt",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Den Punkt auf die nächste Sitzung des Ausschusses setzen und den Ablauf anhalten, bis der Ausschuss entschieden hat.",
+        "Name the committee whose meeting decides this step.": "Geben Sie den Ausschuss an, dessen Sitzung über diesen Schritt entscheidet.",
+        "Name the key the committee's outcome is written under.": "Geben Sie den Schlüssel an, unter dem das Ergebnis des Ausschusses gespeichert wird."
     },
     "nplurals=2; plural=(n != 1);"
 )

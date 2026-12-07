@@ -4942,7 +4942,11 @@ OC.L10N.register(
         "The app the subject lives in.": "Праграма, у якой знаходзіцца прадмет.",
         "The delegation that authorised the act.": "Дэлегаванне, якое дазволіла дзеянне.",
         "The id of the object acted on, in that app.": "Ідэнтыфікатар аб'екта дзеяння ў гэтай праграме.",
-        "When the act was performed.": "Калі было выканана дзеянне."
+        "When the act was performed.": "Калі было выканана дзеянне.",
+        "Committee step": "Крок камісіі",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Пастаўце пункт на наступнае пасяджэнне камісіі і прыпыніце паток, пакуль камісія не вырашыць.",
+        "Name the committee whose meeting decides this step.": "Укажыце камісію, пасяджэнне якой вырашае гэты крок.",
+        "Name the key the committee's outcome is written under.": "Укажыце ключ, пад якім запісваецца вынік камісіі."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
