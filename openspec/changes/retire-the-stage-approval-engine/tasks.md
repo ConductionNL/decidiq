@@ -19,7 +19,7 @@ Decision: Ruben, 7 Dec 2026 (FINISH-ORDER DECISIONS, coordinator 08:34:58Z), del
 
 ## 4. Intake and committee steps
 
-- [ ] 4.1 An intake step compiles to a user task with `ontvankelijk`/`niet-ontvankelijk` and a `ground` answer; `niet-ontvankelijk` ends the run `ended-at-intake` and the verdict is written on the subject (REQ-DWP-004).
+- [x] 4.1 An intake step compiles to a user task with `ontvankelijk`/`niet-ontvankelijk` and a `ground` answer; `niet-ontvankelijk` ends the run `ended-at-intake` and the verdict is written on the subject (REQ-DWP-004).
 - [ ] 4.2 A committee step places the subject on its body's agenda when the step's task opens (decision-as-a-walked-process, committee step).
 
 ## 5. Thresholds and open approvals

@@ -44,6 +44,11 @@ final class ApprovalFlowSubject {
 	public const SEND_FIELDS = ['approvalRun', 'approvalRoute', 'approvalEngine'];
 
 	/**
+	 * The fields an intake step's verdict writes onto its subject (REQ-DWP-004).
+	 */
+	public const VERDICT_FIELDS = ['ontvankelijkheid', 'ontvankelijkheidGround', 'ontvankelijkheidDecidedBy'];
+
+	/**
 	 * The register and schema of the subject every route ran on before other subjects compiled.
 	 */
 	public const DECISION_REGISTER = 'decidiq';
@@ -57,7 +62,7 @@ final class ApprovalFlowSubject {
 	public readonly array $routeFields;
 
 	/**
-	 * Every route and send field this subject's schema declares.
+	 * Every route, send and verdict field this subject's schema declares.
 	 *
 	 * @var list<string>
 	 */
@@ -75,10 +80,12 @@ final class ApprovalFlowSubject {
 	public function __construct(
 		public readonly string $register=self::DECISION_REGISTER,
 		public readonly string $schema=self::DECISION_SCHEMA,
-		array $properties=[...self::ROUTE_FIELDS, ...self::SEND_FIELDS],
+		array $properties=[...self::ROUTE_FIELDS, ...self::SEND_FIELDS, ...self::VERDICT_FIELDS],
 	) {
 		$this->routeFields = array_values(array_intersect(self::ROUTE_FIELDS, $properties));
-		$this->declared    = array_values(array_intersect([...self::ROUTE_FIELDS, ...self::SEND_FIELDS], $properties));
+		$this->declared    = array_values(
+			array_intersect([...self::ROUTE_FIELDS, ...self::SEND_FIELDS, ...self::VERDICT_FIELDS], $properties)
+		);
 	}//end __construct()
 
 	/**
@@ -112,7 +119,7 @@ final class ApprovalFlowSubject {
 	}//end flowKeySuffix()
 
 	/**
-	 * The given route and send field values cut down to the fields this subject declares.
+	 * The given route, send and verdict field values cut down to the fields this subject declares.
 	 *
 	 * @param array<string, mixed> $values The field values the flow or the send would write.
 	 *
