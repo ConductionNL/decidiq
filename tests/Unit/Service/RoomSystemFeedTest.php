@@ -130,8 +130,14 @@ final class RoomSystemFeedTest extends TestCase {
 	private function objects(): ObjectServiceInterface {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
-			fn (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface
-				=> isset($this->store[(string)$options?->schema][$id]) === true ? $this->entity(id: (string)$id, data: $this->store[(string)$options?->schema][$id]) : null
+			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface {
+				// A member OpenRegister refuses to read.
+				if ($id === 'p-refused') {
+					throw new RuntimeException('not allowed');
+				}
+
+				return isset($this->store[(string)$options?->schema][$id]) === true ? $this->entity(id: (string)$id, data: $this->store[(string)$options?->schema][$id]) : null;
+			}
 		);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
@@ -575,4 +581,30 @@ final class RoomSystemFeedTest extends TestCase {
 		$entity->setObject($data);
 		return $entity;
 	}//end objectEntity()
+
+	/**
+	 * A member whose read is refused still goes over by id, without a name or seat.
+	 *
+	 * @return void
+	 */
+	public function testAMemberWhoseReadIsRefusedGoesOverByIdOnly(): void {
+		self::assertTrue(condition: $this->feed()->floorGiven(meetingId: 'meet-1', participantId: 'p-refused'));
+		self::assertSame(
+			expected: [['meeting' => 'meet-1', 'participant' => 'p-refused', 'name' => '', 'seat' => null]],
+			actual: array_column($this->calls, 2)
+		);
+	}//end testAMemberWhoseReadIsRefusedGoesOverByIdOnly()
+
+	/**
+	 * A round closed while no item is current goes over without an item.
+	 *
+	 * @return void
+	 */
+	public function testARoundClosedWithoutACurrentItemHasNoItemTitle(): void {
+		unset($this->store['meeting']['meet-1']['currentAgendaItem']);
+
+		self::assertTrue($this->feed()->roundClosed($this->round(closedAt: '2026-11-12T20:10:00+01:00'), $this->round(closedAt: null)));
+		self::assertNull($this->calls[0][2]['currentAgendaItem']);
+		self::assertSame('', $this->calls[0][2]['agendaItemTitle']);
+	}//end testARoundClosedWithoutACurrentItemHasNoItemTitle()
 }//end class

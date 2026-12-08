@@ -109,4 +109,22 @@ class VoteBreakdownControllerTest extends TestCase {
 		self::assertSame('/api/voting-rounds/{id}/breakdown', ($byName['voteBreakdown#show'] ?? null));
 		self::assertTrue(method_exists(VoteBreakdownController::class, 'show'));
 	}//end testTheRouteReachesTheController()
+
+	/**
+	 * A readable round whose breakdown cannot be built answers 404.
+	 *
+	 * @return void
+	 */
+	public function testAReadableRoundWithoutABreakdownIsNotFound(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$service = $this->createMock(VoteBreakdownService::class);
+		$service->method('canReadRound')->willReturn(true);
+		$service->method('forRound')->with('round-1')->willReturn(null);
+
+		$response = (new VoteBreakdownController($this->createMock(IRequest::class), $service, $session))->show(id: 'round-1');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['message' => 'Voting round not found.'], $response->getData());
+	}//end testAReadableRoundWithoutABreakdownIsNotFound()
 }//end class

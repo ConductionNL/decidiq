@@ -208,4 +208,26 @@ class MoveAgendaItemStatusToPhaseTest extends TestCase {
 
 		$this->assertSame([0, 500], $offsets);
 	}//end testItPagesUntilAShortPage()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$this->assertSame('Move the agenda item phase from status to phase', $this->step()->getName());
+	}//end testTheStepIsNamed()
+
+	/**
+	 * A row that is no object is passed over, neither moved nor failed.
+	 *
+	 * @return void
+	 */
+	public function testARowThatIsNoObjectIsPassedOver(): void {
+		$this->objects->method('findAll')->willReturn([42, $this->entity(['id' => 'ai-1', 'status' => 'besluitvorming'])]);
+		$this->objects->expects($this->once())->method('patchObject');
+		$this->output->expects($this->once())->method('info')->with('MoveAgendaItemStatusToPhase: 1 moved, 0 failed.');
+
+		$this->step()->run($this->output);
+	}//end testARowThatIsNoObjectIsPassedOver()
 }//end class

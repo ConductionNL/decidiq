@@ -114,4 +114,31 @@ class OriMeetingVisibilityTest extends TestCase {
 		self::assertNull(actual: OriMeetingVisibility::meetingIdOf(item: ['meeting' => '']));
 		self::assertNull(actual: OriMeetingVisibility::meetingIdOf(item: []));
 	}//end testMeetingIdOf()
+
+	/**
+	 * A meeting is read once however many of its agenda items are judged.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingIsReadOncePerVisibility(): void {
+		$store = new class {
+			/** @var list<string> */
+			public array $reads = [];
+
+			public function find(string $id, mixed $options=null): object {
+				$this->reads[] = $id;
+				return new class {
+					public function jsonSerialize(): array {
+						return ['isPublic' => true, 'lifecycle' => 'opened'];
+					}
+				};
+			}
+		};
+		$items = [['id' => 'a1', 'meeting' => 'm-1'], ['id' => 'a2', 'meeting' => ['id' => 'm-1']]];
+
+		$visible = (new OriMeetingVisibility(objectService: $store))->visibleObjects(resource: 'agendaitems', objects: $items);
+
+		self::assertSame(expected: $items, actual: $visible);
+		self::assertSame(expected: ['m-1'], actual: $store->reads);
+	}//end testAMeetingIsReadOncePerVisibility()
 }//end class

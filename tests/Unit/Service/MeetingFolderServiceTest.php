@@ -488,4 +488,51 @@ class MeetingFolderServiceTest extends TestCase {
 		self::assertSame(expected: [], actual: $this->written->getArrayCopy());
 
 	}//end testWriteMeetingFileFailsSoftWithoutMeetingFolder()
+
+	/**
+	 * A title of only unsafe characters falls back to a plain folder name.
+	 *
+	 * @spec openspec/specs/nextcloud-integration/spec.md
+	 *
+	 * @return void
+	 */
+	public function testATitleOfOnlyUnsafeCharactersBecomesMeeting(): void {
+		$path = $this->makeService()->ensureMeetingFolders(meeting: ['id' => 'meet-9', 'title' => ' :/*? ']);
+
+		self::assertSame(expected: 'Decidesk/meeting', actual: $path);
+
+	}//end testATitleOfOnlyUnsafeCharactersBecomesMeeting()
+
+	/**
+	 * A path without a folder names no file; a path with one is split into folder and name.
+	 *
+	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
+	 *
+	 * @return void
+	 */
+	public function testFileAtSplitsThePath(): void {
+		$file   = $this->createMock(\OCP\Files\File::class);
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$folder->expects(self::once())->method('get')->with('Signed.pdf')->willReturn($file);
+		$fileService = new class($folder) {
+			/** @var list<string> */
+			public array $paths = [];
+
+			public function __construct(private object $folder) {
+			}
+
+			public function createFolder(string $path): object {
+				$this->paths[] = $path;
+				return $this->folder;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($fileService);
+		$service = new MeetingFolderService(container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertNull(actual: $service->fileAt('no-folder.pdf'));
+		self::assertSame(expected: $file, actual: $service->fileAt('Decidesk/Raad/Minutes/Signed.pdf'));
+		self::assertSame(expected: ['Decidesk/Raad/Minutes'], actual: $fileService->paths);
+
+	}//end testFileAtSplitsThePath()
 }//end class
