@@ -493,6 +493,32 @@ final class RoomSystemFeedTest extends TestCase {
 	}//end testWithoutIntegriqNothingIsSent()
 
 	/**
+	 * Without a linked source nothing is sent; a connection that cannot be read
+	 * is logged and sends nothing either.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableSourceNothingIsSent(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+
+		$unlinked = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$unlinked->method('findAll')->willReturn(['results' => [['source' => '']]]);
+		$client = new RoomSystemClient($unlinked, $container, new NullLogger());
+		self::assertFalse($client->isConnected());
+		self::assertFalse($client->send('agenda', ['meeting' => 'meet-1']));
+
+		$failing = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$failing->method('findAll')->willThrowException(new RuntimeException('integriq offline'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'Decidiq: the room system connection could not be read',
+			['exception' => 'integriq offline']
+		);
+		self::assertFalse((new RoomSystemClient($failing, $container, $logger))->send('agenda', ['meeting' => 'meet-1']));
+	}//end testWithoutAReadableSourceNothingIsSent()
+
+	/**
 	 * The listener passes an updated voting round from the real OpenRegister event, with the
 	 * object it replaced, and ignores other schemas.
 	 *
