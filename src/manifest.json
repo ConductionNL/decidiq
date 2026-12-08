@@ -1227,8 +1227,8 @@
 				"rowRoute": "AgendaItemDetail",
 				"register": "decidiq",
 				"schema": "agenda-item",
-				"sortKey": "@self.created",
-				"sortOrder": "desc",
+				"sortKey": "orderNumber",
+				"sortOrder": "asc",
 				"columns": [
 					"orderNumber",
 					"title",
