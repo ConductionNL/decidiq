@@ -272,7 +272,7 @@ class AccessibilityControllerTest extends TestCase {
 	public function testAnItemWithoutAReadableMeetingHasNoBody(): void {
 		foreach (['item-nomeeting', 'item-meetgone', 'item-meetbroken'] as $source) {
 			$controller = $this->controller(params: ['sourceObject' => $source, 'fileId' => 11]);
-			$this->scanner->expects(self::once())->method('scanFile')->with(11, $source, 'agenda-item', null)->willReturn(['status' => 'pass']);
+			$this->scanner->expects(self::once())->method('scanFile')->with(11, $source, 'agenda-item', self::identicalTo(null))->willReturn(['status' => 'pass']);
 
 			self::assertSame(expected: 200, actual: $controller->scan()->getStatus(), message: $source);
 		}
