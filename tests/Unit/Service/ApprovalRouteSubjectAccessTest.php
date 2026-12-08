@@ -32,6 +32,8 @@ use RuntimeException;
 /**
  * @covers \OCA\Decidiq\Service\ApprovalRouteService::assertSubjectAccessible
  * @covers \OCA\Decidiq\Service\RegisterObjectStore::findForeign
+ * @uses   \OCA\Decidiq\Service\ApprovalRouteService
+ * @uses   \OCA\Decidiq\Service\RegisterObjectStore
  *
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
  */

@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar
  * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
  * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Decidiq\Support\FleetAppId
  */
 class PaperSummaryTaskListenerTest extends TestCase {
 

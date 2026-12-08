@@ -40,6 +40,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Listener\OndermandaatGuardListener
  * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  * @uses   \OCA\Decidiq\Service\AnyOfFieldsGuard
+ * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
 class OndermandaatGuardListenerEdgesTest extends TestCase {
 

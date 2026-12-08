@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Decidiq\Controller\DecisionController::withdraw
  * @uses   \OCA\Decidiq\Controller\DecisionController::__construct
+ * @uses   \OCA\Decidiq\Controller\DecisionController
  * @uses   \OCA\Decidiq\Service\DecisionPublicationService
  */
 class DecisionWithdrawEndpointTest extends TestCase {

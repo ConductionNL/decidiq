@@ -65,6 +65,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\DecisionTransitionRun
  * @uses   \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
  * @uses   \OCA\Decidiq\Event\DecisionConcludedEvent
+ * @uses   \OCA\Decidiq\Service\AppointmentMemberships
+ * @uses   \OCA\Decidiq\Service\AppointmentPositionHolds
+ * @uses   \OCA\Decidiq\Service\DomainRefusalSentence
  */
 class DecisionTransitionGoldenTest extends TestCase {
 

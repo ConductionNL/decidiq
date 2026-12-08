@@ -24,7 +24,6 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 use OCA\Decidiq\Controller\ApprovalRouteController;
 use OCA\Decidiq\Service\ApprovalPrincipal;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\HeldRouteRequest;
 use OCA\Decidiq\Service\SubjectClearanceService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -38,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * Recording an approval action, and the refusals around it.
  *
  * @covers \OCA\Decidiq\Controller\ApprovalRouteController
- * @uses   \OCA\Decidiq\Service\HeldRouteRequest
+ * @uses   \OCA\Decidiq\Service\SubjectClearanceService
  */
 class ApprovalRouteControllerRecordTest extends TestCase {
 

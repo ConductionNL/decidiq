@@ -44,6 +44,7 @@ use stdClass;
  *
  * @covers \OCA\Decidiq\Flow\DecidiqFlowNodeListener
  * @uses   \OCA\Decidiq\Flow\DecidiqRequestDecisionNode
+ * @uses   \OCA\Decidiq\Flow\DecidiqCommitteeStepNode
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  */
