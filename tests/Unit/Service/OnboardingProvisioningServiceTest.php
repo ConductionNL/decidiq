@@ -97,6 +97,13 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	private array $records = [];
 
 	/**
+	 * Every store read, as [schema, uuid].
+	 *
+	 * @var list<array{0: string, 1: string}>
+	 */
+	private array $finds = [];
+
+	/**
 	 * The admin setting listing the groups a body may map.
 	 *
 	 * @var string
@@ -117,7 +124,10 @@ class OnboardingProvisioningServiceTest extends TestCase {
 		$this->userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($uid === 'sem') ? $this->user : null);
 
 		$this->store->method('find')->willReturnCallback(
-			fn (string $schema, string $uuid): ?array => ($this->records[$schema][$uuid] ?? null)
+			function (string $schema, string $uuid): ?array {
+				$this->finds[] = [$schema, $uuid];
+				return ($this->records[$schema][$uuid] ?? null);
+			}
 		);
 
 		$time = $this->createMock(ITimeFactory::class);
@@ -549,6 +559,8 @@ class OnboardingProvisioningServiceTest extends TestCase {
 				$this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->message
 			);
 		}
+
+		$this->assertNotContains(['membership', ''], $this->finds, 'an empty membership id is not looked up');
 	}//end testRevokeRefusesWithoutAMembership()
 
 	/**
@@ -561,6 +573,7 @@ class OnboardingProvisioningServiceTest extends TestCase {
 
 		$this->givenOffboarding(overrides: ['person' => '']);
 		$this->assertSame('The member has no Nextcloud account to revoke.', $this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->message);
+		$this->assertNotContains(['person', ''], $this->finds, 'an empty person id is not looked up');
 
 		$this->givenOffboarding();
 		$this->records['person']['person-1'] = ['id' => 'person-1', 'nextcloudUserId' => 'ghost'];
