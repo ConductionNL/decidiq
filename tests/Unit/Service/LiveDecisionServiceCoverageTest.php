@@ -66,7 +66,7 @@ class LiveDecisionServiceCoverageTest extends TestCase {
 	public function testAMeetingThatVanishesBeforeItsMinutesAreDraftedFailsTheRecording(): void {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnOnConsecutiveCalls($this->entity(['id' => 'meeting-1', 'lifecycle' => 'opened']), null);
-		$objects->method('findAll')->willReturn([$this->entity(['id' => 'min-1', 'relations' => ['Meeting' => ['meeting-2']]])]);
+		$objects->method('findAll')->willReturn([$this->entity(['id' => 'min-0', 'relations' => ['Meeting' => []]]), $this->entity(['id' => 'min-1', 'relations' => ['Meeting' => ['meeting-2']]])]);
 		$objects->expects($this->never())->method('saveObject');
 		$errors = [];
 		$logger = $this->createMock(LoggerInterface::class);
