@@ -123,7 +123,7 @@ final class RoomSystemMessageServiceTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			fn (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface
-				=> isset($this->store[(string)$options?->schema][$id]) === true ? $this->entity(id: (string)$id, data: $this->store[(string)$options?->schema][$id]) : null
+				=> $id === 'boom' ? throw new RuntimeException('store down') : (isset($this->store[(string)$options?->schema][$id]) === true ? $this->entity(id: (string)$id, data: $this->store[(string)$options?->schema][$id]) : null)
 		);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
@@ -426,4 +426,58 @@ final class RoomSystemMessageServiceTest extends TestCase {
 		self::assertSame('applied', $this->store['room-system-message']['msg-61']['status']);
 		self::assertArrayNotHasKey('msg-41', $this->store['room-system-message']);
 	}//end testTheListenerAppliesACreatedMessage()
+
+	/**
+	 * A message of an unknown kind is rejected with the member named.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownKindIsRejected(): void {
+		$result = $this->service()->apply($this->message(id: 'm20', fields: ['kind' => 'applause', 'seat' => '12']));
+
+		self::assertSame(['rejected', 'The room system sent a message of an unknown kind.', 'p-vries'], [$result['status'], $result['rejectReason'], $result['participant']]);
+	}//end testAnUnknownKindIsRejected()
+
+	/**
+	 * A desk vote without a round or a value is rejected without casting.
+	 *
+	 * @return void
+	 */
+	public function testADeskVoteWithoutRoundOrValueIsRejected(): void {
+		$this->votes->expects(self::never())->method('castVote');
+
+		$noRound = $this->service()->apply($this->message(id: 'm21', fields: ['kind' => 'vote', 'seat' => '14', 'value' => 'for']));
+		$noValue = $this->service()->apply($this->message(id: 'm22', fields: ['kind' => 'vote', 'seat' => '14', 'votingRound' => 'round-open']));
+
+		self::assertSame('The vote names no voting round or no vote.', $noRound['rejectReason']);
+		self::assertSame('The vote names no voting round or no vote.', $noValue['rejectReason']);
+	}//end testADeskVoteWithoutRoundOrValueIsRejected()
+
+	/**
+	 * A message without an external id skips the duplicate check, even beside an applied twin.
+	 *
+	 * @return void
+	 */
+	public function testAMessageWithoutAnExternalIdIsNotADuplicate(): void {
+		$this->store['room-system-message']['m-first'] = ['meeting' => 'meet-1', 'externalId' => '', 'status' => 'applied'];
+		$this->engagement->expects(self::once())->method('captureEngagement')->willReturn([]);
+
+		$result = $this->service()->apply($this->message(id: 'm23', fields: ['kind' => 'speech', 'seat' => '12', 'externalId' => '']));
+
+		self::assertSame('applied', $result['status']);
+	}//end testAMessageWithoutAnExternalIdIsNotADuplicate()
+
+	/**
+	 * An empty or unreadable message id reads as no message.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrUnreadableMessageIdIsNothing(): void {
+		$service = $this->service();
+
+		self::assertNull($service->applyById(''));
+		self::assertNull($service->applyById('boom'));
+		self::assertNull($service->meetingOf('boom'));
+		self::assertSame([], $this->saves);
+	}//end testAnEmptyOrUnreadableMessageIdIsNothing()
 }//end class
