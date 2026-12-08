@@ -134,4 +134,41 @@ class BoardBookComposerTest extends TestCase {
 		$this->assertSame(expected: 'larger than the size limit', actual: $composer->unmergeableReason(file: ['name' => 'a.pdf', 'size' => 101], maxBytes: 100));
 		$this->assertSame(expected: 2, actual: $composer->pageCount(pdf: '<< /Type /Pages >> << /Type /Page >> << /Type/Page >>'));
 	}//end testMergeabilityAndPageCount()
+
+	/**
+	 * The placeholder page names the attachment, escaped, on a new page.
+	 *
+	 * @return void
+	 */
+	public function testThePlaceholderNamesTheAttachment(): void {
+		$html = (new BoardBookComposer())->placeholder(fileName: 'Begroting <2025>.xlsx');
+
+		$this->assertStringStartsWith(prefix: '<div class="placeholder" style="page-break-before: always;">', string: $html);
+		$this->assertStringContainsString(needle: '<h3>Begroting &lt;2025&gt;.xlsx</h3>', haystack: $html);
+		$this->assertStringContainsString(needle: 'Het is los beschikbaar bij het agendapunt, onder Bestanden.', haystack: $html);
+	}//end testThePlaceholderNamesTheAttachment()
+
+	/**
+	 * The document wraps the fragments in order under an escaped title.
+	 *
+	 * @return void
+	 */
+	public function testTheDocumentWrapsTheFragments(): void {
+		$this->assertSame(
+			expected: '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>A &amp; B</title></head><body>one' . "\n" . 'two</body></html>',
+			actual: (new BoardBookComposer())->document(title: 'A & B', fragments: ['one', 'two'])
+		);
+	}//end testTheDocumentWrapsTheFragments()
+
+	/**
+	 * A scheduled date that is no date, or names no real month, leaves the date off the cover.
+	 *
+	 * @return void
+	 */
+	public function testNoDateLineWithoutAValidDate(): void {
+		foreach (['soon', '2025-13-01', ''] as $value) {
+			$html = (new BoardBookComposer())->frontMatter(meeting: ['title' => 'Raad', 'scheduledDate' => $value], bodyName: '', items: []);
+			$this->assertStringNotContainsString(needle: 'class="date"', haystack: $html);
+		}
+	}//end testNoDateLineWithoutAValidDate()
 }//end class
