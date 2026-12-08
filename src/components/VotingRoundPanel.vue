@@ -527,7 +527,10 @@
 			<div v-if="!isRoundOpen && currentRound.result" class="decidiq-result">
 				<p>
 					<strong>{{ t('decidiq', 'Result:') }}</strong>
-					<CnStatusBadge :status="currentRound.result" />
+					<CnStatusBadge
+						:label="resultLabel"
+						:colorKey="currentRound.result"
+						:colorMap="{ adopted: 'success', rejected: 'error' }" />
 				</p>
 				<!-- @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-004-ranked-results-are-displayed-as-a-ranking-table -->
 				<RankedResultsCard v-if="isRankedRound" :round="currentRound" />
@@ -841,6 +844,25 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The closed round's result in words. CnStatusBadge shows its `label`;
+		 * the `status` it was given is no prop of it, so the result line read
+		 * "Result:" with nothing after it.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/voting-round-management/spec.md
+		 */
+		resultLabel() {
+			const labels = {
+				adopted: this.t('decidiq', 'Adopted'),
+				rejected: this.t('decidiq', 'Rejected'),
+				tied: this.t('decidiq', 'Tied'),
+				invalid: this.t('decidiq', 'Invalid'),
+			}
+			const result = this.currentRound?.result || ''
+			return labels[result] || result
+		},
+
 		/**
 		 * Whether the vote the user is about to cast was already cast.
 		 *

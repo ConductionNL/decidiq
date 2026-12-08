@@ -57,6 +57,15 @@ export const MOTION_SCHEMA = 'decision'
 const DECISION_PATH = ['draft', 'proposed', 'deliberating', 'voting', 'decided']
 
 /**
+ * Defaults for required properties older seeds leave out, per schema slug.
+ */
+const REQUIRED_DEFAULTS: Record<string, Record<string, unknown>> = {
+	'governance-body': { domain: 'municipality' },
+	meeting: { meetingMode: 'in-person' },
+	decision: { text: 'Seeded by an end-to-end test.' },
+}
+
+/**
  * Schema slugs in safe teardown order (children before parents).
  *
  * ⚠️ A SCHEMA MISSING FROM THIS LIST LEAKS SILENTLY. `cleanupAll()` iterates
@@ -133,6 +142,11 @@ export async function createObject(
 	// later lifecycle (422 lifecycle-invalid-initial). One asked for further
 	// along is created in draft and walked there along the declared edges, the
 	// way a person moves it.
+	// Required properties added to the register after many specs were written
+	// (decidesk_register.json): a body's `domain`, a meeting's `meetingMode`, a
+	// decision's `text`. Default them here so one schema change does not break
+	// every seed that predates it; a spec that sets them keeps its own value.
+	data = { ...(REQUIRED_DEFAULTS[schema] ?? {}), ...data }
 	const target = schema === MOTION_SCHEMA ? String(data.lifecycle ?? '') : ''
 	const walk = DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
 	const body = walk.length > 0 ? { ...data, lifecycle: 'draft' } : data

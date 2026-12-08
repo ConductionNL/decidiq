@@ -61,6 +61,13 @@ class VotingRoundResultsCoverageTest extends TestCase {
 	private ParticipantResolver&MockObject $participants;
 
 	/**
+	 * The `_rbac` flag of each save, in order.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $savedRbac = [];
+
+	/**
 	 * A show-of-hands round voting on motion mo-1.
 	 *
 	 * @return array<string, mixed>
@@ -108,8 +115,9 @@ class VotingRoundResultsCoverageTest extends TestCase {
 		);
 		$objects->method('findAll')->willReturn([]);
 		$objects->method('saveObject')->willReturnCallback(
-			function (array $object): ObjectEntity {
+			function (array $object, mixed $options=null, bool $_rbac=true): ObjectEntity {
 				$this->saved[] = $object;
+				$this->savedRbac[] = $_rbac;
 				return $this->entity($object);
 			}
 		);
@@ -188,6 +196,9 @@ class VotingRoundResultsCoverageTest extends TestCase {
 		$this->assertSame(2, $saved['votesFor']);
 		$this->assertSame('adopted', $saved['result']);
 		$this->assertCount(1, $this->saved);
+		// The meeting's secretary enters the tally on a round the chair opened:
+		// VotingRoundGuard decided, so the save skips OpenRegister's RBAC.
+		$this->assertSame([false], $this->savedRbac);
 	}//end testCountsWithinAttendanceAreSaved()
 
 	/**
