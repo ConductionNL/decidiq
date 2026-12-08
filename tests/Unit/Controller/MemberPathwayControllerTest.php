@@ -252,6 +252,58 @@ class MemberPathwayControllerTest extends TestCase {
 	}//end testConfirmTurnoverPassesTheSelectionAndRejectsBadInput()
 
 	/**
+	 * Suggestions without a rows list answer 422 and suggest nothing.
+	 *
+	 * @return void
+	 */
+	public function testTurnoverSuggestionsWithoutRowsAnswer422(): void {
+		$this->signIn(uid: 'griffier');
+		$this->turnover->method('bodyExists')->willReturn(true);
+		$this->guard->method('mayManage')->willReturn(true);
+		$this->request->method('getParam')->with('rows')->willReturn('not a list');
+		$this->turnover->expects($this->never())->method('suggest');
+
+		$response = $this->controller()->turnoverSuggestions(bodyId: 'body-1');
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['message' => 'rows must be a list.'], $response->getData());
+	}//end testTurnoverSuggestionsWithoutRowsAnswer422()
+
+	/**
+	 * Confirmation is refused for a caller outside the secretariat and for
+	 * a selection that is not a list, before anything is confirmed.
+	 *
+	 * @return void
+	 */
+	public function testConfirmTurnoverRefusesBeforeConfirming(): void {
+		$this->signIn(uid: 'griffier');
+		$this->turnover->method('bodyExists')->willReturn(true);
+		$this->guard->method('mayManage')->willReturnCallback(static fn (string $uid, string $body): bool => $body === 'body-1');
+		$params = ['rows' => [], 'joining' => 'eva', 'leaving' => []];
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
+		$this->turnover->expects($this->never())->method('confirm');
+
+		$this->assertSame(403, $this->controller()->confirmTurnover(bodyId: 'body-2')->getStatus());
+		$bad = $this->controller()->confirmTurnover(bodyId: 'body-1');
+		$this->assertSame(422, $bad->getStatus());
+		$this->assertSame(['message' => 'rows, joining and leaving must be lists.'], $bad->getData());
+	}//end testConfirmTurnoverRefusesBeforeConfirming()
+
+	/**
+	 * An anonymous caller is refused the body actions before the body is looked up.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsRefusedTheBodyActions(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$this->turnover->expects($this->never())->method('bodyExists');
+
+		$response = $this->controller()->turnoverSuggestions(bodyId: 'body-1');
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['message' => 'Not signed in.'], $response->getData());
+	}//end testAnAnonymousCallerIsRefusedTheBodyActions()
+
+	/**
 	 * Sign a user in.
 	 *
 	 * @param string $uid The uid.

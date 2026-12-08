@@ -55,6 +55,34 @@ class AuditRowFormatTest extends TestCase {
 	}//end entry()
 
 	/**
+	 * A changed column that did not decode to an array is read as empty: the
+	 * row falls back to the session user and an empty payload.
+	 *
+	 * @return void
+	 */
+	public function testAChangedColumnThatIsNotAnArrayIsReadAsEmpty(): void {
+		$entry = new class extends AuditTrail {
+			/**
+			 * The column as an undecoded string.
+			 *
+			 * @return mixed
+			 */
+			public function getChanged(): mixed {
+				return '{"actorUuid":"member-3"}';
+			}
+		};
+		$entry->setUuid('trail-8');
+		$entry->setAction('decidiq.audit.vote.cast');
+		$entry->setUser('session-user');
+		$entry->setCreated(new DateTime('2026-09-01T12:30:00', new DateTimeZone('UTC')));
+
+		$row = (new AuditRowFormat())->mapRow($entry);
+
+		self::assertSame('session-user', $row['actorUuid']);
+		self::assertSame([], $row['payload']);
+	}//end testAChangedColumnThatIsNotAnArrayIsReadAsEmpty()
+
+	/**
 	 * The changed block's actor and object ids win; the action loses its namespace; time is UTC.
 	 *
 	 * @return void

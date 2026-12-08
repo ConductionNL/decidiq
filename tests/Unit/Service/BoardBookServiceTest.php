@@ -195,6 +195,44 @@ class BoardBookServiceTest extends TestCase {
 	}//end testAPackOfAMeetingWithoutABodyCarriesNone()
 
 	/**
+	 * A pack that cannot be written to Files is refused and not recorded.
+	 *
+	 * @return void
+	 */
+	public function testAPackThatCannotBeWrittenIsRefused(): void {
+		$service = $this->service();
+		$this->renderer->method('render')->willReturn(['pdf' => '%PDF', 'skipped' => []]);
+		$this->folders->method('meetingFile')->willReturn(null);
+		$this->folders->expects($this->once())->method('writeMeetingFile')->willReturn(null);
+		$this->agenda->expects($this->never())->method('savePack');
+
+		$this->assertSame(
+			expected: ['success' => false, 'code' => 'files_unavailable', 'message' => 'The meeting pack could not be written to Files.'],
+			actual: $service->compile(meetingId: 'm1', userId: 'griffier')
+		);
+	}//end testAPackThatCannotBeWrittenIsRefused()
+
+	/**
+	 * A pack written but not readable back is recorded with every attendee as
+	 * a delivery failure, and nothing is delivered.
+	 *
+	 * @return void
+	 */
+	public function testAPackThatCannotBeReadBackIsNotDelivered(): void {
+		$service = $this->service();
+		$this->renderer->method('render')->willReturn(['pdf' => '%PDF', 'skipped' => []]);
+		$this->folders->method('meetingFile')->willReturn(null);
+		$this->folders->method('writeMeetingFile')->willReturn('Vergaderingen/Raad/Vergaderbundel/Vergaderbundel Raad 2025-01-15 v1.pdf');
+		$this->delivery->expects($this->never())->method('deliver');
+		$this->agenda->expects($this->once())->method('savePack')->willReturnArgument(0);
+
+		$result = $service->compile(meetingId: 'm1', userId: 'griffier');
+
+		$this->assertTrue(condition: $result['success']);
+		$this->assertSame(expected: ['every attendee (the pack file could not be read back)'], actual: $result['deliveryFailures']);
+	}//end testAPackThatCannotBeReadBackIsNotDelivered()
+
+	/**
 	 * An existing file of that version is never overwritten.
 	 *
 	 * @return void

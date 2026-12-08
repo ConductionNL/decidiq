@@ -75,6 +75,13 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 
 	private bool $filesDown = false;
 
+	/**
+	 * Whether reading the traject fails.
+	 *
+	 * @var bool
+	 */
+	private bool $readFails = false;
+
 	protected function setUp(): void {
 		$this->traject = [
 			'type' => 'adviceRequest',
@@ -183,6 +190,23 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 		self::assertSame([], $this->saved);
 	}
 
+	/**
+	 * A traject whose read fails is answered as one that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testATrajectThatCannotBeReadIsNotFound(): void {
+		$this->readFails = true;
+
+		try {
+			$this->service()->traject(id: self::ID);
+			self::fail('A refusal was expected');
+		} catch (ConsultationResponseRefusedException $e) {
+			self::assertSame(404, $e->getStatus());
+			self::assertSame('This consultation does not exist.', $e->getMessage());
+		}
+	}
+
 	public function testTheControllerRefusesACallerOutsideTheWorksCouncilsScope(): void {
 		$response = $this->controller(admin: false, inScope: false)->generateResponseDocument(id: self::ID);
 
@@ -216,6 +240,10 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface {
+				if ($this->readFails === true) {
+					throw new RuntimeException('access denied');
+				}
+
 				if ($this->traject === null || $id !== self::ID || $options?->register !== 'decidiq' || $options?->schema !== 'consultation-request') {
 					return null;
 				}
