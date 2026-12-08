@@ -339,7 +339,9 @@
 					:variant="choice.variant"
 					class="decidiq-vote-btn"
 					:aria-label="choice.ariaLabel"
-					:aria-pressed="!castingFor && ownVote === choice.value ? 'true' : 'false'"
+					:aria-pressed="
+						!castingFor && ownVote === choice.value ? 'true' : 'false'
+					"
 					:data-testid="`vote-${choice.value}`"
 					@click="castVote(choice.value)">
 					{{
@@ -385,7 +387,9 @@
 			<p v-if="voteCast" class="decidiq-vote-confirmed" role="status">
 				{{ t('decidiq', 'Your vote has been recorded.') }}
 				<span v-if="ownVoteLabel" data-testid="own-vote">
-					{{ t('decidiq', 'Your vote: {choice}', { choice: ownVoteLabel }) }}
+					{{
+						t('decidiq', 'Your vote: {choice}', { choice: ownVoteLabel })
+					}}
 				</span>
 			</p>
 			<p

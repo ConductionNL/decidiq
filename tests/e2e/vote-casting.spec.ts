@@ -118,7 +118,10 @@ async function chairOpens(browser: Browser, motion: string, method: string) {
  */
 async function chairCloses(page: Page, panel: ReturnType<Page['getByTestId']>) {
 	await panel.getByRole('button', { name: 'Close voting round' }).click()
-	await panel.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+	await panel
+		.getByRole('dialog')
+		.getByRole('button', { name: 'Close', exact: true })
+		.click()
 	await expect(
 		panel.getByRole('button', { name: 'Close voting round' }),
 	).toHaveCount(0, { timeout: 15_000 })
@@ -250,7 +253,9 @@ test('the chair sees the split while the round is open, a member only the count'
 }) => {
 	const m3 = await as(playwright, users.member3)
 	const rounds = await (
-		await (await playwright.request.newContext({ extraHTTPHeaders: adminHeaders() })).get(
+		await (
+			await playwright.request.newContext({ extraHTTPHeaders: adminHeaders() })
+		).get(
 			`${BASE}/index.php/apps/openregister/api/objects/decidiq/voting-round?_relations_contains=${ids.cast}&_limit=10`,
 		)
 	).json()
@@ -329,18 +334,20 @@ test('the chair saves a show-of-hands result and the totals survive the close', 
 	])
 	expect(saved.status()).toBe(200)
 	await expect(panel.getByTestId('show-of-hands-error')).toHaveCount(0)
-	await expect(
-		panel.getByText('For: 3, against: 1, abstain: 1'),
-	).toBeVisible({ timeout: 15_000 })
+	await expect(panel.getByText('For: 3, against: 1, abstain: 1')).toBeVisible({
+		timeout: 15_000,
+	})
 	await chairCloses(page, panel)
-	await expect(
-		panel.getByText('For: 3, against: 1, abstain: 1'),
-	).toBeVisible({ timeout: 15_000 })
+	await expect(panel.getByText('For: 3, against: 1, abstain: 1')).toBeVisible({
+		timeout: 15_000,
+	})
 	await expect(panel.getByText(/Adopted/i).first()).toBeVisible()
 	await page.reload()
 	await widgetOn(page, 'motion-voting-round')
 	await expect(
-		page.getByTestId('motion-voting-round-tab').getByText('For: 3, against: 1, abstain: 1'),
+		page
+			.getByTestId('motion-voting-round-tab')
+			.getByText('For: 3, against: 1, abstain: 1'),
 	).toBeVisible({ timeout: 20_000 })
 	await page.context().close()
 })
@@ -394,7 +401,9 @@ test('the secretary records the roll call by party and by name, the close decide
 	}
 	// The VVD member has no choice until one is set.
 	const vvd = sheet.getByTestId(`recorded-votes-member-${ids[users.member3]}`)
-	await expect(vvd.getByRole('radio', { name: 'Against', exact: true })).not.toBeChecked()
+	await expect(
+		vvd.getByRole('radio', { name: 'Against', exact: true }),
+	).not.toBeChecked()
 	await vvd.getByText('Against', { exact: true }).click()
 	await sheet.getByRole('button', { name: 'Save votes' }).click()
 	await expect(sheet).toHaveCount(0, { timeout: 15_000 })
@@ -409,7 +418,9 @@ test('the secretary records the roll call by party and by name, the close decide
 	await vvd2.getByText('Abstain', { exact: true }).click()
 	for (const uid of [users.member1, users.member2]) {
 		const row = again.getByTestId(`recorded-votes-member-${ids[uid]}`)
-		if (!(await row.getByRole('radio', { name: 'For', exact: true }).isChecked())) {
+		if (
+			!(await row.getByRole('radio', { name: 'For', exact: true }).isChecked())
+		) {
 			await row.getByText('For', { exact: true }).click()
 		}
 	}
