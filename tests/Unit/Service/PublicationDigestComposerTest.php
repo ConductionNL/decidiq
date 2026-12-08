@@ -136,4 +136,21 @@ class PublicationDigestComposerTest extends TestCase {
 
 		$this->assertSame('1 update from the bodies you follow', $title);
 	}//end testOneEventWithoutABody()
+
+	/**
+	 * Events without a meeting are grouped per object.
+	 *
+	 * @return void
+	 */
+	public function testEventsWithoutAMeetingAreGroupedPerObject(): void {
+		[, $body] = $this->composer()->compose(
+			events: [
+				['governanceBody' => 'b-1', 'objectId' => 'd-1', 'objectType' => 'decision', 'title' => 'Eerste', 'summary' => 'A'],
+				['governanceBody' => 'b-1', 'objectId' => 'd-2', 'objectType' => 'decision', 'title' => 'Tweede', 'summary' => 'B'],
+			],
+			withLinks: false
+		);
+
+		$this->assertSame("Raad\n  Eerste\n  - A\n  Tweede\n  - B", $body);
+	}//end testEventsWithoutAMeetingAreGroupedPerObject()
 }//end class
