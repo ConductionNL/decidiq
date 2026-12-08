@@ -707,6 +707,23 @@ import {
 import { ensureRelationType } from './tabs/useRelationStore.js'
 
 /**
+ * The fetch options of a JSON read. A read carries the request token too:
+ * Nextcloud answers a cookie-signed request without it with 412 on every
+ * route that does not opt out of the CSRF check, which hid the chair's open
+ * control (the panel fails closed).
+ *
+ * @return {object} The fetch options.
+ */
+function readRequest() {
+	return {
+		headers: {
+			Accept: 'application/json',
+			requesttoken: OC.requestToken,
+		},
+	}
+}
+
+/**
  * The fetch options of a JSON write to the voting round API.
  *
  * @param {string} method POST or DELETE.
@@ -1171,7 +1188,7 @@ export default {
 			try {
 				const resp = await fetch(
 					OC.generateUrl(votingPermissionsPath(this.meetingId)),
-					{ headers: { Accept: 'application/json' } },
+					readRequest(),
 				)
 				this.permissions = resp.ok
 					? readVotingPermissions(await resp.json())
@@ -1200,7 +1217,7 @@ export default {
 					generateUrl(
 						`/apps/decidiq/api/voting-rounds/${roundId}/live-tally`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					readRequest(),
 				)
 				if (resp.ok) {
 					this.liveTally = { ...(await resp.json()), roundId }
@@ -1246,7 +1263,7 @@ export default {
 				try {
 					const resp = await fetch(
 						generateUrl(proxiesPath(this.roundId)),
-						{ headers: { Accept: 'application/json' } },
+						readRequest(),
 					)
 					if (resp.ok) {
 						proxies = readProxies(await resp.json())
@@ -1424,7 +1441,7 @@ export default {
 				generateUrl('/apps/openregister/api/objects/decidiq/meeting/{id}', {
 					id: this.meetingId,
 				}),
-				{ headers: { Accept: 'application/json' } },
+				readRequest(),
 			)
 			const bodyId = meetingBodyId(resp.ok ? await resp.json() : null)
 			if (!bodyId) {
@@ -1458,9 +1475,7 @@ export default {
 			}
 			try {
 				const read = async (url) => {
-					const resp = await fetch(url, {
-						headers: { Accept: 'application/json' },
-					})
+					const resp = await fetch(url, readRequest())
 					return resp.ok ? resp.json() : null
 				}
 				const bodyId = meetingBodyId(

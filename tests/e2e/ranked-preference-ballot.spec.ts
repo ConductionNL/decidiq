@@ -149,8 +149,11 @@ async function pageAs(browser: Browser, uid: string): Promise<Page> {
  */
 async function votingTab(page: Page) {
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
-	// The motion page opens on Overview; the round lives on its Voting tab.
-	await page.getByRole('tab', { name: 'Voting', exact: true }).click({ timeout: 20_000 })
+	// The motion page is one grid of widgets; the round's widget sits low on
+	// it and mounts once it scrolls into view.
+	const host = page.getByRole('group', { name: 'motion-voting-round' })
+	await expect(host).toBeAttached({ timeout: 20_000 })
+	await host.scrollIntoViewIfNeeded()
 	const tab = page.getByTestId('motion-voting-round-tab')
 	await expect(tab).toBeVisible({ timeout: 20_000 })
 	return tab
