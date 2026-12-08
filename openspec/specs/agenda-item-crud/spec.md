@@ -21,7 +21,7 @@ The app SHALL display all AgendaItem objects in a paginated, searchable list usi
 - **THEN** items are displayed sorted ascending by `orderNumber`
 
 #### Scenario: User filters by item type
-- **WHEN** the user applies an `itemType` filter via `CnFilterBar`
+- **WHEN** the user ticks an `itemType` value in the list's filter panel (itemType is facetable)
 - **THEN** only AgendaItems of the selected type (informational, discussion, decision) are shown
 
 ### Requirement: Create an agenda item
@@ -48,11 +48,12 @@ The app SHALL display a detail view for a single AgendaItem with all properties 
 
 #### Scenario: Linked meeting shown in detail
 - **WHEN** the agenda item detail page loads and the item is linked to a Meeting
-- **THEN** a `CnDetailCard` section shows the Meeting title and scheduledDate
+- **THEN** the item's data card shows the Meeting field with the linked meeting's title
 
 #### Scenario: CnObjectSidebar is available
 - **WHEN** the user is on the agenda item detail page
-- **THEN** `CnObjectSidebar` is rendered with Files, Notes, Tags, Tasks, and Audit Trail tabs
+- **THEN** `CnObjectSidebar` opens from the page's More menu (Open sidebar) with a History tab holding the item's audit trail
+- **AND** the item's documents show on the page itself (Documents card); emails, files and tasks are linked on the item's Integrations page, not in the sidebar
 
 ### Requirement: Edit an agenda item
 The app SHALL allow users to edit an existing AgendaItem object.
@@ -69,9 +70,9 @@ The app SHALL allow users to edit an existing AgendaItem object.
 The app SHALL allow users to delete an AgendaItem object with confirmation.
 
 #### Scenario: User deletes an agenda item
-- **WHEN** the user clicks Delete and confirms in `CnDeleteDialog`
-- **THEN** the AgendaItem is removed via `ObjectService.deleteObject()` and the user is redirected to the agenda items list
+- **WHEN** the user chooses Delete in the item's row actions on the agenda items list and confirms in `CnDeleteDialog`
+- **THEN** the AgendaItem is removed via `ObjectService.deleteObject()` and its row disappears from the list
 
 #### Scenario: Delete is cancelled
 - **WHEN** the user cancels the delete dialog
-- **THEN** the AgendaItem is not deleted and the detail page remains
+- **THEN** the AgendaItem is not deleted and its row stays in the list

@@ -1,0 +1,18 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, agenda-item-crud 'User filters by item type': the agenda items list filters on itemType (informational, discussion, decision) through the filter panel, so itemType is facetable. Only the facet flag is added; the property itself stays declared in decidesk_register.json.",
+  "components": {
+    "schemas": {
+      "AgendaItem": {
+        "slug": "agenda-item",
+        "properties": {
+          "itemType": {
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}
