@@ -357,4 +357,21 @@ class VotingRecordServiceTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->service()->requireReadablePerson(personId: 'ghost');
 	}//end testAPersonTheCallerCannotReadIsRefused()
+
+	/**
+	 * An unknown person has an empty record; without any party the vote has none.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPersonHasNoRecordAndAPartylessVoteHasNoParty(): void {
+		self::assertSame([], $this->service()->forPerson(personId: 'ghost'));
+
+		$this->store['membership'] = [];
+		$this->put('participant', 'p-marie', ['displayName' => 'Marie Janssen', 'role' => 'member', 'party' => ' ', 'nextcloudUserId' => 'mjanssen', 'email' => 'm.janssen@gemeente.example']);
+
+		$record = $this->service()->forPerson(personId: 'marie');
+
+		self::assertCount(1, $record);
+		self::assertNull($record[0]['party']);
+	}//end testAnUnknownPersonHasNoRecordAndAPartylessVoteHasNoParty()
 }//end class

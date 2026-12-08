@@ -287,4 +287,52 @@ class DocumentAccessibilityScanServiceTest extends TestCase {
 
 		self::assertSame('pass', $this->service->latestReport(fileId: 5)['status']);
 	}//end testTheLatestReportIsTheNewest()
+
+	/**
+	 * Guidance is known per finding code; an unknown code has none.
+	 *
+	 * @return void
+	 */
+	public function testGuidanceOfAnUnknownCodeIsEmpty(): void {
+		self::assertSame('', $this->service->guidance(code: 'no-such-finding'));
+		self::assertNotSame('', $this->service->guidance(code: 'missing-alt-text'));
+	}//end testGuidanceOfAnUnknownCodeIsEmpty()
+
+	/**
+	 * A figure without alternative text is a finding naming how many lack it.
+	 *
+	 * @return void
+	 */
+	public function testAFigureWithoutAltTextIsAFinding(): void {
+		$bytes  = str_replace(' /Alt (Kaart van het centrum)', '', PdfStructureInspectorTest::accessiblePdf());
+		$result = $this->service->evaluate(fileName: 'voorstel.pdf', mimeType: 'application/pdf', size: strlen($bytes), content: static fn (): string => $bytes);
+
+		self::assertSame(['missing-alt-text'], self::codes($result));
+		self::assertSame('1 of 1 figures without /Alt', $result['findings'][0]['evidence']);
+	}//end testAFigureWithoutAltTextIsAFinding()
+
+	/**
+	 * A file lookup that throws counts as a missing file; an earlier report
+	 * without an id is not written over, and rows that are no report are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupIsAMissingFileAndAnIdlessReportIsNotReused(): void {
+		$this->rootFolder->method('getFirstNodeById')->willThrowException(new \RuntimeException('storage offline'));
+		$this->objectService->method('findAll')->willReturn(['results' => ['junk', ['fileId' => 7, 'scannedAt' => '2026-06-01T00:00:00+00:00']]]);
+		$saved = $this->createMock(ObjectEntityInterface::class);
+		$saved->method('getObject')->willReturn(['status' => 'not-scanned']);
+		$saved->method('getUuid')->willReturn('report-3');
+		$this->objectService->expects(self::once())
+			->method('saveObject')
+			->with(
+				self::callback(static fn (array $report): bool => $report['findings'][0]['evidence'] === 'The file could not be found'),
+				self::callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === null),
+				false,
+				false
+			)
+			->willReturn($saved);
+
+		self::assertSame('report-3', $this->service->scanFile(fileId: 7, sourceObject: 'm-1', sourceSchema: 'meeting')['id']);
+	}//end testAFailingLookupIsAMissingFileAndAnIdlessReportIsNotReused()
 }//end class

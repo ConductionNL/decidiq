@@ -170,4 +170,34 @@ class SigningConclusionTest extends TestCase {
 		}
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testAnAnswerForAnotherRoundIsIgnored()
+
+	/**
+	 * Without a signing time the conclusion is stamped now; a signer who
+	 * already carries their own time keeps it.
+	 *
+	 * @return void
+	 */
+	public function testASignedAnswerWithoutATimeIsStampedNowAndOwnTimesAreKept(): void {
+		$service = $this->conclusion(
+			schema: 'minutes',
+			data: [
+				'signers' => [['participant' => 'anna', 'signedAt' => '2026-11-20T08:00:00Z'], 'pieter', 42],
+				'signingRequestId' => 'sr-9',
+				'signingStatus' => 'sent',
+			]
+		);
+
+		$before = gmdate('Y-m-d\TH:i:s\Z');
+		$this->assertSame(expected: 'signed', actual: $service->record(schema: 'minutes', subjectId: 'rec-1', conclusion: ['requestId' => 'sr-9', 'status' => 'signed']));
+		$after = gmdate('Y-m-d\TH:i:s\Z');
+
+		$written = $this->saved[0]['object'];
+		$this->assertGreaterThanOrEqual(expected: $before, actual: $written['signedAt']);
+		$this->assertLessThanOrEqual(expected: $after, actual: $written['signedAt']);
+		$this->assertSame(expected: '', actual: $written['signedCopy']);
+		$this->assertSame(
+			expected: ['2026-11-20T08:00:00Z', $written['signedAt']],
+			actual: array_column(array: $written['signers'], column_key: 'signedAt')
+		);
+	}//end testASignedAnswerWithoutATimeIsStampedNowAndOwnTimesAreKept()
 }//end class
