@@ -376,10 +376,14 @@ test('the secretary records the roll call by party and by name, the close decide
 
 	// GroenLinks (member1, member2) for, all at once.
 	const party = sheet.getByTestId('recorded-votes-party-control')
-	await party.getByLabel('Party').click()
-	await page.getByRole('option', { name: 'GroenLinks' }).click()
-	await party.getByLabel('Vote of the party').click()
-	await page.getByRole('option', { name: 'For', exact: true }).click()
+	const partyBox = party.getByRole('combobox', { name: 'Party', exact: true })
+	await partyBox.focus()
+	await partyBox.fill('GroenLinks')
+	await page.keyboard.press('Enter')
+	const valueBox = party.getByRole('combobox', { name: 'Vote of the party' })
+	await valueBox.focus()
+	await valueBox.fill('For')
+	await page.keyboard.press('Enter')
 	await party.getByTestId('recorded-votes-party-apply').click()
 	for (const uid of [users.member1, users.member2]) {
 		await expect(
