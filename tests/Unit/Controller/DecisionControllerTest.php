@@ -592,4 +592,30 @@ class DecisionControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
 
 	}//end testTransitionsNotFoundReturns404()
+
+	/**
+	 * transitions() for an unauthenticated request returns 401 without reading.
+	 *
+	 * @return void
+	 */
+	public function testTransitionsUnauthenticatedReturns401(): void {
+		$unauthSession = $this->createMock(IUserSession::class);
+		$unauthSession->method('getUser')->willReturn(null);
+
+		$unauthController = new DecisionController(
+			request: $this->request,
+			container: $this->container,
+			userSession: $unauthSession,
+			groupManager: $this->groupManager,
+			logger: $this->logger,
+			lifecycleService: $this->lifecycleService,
+		);
+
+		$this->lifecycleService->expects($this->never())->method('getAvailableTransitions');
+
+		$result = $unauthController->transitions('decision-uuid-001');
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $result->getStatus());
+		self::assertSame(['message' => 'Authentication required'], $result->getData());
+	}//end testTransitionsUnauthenticatedReturns401()
 }//end class

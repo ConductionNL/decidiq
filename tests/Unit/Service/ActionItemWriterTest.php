@@ -324,4 +324,34 @@ class ActionItemWriterTest extends TestCase {
 		$this->assertFalse($this->writer()->delete('u-1'));
 		$this->assertSame(['ActionItemWriter::update failed: locked', 'ActionItemWriter::delete failed: gone'], $warnings);
 	}//end testFailingUpdatesAndDeletesAreLogged()
+	/**
+	 * findByField answers the first task whose field holds the value, and none for an empty value.
+	 *
+	 * @return void
+	 */
+	public function testFindByFieldMatchesTheFieldBlob(): void {
+		$this->tasks->expects($this->once())->method('getAllUserTasks')->with(null, 1000)->willReturn([
+			'results' => [
+				['uid' => 'u-0', 'fields' => 'not-a-blob'],
+				['uid' => 'u-1', 'fields' => ['sourceRef' => 'other']],
+				['uid' => 'u-2'],
+				['uid' => 'u-3', 'fields' => ['sourceRef' => 'ref-7']],
+				['uid' => 'u-4', 'fields' => ['sourceRef' => 'ref-7']],
+			],
+		]);
+
+		$this->assertSame('u-3', $this->writer()->findByField('sourceRef', 'ref-7')['uid']);
+	}//end testFindByFieldMatchesTheFieldBlob()
+
+	/**
+	 * findByField answers null when no task holds the value, and never reads for an empty value.
+	 *
+	 * @return void
+	 */
+	public function testFindByFieldWithoutAMatchIsNull(): void {
+		$this->tasks->expects($this->once())->method('getAllUserTasks')->willReturn(['results' => [['uid' => 'u-1', 'fields' => ['sourceRef' => 'x']]]]);
+
+		$this->assertNull($this->writer()->findByField('sourceRef', ''));
+		$this->assertNull($this->writer()->findByField('sourceRef', 'ref-7'));
+	}//end testFindByFieldWithoutAMatchIsNull()
 }//end class

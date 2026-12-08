@@ -706,4 +706,61 @@ class CaseSystemExchangeTest extends TestCase {
 		$this->assertSame('The document is no longer in the meeting file', $failed[0]['error']);
 		$this->assertSame([], $this->world->callsOf('add-document'));
 	}//end testSendAgainOfADocumentNoLongerInTheFileFails()
+
+	/**
+	 * Listed documents without an address are skipped; a name defaults to the address.
+	 *
+	 * @return void
+	 */
+	public function testListedDocumentsWithoutAnAddressAreSkipped(): void {
+		$this->world->answers['list-documents'] = ['documents' => ['junk', ['name' => 'no url'], ['url' => 'https://d.example.org/1'], ['url' => 'https://d.example.org/2', 'name' => 'Raadsvoorstel']]];
+
+		$this->assertSame(
+			[['url' => 'https://d.example.org/1', 'name' => 'https://d.example.org/1'], ['url' => 'https://d.example.org/2', 'name' => 'Raadsvoorstel']],
+			$this->client()->listDocuments('https://zaken.example.org/1')
+		);
+	}//end testListedDocumentsWithoutAnAddressAreSkipped()
+
+	/**
+	 * A document the case system sends without content is refused with 502.
+	 *
+	 * @return void
+	 */
+	public function testADocumentWithoutContentIsRefused(): void {
+		$this->world->answers['read-document'] = ['name' => 'Leeg.pdf', 'content' => ''];
+
+		$this->expectException(CaseSystemException::class);
+		$this->expectExceptionMessage('The case system sent no content for https://d.example.org/9');
+		$this->client()->downloadDocument('https://d.example.org/9');
+	}//end testADocumentWithoutContentIsRefused()
+
+	/**
+	 * A document the case system gives no address is refused, naming the document.
+	 *
+	 * @return void
+	 */
+	public function testAnAddedDocumentWithoutAnAddressIsRefused(): void {
+		$this->world->answers['add-document'] = ['identification' => 'D-1'];
+
+		try {
+			$this->client()->addDocument('https://zaken.example.org/1', ['name' => 'Besluitenlijst.pdf', 'content' => 'x']);
+			$this->fail('Expected a refusal.');
+		} catch (CaseSystemException $e) {
+			$this->assertSame('The case system did not return an address for Besluitenlijst.pdf', $e->getMessage());
+			$this->assertSame(502, $e->getStatus());
+		}
+	}//end testAnAddedDocumentWithoutAnAddressIsRefused()
+
+	/**
+	 * A meeting case the case system does not create is refused with 502.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingCaseThatIsNotCreatedIsRefused(): void {
+		$this->world->answers['create-case'] = [];
+
+		$this->expectException(CaseSystemException::class);
+		$this->expectExceptionMessage('The case system did not create a case for the meeting');
+		$this->client()->createMeetingCase('Raadsvergadering', '2026-03-12');
+	}//end testAMeetingCaseThatIsNotCreatedIsRefused()
 }//end class
