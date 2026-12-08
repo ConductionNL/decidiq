@@ -90,6 +90,24 @@ class ThemeControllerTest extends TestCase {
 	}//end entity()
 
 	/**
+	 * A theme whose serialisation is not an object answers 404 and builds no timeline.
+	 *
+	 * @return void
+	 */
+	public function testAThemeThatDoesNotSerialiseToAnObjectIsNotFound(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn('th-1');
+		$this->objects->method('find')->willReturn($entity);
+		$this->builder->expects($this->never())->method('entries');
+
+		$response = $this->controller()->timeline(id: 'th-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Theme not found'], $response->getData());
+
+	}//end testAThemeThatDoesNotSerialiseToAnObjectIsNotFound()
+
+	/**
 	 * The theme is read with the caller's rights, and every entry comes back in the builder's order, unpublished ones marked.
 	 *
 	 * @return void
