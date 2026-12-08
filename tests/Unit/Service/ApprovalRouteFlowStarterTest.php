@@ -334,4 +334,46 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 
 		$this->starter->send(route: self::route(), request: ['subject' => 'c-1', 'subjectSchema' => 'case', 'subjectRegister' => 'dossiq']);
 	}//end testAnotherAppsSubjectRunsInItsOwnRegister()
+
+	/**
+	 * The refusal names an unknown open step generically, and a step without a label by its number.
+	 */
+	public function testTheRefusalNamesStepsWithoutALabel(): void {
+		$route = self::route();
+		$messages = [];
+		foreach ([0, 3] as $order) {
+			try {
+				$this->starter->refuseWhileOpen(['approvalRouteStatus' => 'running', 'approvalCurrentOrder' => $order], $route);
+				$this->fail('Expected a refusal');
+			} catch (RuntimeException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(
+			[
+				'This proposal is already on its route: a step is still open. It can be sent again once the route has concluded.',
+				'This proposal is already on its route: step 3 is still open. It can be sent again once the route has concluded.',
+			],
+			$messages
+		);
+	}//end testTheRefusalNamesStepsWithoutALabel()
+
+	/**
+	 * A first step without an order is recorded as step one.
+	 */
+	public function testAStepWithoutAnOrderCountsByPosition(): void {
+		$route = self::route();
+		unset($route['steps'][0]['order'], $route['steps'][1]['order']);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION]);
+		$this->gateway->method('publishedFlowFor')->willReturn('flow-9');
+		$this->gateway->method('startRun')->willReturn('run-44');
+		$this->store->expects($this->once())->method('patch')->with(
+			'decision',
+			$this->callback(static fn (array $data): bool => $data['approvalCurrentOrder'] === 1),
+			self::DECISION
+		)->willReturn([]);
+
+		$this->assertSame('run-44', $this->starter->start($route, self::DECISION)['run']);
+	}//end testAStepWithoutAnOrderCountsByPosition()
 }//end class
