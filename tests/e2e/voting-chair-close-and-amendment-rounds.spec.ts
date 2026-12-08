@@ -18,6 +18,7 @@ import type { APIRequestContext, Browser, Playwright } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
 import { BASE_URL as BASE } from './base-url.ts'
+import { signInAs, widgetOn } from './support/sign-in.ts'
 import {
 	cleanupAll,
 	createObject,
@@ -80,12 +81,8 @@ function as(playwright: Playwright, uid: string): Promise<APIRequestContext> {
  * @param browser The Playwright browser.
  * @param uid The user.
  */
-async function pageAs(browser: Browser, uid: string) {
-	const context = await browser.newContext({
-		httpCredentials: { username: uid, password, send: 'always' },
-		storageState: { cookies: [], origins: [] },
-	})
-	return context.newPage()
+function pageAs(browser: Browser, uid: string) {
+	return signInAs(browser, uid, password)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -225,6 +222,7 @@ test('a member sees no open control on a deliberating motion', async ({
 }) => {
 	const page = await pageAs(browser, users.member1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
+	await widgetOn(page, 'motion-voting-round')
 	await expect(page.getByTestId('motion-voting-round-tab')).toBeVisible({
 		timeout: 20_000,
 	})
@@ -241,6 +239,7 @@ test('the chair opens the first amendment round from its page, the second is ref
 }) => {
 	const page = await pageAs(browser, users.chair1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/amendments/${ids.A2}`)
+	await widgetOn(page, 'amend-voting-round')
 	const a2 = page.getByTestId('amendment-voting-round-tab')
 	await expect(a2).toBeVisible({ timeout: 20_000 })
 	await a2.getByRole('button', { name: 'Open voting round' }).click()
@@ -252,6 +251,7 @@ test('the chair opens the first amendment round from its page, the second is ref
 	await expect(a2.getByRole('alert')).toBeVisible()
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/amendments/${ids.A1}`)
+	await widgetOn(page, 'amend-voting-round')
 	const a1 = page.getByTestId('amendment-voting-round-tab')
 	await a1.getByRole('button', { name: 'Open voting round' }).click()
 	await page
@@ -266,9 +266,33 @@ test('the chair opens the first amendment round from its page, the second is ref
 })
 
 // @e2e voting-round-management::a-chair-who-is-not-an-admin-closes-a-vote
-test('the chair, not an admin, closes the amendment round', async ({ browser }) => {
+test('the chair, not an admin, closes the amendment round', async ({
+	browser,
+	playwright,
+}) => {
+	// A member votes first, so the close has a result to show (a round closed
+	// without votes is `invalid` and decides nothing).
+	const admin = await playwright.request.newContext({
+		extraHTTPHeaders: adminHeaders(),
+	})
+	const rounds = await (
+		await admin.get(
+			`${BASE}/index.php/apps/openregister/api/objects/decidiq/voting-round?_relations_contains=${ids.A1}&_limit=10`,
+		)
+	).json()
+	const open = (rounds.results ?? []).find((r: any) => !r.closedAt)
+	expect(open?.id, 'the round opened on A1').toBeTruthy()
+	await admin.dispose()
+	const member = await as(playwright, users.member1)
+	const cast = await member.post(`${APP}/voting-rounds/${open.id}/cast`, {
+		data: { value: 'for' },
+	})
+	expect(cast.status(), await cast.text()).toBeLessThan(300)
+	await member.dispose()
+
 	const page = await pageAs(browser, users.chair1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/amendments/${ids.A1}`)
+	await widgetOn(page, 'amend-voting-round')
 	const a1 = page.getByTestId('amendment-voting-round-tab')
 	await a1
 		.getByRole('button', { name: 'Close voting round' })
@@ -281,6 +305,8 @@ test('the chair, not an admin, closes the amendment round', async ({ browser }) 
 		0,
 		{ timeout: 15_000 },
 	)
+	// THEN the widget shows the result.
+	await expect(a1.getByText(/adopted/i).first()).toBeVisible({ timeout: 15_000 })
 	await page.context().close()
 })
 
@@ -301,6 +327,7 @@ test("tally entry is checked against the round's own meeting", async ({
 	expect(opened.status(), await opened.text()).toBeLessThan(300)
 	const round = await opened.json()
 	const roundId = round.id ?? round.votingRound?.id ?? round['@self']?.id
+	ids.roundA2 = roundId
 	await chair.dispose()
 
 	const other = await as(playwright, users.griffier2)
@@ -312,7 +339,7 @@ test("tally entry is checked against the round's own meeting", async ({
 
 	const secretary = await as(playwright, users.griffier1)
 	const saved = await secretary.post(`${APP}/voting-rounds/${roundId}/tally`, {
-		data: { votesFor: 14, votesAgainst: 9, votesAbstain: 2 },
+		data: { votesFor: 2, votesAgainst: 1, votesAbstain: 0 },
 	})
 	expect(saved.status(), await saved.text()).toBe(200)
 	await secretary.dispose()
@@ -323,6 +350,10 @@ test('with both amendments decided the motion round can be opened', async ({
 	playwright,
 }) => {
 	const chair = await as(playwright, users.chair1)
+	// GIVEN both amendments have closed rounds: A1's was closed on its page,
+	// A2's show-of-hands round (its tally entered above) is closed here.
+	const closed = await chair.post(`${APP}/voting-rounds/${ids.roundA2}/close`)
+	expect(closed.status(), await closed.text()).toBeLessThan(300)
 	const opened = await chair.post(`${APP}/voting-rounds`, {
 		data: { motionId: ids.motion, subjectType: 'motion', meetingId: ids.M },
 	})
@@ -334,12 +365,22 @@ test('with both amendments decided the motion round can be opened', async ({
 // @e2e voting-round-management::an-admin-keeps-the-controls-when-the-round-has-no-meeting
 test('without a meeting the admin sees a disabled open button that says why', async ({
 	page,
+	playwright,
 }) => {
-	const resp = await page.request.get(`${APP}/voting-permissions`)
+	// Read with basic credentials: the page's cookie session carries no
+	// request token, and Nextcloud answers such a read with 412.
+	const admin = await playwright.request.newContext({
+		extraHTTPHeaders: adminHeaders(),
+		storageState: { cookies: [], origins: [] },
+	})
+	const resp = await admin.get(`${APP}/voting-permissions`)
+	expect(resp.status(), await resp.text()).toBe(200)
 	expect((await resp.json()).canClose).toBe(true)
+	await admin.dispose()
 	await page.goto(
 		`${BASE}/index.php/apps/decidiq/amendments/${ids.lonelyAmendment}`,
 	)
+	await widgetOn(page, 'amend-voting-round')
 	const tab = page.getByTestId('amendment-voting-round-tab')
 	const open = tab.getByRole('button', { name: 'Open voting round' })
 	await expect(open).toBeDisabled({ timeout: 20_000 })
