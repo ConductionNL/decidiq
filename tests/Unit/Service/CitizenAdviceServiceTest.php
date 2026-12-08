@@ -261,4 +261,37 @@ class CitizenAdviceServiceTest extends TestCase {
 
 		$this->service(motion: $this->motion())->close(motionId: 'm-1');
 	}//end testCloseWhenNotOpenIsRefused()
+
+	/**
+	 * The tally reads rows as arrays, through getObject(), or serialised, and
+	 * skips other motions' votes and unknown values.
+	 *
+	 * @return void
+	 */
+	public function testTheTallyReadsEveryRowShape(): void {
+		$objectOnly = new class {
+			/**
+			 * The row.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function getObject(): array {
+				return ['motionId' => 'motion-1', 'voteValue' => 'tegen'];
+			}
+		};
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn(
+			[
+				$objectOnly,
+				['motionId' => 'motion-1', 'voteValue' => 'voor'],
+				['motionId' => 'motion-1', 'voteValue' => 'misschien'],
+				$this->entity(row: ['motionId' => 'motion-2', 'voteValue' => 'voor']),
+				$this->entity(row: ['motionId' => 'motion-1', 'voteValue' => 'onthoud']),
+			]
+		);
+
+		$tally = (new CitizenAdviceService(objectService: $objectService))->tally(motionId: 'motion-1');
+
+		self::assertSame(['voor' => 1, 'tegen' => 1, 'onthoud' => 1], $tally);
+	}//end testTheTallyReadsEveryRowShape()
 }//end class
