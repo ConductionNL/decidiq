@@ -50,12 +50,11 @@ class VotingGroupResolverCoverageTest extends TestCase {
 		}
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$find = $objects->method('find');
 		if ($reads !== null) {
-			$find = $objects->expects($this->exactly($reads))->method('find');
+			$objects->expects($this->exactly($reads))->method('find')->willReturn($entity);
+		} else {
+			$objects->method('find')->willReturn($entity);
 		}
-
-		$find->willReturn($entity);
 		$participants = $this->createMock(ParticipantResolver::class);
 		$participants->method('resolveMeetingParticipants')->willReturn([]);
 
