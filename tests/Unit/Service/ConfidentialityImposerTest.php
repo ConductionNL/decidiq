@@ -70,6 +70,20 @@ class ConfidentialityImposerTest extends TestCase {
 	private array $hiddenFromCaller = [];
 
 	/**
+	 * Ids whose read as the caller throws.
+	 *
+	 * @var list<string>
+	 */
+	private array $throwingForCaller = [];
+
+	/**
+	 * Ids the system read no longer finds.
+	 *
+	 * @var list<string>
+	 */
+	private array $hiddenFromSystem = [];
+
+	/**
 	 * Schemas whose save throws.
 	 *
 	 * @var list<string>
@@ -109,6 +123,14 @@ class ConfidentialityImposerTest extends TestCase {
 				$schema        = (string)($options?->schema ?? '');
 				$this->reads[] = [$schema, (string)$id, $_rbac];
 				if ($_rbac === true && in_array((string)$id, $this->hiddenFromCaller, true) === true) {
+					return null;
+				}
+
+				if ($_rbac === true && in_array((string)$id, $this->throwingForCaller, true) === true) {
+					throw new RuntimeException('not allowed');
+				}
+
+				if ($_rbac === false && in_array((string)$id, $this->hiddenFromSystem, true) === true) {
 					return null;
 				}
 
@@ -381,4 +403,31 @@ class ConfidentialityImposerTest extends TestCase {
 		$this->assertSame(400, self::refusal(static fn () => ConfidentialityImposer::request(params: self::params(['imposedByBody' => ['x']]))));
 		$this->assertSame('doc-1', ConfidentialityImposer::request(params: self::params(['target' => ' doc-1 ']))['target']);
 	}//end testTheRequestIsValidated()
+
+	/**
+	 * A target whose read as the caller throws answers 404 too.
+	 *
+	 * @return void
+	 */
+	public function testATargetWhoseReadThrowsIsNotFound(): void {
+		$this->throwingForCaller = ['item-1'];
+
+		$this->assertSame(404, self::refusal(fn () => $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'item', 'target' => 'item-1']))));
+		$this->assertSame([], $this->saves);
+	}//end testATargetWhoseReadThrowsIsNotFound()
+
+	/**
+	 * A target gone by the time it is closed is reported as not updated; the restriction stays.
+	 *
+	 * @return void
+	 */
+	public function testATargetGoneBeforeClosingIsNotUpdated(): void {
+		$this->hiddenFromSystem = ['item-1'];
+
+		$result = $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'item', 'target' => 'item-1']));
+
+		$this->assertSame('not-updated', $result['classifier']);
+		$this->assertSame('imposed', $result['restriction']['lifecycle']);
+		$this->assertCount(1, $this->saves);
+	}//end testATargetGoneBeforeClosingIsNotUpdated()
 }//end class
