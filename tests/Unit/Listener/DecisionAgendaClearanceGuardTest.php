@@ -207,4 +207,30 @@ class DecisionAgendaClearanceGuardTest extends TestCase {
 			DecisionAgendaClearanceGuard::message(waitingOn: [['stage' => 2, 'stageName' => '', 'routeName' => '']])
 		);
 	}//end testAStepWithoutANameIsNamedByItsNumber()
+
+	/**
+	 * Without any open step named the refusal says only that approval is needed.
+	 *
+	 * @return void
+	 */
+	public function testNoOpenStepGivesThePlainRefusal(): void {
+		self::assertSame('This proposal cannot go on the agenda before it is approved.', DecisionAgendaClearanceGuard::message(waitingOn: []));
+	}//end testNoOpenStepGivesThePlainRefusal()
+
+	/**
+	 * A decision with neither a uuid nor an id is not checked.
+	 *
+	 * @return void
+	 */
+	public function testADecisionWithoutAnIdIsNotChecked(): void {
+		$this->routes->expects(self::never())->method('routesWithStagesFor');
+		$anonymous = new ObjectEntity();
+		$anonymous->setObject(['agendaItem' => 'item-4']);
+
+		$event = new ObjectUpdatingEvent($anonymous, $this->decision(payload: []));
+		$this->guard->handle($event);
+
+		self::assertSame([], $event->getErrors());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testADecisionWithoutAnIdIsNotChecked()
 }//end class
