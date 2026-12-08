@@ -426,4 +426,28 @@ final class RoomSystemMessageServiceTest extends TestCase {
 		self::assertSame('applied', $this->store['room-system-message']['msg-61']['status']);
 		self::assertArrayNotHasKey('msg-41', $this->store['room-system-message']);
 	}//end testTheListenerAppliesACreatedMessage()
+
+	/**
+	 * A created message that cannot be applied is logged, never thrown; other events are ignored.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerLogsAMessageItCannotApply(): void {
+		$resolver = $this->createMock(\OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface::class);
+		$resolver->expects(self::once())->method('matchesSchema')->willThrowException(new \RuntimeException('schema mapper gone'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'Decidiq: room system message could not be applied',
+			['exception' => 'schema mapper gone']
+		);
+		$listener = new RoomSystemMessageListener($this->service(), $resolver, $logger);
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('msg-1');
+		$entity->setObject(['meeting' => 'meet-1']);
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		$listener->handle(new ObjectCreatedEvent($entity));
+
+		self::assertArrayNotHasKey('msg-1', ($this->store['room-system-message'] ?? []));
+	}//end testTheListenerLogsAMessageItCannotApply()
 }//end class

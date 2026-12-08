@@ -76,6 +76,13 @@ class ConfidentialityLifterTest extends TestCase {
 	private array $failingSaves = [];
 
 	/**
+	 * Ids whose read throws.
+	 *
+	 * @var list<string>
+	 */
+	private array $failingReads = [];
+
+	/**
 	 * Seed the register: a ratified restriction on a decision, an imposed one on an item.
 	 *
 	 * @return void
@@ -118,6 +125,10 @@ class ConfidentialityLifterTest extends TestCase {
 			function (int|string $id, ?ObjectFindOptions $options=null, bool $_rbac=true): ?ObjectEntity {
 				$schema        = (string)($options?->schema ?? '');
 				$this->reads[] = [$schema, (string)$id];
+				if (in_array((string)$id, $this->failingReads, true) === true) {
+					throw new RuntimeException('read refused');
+				}
+
 				if ($_rbac === true && in_array((string)$id, $this->hiddenFromCaller, true) === true) {
 					return null;
 				}
@@ -373,4 +384,54 @@ class ConfidentialityLifterTest extends TestCase {
 		$this->assertFalse(condition: ConfidentialityLifter::awaitsPublication(restriction: ['scope' => 'document']));
 		$this->assertFalse(condition: ConfidentialityLifter::awaitsPublication(restriction: []));
 	}//end testOnlyAnItemOrDecisionAwaitsPublication()
+	/**
+	 * A read that throws is treated as not readable: the restriction is not
+	 * found, the ground needs ratification, the decision is not found.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadFailsClosed(): void {
+		$lifter = $this->lifter();
+
+		$this->failingReads = ['r-item'];
+		$this->assertSame(404, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift'])));
+
+		$this->failingReads = ['ground-woo'];
+		$this->assertSame(409, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift'])));
+
+		$this->failingReads = ['dec-lift'];
+		$this->assertSame(422, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-dec', params: ['dissolutionDecision' => 'dec-lift'])));
+
+		$this->assertSame([], $this->saves);
+	}//end testAFailingReadFailsClosed()
+
+	/**
+	 * An imposed restriction without a ground cannot be lifted without ratification.
+	 *
+	 * @return void
+	 */
+	public function testAnImposedRestrictionWithoutGroundNeedsRatification(): void {
+		$this->objects['confidentiality-restriction']['r-item']['ground'] = '';
+		$lifter = $this->lifter();
+
+		$this->assertSame(409, self::refusal(fn () => $lifter->lift(userId: 'griffier', restrictionId: 'r-item', params: ['dissolutionDecision' => 'dec-lift'])));
+		$this->assertNotContains(['confidentiality-ground', ''], $this->reads);
+	}//end testAnImposedRestrictionWithoutGroundNeedsRatification()
+
+	/**
+	 * A target that no longer exists is not updated; one that is not confidential needs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrOpenTargetIsReported(): void {
+		$this->objects['confidentiality-restriction']['r-gone'] = [
+			'id' => 'r-gone', 'scope' => 'decision', 'targetDecision' => 'dec-gone', 'ground' => 'ground-woo', 'imposedByBody' => 'body-raad', 'lifecycle' => 'imposed',
+		];
+		$this->objects['decision']['dec-1']['isPublished'] = 'public';
+
+		$this->assertSame('not-updated', $this->lifter()->lift(userId: 'griffier', restrictionId: 'r-gone', params: ['dissolutionDecision' => 'dec-lift'])['classifier']);
+		$this->assertSame('not-needed', $this->lifter()->lift(userId: 'griffier', restrictionId: 'r-dec', params: ['dissolutionDecision' => 'dec-lift'])['classifier']);
+		$this->assertSame(['confidentiality-restriction'], array_values(array_unique(array_column($this->saves, 0))));
+	}//end testAMissingOrOpenTargetIsReported()
+
 }//end class

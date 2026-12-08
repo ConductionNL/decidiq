@@ -66,6 +66,12 @@ class DocumentAccessibilityScanJobTest extends TestCase {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id): ?ObjectEntity {
+				if ($id === 'meeting-nobody') {
+					$meeting = $this->createMock(originalClassName: ObjectEntity::class);
+					$meeting->method('getObject')->willReturn(['id' => 'meeting-nobody']);
+					return $meeting;
+				}
+
 				if ($id !== 'meeting-1') {
 					throw new RuntimeException('not found');
 				}
@@ -159,4 +165,28 @@ class DocumentAccessibilityScanJobTest extends TestCase {
 
 		self::assertNull(actual: $job->scan(argument: ['fileId' => 9, 'objectId' => 'meeting-1', 'schema' => 'meeting']));
 	}//end testABrokenScanIsLoggedNotThrown()
+
+	/**
+	 * The queued run scans an array argument and ignores anything else; a
+	 * meeting without a body leaves the body out.
+	 *
+	 * @return void
+	 */
+	public function testTheQueuedRunScansOnlyAnArrayArgument(): void {
+		$job   = $this->job();
+		$calls = [];
+		$this->scanner->method('scanFile')->willReturnCallback(
+			static function (int $fileId, string $sourceObject, string $sourceSchema, ?string $governanceBody=null) use (&$calls): array {
+				$calls[] = [$fileId, $governanceBody];
+				return ['status' => 'pass'];
+			}
+		);
+		$run = new \ReflectionMethod($job, 'run');
+
+		$run->invoke($job, 'fileId=7');
+		$run->invoke($job, null);
+		$run->invoke($job, ['fileId' => 7, 'objectId' => 'item-7', 'schema' => 'agenda-item', 'meeting' => 'meeting-nobody']);
+
+		self::assertSame(expected: [[7, null]], actual: $calls);
+	}//end testTheQueuedRunScansOnlyAnArrayArgument()
 }//end class

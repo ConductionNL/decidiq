@@ -47,11 +47,11 @@ class BoardBookCompileJobTest extends TestCase {
 	 * @param BoardBookJobState         $state      The state.
 	 * @param IUserManager              $users      The users.
 	 * @param IUserSession              $session    The session.
-	 * @param array<string, string>     $argument   The job argument.
+	 * @param mixed                     $argument   The job argument.
 	 *
 	 * @return void
 	 */
-	private function runJob(BoardBookServiceInterface $boardBooks, BoardBookJobState $state, IUserManager $users, IUserSession $session, array $argument): void {
+	private function runJob(BoardBookServiceInterface $boardBooks, BoardBookJobState $state, IUserManager $users, IUserSession $session, mixed $argument): void {
 		$job = new BoardBookCompileJob(
 			time: $this->createMock(ITimeFactory::class),
 			boardBooks: $boardBooks,
@@ -104,4 +104,49 @@ class BoardBookCompileJobTest extends TestCase {
 
 		$this->runJob(boardBooks: $boardBooks, state: $state, users: $users, session: $this->createMock(IUserSession::class), argument: ['meetingId' => 'm1', 'uid' => 'weg']);
 	}//end testAnUnknownUserCompilesNothing()
+
+	/**
+	 * An argument that is not an array names no meeting, so nothing is recorded.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedArgumentCompilesNothing(): void {
+		$users = $this->createMock(IUserManager::class);
+		$users->expects($this->once())->method('get')->with('')->willReturn($this->createMock(IUser::class));
+		$boardBooks = $this->createMock(BoardBookServiceInterface::class);
+		$boardBooks->expects($this->never())->method('compile');
+		$state = $this->createMock(BoardBookJobState::class);
+		$state->expects($this->never())->method('set');
+
+		$this->runJob(boardBooks: $boardBooks, state: $state, users: $users, session: $this->createMock(IUserSession::class), argument: 'm1');
+	}//end testAMalformedArgumentCompilesNothing()
+
+	/**
+	 * A compilation that throws is recorded as failed with a pointer to the log.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCompilationIsRecordedAsFailed(): void {
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(IUser::class));
+		$boardBooks = $this->createMock(BoardBookServiceInterface::class);
+		$boardBooks->method('compile')->willThrowException(new \RuntimeException('disk full'));
+		$recorded = [];
+		$state = $this->createMock(BoardBookJobState::class);
+		$state->method('set')->willReturnCallback(
+			static function (string $meetingId, string $phase, array $outcome=[]) use (&$recorded): void {
+				$recorded[] = [$meetingId, $phase, $outcome];
+			}
+		);
+
+		$this->runJob(boardBooks: $boardBooks, state: $state, users: $users, session: $this->createMock(IUserSession::class), argument: ['meetingId' => 'm1', 'uid' => 'griffier']);
+
+		$this->assertSame(
+			[
+				['m1', 'running', []],
+				['m1', 'failed', ['message' => 'The meeting pack could not be compiled. See the server log.']],
+			],
+			$recorded
+		);
+	}//end testAFailingCompilationIsRecordedAsFailed()
 }//end class
