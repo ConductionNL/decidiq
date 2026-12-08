@@ -521,6 +521,53 @@ class OnboardingProvisioningServiceTest extends TestCase {
 	}//end testBodyOfReadsTheRightRelation()
 
 	/**
+	 * An unknown offboarding is not found, and one without a revoke step is refused.
+	 *
+	 * @return void
+	 */
+	public function testRevokeNeedsAnOffboardingWithARevokeStep(): void {
+		$this->store->expects($this->never())->method('patch');
+
+		$this->assertSame(PathwayResult::NOT_FOUND, $this->service->revoke(offboardingId: 'nope', actor: 'griffier')->outcome);
+
+		$this->givenOffboarding(overrides: ['steps' => [['stepType' => 'end-membership', 'status' => 'open']]]);
+		$this->assertSame(PathwayResult::REFUSED, $this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->outcome);
+	}//end testRevokeNeedsAnOffboardingWithARevokeStep()
+
+	/**
+	 * An offboarding without a membership, or one that does not exist, is refused.
+	 *
+	 * @return void
+	 */
+	public function testRevokeRefusesWithoutAMembership(): void {
+		$this->store->expects($this->never())->method('patch');
+
+		foreach (['', 'mem-gone'] as $membership) {
+			$this->givenOffboarding(overrides: ['membership' => $membership]);
+			$this->assertSame(
+				'This offboarding names no membership to end.',
+				$this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->message
+			);
+		}
+	}//end testRevokeRefusesWithoutAMembership()
+
+	/**
+	 * A member without a person, or whose person has no account, has nothing to revoke.
+	 *
+	 * @return void
+	 */
+	public function testRevokeRefusesWithoutAnAccount(): void {
+		$this->store->expects($this->never())->method('patch');
+
+		$this->givenOffboarding(overrides: ['person' => '']);
+		$this->assertSame('The member has no Nextcloud account to revoke.', $this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->message);
+
+		$this->givenOffboarding();
+		$this->records['person']['person-1'] = ['id' => 'person-1', 'nextcloudUserId' => 'ghost'];
+		$this->assertSame('The member has no Nextcloud account to revoke.', $this->service->revoke(offboardingId: 'off-1', actor: 'griffier')->message);
+	}//end testRevokeRefusesWithoutAnAccount()
+
+	/**
 	 * The onboarding's three steps.
 	 *
 	 * @return list<array<string,mixed>>
