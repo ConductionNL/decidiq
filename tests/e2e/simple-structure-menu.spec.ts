@@ -25,9 +25,12 @@ const SETTINGS_API = '/index.php/apps/decidiq/api/settings'
 /** The admin session global-setup.ts signs in and saves. */
 const STORAGE_STATE = 'tests/e2e/.auth/admin.json'
 
-/** The main menu of the simple structure, captions included, in order. */
+/**
+ * The main menu of the simple structure, captions included, in order. The
+ * first group, Dashboard and My actions, carries no caption (board
+ * DcDashboard: its first nav group has an empty title).
+ */
 const MAIN = [
-	'cn-nav-caption-StartCaption',
 	'cn-nav-entry-Dashboard',
 	'cn-nav-entry-ActionItems',
 	'cn-nav-caption-DecisionMakingCaption',
@@ -95,7 +98,11 @@ test.describe('The simple structure', () => {
 			baseURL,
 			storageState: STORAGE_STATE,
 		})
-		const current = await api.get(SETTINGS_API)
+		// settings#index is not exempt from Nextcloud's CSRF check: a cookie
+		// session without a request token gets 412.
+		const current = await api.get(SETTINGS_API, {
+			headers: { requesttoken: await requestToken(api) },
+		})
 		expect(current.status(), 'GET /api/settings').toBe(200)
 		before = String((await current.json()).menu_structure ?? '')
 		expect(await store(api, 'simple')).toBe('simple')
@@ -108,13 +115,19 @@ test.describe('The simple structure', () => {
 			storageState: STORAGE_STATE,
 		})
 		// An instance that never set the key gets `simple` back, which is what
-		// an unset key reads as.
+		// an unset key reads as. When beforeAll never read the setting it
+		// changed nothing, so nothing is put back: writing `simple` here would
+		// switch the whole suite off the full structure ci-seed.sh set.
+		if (before === '') {
+			await api.dispose()
+			return
+		}
 		await store(api, before === 'full' ? 'full' : 'simple')
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/simple-structure-profile/specs/app-navigation/spec.md#somebody-opens-decidiq-on-a-new-instance
-	test('the menu shows eight entries under three captions', async ({ page }) => {
+	// @e2e app-navigation::somebody-opens-decidiq-on-a-new-instance
+	test('the menu shows eight entries, the last six under two captions', async ({ page }) => {
 		await page.goto(`${APP_BASE}/`, { waitUntil: 'domcontentloaded' })
 		const nav = page.locator('[data-testid="cn-nav"]')
 		await expect(nav).toBeVisible({ timeout: 60_000 })
@@ -143,7 +156,7 @@ test.describe('The simple structure', () => {
 		}
 	})
 
-	// @e2e openspec/changes/simple-structure-profile/specs/app-navigation/spec.md#a-list-that-left-the-menu-is-one-link-away
+	// @e2e app-navigation::a-list-that-left-the-menu-is-one-link-away
 	test('urgent decisions are one link away from Proposals, and the page still opens by address', async ({
 		page,
 	}) => {
@@ -153,15 +166,16 @@ test.describe('The simple structure', () => {
 		})
 		await dismissSetupWizard(page)
 
-		const link = page
-			.getByRole('link', { name: /^(Urgent decisions|Spoedbesluiten)$/i })
-			.or(
-				page.getByRole('button', {
-					name: /^(Urgent decisions|Spoedbesluiten)$/i,
-				}),
-			)
-		await expect(link.first()).toBeVisible({ timeout: 60_000 })
-		await link.first().click()
+		// The page's header links sit in its Actions menu.
+		await page
+			.getByRole('button', { name: /^(Actions|Acties)$/i })
+			.first()
+			.click()
+		const link = page.getByRole('menuitem', {
+			name: /^(Urgent decisions|Spoedbesluiten)$/i,
+		})
+		await expect(link).toBeVisible({ timeout: 60_000 })
+		await link.click()
 		await expect(page).toHaveURL(/\/urgent-decisions/, { timeout: 30_000 })
 
 		// The deep link works without the menu entry.
@@ -171,7 +185,7 @@ test.describe('The simple structure', () => {
 		await expect(page).toHaveURL(/\/governing-documents/)
 	})
 
-	// @e2e openspec/changes/simple-structure-profile/specs/app-navigation/spec.md#registers-opens-a-page-with-a-tile-for-each-register
+	// @e2e app-navigation::registers-opens-a-page-with-a-tile-for-each-register
 	test('Registers opens a page with a tile for each register', async ({
 		page,
 	}) => {
