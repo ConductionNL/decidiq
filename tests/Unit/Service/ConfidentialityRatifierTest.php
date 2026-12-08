@@ -69,6 +69,8 @@ class ConfidentialityRatifierTest extends TestCase {
 	 */
 	private array $authorityOver = ['body-college'];
 
+	private bool $throwingFind = false;
+
 	/**
 	 * Seed the register: the raad with a past, a closed, a later and a next meeting; a restriction the college imposed.
 	 *
@@ -111,6 +113,10 @@ class ConfidentialityRatifierTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
+				if ($this->throwingFind === true) {
+					throw new RuntimeException('find failed');
+				}
+
 				$row = ($this->objects[(string)($options?->schema ?? '')][(string)$id] ?? null);
 				return $row === null ? null : self::entity(row: $row);
 			}
@@ -326,4 +332,36 @@ class ConfidentialityRatifierTest extends TestCase {
 		$this->assertSame(403, self::refusal(fn () => $ratifier->ratify(userId: 'member', restrictionId: 'r-1', params: $ok)));
 		$this->assertSame([], $this->saves);
 	}//end testRefusals()
+
+	/**
+	 * Without a ratifying body and an imposing body there is no meeting; an unknown scope is named "stukken".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-geheimhouding-lands-on-the-confirming-bodys-next-agenda
+	 */
+	public function testNoBodyMeansNoMeetingAndAnUnknownScopeIsStukken(): void {
+		$restriction = $this->objects['confidentiality-restriction']['r-1'];
+		unset($restriction['imposedByBody']);
+		$this->assertSame('no-meeting', $this->ratifier()->place(restriction: $restriction, params: [])['status']);
+		$this->assertSame([], $this->saves);
+
+		$restriction = array_merge($this->objects['confidentiality-restriction']['r-1'], ['scope' => 'something-else']);
+		$result      = $this->ratifier()->place(restriction: $restriction, params: ['ratifyingBody' => 'body-raad']);
+		$this->assertSame('placed', $result['status']);
+		$this->assertSame('Bekrachtigen geheimhouding stukken', $this->objects['agenda-item']['agenda-item-new']['title']);
+	}//end testNoBodyMeansNoMeetingAndAnUnknownScopeIsStukken()
+
+	/**
+	 * A restriction that cannot be read is not found.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#scenario-bekrachtigingsbesluit-recorded
+	 */
+	public function testAnUnreadableRestrictionIsNotFound(): void {
+		$this->throwingFind = true;
+
+		$this->assertSame(404, self::refusal(fn () => $this->ratifier()->ratify(userId: 'griffier', restrictionId: 'r-1', params: ['ratificationDecision' => 'dec-ratify'])));
+	}//end testAnUnreadableRestrictionIsNotFound()
 }//end class
