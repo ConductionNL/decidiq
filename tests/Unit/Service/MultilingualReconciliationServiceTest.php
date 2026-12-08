@@ -219,6 +219,29 @@ class MultilingualReconciliationServiceTest extends TestCase {
 	}//end testQueueRejectsUnsupportedSourceLocale()
 
 	/**
+	 * With a translator the refusal is translated, its value passed as a parameter.
+	 *
+	 * @return void
+	 */
+	public function testQueueRefusalIsTranslated(): void {
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->expects($this->once())->method('t')
+			->with('Unsupported source language: %s', ['xx'])
+			->willReturn('Niet ondersteunde brontaal: xx');
+		$svc = new MultilingualReconciliationService(
+			container: $this->createMock(ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
+			l10n: $l10n,
+		);
+
+		$this->assertSame(
+			['success' => false, 'entries' => [], 'message' => 'Niet ondersteunde brontaal: xx'],
+			$svc->queue('min-1', 'XX', ['en'])
+		);
+
+	}//end testQueueRefusalIsTranslated()
+
+	/**
 	 * queue rejects when no valid target locales remain.
 	 *
 	 * @return void

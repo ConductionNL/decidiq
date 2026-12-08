@@ -90,6 +90,21 @@ class PaperRenditionFilterTest extends TestCase {
 	}//end testThePackageHoldsThePdfAndNotTheWordFile()
 
 	/**
+	 * Only array entries are renditions: anything else, even one that reads
+	 * like a rendition, removes no file.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryThatIsNotAnArrayRemovesNothing(): void {
+		$nodes      = [$this->node(11, 'Programmabegroting 2027.docx'), $this->node(12, 'Programmabegroting 2027.pdf')];
+		$renditions = ['not a rendition', new \ArrayObject(['sourceFileId' => 11, 'pdfFileId' => 12])];
+
+		$kept = (new PaperRenditionFilter())->preferPdf(nodes: $nodes, renditions: $renditions);
+
+		$this->assertSame(['Programmabegroting 2027.docx', 'Programmabegroting 2027.pdf'], $this->names($kept));
+	}//end testAnEntryThatIsNotAnArrayRemovesNothing()
+
+	/**
 	 * A rendition whose PDF is not among the files keeps the original, so a
 	 * paper never disappears from the package.
 	 *
