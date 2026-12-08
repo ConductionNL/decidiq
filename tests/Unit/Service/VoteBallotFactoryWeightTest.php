@@ -319,6 +319,6 @@ class VoteBallotFactoryWeightTest extends TestCase {
 		$vote = self::build($this->rawFactory($objects, $crosswalk, $debug), 'weighted');
 
 		self::assertSame(1, $vote['weight']);
-		self::assertContains(['Decidiq: vote weight lookup failed', ['schema' => 'participant', 'error' => 'db down']], $debug);
+		self::assertSame([['Decidiq: vote weight lookup failed', ['schema' => 'participant', 'error' => 'db down']]], array_values(array_filter($debug, static fn (array $line): bool => $line[0] === 'Decidiq: vote weight lookup failed')));
 	}//end testNoMembershipAndAFailingLookupCountOne()
 }//end class
