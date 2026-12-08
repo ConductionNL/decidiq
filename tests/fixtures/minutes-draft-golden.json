@@ -323,8 +323,7 @@
         ]
     },
     "array-row": {
-        "throws": "TypeError",
-        "message": "method_exists(): Argument #1 ($object_or_class) must be of type object|string, array given",
+        "returns": "draft",
         "calls": [
             {
                 "setRegister": {
@@ -392,6 +391,87 @@
                         },
                         "limit": 100,
                         "offset": 0
+                    }
+                }
+            },
+            {
+                "setRegister": {
+                    "register": "decidiq"
+                }
+            },
+            {
+                "setSchema": {
+                    "schema": "voting-round"
+                }
+            },
+            {
+                "findAll": {
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "voting-round",
+                            "_relations.meeting": "mt-m-1"
+                        },
+                        "limit": 100,
+                        "offset": 0
+                    }
+                }
+            },
+            {
+                "setRegister": {
+                    "register": "decidiq"
+                }
+            },
+            {
+                "setSchema": {
+                    "schema": "decision"
+                }
+            },
+            {
+                "findAll": {
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "decision",
+                            "_relations.meeting": "mt-m-1"
+                        },
+                        "limit": 100,
+                        "offset": 0
+                    }
+                }
+            },
+            {
+                "findAll": {
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "meeting-attendance",
+                            "meeting": "mt-m-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "render": {
+                    "minutes": {
+                        "title": "Raad",
+                        "meeting": "m-1"
+                    },
+                    "parts": {
+                        "meeting": {
+                            "id": "mt-m-1",
+                            "title": "Fetched"
+                        },
+                        "agendaItems": [],
+                        "motions": [
+                            "d-2#-"
+                        ],
+                        "votingRounds": [],
+                        "decisions": [
+                            "d-2#-"
+                        ],
+                        "attendance": []
                     }
                 }
             }

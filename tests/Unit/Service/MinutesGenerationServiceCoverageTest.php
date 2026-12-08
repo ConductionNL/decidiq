@@ -127,6 +127,20 @@ class MinutesGenerationServiceCoverageTest extends TestCase {
 	}//end testMeetingIdFromExpandedReference()
 
 	/**
+	 * A findAll page of plain data arrays is read as it is.
+	 *
+	 * @return void
+	 */
+	public function testAPlainArrayPageIsReadAsData(): void {
+		$this->serve(['title' => 'Notulen', 'meeting' => 'm-1']);
+		$this->objects->method('findAll')->willReturnCallback(
+			static fn (array $config): array => (($config['filters']['schema'] ?? '') === 'agenda-item') ? [['title' => 'Rondvraag', 'orderNumber' => 1]] : []
+		);
+
+		$this->assertStringContainsString('Rondvraag', $this->service->generateDraft(minutesId: 'min-1'));
+	}//end testAPlainArrayPageIsReadAsData()
+
+	/**
 	 * A meeting that cannot be identified reads no related objects.
 	 *
 	 * @return void

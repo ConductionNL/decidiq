@@ -103,11 +103,25 @@ class AgendaAuthorizationGuardTest extends TestCase {
 	}//end testAnItemWithoutAMeetingRelationIsRefused()
 
 	public function testAnItemsMeetingDecidesWhoMayManageIt(): void {
-		$item = new #[\AllowDynamicProperties] class extends ObjectEntity {
-		};
-		$item->{'@self'} = ['relations' => ['meeting' => 'm-7']];
+		$item = new ObjectEntity();
+		$item->setObject(['title' => 'Opening', 'meeting' => 'm-7']);
 
 		$this->assertNull($this->guard(uid: 'anna', chair: true, item: $item, meeting: 'm-7')->requireChairOrAdminForAgendaItem('ai-1'));
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->guard(uid: 'bert', item: $item, meeting: 'm-7')->requireChairOrAdminForAgendaItem('ai-1')->getStatus());
 	}//end testAnItemsMeetingDecidesWhoMayManageIt()
+
+	public function testAMeetingOnlyRecordedAsARelationStillDecides(): void {
+		$item = new ObjectEntity();
+		$item->setObject(['title' => 'Opening']);
+		$item->setRelations(['meeting' => 'm-7']);
+
+		$this->assertNull($this->guard(uid: 'anna', chair: true, item: $item, meeting: 'm-7')->requireChairOrAdminForAgendaItem('ai-1'));
+	}//end testAMeetingOnlyRecordedAsARelationStillDecides()
+
+	public function testAnExpandedMeetingReferenceIsReadById(): void {
+		$item = new ObjectEntity();
+		$item->setObject(['meeting' => ['id' => 'm-7', 'title' => 'Raad']]);
+
+		$this->assertNull($this->guard(uid: 'anna', chair: true, item: $item, meeting: 'm-7')->requireChairOrAdminForAgendaItem('ai-1'));
+	}//end testAnExpandedMeetingReferenceIsReadById()
 }//end class
