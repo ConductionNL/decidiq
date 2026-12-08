@@ -207,6 +207,7 @@ class ChangeRecommendationServiceTest extends TestCase {
 	 */
 	public function testMissingObjectsAreNotFound(): void {
 		$this->assertRefused(status: 404, message: 'Recommendation not found', call: fn () => $this->service()->reject(recommendationId: 'rec-x', deciderUid: 'voorzitter'));
+		$this->assertRefused(status: 404, message: 'Recommendation not found', call: fn () => $this->service()->accept(recommendationId: 'rec-unreadable', deciderUid: 'voorzitter'));
 
 		$this->objects['decision']['motion-1']['decisionType'] = 'amendment';
 		$this->assertRefused(status: 404, message: 'Motion not found', call: fn () => $this->service()->reject(recommendationId: 'rec-1', deciderUid: 'voorzitter'));
@@ -257,9 +258,15 @@ class ChangeRecommendationServiceTest extends TestCase {
 	private function service(): ChangeRecommendationService {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
-			fn (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface => isset($this->objects[(string) ($options?->schema)][(string) $id]) === true
-				? $this->entity(data: $this->objects[(string) ($options?->schema)][(string) $id])
-				: null
+			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface {
+				if ((string) $id === 'rec-unreadable') {
+					throw new \RuntimeException('database gone');
+				}
+
+				return isset($this->objects[(string) ($options?->schema)][(string) $id]) === true
+					? $this->entity(data: $this->objects[(string) ($options?->schema)][(string) $id])
+					: null;
+			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntityInterface {
