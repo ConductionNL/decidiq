@@ -241,7 +241,7 @@ ADR-005).
 
 - GIVEN the user is on the `Decisions` surface
 - WHEN the user selects the Motions filtered view (`decisionType = motion`)
-- THEN the app shows Decisions filtered to `decisionType = motion`, resolving to the retained Motions page
+- THEN the app shows Decisions filtered to `decisionType = motion`; the retained Motions page (`/motions`) shows the same list by address
 
 #### Scenario: The filtered view reuses the existing page, not a new one
 
@@ -487,14 +487,14 @@ decidiq MUST build a simple structure and a full structure from the same manifes
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same pages, with the same ids, in the same order
 
-### Requirement: REQ-SSP-002 The simple menu shows eight entries under three captions
+### Requirement: REQ-SSP-002 The simple menu shows eight entries, six of them under two captions
 
-In the simple structure the main menu MUST be flat and MUST show, in this order: the caption Home with Dashboard and My actions; the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
+In the simple structure the main menu MUST be flat and MUST show, in this order: a first group without a caption with Dashboard and My actions (board DcDashboard draws that group with an empty title); the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
 
 #### Scenario: Somebody opens decidiq on a new instance
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
-- **THEN** the main menu MUST show the three captions and the eight entries, in that order
+- **THEN** the main menu MUST show the two captions and the eight entries, in that order
 - **AND** no entry the full structure nests under a parent MUST be in the main menu
 
 #### Scenario: The menu reads in Dutch as the design writes it
