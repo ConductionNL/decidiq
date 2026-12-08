@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} susirinkimas (-ai) viršijo suplanuotą laiką",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} būsena","{count} būsenos","{count} būsenų"],
+        "_{count} decision_::_{count} decisions_": ["{count} sprendimas","{count} sprendimai","{count} sprendimų"],
         "{count} state": "{count} būsena",
         "{count} states": "{count} būsenos",
         "_{count} transition_::_{count} transitions_": ["{count} perėjimas","{count} perėjimai","{count} perėjimų"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Pasiūlymą persiunčiantis asmuo nerastas.",
         "This amendment carries no replacement text.": "Šiame pakeitime nėra pakeičiamojo teksto.",
         "The passage this amendment replaces does not occur in the motion text.": "Ištraukos, kurią keičia šis pakeitimas, pasiūlymo tekste nėra.",
-        "Transcript not found.": "Stenograma nerasta."
+        "Transcript not found.": "Stenograma nerasta.",
+        "Amount": "Suma",
+        "Authority use": "Įgaliojimo panaudojimas",
+        "The Nextcloud account that performed the act.": "Nextcloud paskyra, atlikusi veiksmą.",
+        "The act key, as the asking app names it.": "Veiksmo raktas, kaip jį vadina klausianti programa.",
+        "The amount in euro, when the act had one.": "Suma eurais, jei veiksmas ją turėjo.",
+        "The app the subject lives in.": "Programa, kurioje yra dalykas.",
+        "The delegation that authorised the act.": "Delegavimas, leidęs veiksmą.",
+        "The id of the object acted on, in that app.": "Objekto, kuriam atliktas veiksmas, ID toje programoje.",
+        "When the act was performed.": "Kada veiksmas buvo atliktas.",
+        "Committee step": "Komiteto žingsnis",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Įtraukite klausimą į kito komiteto posėdžio darbotvarkę ir sustabdykite srautą, kol komitetas nuspręs.",
+        "Name the committee whose meeting decides this step.": "Nurodykite komitetą, kurio posėdis sprendžia šį žingsnį.",
+        "Name the key the committee's outcome is written under.": "Nurodykite raktą, kuriuo įrašomas komiteto sprendimas.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Dar neturite užduočių kalendoriaus. Vieną kartą atidarykite programėlę Kalendorius ir bandykite dar kartą."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

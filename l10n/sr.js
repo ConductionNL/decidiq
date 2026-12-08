@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "Послато {sent}, неуспешно {failed}, чека {pending}",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} стање","{count} стања","{count} стања"],
+        "_{count} decision_::_{count} decisions_": ["{count} одлука","{count} одлуке","{count} одлука"],
         "{count} state": "{count} стање",
         "{count} states": "{count} стања",
         "_{count} transition_::_{count} transitions_": ["{count} прелаз","{count} прелаза","{count} прелаза"],
@@ -4933,7 +4934,21 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Како су кругови завршени и како су пали гласови.",
         "Where meetings stand, how they are held, and who turned up.": "Где су седнице, како се одржавају и ко се појавио.",
         "Who spoke, for how long, and how engaged the room was.": "Ко је говорио, колико дуго и колико је сала била ангажована.",
-        "Transcript not found.": "Транскрипт није пронађен."
+        "Transcript not found.": "Транскрипт није пронађен.",
+        "Amount": "Износ",
+        "Authority use": "Коришћење овлашћења",
+        "The Nextcloud account that performed the act.": "Nextcloud налог који је извршио радњу.",
+        "The act key, as the asking app names it.": "Кључ радње, како га назива апликација која пита.",
+        "The amount in euro, when the act had one.": "Износ у еврима, ако га је радња имала.",
+        "The app the subject lives in.": "Апликација у којој се налази предмет.",
+        "The delegation that authorised the act.": "Пренос овлашћења који је дозволио радњу.",
+        "The id of the object acted on, in that app.": "ИД објекта на који се радња односи, у тој апликацији.",
+        "When the act was performed.": "Када је радња извршена.",
+        "Committee step": "Корак одбора",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Ставите ставку на следећу седницу одбора и паузирајте ток док одбор не одлучи.",
+        "Name the committee whose meeting decides this step.": "Наведите одбор чија седница одлучује о овом кораку.",
+        "Name the key the committee's outcome is written under.": "Наведите кључ под којим се уписује исход одбора.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Још немате календар задатака. Једном отворите апликацију Календар и покушајте поново."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

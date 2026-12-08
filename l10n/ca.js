@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} enviats, {failed} fallits, {pending} en espera",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} estat","{count} estats"],
+        "_{count} decision_::_{count} decisions_": ["{count} decisió","{count} decisions"],
         "{count} state": "{count} estat",
         "{count} states": "{count} estats",
         "_{count} transition_::_{count} transitions_": ["{count} transició","{count} transicions"],
@@ -4933,7 +4934,21 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Com van acabar les rondes i com es van repartir els vots.",
         "Where meetings stand, how they are held, and who turned up.": "En quin punt són les reunions, com se celebren i qui hi va assistir.",
         "Who spoke, for how long, and how engaged the room was.": "Qui va parlar, durant quant de temps i fins a quin punt la sala hi participava.",
-        "Transcript not found.": "No s'ha trobat la transcripció."
+        "Transcript not found.": "No s'ha trobat la transcripció.",
+        "Amount": "Import",
+        "Authority use": "Ús d'una competència",
+        "The Nextcloud account that performed the act.": "El compte de Nextcloud que va dur a terme l'acte.",
+        "The act key, as the asking app names it.": "La clau de l'acte, tal com l'anomena l'aplicació sol·licitant.",
+        "The amount in euro, when the act had one.": "L'import en euros, si l'acte en tenia.",
+        "The app the subject lives in.": "L'aplicació on es troba l'assumpte.",
+        "The delegation that authorised the act.": "La delegació que va autoritzar l'acte.",
+        "The id of the object acted on, in that app.": "L'identificador de l'objecte afectat, en aquesta aplicació.",
+        "When the act was performed.": "Quan es va dur a terme l'acte.",
+        "Committee step": "Pas de comissió",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Posa el punt a la propera reunió de la comissió i atura el flux fins que la comissió hagi decidit.",
+        "Name the committee whose meeting decides this step.": "Indica la comissió la reunió de la qual decideix aquest pas.",
+        "Name the key the committee's outcome is written under.": "Indica la clau sota la qual s'escriu el resultat de la comissió.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Encara no teniu cap calendari de tasques. Obriu una vegada l'aplicació Calendari i torneu-ho a provar."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -20,7 +20,7 @@ use OCA\Decidiq\Event\ApprovalRouteRequestedEvent;
 use OCA\Decidiq\Listener\ApprovalRouteRequestedListener;
 use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\HeldRouteRequest;
+use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,7 +32,6 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Listener\ApprovalRouteRequestedListener
  * @uses   \OCA\Decidiq\Event\ApprovalRouteRequestedEvent
- * @uses   \OCA\Decidiq\Service\HeldRouteRequest
  */
 class ApprovalRouteRequestedAdhocTest extends TestCase {
 
@@ -64,97 +63,94 @@ class ApprovalRouteRequestedAdhocTest extends TestCase {
 	}//end event()
 
 	/**
-	 * Named people and a subject: the engine holds the route, the event says
-	 * created with no route id, and the template service is not asked.
+	 * An engine whose subject has no open run step.
+	 *
+	 * @param list<array<string, mixed>> $steps The subject's run steps.
+	 *
+	 * @return ApprovalRouteService The double.
+	 */
+	private function engine(array $steps = []): ApprovalRouteService {
+		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['runStepsFor'])->getMock();
+		$engine->method('runStepsFor')->willReturn($steps);
+
+		return $engine;
+	}//end engine()
+
+	/**
+	 * Named people and a subject send an ad-hoc route as one run: one endorsement step per person, the deadline with it.
 	 *
 	 * @return void
 	 */
-	public function testNamedPeopleAndASubjectAreHeldAdHoc(): void {
-		$seen = null;
-		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['holdFor'])->getMock();
-		$engine->expects($this->once())->method('holdFor')->willReturnCallback(
-			static function (HeldRouteRequest $request) use (&$seen): array {
-				$seen = $request;
-				return [['id' => 's-1'], ['id' => 's-2']];
-			}
-		);
-		$commands = $this->createMock(ApprovalRouteCommandService::class);
-		$commands->expects($this->never())->method('holdRoute');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('info')->with(
-			'Decidiq: held an ad-hoc approval route from named people',
-			['sourceApp' => 'dossiq', 'externalReference' => 'pr-7', 'stageCount' => 2]
-		);
+	public function testNamedPeopleAndASubjectAreSentAsOneRun(): void {
+		$flows = $this->createMock(ApprovalRouteFlowStarter::class);
+		$flows->expects($this->once())->method('send')
+			->with(
+				$this->callback(static fn (array $route): bool => $route['origin'] === 'adhoc' && $route['name'] === 'Juridische toets' && array_column($route['steps'], 'actor') === ['alice', 'bob'] && array_column($route['steps'], 'order') === [1, 2]),
+				$this->callback(static fn (array $request): bool => $request['subject'] === 'voorstel-7' && $request['subjectSchema'] === 'proposal' && $request['deadline'] === '2026-12-01')
+			)
+			->willReturn(['run' => 'run-1', 'flow' => 'flow-1']);
+		$event = $this->event(name: 'Juridische toets', subject: 'voorstel-7', actors: ['alice', 'bob', 'alice', '']);
 
-		$event = $this->event(name: 'Juridische toets', subject: 'voorstel-7', actors: ['alice', 'bob']);
-		(new ApprovalRouteRequestedListener($commands, $logger, $engine))->handle($event);
+		(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $this->createMock(LoggerInterface::class), $this->engine(), $flows))->handle($event);
 
-		$this->assertSame(['voorstel-7', 'proposal', ['alice', 'bob'], 'Juridische toets'], [$seen->subject, $seen->subjectSchema, $seen->actors, $seen->name]);
-		$this->assertSame('2026-12-01', $seen->deadline());
-		$this->assertNull($seen->askSubstituteAfter());
 		$this->assertSame(['', true, 2, true], [$event->getRouteId(), $event->isCreated(), $event->getStageCount(), $event->isHandled()]);
-	}//end testNamedPeopleAndASubjectAreHeldAdHoc()
+	}//end testNamedPeopleAndASubjectAreSentAsOneRun()
 
 	/**
-	 * An ad-hoc route without a name is called "Review".
+	 * An unnamed ad-hoc route is called Review; one already open on the subject starts nothing new.
 	 *
 	 * @return void
 	 */
-	public function testAnUnnamedAdHocRouteIsCalledReview(): void {
-		$names = [];
-		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['holdFor'])->getMock();
-		$engine->method('holdFor')->willReturnCallback(
-			static function (HeldRouteRequest $request) use (&$names): array {
-				$names[] = $request->name;
-				return [];
-			}
-		);
+	public function testAnUnnamedRouteIsCalledReviewAndAnOpenOneIsNotSentTwice(): void {
+		$flows = $this->createMock(ApprovalRouteFlowStarter::class);
+		$flows->expects($this->once())->method('send')->with($this->callback(static fn (array $route): bool => $route['name'] === 'Review'))->willReturn(['run' => 'r', 'flow' => 'f']);
+		(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $this->createMock(LoggerInterface::class), $this->engine(), $flows))
+			->handle($this->event(name: '', subject: 'voorstel-7', actors: ['alice']));
 
+		$again = $this->createMock(ApprovalRouteFlowStarter::class);
+		$again->expects($this->never())->method('send');
 		$event = $this->event(name: '', subject: 'voorstel-7', actors: ['alice']);
-		(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $this->createMock(LoggerInterface::class), $engine))->handle($event);
+		(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $this->createMock(LoggerInterface::class), $this->engine([['status' => 'active', 'task' => 't1']]), $again))->handle($event);
 
-		$this->assertSame(['Review'], $names);
-		$this->assertSame(0, $event->getStageCount());
-	}//end testAnUnnamedAdHocRouteIsCalledReview()
+		$this->assertTrue($event->isHandled());
+	}//end testAnUnnamedRouteIsCalledReviewAndAnOpenOneIsNotSentTwice()
 
 	/**
-	 * Named people without a subject go the template way.
+	 * Named people without a subject hold a template through the command service.
 	 *
 	 * @return void
 	 */
 	public function testNamedPeopleWithoutASubjectUseTheTemplate(): void {
-		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['holdFor'])->getMock();
-		$engine->expects($this->never())->method('holdFor');
+		$flows = $this->createMock(ApprovalRouteFlowStarter::class);
+		$flows->expects($this->never())->method('send');
 		$commands = $this->createMock(ApprovalRouteCommandService::class);
 		$commands->expects($this->once())->method('holdRoute')->willReturn(['id' => 'ar-9', 'created' => false, 'stageCount' => 1]);
-
 		$event = $this->event(name: 'Paraaf', subject: '', actors: ['alice']);
-		(new ApprovalRouteRequestedListener($commands, $this->createMock(LoggerInterface::class), $engine))->handle($event);
+
+		(new ApprovalRouteRequestedListener($commands, $this->createMock(LoggerInterface::class), $this->engine(), $flows))->handle($event);
 
 		$this->assertSame(['ar-9', false, 1, true], [$event->getRouteId(), $event->isCreated(), $event->getStageCount(), $event->isHandled()]);
 	}//end testNamedPeopleWithoutASubjectUseTheTemplate()
 
 	/**
-	 * An engine refusal is logged and leaves the event unhandled.
+	 * A refused send, or an installation without flows, is logged and left unhandled.
 	 *
 	 * @return void
 	 */
-	public function testARefusedAdHocRouteIsLoggedAndLeftUnhandled(): void {
-		$failure = new RuntimeException('A route held from named people needs at least one person.');
-		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['holdFor'])->getMock();
-		$engine->method('holdFor')->willThrowException($failure);
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with(
-			'Decidiq: ApprovalRouteRequestedEvent not handled',
-			['sourceApp' => 'dossiq', 'externalReference' => 'pr-7', 'exception' => $failure]
-		);
-		$logger->expects($this->never())->method('info');
+	public function testARefusedOrImpossibleSendIsLoggedAndLeftUnhandled(): void {
+		$flows = $this->createMock(ApprovalRouteFlowStarter::class);
+		$flows->method('send')->willThrowException(new RuntimeException('The subject to send for approval was not found.'));
 
-		$event = $this->event(name: 'Paraaf', subject: 'voorstel-7', actors: ['alice']);
-		(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $logger, $engine))->handle($event);
+		foreach ([$flows, null] as $starter) {
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->once())->method('error');
+			$event = $this->event(name: 'Paraaf', subject: 'voorstel-7', actors: ['alice']);
 
-		$this->assertFalse($event->isHandled());
-	}//end testARefusedAdHocRouteIsLoggedAndLeftUnhandled()
+			(new ApprovalRouteRequestedListener($this->createMock(ApprovalRouteCommandService::class), $logger, $this->engine(), $starter))->handle($event);
+
+			$this->assertFalse($event->isHandled());
+		}
+	}//end testARefusedOrImpossibleSendIsLoggedAndLeftUnhandled()
 
 	/**
 	 * Any other event is ignored.
@@ -162,11 +158,11 @@ class ApprovalRouteRequestedAdhocTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$engine = $this->getMockBuilder(ApprovalRouteService::class)->disableOriginalConstructor()->onlyMethods(['holdFor'])->getMock();
-		$engine->expects($this->never())->method('holdFor');
+		$flows = $this->createMock(ApprovalRouteFlowStarter::class);
+		$flows->expects($this->never())->method('send');
 		$commands = $this->createMock(ApprovalRouteCommandService::class);
 		$commands->expects($this->never())->method('holdRoute');
 
-		(new ApprovalRouteRequestedListener($commands, $this->createMock(LoggerInterface::class), $engine))->handle(new Event());
+		(new ApprovalRouteRequestedListener($commands, $this->createMock(LoggerInterface::class), $this->engine(), $flows))->handle(new Event());
 	}//end testAnotherEventIsIgnored()
 }//end class

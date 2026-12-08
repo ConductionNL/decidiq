@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} kokous/kokousta ylitti aikataulun",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tila","{count} tilaa"],
+        "_{count} decision_::_{count} decisions_": ["{count} päätös","{count} päätöstä"],
         "{count} state": "{count} tila",
         "{count} states": "{count} tilaa",
         "_{count} transition_::_{count} transitions_": ["{count} siirtymä","{count} siirtymää"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Aloitetta eteenpäin lähettävää henkilöä ei löytynyt.",
         "This amendment carries no replacement text.": "Tämä muutosehdotus ei sisällä korvaavaa tekstiä.",
         "The passage this amendment replaces does not occur in the motion text.": "Kohtaa, jonka tämä muutosehdotus korvaa, ei ole aloitteen tekstissä.",
-        "Transcript not found.": "Litteraattia ei löytynyt."
+        "Transcript not found.": "Litteraattia ei löytynyt.",
+        "Amount": "Summa",
+        "Authority use": "Toimivallan käyttö",
+        "The Nextcloud account that performed the act.": "Nextcloud-tili, joka suoritti toimen.",
+        "The act key, as the asking app names it.": "Toimen avain, kuten pyytävä sovellus sen nimeää.",
+        "The amount in euro, when the act had one.": "Summa euroina, jos toimella oli sellainen.",
+        "The app the subject lives in.": "Sovellus, jossa kohde on.",
+        "The delegation that authorised the act.": "Delegointi, joka salli toimen.",
+        "The id of the object acted on, in that app.": "Kohteena olleen objektin tunniste kyseisessä sovelluksessa.",
+        "When the act was performed.": "Milloin toimi suoritettiin.",
+        "Committee step": "Valiokuntavaihe",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Lisää asia valiokunnan seuraavan kokouksen esityslistalle ja keskeytä työnkulku, kunnes valiokunta on päättänyt.",
+        "Name the committee whose meeting decides this step.": "Nimeä valiokunta, jonka kokous ratkaisee tämän vaiheen.",
+        "Name the key the committee's outcome is written under.": "Nimeä avain, jonka alle valiokunnan päätös kirjoitetaan.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Sinulla ei ole vielä tehtäväkalenteria. Avaa Kalenteri-sovellus kerran ja yritä uudelleen."
     },
     "nplurals=2; plural=(n != 1);"
 )

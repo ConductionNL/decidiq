@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} fundur(ir) fóru yfir dagskrártímann",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} staða","{count} stöður"],
+        "_{count} decision_::_{count} decisions_": ["{count} ákvörðun","{count} ákvarðanir"],
         "{count} state": "{count} staða",
         "{count} states": "{count} stöður",
         "_{count} transition_::_{count} transitions_": ["{count} umbreyting","{count} umbreytingar"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Sá sem framsendir tillöguna fannst ekki.",
         "This amendment carries no replacement text.": "Þessi breytingartillaga inniheldur engan texta í staðinn.",
         "The passage this amendment replaces does not occur in the motion text.": "Kaflinn sem þessi breytingartillaga kemur í stað fyrir finnst ekki í texta tillögunnar.",
-        "Transcript not found.": "Uppskrift fannst ekki."
+        "Transcript not found.": "Uppskrift fannst ekki.",
+        "Amount": "Upphæð",
+        "Authority use": "Notkun valdheimildar",
+        "The Nextcloud account that performed the act.": "Nextcloud-aðgangurinn sem framkvæmdi athöfnina.",
+        "The act key, as the asking app names it.": "Lykill athafnarinnar, eins og forritið sem spyr nefnir hana.",
+        "The amount in euro, when the act had one.": "Upphæðin í evrum, ef athöfnin hafði slíka.",
+        "The app the subject lives in.": "Forritið sem viðfangsefnið er í.",
+        "The delegation that authorised the act.": "Framsalið sem heimilaði athöfnina.",
+        "The id of the object acted on, in that app.": "Auðkenni hlutarins sem athöfnin varðaði, í því forriti.",
+        "When the act was performed.": "Hvenær athöfnin var framkvæmd.",
+        "Committee step": "Nefndarskref",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Settu málið á næsta fund nefndarinnar og gerðu hlé á flæðinu þar til nefndin hefur ákveðið.",
+        "Name the committee whose meeting decides this step.": "Tilgreindu nefndina sem ákveður þetta skref á fundi sínum.",
+        "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Þú ert ekki enn með verkefnadagatal. Opnaðu Dagatal-forritið einu sinni og reyndu aftur."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -142,6 +142,25 @@ class PositionPrincipalResolverTest extends TestCase {
 	}//end testAHoldRunsFromStartThroughEnd()
 
 	/**
+	 * A hold whose membership or person is missing, or whose reference is unreadable, names nobody.
+	 *
+	 * @return void
+	 */
+	public function testABrokenChainOfReferencesNamesNobody(): void {
+		$this->world->rows['membership']['m-orphan'] = ['id' => 'm-orphan', 'person' => 'p-gone'];
+		$this->world->rows['membership']['m-odd']    = ['id' => 'm-odd', 'person' => ['id' => ['nested']]];
+		$this->world->rows['position-hold'] = [
+			'h1' => ['id' => 'h1', 'position' => 'clerk', 'membership' => 'm-gone', 'startDate' => '2026-01-01'],
+			'h2' => ['id' => 'h2', 'position' => 'clerk', 'membership' => 'm-orphan', 'startDate' => '2026-01-01'],
+			'h3' => ['id' => 'h3', 'position' => 'clerk', 'membership' => 'm-odd', 'startDate' => '2026-01-01'],
+			'h4' => ['id' => 'h4', 'position' => 'clerk', 'startDate' => '2026-01-01'],
+			'h5' => ['id' => 'h5', 'position' => 'clerk', 'membership' => 'm-pieter', 'startDate' => '2026-01-01'],
+		];
+
+		$this->assertSame(['pieter'], $this->resolver()->resolve('clerk'));
+	}//end testABrokenChainOfReferencesNamesNobody()
+
+	/**
 	 * The listener registers the resolver on the engine's event and ignores other events.
 	 *
 	 * @return void

@@ -416,6 +416,24 @@ class PaperSummaryServiceTest extends TestCase {
 	}//end testALongPaperIsSummarisedInParts()
 
 	/**
+	 * Comparing a long paper needs a summary provider for its parts: without
+	 * one the request answers 503 and nothing is scheduled or saved.
+	 *
+	 * @return void
+	 */
+	public function testALongPaperCannotBeComparedWithoutASummaryProvider(): void {
+		$chunk = trim(str_repeat('Begrotingstekst. ', (int)(PaperText::PART_LENGTH / 34)));
+		$service = $this->service(taskTypes: [TextToText::ID], texts: array_fill(0, 3, $chunk));
+
+		$refusal = $this->assertRefused(503, fn () => $service->request(agendaItemId: self::ITEM, fileId: self::PAPER, kind: 'comparison', comparedFileId: self::OTHER_PAPER));
+
+		$this->assertSame('This paper is too long for the installed AI provider.', $refusal->getMessage());
+		$this->assertSame([], $this->ran);
+		$this->assertSame([], $this->scheduled);
+		$this->assertSame([], $this->saved);
+	}//end testALongPaperCannotBeComparedWithoutASummaryProvider()
+
+	/**
 	 * When the provider will not take the task, the request answers 503 and no
 	 * summary is left behind.
 	 *

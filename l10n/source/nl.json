@@ -3579,6 +3579,10 @@
             "{count} status",
             "{count} statussen"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} besluit",
+            "{count} besluiten"
+        ],
         "{count} state": "{count} status",
         "{count} states": "{count} statussen",
         "_{count} transition_::_{count} transitions_": [
@@ -5383,7 +5387,21 @@
         "The person forwarding the motion was not found.": "De persoon die de motie doorstuurt is niet gevonden.",
         "This amendment carries no replacement text.": "Dit amendement bevat geen vervangende tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "De passage die dit amendement vervangt komt niet voor in de tekst van de motie.",
-        "Transcript not found.": "Transcript niet gevonden."
+        "Transcript not found.": "Transcript niet gevonden.",
+        "Amount": "Bedrag",
+        "Authority use": "Gebruik van bevoegdheid",
+        "The Nextcloud account that performed the act.": "Het Nextcloud-account dat de handeling verrichtte.",
+        "The act key, as the asking app names it.": "De sleutel van de handeling, zoals de vragende app die noemt.",
+        "The amount in euro, when the act had one.": "Het bedrag in euro, als de handeling er een had.",
+        "The app the subject lives in.": "De app waarin het onderwerp staat.",
+        "The delegation that authorised the act.": "De toedeling die de handeling toestond.",
+        "The id of the object acted on, in that app.": "Het id van het object waarop gehandeld is, in die app.",
+        "When the act was performed.": "Wanneer de handeling verricht is.",
+        "Committee step": "Commissiestap",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zet het item op de volgende vergadering van de commissie, en pauzeer de flow tot de commissie heeft besloten.",
+        "Name the committee whose meeting decides this step.": "Geef de commissie aan waarvan de vergadering over deze stap beslist.",
+        "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "U hebt nog geen takenagenda. Open de app Agenda één keer en probeer het opnieuw."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

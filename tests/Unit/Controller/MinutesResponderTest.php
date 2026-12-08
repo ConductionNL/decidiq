@@ -145,6 +145,30 @@ class MinutesResponderTest extends TestCase {
 	}//end testInternalFailuresPassClientErrorsAndHideTheRest()
 
 	/**
+	 * OpenRegister's DoesNotExistException for an unknown id is not hidden as a
+	 * 500 (internal) or a 400 (coded): it escapes, and ApiContractMiddleware
+	 * answers it as 404.
+	 *
+	 * @return void
+	 */
+	public function testUnknownOpenRegisterObjectEscapesToTheMiddleware(): void {
+		$responder = new MinutesResponder();
+		$unknown   = self::throwing(new \OCP\AppFramework\Db\DoesNotExistException('Object not found'));
+		$runs      = [
+			static fn () => $responder->runInternal($unknown),
+			static fn () => $responder->runCoded($unknown, 409),
+		];
+		foreach ($runs as $run) {
+			try {
+				$run();
+				self::fail('DoesNotExistException must reach the middleware.');
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->assertSame('Object not found', $e->getMessage());
+			}
+		}
+	}//end testUnknownOpenRegisterObjectEscapesToTheMiddleware()
+
+	/**
 	 * A bad request carries its message.
 	 *
 	 * @return void

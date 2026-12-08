@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "Sháigh {n} cruinniú/cruinnithe an t-am sceidealaithe",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} staid","{count} staid","{count} staid"],
+        "_{count} decision_::_{count} decisions_": ["{count} cinneadh","{count} cinneadh","{count} cinneadh"],
         "{count} state": "{count} staid",
         "{count} states": "{count} staid",
         "_{count} transition_::_{count} transitions_": ["{count} trasdul","{count} trasdul","{count} trasdultan"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Níor aimsíodh an duine atá ag cur an rúin ar aghaidh.",
         "This amendment carries no replacement text.": "Níl aon téacs ionaid sa leasú seo.",
         "The passage this amendment replaces does not occur in the motion text.": "Níl an sliocht a gcuireann an leasú seo ina ionad le fáil i dtéacs an rúin.",
-        "Transcript not found.": "Níor aimsíodh an tras-scríbhinn."
+        "Transcript not found.": "Níor aimsíodh an tras-scríbhinn.",
+        "Amount": "Méid",
+        "Authority use": "Úsáid údaráis",
+        "The Nextcloud account that performed the act.": "An cuntas Nextcloud a rinne an gníomh.",
+        "The act key, as the asking app names it.": "Eochair an ghnímh, mar a ainmníonn an aip a iarrann é.",
+        "The amount in euro, when the act had one.": "An méid in euro, má bhí ceann ag an ngníomh.",
+        "The app the subject lives in.": "An aip ina bhfuil an t-ábhar.",
+        "The delegation that authorised the act.": "An tarmligean a cheadaigh an gníomh.",
+        "The id of the object acted on, in that app.": "Aitheantas an ruda ar a ndearnadh an gníomh, san aip sin.",
+        "When the act was performed.": "Cathain a rinneadh an gníomh.",
+        "Committee step": "Céim choiste",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Cuir an mhír ar chlár an chéad chruinnithe eile den choiste, agus cuir an sreabhadh ar sos go dtí go mbeidh cinneadh déanta ag an gcoiste.",
+        "Name the committee whose meeting decides this step.": "Ainmnigh an coiste a gcinneann a chruinniú an chéim seo.",
+        "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Níl féilire tascanna agat fós. Oscail an aip Féilire uair amháin agus bain triail eile as."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

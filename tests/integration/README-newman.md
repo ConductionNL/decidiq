@@ -144,3 +144,43 @@ closed}).
 The seeded object UUIDs — `govBodyId`, `participantId`, `meetingId`, `motionId`,
 `sohRoundId`, `fabRoundId`, `decisionId` — are **discovered at runtime** by the
 setup requests, so the suite is not pinned to specific seed UUIDs.
+
+## Route reach: `decidiq-api-read` and `decidiq-api-write-guards` (7 Dec 2026)
+
+Two generated collections call every one of decidiq's 249 own `/api` routes
+(before: 69 of 249 hit by a CI-run collection).
+
+- `decidiq-api-read`: every GET route as admin (status and body shape; a made-up
+  id asserts the 4xx error path), as a non-admin (403 on admin-only routes) and
+  anonymously (401/403 unless the route is public). OPTIONS routes: the CORS
+  preflight.
+- `decidiq-api-write-guards`: every POST, PUT and DELETE route. Anonymous and a
+  non-admin send an empty JSON body and must be refused where the route needs
+  it; the admin call is made only where the route takes an id, with a made-up
+  one, and asserts the error path. No admin write that could succeed is sent.
+- `00 setup` creates the non-admin `newman-reach-user` and app passwords; `99
+  teardown` revokes them. Nothing depends on demo data.
+
+`ApiContractMiddleware::afterException` now answers an unknown OpenRegister
+object (`DoesNotExistException`) on the API with 404 instead of Nextcloud's HTML
+500 page: that took the routes answering 500 to a made-up id from 111 calls to
+34.
+
+The last 34 calls that still answered 500 (part 2, 7 Dec 2026) now take their
+error path, and their admin and non-admin calls are back in the collections:
+
+- `SystemObjectStore::read`, `ProcessTemplateService::get` and
+  `ClosedAgendaItemNumbers::authorizeMeetingRead` answer an unknown id as
+  missing (OpenRegister throws instead of returning null), so the services reach
+  their own 404.
+- The catch-alls in nine controllers and `MinutesResponder` let
+  `DoesNotExistException` through to `ApiContractMiddleware` (404) instead of
+  turning it into a 500 (or a 400).
+- A missing process template is 404 on update and delete (was 409).
+- A broadcast action checks the broadcast exists before the streaming
+  connection: an unknown broadcast is 404, not 409.
+- `POST /api/action-items` for a user without a task calendar answers 409 with
+  what to do, not 500.
+
+No call in `decidiq-api-read` or `decidiq-api-write-guards` answers 500 on a
+clean instance.

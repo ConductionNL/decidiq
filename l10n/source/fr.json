@@ -1081,6 +1081,10 @@
             "{count} état",
             "{count} états"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} décision",
+            "{count} décisions"
+        ],
         "{count} state": "{count} état",
         "{count} states": "{count} états",
         "_{count} transition_::_{count} transitions_": [
@@ -5013,7 +5017,21 @@
         "The person forwarding the motion was not found.": "La personne qui transmet la motion est introuvable.",
         "This amendment carries no replacement text.": "Cet amendement ne contient aucun texte de remplacement.",
         "The passage this amendment replaces does not occur in the motion text.": "Le passage que cet amendement remplace ne figure pas dans le texte de la motion.",
-        "Transcript not found.": "Transcription introuvable."
+        "Transcript not found.": "Transcription introuvable.",
+        "Amount": "Montant",
+        "Authority use": "Utilisation d'une compétence",
+        "The Nextcloud account that performed the act.": "Le compte Nextcloud qui a accompli l'acte.",
+        "The act key, as the asking app names it.": "La clé de l'acte, telle que l'application demandeuse la nomme.",
+        "The amount in euro, when the act had one.": "Le montant en euros, si l'acte en avait un.",
+        "The app the subject lives in.": "L'application dans laquelle se trouve le sujet.",
+        "The delegation that authorised the act.": "La délégation qui a autorisé l'acte.",
+        "The id of the object acted on, in that app.": "L'identifiant de l'objet concerné, dans cette application.",
+        "When the act was performed.": "Quand l'acte a été accompli.",
+        "Committee step": "Étape de commission",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Inscrire le point à la prochaine réunion de la commission et suspendre le flux jusqu'à ce que la commission ait décidé.",
+        "Name the committee whose meeting decides this step.": "Indiquez la commission dont la réunion décide de cette étape.",
+        "Name the key the committee's outcome is written under.": "Indiquez la clé sous laquelle le résultat de la commission est enregistré.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Vous n'avez pas encore de calendrier de tâches. Ouvrez une fois l'application Agenda et réessayez."
     },
     "plurals": null
 }

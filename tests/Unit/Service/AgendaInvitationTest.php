@@ -249,6 +249,17 @@ class AgendaInvitationTest extends TestCase {
 	}//end testAPublishedAgendaOfAPublicMeetingIsEligible()
 
 	/**
+	 * A title that is not valid UTF-8 is still folded at 75 octets, byte by byte.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidUtf8TitleIsFoldedByByte(): void {
+		$ics = (new AgendaInvitation())->calendarFile(meetingId: self::MEETING, meeting: ['title' => str_repeat("\xB1", 100)], itemTitles: []);
+
+		self::assertStringContainsString('SUMMARY:' . str_repeat("\xB1", 67) . "\r\n " . str_repeat("\xB1", 33) . "\r\n", $ics);
+	}//end testAnInvalidUtf8TitleIsFoldedByByte()
+
+	/**
 	 * The calendar file is RFC 5545: CRLF lines of at most 75 octets, text
 	 * escaped, one event with the meeting's times in UTC.
 	 *

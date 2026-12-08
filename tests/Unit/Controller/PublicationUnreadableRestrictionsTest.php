@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Controller\PublicationController
  * @uses \OCA\Decidiq\Controller\PublicationRecordChange
  * @uses \OCA\Decidiq\Controller\PublicationSource
+ * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */

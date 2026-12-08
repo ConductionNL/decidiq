@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "Odesláno {sent}, selhalo {failed}, čeká {pending}",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stav","{count} stavy","{count} stavů"],
+        "_{count} decision_::_{count} decisions_": ["{count} rozhodnutí","{count} rozhodnutí","{count} rozhodnutí"],
         "{count} state": "{count} stav",
         "{count} states": "{count} stavů",
         "_{count} transition_::_{count} transitions_": ["{count} přechod","{count} přechody","{count} přechodů"],
@@ -4933,7 +4934,21 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Jak kola skončila a jak padly hlasy.",
         "Where meetings stand, how they are held, and who turned up.": "V jakém stavu jsou schůze, jak se konají a kdo přišel.",
         "Who spoke, for how long, and how engaged the room was.": "Kdo mluvil, jak dlouho a jak zapojený byl sál.",
-        "Transcript not found.": "Přepis nebyl nalezen."
+        "Transcript not found.": "Přepis nebyl nalezen.",
+        "Amount": "Částka",
+        "Authority use": "Použití oprávnění",
+        "The Nextcloud account that performed the act.": "Účet Nextcloud, který úkon provedl.",
+        "The act key, as the asking app names it.": "Klíč úkonu, jak jej nazývá dotazující se aplikace.",
+        "The amount in euro, when the act had one.": "Částka v eurech, pokud úkon nějakou měl.",
+        "The app the subject lives in.": "Aplikace, ve které se předmět nachází.",
+        "The delegation that authorised the act.": "Pověření, které úkon povolilo.",
+        "The id of the object acted on, in that app.": "ID objektu, kterého se úkon týkal, v dané aplikaci.",
+        "When the act was performed.": "Kdy byl úkon proveden.",
+        "Committee step": "Krok komise",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zařaďte bod na příští schůzi komise a pozastavte tok, dokud komise nerozhodne.",
+        "Name the committee whose meeting decides this step.": "Uveďte komisi, jejíž schůze o tomto kroku rozhoduje.",
+        "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Zatím nemáte kalendář úkolů. Jednou otevřete aplikaci Kalendář a zkuste to znovu."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

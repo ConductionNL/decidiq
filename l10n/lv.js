@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} sanāksme(-es) pārsniedza paredzēto laiku",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stāvokļu","{count} stāvoklis","{count} stāvokļi"],
+        "_{count} decision_::_{count} decisions_": ["{count} lēmumu","{count} lēmums","{count} lēmumi"],
         "{count} state": "{count} stāvoklis",
         "{count} states": "{count} stāvokļi",
         "_{count} transition_::_{count} transitions_": ["{count} pāreju","{count} pāreja","{count} pārejas"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personu, kas pārsūta priekšlikumu, neizdevās atrast.",
         "This amendment carries no replacement text.": "Šajā grozījumā nav aizstājējteksta.",
         "The passage this amendment replaces does not occur in the motion text.": "Fragments, ko šis grozījums aizstāj, priekšlikuma tekstā nav atrodams.",
-        "Transcript not found.": "Atšifrējums nav atrasts."
+        "Transcript not found.": "Atšifrējums nav atrasts.",
+        "Amount": "Summa",
+        "Authority use": "Pilnvaru izmantošana",
+        "The Nextcloud account that performed the act.": "Nextcloud konts, kas veica darbību.",
+        "The act key, as the asking app names it.": "Darbības atslēga, kā to nosauc vaicājošā lietotne.",
+        "The amount in euro, when the act had one.": "Summa eiro, ja darbībai tāda bija.",
+        "The app the subject lives in.": "Lietotne, kurā atrodas priekšmets.",
+        "The delegation that authorised the act.": "Deleģējums, kas atļāva darbību.",
+        "The id of the object acted on, in that app.": "Objekta, uz kuru attiecās darbība, ID šajā lietotnē.",
+        "When the act was performed.": "Kad darbība tika veikta.",
+        "Committee step": "Komitejas solis",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Iekļaujiet jautājumu komitejas nākamās sēdes darba kārtībā un apturiet plūsmu, līdz komiteja ir izlēmusi.",
+        "Name the committee whose meeting decides this step.": "Norādiet komiteju, kuras sēde lemj par šo soli.",
+        "Name the key the committee's outcome is written under.": "Norādiet atslēgu, ar kuru tiek ierakstīts komitejas lēmums.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Jums vēl nav uzdevumu kalendāra. Vienreiz atveriet lietotni Kalendārs un mēģiniet vēlreiz."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

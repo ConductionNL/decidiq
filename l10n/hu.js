@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} ülés túllépte az ütemezett időt",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} állapot","{count} állapot"],
+        "_{count} decision_::_{count} decisions_": ["{count} határozat","{count} határozat"],
         "{count} state": "{count} állapot",
         "{count} states": "{count} állapot",
         "_{count} transition_::_{count} transitions_": ["{count} átmenet","{count} átmenet"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Az indítványt továbbító személy nem található.",
         "This amendment carries no replacement text.": "Ez a módosító javaslat nem tartalmaz helyettesítő szöveget.",
         "The passage this amendment replaces does not occur in the motion text.": "Az a szakasz, amelyet ez a módosító javaslat helyettesít, nem szerepel az indítvány szövegében.",
-        "Transcript not found.": "Az átirat nem található."
+        "Transcript not found.": "Az átirat nem található.",
+        "Amount": "Összeg",
+        "Authority use": "Hatáskör használata",
+        "The Nextcloud account that performed the act.": "A műveletet végrehajtó Nextcloud-fiók.",
+        "The act key, as the asking app names it.": "A művelet kulcsa, ahogy a kérdező alkalmazás nevezi.",
+        "The amount in euro, when the act had one.": "Az összeg euróban, ha a műveletnek volt ilyen.",
+        "The app the subject lives in.": "Az alkalmazás, amelyben a tárgy található.",
+        "The delegation that authorised the act.": "A műveletet engedélyező átruházás.",
+        "The id of the object acted on, in that app.": "A művelet tárgyát képező objektum azonosítója abban az alkalmazásban.",
+        "When the act was performed.": "Mikor hajtották végre a műveletet.",
+        "Committee step": "Bizottsági lépés",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vegye fel a pontot a bizottság következő ülésére, és szüneteltesse a folyamatot, amíg a bizottság nem döntött.",
+        "Name the committee whose meeting decides this step.": "Adja meg a bizottságot, amelynek ülése dönt erről a lépésről.",
+        "Name the key the committee's outcome is written under.": "Adja meg a kulcsot, amely alá a bizottság döntése kerül.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Még nincs feladatnaptára. Nyissa meg egyszer a Naptár alkalmazást, és próbálja újra."
     },
     "nplurals=2; plural=(n != 1);"
 )

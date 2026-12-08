@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * Regular publish passes null; a confirmed shortened notice passes its reason; a refusal is 422.
  *
  * @covers \OCA\Decidiq\Controller\AgendaController
+ * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  */
 class AgendaPublishShortenedNoticeTest extends TestCase {
 

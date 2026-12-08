@@ -25,9 +25,8 @@ use OCA\Decidiq\Service\ApprovalFlowRoute;
 use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
-use OCA\Decidiq\Service\ApprovalActorResolver;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
-use OCA\Decidiq\Service\ApprovalStageActivator;
+use OCA\Decidiq\Service\ApprovalAbsences;
 use OCA\Decidiq\Service\NotificationPreferenceService;
 use DateTimeImmutable;
 use OCA\Decidiq\Service\RegisterObjectStore;
@@ -43,6 +42,11 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
  * @uses   \OCA\Decidiq\Service\ApprovalFlowRoute
  * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
+ * @uses   \OCA\Decidiq\Service\ApprovalAbsences
+ * @uses   \OCA\Decidiq\Service\ApprovalCommitteeStep
+ * @uses   \OCA\Decidiq\Service\ApprovalNomination
+ * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
+ * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */
@@ -89,7 +93,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 			$this->gateway,
 			$this->store,
 			new ApprovalFlowRoute(
-				absences: new ApprovalStageActivator(store: $this->store, resolver: new ApprovalActorResolver(), preferences: $this->preferences)
+				absences: new ApprovalAbsences(preferences: $this->preferences)
 			)
 		);
 	}//end starterWithAbsences()
@@ -271,7 +275,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnAgendaItemIsTheRunsSubjectAndGetsNoWrite(): void {
 		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
@@ -299,7 +303,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testASubjectGetsOnlyTheFieldsItsSchemaDeclaresRecorded(): void {
 		$motion = new ApprovalFlowSubject(register: 'decidiq', schema: 'motion', properties: ['approvalRun', 'approvalRouteStatus']);
@@ -318,7 +322,7 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function testAnotherAppsSubjectRunsInItsOwnRegister(): void {
 		$case = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);
@@ -330,4 +334,46 @@ class ApprovalRouteFlowStarterTest extends TestCase {
 
 		$this->starter->send(route: self::route(), request: ['subject' => 'c-1', 'subjectSchema' => 'case', 'subjectRegister' => 'dossiq']);
 	}//end testAnotherAppsSubjectRunsInItsOwnRegister()
+
+	/**
+	 * The refusal names an unknown open step generically, and a step without a label by its number.
+	 */
+	public function testTheRefusalNamesStepsWithoutALabel(): void {
+		$route = self::route();
+		$messages = [];
+		foreach ([0, 3] as $order) {
+			try {
+				$this->starter->refuseWhileOpen(['approvalRouteStatus' => 'running', 'approvalCurrentOrder' => $order], $route);
+				$this->fail('Expected a refusal');
+			} catch (RuntimeException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(
+			[
+				'This proposal is already on its route: a step is still open. It can be sent again once the route has concluded.',
+				'This proposal is already on its route: step 3 is still open. It can be sent again once the route has concluded.',
+			],
+			$messages
+		);
+	}//end testTheRefusalNamesStepsWithoutALabel()
+
+	/**
+	 * A first step without an order is recorded as step one.
+	 */
+	public function testAStepWithoutAnOrderCountsByPosition(): void {
+		$route = self::route();
+		unset($route['steps'][0]['order'], $route['steps'][1]['order']);
+		$this->store->method('findSubject')->willReturn(['id' => self::DECISION]);
+		$this->gateway->method('publishedFlowFor')->willReturn('flow-9');
+		$this->gateway->method('startRun')->willReturn('run-44');
+		$this->store->expects($this->once())->method('patch')->with(
+			'decision',
+			$this->callback(static fn (array $data): bool => $data['approvalCurrentOrder'] === 1),
+			self::DECISION
+		)->willReturn([]);
+
+		$this->assertSame('run-44', $this->starter->start($route, self::DECISION)['run']);
+	}//end testAStepWithoutAnOrderCountsByPosition()
 }//end class

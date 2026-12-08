@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "{sent} poslano, {failed} neuspješno, {pending} čeka",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stanje","{count} stanja","{count} stanja"],
+        "_{count} decision_::_{count} decisions_": ["{count} odluka","{count} odluke","{count} odluka"],
         "{count} state": "{count} stanje",
         "{count} states": "{count} stanja",
         "_{count} transition_::_{count} transitions_": ["{count} prelaz","{count} prelaza","{count} prelaza"],
@@ -4933,7 +4934,21 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Kako su krugovi završili i kako su pali glasovi.",
         "Where meetings stand, how they are held, and who turned up.": "Gdje su sjednice, kako se održavaju i ko se pojavio.",
         "Who spoke, for how long, and how engaged the room was.": "Ko je govorio, koliko dugo i koliko je prostorija bila angažovana.",
-        "Transcript not found.": "Transkript nije pronađen."
+        "Transcript not found.": "Transkript nije pronađen.",
+        "Amount": "Iznos",
+        "Authority use": "Korištenje ovlasti",
+        "The Nextcloud account that performed the act.": "Nextcloud račun koji je izvršio radnju.",
+        "The act key, as the asking app names it.": "Ključ radnje, kako ga naziva aplikacija koja pita.",
+        "The amount in euro, when the act had one.": "Iznos u eurima, ako ga je radnja imala.",
+        "The app the subject lives in.": "Aplikacija u kojoj se nalazi predmet.",
+        "The delegation that authorised the act.": "Delegiranje koje je dozvolilo radnju.",
+        "The id of the object acted on, in that app.": "ID objekta na koji se radnja odnosi, u toj aplikaciji.",
+        "When the act was performed.": "Kada je radnja izvršena.",
+        "Committee step": "Korak komisije",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite tačku na sljedeću sjednicu komisije i pauzirajte tok dok komisija ne odluči.",
+        "Name the committee whose meeting decides this step.": "Navedite komisiju čija sjednica odlučuje o ovom koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se upisuje ishod komisije.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Još nemate kalendar zadataka. Jednom otvorite aplikaciju Kalendar i pokušajte ponovo."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

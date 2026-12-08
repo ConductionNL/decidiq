@@ -149,6 +149,7 @@ class RegisterAuthorizationTest extends TestCase {
 		'Annotation'           => 'the annotation endpoints (document annotations)',
 		'ExternalIdentifier'   => 'SyncConflictService (NOTUBIZ/iBabs sync bindings)',
 		'SyncConflict'         => 'SyncConflictService (NOTUBIZ/iBabs sync conflicts)',
+		'AuthorityUse'         => 'AuthorityUseLog (append-only log of authority uses)',
 	];
 
 	/**
@@ -759,14 +760,14 @@ class RegisterAuthorizationTest extends TestCase {
 
 		// The count is the positive control: without it the loop above passes
 		// vacuously if the schemas move, are renamed, or stop being found at all.
-		// 16 restate the baseline writes, 12 are service owned, 1 is
+		// 16 restate the baseline writes, 15 are service owned, 1 is
 		// EvaluationResponse, 1 is PublicationSubscription, 8 are written by
 		// the secretariat (MandateRemuneration, PaperSummary, MeetingBroadcast,
 		// VotingGroup, MeetingPack, SpeakingRequest, SpeakingPolicy,
 		// ChangeRecommendation), 1 is ImplementationUpdate, 1 is RoomSystemMessage,
 		// 17 are retired. A different number means schemas gained or lost their own
 		// block, which changes which ones the register baseline governs.
-		$this->assertCount(expectedCount: 59, haystack: $blocks, message: 'Expected 59 schema-level authorization blocks.');
+		$this->assertCount(expectedCount: 60, haystack: $blocks, message: 'Expected 60 schema-level authorization blocks.');
 	}//end testEverySchemaBlockDeclaresItsWritesOnPurpose()
 
 	/**

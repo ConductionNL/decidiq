@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Service\SettingsService::shippedRegisterDescriptor
  * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  * @uses   \OCA\Decidiq\Service\AnyOfFieldsGuard
+ * @uses   \OCA\Decidiq\Service\SettingsService
  */
 class AuthorityDelegationRegisterTest extends TestCase {
 

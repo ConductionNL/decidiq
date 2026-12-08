@@ -132,6 +132,24 @@ class DossierDispositionControllerTest extends TestCase {
 	}//end testRefusalsAnswerTheirStatus()
 
 	/**
+	 * An unknown OpenRegister object is rethrown for the API middleware to answer.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectIsLeftToTheMiddleware(): void {
+		$missing     = new \OCP\AppFramework\Db\DoesNotExistException('no such dossier');
+		$disposition = $this->createMock(DossierDisposition::class);
+		$disposition->method('describe')->willThrowException($missing);
+
+		try {
+			$this->controller(disposition: $disposition)->show(id: 'd-404');
+			self::fail('The unknown object was answered by the controller');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			self::assertSame($missing, $e);
+		}
+	}//end testAnUnknownObjectIsLeftToTheMiddleware()
+
+	/**
 	 * Setting the category passes the body's trimmed category to the service
 	 * and answers the dossier; an unknown category is 422, no authority 403.
 	 *

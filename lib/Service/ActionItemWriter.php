@@ -35,6 +35,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\Contracts\ActionItemWriterInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Service\TaskService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -117,6 +118,8 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *                                   dueDate, taskStatus, description, plus any
 	 *                                   source relations to round-trip).
 	 *
+	 * @throws NoVtodoCalendarException When the user has no task calendar yet
+	 *
 	 * @return array<string, mixed>|null The created VTODO task array, or null on failure.
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-1.1
@@ -139,6 +142,9 @@ class ActionItemWriter implements ActionItemWriterInterface {
 				objectTitle: $title,
 				data: $data
 			);
+		} catch (NoVtodoCalendarException $e) {
+			// The caller has no task calendar yet: their precondition, not a failure.
+			throw $e;
 		} catch (Throwable $e) {
 			$this->logger->warning('ActionItemWriter::create failed: ' . $e->getMessage());
 			return null;

@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} ședință(e) au depășit timpul programat",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stare","{count} stări","{count} de stări"],
+        "_{count} decision_::_{count} decisions_": ["{count} decizie","{count} decizii","{count} de decizii"],
         "{count} state": "{count} stare",
         "{count} states": "{count} stări",
         "_{count} transition_::_{count} transitions_": ["{count} tranziție","{count} tranziții","{count} de tranziții"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Persoana care transmite moțiunea nu a fost găsită.",
         "This amendment carries no replacement text.": "Acest amendament nu conține text de înlocuire.",
         "The passage this amendment replaces does not occur in the motion text.": "Pasajul pe care îl înlocuiește acest amendament nu apare în textul moțiunii.",
-        "Transcript not found.": "Transcrierea nu a fost găsită."
+        "Transcript not found.": "Transcrierea nu a fost găsită.",
+        "Amount": "Sumă",
+        "Authority use": "Utilizarea unei competențe",
+        "The Nextcloud account that performed the act.": "Contul Nextcloud care a efectuat actul.",
+        "The act key, as the asking app names it.": "Cheia actului, așa cum o numește aplicația solicitantă.",
+        "The amount in euro, when the act had one.": "Suma în euro, dacă actul avea una.",
+        "The app the subject lives in.": "Aplicația în care se află subiectul.",
+        "The delegation that authorised the act.": "Delegarea care a autorizat actul.",
+        "The id of the object acted on, in that app.": "ID-ul obiectului vizat, în acea aplicație.",
+        "When the act was performed.": "Când a fost efectuat actul.",
+        "Committee step": "Pas de comisie",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Puneți punctul pe ordinea de zi a următoarei ședințe a comisiei și întrerupeți fluxul până când comisia a decis.",
+        "Name the committee whose meeting decides this step.": "Indicați comisia a cărei ședință decide acest pas.",
+        "Name the key the committee's outcome is written under.": "Indicați cheia sub care se scrie rezultatul comisiei.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Nu aveți încă un calendar de sarcini. Deschideți o dată aplicația Calendar și încercați din nou."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

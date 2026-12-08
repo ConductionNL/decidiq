@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} toplantı planlanan süreyi aştı",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} durum"],
+        "_{count} decision_::_{count} decisions_": ["{count} karar"],
         "{count} state": "{count} durum",
         "{count} states": "{count} durum",
         "_{count} transition_::_{count} transitions_": ["{count} geçiş"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Önergeyi ileten kişi bulunamadı.",
         "This amendment carries no replacement text.": "Bu değişiklik önergesi yerine geçecek bir metin içermiyor.",
         "The passage this amendment replaces does not occur in the motion text.": "Bu değişiklik önergesinin değiştirdiği bölüm önerge metninde geçmiyor.",
-        "Transcript not found.": "Döküm bulunamadı."
+        "Transcript not found.": "Döküm bulunamadı.",
+        "Amount": "Tutar",
+        "Authority use": "Yetki kullanımı",
+        "The Nextcloud account that performed the act.": "İşlemi gerçekleştiren Nextcloud hesabı.",
+        "The act key, as the asking app names it.": "Soran uygulamanın adlandırdığı şekliyle işlemin anahtarı.",
+        "The amount in euro, when the act had one.": "İşlemin bir tutarı varsa, avro cinsinden tutar.",
+        "The app the subject lives in.": "Konunun bulunduğu uygulama.",
+        "The delegation that authorised the act.": "İşleme izin veren yetki devri.",
+        "The id of the object acted on, in that app.": "İşlemin yapıldığı nesnenin o uygulamadaki kimliği.",
+        "When the act was performed.": "İşlemin ne zaman gerçekleştirildiği.",
+        "Committee step": "Komisyon adımı",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Maddeyi komisyonun bir sonraki toplantısına koyun ve komisyon karar verene kadar akışı duraklatın.",
+        "Name the committee whose meeting decides this step.": "Toplantısı bu adıma karar veren komisyonu belirtin.",
+        "Name the key the committee's outcome is written under.": "Komisyonun sonucunun altına yazıldığı anahtarı belirtin.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Henüz bir görev takviminiz yok. Takvim uygulamasını bir kez açın ve yeniden deneyin."
     },
     "nplurals=1; plural=0;"
 )

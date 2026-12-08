@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
+ * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
  */
@@ -131,6 +132,21 @@ class ApprovalRouteSavedListenerTest extends TestCase {
 		self::assertNull(self::guard()->refusal(['active' => false] + self::MANAGER_ROUTE));
 		self::assertNotNull(self::guard()->refusal(self::MANAGER_ROUTE));
 	}//end testAnInactiveRouteIsNotJudged()
+
+	/**
+	 * An event without an entity, or another event, is let through.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnEntityIsLetThrough(): void {
+		$empty = new ObjectCreatingEvent(null);
+		self::guard()->handle($empty);
+		self::assertFalse($empty->isPropagationStopped());
+
+		$other = new \OCP\EventDispatcher\Event();
+		self::guard()->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+	}//end testAnEventWithoutAnEntityIsLetThrough()
 
 	/**
 	 * Another schema's record is never judged.

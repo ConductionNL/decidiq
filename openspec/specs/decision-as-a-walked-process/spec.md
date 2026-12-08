@@ -41,49 +41,29 @@ Candidate C-decisions-1, `must`, one driven passer (request-tracker).
 ### Requirement: REQ-DWP-002 A step accepts a share of its approvers
 
 A route step SHALL carry `thresholdKind` (`all`, `count`, `share`) and
-`thresholdValue`. The step's outcome SHALL be computed from the actions
-recorded against it. Changing `thresholdKind` or `thresholdValue` SHALL
-recompute the outcome from those same actions and SHALL record the
-recomputation as an action with the old and the new threshold.
+`thresholdValue`. On a flow, `all` is the join of the steps that share an
+order: the order concludes when every one of them approved, and a rejection
+by any of them concludes the route as rejected. A route that declares
+`count` or `share` SHALL be refused when it is saved, naming the step and the
+missing OpenRegister feature ("threshold of some of the parallel steps",
+REQ-ARF-009), until OpenRegister offers a partial join; the recomputation of
+an outcome when the threshold changes comes with that feature.
 
-Candidate C-decisions-4, `should`, one driven passer (glpi).
+Candidate C-decisions-4, `should`, one driven passer (glpi). Narrowed by
+retire-the-stage-approval-engine: the partial threshold ran on the old stage
+engine, which is deleted (Ruben, 7 December 2026).
 
-#### Scenario: Lowering the threshold closes an open step
+#### Scenario: All of a parallel order is the join
 
-- **GIVEN** a step of five approvers with `share = 0.8` and three grants recorded
-- **WHEN** an administrator changes the share to `0.6`
-- **THEN** the step closes as granted
-- **AND** an action records the change from `0.8` to `0.6` and the actor who made it
+- **GIVEN** a route whose order 2 has two steps with `thresholdKind = all`
+- **WHEN** the route is compiled
+- **THEN** both steps' approvals lead to one join that waits for both before order 3
 
-#### Scenario: Raising the threshold reopens a closed step
+#### Scenario: A partial threshold is refused at save
 
-- **GIVEN** a step closed as granted at `share = 0.5` with three grants of five
-- **WHEN** the share is raised to `0.8`
-- **THEN** the step reopens and the subject is blocked again
-
-### Requirement: REQ-DWP-003 An approval goes stale when its basis changes
-
-A route step SHALL carry `approvalBasis`, a list of property paths on the
-subject. When any listed property changes after an action was granted, the
-system SHALL set that action to `withdrawn` with
-`withdrawnReason = basis-changed`, SHALL reopen the step, and SHALL notify
-the actor whose approval was withdrawn. An empty `approvalBasis` SHALL
-never withdraw an approval.
-
-Candidate C-decisions-10, `should`, two driven passers (forgejo, gitea).
-
-#### Scenario: Editing what was approved withdraws the approval
-
-- **GIVEN** a step with `approvalBasis = ["body", "attachments"]` and one grant
-- **WHEN** the subject's `body` is edited
-- **THEN** the grant becomes `withdrawn` with reason `basis-changed`
-- **AND** the step is open again
-
-#### Scenario: Editing outside the basis keeps the approval
-
-- **GIVEN** the same step and grant
-- **WHEN** the subject's `internalNote` is edited
-- **THEN** the grant is unchanged
+- **GIVEN** a step with `thresholdKind = share` and `thresholdValue = 0.6`
+- **WHEN** the secretary saves the route
+- **THEN** the save is refused and the refusal names the step and the missing threshold feature
 
 ### Requirement: REQ-DWP-004 Intake ends with an admissibility verdict
 

@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar
  * @uses   \OCA\Decidiq\Listener\Registrar\FilesEventRegistrar
  * @uses   \OCA\Decidiq\Listener\Registrar\TaskProcessingEventRegistrar
+ * @uses   \OCA\Decidiq\Support\FleetAppId
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
  */

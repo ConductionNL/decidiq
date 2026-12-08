@@ -315,6 +315,28 @@ class VotingBehaviourControllerTest extends TestCase {
 	}//end testGetStatsAdminCanAccessOtherParticipantStats()
 
 	/**
+	 * getStats() answers 400 with the service's message when it refuses an argument.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsInvalidArgumentReturns400(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(true);
+		$this->objectService->method('find')->willReturn(null);
+
+		$this->behaviourService
+			->expects($this->once())
+			->method('getStats')
+			->with(participantId: 'p-9', governanceBodyId: 'gb1')
+			->willThrowException(new \InvalidArgumentException('governanceBodyId is not a body'));
+
+		$result = $this->controller->getStats(participantId: 'p-9', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		self::assertSame(['message' => 'governanceBodyId is not a body'], $result->getData());
+
+	}//end testGetStatsInvalidArgumentReturns400()
+
+	/**
 	 * getStats() returns 403 when participant UUID cannot be resolved and caller is not admin.
 	 *
 	 * If the participant object doesn't exist, $isOwnStats stays false → non-admin gets 403.

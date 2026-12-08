@@ -94,6 +94,34 @@ class ParticipationResponderTest extends TestCase {
 	}//end testCitizenActionMapsTheRefusal()
 
 	/**
+	 * A staff action is refused 401 without a user and 403 for a non-staff
+	 * user, translated, and the operation never runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public function testAStaffActionIsRefusedWithoutStaffAuthority(): void {
+		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard->method('currentUid')->willReturnOnConsecutiveCalls(null, 'bob');
+		$guard->method('isStaff')->willReturn(false);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
+		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
+		$operation = static function (): array {
+			throw new \LogicException('The operation ran without staff authority');
+		};
+
+		$anonymous = $responder->staffAction(operation: $operation);
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+		self::assertSame(['message' => 'Unauthorized'], $anonymous->getData());
+
+		$citizen = $responder->staffAction(operation: $operation);
+		self::assertSame(Http::STATUS_FORBIDDEN, $citizen->getStatus());
+		self::assertSame(['message' => 'NL:Governance-body authority required'], $citizen->getData());
+	}//end testAStaffActionIsRefusedWithoutStaffAuthority()
+
+	/**
 	 * A failure that is not a refusal never relays its own text: a staff
 	 * action whose service hits an unexpected error answers 409 with a fixed
 	 * sentence in the reader's language.

@@ -194,6 +194,7 @@ import Close from 'vue-material-design-icons/Close.vue'
 import Signature from 'vue-material-design-icons/Signature.vue'
 import {
 	completeStepTask,
+	grantingOutcome,
 	holdRoute,
 	isCurrentActor,
 	isOverdue,
@@ -309,7 +310,7 @@ export default {
 			return String(this.schema || this.integrationContext.schema || '')
 		},
 
-		/** @spec openspec/changes/retire-the-stage-approval-engine/tasks.md */
+		/** @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md */
 		hostRegister() {
 			return String(this.register || this.integrationContext.register || '')
 		},
@@ -568,16 +569,22 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				if (this.current.task) {
+				// The button grants or rejects; on a step that runs as a flow the
+				// granting verb is the step's own stage type's (advised, endorsed, approved).
+				const outcome =
+					this.current.task && verb === 'approved'
+						? grantingOutcome(this.current)
+						: verb
+				if (this.current.task && !forAssignee) {
 					// A step on a flow is its task: completing it is the act,
 					// and OpenRegister refuses anybody the task does not name.
-					await completeStepTask(this.current.task, verb, this.reason)
+					await completeStepTask(this.current.task, outcome, this.reason)
 				} else {
 					await recordAction({
 						subject: this.hostObjectId,
 						subjectSchema: this.hostSchema,
 						step: Number(this.current.sequence || 0),
-						action: verb,
+						action: outcome,
 						comment: this.reason,
 						...(forAssignee && this.mandate
 							? {

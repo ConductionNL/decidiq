@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Decidiq\Service\AgendaRules
  * @uses   \OCA\Decidiq\Service\AgendaInvitation
  * @uses   \OCA\Decidiq\Service\ShortenedNoticeService
+ * @uses   \OCA\Decidiq\Service\DateValueParser
  */
 class AgendaShortenedNoticeTest extends TestCase {
 
@@ -67,11 +68,12 @@ class AgendaShortenedNoticeTest extends TestCase {
 	/**
 	 * The agenda service over an emergency board meeting 72 hours out (floor 48 hours).
 	 *
-	 * @param array<string, mixed> $meeting Overrides on the meeting.
+	 * @param array<string, mixed> $meeting    Overrides on the meeting.
+	 * @param bool                 $withNotice Whether the shortened-notice service is wired.
 	 *
 	 * @return AgendaService
 	 */
-	private function service(array $meeting = []): AgendaService {
+	private function service(array $meeting = [], bool $withNotice = true): AgendaService {
 		$meetingData = array_merge(
 			['title' => 'Spoedvergadering', 'meetingType' => 'extraordinary', 'governanceBody' => 'body-board', 'scheduledDate' => '2026-06-04T10:00:00+00:00', 'lifecycle' => 'scheduled'],
 			$meeting
@@ -112,7 +114,7 @@ class AgendaShortenedNoticeTest extends TestCase {
 			logger: $logger,
 			participantResolver: $resolver,
 			eventRecorder: $this->createMock(PublicationEventRecorder::class),
-			shortenedNotice: new ShortenedNoticeService(objectService: $objectService, templates: $templates, timeFactory: $time),
+			shortenedNotice: ($withNotice === true ? new ShortenedNoticeService(objectService: $objectService, templates: $templates, timeFactory: $time) : null),
 		);
 	}//end service()
 
@@ -162,6 +164,23 @@ class AgendaShortenedNoticeTest extends TestCase {
 		$this->assertSame([], $this->saved);
 		$this->assertSame([], $this->notified);
 	}//end testBelowTheFloorNothingIsSentOrSaved()
+
+	/**
+	 * Without the shortened-notice service a deviation is refused before anything is sent or saved.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheShortenedNoticeServiceADeviationIsRefused(): void {
+		try {
+			$this->service(withNotice: false)->publishAgenda('meet-1', 'Spoed');
+			$this->fail('expected a refusal without the shortened-notice service');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('A shortened notice is not available.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->saved);
+		$this->assertSame([], $this->notified);
+	}//end testWithoutTheShortenedNoticeServiceADeviationIsRefused()
 
 	/**
 	 * A regular convocation records no deviation fields.

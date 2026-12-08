@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Decidiq\Listener\ChecklistSaveListener
  * @covers \OCA\Decidiq\Service\ChecklistProgress
+ * @uses   \OCA\Decidiq\Service\SettingsService
+ * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md#requirement-req-mob-003-declarative-traject-lifecycle
  */

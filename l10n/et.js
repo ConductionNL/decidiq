@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} koosolek(ut) ületas planeeritud aja",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} olek","{count} olekut"],
+        "_{count} decision_::_{count} decisions_": ["{count} otsus","{count} otsust"],
         "{count} state": "{count} olek",
         "{count} states": "{count} olekut",
         "_{count} transition_::_{count} transitions_": ["{count} üleminek","{count} üleminekut"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Ettepanekut edastavat isikut ei leitud.",
         "This amendment carries no replacement text.": "See muudatusettepanek ei sisalda asendusteksti.",
         "The passage this amendment replaces does not occur in the motion text.": "Lõiku, mille see muudatusettepanek asendab, ettepaneku tekstis ei esine.",
-        "Transcript not found.": "Transkriptsiooni ei leitud."
+        "Transcript not found.": "Transkriptsiooni ei leitud.",
+        "Amount": "Summa",
+        "Authority use": "Volituse kasutamine",
+        "The Nextcloud account that performed the act.": "Nextcloudi konto, mis toimingu tegi.",
+        "The act key, as the asking app names it.": "Toimingu võti, nagu küsiv rakendus seda nimetab.",
+        "The amount in euro, when the act had one.": "Summa eurodes, kui toimingul see oli.",
+        "The app the subject lives in.": "Rakendus, milles teema asub.",
+        "The delegation that authorised the act.": "Delegeerimine, mis toimingu lubas.",
+        "The id of the object acted on, in that app.": "Toimingu objekti ID selles rakenduses.",
+        "When the act was performed.": "Millal toiming tehti.",
+        "Committee step": "Komisjoni samm",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Pane punkt komisjoni järgmise koosoleku päevakorda ja peata voog, kuni komisjon on otsustanud.",
+        "Name the committee whose meeting decides this step.": "Märgi komisjon, kelle koosolek selle sammu üle otsustab.",
+        "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Teil pole veel ülesannete kalendrit. Avage korra rakendus Kalender ja proovige uuesti."
     },
     "nplurals=2; plural=(n != 1);"
 )

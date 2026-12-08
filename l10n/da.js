@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} møde(r) overskred den planlagte tid",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tilstand","{count} tilstande"],
+        "_{count} decision_::_{count} decisions_": ["{count} beslutning","{count} beslutninger"],
         "{count} state": "{count} tilstand",
         "{count} states": "{count} tilstande",
         "_{count} transition_::_{count} transitions_": ["{count} overgang","{count} overgange"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personen, der videresender forslaget, blev ikke fundet.",
         "This amendment carries no replacement text.": "Dette ændringsforslag indeholder ingen erstatningstekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Den passage, som dette ændringsforslag erstatter, forekommer ikke i forslagets tekst.",
-        "Transcript not found.": "Transskriptionen blev ikke fundet."
+        "Transcript not found.": "Transskriptionen blev ikke fundet.",
+        "Amount": "Beløb",
+        "Authority use": "Brug af en beføjelse",
+        "The Nextcloud account that performed the act.": "Den Nextcloud-konto, der udførte handlingen.",
+        "The act key, as the asking app names it.": "Handlingens nøgle, som den anmodende app kalder den.",
+        "The amount in euro, when the act had one.": "Beløbet i euro, hvis handlingen havde et.",
+        "The app the subject lives in.": "Den app, emnet findes i.",
+        "The delegation that authorised the act.": "Den delegation, der tillod handlingen.",
+        "The id of the object acted on, in that app.": "Id'et på det objekt, der blev handlet på, i den app.",
+        "When the act was performed.": "Hvornår handlingen blev udført.",
+        "Committee step": "Udvalgstrin",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sæt punktet på udvalgets næste møde, og sæt flowet på pause, indtil udvalget har besluttet.",
+        "Name the committee whose meeting decides this step.": "Angiv det udvalg, hvis møde afgør dette trin.",
+        "Name the key the committee's outcome is written under.": "Angiv den nøgle, som udvalgets udfald skrives under.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har endnu ingen opgavekalender. Åbn appen Kalender én gang, og prøv igen."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Decidiq\Listener\PlannedAgendaTrackGuardListener
  * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
  * @uses \OCA\Decidiq\Listener\EntityPayloadReader
+ * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
 class PlannedAgendaTrackGuardListenerTest extends TestCase {
 

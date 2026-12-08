@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} Sitzung(en) haben die geplante Zeit überschritten",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} Zustand","{count} Zustände"],
+        "_{count} decision_::_{count} decisions_": ["{count} Beschluss","{count} Beschlüsse"],
         "{count} state": "{count} Zustand",
         "{count} states": "{count} Zustände",
         "_{count} transition_::_{count} transitions_": ["{count} Übergang","{count} Übergänge"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Die Person, die den Antrag weiterleitet, wurde nicht gefunden.",
         "This amendment carries no replacement text.": "Dieser Änderungsantrag enthält keinen Ersatztext.",
         "The passage this amendment replaces does not occur in the motion text.": "Die Passage, die dieser Änderungsantrag ersetzt, kommt im Text des Antrags nicht vor.",
-        "Transcript not found.": "Transkript nicht gefunden."
+        "Transcript not found.": "Transkript nicht gefunden.",
+        "Amount": "Betrag",
+        "Authority use": "Nutzung einer Befugnis",
+        "The Nextcloud account that performed the act.": "Das Nextcloud-Konto, das die Handlung vorgenommen hat.",
+        "The act key, as the asking app names it.": "Der Schlüssel der Handlung, wie die anfragende App sie nennt.",
+        "The amount in euro, when the act had one.": "Der Betrag in Euro, falls die Handlung einen hatte.",
+        "The app the subject lives in.": "Die App, in der sich der Gegenstand befindet.",
+        "The delegation that authorised the act.": "Die Übertragung, die die Handlung erlaubt hat.",
+        "The id of the object acted on, in that app.": "Die ID des Objekts, auf das sich die Handlung bezog, in dieser App.",
+        "When the act was performed.": "Wann die Handlung vorgenommen wurde.",
+        "Committee step": "Ausschussschritt",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Den Punkt auf die nächste Sitzung des Ausschusses setzen und den Ablauf anhalten, bis der Ausschuss entschieden hat.",
+        "Name the committee whose meeting decides this step.": "Geben Sie den Ausschuss an, dessen Sitzung über diesen Schritt entscheidet.",
+        "Name the key the committee's outcome is written under.": "Geben Sie den Schlüssel an, unter dem das Ergebnis des Ausschusses gespeichert wird.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Sie haben noch keinen Aufgabenkalender. Öffnen Sie einmal die App Kalender und versuchen Sie es erneut."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -26,6 +26,7 @@ use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Service\PublicationService;
 use OCA\Decidiq\Service\PublicationStaffGuard;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -213,4 +214,28 @@ class PublicationControllerResponsesTest extends TestCase {
 		};
 		$this->assertSame([201, ['id' => 'r-2']], $this->answer($this->controller([], $ok)->rectify('r-1')));
 	}//end testRectifyAnswers()
+
+	/**
+	 * An unknown OpenRegister object is not answered here: publish, withdraw
+	 * and rectify hand the DoesNotExistException on to the middleware.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectIsLeftToTheMiddleware(): void {
+		$calls = [
+			'publish' => fn (PublicationController $c) => $c->publish(),
+			'withdraw' => fn (PublicationController $c) => $c->withdraw('r-1'),
+			'rectify' => fn (PublicationController $c) => $c->rectify('r-1'),
+		];
+		$params = ['sourceType' => 'decision', 'sourceId' => 'd-1', 'reason' => 'Verkeerd document'];
+		foreach ($calls as $method => $call) {
+			$missing = new DoesNotExistException('no such object');
+			try {
+				$call($this->controller($params, $this->throwing($method, $missing)));
+				$this->fail($method . ' answered instead of rethrowing');
+			} catch (DoesNotExistException $e) {
+				$this->assertSame($missing, $e, $method);
+			}
+		}
+	}//end testAnUnknownObjectIsLeftToTheMiddleware()
 }//end class

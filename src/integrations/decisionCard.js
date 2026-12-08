@@ -176,7 +176,7 @@ export async function listDecisionStages(decisionId) {
  *
  * @param {Array<object>} steps The rows listRouteSteps() gives.
  * @return {Array<object>} The stage rows.
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 export function stagesFromRunSteps(steps) {
 	return routeFromSteps(steps).stages.map((stage) => {

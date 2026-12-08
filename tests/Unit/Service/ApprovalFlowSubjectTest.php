@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Decidiq\Service\ApprovalFlowSubject
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 class ApprovalFlowSubjectTest extends TestCase {
 
@@ -74,4 +74,18 @@ class ApprovalFlowSubjectTest extends TestCase {
 		$this->assertSame(expected: [], actual: $none->writable(values: $values));
 		$this->assertSame(expected: $values, actual: (new ApprovalFlowSubject())->writable(values: $values));
 	}//end testWritableKeepsOnlyDeclaredFields()
+
+	/**
+	 * A subject declaring no route field gets a pass-through merge node instead of a write.
+	 *
+	 * @return void
+	 */
+	public function testASubjectWithoutRouteFieldsGetsAPassThroughNode(): void {
+		$none = new ApprovalFlowSubject(register: 'a', schema: 'b', properties: []);
+
+		$this->assertSame(
+			expected: ['id' => 'write-1', 'type' => \OCA\Decidiq\Service\ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []],
+			actual: $none->routeWriteNode(id: 'write-1', values: ['approvalRouteStatus' => 'running'])
+		);
+	}//end testASubjectWithoutRouteFieldsGetsAPassThroughNode()
 }//end class

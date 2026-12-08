@@ -49,6 +49,12 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	private const TASK_MAPPER     = 'OCA\\OpenRegister\\Db\\TaskMapper';
 	private const RUN_MAPPER      = 'OCA\\OpenRegister\\Db\\FlowRunMapper';
 	private const FLOW_MAPPER     = 'OCA\\OpenRegister\\Db\\FlowMapper';
+	private const COMPLETION      = 'OCA\\OpenRegister\\Service\\Task\\TaskFormCompletionInterface';
+	private const COMPLETION_REQ  = 'OCA\\OpenRegister\\Service\\Task\\FormCompletionRequest';
+	private const TASK_ANSWER     = 'OCA\\OpenRegister\\Service\\Task\\TaskAnswer';
+	private const TASK_SERVICE    = 'OCA\\OpenRegister\\Service\\Task\\TaskServiceInterface';
+	private const TASK_ACTOR_REF  = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\TaskActorRef';
+	private const TASK_DELEGATION = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\TaskDelegation';
 
 	/**
 	 * The run states this gateway reads back from its first pass.
@@ -120,7 +126,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @throws RuntimeException When OpenRegister refuses the run or its first pass fails.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
 	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string {
@@ -156,7 +162,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @return ApprovalFlowSubject The subject.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
 	public function subjectOf(string $register, string $schema): ApprovalFlowSubject {
@@ -180,7 +186,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @return list<array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}> The open tasks.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
 	public function openRouteTasksOn(string $subject): array {
@@ -205,7 +211,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @return list<array<string, mixed>> The tasks.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
 	public function routeTasksOn(string $subject): array {
@@ -244,11 +250,100 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				'comment'   => (string)$task->getComment(),
 				'lapsed'    => ((array)($task->getMetadata() ?? []))['timedOut'] ?? false,
 				'createdAt' => self::moment(value: $task->getCreated()),
+				'candidates' => array_values(array_map('strval', (array)($task->getCandidateUsers() ?? []))),
+				'outcomes'  => array_values(array_map('strval', (array)(((array)($task->getMetadata() ?? []))['outcomes'] ?? []))),
 			];
 		}//end foreach
 
-		return $rows;
+		return array_merge($rows, $this->waitingWithoutTask(subject: $subject, rows: $rows));
 	}//end routeTasksOn()
+
+	/**
+	 * The steps an approval run waits on that have no task: a committee step waits on a meeting, not a person.
+	 *
+	 * Read from the subject's active approval runs: every step node holding a
+	 * token with no open task of that run is a step still waiting, in the shape
+	 * of a task row with an empty `uuid` and `waitingOn: committee`, and the
+	 * agenda item the step put the subject on, when it has one.
+	 *
+	 * @param string                     $subject The subject's uuid.
+	 * @param list<array<string, mixed>> $rows    The task rows already read.
+	 *
+	 * @return list<array<string, mixed>> The waiting steps.
+	 */
+	private function waitingWithoutTask(string $subject, array $rows): array {
+		$scopeClass = 'OCA\\OpenRegister\\Db\\FlowRunSubjectScope';
+		if (class_exists($scopeClass) === false) {
+			return [];
+		}
+
+		$openNodes = [];
+		foreach ($rows as $row) {
+			if ($row['terminal'] === false) {
+				$openNodes[$row['run'].'|'.$row['node']] = true;
+			}
+		}
+
+		$waiting = [];
+		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
+			$runId = (string)$run->getUuid();
+			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
+			if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
+				continue;
+			}
+
+			$labels = [];
+			foreach ((array)($flow->getNodes() ?? []) as $node) {
+				$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
+			}
+
+			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
+			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
+				$node = (string)$node;
+				if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
+					continue;
+				}
+
+				$waiting[] = [
+					'uuid'       => '',
+					'run'        => $runId,
+					'flow'       => (string)$flow->getName(),
+					'node'       => $node,
+					'title'      => ($labels[$node] ?? ''),
+					'assignee'   => '',
+					'dueAt'      => '',
+					'terminal'   => false,
+					'outcome'    => '',
+					'decidedBy'  => '',
+					'decidedAt'  => '',
+					'comment'    => '',
+					'lapsed'     => false,
+					'createdAt'  => '',
+					'candidates' => [],
+					'outcomes'   => [],
+					'waitingOn'  => 'committee',
+					'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
+				];
+			}//end foreach
+		}//end foreach
+
+		return $waiting;
+	}//end waitingWithoutTask()
+
+	/**
+	 * A run's flow entity, or null when it is gone.
+	 *
+	 * @param string $flowId The flow's uuid.
+	 *
+	 * @return object|null The flow.
+	 */
+	private function flowOfRun(string $flowId): ?object {
+		try {
+			return $this->service(name: self::FLOW_MAPPER)->findByUuid($flowId);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+	}//end flowOfRun()
 
 	/**
 	 * The subject of an approval-route run, or null for any other run.
@@ -257,7 +352,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @return array{subject: string, schema: string, flow: string}|null The run's subject, its schema and its flow's name.
 	 *
-	 * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
 	public function approvalRunSubject(string $run): ?array {
@@ -278,6 +373,66 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		return ['subject' => $subject, 'schema' => (string)$found->getSubjectSchema(), 'flow' => $flow];
 	}//end approvalRunSubject()
+
+	/**
+	 * Complete a step task as a named person, the way the task inbox completes it.
+	 *
+	 * @param string               $task    The task's uuid.
+	 * @param string               $outcome The outcome.
+	 * @param string               $comment The reason.
+	 * @param array<string, mixed> $answers Form answers, such as `returnToStep`.
+	 * @param string               $actor   Who completes it.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the completion.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function completeTask(string $task, string $outcome, string $comment, array $answers, string $actor): void {
+		$answerClass  = $this->optionsClass(name: self::TASK_ANSWER);
+		$requestClass = $this->optionsClass(name: self::COMPLETION_REQ);
+
+		$comment = trim($comment);
+		if ($comment === '') {
+			$comment = null;
+		}
+
+		$this->service(name: self::COMPLETION)->complete(
+			new $requestClass(
+				uuid: $task,
+				answer: new $answerClass(outcome: $outcome, resultText: null, comment: $comment),
+				data: $answers
+			),
+			$actor
+		);
+	}//end completeTask()
+
+	/**
+	 * Hand a step task to a mandated delegate, in the name of the person it waits on.
+	 *
+	 * @param string $task     The task's uuid.
+	 * @param string $delegate Who signs under the mandate.
+	 * @param string $mandate  The mandate reference relied on.
+	 * @param string $assignee The person the task waits on.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the delegation.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	#[Override]
+	public function delegateTask(string $task, string $delegate, string $mandate, string $assignee): void {
+		$refClass        = $this->optionsClass(name: self::TASK_ACTOR_REF);
+		$delegationClass = $this->optionsClass(name: self::TASK_DELEGATION);
+
+		$this->service(name: self::TASK_SERVICE)->delegate(
+			new $refClass(uuid: $task, actor: $assignee),
+			new $delegationClass(delegate: $delegate, mandate: $mandate)
+		);
+	}//end delegateTask()
 
 	/**
 	 * A task's moment as ISO 8601, or '' when it has none.

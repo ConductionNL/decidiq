@@ -964,6 +964,10 @@
             "{count} state",
             "{count} states"
         ],
+        "_{count} decision_::_{count} decisions_": [
+            "{count} decision",
+            "{count} decisions"
+        ],
         "{count} state": "{count} state",
         "{count} states": "{count} states",
         "_{count} transition_::_{count} transitions_": [
@@ -5007,6 +5011,19 @@
         "How rounds ended, and how the votes fell.": "How rounds ended, and how the votes fell.",
         "Where meetings stand, how they are held, and who turned up.": "Where meetings stand, how they are held, and who turned up.",
         "Who spoke, for how long, and how engaged the room was.": "Who spoke, for how long, and how engaged the room was.",
-        "Transcript not found.": "Transcript not found."
+        "Transcript not found.": "Transcript not found.",
+        "Amount": "Amount",
+        "Authority use": "Authority use",
+        "The Nextcloud account that performed the act.": "The Nextcloud account that performed the act.",
+        "The act key, as the asking app names it.": "The act key, as the asking app names it.",
+        "The amount in euro, when the act had one.": "The amount in euro, when the act had one.",
+        "The app the subject lives in.": "The app the subject lives in.",
+        "The delegation that authorised the act.": "The delegation that authorised the act.",
+        "The id of the object acted on, in that app.": "The id of the object acted on, in that app.",
+        "When the act was performed.": "When the act was performed.",
+        "Committee step": "Committee step",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Put the item on the committee's next meeting, and pause the flow until the committee has decided.",
+        "Name the committee whose meeting decides this step.": "Name the committee whose meeting decides this step.",
+        "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under."
     }
 }

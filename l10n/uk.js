@@ -3007,6 +3007,7 @@ OC.L10N.register(
         "{sent} sent, {failed} failed, {pending} waiting": "Надіслано {sent}, помилок {failed}, очікує {pending}",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} стан","{count} стани","{count} станів"],
+        "_{count} decision_::_{count} decisions_": ["{count} рішення","{count} рішення","{count} рішень"],
         "{count} state": "{count} стан",
         "{count} states": "{count} станів",
         "_{count} transition_::_{count} transitions_": ["{count} перехід","{count} переходи","{count} переходів"],
@@ -4933,7 +4934,21 @@ OC.L10N.register(
         "How rounds ended, and how the votes fell.": "Як завершилися раунди і як розподілилися голоси.",
         "Where meetings stand, how they are held, and who turned up.": "На якому етапі засідання, як вони проходять і хто прийшов.",
         "Who spoke, for how long, and how engaged the room was.": "Хто виступав, як довго і наскільки залученою була зала.",
-        "Transcript not found.": "Стенограму не знайдено."
+        "Transcript not found.": "Стенограму не знайдено.",
+        "Amount": "Сума",
+        "Authority use": "Використання повноваження",
+        "The Nextcloud account that performed the act.": "Обліковий запис Nextcloud, який виконав дію.",
+        "The act key, as the asking app names it.": "Ключ дії, як його називає застосунок, що запитує.",
+        "The amount in euro, when the act had one.": "Сума в євро, якщо дія її мала.",
+        "The app the subject lives in.": "Застосунок, у якому міститься предмет.",
+        "The delegation that authorised the act.": "Делегування, яке дозволило дію.",
+        "The id of the object acted on, in that app.": "Ідентифікатор об'єкта дії в цьому застосунку.",
+        "When the act was performed.": "Коли було виконано дію.",
+        "Committee step": "Крок комісії",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставте питання на наступне засідання комісії та призупиніть потік, доки комісія не ухвалить рішення.",
+        "Name the committee whose meeting decides this step.": "Укажіть комісію, засідання якої вирішує цей крок.",
+        "Name the key the committee's outcome is written under.": "Укажіть ключ, під яким записується рішення комісії.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "У вас ще немає календаря завдань. Відкрийте один раз застосунок Календар і спробуйте ще раз."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

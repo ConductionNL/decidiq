@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} møte(r) overskred planlagt tid",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} tilstand","{count} tilstander"],
+        "_{count} decision_::_{count} decisions_": ["{count} beslutning","{count} beslutninger"],
         "{count} state": "{count} tilstand",
         "{count} states": "{count} tilstander",
         "_{count} transition_::_{count} transitions_": ["{count} overgang","{count} overganger"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Personen som videresender forslaget, ble ikke funnet.",
         "This amendment carries no replacement text.": "Dette endringsforslaget inneholder ingen erstatningstekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Avsnittet dette endringsforslaget erstatter, finnes ikke i forslagets tekst.",
-        "Transcript not found.": "Fant ikke transkripsjonen."
+        "Transcript not found.": "Fant ikke transkripsjonen.",
+        "Amount": "Beløp",
+        "Authority use": "Bruk av en fullmakt",
+        "The Nextcloud account that performed the act.": "Nextcloud-kontoen som utførte handlingen.",
+        "The act key, as the asking app names it.": "Handlingens nøkkel, slik den spørrende appen kaller den.",
+        "The amount in euro, when the act had one.": "Beløpet i euro, hvis handlingen hadde et.",
+        "The app the subject lives in.": "Appen emnet ligger i.",
+        "The delegation that authorised the act.": "Delegeringen som tillot handlingen.",
+        "The id of the object acted on, in that app.": "ID-en til objektet det ble handlet på, i den appen.",
+        "When the act was performed.": "Når handlingen ble utført.",
+        "Committee step": "Komitésteg",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sett saken på komiteens neste møte, og sett flyten på pause til komiteen har bestemt.",
+        "Name the committee whose meeting decides this step.": "Angi komiteen hvis møte avgjør dette steget.",
+        "Name the key the committee's outcome is written under.": "Angi nøkkelen som komiteens utfall skrives under.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen oppgavekalender ennå. Åpne Kalender-appen én gang og prøv igjen."
     },
     "nplurals=2; plural=(n != 1);"
 )

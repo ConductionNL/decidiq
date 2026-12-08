@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} заседание(я) са надхвърлили насроченото време",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} състояние","{count} състояния"],
+        "_{count} decision_::_{count} decisions_": ["{count} решение","{count} решения"],
         "{count} state": "{count} състояние",
         "{count} states": "{count} състояния",
         "_{count} transition_::_{count} transitions_": ["{count} преход","{count} прехода"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Лицето, което препраща предложението, не е намерено.",
         "This amendment carries no replacement text.": "Тази поправка не съдържа заместващ текст.",
         "The passage this amendment replaces does not occur in the motion text.": "Пасажът, който тази поправка заменя, не се среща в текста на предложението.",
-        "Transcript not found.": "Стенограмата не е намерена."
+        "Transcript not found.": "Стенограмата не е намерена.",
+        "Amount": "Сума",
+        "Authority use": "Използване на правомощие",
+        "The Nextcloud account that performed the act.": "Профилът в Nextcloud, който е извършил действието.",
+        "The act key, as the asking app names it.": "Ключът на действието, както го нарича питащото приложение.",
+        "The amount in euro, when the act had one.": "Сумата в евро, ако действието е имало такава.",
+        "The app the subject lives in.": "Приложението, в което се намира предметът.",
+        "The delegation that authorised the act.": "Делегирането, което е разрешило действието.",
+        "The id of the object acted on, in that app.": "Идентификаторът на обекта, засегнат от действието, в това приложение.",
+        "When the act was performed.": "Кога е извършено действието.",
+        "Committee step": "Стъпка на комисия",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставете точката в следващото заседание на комисията и спрете потока, докато комисията реши.",
+        "Name the committee whose meeting decides this step.": "Посочете комисията, чието заседание решава тази стъпка.",
+        "Name the key the committee's outcome is written under.": "Посочете ключа, под който се записва решението на комисията.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Все още нямате календар за задачи. Отворете веднъж приложението Календар и опитайте отново."
     },
     "nplurals=2; plural=(n != 1);"
 )

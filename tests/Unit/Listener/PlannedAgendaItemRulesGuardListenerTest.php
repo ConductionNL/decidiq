@@ -211,4 +211,33 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 		self::assertContains([ObjectCreatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
 	}//end testTheRegistrarSubscribesTheGuard()
+
+	/**
+	 * An event without an object is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsLeftAlone(): void {
+		$event = new ObjectCreatingEvent(null);
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getErrors());
+	}//end testAnEventWithoutAnObjectIsLeftAlone()
+
+	/**
+	 * A row that names no schema is judged as a planned item.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutASchemaIsJudged(): void {
+		$row = $this->item(['ownerType' => 'portfolio-holder', 'owner' => null]);
+		unset($row['_schemaSlug']);
+		$event = new ObjectCreatingEvent($this->entity($row + ['schema' => '42']));
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+	}//end testARowWithoutASchemaIsJudged()
 }//end class

@@ -361,4 +361,35 @@ class SealedObjectFileWriteListenerTest extends TestCase {
 			self::assertContains(needle: [$event, SealedObjectFileWriteListener::class], haystack: $registered);
 		}
 	}//end testTheRegistrarListensToEveryBeforeWriteEvent()
+
+	/**
+	 * A uuid folder whose record find() answers with null lets the write through.
+	 *
+	 * @return void
+	 */
+	public function testARecordThatFindsNothingPasses(): void {
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->expects(self::once())->method('find')->willReturn(null);
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver->expects(self::never())->method('schemaSlug');
+		$listener = new SealedObjectFileWriteListener(schemaResolver: $resolver, objectService: $objects, logger: new NullLogger());
+
+		$text = $this->file(name: 'statuten.pdf', parent: $this->objectFolder(uuid: self::IN_EFFECT));
+		self::assertNull($listener->refusalFor(node: $text));
+	}//end testARecordThatFindsNothingPasses()
+
+	/**
+	 * A folder that is its own parent and whose name cannot be read has no owner.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSelfParentedFolderHasNoOwner(): void {
+		$root = $this->createMock(originalClassName: Folder::class);
+		$root->method('getName')->willThrowException(new RuntimeException('no name'));
+		$root->expects(self::exactly(2))->method('getParent')->willReturn($root);
+		$file = $this->file(name: 'losse-notitie.txt', parent: $root);
+
+		self::assertNull(SealedObjectFileWriteListener::ownerFolderOf(node: $file));
+		self::assertNull(SealedObjectFileWriteListener::ownerFolderOf(node: $root));
+	}//end testAnUnreadableSelfParentedFolderHasNoOwner()
 }//end class

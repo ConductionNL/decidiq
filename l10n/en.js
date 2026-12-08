@@ -90,6 +90,7 @@ OC.L10N.register(
         "_{n} card created_::_{n} cards created_": ["{n} card created","{n} cards created"],
         "_{n} conflict of interest declaration_::_{n} conflict of interest declarations_": ["{n} conflict of interest declaration","{n} conflict of interest declarations"],
         "_{count} state_::_{count} states_": ["{count} state","{count} states"],
+        "_{count} decision_::_{count} decisions_": ["{count} decision","{count} decisions"],
         "_{count} transition_::_{count} transitions_": ["{count} transition","{count} transitions"],
         "_Subtitles made with {count} line in {path}. Check them before you release them._::_Subtitles made with {count} lines in {path}. Check them before you release them._": ["Subtitles made with {count} line in {path}. Check them before you release them.","Subtitles made with {count} lines in {path}. Check them before you release them."],
         "_{filled} of {seats} seat filled_::_{filled} of {seats} seats filled_": ["{filled} of {seats} seat filled","{filled} of {seats} seats filled"],

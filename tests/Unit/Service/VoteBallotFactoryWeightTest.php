@@ -225,4 +225,100 @@ class VoteBallotFactoryWeightTest extends TestCase {
 		self::assertSame(expected: [['register' => 'decidiq', 'schema' => 'voting-round', 'id' => 'round-1']], actual: $vote['relations']);
 		self::assertStringNotContainsString(needle: 'p-anna', haystack: json_encode($vote));
 	}//end testASecretWeightedBallotStaysAnonymous()
+
+	/**
+	 * A factory over a hand-made object service and crosswalk, with a logger that records debug lines.
+	 *
+	 * @param object $objectService The object service
+	 * @param object $crosswalk     The membership crosswalk
+	 * @param array<int, array{0: string, 1: array<string, mixed>}> $debug Debug lines, by reference
+	 *
+	 * @return VoteBallotFactory
+	 */
+	private function rawFactory(object $objectService, object $crosswalk, array &$debug): VoteBallotFactory {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn(str_repeat('ab', 32));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => match ($id) {
+				'OCA\OpenRegister\Service\ObjectService' => $objectService,
+				ParticipantToPersonMembershipResolver::class => $crosswalk,
+				default => $appConfig,
+			}
+		);
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$debug): void {
+				$debug[] = [$message, $context];
+			}
+		);
+
+		return new VoteBallotFactory(container: $container, logger: $logger);
+	}//end rawFactory()
+
+	/**
+	 * A failing crosswalk is logged and the participant's weight, read as a raw array, applies.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCrosswalkFallsBackToARawParticipantRow(): void {
+		$crosswalk = new class {
+			/**
+			 * @param string $participantId The participant.
+			 * @return array<string, string>
+			 */
+			public function resolve(string $participantId): array {
+				throw new \RuntimeException('no crosswalk');
+			}
+		};
+		$objects = new class {
+			/**
+			 * @param string $id      The id.
+			 * @param mixed  $options The options.
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, mixed $options=null): array {
+				return ['votingWeight' => '4'];
+			}
+		};
+		$debug = [];
+
+		$vote = self::build($this->rawFactory($objects, $crosswalk, $debug), 'weighted');
+
+		self::assertSame(4, $vote['weight']);
+		self::assertSame(['Decidiq: membership lookup for vote weight failed', ['error' => 'no crosswalk']], $debug[0]);
+	}//end testAFailingCrosswalkFallsBackToARawParticipantRow()
+
+	/**
+	 * A crosswalk without a membership, and an object service that throws, count one and log the lookup.
+	 *
+	 * @return void
+	 */
+	public function testNoMembershipAndAFailingLookupCountOne(): void {
+		$crosswalk = new class {
+			/**
+			 * @param string $participantId The participant.
+			 * @return array<string, string>
+			 */
+			public function resolve(string $participantId): array {
+				return ['person' => 'x', 'membership' => ''];
+			}
+		};
+		$objects = new class {
+			/**
+			 * @param string $id      The id.
+			 * @param mixed  $options The options.
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, mixed $options=null): array {
+				throw new \RuntimeException('db down');
+			}
+		};
+		$debug = [];
+
+		$vote = self::build($this->rawFactory($objects, $crosswalk, $debug), 'weighted');
+
+		self::assertSame(1, $vote['weight']);
+		self::assertSame([['Decidiq: vote weight lookup failed', ['schema' => 'participant', 'error' => 'db down']]], array_values(array_filter($debug, static fn (array $line): bool => $line[0] === 'Decidiq: vote weight lookup failed')));
+	}//end testNoMembershipAndAFailingLookupCountOne()
 }//end class

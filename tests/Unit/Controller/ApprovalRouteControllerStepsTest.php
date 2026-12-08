@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/retire-the-stage-approval-engine/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 
 declare(strict_types=1);
@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\ApprovalRouteController;
-use OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer;
 use OCA\Decidiq\Service\ApprovalRouteService;
 use OCA\Decidiq\Service\SubjectClearanceService;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -66,10 +64,8 @@ class ApprovalRouteControllerStepsTest extends TestCase {
 		return new ApprovalRouteController(
 			request: $request,
 			service: $this->service,
-			announcer: $this->createMock(ApprovalRouteConclusionAnnouncer::class),
 			clearanceService: new SubjectClearanceService(),
 			userSession: $session,
-			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}

@@ -224,4 +224,59 @@ class BoardBookRendererTest extends TestCase {
 		$this->assertContains(needle: '%PDF-1.7 goed', haystack: $last);
 		$this->assertNotContains(needle: '%PDF-1.4 kapot', haystack: $last);
 	}//end testAPdfTheEngineCannotImportIsSkippedAndTheRestMerged()
+
+	/**
+	 * An attachment without a readable node, or whose read throws, is skipped as unreadable.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAttachmentIsSkipped(): void {
+		$throwing = new class {
+			public function getContent(): string {
+				throw new \RuntimeException('gone');
+			}
+		};
+		$items = [['id' => 'a', 'orderNumber' => 5, 'title' => 'Moties']];
+		$attachments = [
+			'rows'  => [
+				'a' => [
+					['name' => 'weg.pdf', 'mime' => 'application/pdf', 'size' => 9],
+					['name' => 'stuk.pdf', 'mime' => 'application/pdf', 'size' => 9],
+					['name' => 'leeg.pdf', 'mime' => 'application/pdf', 'size' => 9],
+				],
+			],
+			'nodes' => ['a' => [1 => $throwing, 2 => new \stdClass()]],
+		];
+		$pdf = $this->createMock(FilinqPdf::class);
+		$pdf->expects($this->never())->method('merge');
+		$pdf->method('fromHtml')->willReturn('PDF');
+
+		$result = (new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments);
+
+		$this->assertSame(
+			expected: ['05 - Moties/weg.pdf (unreadable)', '05 - Moties/stuk.pdf (unreadable)', '05 - Moties/leeg.pdf (unreadable)'],
+			actual: $result['skipped']
+		);
+	}//end testAnUnreadableAttachmentIsSkipped()
+
+	/**
+	 * When a section cannot be rendered there is no merged pack, and without rendering no pack at all.
+	 *
+	 * @return void
+	 */
+	public function testASectionThatCannotBeRenderedMeansNoMergedPack(): void {
+		$items = [['id' => 'a', 'orderNumber' => 1, 'title' => 'Begroting']];
+		$attachments = [
+			'rows'  => ['a' => [['name' => 'begroting.pdf', 'mime' => 'application/pdf', 'size' => 9]]],
+			'nodes' => ['a' => [self::node(name: 'begroting.pdf', content: '%PDF-1.7 begroting')]],
+		];
+		$pdf = $this->createMock(FilinqPdf::class);
+		$pdf->method('fromHtml')->willReturn(null);
+		$pdf->expects($this->once())
+			->method('merge')
+			->with(['%PDF-1.7 begroting'], [], 'one meeting pack paper')
+			->willReturn('ONE');
+
+		$this->assertNull((new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments));
+	}//end testASectionThatCannotBeRenderedMeansNoMergedPack()
 }//end class

@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} sastanak/a je prekoračio zakazano vrijeme",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stanje","{count} stanja","{count} stanja"],
+        "_{count} decision_::_{count} decisions_": ["{count} odluka","{count} odluke","{count} odluka"],
         "{count} state": "{count} stanje",
         "{count} states": "{count} stanja",
         "_{count} transition_::_{count} transitions_": ["{count} tranzicija","{count} tranzicije","{count} tranzicija"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Osoba koja prosljeđuje prijedlog nije pronađena.",
         "This amendment carries no replacement text.": "Ovaj amandman ne sadrži zamjenski tekst.",
         "The passage this amendment replaces does not occur in the motion text.": "Odlomak koji ovaj amandman zamjenjuje ne nalazi se u tekstu prijedloga.",
-        "Transcript not found.": "Transkript nije pronađen."
+        "Transcript not found.": "Transkript nije pronađen.",
+        "Amount": "Iznos",
+        "Authority use": "Korištenje ovlasti",
+        "The Nextcloud account that performed the act.": "Nextcloud račun koji je izvršio radnju.",
+        "The act key, as the asking app names it.": "Ključ radnje, kako ga naziva aplikacija koja pita.",
+        "The amount in euro, when the act had one.": "Iznos u eurima, ako ga je radnja imala.",
+        "The app the subject lives in.": "Aplikacija u kojoj se nalazi predmet.",
+        "The delegation that authorised the act.": "Delegiranje koje je dopustilo radnju.",
+        "The id of the object acted on, in that app.": "ID objekta na koji se radnja odnosi, u toj aplikaciji.",
+        "When the act was performed.": "Kada je radnja izvršena.",
+        "Committee step": "Korak odbora",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite točku na sljedeću sjednicu odbora i pauzirajte tijek dok odbor ne odluči.",
+        "Name the committee whose meeting decides this step.": "Navedite odbor čija sjednica odlučuje o ovom koraku.",
+        "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se zapisuje ishod odbora.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Još nemate kalendar zadataka. Jednom otvorite aplikaciju Kalendar i pokušajte ponovno."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

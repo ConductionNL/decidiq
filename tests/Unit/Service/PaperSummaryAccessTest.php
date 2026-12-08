@@ -139,4 +139,62 @@ class PaperSummaryAccessTest extends TestCase {
 		$this->expectException(PaperSummaryRefusedException::class);
 		$this->access('griffier', ['decidiq-secretariat'], $rows)->assertMayRequest(agendaItemId: self::ITEM, fileId: 900412);
 	}//end testARestrictionOnThePaperCounts()
+
+	/**
+	 * Without a session the request is a 401 and nobody is a clerk.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionTheRequestIs401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$access = new PaperSummaryAccess(userSession: $session, groupManager: $this->createMock(IGroupManager::class), objectService: $this->createMock(ObjectServiceInterface::class));
+
+		self::assertFalse($access->currentUserIsClerk());
+		try {
+			$access->assertMayRequest(agendaItemId: self::ITEM, fileId: 1);
+			self::fail('an anonymous request is refused');
+		} catch (PaperSummaryRefusedException $e) {
+			self::assertSame(401, $e->getStatus());
+			self::assertSame('Log in to ask for a summary.', $e->getMessage());
+		}
+	}//end testWithoutASessionTheRequestIs401()
+
+	/**
+	 * An admin is a clerk without a clerk group; entity rows are read too, and
+	 * a ground or body that cannot be found is named by its id.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminIsAClerkAndUnknownNamesFallBackToTheirId(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->with('admin')->willReturn(true);
+		$groups->expects($this->never())->method('isInGroup');
+
+		$restriction = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['scope' => 'item', 'targetAgendaItem' => 'grondtransactie-noord', 'ground' => 'g-x', 'imposedByBody' => 'b-x', 'lifecycle' => 'imposed'];
+			}
+		};
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturnCallback(
+			static fn (array $config=[]): array => ($config['filters']['schema'] === 'confidentiality-restriction' ? ['results' => [$restriction, 'junk']] : [])
+		);
+		$access = new PaperSummaryAccess(userSession: $session, groupManager: $groups, objectService: $objects);
+
+		self::assertTrue($access->currentUserIsClerk());
+		try {
+			$access->assertMayRequest(agendaItemId: self::ITEM, fileId: 1);
+			self::fail('the restriction keeps the admin out');
+		} catch (PaperSummaryRefusedException $e) {
+			self::assertSame('This paper is confidential (g-x) and is summarised only within b-x.', $e->getMessage());
+		}
+	}//end testAnAdminIsAClerkAndUnknownNamesFallBackToTheirId()
 }//end class

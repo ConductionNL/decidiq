@@ -1061,6 +1061,7 @@ OC.L10N.register(
         "{n} meeting(s) exceeded the scheduled time": "{n} laqgħa/laqgħat qabżet/qabżu l-ħin skedat",
         "{states}, {transitions}": "{states}, {transitions}",
         "_{count} state_::_{count} states_": ["{count} stat","{count} stati","{count} stati","{count} stati"],
+        "_{count} decision_::_{count} decisions_": ["{count} deċiżjoni","{count} deċiżjonijiet","{count} deċiżjoni","{count} deċiżjoni"],
         "{count} state": "{count} stat",
         "{count} states": "{count} stati",
         "_{count} transition_::_{count} transitions_": ["{count} tranżizzjoni","{count} tranżizzjonijiet","{count} tranżizzjonijiet","{count} tranżizzjonijiet"],
@@ -4939,7 +4940,21 @@ OC.L10N.register(
         "The person forwarding the motion was not found.": "Il-persuna li qed tgħaddi l-mozzjoni ma nstabitx.",
         "This amendment carries no replacement text.": "Dan l-emenda ma fiha l-ebda test ta' sostituzzjoni.",
         "The passage this amendment replaces does not occur in the motion text.": "Is-silta li din l-emenda tissostitwixxi ma tidhirx fit-test tal-mozzjoni.",
-        "Transcript not found.": "It-traskrizzjoni ma nstabitx."
+        "Transcript not found.": "It-traskrizzjoni ma nstabitx.",
+        "Amount": "Ammont",
+        "Authority use": "Użu ta' awtorità",
+        "The Nextcloud account that performed the act.": "Il-kont Nextcloud li wettaq l-att.",
+        "The act key, as the asking app names it.": "Iċ-ċavetta tal-att, kif issejħilha l-app li qed tistaqsi.",
+        "The amount in euro, when the act had one.": "L-ammont f'euro, jekk l-att kellu wieħed.",
+        "The app the subject lives in.": "L-app li fiha jinsab is-suġġett.",
+        "The delegation that authorised the act.": "Id-delega li awtorizzat l-att.",
+        "The id of the object acted on, in that app.": "L-ID tal-oġġett li fuqu sar l-att, f'dik l-app.",
+        "When the act was performed.": "Meta twettaq l-att.",
+        "Committee step": "Pass tal-kumitat",
+        "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Poġġi l-punt fil-laqgħa li jmiss tal-kumitat, u waqqaf il-fluss sakemm il-kumitat jiddeċiedi.",
+        "Name the committee whose meeting decides this step.": "Semmi l-kumitat li l-laqgħa tiegħu tiddeċiedi dan il-pass.",
+        "Name the key the committee's outcome is written under.": "Semmi ċ-ċavetta li taħtha jinkiteb l-eżitu tal-kumitat.",
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Għad m'għandekx kalendarju tal-kompiti. Iftaħ l-app Kalendarju darba u erġa' pprova."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

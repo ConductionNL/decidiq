@@ -32,6 +32,7 @@ use RuntimeException;
  * reach: they run against fixture descriptors in a temporary app root.
  */
 #[CoversClass(SeedProfileService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Decidiq\Service\UrgentSeedImport::class)]
 class SeedProfileServiceEdgesTest extends TestCase {
 	private const IMPORTER = 'OCA\OpenRegister\Service\ConfigurationService';
 
