@@ -230,4 +230,32 @@ class ProcessTemplateControllerTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['message' => 'Failed to delete process template.'], $response->getData());
 	}
+
+	/**
+	 * An unknown OpenRegister object is left to the API middleware (404), never hidden as a 500.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function writeActions(): array {
+		return ['create' => ['create'], 'duplicate' => ['duplicate'], 'destroy' => ['destroy']];
+	}
+
+	#[DataProvider('writeActions')]
+	public function testAnUnknownOpenRegisterObjectIsRethrown(string $action): void {
+		$this->request->method('getParams')->willReturn([]);
+		$missing = new \OCP\AppFramework\Db\DoesNotExistException('Object not found');
+		$this->service->method(['create' => 'create', 'duplicate' => 'duplicate', 'destroy' => 'delete'][$action])->willThrowException($missing);
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			match ($action) {
+				'create' => $this->controller->create(),
+				'duplicate' => $this->controller->duplicate('t-1'),
+				'destroy' => $this->controller->destroy('t-1'),
+			};
+			$this->fail('The missing object was answered instead of rethrown.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			$this->assertSame($missing, $e);
+		}
+	}
 }
