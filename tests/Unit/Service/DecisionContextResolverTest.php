@@ -365,4 +365,49 @@ class DecisionContextResolverTest extends TestCase {
 		self::assertNull(actual: $this->resolver->loadDecision(objectService: $this->objectService, decisionId: 'd-x'));
 
 	}//end testADecisionTheCallerCannotReadIsNull()
+
+	/**
+	 * A linked meeting that does not exist, thrown or null, resolves to null;
+	 * a found one is its serialised array.
+	 *
+	 * @return void
+	 */
+	public function testLinkedMeetingLookup(): void {
+		$this->objectService->method('find')->willReturnCallback(
+			fn (int|string $id): ?ObjectEntity => match ($id) {
+				'gone' => throw new DoesNotExistException('gone'),
+				'found' => $this->entity(['id' => 'found', 'title' => 'Raad']),
+				default => null,
+			}
+		);
+
+		self::assertNull($this->resolver->resolveLinkedMeeting(objectService: $this->objectService, decision: ['meeting' => 'gone']));
+		self::assertNull($this->resolver->resolveLinkedMeeting(objectService: $this->objectService, decision: ['meeting' => ['id' => 'missing']]));
+		self::assertNull($this->resolver->resolveLinkedMeeting(objectService: $this->objectService, decision: []));
+		self::assertSame(
+			['id' => 'found', 'title' => 'Raad'],
+			$this->resolver->resolveLinkedMeeting(objectService: $this->objectService, decision: ['relations' => ['Meeting' => ['found']]])
+		);
+	}//end testLinkedMeetingLookup()
+
+	/**
+	 * A chair participant that does not exist is null; a null lookup is also logged.
+	 *
+	 * @return void
+	 */
+	public function testChairParticipantLookupFailures(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Decidiq DecisionLifecycleService: chair participant not found',
+			['chairParticipantId' => 'p-missing']
+		);
+		$resolver = new DecisionContextResolver(logger: $logger);
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (int|string $id): ?ObjectEntity => ($id === 'p-gone' ? throw new DoesNotExistException('gone') : null)
+		);
+
+		self::assertNull($resolver->resolveChairUserId(objectService: $this->objectService, meeting: ['chair' => 'p-gone']));
+		self::assertNull($resolver->resolveChairUserId(objectService: $this->objectService, meeting: ['chair' => ['id' => 'p-missing']]));
+		self::assertNull($resolver->resolveChairUserId(objectService: $this->objectService, meeting: null));
+	}//end testChairParticipantLookupFailures()
 }//end class

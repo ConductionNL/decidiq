@@ -116,4 +116,18 @@ final class SpeakingSlotsTest extends TestCase {
 		$this->assertSame(['b'], array_column($slots->queue(requests: $this->requests(), agendaItemId: 'i-1'), 'requestId'));
 		$this->assertSame([], $slots->queue(requests: $this->requests(), agendaItemId: ''));
 	}//end testTheQueueHasOnlyApprovedSpeakersOfThatPlace()
+
+	/**
+	 * A request without an agenda item counts for the meeting as a whole.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutAnItemCountsForTheMeeting(): void {
+		$agenda = (new SpeakingSlots())->public(
+			requests: [['id' => 'm', 'agendaItem' => ' ', 'lifecycle' => 'approved', 'position' => 1, 'topic' => ['speakerName' => 'X', 'topicText' => 'Y']]],
+			display: 'count'
+		);
+
+		$this->assertSame([SpeakingSlots::MEETING => ['count' => 1]], $agenda);
+	}//end testARequestWithoutAnItemCountsForTheMeeting()
 }//end class

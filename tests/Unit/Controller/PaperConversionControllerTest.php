@@ -146,6 +146,45 @@ class PaperConversionControllerTest extends TestCase {
 	}//end testAnUnreadablePageIsAnswered503()
 
 	/**
+	 * Without a signed-in user the guard's answer is returned and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerGetsTheGuardsAnswer(): void {
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->never())->method('add');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('find');
+		$refused = new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		$guard   = $this->createMock(AgendaAuthorizationGuard::class);
+		$guard->method('requireUser')->willReturn($refused);
+
+		$response = (new PaperConversionController($this->createMock(IRequest::class), $objects, $guard, $jobs))->convert(schema: 'agenda-item', objectId: self::ITEM, fileId: 42);
+
+		self::assertSame($refused, $response);
+	}//end testAnAnonymousCallerGetsTheGuardsAnswer()
+
+	/**
+	 * A page that does not exist is 404 and nothing is queued.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPageIs404(): void {
+		$jobs = $this->createMock(IJobList::class);
+		$jobs->expects($this->never())->method('add');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn(null);
+		$guard = $this->createMock(AgendaAuthorizationGuard::class);
+		$guard->method('requireUser')->willReturn(null);
+		$guard->expects($this->never())->method('requireChairOrAdmin');
+
+		$response = (new PaperConversionController($this->createMock(IRequest::class), $objects, $guard, $jobs))->convert(schema: 'meeting', objectId: self::MEETING, fileId: 42);
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['message' => 'Not found.'], $response->getData());
+	}//end testAMissingPageIs404()
+
+	/**
 	 * The Try again button reaches the controller through a route.
 	 *
 	 * @return void

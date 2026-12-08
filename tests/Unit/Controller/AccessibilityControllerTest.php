@@ -71,10 +71,11 @@ class AccessibilityControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params   The request parameters.
 	 * @param bool                 $loggedIn Whether there is a session user.
+	 * @param bool                 $installed Whether OpenRegister's files are installed.
 	 *
 	 * @return AccessibilityController
 	 */
-	private function controller(array $params, bool $loggedIn=true): AccessibilityController {
+	private function controller(array $params, bool $loggedIn=true, bool $installed=true): AccessibilityController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
@@ -92,12 +93,16 @@ class AccessibilityControllerTest extends TestCase {
 			'item-1' => ['agenda-item', ['id' => 'item-1', 'meeting' => 'meeting-1']],
 			'meeting-1' => ['meeting', ['id' => 'meeting-1', 'governanceBody' => 'body-raad']],
 			'decision-1' => ['decision', ['id' => 'decision-1']],
+			'item-nomeeting' => ['agenda-item', ['id' => 'item-nomeeting']],
+			'item-meetgone' => ['agenda-item', ['id' => 'item-meetgone', 'meeting' => 'meeting-gone']],
+			'item-meetbroken' => ['agenda-item', ['id' => 'item-meetbroken', 'meeting' => 'meeting-broken']],
+			'item-filesbroken' => ['agenda-item', ['id' => 'item-filesbroken', 'meeting' => 'meeting-1']],
 		];
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null, bool $_rbac=true) use ($objects): ?ObjectEntity {
 				$this->finds[] = [(string)$id, $_rbac];
-				if ($id === 'item-secret') {
+				if ($id === 'item-secret' || $id === 'meeting-broken') {
 					throw new RuntimeException('Access denied');
 				}
 
@@ -131,7 +136,11 @@ class AccessibilityControllerTest extends TestCase {
 			 * @return list<File>
 			 */
 			public function getFiles(string $id): array {
-				if ($id === 'item-1') {
+				if ($id === 'item-filesbroken') {
+					throw new RuntimeException('files unreadable');
+				}
+
+				if (in_array($id, ['item-1', 'item-nomeeting', 'item-meetgone', 'item-meetbroken'], true) === true) {
 					return [$this->paper];
 				}
 
@@ -139,7 +148,7 @@ class AccessibilityControllerTest extends TestCase {
 			}
 		};
 		$files = $this->createMock(originalClassName: OpenRegisterFiles::class);
-		$files->method('installed')->willReturn(true);
+		$files->method('installed')->willReturn($installed);
 		$files->method('fileService')->willReturn($fileService);
 
 		$this->scanner = $this->createMock(originalClassName: DocumentAccessibilityScanService::class);
@@ -240,4 +249,32 @@ class AccessibilityControllerTest extends TestCase {
 		$this->scanner->method('scanFile')->willThrowException(new RuntimeException('disk gone'));
 		self::assertSame(expected: [500, ['message' => 'The paper could not be scanned.']], actual: [$controller->scan()->getStatus(), $controller->scan()->getData()]);
 	}//end testTooLargeIs413AndABrokenScanIs500()
+
+	/**
+	 * Without OpenRegister's files, or when the papers cannot be read, the file is no paper of the object.
+	 *
+	 * @return void
+	 */
+	public function testUnreadablePapersAre404(): void {
+		foreach ([['item-1', false], ['item-filesbroken', true]] as [$source, $installed]) {
+			$controller = $this->controller(params: ['sourceObject' => $source, 'fileId' => 11], installed: $installed);
+			$this->scanner->expects(self::never())->method('scanFile');
+
+			self::assertSame(expected: 404, actual: $controller->scan()->getStatus(), message: $source);
+		}
+	}//end testUnreadablePapersAre404()
+
+	/**
+	 * An agenda item whose meeting is missing, unreadable or not named is scanned without a body.
+	 *
+	 * @return void
+	 */
+	public function testAnItemWithoutAReadableMeetingHasNoBody(): void {
+		foreach (['item-nomeeting', 'item-meetgone', 'item-meetbroken'] as $source) {
+			$controller = $this->controller(params: ['sourceObject' => $source, 'fileId' => 11]);
+			$this->scanner->expects(self::once())->method('scanFile')->with(11, $source, 'agenda-item', self::identicalTo(null))->willReturn(['status' => 'pass']);
+
+			self::assertSame(expected: 200, actual: $controller->scan()->getStatus(), message: $source);
+		}
+	}//end testAnItemWithoutAReadableMeetingHasNoBody()
 }//end class

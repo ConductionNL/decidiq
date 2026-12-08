@@ -187,6 +187,23 @@ final class DecisionWalkedProcessTest extends TestCase {
 	}//end testTheWithdrawalIsAppendedToTheHistory()
 
 	/**
+	 * A malformed history is replaced by one holding only the withdrawal.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedHistoryStartsOver(): void {
+		$withdrawn = (new DecisionWithdrawalService())->withdraw(
+			['outcome' => 'granted', 'history' => 'broken'],
+			DecisionWithdrawalService::BY_BESTUURSORGAAN,
+			'Nieuwe feiten',
+			'2026-10-02T14:00:00+00:00'
+		);
+
+		self::assertCount(1, $withdrawn['history']);
+		self::assertSame('withdrawn', $withdrawn['history'][0]['event']);
+	}//end testAMalformedHistoryStartsOver()
+
+	/**
 	 * A withdrawal with no actor kind is refused. The two kinds are different
 	 * acts with different consequences (REQ-DWP-005).
 	 *

@@ -217,6 +217,8 @@ class WrittenRoundOpenerTest extends TestCase {
 			'no deadline' => [['votingDeadline' => ''], 'votingDeadline is required for a written round.'],
 			'a past deadline' => [['votingDeadline' => '2026-03-09T08:59:00Z'], 'The deadline of a written round must be in the future.'],
 			'an unknown rule' => [['writtenRule' => 'most'], 'writtenRule must be one of: unanimous, threshold'],
+			'an unknown threshold' => [['writtenRule' => 'threshold', 'voteThreshold' => 'most'], 'voteThreshold must be one of: '],
+			'an unreadable deadline' => [['votingDeadline' => 'next week-ish'], 'votingDeadline is required for a written round.'],
 		];
 	}//end badRequests()
 
@@ -280,4 +282,24 @@ class WrittenRoundOpenerTest extends TestCase {
 		$this->assertSame('threshold', $round['writtenRule']);
 		$this->assertSame('qualified-majority-two-thirds', $round['voteThreshold']);
 	}//end testTheActiveVoteStageOfTheBodyIsLinked()
+
+	/**
+	 * A body without active members cannot be asked in writing.
+	 *
+	 * @return void
+	 */
+	public function testABodyWithoutActiveMembersIsRefused(): void {
+		foreach (['janneke', 'jan', 'mark'] as $user) {
+			unset($this->world->rows['membership']['m-' . $user]);
+		}
+
+		try {
+			$this->opener()->open(params: self::request(), userId: 'jan');
+			$this->fail('A round opened without an electorate.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('The body has no active members who can answer in writing.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->world->saves);
+	}//end testABodyWithoutActiveMembersIsRefused()
 }//end class
