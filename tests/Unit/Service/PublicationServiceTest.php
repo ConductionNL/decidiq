@@ -350,4 +350,25 @@ class PublicationServiceTest extends TestCase {
 		$this->assertSame('withdrawn', $result['previous']['status']);
 
 	}//end testRectifyVersioning()
+
+	/**
+	 * A paper that cannot be taken offline (no OpenRegister FileService here)
+	 * is reported as still public.
+	 *
+	 * @return void
+	 */
+	public function testAPaperLeftOnlineIsReported(): void {
+		$this->store['dec-1'] = ['id' => 'dec-1', 'title' => 'x', 'lifecycle' => 'enacted', 'isPublished' => 'public', 'decisionType' => 'motion'];
+		$this->store['pay-1'] = ['id' => 'pay-1', 'oriType' => 'Besluit'];
+		$this->store['rec-1'] = ['id' => 'rec-1', 'sourceType' => 'decision', 'sourceObject' => 'dec-1', 'payloadObject' => 'pay-1', 'payloadVersion' => 1, 'catalogPublication' => '', 'status' => 'published', 'publishedPapers' => [['agendaItem' => 'ai-1', 'file' => 5]]];
+
+		$result = $this->makeService()->withdraw('rec-1', 'j.bakker', 'Onjuiste bijlage');
+
+		$this->assertSame(['papers-still-public'], $result['warnings']);
+		$this->assertSame('withdrawn', $result['record']['status']);
+
+		$this->store['rec-1']['status'] = 'published';
+		$kept = $this->makeService()->withdraw('rec-1', 'j.bakker', 'Onjuiste bijlage', [['agendaItem' => 'ai-1', 'file' => 5]]);
+		$this->assertSame([], $kept['warnings']);
+	}//end testAPaperLeftOnlineIsReported()
 }//end class
