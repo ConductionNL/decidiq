@@ -65,6 +65,13 @@ class PlannedAgendaReportServiceTest extends TestCase {
 	private array $rendered = [];
 
 	/**
+	 * Replaces the readable-objects findAll when set.
+	 *
+	 * @var \Closure|null
+	 */
+	private ?\Closure $findAll = null;
+
+	/**
 	 * The objects the caller may read, by schema. Anything else OpenRegister's
 	 * read rules hide, so findAll never returns it.
 	 *
@@ -143,6 +150,10 @@ class PlannedAgendaReportServiceTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$this->reads[] = $config;
+				if ($this->findAll !== null) {
+					return ($this->findAll)($config);
+				}
+
 				$filters = $config['filters'];
 				$rows    = (self::readable()[$filters['schema']] ?? []);
 				if (isset($config['ids']) === true) {
@@ -346,4 +357,78 @@ class PlannedAgendaReportServiceTest extends TestCase {
 			)
 		);
 	}//end testListFiltersDropsThePagesOwnKeysAndEmptyValues()
+	/**
+	 * A search is passed on trimmed; a blank one is not passed at all.
+	 *
+	 * @return void
+	 */
+	public function testASearchIsPassedOnTrimmed(): void {
+		$this->service()->render(filter: [], search: '  energie ');
+		self::assertSame('energie', $this->reads[0]['search']);
+		self::assertSame(501, $this->reads[0]['limit']);
+
+		$this->reads = [];
+		$this->files = [];
+		$this->service()->render(filter: [], search: '   ');
+		self::assertArrayNotHasKey('search', $this->reads[0]);
+	}//end testASearchIsPassedOnTrimmed()
+
+	/**
+	 * More rows than a report holds is refused with 422 before anything is rendered.
+	 *
+	 * @return void
+	 */
+	public function testTooManyItemsIsRefused(): void {
+		$this->findAll = static fn (array $config): array => array_map(
+			static fn (int $i): array => ['id' => 'item-' . $i, 'subject' => 'Item ' . $i],
+			range(1, PlannedAgendaReportService::MAX_ITEMS + 1)
+		);
+
+		try {
+			$this->service()->render(filter: []);
+			self::fail('Expected a refusal');
+		} catch (PlannedAgendaReportException $e) {
+			self::assertSame('This report would hold more than 500 items. Narrow the filters and try again.', $e->getMessage());
+			self::assertSame(422, $e->getStatus());
+		}
+
+		self::assertSame([], $this->rendered);
+		self::assertSame([], $this->files);
+	}//end testTooManyItemsIsRefused()
+
+	/**
+	 * Entity rows are read as their serialisation; anything else is skipped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreSerialised(): void {
+		$entity = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'warmte', 'subject' => 'Warmtevisie uit een entiteit', 'plannedPeriod' => '2026-Q4']);
+		$this->findAll = static fn (array $config): array => ($config['filters']['schema'] === 'planned-agenda-item' && isset($config['ids']) === false)
+			? [$entity, 'not a row', 42]
+			: [];
+
+		$result = $this->service()->render(filter: []);
+
+		self::assertSame(1, $result['count']);
+		self::assertStringContainsString('Warmtevisie uit een entiteit', $this->rendered[0]);
+	}//end testEntityRowsAreSerialised()
+
+	/**
+	 * A folder where today's report file should be is refused with 409.
+	 *
+	 * @return void
+	 */
+	public function testAFolderInTheWayOfTheReportIsRefused(): void {
+		$this->files = ['Decidiq' => '<dir>', 'Decidiq/Reports' => '<dir>', 'Decidiq/Reports/Long-term agenda 2026-11-14.pdf' => '<dir>'];
+
+		try {
+			$this->service()->render(filter: []);
+			self::fail('Expected a refusal');
+		} catch (PlannedAgendaReportException $e) {
+			self::assertSame('"Long-term agenda 2026-11-14.pdf" in your Files is a folder. Rename it and try again.', $e->getMessage());
+			self::assertSame(409, $e->getStatus());
+		}
+	}//end testAFolderInTheWayOfTheReportIsRefused()
+
 }//end class
