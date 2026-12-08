@@ -201,8 +201,10 @@ export default {
 		 */
 		async loadRounds() {
 			const roundStore = ensureRelationType('voting-round')
+			// A round names its motion in `relations` (VotingRound has no
+			// `motion` field), so filter on the relation.
 			const rounds = await roundStore.fetchCollection('voting-round', {
-				motion: this.motionId,
+				_relations_contains: this.motionId,
 				_limit: 50,
 			})
 			this.rounds = rounds || []

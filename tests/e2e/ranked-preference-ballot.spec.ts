@@ -429,6 +429,10 @@ test('the votes list reads a ranked ballot as its ordered options', async ({
 }) => {
 	const page = await pageAs(browser, users.chair1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
+	// The votes widget mounts once it scrolls into view.
+	const host = page.getByRole('group', { name: 'motion-votes' })
+	await expect(host).toBeAttached({ timeout: 20_000 })
+	await host.scrollIntoViewIfNeeded()
 
 	const rankings = page.getByTestId('vote-ranking')
 	await expect(rankings.first()).toBeVisible({ timeout: 20_000 })
