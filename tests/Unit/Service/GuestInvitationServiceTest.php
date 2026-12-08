@@ -134,7 +134,7 @@ class GuestInvitationServiceTest extends TestCase {
 	 *
 	 * @return GuestInvitationService
 	 */
-	private function service(): GuestInvitationService {
+	private function service(?\Psr\Log\LoggerInterface $logger=null): GuestInvitationService {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$l10n->method('l')->willReturn('3 November 2026 14:00');
@@ -144,7 +144,7 @@ class GuestInvitationServiceTest extends TestCase {
 			mailer: $this->mailer,
 			groupManager: $this->groups,
 			l10n: $l10n,
-			logger: new NullLogger()
+			logger: ($logger ?? new NullLogger())
 		);
 	}//end service()
 
@@ -255,4 +255,123 @@ class GuestInvitationServiceTest extends TestCase {
 			self::assertSame(404, $e->getStatus());
 		}
 	}//end testAMeetingTheCallerCannotSeeAnswers404()
+
+	/**
+	 * A store that throws on find is a meeting not found (404).
+	 *
+	 * @return void
+	 */
+	public function testAMeetingTheStoreCannotReadAnswers404(): void {
+		$this->objects = $this->createMock(ObjectServiceInterface::class);
+		$this->objects->method('find')->willThrowException(new \RuntimeException('store down'));
+		try {
+			$this->service()->requireOrganiserOf(meetingId: self::MEETING, userId: 'anna');
+			self::fail('An unreadable meeting was found');
+		} catch (GuestInvitationRefusedException $e) {
+			self::assertSame(404, $e->getStatus());
+			self::assertSame('Meeting not found.', $e->getMessage());
+		}
+	}//end testAMeetingTheStoreCannotReadAnswers404()
+
+	/**
+	 * A Nextcloud administrator may invite without being the organiser.
+	 *
+	 * @return void
+	 */
+	public function testANextcloudAdministratorMayInvite(): void {
+		$this->groups = $this->createMock(IGroupManager::class);
+		$this->groups->method('isAdmin')->with('root')->willReturn(true);
+		$this->groups->expects(self::never())->method('isInGroup');
+
+		self::assertSame($this->meeting, $this->service()->requireOrganiserOf(meetingId: self::MEETING, userId: 'root'));
+	}//end testANextcloudAdministratorMayInvite()
+
+	/**
+	 * A share that throws is logged and refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingShareIsLoggedAndRefused(): void {
+		$this->files = $this->createMock(FileService::class);
+		$this->files->method('getObjectFolder')->willThrowException(new \RuntimeException('no folder'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')
+			->with('Decidiq: sharing the meeting papers failed', ['meetingId' => self::MEETING, 'error' => 'no folder']);
+		try {
+			$this->service($logger)->invite(meetingId: self::MEETING, name: 'Advisor', email: 'advisor@example.org', userId: 'anna');
+			self::fail('An invitation without a link was sent');
+		} catch (GuestInvitationRefusedException $e) {
+			self::assertSame(422, $e->getStatus());
+		}
+
+		self::assertSame([], $this->saved);
+	}//end testAThrowingShareIsLoggedAndRefused()
+
+	/**
+	 * A mail failure is logged; the guest stays invited but `mailed` is false.
+	 *
+	 * @return void
+	 */
+	public function testAFailedMailIsLoggedAndReported(): void {
+		$this->mailer = $this->createMock(IMailer::class);
+		$this->mailer->method('createMessage')->willReturnCallback(fn (): IMessage => $this->createMock(IMessage::class));
+		$this->mailer->method('send')->willThrowException(new \RuntimeException('smtp down'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')
+			->with('Decidiq: guest invitation mail failed', ['meetingId' => self::MEETING, 'error' => 'smtp down']);
+
+		$result = $this->service($logger)->invite(meetingId: self::MEETING, name: 'Advisor', email: 'advisor@example.org', userId: 'anna');
+
+		self::assertSame(['participant' => 'saved-1', 'attendance' => 'saved-2', 'mailed' => false], $result);
+		self::assertCount(2, $this->saved);
+	}//end testAFailedMailIsLoggedAndReported()
+
+	/**
+	 * An unreadable agenda still sends the invitation, just without an agenda.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAgendaIsLeftOutOfTheMail(): void {
+		$this->objects = $this->createMock(ObjectServiceInterface::class);
+		$this->objects->method('find')->willReturnCallback(fn (): ObjectEntity => $this->entity(data: $this->meeting, uuid: self::MEETING));
+		$this->objects->method('saveObject')->willReturnCallback(fn (array $object): ObjectEntity => $this->entity(data: $object, uuid: 'x'));
+		$this->objects->method('findAll')->willThrowException(new \RuntimeException('search down'));
+		$body = '';
+		$this->mailer = $this->createMock(IMailer::class);
+		$this->mailer->method('createMessage')->willReturnCallback(
+			function () use (&$body): IMessage {
+				$message = $this->createMock(IMessage::class);
+				$message->method('setPlainBody')->willReturnCallback(
+					static function (string $text) use (&$body, $message): IMessage {
+						$body = $text;
+						return $message;
+					}
+				);
+				return $message;
+			}
+		);
+
+		$result = $this->service()->invite(meetingId: self::MEETING, name: 'Advisor', email: 'advisor@example.org', userId: 'anna');
+
+		self::assertTrue($result['mailed']);
+		self::assertStringNotContainsString('Agenda:', $body);
+		self::assertStringContainsString(self::LINK, $body);
+	}//end testAnUnreadableAgendaIsLeftOutOfTheMail()
+
+	/**
+	 * No date leaves out the When line; an unparsable date is shown as stored.
+	 *
+	 * @return void
+	 */
+	public function testTheInvitationDateLineFollowsTheStoredDate(): void {
+		$service = $this->service();
+
+		$undated = $service->invitationBody(meeting: ['title' => 'T', 'scheduledDate' => '  '], agenda: [], name: 'A', link: self::LINK);
+		self::assertStringNotContainsString('When:', $undated);
+		self::assertStringNotContainsString('Where:', $undated);
+		self::assertStringNotContainsString('Agenda:', $undated);
+
+		$odd = $service->invitationBody(meeting: ['title' => 'T', 'scheduledDate' => 'next tuesday-ish'], agenda: [], name: 'A', link: self::LINK);
+		self::assertStringContainsString('When: next tuesday-ish', $odd);
+	}//end testTheInvitationDateLineFollowsTheStoredDate()
 }//end class
