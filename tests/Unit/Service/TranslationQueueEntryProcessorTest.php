@@ -75,6 +75,9 @@ class TranslationQueueEntryProcessorTest extends TestCase {
 			/** @var array<int, array{0: string, 1: ?string, 2: array<string, mixed>}> */
 			public array $saves = [];
 
+			/** @var int */
+			public int $finds = 0;
+
 			/**
 			 * Constructor.
 			 *
@@ -94,6 +97,7 @@ class TranslationQueueEntryProcessorTest extends TestCase {
 			 * @return mixed
 			 */
 			public function find(string $id, mixed $options=null): mixed {
+				$this->finds++;
 				if ($this->found instanceof \Throwable) {
 					throw $this->found;
 				}
@@ -149,6 +153,7 @@ class TranslationQueueEntryProcessorTest extends TestCase {
 
 		$this->assertFalse($processor->process(entry: ['minutesKoppeling' => 'min-1', 'sourceLocale' => 'nl', 'targetLocale' => 'en']));
 		$this->assertCount(1, $objects->saves);
+		$this->assertSame(0, $objects->finds);
 	}//end testMalformedEntries()
 
 	/**
@@ -223,6 +228,30 @@ class TranslationQueueEntryProcessorTest extends TestCase {
 		$minutes = $objects->saves[1][2];
 		$this->assertSame('Translated from unknown by reconciliation engine (source minutes min-1).', $minutes['reconciliationNotes']);
 	}//end testMinutesSaveWithoutAnObject()
+
+	/**
+	 * A saved minutes object's id becomes the translated minutes link.
+	 *
+	 * @return void
+	 */
+	public function testSavedMinutesIdIsLinked(): void {
+		$saved = new class implements \JsonSerializable {
+			/**
+			 * The saved minutes.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'min-2'];
+			}
+		};
+		$objects   = $this->objects(found: $saved, savedMinutes: $saved);
+		$processor = new TranslationQueueEntryProcessor(logger: $this->logger, objectService: $objects, adapter: $this->adapter);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertTrue($processor->process(entry: self::entry()));
+		$this->assertSame('min-2', end($objects->saves)[2]['translatedMinutesKoppeling']);
+	}//end testSavedMinutesIdIsLinked()
 
 	/**
 	 * A failing queue update is logged and does not stop the run.
