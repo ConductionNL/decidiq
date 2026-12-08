@@ -112,6 +112,19 @@ class SetupControllerTest extends TestCase {
 		$this->assertSame('municipality', $data['config']['example_profile']);
 	}
 
+	/**
+	 * Without a posted choice nothing is written and the answer is an empty success.
+	 *
+	 * @return void
+	 */
+	public function testNoChoiceWritesNothing(): void {
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$response = $this->controllerPosting([])->saveConfig();
+
+		$this->assertSame(['success' => true, 'config' => []], $response->getData());
+	}
+
 	public function testSeveralSetsArePersistedAsAList(): void {
 		// The choice step is `multiple`, so the browser posts an array. Stored
 		// comma-separated rather than as JSON so `occ config:app:get` stays
