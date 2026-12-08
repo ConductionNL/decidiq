@@ -25,6 +25,13 @@ use PHPUnit\Framework\TestCase;
 class VotingBehaviourServiceCoverageTest extends TestCase {
 
 	/**
+	 * The rounds whose proxy votes were read.
+	 *
+	 * @var list<string>
+	 */
+	private array $proxyRounds = [];
+
+	/**
 	 * An entity serialising to $data.
 	 *
 	 * @param array<string, mixed> $data The data.
@@ -58,8 +65,9 @@ class VotingBehaviourServiceCoverageTest extends TestCase {
 			$schema = $s;
 			return $objects;
 		});
-		$objects->method('findAll')->willReturnCallback(static function (array $config) use (&$schema, $bySchema): array {
+		$objects->method('findAll')->willReturnCallback(function (array $config) use (&$schema, $bySchema): array {
 			if (($config['filters']['isProxy'] ?? false) === true) {
+				$this->proxyRounds[] = $config['filters']['_relations.voting-round'];
 				return ($bySchema['proxy'] ?? []);
 			}
 
@@ -85,6 +93,7 @@ class VotingBehaviourServiceCoverageTest extends TestCase {
 			],
 			'proxy'        => [
 				self::entity(['relations' => [['schema' => 'participant', 'id' => 'p-1', 'type' => 'delegator']]]),
+				self::entity(['relations' => ['x' => ['type' => 'delegator', 'id' => 'p-1', 'schema' => 'participant']]]),
 				self::entity(['relations' => [['schema' => 'participant', 'id' => 'p-1', 'type' => 'proxy'], 'junk']]),
 				self::entity(['relations' => [['schema' => 'participant', 'id' => 'p-2', 'type' => 'delegator']]]),
 				self::entity(['relations' => [['schema' => 'motion', 'id' => 'p-1', 'type' => 'delegator']]]),
@@ -93,7 +102,8 @@ class VotingBehaviourServiceCoverageTest extends TestCase {
 		])->getStats('p-1', 'body-1');
 
 		$this->assertSame(2, $stats['totalRounds']);
-		$this->assertSame(1, $stats['proxiesReceived']);
+		$this->assertSame(2, $stats['proxiesReceived']);
+		$this->assertSame(['round-1'], $this->proxyRounds);
 		$this->assertSame(0, $stats['participated']);
 	}//end testProxiesNamingTheParticipantAsDelegatorAreReceived()
 }//end class
