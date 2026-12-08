@@ -253,6 +253,24 @@ class MemberCompetenceServiceTest extends TestCase {
 	}//end testASignatoryOfTheBodyConfirms()
 
 	/**
+	 * Nobody signed in confirms nothing.
+	 *
+	 * @return void
+	 */
+	public function testNobodySignedInCannotConfirm(): void {
+		$this->uid = '';
+
+		try {
+			$this->service()->confirm(id: self::MARKS_WATER);
+			self::fail('An anonymous confirmation was accepted');
+		} catch (AccessDeniedException $e) {
+			self::assertSame('Not signed in.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->saves);
+	}//end testNobodySignedInCannotConfirm()
+
+	/**
 	 * The member cannot confirm their own competence.
 	 *
 	 * @return void
