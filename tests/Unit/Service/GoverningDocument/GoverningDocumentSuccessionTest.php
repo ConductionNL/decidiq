@@ -34,6 +34,7 @@ use RuntimeException;
  * A version in effect moves to replaced once a later version of its document holds.
  *
  * @covers \OCA\Decidiq\Service\GoverningDocument\GoverningDocumentSuccession
+ * @uses   \OCA\Decidiq\Service\SystemObjectRows
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register/specs/governing-documents-register/spec.md#requirement-req-gdr-003-version-immutability-once-effective
  */

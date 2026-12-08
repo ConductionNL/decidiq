@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Decidiq\Controller\PublicationController
+ * @uses   \OCA\Decidiq\Controller\PublicationSource
  *
  * @spec openspec/specs/public-publication/spec.md
  */

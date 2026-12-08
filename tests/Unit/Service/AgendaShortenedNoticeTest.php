@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Decidiq\Service\AgendaRules
  * @uses   \OCA\Decidiq\Service\AgendaInvitation
  * @uses   \OCA\Decidiq\Service\ShortenedNoticeService
+ * @uses   \OCA\Decidiq\Service\DateValueParser
  */
 class AgendaShortenedNoticeTest extends TestCase {
 

@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Decidiq\Service\AgendaNotices
  * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
  * @uses   \OCA\Decidiq\Service\AgendaAccessibilityCheck
+ * @uses   \OCA\Decidiq\Service\AgendaInvitation
+ * @uses   \OCA\Decidiq\Service\DateValueParser
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */

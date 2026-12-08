@@ -38,6 +38,9 @@ use RuntimeException;
  * A lifted restriction stops awaiting publication once its agenda item or decision is public.
  *
  * @covers \OCA\Decidiq\Listener\ConfidentialityPublishedListener
+ * @uses   \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
+ * @uses   \OCA\Decidiq\Service\SettingsService
+ * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
  */

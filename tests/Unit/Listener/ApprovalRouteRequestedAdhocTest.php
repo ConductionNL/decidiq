@@ -32,7 +32,6 @@ use RuntimeException;
  *
  * @covers \OCA\Decidiq\Listener\ApprovalRouteRequestedListener
  * @uses   \OCA\Decidiq\Event\ApprovalRouteRequestedEvent
- * @uses   \OCA\Decidiq\Service\HeldRouteRequest
  */
 class ApprovalRouteRequestedAdhocTest extends TestCase {
 

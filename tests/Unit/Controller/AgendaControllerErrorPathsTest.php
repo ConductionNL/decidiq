@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * Tests for AgendaController behaviour once the caller is authorised.
  *
  * @covers \OCA\Decidiq\Controller\AgendaController
+ * @uses   \OCA\Decidiq\Service\AccessibilityConsent
  */
 class AgendaControllerErrorPathsTest extends TestCase {
 

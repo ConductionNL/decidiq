@@ -61,6 +61,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Decidiq\Controller\HealthController
  * @uses   \OCA\Decidiq\Service\OriSerializer
  * @uses   \OCA\Decidiq\Service\DateValueParser
+ * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
  */
 class CorsControllersGoldenTest extends TestCase {
 

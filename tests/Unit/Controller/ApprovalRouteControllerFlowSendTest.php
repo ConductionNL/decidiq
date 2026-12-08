@@ -24,7 +24,6 @@ use OCA\Decidiq\Controller\ApprovalRouteController;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
-use OCA\Decidiq\Service\HeldRouteRequest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;

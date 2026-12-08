@@ -72,6 +72,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\VoterTokenSecret
  * @uses \OCA\Decidiq\Service\MeetingScopedRecords
  * @uses \OCA\Decidiq\Service\ReferenceId
+ * @uses   \OCA\Decidiq\Service\VotingGroupResolver
  */
 class SubstitutionResolverTest extends TestCase {
 

@@ -65,6 +65,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\DocumentVersionReader
  * @uses   \OCA\Decidiq\Service\PaperLocator
  * @uses   \OCA\Decidiq\Service\CsvCell
+ * @uses   \OCA\Decidiq\Exception\AnnotationRefusedException
  */
 class AnnotationControllerTest extends TestCase {
 

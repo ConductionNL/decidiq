@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  * @uses \OCA\Decidiq\Service\DelegatedDecisionDefaults
  * @uses \OCA\Decidiq\Support\FleetAppId
+ * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-5
  */
