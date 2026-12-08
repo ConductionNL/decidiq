@@ -251,6 +251,24 @@ class VoteCastGuardTest extends TestCase {
 	}//end testAnAbsenceDelegationIsNotAGrant()
 
 	/**
+	 * An absence delegation to the casting participant itself earns the explanation without asking about the caller.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsenceDelegationToTheParticipantIsNotAGrant(): void {
+		$prefs = $this->createMock(NotificationPreferenceService::class);
+		$prefs->expects(self::once())->method('hasActiveDelegationTo')->with('d-1', 'p-1')->willReturn(true);
+		$this->container->method('get')->with(NotificationPreferenceServiceInterface::class)->willReturn($prefs);
+
+		try {
+			$this->guard()->assertGrant(round: ['notes' => []], participantId: 'p-1', delegatorId: 'd-1', callerUid: 'caller');
+			self::fail('An absence delegation must not grant voting rights.');
+		} catch (RuntimeException $e) {
+			self::assertStringStartsWith('Delegation does not include voting rights.', $e->getMessage());
+		}
+	}//end testAnAbsenceDelegationToTheParticipantIsNotAGrant()
+
+	/**
 	 * A failing or unexpected preference service falls back to the plain refusal.
 	 *
 	 * @return void

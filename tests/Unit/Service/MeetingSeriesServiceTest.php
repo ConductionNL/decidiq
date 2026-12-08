@@ -140,6 +140,23 @@ class MeetingSeriesServiceTest extends TestCase {
 	}//end testMonthlyExpansionProducesNineInstances()
 
 	/**
+	 * An until date that falls before the day-of-month ends the monthly series in that month.
+	 *
+	 * @return void
+	 */
+	public function testMonthlyExpansionStopsBeforeAnOccurrencePastUntil(): void {
+		$service = $this->makeBareService();
+
+		$result = $service->expandPattern(
+			'2026-04-23T19:30:00+02:00',
+			['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-06-10']
+		);
+
+		$this->assertFalse($result['truncated']);
+		$this->assertSame(['2026-04-23T19:30:00+02:00', '2026-05-23T19:30:00+02:00'], $result['dates']);
+	}//end testMonthlyExpansionStopsBeforeAnOccurrencePastUntil()
+
+	/**
 	 * REQ-MSR-001-S2: exception dates are skipped.
 	 *
 	 * @return void
