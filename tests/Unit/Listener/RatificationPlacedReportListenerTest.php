@@ -69,6 +69,13 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	private array $saved = [];
 
 	/**
+	 * The listener's logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
 	 * The listener under test.
 	 *
 	 * @var RatificationPlacedReportListener
@@ -83,6 +90,7 @@ class RatificationPlacedReportListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->grant         = new UrgencyWriteGrant();
+		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options=new ObjectSaveOptions(), bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
@@ -121,7 +129,7 @@ class RatificationPlacedReportListenerTest extends TestCase {
 			objectService: $this->objectService,
 			schemaResolver: new ListenerSchemaResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			report: new RatifyingBodyReport(timeFactory: $time, grant: $this->grant),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->logger,
 		);
 	}//end setUp()
 
@@ -155,6 +163,27 @@ class RatificationPlacedReportListenerTest extends TestCase {
 			->with('dec-1', new ObjectFindOptions(register: 'decidiq', schema: 'decision'), false, false)
 			->willReturn($this->entity(uuid: 'dec-1', schemaId: '60', payload: $decision));
 	}//end decisionIs()
+
+	/**
+	 * Another event, an event without an object, and a decision that is gone
+	 * read or save nothing further.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsStampedWithoutAnObjectOrADecision(): void {
+		$this->objectService->expects(self::once())->method('find')
+			->with('dec-1', new ObjectFindOptions(register: 'decidiq', schema: 'decision'), false, false)
+			->willReturn(null);
+
+		$this->logger->expects(self::never())->method('warning');
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+		$this->listener->handle(new ObjectCreatedEvent(null));
+		$item = $this->entity(uuid: 'item-1', schemaId: '41', payload: ['meeting' => 'meet-raad', 'ratifiesDecision' => 'dec-1']);
+		$this->listener->handle(new ObjectCreatedEvent($item));
+
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testNothingIsStampedWithoutAnObjectOrADecision()
 
 	/**
 	 * The ratification item placed on a meeting sets the report date, under the grant.
