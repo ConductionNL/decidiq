@@ -270,19 +270,19 @@ test('the chair sees the split while the round is open, a member only the count'
 
 	// member1 For, member2 For, member3 Abstain.
 	const chair = await panelAs(browser, users.chair1, ids.cast)
-	await expect(chair.panel.getByText(/Cast: 3 \/ \d+/)).toBeVisible({
+	const chairTally = chair.panel.locator('.decidiq-tally')
+	await expect(chairTally).toContainText(/Cast: 3 \/ \d+/, {
 		timeout: 15_000,
 	})
-	await expect(
-		chair.panel.getByText('For: 2, against: 0, abstain: 1'),
-	).toBeVisible()
+	await expect(chairTally).toContainText('For: 2, against: 0, abstain: 1')
 	await chair.page.context().close()
 
 	const member = await panelAs(browser, users.member1, ids.cast)
-	await expect(member.panel.getByText(/Cast: 3 \/ \d+/)).toBeVisible({
+	const memberTally = member.panel.locator('.decidiq-tally')
+	await expect(memberTally).toContainText(/Cast: 3 \/ \d+/, {
 		timeout: 15_000,
 	})
-	await expect(member.panel.getByText(/For: \d+, against:/)).toHaveCount(0)
+	await expect(memberTally).not.toContainText('against')
 	await member.page.context().close()
 })
 
