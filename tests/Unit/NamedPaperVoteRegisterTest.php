@@ -83,7 +83,7 @@ class NamedPaperVoteRegisterTest extends TestCase {
 	}//end testAVoteDeclaresEntryModeAndRecordedBy()
 
 	/**
-	 * The fragment's versions are above every other declaration of the two schemas.
+	 * The fragment's versions are above every declaration of the two schemas applied before it.
 	 *
 	 * @return void
 	 */
@@ -91,7 +91,12 @@ class NamedPaperVoteRegisterTest extends TestCase {
 		$highest = ['VotingRound' => '0.0.0', 'Vote' => '0.0.0'];
 		$files = array_merge([self::SETTINGS . '/decidesk_register.json'], (glob(self::SETTINGS . '/register.d/*.json') ?: []));
 		foreach ($files as $file) {
-			if (str_ends_with($file, '132-named-paper-vote-entry.json') === true) {
+			// The merger applies fragments in sorted order: only the ones before
+			// this fragment are superseded by it; a later one may move a version on.
+			if (str_ends_with($file, '132-named-paper-vote-entry.json') === true
+				|| (str_contains(haystack: $file, needle: '/register.d/') === true
+				&& strcmp(string1: basename(path: $file), string2: '132-named-paper-vote-entry.json') > 0)
+			) {
 				continue;
 			}
 

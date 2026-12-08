@@ -108,7 +108,11 @@ class RoomSystemLinkRegisterTest extends TestCase {
 		self::assertNotContains('roomSeat', ($participant['required'] ?? []));
 		self::assertSame('0.5.0', $participant['version']);
 		self::assertSame(['app', 'email', 'room-system'], $vote['properties']['castVia']['enum']);
-		self::assertSame('0.4.0', $vote['version']);
+		// At least the version that declared castVia; a later fragment may move it on.
+		self::assertTrue(
+			version_compare(version1: (string)$vote['version'], version2: '0.4.0', operator: '>='),
+			'vote version ' . $vote['version']
+		);
 	}//end testTheSeatAndTheVoteChannelAreDeclared()
 
 	/**
