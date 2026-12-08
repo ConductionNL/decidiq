@@ -157,4 +157,57 @@ class ShortenedNoticeServiceTest extends TestCase {
 
 		$this->service()->deviationFor(meetingId: 'meet-1', meeting: self::meeting('2026-06-04T10:00:00+00:00'), reason: '');
 	}//end testWithoutAnyReasonTheDeviationIsRefused()
+
+	/**
+	 * An unreadable start date is refused like a missing one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStartIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The convocation was not sent: the notice may not be shorter than 48 hours.');
+
+		$this->service()->deviationFor(meetingId: 'meet-1', meeting: self::meeting('the day after tomorrow-ish'), reason: 'x');
+	}//end testAnUnreadableStartIsRefused()
+
+	/**
+	 * The urgency reason is read from decision entities as well as rows.
+	 *
+	 * @return void
+	 */
+	public function testTheUrgencyReasonIsReadFromEntities(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The decision.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['urgencyReason' => ' Dijkdoorbraak '];
+			}
+		};
+
+		$deviation = $this->service(decisions: [$entity])->deviationFor(meetingId: 'meet-1', meeting: self::meeting('2026-06-04T10:00:00+00:00'), reason: '');
+
+		$this->assertSame('Dijkdoorbraak', $deviation['noticeDeviationReason']);
+	}//end testTheUrgencyReasonIsReadFromEntities()
+
+	/**
+	 * A failing decision read leaves no reason, so the deviation is refused.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDecisionReadLeavesNoReason(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willThrowException(new \RuntimeException('down'));
+		$templates = $this->createMock(ProcessTemplateServiceInterface::class);
+		$templates->method('resolveUrgencyPolicyForBody')->willReturn(['minimumNoticeFloorHours' => 0]);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-06-01T10:00:00+00:00'));
+		$service = new ShortenedNoticeService(objectService: $objects, templates: $templates, timeFactory: $time);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('noticeDeviationReason is required for a shortened notice.');
+		$service->deviationFor(meetingId: 'meet-1', meeting: self::meeting('2026-06-04T10:00:00+00:00'), reason: '');
+	}//end testAFailingDecisionReadLeavesNoReason()
 }//end class
