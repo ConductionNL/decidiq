@@ -61,8 +61,35 @@ const DECISION_PATH = ['draft', 'proposed', 'deliberating', 'voting', 'decided']
  */
 const REQUIRED_DEFAULTS: Record<string, Record<string, unknown>> = {
 	'governance-body': { domain: 'municipality' },
-	meeting: { meetingMode: 'in-person' },
+	meeting: { meetingMode: 'in-person', meetingType: 'regular' },
 	decision: { text: 'Seeded by an end-to-end test.' },
+	'agenda-item': { itemType: 'informational', orderNumber: 1 },
+}
+
+/**
+ * Properties the register declares as `date-time` that older seeds give as a
+ * bare day (`2026-01-29`), per schema slug.
+ */
+const DATE_TIME_FIELDS: Record<string, string[]> = {
+	decision: ['decisionDate'],
+}
+
+/**
+ * The seed with every bare day in a date-time property read as midnight UTC.
+ *
+ * @param schema The schema slug.
+ * @param data   The seed.
+ * @return The seed, with those days widened.
+ */
+function widenDays(schema: string, data: Record<string, unknown>): Record<string, unknown> {
+	const out = { ...data }
+	for (const field of DATE_TIME_FIELDS[schema] ?? []) {
+		const value = out[field]
+		if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+			out[field] = `${value}T00:00:00Z`
+		}
+	}
+	return out
 }
 
 /**
@@ -144,9 +171,10 @@ export async function createObject(
 	// way a person moves it.
 	// Required properties added to the register after many specs were written
 	// (decidesk_register.json): a body's `domain`, a meeting's `meetingMode`, a
-	// decision's `text`. Default them here so one schema change does not break
+	// decision's `text`, an agenda item's `itemType` and `orderNumber`, a
+	// meeting's `meetingType`. Default them here so one schema change does not break
 	// every seed that predates it; a spec that sets them keeps its own value.
-	data = { ...(REQUIRED_DEFAULTS[schema] ?? {}), ...data }
+	data = widenDays(schema, { ...(REQUIRED_DEFAULTS[schema] ?? {}), ...data })
 	const target = schema === MOTION_SCHEMA ? String(data.lifecycle ?? '') : ''
 	const walk = DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
 	const body = walk.length > 0 ? { ...data, lifecycle: 'draft' } : data
