@@ -136,4 +136,51 @@ class DecisionAuthorityTest extends TestCase {
 
 		$this->assertSame(false, $this->service()->forDecision(decisionId: 'd-1')['authorised']);
 	}//end testAMissingTypeOrOwnerIsAskedAsEmpty()
+
+	/**
+	 * A failing read of the decision answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadAnswersNothing(): void {
+		$this->objects->method('find')->willThrowException(new \RuntimeException('down'));
+		$this->check->expects($this->never())->method('check');
+
+		$this->assertNull($this->service()->forDecision(decisionId: 'd-1'));
+	}//end testAFailingReadAnswersNothing()
+
+	/**
+	 * An unreadable allocation is logged and leaves subject and restrictions empty.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAllocationIsLogged(): void {
+		$this->readable(['decisionType' => 'woo-decision', '@self' => ['owner' => 'pieter']]);
+		$this->check->method('check')->willReturn(['authorised' => true, 'reason' => 'authorised', 'allocation' => 'a-1']);
+		$this->store->method('find')->willThrowException(new \RuntimeException('locked'));
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[DecisionAuthority] allocation unreadable: locked');
+
+		$answer = (new DecisionAuthority(objectService: $this->objects, check: $this->check, store: $this->store, logger: $logger))->forDecision(decisionId: 'd-1');
+
+		$this->assertTrue($answer['authorised']);
+		$this->assertNull($answer['subject']);
+		$this->assertNull($answer['restrictions']);
+	}//end testAnUnreadableAllocationIsLogged()
+
+	/**
+	 * Blank or non-text subject and restrictions read as none.
+	 *
+	 * @return void
+	 */
+	public function testBlankAllocationTextIsNone(): void {
+		$this->readable(['decisionType' => 'woo-decision', '@self' => ['owner' => 'pieter']]);
+		$this->check->method('check')->willReturn(['authorised' => true, 'reason' => 'authorised', 'allocation' => 'a-1']);
+		$this->store->method('find')->willReturn(['id' => 'a-1', 'subject' => '   ', 'beperkingen' => ['x']]);
+
+		$answer = $this->service()->forDecision(decisionId: 'd-1');
+
+		$this->assertNull($answer['subject']);
+		$this->assertNull($answer['restrictions']);
+	}//end testBlankAllocationTextIsNone()
 }//end class
