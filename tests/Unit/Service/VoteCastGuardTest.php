@@ -163,6 +163,9 @@ class VoteCastGuardTest extends TestCase {
 			'open'     => ['id' => 'open', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => '2999-01-01T00:00:00+00:00'],
 			'closed'   => ['id' => 'closed', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => '2026-03-09T10:00:00+00:00'],
 			'unopened' => ['id' => 'unopened', 'openedAt' => null],
+			// Closed just now: closing stamps the current second, and a cast in
+			// that same second must already be refused.
+			'just'     => ['id' => 'just', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => date(DATE_ATOM)],
 		];
 		$this->objects->method('find')->willReturnCallback(
 			function (string $id, $options) use ($rounds) {
@@ -177,6 +180,7 @@ class VoteCastGuardTest extends TestCase {
 		$this->assertRefused('Voting round not found.', fn () => $guard->loadOpenRound(votingRoundId: 'nope'));
 		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'closed'));
 		$this->assertRefused('The voting round has not been opened yet.', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
+		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'just'));
 	}//end testLoadOpenRoundRefusesUnknownClosedAndUnopenedRounds()
 
 	/**

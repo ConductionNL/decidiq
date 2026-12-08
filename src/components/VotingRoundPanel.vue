@@ -1026,6 +1026,9 @@ export default {
 		 */
 		currentLiveTally() {
 			if (!this.isRoundOpen || !this.liveTally) return null
+			// A show-of-hands round has no vote objects to count: its split is the
+			// totals the chair saved on the round itself (REQ-VCT-003).
+			if (this.currentRound?.votingMethod === 'show-of-hands') return null
 			return this.liveTally.roundId === this.roundId ? this.liveTally : null
 		},
 
