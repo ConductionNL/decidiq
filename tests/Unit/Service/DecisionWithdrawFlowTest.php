@@ -344,4 +344,50 @@ class DecisionWithdrawFlowTest extends TestCase {
 		self::assertSame(expected: "Decision 'dec-404' not found.", actual: $result['message']);
 
 	}//end testWithdrawNotFound()
+
+	/**
+	 * A decision already stamped as withdrawn is refused by the withdrawal itself.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawRefusesADecisionAlreadyWithdrawn(): void {
+		$this->objectService->method('find')
+			->willReturn($this->entity(data: ['id' => 'dec-1', 'lifecycle' => 'deliberating', 'withdrawn' => true]));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$result = $this->flow->withdraw(decisionId: 'dec-1', withdrawnBy: 'bestuursorgaan', currentUserId: 'alice');
+
+		self::assertFalse(condition: $result['success']);
+		self::assertSame(expected: 'This decision has already been withdrawn.', actual: $result['message']);
+	}//end testWithdrawRefusesADecisionAlreadyWithdrawn()
+
+	/**
+	 * A failing read is a generic failure, not a leak of the error.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawReportsAFailingReadGenerically(): void {
+		$this->objectService->method('find')->willThrowException(new \RuntimeException('db down'));
+
+		$result = $this->flow->withdraw(decisionId: 'dec-1', withdrawnBy: 'bestuursorgaan', currentUserId: 'alice');
+
+		self::assertFalse(condition: $result['success']);
+		self::assertSame(expected: 'Withdrawal failed. See server log for details.', actual: $result['message']);
+	}//end testWithdrawReportsAFailingReadGenerically()
+
+	/**
+	 * A decision that disappears before it is saved is reported as not found.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawOfADecisionGoneOnSaveIsNotFound(): void {
+		$this->objectService->method('find')
+			->willReturn($this->entity(data: ['id' => 'dec-1', 'lifecycle' => 'deliberating']));
+		$this->objectService->method('saveObject')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$result = $this->flow->withdraw(decisionId: 'dec-1', withdrawnBy: 'bestuursorgaan', currentUserId: 'alice');
+
+		self::assertFalse(condition: $result['success']);
+		self::assertSame(expected: "Decision 'dec-1' not found.", actual: $result['message']);
+	}//end testWithdrawOfADecisionGoneOnSaveIsNotFound()
 }//end class

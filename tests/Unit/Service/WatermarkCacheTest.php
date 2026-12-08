@@ -135,4 +135,63 @@ class WatermarkCacheTest extends TestCase {
 
 		self::assertSame(0, $cache->sweep('2026-10-03'));
 	}//end testTheSweepWithoutAFolderRemovesNothing()
+
+	/**
+	 * A cache that cannot be read is logged and answers no copy.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCacheIsLoggedAndMissed(): void {
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willThrowException(new \RuntimeException('storage down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('debug')
+			->with('Decidiq: watermark cache unreadable', ['exception' => 'storage down']);
+
+		$this->assertNull((new WatermarkCache($appData, $logger))->get('1-a-b-2026-12-08.pdf'));
+	}//end testAnUnreadableCacheIsLoggedAndMissed()
+
+	/**
+	 * A copy that cannot be written is logged and otherwise ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnUnwritableCopyIsLogged(): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->expects($this->once())->method('newFile')->willThrowException(new \RuntimeException('quota'));
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('debug')
+			->with('Decidiq: watermark cache not written', ['exception' => 'quota']);
+
+		(new WatermarkCache($appData, $logger))->put('1-a-b-2026-12-08.pdf', '%PDF');
+	}//end testAnUnwritableCopyIsLogged()
+
+	/**
+	 * A copy that cannot be removed is logged and not counted.
+	 *
+	 * @return void
+	 */
+	public function testTheSweepCountsOnlyRemovedCopies(): void {
+		$stuck = $this->createMock(ISimpleFile::class);
+		$stuck->method('getName')->willReturn('1-a-b-2026-12-01.pdf');
+		$stuck->method('delete')->willThrowException(new \RuntimeException('locked'));
+		$old = $this->createMock(ISimpleFile::class);
+		$old->method('getName')->willReturn('2-a-b-2026-12-02.pdf');
+		$old->expects($this->once())->method('delete');
+		$folder = $this->createMock(ISimpleFolder::class);
+		$folder->method('getDirectoryListing')->willReturn([$stuck, $old]);
+		$appData = $this->createMock(IAppData::class);
+		$appData->method('getFolder')->willReturn($folder);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('Decidiq: an old watermarked copy could not be removed', ['exception' => 'locked']);
+
+		$this->assertSame(1, (new WatermarkCache($appData, $logger))->sweep('2026-12-08'));
+	}//end testTheSweepCountsOnlyRemovedCopies()
+
 }//end class

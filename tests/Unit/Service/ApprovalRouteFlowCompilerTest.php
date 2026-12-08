@@ -724,4 +724,30 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 			$this->compiler->refusals(['id' => 'r', 'steps' => []])
 		);
 	}//end testAStepWithoutAPerformerAndAnEmptyRouteAreRefused()
+
+	/**
+	 * Steps without an order run in list order and, without a label, are
+	 * titled by their order; a route whose steps are not a list has none.
+	 *
+	 * @return void
+	 */
+	public function testUnorderedUnlabelledStepsAreNumberedInListOrder(): void {
+		$flow = $this->compiler->compile(
+			[
+				'id' => 'route-3',
+				'steps' => [
+					['stageType' => 'advisory', 'actorType' => 'role', 'actor' => 'team-a'],
+					['stageType' => 'decisive', 'actorType' => 'role', 'actor' => 'team-b', 'label' => '  '],
+				],
+			]
+		);
+
+		$this->assertSame(['step-1-1', 'step-2-1'], self::taskIds($flow));
+		$this->assertSame('Step 1', self::node($flow, 'step-1-1')['config']['title']);
+		$this->assertSame('Step 2', self::node($flow, 'step-2-1')['config']['title']);
+		$this->assertSame(
+			['This route declares no steps, so there is nothing to send it along.'],
+			$this->compiler->refusals(['id' => 'r', 'steps' => 'not a list'])
+		);
+	}//end testUnorderedUnlabelledStepsAreNumberedInListOrder()
 }//end class

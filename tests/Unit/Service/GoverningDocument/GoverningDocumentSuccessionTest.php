@@ -69,6 +69,22 @@ class GoverningDocumentSuccessionTest extends TestCase {
 	}//end testThePredecessorIsSupersededOnceTheSuccessorHolds()
 
 	/**
+	 * A document none of whose versions has taken effect yet supersedes nothing.
+	 *
+	 * @return void
+	 */
+	public function testADocumentNotYetInEffectSupersedesNothing(): void {
+		$versions = [
+			self::version(id: 'v1', document: 'doc-2', effective: '2027-01-01'),
+			self::version(id: 'v2', document: 'doc-2', effective: '2027-06-01'),
+			self::version(id: 'w1', document: 'doc-3', effective: '2025-01-01'),
+			self::version(id: 'w2', document: 'doc-3', effective: '2026-01-01'),
+		];
+
+		self::assertSame(expected: ['w1'], actual: GoverningDocumentSuccession::superseded(versions: $versions, today: '2026-12-08'));
+	}//end testADocumentNotYetInEffectSupersedesNothing()
+
+	/**
 	 * Every earlier version in effect is superseded; other documents and unusable rows are left alone.
 	 *
 	 * @return void
