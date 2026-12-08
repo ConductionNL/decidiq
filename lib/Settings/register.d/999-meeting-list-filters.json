@@ -1,0 +1,21 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, meeting-list-view REQ-MLV-002/004: the meetings list filters on its governance body and on one or more lifecycle states, through the filter panel. Only the facet flags are added; the properties stay declared in decidesk_register.json. The scheduled-date window (REQ-MLV-003) waits on nextcloud-vue: a date-range facet on a register/schema index page is sent as scheduledDate=[object Object] instead of [gte]/[lte], which OpenRegister refuses.",
+  "components": {
+    "schemas": {
+      "Meeting": {
+        "slug": "meeting",
+        "properties": {
+          "governanceBody": {
+            "facetable": true
+          },
+          "lifecycle": {
+            "facetable": true
+          }
+        }
+      }
+    }
+  }
+}
