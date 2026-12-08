@@ -263,4 +263,37 @@ class WrittenVoteCastTest extends TestCase {
 		$this->assertSame('rejected', $result['round']['result']);
 		$this->assertSame('objection', $result['round']['closedReason']);
 	}//end testAnObjectionClosesAThresholdRound()
+
+	/**
+	 * An earlier answer stored with a uuid is replaced under that uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnEarlierAnswersUuidIsKept(): void {
+		$this->world->rows['voting-round']['round-written-1']['writtenRule'] = 'threshold';
+		$this->world->rows['voting-round']['round-written-1']['voteThreshold'] = 'simple-majority';
+		$this->world->put('vote', ['id' => 'v-old', 'uuid' => 'uuid-old', 'votingRound' => 'round-written-1', 'membership' => 'm-janneke', 'value' => 'abstain']);
+
+		$this->answerer()->answer(roundId: 'round-written-1', userId: 'janneke', value: 'for');
+
+		$saved = $this->world->savesOf('vote')[0];
+		$this->assertSame(['v-old', 'uuid-old', 'for'], [$saved['id'], $saved['uuid'], $saved['value']]);
+	}//end testAnEarlierAnswersUuidIsKept()
+
+	/**
+	 * A round that cannot be read is not a written round.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRoundIsNoWrittenRound(): void {
+		$store = $this->createMock(WrittenRoundStore::class);
+		$store->method('find')->willThrowException(new \RuntimeException('down'));
+		$answerer = new WrittenRoundAnswerer(
+			store: $store,
+			closer: $this->createMock(WrittenRoundCloser::class),
+			time: $this->createMock(ITimeFactory::class),
+		);
+
+		$this->assertNull($answerer->writtenRound(roundId: 'round-written-1'));
+	}//end testAnUnreadableRoundIsNoWrittenRound()
 }//end class
