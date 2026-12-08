@@ -1,0 +1,253 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment. Declares `relations` on every schema Decidiq's services write it to. OpenRegister's magic tables keep only declared properties (MagicDroppedProperties warns 'Discarding 1 property ... relations'), so a closed round never moved its motion to decided and a chair could not close a round: both walk round.relations.",
+  "components": {
+    "schemas": {
+      "VotingRound": {
+        "slug": "voting-round",
+        "version": "0.8.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Vote": {
+        "slug": "vote",
+        "version": "0.6.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Decision": {
+        "slug": "decision",
+        "version": "1.12.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ActionItem": {
+        "slug": "action-item",
+        "version": "0.3.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Minutes": {
+        "slug": "minutes",
+        "version": "0.3.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CitizenVote": {
+        "slug": "citizen-vote",
+        "version": "0.3.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BudgetProposal": {
+        "slug": "budget-proposal",
+        "version": "0.2.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConsultationReaction": {
+        "slug": "consultation-reaction",
+        "version": "0.2.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "EvaluationResponse": {
+        "slug": "evaluation-response",
+        "version": "0.3.0",
+        "properties": {
+          "relations": {
+            "title": "Relations",
+            "type": "array",
+            "nullable": true,
+            "description": "The objects this one belongs to, as {register, schema, id}.",
+            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "register": {
+                  "type": "string"
+                },
+                "schema": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

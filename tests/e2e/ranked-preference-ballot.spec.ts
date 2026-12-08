@@ -288,8 +288,7 @@ test('the chair opens a ranked round with three options from the dialog', async 
 	await editor.getByTestId('ranked-option-add').click()
 	for (const [index, option] of [RENOVATE, BUILD, RENT].entries()) {
 		await editor
-			.getByTestId(`ranked-option-${index}`)
-			.locator('input')
+			.getByRole('textbox', { name: `Option ${index + 1}`, exact: true })
 			.fill(option.label)
 	}
 
@@ -358,7 +357,7 @@ test('a member ranks with the keyboard alone and the vote is recorded in that or
 	})
 
 	const votes = await page.request.get(
-		`${OR}/vote?votingRound=${ids.round}&_limit=50`,
+		`${OR}/vote?_relations_contains=${ids.round}&_limit=50`,
 		{ headers: adminHeaders() },
 	)
 	expect(votes.ok(), await votes.text()).toBe(true)
