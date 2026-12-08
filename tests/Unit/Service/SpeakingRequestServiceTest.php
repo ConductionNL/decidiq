@@ -555,6 +555,7 @@ final class SpeakingRequestServiceTest extends TestCase {
 	 */
 	public function testNoDeadlineWithoutAReadableStart(): void {
 		$this->objects['meeting-1']['scheduledDate'] = '';
+		$this->now = 4102444800;
 		$first = $this->service->register(input: $this->input());
 		self::assertArrayNotHasKey('registeredAfterDeadline', $first);
 
