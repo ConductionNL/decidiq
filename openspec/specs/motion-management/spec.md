@@ -16,34 +16,35 @@ Manages the motion lifecycle with role-controlled transitions (submitted, debati
 The app SHALL enforce that only the chair or secretary can advance a Motion's lifecycle from `submitted` → `debating` → `voting` → `adopted` / `rejected`. A proposer may withdraw their own Motion (transition to `withdrawn`) at any time before lifecycle reaches `voting`.
 
 #### Scenario: Chair starts debate on a motion
-- **GIVEN** a Motion with `lifecycle: "submitted"`
-- **WHEN** the chair clicks "Debat openen"
-- **THEN** `MotionService::transitionLifecycle()` is called, the Motion `lifecycle` is updated to `debating`, and an Activity entry is logged with actor, action, timestamp
+- **GIVEN** a Motion with `lifecycle: "proposed"` (Submitted) linked to a meeting
+- **WHEN** the chair of the motion's meeting clicks "Start the debate" ("Debat openen") in the Stage widget of the motion page
+- **THEN** `MotionService::transitionLifecycle()` is called, the Motion `lifecycle` is updated to `deliberating`, the Stage widget reads "In debate" (also after a fresh load) and offers "Put to the vote"
+- **AND** the move succeeds for a chair who holds no OpenRegister update right on Decision: the controller authorises it, the save does not depend on RBAC
 
 #### Scenario: Proposer withdraws their motion before voting
-- **GIVEN** a Motion with `lifecycle: "debating"` and the current user is the proposer
-- **WHEN** the proposer clicks "Motie intrekken"
-- **THEN** the Motion `lifecycle` is updated to `withdrawn` and the change is logged in the Activity stream
+- **GIVEN** a Motion with `lifecycle: "deliberating"` and the current user is the proposer (the member who submitted it)
+- **WHEN** the proposer clicks "Withdraw motion" ("Motie intrekken"), the only step offered to her
+- **THEN** the Motion `lifecycle` is updated to `withdrawn`, the Stage widget reads "Withdrawn" and offers no further step
 
 #### Scenario: Proposer cannot withdraw after voting starts
 - **GIVEN** a Motion with `lifecycle: "voting"`
-- **WHEN** the proposer clicks "Motie intrekken"
-- **THEN** the system returns an error "Motie kan niet worden ingetrokken tijdens een stemronde" and the lifecycle remains unchanged
+- **WHEN** the proposer opens the motion page
+- **THEN** no "Withdraw motion" button is offered to her, a direct withdraw request is refused, and the Stage widget still reads "Being voted on" (the chair or secretary keeps Withdraw)
 
 ---
 
 ### Requirement: REQ-MOT-003 Motion lifecycle is displayed as a timeline
-The app SHALL display the Motion lifecycle as a `CnTimelineStages` component with stages: Ingediend → Debat → Stemming → Aangenomen / Verworpen / Ingetrokken.
+The app SHALL display the Motion's current stage on the motion page (the Stage widget: Submitted, In debate, Being voted on, Decision taken with its result, Carried out, Archived, Withdrawn) together with the steps the caller may take from it.
 
 #### Scenario: User views motion detail
-- **GIVEN** a Motion with `lifecycle: "debating"`
+- **GIVEN** a Motion with `lifecycle: "deliberating"`
 - **WHEN** the user opens the MotionDetail page
-- **THEN** the `CnTimelineStages` component shows "Debat" as the active stage with the preceding "Ingediend" stage marked complete
+- **THEN** the Stage widget shows "In debate" as the current stage and offers the chair the next step, "Put to the vote"; the earlier "Submitted" step is no longer offered
 
 #### Scenario: Withdrawn motion is shown as terminal state
 - **GIVEN** a Motion with `lifecycle: "withdrawn"`
 - **WHEN** the user opens the MotionDetail page
-- **THEN** the timeline shows "Ingetrokken" with a warning-coloured badge and the voting section is hidden
+- **THEN** the Stage widget reads "Withdrawn" and offers no step, and the Voting round widget offers no "Open voting round"
 
 ---
 
@@ -87,13 +88,13 @@ The app SHALL provide a Motion index view accessible from MeetingDetail, showing
 
 #### Scenario: User filters motions by lifecycle
 - **GIVEN** a Meeting with 10 Motions in various lifecycle states
-- **WHEN** the user selects "Ingediend" in the lifecycle filter on the Motion index
-- **THEN** only Motions with `lifecycle: "submitted"` are shown, with pagination if needed
+- **WHEN** the user ticks the submitted stage (`proposed`) under Status in the Filter panel of the Motions list
+- **THEN** only Motions with `lifecycle: "proposed"` are shown, with pagination if needed
 
 #### Scenario: Chair sees lifecycle badge on each motion
 - **GIVEN** a Motion index with motions in different lifecycle states
 - **WHEN** the user opens the index
-- **THEN** each Motion row shows a `CnStatusBadge` with the current lifecycle value
+- **THEN** each Motion row shows a badge in the Status column with its current lifecycle value (the stored value, e.g. `draft`, `proposed`, `deliberating`)
 
 ### Requirement: REQ-MTQ-001 Technical questions go to an official with a deadline
 

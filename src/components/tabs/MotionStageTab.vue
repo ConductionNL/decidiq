@@ -130,9 +130,16 @@ export default {
 			this.stage = readMotionStageAnswer(null)
 			if (!this.objectId) return
 			try {
+				// Nextcloud answers a controller GET without the request token
+				// with 412, which left the stage blank and offered no step.
 				const response = await fetch(
 					generateUrl(transitionsPath(this.objectId)),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: {
+							Accept: 'application/json',
+							requesttoken: OC.requestToken,
+						},
+					},
 				)
 				if (response.ok) {
 					this.stage = readMotionStageAnswer(await response.json())

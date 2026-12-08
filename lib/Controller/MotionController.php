@@ -268,14 +268,19 @@ class MotionController extends Controller {
 		}
 
 		$outcome = $this->readOutcome(params: $params);
-		$actorId = ($this->userSession->getUser()?->getUID() ?? '');
 
+		// The step is authorised above: the chair or secretary of the motion's
+		// meeting, or its submitter withdrawing it. Those people hold no
+		// OpenRegister update right on Decision, so the save runs as the
+		// `system` actor (no RBAC), as opening and closing a voting round does;
+		// under RBAC every Start the debate answered 500. OpenRegister's audit
+		// trail still records the signed-in user.
 		try {
 			$this->motionService->transitionLifecycle(
 				objectId: $id,
 				objectType: 'motion',
 				newState: $newState,
-				actorId: $actorId,
+				actorId: 'system',
 				outcome: $outcome
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
