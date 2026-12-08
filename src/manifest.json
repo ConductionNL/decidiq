@@ -142,7 +142,7 @@
 		},
 		{
 			"id": "GovernanceBodies",
-			"label": "Organisation",
+			"label": "Bodies",
 			"icon": "OfficeBuildingOutline",
 			"route": "GovernanceBodies",
 			"order": 60

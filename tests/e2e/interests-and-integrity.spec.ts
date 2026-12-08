@@ -97,7 +97,7 @@ test('AncillaryPositions: the lenses narrow the register and the list exports', 
 	expect((await download).suggestedFilename()).toMatch(/\.csv$/)
 })
 
-// @e2e interests-and-integrity::q.q.-functie-flagged-as-held-ex-officio
+// @e2e interests-and-integrity::qq-functie-flagged-as-held-ex-officio
 test('AncillaryPositionDetail: a position held ex officio says so', async ({
 	page,
 }) => {
