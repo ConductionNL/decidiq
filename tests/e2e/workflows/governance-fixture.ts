@@ -111,12 +111,18 @@ function widenDays(schema: string, data: Record<string, unknown>): Record<string
  * respectively) so the child rows delete first.
  */
 const TEARDOWN_ORDER = [
+	// A restriction points at its document, ground, decision and agenda item,
+	// so it goes before all of them; embargo and confidentiality specs leaked
+	// restrictions, grounds and documents until these three were listed.
+	'confidentiality-restriction',
+	'confidentiality-ground',
 	'governance-commitment',
 	'vote',
 	'voting-round',
 	'decision',
 	'minutes',
 	'agenda-item',
+	'digital-document',
 	'board-evaluation',
 	'consultation-reaction',
 	'budget-proposal',
