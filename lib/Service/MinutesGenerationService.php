@@ -528,10 +528,10 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	private static function pageObjects(iterable $entities): array {
 		$page = [];
 		foreach ($entities as $entity) {
-			if (method_exists($entity, 'getObject') === true) {
-				$page[] = $entity->getObject();
-			} elseif (is_array($entity) === true) {
+			if (is_array($entity) === true) {
 				$page[] = $entity;
+			} elseif (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+				$page[] = $entity->getObject();
 			}
 		}
 
