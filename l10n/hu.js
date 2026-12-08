@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Vegye fel a pontot a bizottság következő ülésére, és szüneteltesse a folyamatot, amíg a bizottság nem döntött.",
         "Name the committee whose meeting decides this step.": "Adja meg a bizottságot, amelynek ülése dönt erről a lépésről.",
         "Name the key the committee's outcome is written under.": "Adja meg a kulcsot, amely alá a bizottság döntése kerül.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Még nincs feladatnaptára. Nyissa meg egyszer a Naptár alkalmazást, és próbálja újra."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Még nincs feladatnaptára. Nyissa meg egyszer a Naptár alkalmazást, és próbálja újra.",
+        "Your vote: {choice}": "Az Ön szavazata: {choice}"
     },
     "nplurals=2; plural=(n != 1);"
 )

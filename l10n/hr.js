@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Stavite točku na sljedeću sjednicu odbora i pauzirajte tijek dok odbor ne odluči.",
         "Name the committee whose meeting decides this step.": "Navedite odbor čija sjednica odlučuje o ovom koraku.",
         "Name the key the committee's outcome is written under.": "Navedite ključ pod kojim se zapisuje ishod odbora.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Još nemate kalendar zadataka. Jednom otvorite aplikaciju Kalendar i pokušajte ponovno."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Još nemate kalendar zadataka. Jednom otvorite aplikaciju Kalendar i pokušajte ponovno.",
+        "Your vote: {choice}": "Vaš glas: {choice}"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

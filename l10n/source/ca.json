@@ -5025,7 +5025,8 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Posa el punt a la propera reunió de la comissió i atura el flux fins que la comissió hagi decidit.",
         "Name the committee whose meeting decides this step.": "Indica la comissió la reunió de la qual decideix aquest pas.",
         "Name the key the committee's outcome is written under.": "Indica la clau sota la qual s'escriu el resultat de la comissió.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Encara no teniu cap calendari de tasques. Obriu una vegada l'aplicació Calendari i torneu-ho a provar."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Encara no teniu cap calendari de tasques. Obriu una vegada l'aplicació Calendari i torneu-ho a provar.",
+        "Your vote: {choice}": "El vostre vot: {choice}"
     },
     "plurals": null
 }

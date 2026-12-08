@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Maddeyi komisyonun bir sonraki toplantısına koyun ve komisyon karar verene kadar akışı duraklatın.",
         "Name the committee whose meeting decides this step.": "Toplantısı bu adıma karar veren komisyonu belirtin.",
         "Name the key the committee's outcome is written under.": "Komisyonun sonucunun altına yazıldığı anahtarı belirtin.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Henüz bir görev takviminiz yok. Takvim uygulamasını bir kez açın ve yeniden deneyin."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Henüz bir görev takviminiz yok. Takvim uygulamasını bir kez açın ve yeniden deneyin.",
+        "Your vote: {choice}": "Oyunuz: {choice}"
     },
     "nplurals=1; plural=0;"
 )

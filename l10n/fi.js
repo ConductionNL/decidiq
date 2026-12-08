@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Lisää asia valiokunnan seuraavan kokouksen esityslistalle ja keskeytä työnkulku, kunnes valiokunta on päättänyt.",
         "Name the committee whose meeting decides this step.": "Nimeä valiokunta, jonka kokous ratkaisee tämän vaiheen.",
         "Name the key the committee's outcome is written under.": "Nimeä avain, jonka alle valiokunnan päätös kirjoitetaan.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Sinulla ei ole vielä tehtäväkalenteria. Avaa Kalenteri-sovellus kerran ja yritä uudelleen."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Sinulla ei ole vielä tehtäväkalenteria. Avaa Kalenteri-sovellus kerran ja yritä uudelleen.",
+        "Your vote: {choice}": "Äänesi: {choice}"
     },
     "nplurals=2; plural=(n != 1);"
 )

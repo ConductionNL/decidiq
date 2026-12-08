@@ -5031,7 +5031,8 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Den Punkt auf die nächste Sitzung des Ausschusses setzen und den Ablauf anhalten, bis der Ausschuss entschieden hat.",
         "Name the committee whose meeting decides this step.": "Geben Sie den Ausschuss an, dessen Sitzung über diesen Schritt entscheidet.",
         "Name the key the committee's outcome is written under.": "Geben Sie den Schlüssel an, unter dem das Ergebnis des Ausschusses gespeichert wird.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Sie haben noch keinen Aufgabenkalender. Öffnen Sie einmal die App Kalender und versuchen Sie es erneut."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Sie haben noch keinen Aufgabenkalender. Öffnen Sie einmal die App Kalender und versuchen Sie es erneut.",
+        "Your vote: {choice}": "Ihre Stimme: {choice}"
     },
     "plurals": null
 }

@@ -4948,7 +4948,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Zařaďte bod na příští schůzi komise a pozastavte tok, dokud komise nerozhodne.",
         "Name the committee whose meeting decides this step.": "Uveďte komisi, jejíž schůze o tomto kroku rozhoduje.",
         "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Zatím nemáte kalendář úkolů. Jednou otevřete aplikaci Kalendář a zkuste to znovu."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Zatím nemáte kalendář úkolů. Jednou otevřete aplikaci Kalendář a zkuste to znovu.",
+        "Your vote: {choice}": "Váš hlas: {choice}"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

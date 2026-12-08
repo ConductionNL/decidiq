@@ -4948,7 +4948,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sätt punkten på utskottets nästa möte och pausa flödet tills utskottet har beslutat.",
         "Name the committee whose meeting decides this step.": "Ange det utskott vars möte avgör detta steg.",
         "Name the key the committee's outcome is written under.": "Ange nyckeln som utskottets utfall skrivs under.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen uppgiftskalender ännu. Öppna appen Kalender en gång och försök igen."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen uppgiftskalender ännu. Öppna appen Kalender en gång och försök igen.",
+        "Your vote: {choice}": "Din röst: {choice}"
     },
     "nplurals=2; plural=(n != 1);"
 )
