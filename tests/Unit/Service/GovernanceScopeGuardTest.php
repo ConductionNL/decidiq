@@ -281,7 +281,9 @@ class GovernanceScopeGuardTest extends TestCase {
 			}
 		);
 
-		$guard = new GovernanceScopeGuard($groupManager, $this->createMock(LoggerInterface::class), objectService: $objectService);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$guard = new GovernanceScopeGuard($groupManager, $logger, objectService: $objectService);
 
 		$this->assertFalse($guard->isSignatoryForMinutes('alice', 'min-unknown'));
 		$this->assertFalse($guard->isSignatoryForMinutes('alice', 'min-nomeeting'));
