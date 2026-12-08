@@ -227,3 +227,56 @@ test('a public position the holder leaves is ended with its end date and the reg
 	expect(stored?.lifecycle).toBe('ended')
 	expect(String(stored?.endDate)).toContain('2026-11-30')
 })
+
+/**
+ * Open a position's edit dialog, choose a lifecycle and save.
+ *
+ * @param page      The signed-in page.
+ * @param id        The position.
+ * @param lifecycle The lifecycle to choose.
+ * @return The edit dialog.
+ */
+async function saveLifecycle(page: Page, id: string, lifecycle: string) {
+	await page.goto(`${APP}/ancillary-positions/${id}`)
+	await page.getByRole('button', { name: /^Edit$/ }).first().click()
+	const dialog = page.getByRole('dialog').last()
+	await choose(page, dialog.getByRole('combobox', { name: 'Lifecycle' }), lifecycle)
+	await dialog.getByRole('button', { name: /^Save$/ }).click()
+	return dialog
+}
+
+// @e2e interests-and-integrity::invalid-transition-rejected-declaratively
+test('an ended position cannot be set back to reported: the save is refused and it stays ended', async ({
+	page,
+}) => {
+	test.setTimeout(90_000)
+	const dialog = await saveLifecycle(page, ids.ending, 'reported')
+	// The dialog stays open and says the move is not allowed.
+	await expect(dialog).toBeVisible()
+	await expect(
+		dialog.locator('.notecard').filter({
+			hasText: 'No transition allows moving "lifecycle" from "ended" to "reported"',
+		}),
+	).toBeVisible()
+
+	const stored = (await listObjects(page, 'ancillary-position', 500)).find(
+		(p) => p.organisation === ENDING,
+	)
+	expect(stored?.lifecycle).toBe('ended')
+})
+
+// @e2e interests-and-integrity::griffie-verifies-and-discloses-a-declaration
+test('the clerk discloses a reported position and the public register lens lists it', async ({
+	page,
+}) => {
+	test.setTimeout(90_000)
+	const dialog = await saveLifecycle(page, ids.personal, 'public')
+	await expect(dialog).toBeHidden()
+
+	await page.goto(`${APP}/ancillary-positions`)
+	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await chooseLens(page, 'Public')
+	await expect(row(page, PERSONAL)).toHaveCount(1)
+	await chooseLens(page, 'Declared')
+	await expect(row(page, PERSONAL)).toHaveCount(0)
+})
