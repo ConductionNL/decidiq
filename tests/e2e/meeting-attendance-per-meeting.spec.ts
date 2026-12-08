@@ -30,11 +30,13 @@ test('marking Anna as sent apologies on one meeting leaves the other meeting alo
 	page,
 }) => {
 	const body = await createObject(page, ledger, 'governance-body', {
+		bodyType: 'legislative',
 		name: `${tag}-raad`,
 	})
 	const anna = await createObject(page, ledger, 'participant', {
 		displayName: `${tag}-Anna`,
 		governanceBody: idOf(body),
+		role: 'member',
 	})
 	const earlier = await createObject(page, ledger, 'meeting', {
 		title: `${tag}-7-oktober`,
