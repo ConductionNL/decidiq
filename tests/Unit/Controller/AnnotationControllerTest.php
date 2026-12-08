@@ -49,6 +49,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -173,10 +174,11 @@ class AnnotationControllerTest extends TestCase {
 	 * @param string|null          $uid      The signed-in account, null when signed out
 	 * @param array<string, mixed> $params   The request parameters
 	 * @param bool                 $readable Whether the user can read the file
+	 * @param IL10N|null           $l10n     The translator, null for none
 	 *
 	 * @return AnnotationController
 	 */
-	private function controller(?string $uid, array $params = [], bool $readable = true): AnnotationController {
+	private function controller(?string $uid, array $params = [], bool $readable = true, ?IL10N $l10n = null): AnnotationController {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
@@ -255,7 +257,7 @@ class AnnotationControllerTest extends TestCase {
 			input: new AnnotationInput(objectService: $objects)
 		);
 
-		return new AnnotationController(request: $request, annotations: $service, userSession: $session, logger: new NullLogger());
+		return new AnnotationController(request: $request, annotations: $service, userSession: $session, logger: new NullLogger(), l10n: $l10n);
 	}//end controller()
 
 	/**
@@ -390,6 +392,12 @@ class AnnotationControllerTest extends TestCase {
 		self::assertSame(404, $this->controller(uid: 'alice', readable: false)->index(fileId: self::FILE)->getStatus());
 		self::assertSame(404, $this->controller(uid: 'alice')->index(fileId: 12345)->getStatus());
 		self::assertSame(401, $this->controller(uid: null)->index(fileId: self::FILE)->getStatus());
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->expects(self::once())->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => 'NL: ' . $text);
+		$translated = $this->controller(uid: 'alice', readable: false, l10n: $l10n)->index(fileId: self::FILE);
+		self::assertSame(404, $translated->getStatus());
+		self::assertStringStartsWith('NL: ', $translated->getData()['message']);
 	}//end testAnUnreadableFileIsNotFound()
 
 	/**

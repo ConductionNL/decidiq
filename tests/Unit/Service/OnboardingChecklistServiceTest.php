@@ -49,6 +49,19 @@ final class OnboardingChecklistServiceTest extends TestCase {
 	private array $store = [];
 
 	/**
+	 * The body of a record: targetBody for onboarding, body for offboarding,
+	 * and empty when that field is not a uuid string.
+	 *
+	 * @return void
+	 */
+	public function testBodyOfReadsTheFieldForTheKind(): void {
+		self::assertSame('body-raad', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => 'body-raad', 'body' => 'other']));
+		self::assertSame('body-rvc', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'other', 'body' => 'body-rvc']));
+		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'onboarding', record: ['targetBody' => ['id' => 'body-raad']]));
+		self::assertSame('', OnboardingChecklistService::bodyOf(kind: 'offboarding', record: ['targetBody' => 'body-raad']));
+	}//end testBodyOfReadsTheFieldForTheKind()
+
+	/**
 	 * Saves, as [schema, uuid|null, object].
 	 *
 	 * @var array<int, array{0: string, 1: string|null, 2: array<string, mixed>}>

@@ -134,6 +134,21 @@ class ApprovalRouteSavedListenerTest extends TestCase {
 	}//end testAnInactiveRouteIsNotJudged()
 
 	/**
+	 * An event without an entity, or another event, is let through.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnEntityIsLetThrough(): void {
+		$empty = new ObjectCreatingEvent(null);
+		self::guard()->handle($empty);
+		self::assertFalse($empty->isPropagationStopped());
+
+		$other = new \OCP\EventDispatcher\Event();
+		self::guard()->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+	}//end testAnEventWithoutAnEntityIsLetThrough()
+
+	/**
 	 * Another schema's record is never judged.
 	 *
 	 * @return void

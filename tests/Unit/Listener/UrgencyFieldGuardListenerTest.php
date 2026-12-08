@@ -235,4 +235,40 @@ class UrgencyFieldGuardListenerTest extends TestCase {
 
 		$this->assertFalse(condition: $event->isPropagationStopped());
 	}//end testTheGrantedReportSetsTheDate()
+
+	/**
+	 * An event that is not an object save is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$grant = $this->createMock(UrgencyWriteGrant::class);
+		$grant->expects($this->never())->method('isGranted');
+		$event = new \OCP\EventDispatcher\Event();
+
+		$this->listener(grant: $grant)->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAnotherEventIsIgnored()
+
+	/**
+	 * An entity without a uuid of its own is matched to the grant by its payload id.
+	 *
+	 * @return void
+	 */
+	public function testTheGrantMatchesThePayloadIdWithoutAUuid(): void {
+		$row = ['id' => 'dec-9', 'title' => 'Budget', 'isUrgent' => true];
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('getObject')->willReturn($row);
+		$entity->method('jsonSerialize')->willReturn($row);
+		$entity->method('getUuid')->willReturn(null);
+		$grant = new UrgencyWriteGrant();
+		$grant->grant(decisionId: 'dec-9');
+		$event = new ObjectCreatingEvent($entity);
+
+		$this->listener(grant: $grant)->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testTheGrantMatchesThePayloadIdWithoutAUuid()
 }//end class

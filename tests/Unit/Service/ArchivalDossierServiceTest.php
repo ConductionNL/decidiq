@@ -104,6 +104,13 @@ class ArchivalDossierServiceTest extends TestCase {
 	private string $uid = 'griffier';
 
 	/**
+	 * Whether anyone is signed in.
+	 *
+	 * @var bool
+	 */
+	private bool $signedIn = true;
+
+	/**
 	 * Whether the signed-in account is an administrator.
 	 *
 	 * @var bool
@@ -253,7 +260,7 @@ class ArchivalDossierServiceTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturnCallback(fn (): string => $this->uid);
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturnCallback(fn (): ?IUser => ($this->signedIn === true ? $user : null));
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
 		$l10n = $this->createMock(IL10N::class);
@@ -640,4 +647,62 @@ class ArchivalDossierServiceTest extends TestCase {
 		$this->expectException(MissingObjectException::class);
 		$service->close(dossierId: 'no-such-dossier', overrideReason: null);
 	}//end testAnUnknownMeetingOrDossierIsMissing()
+
+	/**
+	 * Nobody signed in is refused before anything is read or written.
+	 *
+	 * @return void
+	 */
+	public function testNobodySignedInIsRefused(): void {
+		$this->signedIn = false;
+		$this->admin    = true;
+
+		try {
+			$this->service()->formForMeeting(meetingId: self::MEETING);
+			self::fail('an anonymous caller must be refused');
+		} catch (AccessDeniedException $e) {
+			self::assertSame('Not signed in.', $e->getMessage());
+			self::assertSame([], $this->saves);
+		}
+	}//end testNobodySignedInIsRefused()
+
+	/**
+	 * A meeting that is still open is a gap the refusal names.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenMeetingIsAGap(): void {
+		$this->store['meeting'][self::MEETING]['lifecycle'] = 'in-progress';
+		$service = $this->service();
+		$dossier = $service->formForMeeting(meetingId: self::MEETING);
+		self::assertSame(['meeting-not-closed'], $dossier['gaps']);
+
+		try {
+			$service->close(dossierId: $dossier['id'], overrideReason: null);
+			self::fail('closing with gaps and no reason must be refused');
+		} catch (DossierRefusedException $refused) {
+			self::assertSame(DossierRefusedException::GAPS, $refused->getReason());
+			self::assertStringContainsString('the meeting is not closed', $refused->getMessage());
+		}
+	}//end testAnOpenMeetingIsAGap()
+
+	/**
+	 * A forming dossier whose meeting has gone is missing that meeting.
+	 *
+	 * @return void
+	 */
+	public function testAFormingDossierWhoseMeetingIsGoneIsMissing(): void {
+		$this->admin = true;
+		$service = $this->service();
+		$dossier = $service->formForMeeting(meetingId: self::MEETING);
+		unset($this->store['meeting'][self::MEETING]);
+
+		try {
+			$service->assemble(dossierId: $dossier['id']);
+			self::fail('a dossier without its meeting must be missing');
+		} catch (MissingObjectException $e) {
+			self::assertSame('Meeting not found.', $e->getMessage());
+			self::assertCount(1, $this->saves, 'nothing is written after forming');
+		}
+	}//end testAFormingDossierWhoseMeetingIsGoneIsMissing()
 }//end class

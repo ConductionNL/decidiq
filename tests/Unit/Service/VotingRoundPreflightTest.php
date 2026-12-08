@@ -88,6 +88,21 @@ class VotingRoundPreflightTest extends TestCase {
 
 	}//end body()
 
+	/**
+	 * A revote of a round that is gone or not ranked keeps the caller's options.
+	 *
+	 * @return void
+	 */
+	public function testARevoteOfARoundThatIsNotRankedOffersNoTiedOptions(): void {
+		$round = $this->createMock(ObjectEntity::class);
+		$round->method('jsonSerialize')->willReturn(['votingMethod' => 'for-against-abstain', 'options' => [['key' => 'a']]]);
+		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, $round);
+
+		self::assertNull($this->preflight->tiedOptionsOf(revoteOfRoundId: 'round-gone'));
+		self::assertNull($this->preflight->tiedOptionsOf(revoteOfRoundId: 'round-1'));
+
+	}//end testARevoteOfARoundThatIsNotRankedOffersNoTiedOptions()
+
 	public function testTheBodysAllowedMethodsAreReadAndCleaned(): void {
 		$this->body(['allowedVotingMethods' => ['for-against-abstain', '', 7, 'weighted']]);
 
