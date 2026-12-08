@@ -310,22 +310,37 @@ test('the chair saves a show-of-hands result and the totals survive the close', 
 	const { page, panel } = await chairOpens(browser, ids.hands, 'Show of hands')
 	// A show-of-hands round has no vote buttons.
 	await expect(panel.getByTestId('vote-for')).toHaveCount(0)
+	// More hands than members present is refused, with the reason on screen.
 	await panel.getByLabel('Votes for').fill('14')
 	await panel.getByLabel('Votes against').fill('9')
 	await panel.getByLabel('Abstentions').fill('2')
 	await panel.getByRole('button', { name: 'Save result' }).click()
+	await expect(panel.getByTestId('show-of-hands-error')).toContainText(
+		'exceed the number of active participants',
+	)
+	await expect(panel.getByText('For: 0, against: 0, abstain: 0')).toBeVisible()
+
+	await panel.getByLabel('Votes for').fill('3')
+	await panel.getByLabel('Votes against').fill('1')
+	await panel.getByLabel('Abstentions').fill('1')
+	const [saved] = await Promise.all([
+		page.waitForResponse((r) => r.url().includes('/tally')),
+		panel.getByRole('button', { name: 'Save result' }).click(),
+	])
+	expect(saved.status()).toBe(200)
+	await expect(panel.getByTestId('show-of-hands-error')).toHaveCount(0)
 	await expect(
-		panel.getByText('For: 14, against: 9, abstain: 2'),
+		panel.getByText('For: 3, against: 1, abstain: 1'),
 	).toBeVisible({ timeout: 15_000 })
 	await chairCloses(page, panel)
 	await expect(
-		panel.getByText('For: 14, against: 9, abstain: 2'),
+		panel.getByText('For: 3, against: 1, abstain: 1'),
 	).toBeVisible({ timeout: 15_000 })
 	await expect(panel.getByText(/Adopted/i).first()).toBeVisible()
 	await page.reload()
 	await widgetOn(page, 'motion-voting-round')
 	await expect(
-		page.getByTestId('motion-voting-round-tab').getByText('For: 14, against: 9, abstain: 2'),
+		page.getByTestId('motion-voting-round-tab').getByText('For: 3, against: 1, abstain: 1'),
 	).toBeVisible({ timeout: 20_000 })
 	await page.context().close()
 })

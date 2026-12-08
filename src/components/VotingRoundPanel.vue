@@ -265,6 +265,14 @@
 				<NcButton variant="primary" @click="saveShowOfHands">
 					{{ t('decidiq', 'Save result') }}
 				</NcButton>
+				<!-- The server's refusal (counts above the attendance, #302) is shown, never swallowed. -->
+				<p
+					v-if="showOfHandsError"
+					class="decidiq-error"
+					role="alert"
+					data-testid="show-of-hands-error">
+					{{ showOfHandsError }}
+				</p>
 			</div>
 
 			<!-- Vote casting buttons -->
@@ -786,6 +794,7 @@ export default {
 			voteCast: false,
 			// The value of the member's own last cast in this round ('' until cast).
 			ownVote: '',
+			showOfHandsError: null,
 			castVoteError: null,
 			showOpenRoundDialog: false,
 			openingRound: false,
@@ -1720,10 +1729,15 @@ export default {
 					jsonRequest('POST'),
 				)
 				if (resp.ok) {
+					this.showOfHandsError = null
 					await this.fetchCurrentRound()
+					return
 				}
+				const data = await resp.json().catch(() => ({}))
+				this.showOfHandsError =
+					data.message || this.t('decidiq', 'Saving failed.')
 			} catch {
-				// ignore
+				this.showOfHandsError = this.t('decidiq', 'Saving failed.')
 			}
 		},
 
@@ -1798,10 +1812,15 @@ export default {
 					}),
 				)
 				if (resp.ok) {
+					this.showOfHandsError = null
 					await this.fetchCurrentRound()
+					return
 				}
+				const data = await resp.json().catch(() => ({}))
+				this.showOfHandsError =
+					data.message || this.t('decidiq', 'Saving failed.')
 			} catch {
-				// ignore
+				this.showOfHandsError = this.t('decidiq', 'Saving failed.')
 			}
 		},
 
