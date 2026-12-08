@@ -1,0 +1,28 @@
+{
+  "x-openregister": {
+    "_seedDataNote": "Schemas only. A register.d fragment declares no objects; the example sets live in lib/Settings/profiles/."
+  },
+  "_comment": "ADR-037 register fragment, organisation-goals REQ-001 'Creating a minimal goal' (status defaults to the lifecycle's initial state) and REQ-004 (the rates are calculated, never typed). The Add Goal form required a Status with nothing filled in, offered the three calculated rates as editable inputs, and showed the status help as 'draft -&gt; active'. Status now defaults to draft, the rates stay on the goal page but leave the form, and the status help is plain words.",
+  "components": {
+    "schemas": {
+      "Goal": {
+        "slug": "goal",
+        "properties": {
+          "status": {
+            "default": "draft",
+            "description": "Where the goal stands: draft, active, at-risk, achieved or abandoned. A new goal starts as draft. Achieved and abandoned are final."
+          },
+          "commitmentSettlementRate": {
+            "hideOnForm": true
+          },
+          "actionItemCompletionRate": {
+            "hideOnForm": true
+          },
+          "childGoalAchievedRate": {
+            "hideOnForm": true
+          }
+        }
+      }
+    }
+  }
+}

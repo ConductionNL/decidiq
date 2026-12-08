@@ -57,6 +57,36 @@ export const MOTION_SCHEMA = 'decision'
 const DECISION_PATH = ['draft', 'proposed', 'deliberating', 'voting', 'decided']
 
 /**
+ * Other schemas whose create refuses any state but the lifecycle's initial one
+ * (422 lifecycle-invalid-initial): the lifecycle field, the initial state and,
+ * per target state, the declared edges walked to reach it.
+ */
+const LIFECYCLE_WALKS: Record<
+	string,
+	{ field: string, initial: string, paths: Record<string, string[]> }
+> = {
+	goal: {
+		field: 'status',
+		initial: 'draft',
+		paths: {
+			active: ['active'],
+			'at-risk': ['active', 'at-risk'],
+			achieved: ['active', 'achieved'],
+			abandoned: ['abandoned'],
+		},
+	},
+	'governance-commitment': {
+		field: 'lifecycle',
+		initial: 'open',
+		paths: {
+			'in-execution': ['in-execution'],
+			disposed: ['in-execution', 'disposed'],
+			lapsed: ['lapsed'],
+		},
+	},
+}
+
+/**
  * Defaults for required properties older seeds leave out, per schema slug.
  */
 const REQUIRED_DEFAULTS: Record<string, Record<string, unknown>> = {
@@ -117,6 +147,8 @@ const TEARDOWN_ORDER = [
 	'confidentiality-restriction',
 	'confidentiality-ground',
 	'governance-commitment',
+	'action-item',
+	'planned-agenda-item',
 	'vote',
 	'voting-round',
 	'decision',
@@ -130,6 +162,9 @@ const TEARDOWN_ORDER = [
 	'participatory-budget',
 	'participant',
 	'meeting',
+	// A goal points at its body and parent goal; commitments, action items,
+	// planned items and decisions point at it, so it goes after them.
+	'goal',
 	'governance-body',
 	'person',
 ]
@@ -154,7 +189,7 @@ export async function writeHeaders(page: Page): Promise<Record<string, string>> 
 }
 
 /** Pull the UUID out of an OR object response (covers both id shapes). */
-function objId(o: any): string {
+export function objId(o: any): string {
 	return o?.id ?? o?.['@self']?.id ?? o?.uuid ?? ''
 }
 
@@ -181,9 +216,14 @@ export async function createObject(
 	// meeting's `meetingType`. Default them here so one schema change does not break
 	// every seed that predates it; a spec that sets them keeps its own value.
 	data = widenDays(schema, { ...(REQUIRED_DEFAULTS[schema] ?? {}), ...data })
+	const walkOf = LIFECYCLE_WALKS[schema]
+	const field = walkOf?.field ?? 'lifecycle'
 	const target = schema === MOTION_SCHEMA ? String(data.lifecycle ?? '') : ''
-	const walk = DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
-	const body = walk.length > 0 ? { ...data, lifecycle: 'draft' } : data
+	const walk = walkOf
+		? (walkOf.paths[String(data[field] ?? '')] ?? [])
+		: DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
+	const initial = walkOf?.initial ?? 'draft'
+	const body = walk.length > 0 ? { ...data, [field]: initial } : data
 	const resp = await page.request.post(`${OR}/${schema}`, { headers, data: body })
 	if (resp.status() >= 300) {
 		throw new Error(
@@ -192,14 +232,14 @@ export async function createObject(
 	}
 	let obj = await resp.json()
 	track(ledger, schema, objId(obj))
-	for (const lifecycle of walk) {
+	for (const state of walk) {
 		const moved = await page.request.patch(`${OR}/${schema}/${objId(obj)}`, {
 			headers,
-			data: { lifecycle },
+			data: { [field]: state },
 		})
 		if (moved.status() >= 300) {
 			throw new Error(
-				`createObject(${schema}) could not move to ${lifecycle}: ${moved.status()} ${await moved.text()}`,
+				`createObject(${schema}) could not move to ${state}: ${moved.status()} ${await moved.text()}`,
 			)
 		}
 		obj = await moved.json()
