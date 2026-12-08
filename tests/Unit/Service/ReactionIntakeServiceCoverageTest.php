@@ -158,6 +158,7 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnApprovedReactionWithoutConsultationCountsNowhere(): void {
+		$this->logger->expects($this->never())->method('warning');
 		$this->objects->expects($this->once())->method('find')->willReturn(
 			$this->entity(data: ['id' => 'r-1', 'relations' => ['junk', ['schema' => 'meeting', 'id' => 'm-1']]])
 		);
@@ -172,6 +173,7 @@ class ReactionIntakeServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGoneConsultationIsNotCounted(): void {
+		$this->logger->expects($this->never())->method('warning');
 		$this->objects->method('find')->willReturnCallback(
 			fn (int|string $id): ?ObjectEntity => $id === 'r-1' ? $this->entity(data: ['id' => 'r-1', 'relations' => [['schema' => 'public-consultation', 'id' => 'c-1']]]) : null
 		);
