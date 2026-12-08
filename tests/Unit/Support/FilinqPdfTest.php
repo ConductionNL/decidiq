@@ -296,4 +296,37 @@ class FilinqPdfTest extends TestCase {
 
 		$this->assertNull($this->subject($container)->merge(['%PDF-a'], [], 'a test'));
 	}//end testAFilinqThatOnlyRendersCannotMerge()
+
+	/**
+	 * A merger that throws is logged with its context and answers null; so
+	 * does an empty merge.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOrEmptyMergeAnswersNull(): void {
+		$exploding = new class {
+
+			/**
+			 * @param array<int,string> $pdfs      Ignored.
+			 * @param array<int,string> $bookmarks Ignored.
+			 *
+			 * @return string Never; always throws.
+			 */
+			public function mergePdfs(array $pdfs, array $bookmarks = []): string {
+				throw new RuntimeException('merger exploded');
+			}//end mergePdfs()
+		};
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			$this->stringContains('the board book'),
+			['error' => 'merger exploded']
+		);
+
+		$subject = new FilinqPdf($this->container('OCA\Filinq\Service\PdfMerger', $exploding), $logger);
+		$this->assertNull($subject->merge(['%PDF-a'], [], 'the board book'));
+
+		$empty = $this->subject($this->container('OCA\Filinq\Service\PdfMerger', $this->merger('')));
+		$this->assertNull($empty->merge(['%PDF-a'], [], 'a test'));
+	}//end testAFailingOrEmptyMergeAnswersNull()
 }//end class
