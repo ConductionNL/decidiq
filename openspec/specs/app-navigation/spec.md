@@ -241,7 +241,7 @@ ADR-005).
 
 - GIVEN the user is on the `Decisions` surface
 - WHEN the user selects the Motions filtered view (`decisionType = motion`)
-- THEN the app shows Decisions filtered to `decisionType = motion`, resolving to the retained Motions page
+- THEN the app shows Decisions filtered to `decisionType = motion`; the retained Motions page (`/motions`) shows the same list by address
 
 #### Scenario: The filtered view reuses the existing page, not a new one
 
