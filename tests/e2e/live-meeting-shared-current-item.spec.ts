@@ -49,6 +49,12 @@ test('the chair makes an item current, the room screen follows and a decision is
 	})
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}/live`)
+	// The header and the agenda line say what the meeting and the item are in
+	// words; the badges used to render empty (a `status` prop they do not have).
+	await expect(page.getByTestId('meeting-live-lifecycle')).toHaveText('Opened')
+	await expect(
+		page.getByTestId('live-item-type').filter({ hasText: /\S/ }).first(),
+	).toHaveText('Decision')
 	await page
 		.getByRole('button', { name: new RegExp(`Activate ${tag}-woningbouwplan`) })
 		.click()
@@ -63,8 +69,8 @@ test('the chair makes an item current, the room screen follows and a decision is
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}/live`)
 	await page.getByTestId('meeting-live-record-decision').click()
 	await page
-		.getByTestId('live-decision-text')
-		.locator('textarea')
+		.getByTestId('live-decision-dialog')
+		.getByRole('textbox', { name: 'Decision text' })
 		.fill('De raad stemt in.')
 	await page.getByTestId('live-decision-submit').click()
 	await expect(page.getByText('Decision recorded.')).toBeVisible()

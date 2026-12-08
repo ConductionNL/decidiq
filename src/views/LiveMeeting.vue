@@ -24,7 +24,11 @@
 				<h2 class="live-meeting__title">
 					{{ meeting.title || t('decidiq', 'Live meeting') }}
 				</h2>
-				<CnStatusBadge :status="meeting.lifecycle || 'opened'" />
+				<CnStatusBadge
+					data-testid="meeting-live-lifecycle"
+					:label="meetingLifecycleLabel(meeting.lifecycle || 'opened')"
+					:colorKey="meeting.lifecycle || 'opened'"
+					:colorMap="{ opened: 'success', paused: 'warning', adjourned: 'warning', closed: 'default' }" />
 				<NcButton
 					data-testid="meeting-live-back"
 					:aria-label="t('decidiq', 'Back to meeting detail')"
@@ -145,7 +149,9 @@
 								aria-hidden="true"
 								>{{ item.orderNumber }}</span
 							>
-							<CnStatusBadge :status="item.itemType" />
+							<CnStatusBadge
+								data-testid="live-item-type"
+								:label="itemTypeLabel(item.itemType)" />
 							<span class="live-meeting__item-title">{{
 								item.title
 							}}</span>
@@ -315,6 +321,7 @@ import {
 	sharedCurrentItemId,
 } from '../utils/liveMeeting.js'
 import { references } from '../utils/objectRelations.js'
+import { itemTypeLabel, meetingLifecycleLabel } from '../utils/statusLabels.js'
 import { teamsJoinUrl } from '../utils/teamsMeeting.js'
 
 // The phase reads the declared `phase` (agenda-item-phase-is-declared), with
@@ -603,6 +610,8 @@ export default {
 	},
 
 	methods: {
+		itemTypeLabel,
+		meetingLifecycleLabel,
 		/**
 		 * Read the approved public speakers of the current item, so the queue
 		 * can place them. Only staff of an opened meeting get them; for

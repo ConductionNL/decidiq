@@ -88,26 +88,18 @@
       },
       "ActionItem": {
         "slug": "action-item",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "properties": {
           "relations": {
             "title": "Relations",
-            "type": "array",
+            "type": "object",
             "nullable": true,
-            "description": "The objects this one belongs to, as {register, schema, id}.",
-            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "register": {
-                  "type": "string"
-                },
-                "schema": {
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string"
-                }
+            "description": "The objects this one belongs to, as a map of schema name to ids (for example {\"Meeting\": [id]}).",
+            "x-notes": "Written as a map by LiveDecisionService (minutes: Meeting) and ActionItemExtractionService (action item: Minutes) and read back the same way (MinutesAccessGuard, MinutesContextResolver). Declared as an array first, every live decision failed: \"Property relations should be type array or null but is object\".",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           }
@@ -115,26 +107,18 @@
       },
       "Minutes": {
         "slug": "minutes",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "properties": {
           "relations": {
             "title": "Relations",
-            "type": "array",
+            "type": "object",
             "nullable": true,
-            "description": "The objects this one belongs to, as {register, schema, id}.",
-            "x-notes": "Written by Decidiq's services (VotingRoundOpener, VoteBallotFactory, MotionForwardingService and others) and read back to find a round's motion, a vote's round, an amendment's motion. OpenRegister stores only declared properties, so without this declaration the list was dropped on every save and each of those reads found nothing.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "register": {
-                  "type": "string"
-                },
-                "schema": {
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string"
-                }
+            "description": "The objects this one belongs to, as a map of schema name to ids (for example {\"Meeting\": [id]}).",
+            "x-notes": "Written as a map by LiveDecisionService (minutes: Meeting) and ActionItemExtractionService (action item: Minutes) and read back the same way (MinutesAccessGuard, MinutesContextResolver). Declared as an array first, every live decision failed: \"Property relations should be type array or null but is object\".",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             }
           }

@@ -134,7 +134,7 @@
 					</span>
 
 					<CnStatusBadge
-						:status="node.item.itemType"
+						:label="itemTypeLabel(node.item.itemType)"
 						:aria-label="
 							t('decidiq', 'Type: {type}', {
 								type: node.item.itemType,
@@ -272,7 +272,7 @@
 						>
 
 						<CnStatusBadge
-							:status="child.itemType"
+							:label="itemTypeLabel(child.itemType)"
 							:aria-label="
 								t('decidiq', 'Type: {type}', {
 									type: child.itemType,
@@ -390,6 +390,7 @@ import {
 import { fetchRecurringAgendaItems } from '../services/recurringAgendaItems.js'
 import { useObjectStore } from '../store/store.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
+import { itemTypeLabel } from '../utils/statusLabels.js'
 
 /**
  * @spec openspec/specs/agenda-management/spec.md
@@ -502,6 +503,7 @@ export default {
 	},
 
 	methods: {
+		itemTypeLabel,
 		// -----------------------------------------------------------------------
 		// Drag-and-drop helpers (top-level nodes; children follow their parent)
 		// -----------------------------------------------------------------------
