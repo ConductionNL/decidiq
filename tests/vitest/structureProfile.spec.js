@@ -541,6 +541,24 @@ describe('the organisation mode', () => {
 		}
 	})
 
+	it('never rewords the word Organisation, which also titles an outside organisation', () => {
+		for (const mode of Object.keys(MODE_LABELS)) {
+			expect(labelIn(mode, 'Organisation'), mode).toBe('Organisation')
+		}
+	})
+
+	it('calls the full menu bodies entry Bodies, Board, Teams or Organisation per mode', () => {
+		const full = JSON.parse(
+			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+		)
+		const bodies = full.menu.find((entry) => entry.id === 'GovernanceBodies')
+		expect(labelIn('gov', bodies.label)).toBe('Bodies')
+		expect(labelIn('assoc', bodies.label)).toBe('Bodies')
+		expect(labelIn('corp', bodies.label)).toBe('Board')
+		expect(labelIn('ops', bodies.label)).toBe('Teams')
+		expect(labelIn('citizen', bodies.label)).toBe('Organisation')
+	})
+
 	it('still calls decisions resolutions for a company', () => {
 		const decisions = main.find((entry) => entry.id === 'Decisions')
 		expect(labelIn('corp', decisions.label)).toBe('Resolutions')
