@@ -1219,4 +1219,52 @@ class DecisionLifecycleServiceTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $buckets->decision);
 
 	}//end testMaterializationDoesNotRunTwice()
+	/**
+	 * A decision that disappears while it is written is reported as not found.
+	 *
+	 * @return void
+	 */
+	public function testADecisionGoneDuringTheWriteIsNotFound(): void {
+		$this->objectService->method('find')
+			->willReturn($this->entity(['id' => 'dec-1', 'lifecycle' => 'draft', 'title' => 'Test']));
+		$this->objectService->method('saveObject')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$result = $this->service->transition(decisionId: 'dec-1', action: 'propose', currentUserId: 'alice');
+
+		self::assertSame(['success' => false, 'decision' => null, 'message' => "Decision 'dec-1' not found."], $result);
+	}//end testADecisionGoneDuringTheWriteIsNotFound()
+
+	/**
+	 * A failing read while listing transitions is logged and offers none.
+	 *
+	 * @return void
+	 */
+	public function testAvailableTransitionsFailClosedOnError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'Decidiq: failed to resolve available decision transitions',
+			['id' => 'dec-1', 'exception' => 'register offline']
+		);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willThrowException(new \RuntimeException('register offline'));
+		$service = new DecisionLifecycleService(
+			logger: $logger,
+			transitionGuard: new DecisionTransitionGuard(),
+			auditLogService: $this->auditLogService,
+			templateService: $this->createMock(ProcessTemplateService::class),
+			integrationService: $this->createMock(DecisionIntegrationService::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			objectService: $objectService,
+		);
+
+		$result = $service->getAvailableTransitions('dec-1');
+
+		self::assertFalse($result['success']);
+		self::assertSame([], $result['actions']);
+		self::assertFalse($result['withdrawable']);
+		self::assertNull($result['lifecycle']);
+		self::assertSame('Failed to resolve available transitions.', $result['message']);
+	}//end testAvailableTransitionsFailClosedOnError()
+
 }//end class

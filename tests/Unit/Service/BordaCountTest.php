@@ -125,6 +125,7 @@ class BordaCountTest extends TestCase {
 		self::assertSame('huren', $outcome['winningOption']);
 		self::assertFalse((new BordaCount())->isFullRanking(ranking: ['a', 'b'], keys: ['a', 'b', 'c']));
 		self::assertTrue((new BordaCount())->isFullRanking(ranking: ['c', 'a', 'b'], keys: ['a', 'b', 'c']));
+		self::assertFalse((new BordaCount())->isFullRanking(ranking: ['c', ['a'], 'b'], keys: ['a', 'b', 'c']));
 	}//end testIncompleteBallotsAreNotCounted()
 	/**
 	 * Equal points keep the order the options were declared in, a missing label

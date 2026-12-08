@@ -132,4 +132,15 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 			self::assertContains(needle: $type, haystack: DecisionTypeRegistryInterface::DEFAULT_TYPES);
 		}
 	}//end testEveryAddedTypeIsInTheSeed()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$step = new AddDecisionTypesSinceSeed(appConfig: $this->createMock(originalClassName: IAppConfig::class));
+
+		self::assertSame(expected: 'Add decision types the shipped seed gained since this instance was seeded', actual: $step->getName());
+	}//end testTheStepIsNamed()
 }//end class

@@ -166,4 +166,27 @@ class DecisionTermListenerTest extends TestCase {
 			self::assertFalse($event->isPropagationStopped());
 		}
 	}//end testWithoutAReadableTypeTheSaveIsLeftAlone()
+
+	/**
+	 * Other events are ignored, and a save that cannot be read is logged and left alone.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnreadableSavesAreLeftAlone(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects(self::never())->method('find');
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with('Decidiq: the decision term was not worked out', ['exception' => 'unreadable']);
+		$listener = new DecisionTermListener(objectService: $objectService, logger: $logger);
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('getObject')->willThrowException(new RuntimeException('unreadable'));
+		$entity->method('jsonSerialize')->willThrowException(new RuntimeException('unreadable'));
+		$event = new ObjectCreatingEvent($entity);
+		$listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsAndUnreadableSavesAreLeftAlone()
 }//end class

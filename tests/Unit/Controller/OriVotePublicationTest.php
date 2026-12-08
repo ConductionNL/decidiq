@@ -448,6 +448,25 @@ class OriVotePublicationTest extends TestCase {
 	}//end testAPublicVoteIsServedById()
 
 	/**
+	 * An empty voter parameter does not narrow; a vote whose member cannot be
+	 * told is withheld; an unknown vote event is not found.
+	 *
+	 * @return void
+	 */
+	public function testEmptyVoterUnknownMemberAndUnknownEvent(): void {
+		$this->voter = '';
+		self::assertSame(['v-marie', 'v-bas'], $this->listed(resource: 'votes'));
+
+		$this->patch(schema: 'vote', id: 'v-marie', fields: ['participant' => '']);
+		self::assertSame(['v-bas'], $this->listed(resource: 'votes'));
+
+		self::assertSame(
+			Http::STATUS_NOT_FOUND,
+			$this->controller()->show(resource: 'voteevents', id: 'no-such-round')->getStatus()
+		);
+	}//end testEmptyVoterUnknownMemberAndUnknownEvent()
+
+	/**
 	 * Scenario "Vote events publish totals only".
 	 *
 	 * @return void

@@ -667,4 +667,121 @@ class ProcessTemplateServiceTest extends TestCase {
 		self::assertNull($this->service->resolveUrgencyPolicyForBody(governanceBodyId: null));
 
 	}//end testTheUrgentProcedureIsUnavailableWithoutAPolicy()
+	/**
+	 * list() asks for the template schema under `filters` and normalises each row.
+	 *
+	 * @return void
+	 */
+	public function testListNormalisesRows(): void {
+		$this->objectService->expects(self::once())
+			->method('findAll')
+			->with(['filters' => ['register' => 'decidiq', 'schema' => 'process-template'], 'limit' => 1000])
+			->willReturn([$this->entity(['id' => 'tpl-1']), ['id' => 'tpl-2'], 'junk']);
+
+		self::assertSame([['id' => 'tpl-1'], ['id' => 'tpl-2'], []], $this->service->list());
+
+	}//end testListNormalisesRows()
+
+	/**
+	 * delete() removes an editable template from the process-template schema.
+	 *
+	 * @return void
+	 */
+	public function testDeleteRemovesEditableTemplate(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'tpl-1', 'builtIn' => false]));
+		$this->objectService->expects(self::once())
+			->method('deleteObject')
+			->with(
+				self::callback(
+					static fn ($deletion): bool => $deletion->uuid === 'tpl-1'
+						&& $deletion->target->register === 'decidiq'
+						&& $deletion->target->schema === 'process-template'
+				)
+			);
+
+		$this->service->delete(templateId: 'tpl-1');
+
+	}//end testDeleteRemovesEditableTemplate()
+
+	/**
+	 * A missing body, or one without a usable template reference, has no template.
+	 *
+	 * @return void
+	 */
+	public function testBodyWithoutTemplateResolvesNothing(): void {
+		$this->objectService->method('find')->willReturnOnConsecutiveCalls(
+			null,
+			$this->entity(['id' => 'body-1', 'processTemplate' => '']),
+			$this->entity(['id' => 'body-1', 'processTemplate' => ['id' => 'x']]),
+		);
+		$this->objectService->expects(self::never())->method('findAll');
+
+		self::assertNull($this->service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+		self::assertNull($this->service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+		self::assertNull($this->service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+		self::assertNull($this->service->resolveVotingRuleForBody(governanceBodyId: ''));
+
+	}//end testBodyWithoutTemplateResolvesNothing()
+
+	/**
+	 * A store failure while resolving the body's template is logged and falls back.
+	 *
+	 * @return void
+	 */
+	public function testBodyTemplateFailureIsLoggedAndFallsBack(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('debug')
+			->with('Decidiq: body template resolution skipped', ['error' => 'store down']);
+		$this->objectService->method('find')->willThrowException(new \RuntimeException('store down'));
+		$service = new ProcessTemplateService(
+			logger: $logger,
+			resolver: new ProcessTemplatePolicyResolver(),
+			container: $this->container,
+			objectService: $this->objectService,
+		);
+
+		self::assertNull($service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+
+	}//end testBodyTemplateFailureIsLoggedAndFallsBack()
+
+	/**
+	 * A reference that is no slug is looked up as a template UUID.
+	 *
+	 * @return void
+	 */
+	public function testTemplateReferenceFallsBackToUuidLookup(): void {
+		$body     = $this->entity(['id' => 'body-1', 'processTemplate' => 'tpl-uuid']);
+		$template = $this->entity(['id' => 'tpl-uuid', 'votingRule' => ['voteThreshold' => 'unanimous']]);
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('find')->willReturnCallback(
+			static function (string $id, $options) use ($body, $template) {
+				if ($options->schema === 'governance-body') {
+					return $body;
+				}
+
+				return ($id === 'tpl-uuid') ? $template : null;
+			}
+		);
+
+		self::assertSame(['voteThreshold' => 'unanimous'], $this->service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+
+	}//end testTemplateReferenceFallsBackToUuidLookup()
+
+	/**
+	 * A reference that is neither a slug nor a known UUID has no template.
+	 *
+	 * @return void
+	 */
+	public function testUnknownTemplateReferenceResolvesNothing(): void {
+		$body = $this->entity(['id' => 'body-1', 'processTemplate' => 'nope']);
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (string $id, $options) => ($options->schema === 'governance-body') ? $body : null
+		);
+
+		self::assertNull($this->service->resolveVotingRuleForBody(governanceBodyId: 'body-1'));
+
+	}//end testUnknownTemplateReferenceResolvesNothing()
+
 }//end class

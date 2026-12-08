@@ -230,4 +230,30 @@ final class DeclaredGiftThresholdListenerTest extends TestCase {
 			actual: $filter['any']
 		);
 	}//end testTheAnnualReviewReminderHasItsTwelveMonthCutoff()
+
+	/**
+	 * An event without an object stamps nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsLeftAlone(): void {
+		$event = new ObjectCreatingEvent(null);
+		$this->listener()->handle($event);
+
+		self::assertSame(expected: [], actual: $event->getModifiedData());
+		self::assertSame(expected: [], actual: $this->asked);
+	}//end testAnEventWithoutAnObjectIsLeftAlone()
+
+	/**
+	 * A configuration answered as a plain row is read as well as an entity.
+	 *
+	 * @return void
+	 */
+	public function testAConfigurationAnsweredAsARowIsRead(): void {
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([['governanceBody' => 'rvc', 'giftThresholdAmount' => '12.5']]);
+		$listener = new DeclaredGiftThresholdListener(configurations: $objects, logger: new NullLogger());
+
+		self::assertSame(expected: 12.5, actual: $listener->thresholdOf(body: 'rvc'));
+	}//end testAConfigurationAnsweredAsARowIsRead()
 }//end class

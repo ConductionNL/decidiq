@@ -55,6 +55,13 @@ class ThemeTimelineBuilderTest extends TestCase {
 	private array $broken = [];
 
 	/**
+	 * Rows every publication-record read answers before the matching records.
+	 *
+	 * @var list<mixed>
+	 */
+	private array $rawRecords = [];
+
+	/**
 	 * The seeded objects: a meeting, an agenda item on it, a motion, a commitment and a planned item.
 	 *
 	 * @return void
@@ -101,7 +108,8 @@ class ThemeTimelineBuilderTest extends TestCase {
 		$service->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$filters = $config['filters'];
-				return array_values(
+				return array_merge(
+					$this->rawRecords,
 					array_filter(
 						$this->records,
 						static fn (array $record): bool => $record['sourceObject'] === $filters['sourceObject'] && $record['sourceType'] === $filters['sourceType']
@@ -213,4 +221,23 @@ class ThemeTimelineBuilderTest extends TestCase {
 
 		$this->assertSame([], $builder->publishedEntries(['decisions' => ['d-1']]));
 	}//end testUnreadableRecordsCountAsUnpublished()
+	/**
+	 * A link that is neither an id nor a list is ignored, a single expanded
+	 * object counts as one link, and a publication row that is not a record
+	 * is skipped.
+	 *
+	 * @return void
+	 */
+	public function testMalformedLinksAndRecordsAreTolerated(): void {
+		$this->rawRecords   = ['not a record', 42];
+		$this->objects['d-2'] = ['title' => 'Another decision', 'decisionDate' => '2026-10-20'];
+
+		$entries = $this->builder()->entries(['meetings' => 42, 'decisions' => ['id' => 'd-1', 'title' => 'd-2'], 'agendaItems' => null]);
+
+		$this->assertSame(['decision'], array_column($entries, 'kind'));
+		$this->assertSame('d-1', $entries[0]['objectId']);
+		$this->assertSame('Motie duurzaam zwembad', $entries[0]['title']);
+		$this->assertSame('pay-motion', $entries[0]['publication']);
+	}//end testMalformedLinksAndRecordsAreTolerated()
+
 }//end class

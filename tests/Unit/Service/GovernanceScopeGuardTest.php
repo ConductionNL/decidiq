@@ -246,6 +246,79 @@ class GovernanceScopeGuardTest extends TestCase {
 	}//end testSignatoryForEachSignableRecord()
 
 	/**
+	 * Every unresolvable link denies without consulting a scope; a relation
+	 * given as an object or a list resolves to its id.
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableLinksDenyAndRelationShapesResolve(): void {
+		$rows = [
+			'min-nomeeting' => ['id' => 'min-nomeeting'],
+			'min-gone' => ['id' => 'min-gone', 'relations' => ['Meeting' => 'meet-gone']],
+			'min-list' => ['id' => 'min-list', 'relations' => ['Meeting' => ['meet-obj']]],
+			'meet-nobody' => ['id' => 'meet-nobody', 'governanceBody' => ''],
+			'meet-obj' => ['id' => 'meet-obj', 'relations' => ['GovernanceBody' => ['id' => 'body-9']]],
+			'dec-obj' => ['id' => 'dec-obj', 'meeting' => ['id' => 'meet-obj']],
+		];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturnCallback(
+			function (mixed $id) use ($rows): ?ObjectEntity {
+				if (isset($rows[(string)$id]) === false) {
+					return null;
+				}
+
+				$entity = $this->createMock(ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn($rows[(string)$id]);
+				return $entity;
+			}
+		);
+		$asked = [];
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isInGroup')->willReturnCallback(
+			static function (string $uid, string $group) use (&$asked): bool {
+				$asked[] = $group;
+				return $uid === 'alice' && $group === 'decidesk:body:body-9:signatory';
+			}
+		);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$guard = new GovernanceScopeGuard($groupManager, $logger, objectService: $objectService);
+
+		$this->assertFalse($guard->isSignatoryForMinutes('alice', 'min-unknown'));
+		$this->assertFalse($guard->isSignatoryForMinutes('alice', 'min-nomeeting'));
+		$this->assertFalse($guard->isSignatoryForMinutes('alice', 'min-gone'));
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'meeting', 'meet-unknown'));
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'meeting', 'meet-nobody'));
+		$this->assertFalse($guard->isSignatoryForSubject('', 'meeting', 'meet-obj'));
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'decision', ''));
+		$this->assertSame([], $asked);
+
+		$this->assertTrue($guard->isSignatoryForMinutes('alice', 'min-list'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'decision', 'dec-obj'));
+		$this->assertTrue($guard->isSignatoryForSubject('alice', 'meeting', 'meet-obj'));
+	}//end testUnresolvableLinksDenyAndRelationShapesResolve()
+
+	/**
+	 * An OpenRegister error while resolving a subject denies and is logged.
+	 *
+	 * @return void
+	 */
+	public function testSignatoryForSubjectFailsClosedOnException(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'GovernanceScopeGuard::isSignatoryForSubject failed; denying',
+			['exception' => 'OR unavailable', 'schema' => 'decision', 'subjectId' => 'dec-1', 'userId' => 'alice']
+		);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willThrowException(new \RuntimeException('OR unavailable'));
+
+		$guard = new GovernanceScopeGuard($this->createMock(IGroupManager::class), $logger, objectService: $objectService);
+
+		$this->assertFalse($guard->isSignatoryForSubject('alice', 'decision', 'dec-1'));
+	}//end testSignatoryForSubjectFailsClosedOnException()
+
+	/**
 	 * Build an ObjectService double that resolves Minutes -> Meeting ->
 	 * GovernanceBody to the given body id (or leaves it unresolvable when null).
 	 *

@@ -280,6 +280,21 @@ class ConnectionReportServiceTest extends TestCase {
 	}//end testABrokenBindingIsReportedErrorAndTheOtherStillReports()
 
 	/**
+	 * A translation adapter that cannot be loaded is reported as an error with the reason.
+	 *
+	 * @return void
+	 */
+	public function testABrokenTranslationBindingIsReportedError(): void {
+		[$status, $message] = $this->service(bindings: [])->observeTranslation();
+
+		$this->assertSame(expected: 'error', actual: $status);
+		$this->assertSame(
+			expected: 'Decidiq could not load the translation adapter: No binding for ' . ITranslationAdapter::class,
+			actual: $message
+		);
+	}//end testABrokenTranslationBindingIsReportedError()
+
+	/**
 	 * Without integriq nothing is resolved, sent or logged, on either path.
 	 *
 	 * Only the class lookup is replaced. The stubs make the event classes
