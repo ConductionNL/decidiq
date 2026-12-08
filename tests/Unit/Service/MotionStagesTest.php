@@ -164,6 +164,10 @@ class MotionStagesTest extends TestCase {
 	public function testTheSubmitterMayOnlyWithdraw(): void {
 		$this->assertSame([['to' => 'withdrawn']], MotionStages::actionsFor(lifecycle: 'proposed', canManage: false, isSubmitter: true));
 		$this->assertSame([], MotionStages::actionsFor(lifecycle: 'enacted', canManage: false, isSubmitter: true));
+		// Once the vote has started the submitter can no longer withdraw it; the chair still can.
+		$this->assertSame([['to' => 'withdrawn']], MotionStages::actionsFor(lifecycle: 'deliberating', canManage: false, isSubmitter: true));
+		$this->assertSame([], MotionStages::actionsFor(lifecycle: 'voting', canManage: false, isSubmitter: true));
+		$this->assertSame([], MotionStages::actionsFor(lifecycle: 'decided', canManage: false, isSubmitter: true));
 		$this->assertSame([], MotionStages::actionsFor(lifecycle: 'proposed', canManage: false, isSubmitter: false));
 	}//end testTheSubmitterMayOnlyWithdraw()
 
@@ -222,7 +226,8 @@ class MotionStagesTest extends TestCase {
 			'm-12',
 			'motion',
 			'withdrawn',
-			'anna',
+			// Authorised by the controller, so saved without OpenRegister RBAC.
+			'system',
 			null
 		);
 
