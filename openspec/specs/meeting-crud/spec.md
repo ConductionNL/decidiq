@@ -73,9 +73,9 @@ The app SHALL allow users to edit an existing Meeting object.
 The app SHALL allow users to delete a Meeting object with a confirmation dialog.
 
 #### Scenario: User deletes a meeting
-- **WHEN** the user clicks the Delete button and confirms in `CnDeleteDialog`
-- **THEN** the Meeting object is removed via `ObjectService.deleteObject()` and the user is redirected to the meetings list
+- **WHEN** the user chooses Delete in the meeting's row actions on the meetings list and confirms in `CnDeleteDialog`
+- **THEN** the Meeting object is removed via `ObjectService.deleteObject()` and its row leaves the list
 
 #### Scenario: Delete is cancelled
-- **WHEN** the user clicks the Delete button but cancels in the dialog
-- **THEN** the Meeting object is not deleted and the user remains on the detail page
+- **WHEN** the user chooses Delete in the row actions but cancels in the dialog
+- **THEN** the Meeting object is not deleted and its row stays in the list
