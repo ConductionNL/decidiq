@@ -876,4 +876,41 @@ class OriControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show(resource: 'votes', id: 'v-1')->getStatus());
 	}//end testAVoteTheStoreCannotFindIsNotFound()
+
+	/**
+	 * A resource with a lifecycle (reports) is listed only when published.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-publication/spec.md
+	 */
+	public function testReportsListIsLifecycleFiltered(): void {
+		$this->objectService->expects(self::once())->method('findAll')
+			->with(
+				self::callback(
+					callback: fn (array $config): bool => ($config['filters']['lifecycle'] ?? null) === 'published'
+						&& $config['filters']['schema'] === 'minutes'
+				)
+			)
+			->willReturn([$this->makeEntity(data: ['uuid' => 'min-1', 'lifecycle' => 'published', 'title' => 'Notulen'])]);
+
+		self::assertSame(expected: 1, actual: $this->controller->index(resource: 'reports')->getData()['count']);
+	}//end testReportsListIsLifecycleFiltered()
+
+	/**
+	 * A public motion asked for as an amendment is not found: the discriminator holds on the detail endpoint.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/motion-amendment/spec.md
+	 */
+	public function testShowWithholdsAMotionAskedForAsAnAmendment(): void {
+		self::assertSame(
+			expected: Http::STATUS_NOT_FOUND,
+			actual: $this->showStatus(
+				resource: 'amendments',
+				object: ['uuid' => 'dec-2', 'decisionType' => 'motion', 'lifecycle' => 'enacted', 'isPublished' => 'public']
+			)
+		);
+	}//end testShowWithholdsAMotionAskedForAsAnAmendment()
 }//end class
