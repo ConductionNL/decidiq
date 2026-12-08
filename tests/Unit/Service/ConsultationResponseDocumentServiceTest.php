@@ -224,6 +224,14 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 		self::assertSame(422, $response->getStatus());
 	}
 
+	public function testTheControllerReadsAFormatThatIsNoStringAsNone(): void {
+		$response = $this->controller(admin: true, inScope: false, format: ['pdf'])->generateResponseDocument(id: self::ID);
+
+		self::assertSame(422, $response->getStatus());
+		self::assertSame([], $this->files);
+		self::assertSame([], $this->saved);
+	}
+
 	public function testTheControllerAnswers401WithoutAUserAnd404ForAnUnreadableTraject(): void {
 		self::assertSame(401, $this->controller(admin: true, inScope: true, signedIn: false)->generateResponseDocument(id: self::ID)->getStatus());
 
@@ -289,12 +297,12 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 	 *
 	 * @param bool   $admin    Whether the caller is an administrator.
 	 * @param bool   $inScope  Whether the caller is in the works council's signatory scope.
-	 * @param string $format   The requested format.
+	 * @param mixed  $format   The requested format.
 	 * @param bool   $signedIn Whether anyone is signed in.
 	 *
 	 * @return WorksCouncilConsultationController
 	 */
-	private function controller(bool $admin, bool $inScope, string $format = 'markdown', bool $signedIn = true): WorksCouncilConsultationController {
+	private function controller(bool $admin, bool $inScope, mixed $format = 'markdown', bool $signedIn = true): WorksCouncilConsultationController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($key === 'format' ? $format : $default));
 		$user = $this->createMock(IUser::class);

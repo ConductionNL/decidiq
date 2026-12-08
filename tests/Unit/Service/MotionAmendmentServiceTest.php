@@ -322,6 +322,20 @@ class MotionAmendmentServiceTest extends TestCase {
 
 	}//end testDetectConflictsTreatsDiacriticsAsWordCharacters()
 
+	public function testDetectConflictsFindsNoWordsInTextThatIsNotUtf8(): void {
+		// A byte that is not UTF-8 makes the Unicode split fail: no words, no conflict.
+		$text = 'gemeente verhoogt subsidie voor sportverenigingen binnen twee maanden';
+		$new = self::amendment('new', ['text' => $text . "\xff"]);
+		$sibling = self::amendment('sib', ['text' => $text]);
+
+		$service = $this->buildService(store: ['new' => $new], byProperty: [$sibling]);
+		$this->logger->expects($this->never())->method('info');
+		$service->detectConflicts(motionId: 'm1', newAmendmentId: 'new');
+
+		$this->assertCount(0, $this->saves);
+
+	}//end testDetectConflictsFindsNoWordsInTextThatIsNotUtf8()
+
 	public function testApplyAmendmentRefusesANonAmendment(): void {
 		$service = $this->buildService(store: ['a1' => ['id' => 'a1', 'decisionType' => 'motion']]);
 		$this->expectException(RuntimeException::class);

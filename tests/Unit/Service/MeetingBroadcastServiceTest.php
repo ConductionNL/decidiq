@@ -646,4 +646,44 @@ final class MeetingBroadcastServiceTest extends TestCase {
 		$this->assertSame($this->meeting, $this->service()->meetingOf(broadcastId: $broadcast['id']));
 		$this->assertSame('', $this->service()->meetingOf(broadcastId: 'no-such-broadcast'));
 	}//end testTheStatusNamesTheConnectionAndTheBroadcast()
+
+	/**
+	 * A test broadcast for a meeting that does not exist is a 404 and reaches no service.
+	 *
+	 * @return void
+	 */
+	public function testATestBroadcastForAMissingMeetingIs404(): void {
+		$this->assertRefused(action: fn () => $this->service()->startTest(meetingId: 'no-such-meeting'), status: 404, message: 'Meeting not found');
+		$this->assertSame([], $this->world->callsOf(operation: 'start-test'));
+		$this->assertSame([], $this->world->all(schema: 'meeting-broadcast'));
+	}//end testATestBroadcastForAMissingMeetingIs404()
+
+	/**
+	 * Pausing a broadcast whose meeting has neither an opening nor a schedule
+	 * closes the window at second 0.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutAStartClosesTheWindowAtZero(): void {
+		$unscheduled = $this->world->put(schema: 'meeting', data: ['title' => 'Extra vergadering', 'isPublic' => true]);
+		$broadcast = $this->world->put(schema: 'meeting-broadcast', data: ['meeting' => $unscheduled, 'lifecycle' => 'live', 'publicWindows' => [['start' => 0, 'recordingStart' => 0]]]);
+		$this->now += 3600;
+
+		$this->service()->pause(broadcastId: $broadcast);
+
+		$stored = $this->broadcast(id: $broadcast);
+		$this->assertSame('paused', $stored['lifecycle']);
+		$this->assertSame([['start' => 0, 'recordingStart' => 0, 'end' => 0]], $stored['publicWindows']);
+	}//end testAMeetingWithoutAStartClosesTheWindowAtZero()
+
+	/**
+	 * The status of no meeting has no broadcast.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusOfNoMeetingHasNoBroadcast(): void {
+		$this->world->put(schema: 'meeting-broadcast', data: ['meeting' => '', 'lifecycle' => 'planned']);
+
+		$this->assertSame(['connected' => true, 'broadcast' => null], $this->service()->status(meetingId: ''));
+	}//end testTheStatusOfNoMeetingHasNoBroadcast()
 }//end class
