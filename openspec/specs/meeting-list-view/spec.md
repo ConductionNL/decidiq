@@ -16,8 +16,8 @@ The system SHALL provide a meeting list page at route `/meetings` using `CnIndex
 #### Scenario: REQ-MLV-001-S1 — Table view displays meeting columns
 - **GIVEN** the user navigates to `/meetings`
 - **WHEN** the page loads in table view
-- **THEN** the table displays columns: title, scheduledDate, governance body name, meetingMode, attendee count, lifecycle status (with color-coded `CnStatusBadge`)
-- **AND** rows are sorted by scheduledDate descending
+- **THEN** the table displays the board DcMeetings columns: Date and time (scheduledDate), Body (governance body name, the meeting title under it), Location, Agenda items (count), Status (lifecycle, as a color-coded badge) and Chair; title, meeting type and mode are hidden columns the Columns tab adds back
+- **AND** on the All lens rows are sorted by scheduledDate descending
 
 #### Scenario: REQ-MLV-001-S2 — Card view displays meeting cards
 - **GIVEN** the user switches to card view via CnActionsBar toggle
@@ -30,7 +30,7 @@ The system SHALL provide a governance body dropdown filter on the meeting list p
 
 #### Scenario: REQ-MLV-002-S1 — Filter by body
 - **GIVEN** 15 meetings exist: 10 for "Gemeenteraad Delft", 5 for "Waterschap Delfland"
-- **WHEN** the user selects "Gemeenteraad Delft" from the governance body dropdown
+- **WHEN** the user ticks "Gemeenteraad Delft" under Body in the list's filter panel (governanceBody is facetable)
 - **THEN** only the 10 Gemeenteraad Delft meetings are displayed
 
 ### Requirement: REQ-MLV-003 — Filter meetings by date range
@@ -76,8 +76,8 @@ The system SHALL provide an "Add meeting" button in `CnActionsBar` that navigate
 
 #### Scenario: REQ-MLV-007-S1 — Navigate to new meeting form
 - **GIVEN** the user is on the meeting list page
-- **WHEN** the user clicks the "Add meeting" button
-- **THEN** the router navigates to `/meetings/new`
+- **WHEN** the user clicks the "Add Meeting" button
+- **THEN** the new meeting form opens as a create dialog over the list (empty title, start date, meeting type, attendance mode)
 
 ### Requirement: REQ-MLV-008 — Row click navigates to detail
 
