@@ -20,6 +20,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
+import { chooseLens } from './support/quick-filter.ts'
 import {
 	cleanupAll,
 	createObject,
@@ -37,6 +38,7 @@ const ids: Record<string, string> = {}
 const EX_OFFICIO = `${tag} Afvalschap Gemeenschappelijke Regeling`
 const PERSONAL = `${tag} Stichting Sportpark`
 const DECLARED = `${tag} Stichting Welzijn Noord`
+const ENDING = `${tag} Woningcorporatie Oost`
 
 /**
  * The register row of one organisation.
@@ -65,6 +67,7 @@ test.beforeAll(async ({ browser }) => {
 	for (const [key, organisation, extra] of [
 		['exOfficio', EX_OFFICIO, { qualitateQua: true, remunerated: false }],
 		['personal', PERSONAL, { qualitateQua: false, remunerated: true }],
+		['ending', ENDING, { qualitateQua: false, remunerated: false }],
 	] as const) {
 		const position = await createObject(page, ledger, 'ancillary-position', {
 			person: ids.person,
@@ -78,6 +81,12 @@ test.beforeAll(async ({ browser }) => {
 		})
 		ids[key] = objId(position)
 	}
+	// The position that ends is public first (reported -> public), as staff publish it.
+	const published = await page.request.patch(
+		`${OR}/ancillary-position/${ids.ending}`,
+		{ headers: await writeHeaders(page), data: { lifecycle: 'public' } },
+	)
+	expect(published.ok(), await published.text()).toBe(true)
 	await page.close()
 })
 
@@ -188,4 +197,33 @@ test('a member declares a paid position through the register form and it is stor
 	expect(stored?.governanceBody).toBe(ids.body)
 	expect(stored?.remunerated).toBe(true)
 	expect(stored?.hoursIndication).toBe('4 uur/week')
+})
+
+// @e2e interests-and-integrity::nevenfunctie-ends
+test('a public position the holder leaves is ended with its end date and the register shows it as ended', async ({
+	page,
+}) => {
+	test.setTimeout(90_000)
+	await page.goto(`${APP}/ancillary-positions/${ids.ending}`)
+	await page.getByRole('button', { name: /^Edit$/ }).first().click()
+	const dialog = page.getByRole('dialog').last()
+	await dialog.getByRole('textbox', { name: 'End date (optional)' }).fill('2026-11-30')
+	await choose(page, dialog.getByRole('combobox', { name: 'Lifecycle' }), 'ended')
+	await dialog.getByRole('button', { name: /^Save$/ }).click()
+	await expect(dialog).toBeHidden()
+
+	// The register's Ended lens lists it; the Public lens no longer does.
+	await page.goto(`${APP}/ancillary-positions`)
+	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await chooseLens(page, 'Ended')
+	await expect(row(page, ENDING)).toHaveCount(1)
+	await expect(row(page, PERSONAL)).toHaveCount(0)
+	await chooseLens(page, 'Public')
+	await expect(row(page, ENDING)).toHaveCount(0)
+
+	const stored = (await listObjects(page, 'ancillary-position', 500)).find(
+		(p) => p.organisation === ENDING,
+	)
+	expect(stored?.lifecycle).toBe('ended')
+	expect(String(stored?.endDate)).toContain('2026-11-30')
 })
