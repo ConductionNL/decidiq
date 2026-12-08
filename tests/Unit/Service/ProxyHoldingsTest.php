@@ -133,4 +133,38 @@ class ProxyHoldingsTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		$this->holdings(objects: [])->proxiesFor(votingRoundId: 'nope', participantId: 'me');
 	}//end testAnUnknownRoundThrows()
+
+	/**
+	 * A Proxy note whose body is not JSON grants nothing; a failing name lookup is logged and falls back to the id.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableNotesAndNameLookupsDegrade(): void {
+		$round = $this->createMock(originalClassName: ObjectEntity::class);
+		$round->method('jsonSerialize')->willReturn(['notes' => [['title' => 'Proxy', 'body' => '{not json'], self::grant(from: 'a', to: 'me')]]);
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('find')->willReturnCallback(
+			static function (int|string $id, ?ObjectFindOptions $options = null) use ($round): ObjectEntity {
+				if ($options?->schema === 'participant') {
+					throw new RuntimeException('participants unreadable');
+				}
+
+				return $round;
+			}
+		);
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('debug')
+			->with('Decidiq: proxy delegator name lookup failed', ['error' => 'participants unreadable']);
+		$holdings = new ProxyHoldings(
+			objectService: $objectService,
+			participants: $this->createMock(originalClassName: ParticipantUuidLookup::class),
+			logger: $logger
+		);
+
+		self::assertSame(
+			expected: ['participantId' => 'me', 'held' => [['participantId' => 'a', 'displayName' => 'a']], 'granted' => null],
+			actual: $holdings->proxiesFor(votingRoundId: 'round-1', participantId: 'me')
+		);
+	}//end testUnreadableNotesAndNameLookupsDegrade()
 }//end class

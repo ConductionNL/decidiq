@@ -203,4 +203,20 @@ class AuditLogControllerTest extends TestCase {
 
 	}//end testExportRejectsBadFormat()
 
+
+	/**
+	 * A query the audit log cannot answer is reported as unavailable.
+	 *
+	 * @return void
+	 */
+	public function testIndexReportsAFailedQuery(): void {
+		$service = $this->createMock(AuditLogService::class);
+		$service->method('query')->willReturn(['success' => false, 'entries' => [], 'count' => 0]);
+
+		$response = $this->makeController($service)->index();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['message' => 'Failed to query audit log.'], $response->getData());
+
+	}//end testIndexReportsAFailedQuery()
 }//end class

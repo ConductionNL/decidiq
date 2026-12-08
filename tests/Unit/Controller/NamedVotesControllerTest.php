@@ -48,14 +48,15 @@ class NamedVotesControllerTest extends TestCase {
 	/**
 	 * The controller with a guard that answers the given refusal, or lets through when null.
 	 *
-	 * @param JSONResponse|null $guardAnswer The guard's answer.
+	 * @param JSONResponse|null         $guardAnswer The guard's answer.
+	 * @param array<string, mixed>|null $params      The request parameters, when not the default list.
 	 *
 	 * @return NamedVotesController
 	 */
-	private function controller(?JSONResponse $guardAnswer): NamedVotesController {
+	private function controller(?JSONResponse $guardAnswer, ?array $params=null): NamedVotesController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(
-			['heldAt' => '2026-03-12T21:40:00+01:00', 'entries' => [['participantId' => 'p-1', 'value' => 'for']]]
+			($params ?? ['heldAt' => '2026-03-12T21:40:00+01:00', 'entries' => [['participantId' => 'p-1', 'value' => 'for']]])
 		);
 
 		$user = $this->createMock(IUser::class);
@@ -121,4 +122,18 @@ class NamedVotesControllerTest extends TestCase {
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(['p-2'], $response->getData()['participantIds']);
 	}//end testARefusalNamesTheMembers()
+
+	/**
+	 * Malformed entries and a non-text moment reach the writer as no entries and no moment.
+	 *
+	 * @return void
+	 */
+	public function testMalformedParametersAreNormalised(): void {
+		$controller = $this->controller(guardAnswer: null, params: ['entries' => 'everyone for', 'heldAt' => 2026]);
+		$this->writer->expects($this->once())->method('record')
+			->with('round-1', [], null, 'griffier1')
+			->willReturn(['votingRoundId' => 'round-1', 'recorded' => 0]);
+
+		$this->assertSame(200, $controller->record(id: 'round-1')->getStatus());
+	}//end testMalformedParametersAreNormalised()
 }//end class

@@ -634,6 +634,79 @@ class CaseSystemExchangeTest extends TestCase {
 			$this->assertSame(409, $e->getStatus());
 		}
 	}//end testWithoutACaseSystemTheSendAnswers409()
+
+	/**
+	 * Asking to send again when nothing failed is refused.
+	 *
+	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
+	 *
+	 * @return void
+	 */
+	public function testSendAgainWithNothingFailedIsRefused(): void {
+		$this->councilMeeting();
+		$records = $this->exchange()->send(meetingId: $this->meeting, userId: 'griffier');
+
+		$this->jobList->expects($this->never())->method('add');
+		$this->expectException(CaseSystemException::class);
+		$this->expectExceptionMessage('Nothing failed, so there is nothing to send again');
+		$this->exchange()->requestResend(recordId: $records[1]['id'], userId: 'griffier');
+	}//end testSendAgainWithNothingFailedIsRefused()
+
+	/**
+	 * When the meeting case cannot be created every meeting line fails with the reason.
+	 *
+	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
+	 *
+	 * @return void
+	 */
+	public function testAMeetingCaseThatCannotBeCreatedFailsItsLines(): void {
+		$this->councilMeeting();
+		$this->world->answers['create-case'] = ['_status' => 500, 'message' => 'case system down'];
+
+		$records = $this->exchange()->send(meetingId: $this->meeting, userId: 'griffier');
+
+		$this->assertSame(['failed'], array_values(array_unique(array_column($records[1]['lines'], 'status'))));
+		$this->assertNotSame('', (string)$records[1]['lines'][0]['error']);
+		$this->assertSame([], array_values(array_filter(array_column($this->world->callsOf('add-document'), 'case'), static fn ($case): bool => $case !== self::CASE_ITEM)));
+
+		// Sent again once the case system is back: the meeting case is created then.
+		$this->world->answers['create-case'] = ['url' => self::CASE_MEETING, 'identification' => 'Z-2026-00500'];
+		$this->world->calls = [];
+		$record = $this->exchange()->resend(recordId: $records[1]['id']);
+
+		$this->assertCount(1, $this->world->callsOf('create-case'));
+		$this->assertSame('Z-2026-00500', $record['targetLabel']);
+		$this->assertSame(['sent'], array_values(array_unique(array_column($record['lines'], 'status'))));
+	}//end testAMeetingCaseThatCannotBeCreatedFailsItsLines()
+
+	/**
+	 * A failed line whose document left the meeting file fails again with that reason.
+	 *
+	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-006-every-exchange-is-recorded-and-a-failed-document-is-sent-again-on-request
+	 *
+	 * @return void
+	 */
+	public function testSendAgainOfADocumentNoLongerInTheFileFails(): void {
+		$this->councilMeeting();
+		$accept = $this->world->answers['add-document'];
+		$this->world->answers['add-document'] = static fn (array $body): array => ($body['name'] === 'Bijlage mededelingen.pdf') ? ['_status' => 400, 'message' => 'refused'] : $accept($body);
+		$records = $this->exchange()->send(meetingId: $this->meeting, userId: 'griffier');
+		$id      = $records[1]['id'];
+		foreach ($this->world->objects[$id]['data']['lines'] as $index => $line) {
+			if ($line['status'] === 'failed') {
+				$this->world->objects[$id]['data']['lines'][$index]['source'] = 'gone';
+			}
+		}
+
+		$this->world->calls = [];
+		$record = $this->exchange()->resend(recordId: $id);
+
+		$failed = array_values(array_filter($record['lines'], static fn (array $line): bool => $line['status'] === 'failed'));
+		$this->assertCount(1, $failed);
+		$this->assertSame('The document is no longer in the meeting file', $failed[0]['error']);
+		$this->assertSame([], $this->world->callsOf('add-document'));
+	}//end testSendAgainOfADocumentNoLongerInTheFileFails()
+
 	/**
 	 * Listed documents without an address are skipped; a name defaults to the address.
 	 *
