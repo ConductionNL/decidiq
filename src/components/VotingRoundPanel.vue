@@ -312,7 +312,7 @@
 					&& currentRound.votingMethod !== 'show-of-hands'
 					&& !isRollCallRound
 					&& !isRankedRound
-					&& !targetVoted
+					&& (!targetVoted || !castingFor)
 				"
 				class="decidiq-vote-buttons">
 				<!-- Proxy notice -->
@@ -323,26 +323,22 @@
 						})
 					}}
 				</p>
+				<!-- The member's own vote stays open to change until the round closes (REQ-VCT-001); the chosen option is marked in text and aria-pressed, never by colour alone (REQ-VCT-005). -->
+				<!-- @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-005-wcag-aa-vote-casting-interface -->
 				<NcButton
-					variant="primary"
+					v-for="choice in voteChoices"
+					:key="choice.value"
+					:variant="choice.variant"
 					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Vote for')"
-					@click="castVote('for')">
-					{{ t('decidiq', 'For') }}
-				</NcButton>
-				<NcButton
-					variant="error"
-					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Vote against')"
-					@click="castVote('against')">
-					{{ t('decidiq', 'Against') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Abstain')"
-					@click="castVote('abstain')">
-					{{ t('decidiq', 'Abstain') }}
+					:aria-label="choice.ariaLabel"
+					:aria-pressed="!castingFor && ownVote === choice.value ? 'true' : 'false'"
+					:data-testid="`vote-${choice.value}`"
+					@click="castVote(choice.value)">
+					{{
+						!castingFor && ownVote === choice.value
+							? `✓ ${choice.label}`
+							: choice.label
+					}}
 				</NcButton>
 				<p v-if="castVoteError" class="decidiq-error" role="alert">
 					{{ castVoteError }}
@@ -380,6 +376,9 @@
 			<!-- Vote confirmation message -->
 			<p v-if="voteCast" class="decidiq-vote-confirmed" role="status">
 				{{ t('decidiq', 'Your vote has been recorded.') }}
+				<span v-if="ownVoteLabel" data-testid="own-vote">
+					{{ t('decidiq', 'Your vote: {choice}', { choice: ownVoteLabel }) }}
+				</span>
 			</p>
 			<p
 				v-for="name in proxyVotesCastNames"
@@ -785,6 +784,8 @@ export default {
 			loading: false,
 			currentRound: null,
 			voteCast: false,
+			// The value of the member's own last cast in this round ('' until cast).
+			ownVote: '',
 			castVoteError: null,
 			showOpenRoundDialog: false,
 			openingRound: false,
@@ -861,6 +862,44 @@ export default {
 			}
 			const result = this.currentRound?.result || ''
 			return labels[result] || result
+		},
+
+		/**
+		 * The three options of a for-against-abstain ballot.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-001-participant-casts-a-vote-in-an-open-votinground
+		 */
+		voteChoices() {
+			return [
+				{
+					value: 'for',
+					variant: 'primary',
+					label: this.t('decidiq', 'For'),
+					ariaLabel: this.t('decidiq', 'Vote for'),
+				},
+				{
+					value: 'against',
+					variant: 'error',
+					label: this.t('decidiq', 'Against'),
+					ariaLabel: this.t('decidiq', 'Vote against'),
+				},
+				{
+					value: 'abstain',
+					variant: 'secondary',
+					label: this.t('decidiq', 'Abstain'),
+					ariaLabel: this.t('decidiq', 'Abstain'),
+				},
+			]
+		},
+
+		/**
+		 * @return {string} The label of the member's own vote, '' before a cast.
+		 * @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-005-wcag-aa-vote-casting-interface
+		 */
+		ownVoteLabel() {
+			const choice = this.voteChoices.find((c) => c.value === this.ownVote)
+			return choice ? choice.label : ''
 		},
 
 		/**
@@ -1409,6 +1448,7 @@ export default {
 		 */
 		async castVote(value) {
 			this.castVoteError = null
+			const own = !this.castingFor
 			try {
 				const resp = await fetch(
 					this.roundEndpoint('cast'),
@@ -1418,6 +1458,9 @@ export default {
 						...proxyCastFields(this.castingFor),
 					}),
 				)
+				if (own && resp.ok) {
+					this.ownVote = value
+				}
 				await this.afterCast(resp)
 			} catch {
 				this.castVoteError = this.t('decidiq', 'Failed to cast vote')
@@ -1553,6 +1596,7 @@ export default {
 					this.showOpenRoundDialog = false
 					this.revoteOfRoundId = null
 					this.voteCast = false
+					this.ownVote = ''
 					await this.fetchCurrentRound()
 				} else {
 					const data = await resp.json()

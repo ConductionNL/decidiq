@@ -5057,7 +5057,8 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Поставьте вопрос на следующее заседание комиссии и приостановите поток, пока комиссия не примет решение.",
         "Name the committee whose meeting decides this step.": "Укажите комиссию, заседание которой решает этот шаг.",
         "Name the key the committee's outcome is written under.": "Укажите ключ, под которым записывается решение комиссии.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "У вас ещё нет календаря задач. Откройте один раз приложение Календарь и попробуйте снова."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "У вас ещё нет календаря задач. Откройте один раз приложение Календарь и попробуйте снова.",
+        "Your vote: {choice}": "Ваш голос: {choice}"
     },
     "plurals": null
 }

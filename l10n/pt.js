@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Colocar o ponto na próxima reunião da comissão e pausar o fluxo até que a comissão tenha decidido.",
         "Name the committee whose meeting decides this step.": "Indique a comissão cuja reunião decide este passo.",
         "Name the key the committee's outcome is written under.": "Indique a chave sob a qual o resultado da comissão é escrito.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Ainda não tem um calendário de tarefas. Abra uma vez a aplicação Calendário e tente novamente."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Ainda não tem um calendário de tarefas. Abra uma vez a aplicação Calendário e tente novamente.",
+        "Your vote: {choice}": "O seu voto: {choice}"
     },
     "nplurals=2; plural=(n != 1);"
 )

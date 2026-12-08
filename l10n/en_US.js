@@ -4947,7 +4947,8 @@ OC.L10N.register(
         "Committee step": "Committee step",
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Put the item on the committee's next meeting, and pause the flow until the committee has decided.",
         "Name the committee whose meeting decides this step.": "Name the committee whose meeting decides this step.",
-        "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under."
+        "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under.",
+        "Your vote: {choice}": "Your vote: {choice}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5083,7 +5083,8 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Poġġi l-punt fil-laqgħa li jmiss tal-kumitat, u waqqaf il-fluss sakemm il-kumitat jiddeċiedi.",
         "Name the committee whose meeting decides this step.": "Semmi l-kumitat li l-laqgħa tiegħu tiddeċiedi dan il-pass.",
         "Name the key the committee's outcome is written under.": "Semmi ċ-ċavetta li taħtha jinkiteb l-eżitu tal-kumitat.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Għad m'għandekx kalendarju tal-kompiti. Iftaħ l-app Kalendarju darba u erġa' pprova."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Għad m'għandekx kalendarju tal-kompiti. Iftaħ l-app Kalendarju darba u erġa' pprova.",
+        "Your vote: {choice}": "Il-vot tiegħek: {choice}"
     },
     "plurals": null
 }

@@ -5031,7 +5031,8 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Sett saken på komiteens neste møte, og sett flyten på pause til komiteen har bestemt.",
         "Name the committee whose meeting decides this step.": "Angi komiteen hvis møte avgjør dette steget.",
         "Name the key the committee's outcome is written under.": "Angi nøkkelen som komiteens utfall skrives under.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen oppgavekalender ennå. Åpne Kalender-appen én gang og prøv igjen."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen oppgavekalender ennå. Åpne Kalender-appen én gang og prøv igjen.",
+        "Your vote: {choice}": "Din stemme: {choice}"
     },
     "plurals": null
 }

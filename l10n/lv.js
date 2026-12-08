@@ -4954,7 +4954,8 @@ OC.L10N.register(
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Iekļaujiet jautājumu komitejas nākamās sēdes darba kārtībā un apturiet plūsmu, līdz komiteja ir izlēmusi.",
         "Name the committee whose meeting decides this step.": "Norādiet komiteju, kuras sēde lemj par šo soli.",
         "Name the key the committee's outcome is written under.": "Norādiet atslēgu, ar kuru tiek ierakstīts komitejas lēmums.",
-        "You have no task calendar yet. Open the Calendar app once and try again.": "Jums vēl nav uzdevumu kalendāra. Vienreiz atveriet lietotni Kalendārs un mēģiniet vēlreiz."
+        "You have no task calendar yet. Open the Calendar app once and try again.": "Jums vēl nav uzdevumu kalendāra. Vienreiz atveriet lietotni Kalendārs un mēģiniet vēlreiz.",
+        "Your vote: {choice}": "Jūsu balss: {choice}"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
