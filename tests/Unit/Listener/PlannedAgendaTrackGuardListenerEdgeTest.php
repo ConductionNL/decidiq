@@ -126,4 +126,18 @@ class PlannedAgendaTrackGuardListenerEdgeTest extends TestCase {
 		);
 	}//end testUntitledParentIsNamedThisItem()
 
+	/**
+	 * A create event that carries no object reads nothing and refuses nothing.
+	 *
+	 * @return void
+	 */
+	public function testACreateWithoutAnObjectIsIgnored(): void {
+		$this->objects->expects(self::never())->method('find');
+		$event = new ObjectCreatingEvent(null);
+
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testACreateWithoutAnObjectIsIgnored()
 }//end class
