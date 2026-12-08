@@ -167,4 +167,27 @@ class VotingRoundGuardCoverageTest extends TestCase {
 		self::assertSame(expected: 'meeting-1', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-3'));
 		self::assertNull(actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-4'));
 	}//end testAnAmendmentRoundResolvesThroughTheMotionItAmends()
+
+	/**
+	 * A stored round whose subject relations OpenRegister did not keep still
+	 * resolves to the meeting it was opened in; the subject chain wins when it
+	 * resolves.
+	 *
+	 * @return void
+	 */
+	public function testAStoredRoundWithoutRelationsResolvesToItsOwnMeeting(): void {
+		$this->objects = [
+			'motion-1' => ['decisionType' => 'motion', 'meeting' => 'meeting-1'],
+			'round-a'  => ['meeting' => 'meeting-2'],
+			'round-b'  => ['meeting' => ['id' => 'meeting-3']],
+			'round-c'  => ['meeting' => 'meeting-9', 'relations' => [['schema' => 'motion', 'id' => 'motion-1']]],
+			'round-d'  => ['meeting' => ''],
+		];
+		$guard = $this->guard();
+
+		self::assertSame(expected: 'meeting-2', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-a'));
+		self::assertSame(expected: 'meeting-3', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-b'));
+		self::assertSame(expected: 'meeting-1', actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-c'));
+		self::assertNull(actual: $guard->resolveMeetingIdFromVotingRound(votingRoundId: 'round-d'));
+	}//end testAStoredRoundWithoutRelationsResolvesToItsOwnMeeting()
 }//end class

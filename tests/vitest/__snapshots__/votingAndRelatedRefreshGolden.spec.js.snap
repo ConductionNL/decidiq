@@ -12,7 +12,7 @@ exports[`DecisionVotingTab refresh() > loads the rounds of the linked motion and
     "fn": "fetchCollection",
     "params": {
       "_limit": 50,
-      "motion": "m7",
+      "_relations_contains": "m7",
     },
     "schema": "voting-round",
     "type": "voting-round",
@@ -76,7 +76,7 @@ exports[`DecisionVotingTab refresh() > reads a motion stored as a plain id, incl
     "fn": "fetchCollection",
     "params": {
       "_limit": 50,
-      "motion": "0",
+      "_relations_contains": "0",
     },
     "schema": "voting-round",
     "type": "voting-round",

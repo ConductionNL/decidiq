@@ -51,6 +51,12 @@ export interface SeedLedger {
 export const MOTION_SCHEMA = 'decision'
 
 /**
+ * The decision lifecycle's main line, in the order its declared edges walk it
+ * (`x-openregister-lifecycle` on the Decision schema).
+ */
+const DECISION_PATH = ['draft', 'proposed', 'deliberating', 'voting', 'decided']
+
+/**
  * Schema slugs in safe teardown order (children before parents).
  *
  * ⚠️ A SCHEMA MISSING FROM THIS LIST LEAKS SILENTLY. `cleanupAll()` iterates
@@ -123,14 +129,33 @@ export async function createObject(
 	data: Record<string, unknown>,
 ): Promise<any> {
 	const headers = await writeHeaders(page)
-	const resp = await page.request.post(`${OR}/${schema}`, { headers, data })
+	// A decision is born in `draft`: OpenRegister refuses a create naming any
+	// later lifecycle (422 lifecycle-invalid-initial). One asked for further
+	// along is created in draft and walked there along the declared edges, the
+	// way a person moves it.
+	const target = schema === MOTION_SCHEMA ? String(data.lifecycle ?? '') : ''
+	const walk = DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
+	const body = walk.length > 0 ? { ...data, lifecycle: 'draft' } : data
+	const resp = await page.request.post(`${OR}/${schema}`, { headers, data: body })
 	if (resp.status() >= 300) {
 		throw new Error(
 			`createObject(${schema}) failed ${resp.status()}: ${await resp.text()}`,
 		)
 	}
-	const obj = await resp.json()
+	let obj = await resp.json()
 	track(ledger, schema, objId(obj))
+	for (const lifecycle of walk) {
+		const moved = await page.request.patch(`${OR}/${schema}/${objId(obj)}`, {
+			headers,
+			data: { lifecycle },
+		})
+		if (moved.status() >= 300) {
+			throw new Error(
+				`createObject(${schema}) could not move to ${lifecycle}: ${moved.status()} ${await moved.text()}`,
+			)
+		}
+		obj = await moved.json()
+	}
 	return obj
 }
 

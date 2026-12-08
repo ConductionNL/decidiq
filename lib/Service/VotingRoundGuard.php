@@ -227,7 +227,25 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 				return null;
 			}
 
-			return $this->meetingIdOfRound(objectService: $objectService, round: $round);
+			$meetingId = $this->meetingIdOfRound(objectService: $objectService, round: $round);
+			if ($meetingId !== null) {
+				return $meetingId;
+			}
+
+			// A stored round keeps the meeting it was opened in (the opener
+			// checked the subject lies in that meeting), but OpenRegister does
+			// not keep its `relations` list, so the subject chain above finds
+			// nothing and the chair fell to the global check (403).
+			$ownMeeting = ($round['meeting'] ?? null);
+			if (is_array($ownMeeting) === true) {
+				$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
+			}
+
+			if (is_string($ownMeeting) === true && $ownMeeting !== '') {
+				return $ownMeeting;
+			}
+
+			return null;
 		} catch (\Throwable) {
 			// Silently fall through to global check.
 			return null;

@@ -212,12 +212,18 @@ class MotionLifecycleTransitioner {
 			outcome: $outcome
 		);
 
+		// The `system` actor is a move the caller already authorised: opening
+		// and closing a round run VotingRoundGuard (the meeting's chair or
+		// secretary) first. Those people hold no OpenRegister update right on
+		// Decision, so under RBAC the move was refused and the motion never
+		// left `deliberating` (same convention as ConflictOfInterestService).
 		$this->objectService->saveObject(
 			object: array_merge($payload, ['lifecycle' => $newState, 'status' => $newState]),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
 				uuid: $objectId
-			)
+			),
+			_rbac: ($actorId !== 'system')
 		);
 
 		$this->logger->info(

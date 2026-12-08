@@ -113,11 +113,32 @@ function as(playwright: Playwright, uid: string): Promise<APIRequestContext> {
  * @return The page.
  */
 async function pageAs(browser: Browser, uid: string): Promise<Page> {
+	// Signed in through the login form: Nextcloud 34 answers a page route
+	// with basic credentials by redirecting to the login page.
 	const context = await browser.newContext({
-		httpCredentials: { username: uid, password, send: 'always' },
 		storageState: { cookies: [], origins: [] },
 	})
-	return context.newPage()
+	// A fresh user would meet the walkthrough, the first-time-setup wizard
+	// and the support dialog, whose masks intercept every click; mark them
+	// as seen, as global-setup.ts does for the administrator.
+	await context.addInitScript(() => {
+		try {
+			window.localStorage.setItem('cn-walkthrough-seen:decidiq', '9999.0.0')
+			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
+			for (let v = 0; v <= 20; v++) {
+				window.localStorage.setItem(`cn-setup-wizard-dismissed:decidiq:${v}`, '1')
+			}
+		} catch {
+			// Non-fatal: no storage.
+		}
+	})
+	const page = await context.newPage()
+	await page.goto(`${BASE}/index.php/login`)
+	await page.locator('input[name="user"]').fill(uid)
+	await page.locator('input[name="password"]').fill(password)
+	await page.locator('button[type="submit"]').click()
+	await page.waitForURL((url) => !url.pathname.includes('/login'))
+	return page
 }
 
 /**
@@ -128,6 +149,11 @@ async function pageAs(browser: Browser, uid: string): Promise<Page> {
  */
 async function votingTab(page: Page) {
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
+	// The motion page is one grid of widgets; the round's widget sits low on
+	// it and mounts once it scrolls into view.
+	const host = page.getByRole('group', { name: 'motion-voting-round' })
+	await expect(host).toBeAttached({ timeout: 20_000 })
+	await host.scrollIntoViewIfNeeded()
 	const tab = page.getByTestId('motion-voting-round-tab')
 	await expect(tab).toBeVisible({ timeout: 20_000 })
 	return tab
@@ -177,6 +203,7 @@ test.beforeAll(async ({ browser }) => {
 		await createObject(page, ledger, 'meeting', {
 			title: `${tag}-members' meeting`,
 			meetingType: 'regular',
+			meetingMode: 'in-person',
 			scheduledDate: '2026-03-12T19:30:00Z',
 			lifecycle: 'opened',
 			governanceBody: ids.body,
@@ -201,6 +228,7 @@ test.beforeAll(async ({ browser }) => {
 		await createObject(page, ledger, 'decision', {
 			decisionType: 'motion',
 			title: `${tag}-The new clubhouse`,
+			text: 'The members choose how the club gets a new clubhouse.',
 			lifecycle: 'deliberating',
 			meeting: ids.meeting,
 		}),
@@ -260,8 +288,7 @@ test('the chair opens a ranked round with three options from the dialog', async 
 	await editor.getByTestId('ranked-option-add').click()
 	for (const [index, option] of [RENOVATE, BUILD, RENT].entries()) {
 		await editor
-			.getByTestId(`ranked-option-${index}`)
-			.locator('input')
+			.getByRole('textbox', { name: `Option ${index + 1}`, exact: true })
 			.fill(option.label)
 	}
 
@@ -297,6 +324,7 @@ test('a partial ranking is refused and no vote is stored', async ({
 	expect(body).toContain('Every option must be ranked')
 })
 
+// @e2e preferential-ballot::member-casts-a-ranked-choice-vote
 test('a member ranks with the keyboard alone and the vote is recorded in that order', async ({
 	browser,
 }) => {
@@ -329,7 +357,7 @@ test('a member ranks with the keyboard alone and the vote is recorded in that or
 	})
 
 	const votes = await page.request.get(
-		`${OR}/vote?votingRound=${ids.round}&_limit=50`,
+		`${OR}/vote?_relations_contains=${ids.round}&_limit=50`,
 		{ headers: adminHeaders() },
 	)
 	expect(votes.ok(), await votes.text()).toBe(true)
@@ -372,6 +400,7 @@ test('closing tallies the Borda count and adopts the clear winner', async ({
 	await admin.dispose()
 })
 
+// @e2e preferential-ballot::user-views-the-results-of-a-ranked-choice-election
 test('the motion page shows the ranking table with the elected option first', async ({
 	browser,
 }) => {
@@ -394,11 +423,16 @@ test('the motion page shows the ranking table with the elected option first', as
 	await page.context().close()
 })
 
+// @e2e preferential-ballot::a-clerk-reads-the-ballots-of-an-open-ranked-round
 test('the votes list reads a ranked ballot as its ordered options', async ({
 	browser,
 }) => {
 	const page = await pageAs(browser, users.chair1)
 	await page.goto(`${BASE}/index.php/apps/decidiq/motions/${ids.motion}`)
+	// The votes widget mounts once it scrolls into view.
+	const host = page.getByRole('group', { name: 'motion-votes' })
+	await expect(host).toBeAttached({ timeout: 20_000 })
+	await host.scrollIntoViewIfNeeded()
 
 	const rankings = page.getByTestId('vote-ranking')
 	await expect(rankings.first()).toBeVisible({ timeout: 20_000 })
