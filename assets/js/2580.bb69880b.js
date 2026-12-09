@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkdecidiq_docs)?globalThis.webpackChunkdecidiq_docs:globalThis.webpackChunkdecidiq_docs=[]).push([[2580],{2580(c,e,i){i.d(e,{createWardleyServices:()=>a.J});var a=i(120);i(184)}}]);
