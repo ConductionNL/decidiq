@@ -7,7 +7,7 @@
  (today by default) and the optional depublication date are printed in the
  PDF header and stored nowhere.
 
- @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 -->
 <template>
 	<CnDialog
@@ -85,7 +85,7 @@ export default {
 		 * Ask the server for the PDF and hand it to the browser.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+		 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 		 */
 		async submit() {
 			const query = exportQuery(
