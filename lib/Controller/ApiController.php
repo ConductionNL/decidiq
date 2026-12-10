@@ -35,8 +35,10 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IConfig;
 use OCP\IRequest;
@@ -468,14 +470,19 @@ class ApiController extends CorsJsonController {
 	/**
 	 * CORS preflight handler for `/api/v1/{resource}`.
 	 *
+	 * Public like OriController's: a browser sends the preflight without
+	 * credentials, so a signed-in-only preflight answers 401 and blocks every
+	 * cross-origin call. It answers no data, only the CORS headers.
+	 *
 	 * @param string $resource The REST resource slug
 	 *
 	 * @return JSONResponse HTTP 200 with Access-Control-* headers
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
+	#[PublicPage]
 	#[NoCSRFRequired]
-	#[NoAdminRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
 	public function preflight(string $resource): JSONResponse {
 		unset($resource);
 
@@ -495,8 +502,9 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 */
+	#[PublicPage]
 	#[NoCSRFRequired]
-	#[NoAdminRequired]
+	#[AnonRateLimit(limit: 240, period: 60)]
 	public function preflightItem(string $resource, string $id): JSONResponse {
 		unset($resource, $id);
 
