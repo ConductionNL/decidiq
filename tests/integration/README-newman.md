@@ -184,3 +184,14 @@ error path, and their admin and non-admin calls are back in the collections:
 
 No call in `decidiq-api-read` or `decidiq-api-write-guards` answers 500 on a
 clean instance.
+
+## decidiq-api-v1
+
+The public `/api/v1` API and the step-down schedule export:
+
+- **Health** (public) and **decision types**.
+- **The generic resource API**, with governance bodies as its one writable resource: create, read, list and update; the refusals (missing fields, a bodyType outside the list, an empty body, bad paging); an unknown id answers 404; unknown and read-only resources answer 404; the CORS preflights; a non-admin's rename is refused with 403; anonymous callers get 401.
+- **Integration decisions**: raise one, read its outcome, read it through the generic read, and confirm the same id is no motion. Outcome subscriptions are refused for `http://` and loopback callbacks (anti-SSRF), and another user cannot attach a callback or read the outcome.
+- **Step-down export**: the date refusals, an unknown body, and the dated PDF. Without filinq the export answers 503.
+
+The collection seeds its own user, body and decision, and teardown removes them.

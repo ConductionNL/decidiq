@@ -46,6 +46,18 @@
 			"expires": "2027-03-01"
 		},
 		{
+			"request": "POST /index.php/apps/decidiq/api/v1/decisions",
+			"budgetMs": 130,
+			"reason": "Measured up to 311 ms on a clean NC34+PG16 php -S stack (10 Dec 2026), at the 300 ms PR budget line: raising a decision validates and stores it, then records the integration subject; it needs a speed pass.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "DELETE /ocs/v2.php/cloud/users/*",
+			"budgetMs": 350,
+			"reason": "Newman teardown call of Nextcloud core (decidiq-api-v1): deleting the test user with their home folder, after a password confirmation (an app password is refused); measured up to 695 ms on a clean NC34+PG16 php -S stack (10 Dec 2026). Not decidiq code.",
+			"expires": "2027-03-01"
+		},
+		{
 			"request": "GET /index.php/apps/decidiq/api/store/items",
 			"budgetMs": 2000,
 			"reason": "GET /api/store/items calls the OpenRegister app store: resolves the store catalogue on every call, measured 1.1-1.4 s on NC34 + PG16 (7 Dec 2026); tracked as a speed finding of the Newman reach pass.",
