@@ -73,12 +73,13 @@ class StepDownScheduleTest extends TestCase {
 	public function testLinesMatchTheSharedFixture(string $window): void {
 		$fixture = self::fixture();
 		$now     = new DateTimeImmutable($fixture['now']);
-		$lines   = StepDownSchedule::lines(
+		$schedule = new StepDownSchedule();
+		$lines   = $schedule->lines(
 			memberships: $fixture['memberships'],
 			holds: $fixture['holds'],
 			personsById: $fixture['personsById'],
 			positionTypesById: $fixture['positionTypesById'],
-			until: StepDownSchedule::windowUntil(window: $window, body: $fixture['body'], now: $now),
+			until: $schedule->windowUntil(window: $window, body: $fixture['body'], now: $now),
 			now: $now,
 		);
 

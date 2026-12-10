@@ -47,7 +47,7 @@ final class StepDownScheduleDocument {
 	 *
 	 * @return string
 	 */
-	public static function html(
+	public function html(
 		IL10N $l10n,
 		string $bodyName,
 		string $window,
@@ -74,29 +74,39 @@ final class StepDownScheduleDocument {
 			. 'th,td{text-align:left;padding:4pt 6pt;border-bottom:1px solid #999}dl{margin:0 0 12pt}'
 			. 'dt{font-weight:bold;display:inline}dd{display:inline;margin:0 12pt 0 4pt}'
 			. '</style></head><body>';
-		$html .= '<h1>' . self::e(text: $l10n->t('Step-down schedule') . ': ' . $bodyName) . '</h1><dl>';
+		$html .= '<h1>' . $this->escape(text: $l10n->t('Step-down schedule') . ': ' . $bodyName) . '</h1><dl>';
 		foreach ($facts as [$label, $value]) {
-			$html .= '<dt>' . self::e(text: $label) . '</dt><dd data-fact>' . self::e(text: $value) . '</dd>';
+			$html .= '<dt>' . $this->escape(text: $label) . '</dt><dd data-fact>' . $this->escape(text: $value) . '</dd>';
 		}
 
 		$html .= '</dl>';
 		if ($lines === []) {
-			return $html . '<p>' . self::e(text: $l10n->t('No terms end in this period.')) . '</p></body></html>';
+			return $html . '<p>' . $this->escape(text: $l10n->t('No terms end in this period.')) . '</p></body></html>';
 		}
 
 		$html .= '<table><thead><tr>';
 		$columns = [$l10n->t('Name'), $l10n->t('Position'), $l10n->t('Term'), $l10n->t('Term end date'), $l10n->t('Reappointable')];
 		foreach ($columns as $column) {
-			$html .= '<th>' . self::e(text: $column) . '</th>';
+			$html .= '<th>' . $this->escape(text: $column) . '</th>';
 		}
 
 		$html .= '</tr></thead><tbody>';
 		foreach ($lines as $line) {
-			$html .= '<tr><td>' . self::e(text: ((string) $line['name'] !== '' ? (string) $line['name'] : $l10n->t('Unknown person'))) . '</td>'
-				. '<td>' . self::e(text: ((string) $line['position'] !== '' ? (string) $line['position'] : $l10n->t('Member'))) . '</td>'
-				. '<td>' . self::e(text: (string) ($line['termNumber'] ?? '')) . '</td>'
-				. '<td>' . self::e(text: gmdate('Y-m-d', (int) $line['time'])) . '</td>'
-				. '<td>' . self::e(text: self::reappointable(l10n: $l10n, value: (string) $line['reappointable'])) . '</td></tr>';
+			$name = (string) $line['name'];
+			if ($name === '') {
+				$name = $l10n->t('Unknown person');
+			}
+
+			$position = (string) $line['position'];
+			if ($position === '') {
+				$position = $l10n->t('Member');
+			}
+
+			$html .= '<tr><td>' . $this->escape(text: $name) . '</td>'
+				. '<td>' . $this->escape(text: $position) . '</td>'
+				. '<td>' . $this->escape(text: (string) ($line['termNumber'] ?? '')) . '</td>'
+				. '<td>' . $this->escape(text: gmdate('Y-m-d', (int) $line['time'])) . '</td>'
+				. '<td>' . $this->escape(text: $this->reappointable(l10n: $l10n, value: (string) $line['reappointable'])) . '</td></tr>';
 		}
 
 		return $html . '</tbody></table></body></html>';
@@ -110,7 +120,7 @@ final class StepDownScheduleDocument {
 	 *
 	 * @return string
 	 */
-	private static function reappointable(IL10N $l10n, string $value): string {
+	private function reappointable(IL10N $l10n, string $value): string {
 		return match ($value) {
 			'no'        => $l10n->t('No'),
 			'last-term' => $l10n->t('Last term'),
@@ -125,7 +135,7 @@ final class StepDownScheduleDocument {
 	 *
 	 * @return string
 	 */
-	private static function e(string $text): string {
+	private function escape(string $text): string {
 		return htmlspecialchars($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-	}//end e()
+	}//end escape()
 }//end class

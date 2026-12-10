@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service\StepDown;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use OCA\Decidiq\Exception\ExportBundleException;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -49,6 +50,20 @@ class StepDownScheduleExport {
 	private const LIMIT = 500;
 
 	/**
+	 * Computes the lines.
+	 *
+	 * @var StepDownSchedule
+	 */
+	private readonly StepDownSchedule $schedule;
+
+	/**
+	 * Renders the HTML.
+	 *
+	 * @var StepDownScheduleDocument
+	 */
+	private readonly StepDownScheduleDocument $document;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister objects, read as the caller.
@@ -64,6 +79,8 @@ class StepDownScheduleExport {
 		private readonly ITimeFactory $time,
 		private readonly IL10N $l10n,
 	) {
+		$this->schedule = new StepDownSchedule();
+		$this->document = new StepDownScheduleDocument();
 	}//end __construct()
 
 	/**
@@ -101,21 +118,20 @@ class StepDownScheduleExport {
 		}
 
 		$body = $this->body(bodyId: $bodyId);
-		$now  = $this->time->getDateTime()->setTimezone(new \DateTimeZone('UTC'));
-		$now  = DateTimeImmutable::createFromInterface($now);
+		$now  = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
 
 		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
-		$lines       = StepDownSchedule::lines(
+		$lines       = $this->schedule->lines(
 			memberships: $memberships,
 			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
 			personsById: $this->people(memberships: $memberships),
 			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
-			until: StepDownSchedule::windowUntil(window: $window, body: $body, now: $now),
+			until: $this->schedule->windowUntil(window: $window, body: $body, now: $now),
 			now: $now,
 		);
 
 		$bodyName = (string) ($body['name'] ?? $body['title'] ?? $bodyId);
-		$html     = StepDownScheduleDocument::html(
+		$html     = $this->document->html(
 			l10n: $this->l10n,
 			bodyName: $bodyName,
 			window: $window,
@@ -133,7 +149,11 @@ class StepDownScheduleExport {
 		}
 
 		$slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($bodyName)), '-');
-		return ['name' => 'step-down-schedule-' . ($slug ?: 'body') . '-' . $published->format('Y-m-d') . '.pdf', 'pdf' => $pdf];
+		if ($slug === '') {
+			$slug = 'body';
+		}
+
+		return ['name' => 'step-down-schedule-' . $slug . '-' . $published->format('Y-m-d') . '.pdf', 'pdf' => $pdf];
 	}//end export()
 
 	/**
@@ -147,8 +167,13 @@ class StepDownScheduleExport {
 	 * @return DateTimeImmutable
 	 */
 	private function date(string $value, string $refusal): DateTimeImmutable {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', trim($value), new \DateTimeZone('UTC'));
-		if ($date === false || $date->format('Y-m-d') !== trim($value)) {
+		$value = trim($value);
+		$date  = null;
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			$date = new DateTimeImmutable($value . 'T00:00:00', new DateTimeZone('UTC'));
+		}
+
+		if ($date === null || $date->format('Y-m-d') !== $value) {
 			throw new ExportBundleException(
 				message: $refusal,
 				status: Http::STATUS_BAD_REQUEST

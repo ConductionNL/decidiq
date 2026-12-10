@@ -73,12 +73,16 @@ class StepDownScheduleController extends Controller {
 	#[NoAdminRequired]
 	public function export(string $bodyId): Response {
 		$depublication = $this->request->getParam('depublicationDate');
+		if ($depublication !== null) {
+			$depublication = (string) $depublication;
+		}
+
 		try {
 			$result = $this->exports->export(
 				bodyId: $bodyId,
 				window: (string) $this->request->getParam('window', ''),
 				publicationDate: (string) $this->request->getParam('publicationDate', ''),
-				depublicationDate: ($depublication === null ? null : (string) $depublication),
+				depublicationDate: $depublication,
 			);
 		} catch (ExportBundleException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());

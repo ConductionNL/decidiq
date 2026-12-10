@@ -49,13 +49,13 @@ final class StepDownSchedule {
 	 *
 	 * @return int|null Epoch seconds, or null for no upper bound.
 	 */
-	public static function windowUntil(string $window, array $body, DateTimeImmutable $now): ?int {
+	public function windowUntil(string $window, array $body, DateTimeImmutable $now): ?int {
 		if ($window === 'all') {
 			return null;
 		}
 
 		if ($window === 'this-term') {
-			return self::timeOf(value: ($body['termEnd'] ?? null));
+			return $this->timeOf(value: ($body['termEnd'] ?? null));
 		}
 
 		return $now->modify('+12 months')->getTimestamp();
@@ -71,14 +71,14 @@ final class StepDownSchedule {
 	 *
 	 * @return string yes, no or last-term.
 	 */
-	public static function holdReappointable(array $hold, ?array $positionType): string {
+	public function holdReappointable(array $hold, ?array $positionType): string {
 		if (($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false) {
 			return 'no';
 		}
 
 		$max  = $positionType['maxConsecutiveTerms'] ?? null;
 		$term = (int) ($hold['termNumber'] ?? 1);
-		if (is_numeric($max) === true && (int) $max == $max && (int) $max > 0 && $term >= (int) $max) {
+		if (is_numeric($max) === true && (float) (int) $max === (float) $max && (int) $max > 0 && $term >= (int) $max) {
 			return 'last-term';
 		}
 
@@ -100,7 +100,7 @@ final class StepDownSchedule {
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 */
-	public static function lines(
+	public function lines(
 		array $memberships,
 		array $holds,
 		array $personsById,
@@ -115,7 +115,7 @@ final class StepDownSchedule {
 
 		$lines = [];
 		foreach ($memberships as $membership) {
-			$lines[] = self::membershipLine(membership: $membership, personsById: $personsById);
+			$lines[] = $this->membershipLine(membership: $membership, personsById: $personsById);
 		}
 
 		foreach ($holds as $hold) {
@@ -131,14 +131,14 @@ final class StepDownSchedule {
 				'position'      => (string) ($positionType['name'] ?? ''),
 				'termNumber'    => ($hold['termNumber'] ?? 1),
 				'endDate'       => ($hold['endDate'] ?? null),
-				'reappointable' => self::holdReappointable(hold: $hold, positionType: $positionType),
+				'reappointable' => $this->holdReappointable(hold: $hold, positionType: $positionType),
 			];
 		}
 
 		$from = $now->setTime(0, 0)->getTimestamp();
 		$kept = [];
 		foreach ($lines as $line) {
-			$time = self::timeOf(value: $line['endDate']);
+			$time = $this->timeOf(value: $line['endDate']);
 			if ($time === null || $time < $from || ($until !== null && $time > $until)) {
 				continue;
 			}
@@ -149,11 +149,28 @@ final class StepDownSchedule {
 
 		usort(
 			$kept,
-			static fn (array $a, array $b): int => (($a['time'] <=> $b['time']) ?: strcmp((string) $a['name'], (string) $b['name']))
+			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
 		);
 
 		return $kept;
 	}//end lines()
+
+	/**
+	 * Soonest end first, equal end dates by name.
+	 *
+	 * @param array<string, mixed> $a A line.
+	 * @param array<string, mixed> $b Another line.
+	 *
+	 * @return int
+	 */
+	private function compare(array $a, array $b): int {
+		$byTime = ($a['time'] <=> $b['time']);
+		if ($byTime !== 0) {
+			return $byTime;
+		}
+
+		return strcmp((string) $a['name'], (string) $b['name']);
+	}//end compare()
 
 	/**
 	 * The line of a membership.
@@ -163,7 +180,7 @@ final class StepDownSchedule {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function membershipLine(array $membership, array $personsById): array {
+	private function membershipLine(array $membership, array $personsById): array {
 		$person = (string) ($membership['person'] ?? '');
 		return [
 			'id'            => 'membership:' . (string) ($membership['id'] ?? ''),
@@ -187,7 +204,7 @@ final class StepDownSchedule {
 	 *
 	 * @return int|null
 	 */
-	private static function timeOf(mixed $value): ?int {
+	private function timeOf(mixed $value): ?int {
 		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
