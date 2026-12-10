@@ -1481,6 +1481,7 @@
 						"name": "Quiz answer",
 						"description": "A quiz question put to the assembled teams. Demonstrates 004: the decision references this TYPE rather than copying it, and the type names the gremium competent to take it.",
 						"decisionType": "motion",
+						"kind": "proposal",
 						"context": "operations",
 						"builtIn": false,
 						"competentBody": "c7d10000-0000-4000-a000-000000000003",

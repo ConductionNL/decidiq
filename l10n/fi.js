@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Toimielintä ei löytynyt.",
         "Give the dates as YYYY-MM-DD.": "Anna päivämäärät muodossa VVVV-KK-PP.",
         "The depublication date %1$s lies before the publication date %2$s.": "Poistopäivä %1$s on ennen julkaisupäivää %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-vienti vaatii filinq-sovelluksen, joka ei ole täällä käytettävissä."
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-vienti vaatii filinq-sovelluksen, joka ei ole täällä käytettävissä.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Miten muut sovellukset ryhmittelevät tämän mallin päätökset. Tyhjä: ryhmitellään päätöstyypin mukaan."
     },
     "nplurals=2; plural=(n != 1);"
 )

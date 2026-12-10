@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Organit ei leitud.",
         "Give the dates as YYYY-MM-DD.": "Sisestage kuupäevad kujul AAAA-KK-PP.",
         "The depublication date %1$s lies before the publication date %2$s.": "Avaldamise lõpu kuupäev %1$s on varasem kui avaldamiskuupäev %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-i eksportimiseks on vaja rakendust filinq, mis siin pole saadaval."
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-i eksportimiseks on vaja rakendust filinq, mis siin pole saadaval.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kuidas teised rakendused selle malli otsuseid rühmitavad. Tühi: rühmitatakse otsuse liigi järgi."
     },
     "nplurals=2; plural=(n != 1);"
 )

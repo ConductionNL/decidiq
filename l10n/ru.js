@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Орган не найден.",
         "Give the dates as YYYY-MM-DD.": "Укажите даты в формате ГГГГ-ММ-ДД.",
         "The depublication date %1$s lies before the publication date %2$s.": "Дата снятия с публикации %1$s раньше даты публикации %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Для экспорта в PDF нужно приложение filinq, которое здесь недоступно."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Для экспорта в PDF нужно приложение filinq, которое здесь недоступно.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Как другие приложения группируют решения по этому шаблону. Пусто: группировка по типу решения."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

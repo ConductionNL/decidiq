@@ -4958,7 +4958,8 @@ OC.L10N.register(
         "Governance body not found.": "Gremium net fonnt.",
         "Give the dates as YYYY-MM-DD.": "Gitt d’Datumer als JJJJ-MM-DD un.",
         "The depublication date %1$s lies before the publication date %2$s.": "Den Depublikatiounsdatum %1$s läit virum Publikatiounsdatum %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Fir e PDF-Export brauch et d’App filinq, déi hei net verfügbar ass."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Fir e PDF-Export brauch et d’App filinq, déi hei net verfügbar ass.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Wéi aner Appen d’Decisioune vun dëser Virlag gruppéieren. Eidel: no Decisiounstyp gruppéiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

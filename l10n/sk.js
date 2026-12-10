@@ -4958,7 +4958,8 @@ OC.L10N.register(
         "Governance body not found.": "Orgán sa nenašiel.",
         "Give the dates as YYYY-MM-DD.": "Zadajte dátumy vo formáte RRRR-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Dátum stiahnutia %1$s je skôr ako dátum zverejnenia %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Export do PDF vyžaduje aplikáciu filinq, ktorá tu nie je dostupná."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Export do PDF vyžaduje aplikáciu filinq, ktorá tu nie je dostupná.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Ako iné aplikácie zoskupujú rozhodnutia z tejto šablóny. Prázdne: zoskupené podľa typu rozhodnutia."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

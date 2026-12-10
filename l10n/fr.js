@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Organe introuvable.",
         "Give the dates as YYYY-MM-DD.": "Indiquez les dates au format AAAA-MM-JJ.",
         "The depublication date %1$s lies before the publication date %2$s.": "La date de dépublication %1$s est antérieure à la date de publication %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "L’export PDF nécessite l’application filinq, qui n’est pas disponible ici."
+        "Exporting a PDF needs the filinq app, which is not available here.": "L’export PDF nécessite l’application filinq, qui n’est pas disponible ici.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Comment les autres applications regroupent les décisions de ce modèle. Vide : regroupées par type de décision."
     },
     "nplurals=2; plural=(n > 1);"
 )

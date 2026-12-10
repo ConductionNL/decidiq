@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Το όργανο δεν βρέθηκε.",
         "Give the dates as YYYY-MM-DD.": "Δώστε τις ημερομηνίες ως ΕΕΕΕ-ΜΜ-ΗΗ.",
         "The depublication date %1$s lies before the publication date %2$s.": "Η ημερομηνία απόσυρσης %1$s είναι πριν από την ημερομηνία δημοσίευσης %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Η εξαγωγή PDF απαιτεί την εφαρμογή filinq, η οποία δεν είναι διαθέσιμη εδώ."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Η εξαγωγή PDF απαιτεί την εφαρμογή filinq, η οποία δεν είναι διαθέσιμη εδώ.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Πώς ομαδοποιούν άλλες εφαρμογές τις αποφάσεις αυτού του προτύπου. Κενό: ομαδοποίηση ανά τύπο απόφασης."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4958,7 +4958,8 @@ OC.L10N.register(
         "Governance body not found.": "Орган не знойдзены.",
         "Give the dates as YYYY-MM-DD.": "Пазначце даты ў фармаце ГГГГ-ММ-ДД.",
         "The depublication date %1$s lies before the publication date %2$s.": "Дата зняцця з публікацыі %1$s раней за дату публікацыі %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Для экспарту ў PDF патрэбна праграма filinq, якая тут недаступная."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Для экспарту ў PDF патрэбна праграма filinq, якая тут недаступная.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Як іншыя праграмы групуюць рашэнні па гэтым шаблоне. Пуста: групаванне па тыпе рашэння."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
