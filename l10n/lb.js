@@ -4949,7 +4949,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Gitt d'Kommissioun un, där hir Sëtzung iwwer dëse Schrëtt decidéiert.",
         "Name the key the committee's outcome is written under.": "Gitt de Schlëssel un, ënner deem d'Resultat vun der Kommissioun gespäichert gëtt.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Dir hutt nach keen Aufgabekalenner. Maacht d'App Kalenner eemol op a probéiert et nach eng Kéier.",
-        "Your vote: {choice}": "Är Stëmm: {choice}"
+        "Your vote: {choice}": "Är Stëmm: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Wielt en Publikatiounsdatum an en Depublikatiounsdatum, deen net virdrun ass.",
+        "Could not export the step-down schedule.": "De Récktrëttsplang konnt net exportéiert ginn.",
+        "Export PDF": "PDF exportéieren",
+        "Export step-down schedule": "Récktrëttsplang exportéieren",
+        "Exporting…": "Gëtt exportéiert…",
+        "Governance body not found.": "Gremium net fonnt.",
+        "Give the dates as YYYY-MM-DD.": "Gitt d’Datumer als JJJJ-MM-DD un.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Den Depublikatiounsdatum %1$s läit virum Publikatiounsdatum %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Fir e PDF-Export brauch et d’App filinq, déi hei net verfügbar ass.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Wéi aner Appen d’Decisioune vun dëser Virlag gruppéieren. Eidel: no Decisiounstyp gruppéiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

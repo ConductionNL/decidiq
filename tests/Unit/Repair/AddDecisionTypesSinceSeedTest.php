@@ -86,8 +86,35 @@ class AddDecisionTypesSinceSeedTest extends TestCase {
 
 		$this->runStep();
 
-		self::assertSame(expected: ['motion', 'subsidy-award', 'zgw-besluit'], actual: $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]);
+		self::assertSame(
+			expected: ['motion', 'subsidy-award', 'zgw-besluit', 'contract-termination'],
+			actual: $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]
+		);
 	}//end testASeededInstanceGainsTheNewTypeOnce()
+
+	/**
+	 * An instance that already gained zgw-besluit gains contract-termination on the next upgrade.
+	 *
+	 * Dossiq asks decidiq for a contract's termination decision under
+	 * `contract-termination`; without it in the stored vocabulary every such
+	 * request failed closed and dossiq answered 503.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnInstanceSeededBeforeTheTerminationTypeGainsIt(): void {
+		$this->store[DecisionTypeRegistryInterface::CONFIG_KEY] = ['contract', 'contract-renewal', 'zgw-besluit'];
+		$this->store[AddDecisionTypesSinceSeed::MARKER_PREFIX.'zgw-besluit'] = '1';
+
+		$this->runStep();
+
+		self::assertSame(
+			expected: ['contract', 'contract-renewal', 'zgw-besluit', 'contract-termination'],
+			actual: $this->store[DecisionTypeRegistryInterface::CONFIG_KEY]
+		);
+		self::assertSame(expected: '1', actual: $this->store[AddDecisionTypesSinceSeed::MARKER_PREFIX.'contract-termination']);
+	}//end testAnInstanceSeededBeforeTheTerminationTypeGainsIt()
 
 	/**
 	 * An administrator who removes the type after the step ran keeps that removal.

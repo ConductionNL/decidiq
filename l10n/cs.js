@@ -4949,7 +4949,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Uveďte komisi, jejíž schůze o tomto kroku rozhoduje.",
         "Name the key the committee's outcome is written under.": "Uveďte klíč, pod který se zapíše výsledek komise.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Zatím nemáte kalendář úkolů. Jednou otevřete aplikaci Kalendář a zkuste to znovu.",
-        "Your vote: {choice}": "Váš hlas: {choice}"
+        "Your vote: {choice}": "Váš hlas: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Zvolte datum zveřejnění a datum stažení, které není dříve.",
+        "Could not export the step-down schedule.": "Harmonogram odstupování se nepodařilo exportovat.",
+        "Export PDF": "Exportovat PDF",
+        "Export step-down schedule": "Exportovat harmonogram odstupování",
+        "Exporting…": "Exportuje se…",
+        "Governance body not found.": "Orgán nebyl nalezen.",
+        "Give the dates as YYYY-MM-DD.": "Zadejte data ve formátu RRRR-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Datum stažení %1$s je dříve než datum zveřejnění %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Export do PDF vyžaduje aplikaci filinq, která zde není k dispozici.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak ostatní aplikace seskupují rozhodnutí podle této šablony. Prázdné: seskupeno podle typu rozhodnutí."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

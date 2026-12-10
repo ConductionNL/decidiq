@@ -4955,7 +4955,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Wskaż komisję, której posiedzenie rozstrzyga ten krok.",
         "Name the key the committee's outcome is written under.": "Wskaż klucz, pod którym zapisywany jest wynik komisji.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Nie masz jeszcze kalendarza zadań. Otwórz raz aplikację Kalendarz i spróbuj ponownie.",
-        "Your vote: {choice}": "Twój głos: {choice}"
+        "Your vote: {choice}": "Twój głos: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Wybierz datę publikacji i datę wycofania, która nie jest od niej wcześniejsza.",
+        "Could not export the step-down schedule.": "Nie udało się wyeksportować harmonogramu ustępowania.",
+        "Export PDF": "Eksportuj PDF",
+        "Export step-down schedule": "Eksportuj harmonogram ustępowania",
+        "Exporting…": "Eksportowanie…",
+        "Governance body not found.": "Nie znaleziono organu.",
+        "Give the dates as YYYY-MM-DD.": "Podaj daty w formacie RRRR-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Data wycofania %1$s jest wcześniejsza niż data publikacji %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Eksport do PDF wymaga aplikacji filinq, która nie jest tu dostępna.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak inne aplikacje grupują decyzje z tego szablonu. Puste: grupowane według typu decyzji."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

@@ -23,5 +23,5 @@
 
 ## 4. Follow-up (out of this change)
 
-- [ ] 4.1 Move per-type behavioural configuration (kind grouping, lifecycle domain defaults) onto DecisionTemplate entries when the ADR-037 consumer rewrite lands. (not run: waits on the ADR-037 consumer rewrite, which no open change builds yet)
+- [x] 4.1 Move per-type behavioural configuration (kind grouping, lifecycle domain defaults) onto DecisionTemplate entries when the ADR-037 consumer rewrite lands. (done 10 Dec by change `decision-template-type-behaviour`, REQ-DCDH-011: DecisionTemplate.kind drives the leaf's grouping (#2887, #2888), and DecisionTemplate.context is the lifecycle fallback domain for a readable body without one (#2885, #2886).)
 - [x] 4.2 Admin settings UI for the vocabulary. `DecisionTypeSettings.vue` on the admin page, `PUT /api/settings/decision-types` (`DecisionTypesController::update`, admin only) through `DecisionTypeRegistry::setTypes()`, which refuses a non-slug entry and an empty list. Tests: DecisionTypeRegistryTest, DecisionTypesControllerTest, tests/vitest/decisionTypeSettings.spec.js.

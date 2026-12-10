@@ -4949,7 +4949,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Ange det utskott vars möte avgör detta steg.",
         "Name the key the committee's outcome is written under.": "Ange nyckeln som utskottets utfall skrivs under.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen uppgiftskalender ännu. Öppna appen Kalender en gång och försök igen.",
-        "Your vote: {choice}": "Din röst: {choice}"
+        "Your vote: {choice}": "Din röst: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Välj ett publiceringsdatum och ett avpubliceringsdatum som inte ligger före det.",
+        "Could not export the step-down schedule.": "Det gick inte att exportera avgångsschemat.",
+        "Export PDF": "Exportera PDF",
+        "Export step-down schedule": "Exportera avgångsschema",
+        "Exporting…": "Exporterar…",
+        "Governance body not found.": "Organet hittades inte.",
+        "Give the dates as YYYY-MM-DD.": "Ange datumen som ÅÅÅÅ-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Avpubliceringsdatumet %1$s ligger före publiceringsdatumet %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-export kräver appen filinq, som inte är tillgänglig här.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hur andra appar grupperar beslut från denna mall. Tom: grupperade efter beslutstyp."
     },
     "nplurals=2; plural=(n != 1);"
 )

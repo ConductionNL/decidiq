@@ -5,7 +5,7 @@
  * The decision type vocabulary as the admin settings page edits it: one type
  * per line in a text field, a list on the wire.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 
 import axios from '@nextcloud/axios'
@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} text The text field.
  * @return {string[]} The types.
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 export function typesFromText(text) {
 	const seen = new Set()
@@ -34,7 +34,7 @@ export function typesFromText(text) {
  *
  * @param {string[]} types The types.
  * @return {string} One type per line.
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 export function textFromTypes(types) {
 	return (Array.isArray(types) ? types : []).join('\n')
@@ -44,7 +44,7 @@ export function textFromTypes(types) {
  * Read the vocabulary in force.
  *
  * @return {Promise<string[]>} The types.
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 export async function loadDecisionTypes() {
 	const { data } = await axios.get(
@@ -58,7 +58,7 @@ export async function loadDecisionTypes() {
  *
  * @param {string[]} types The types.
  * @return {Promise<string[]>} The stored types.
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 export async function saveDecisionTypes(types) {
 	const { data } = await axios.put(

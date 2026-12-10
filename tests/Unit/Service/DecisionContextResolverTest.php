@@ -309,6 +309,108 @@ class DecisionContextResolverTest extends TestCase {
 	}//end testBodyWithoutDomainFallsBackToRestricted()
 
 	/**
+	 * Wire `find()` to serve bodies and decision templates keyed by id.
+	 *
+	 * @param array<string, array<string, mixed>> $bodies    Body payloads keyed by id
+	 * @param array<string, array<string, mixed>> $templates Template payloads keyed by id
+	 *
+	 * @return void
+	 */
+	private function wireBodiesAndTemplates(array $bodies, array $templates): void {
+		$this->objectService->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($bodies, $templates) {
+				$rows = match ($options?->schema) {
+					'governance-body' => $bodies,
+					'decision-template' => $templates,
+					default => [],
+				};
+				if (isset($rows[$id]) === false) {
+					return null;
+				}
+
+				return $this->entity(data: $rows[$id]);
+			}
+		);
+
+	}//end wireBodiesAndTemplates()
+
+	/**
+	 * A readable body that names no domain takes the template's lifecycle
+	 * domain (REQ-DCDH-011); a body that names one keeps it; an unknown
+	 * template value, an unreadable template or none stays restricted.
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 *
+	 * @return void
+	 */
+	public function testSilentBodyTakesTheTemplatesLifecycleDomain(): void {
+		$this->wireBodiesAndTemplates(
+			bodies: [
+				'silent' => ['id' => 'silent'],
+				'named' => ['id' => 'named', 'domain' => 'corporate'],
+			],
+			templates: [
+				'tpl-legislative' => ['id' => 'tpl-legislative', 'context' => 'legislative'],
+				'tpl-unknown' => ['id' => 'tpl-unknown', 'context' => 'municipality'],
+				'tpl-none' => ['id' => 'tpl-none'],
+			]
+		);
+
+		$cases = [
+			['silent', 'tpl-legislative', 'legislative'],
+			['named', 'tpl-legislative', 'corporate'],
+			['silent', 'tpl-unknown', DecisionContextResolver::UNRESOLVED_DOMAIN],
+			['silent', 'tpl-none', DecisionContextResolver::UNRESOLVED_DOMAIN],
+			['silent', 'tpl-unreadable', DecisionContextResolver::UNRESOLVED_DOMAIN],
+			['silent', null, DecisionContextResolver::UNRESOLVED_DOMAIN],
+			['unreadable-body', 'tpl-legislative', DecisionContextResolver::UNRESOLVED_DOMAIN],
+		];
+		foreach ($cases as [$bodyId, $templateId, $expected]) {
+			self::assertSame(
+				expected: $expected,
+				actual: $this->resolver->resolveDomain(
+					objectService: $this->objectService,
+					decision: ['id' => 'dec-1', 'governanceBody' => $bodyId, 'type' => $templateId],
+					meeting: null
+				),
+				message: "Body '$bodyId' with template '" . (string) $templateId . "'."
+			);
+		}
+
+	}//end testSilentBodyTakesTheTemplatesLifecycleDomain()
+
+	/**
+	 * A template lookup that throws (no read rights, a broken register) is
+	 * treated as no template: a silent body stays restricted and the error
+	 * does not escape (REQ-DCDH-011).
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 *
+	 * @return void
+	 */
+	public function testATemplateLookupThatThrowsStaysRestricted(): void {
+		$this->objectService->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options = null) {
+				if ($options?->schema === 'decision-template') {
+					throw new \RuntimeException('no read rights on the template');
+				}
+
+				return $this->entity(data: ['id' => $id]);
+			}
+		);
+
+		self::assertSame(
+			expected: DecisionContextResolver::UNRESOLVED_DOMAIN,
+			actual: $this->resolver->resolveDomain(
+				objectService: $this->objectService,
+				decision: ['id' => 'dec-1', 'governanceBody' => 'silent', 'type' => 'tpl-legislative'],
+				meeting: null
+			)
+		);
+
+	}//end testATemplateLookupThatThrowsStaysRestricted()
+
+	/**
 	 * The fallback value, and body presets outside the policy table, map to
 	 * the guard's restricted default-deny policy, never to `operations`.
 	 *

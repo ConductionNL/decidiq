@@ -27,6 +27,11 @@
 				label="label"
 				:clearable="false"
 				data-testid="step-down-window" />
+			<NcButton
+				data-testid="step-down-export"
+				@click="exporting = true">
+				{{ t('decidiq', 'Export') }}
+			</NcButton>
 		</div>
 		<p v-if="loading" class="step-down__muted">
 			{{ t('decidiq', 'Loading the step-down schedule…') }}
@@ -85,11 +90,17 @@
 				</tr>
 			</tbody>
 		</table>
+		<StepDownExportDialog
+			v-if="exporting"
+			:bodyId="objectId"
+			:window="selectedWindow?.id || 'next-12-months'"
+			@close="exporting = false" />
 	</div>
 </template>
 
 <script>
-import { NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
+import StepDownExportDialog from '../../dialogs/StepDownExportDialog.vue'
 import { profilePath } from '../../utils/memberProfile.js'
 import {
 	loadStepDownData,
@@ -104,7 +115,7 @@ import { ensureRelationType } from '../tabs/useRelationStore.js'
 export default {
 	name: 'StepDownScheduleWidget',
 
-	components: { NcSelect },
+	components: { NcButton, NcSelect, StepDownExportDialog },
 
 	props: {
 		objectId: { type: [String, Number], default: '' },
@@ -120,6 +131,7 @@ export default {
 			personsById: {},
 			positionTypesById: {},
 			selectedWindow: null,
+			exporting: false,
 		}
 	},
 
@@ -245,6 +257,8 @@ export default {
 .step-down__header {
 	display: flex;
 	justify-content: flex-end;
+	align-items: flex-end;
+	gap: calc(var(--default-grid-baseline) * 2);
 }
 
 .step-down__window {

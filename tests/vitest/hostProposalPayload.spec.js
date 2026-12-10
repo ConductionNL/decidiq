@@ -24,14 +24,14 @@ const host = {
 }
 
 describe('hostProposalPayload', () => {
-	it('writes no outcome: a proposal has no voting result yet', () => {
+	it('writes no outcome and starts in draft, the lifecycle\'s initial state', () => {
 		const payload = hostProposalPayload(
 			{ title: 'Motie', text: 'Toelichting' },
 			host,
 			'Proposal',
 		)
 		expect(payload).not.toHaveProperty('outcome')
-		expect(payload.lifecycle).toBe('proposed')
+		expect(payload.lifecycle).toBe('draft')
 	})
 
 	it('links the decision back to the host object', () => {

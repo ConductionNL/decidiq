@@ -51,7 +51,7 @@ interface DecisionTypeRegistryInterface {
 	 * into app config once by the SeedDecisionTypes repair step and consulted
 	 * at runtime only while that row is still absent. It carries every type a
 	 * fleet caller sends today: dossiq raises `contract-renewal`,
-	 * `report-adoption`, `advice`, `bezwaar-decision` and `woo-decision`, and
+	 * `contract-termination`, `report-adoption`, `advice`, `bezwaar-decision` and `woo-decision`, and
 	 * its BRC raises `zgw-besluit` (a-zgw-besluit-is-a-taken-decision); stackiq
 	 * raises `contract` and `contract-renewal`. A type added here after the
 	 * first seed also goes into AddDecisionTypesSinceSeed::TYPES, or an upgraded
@@ -66,6 +66,7 @@ interface DecisionTypeRegistryInterface {
 		'resolution',
 		'contract',
 		'contract-renewal',
+		'contract-termination',
 		'report-adoption',
 		'appointment',
 		'management-point',
@@ -87,7 +88,7 @@ interface DecisionTypeRegistryInterface {
 	 *
 	 * @return list<string> The valid decisionType values
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function getTypes(): array;
 
@@ -105,7 +106,7 @@ interface DecisionTypeRegistryInterface {
 	 *
 	 * @throws \InvalidArgumentException When an entry is not a slug, or nothing is left
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function setTypes(array $types): array;
 }//end interface

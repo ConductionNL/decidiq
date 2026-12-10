@@ -4955,7 +4955,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Nurodykite komitetą, kurio posėdis sprendžia šį žingsnį.",
         "Name the key the committee's outcome is written under.": "Nurodykite raktą, kuriuo įrašomas komiteto sprendimas.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Dar neturite užduočių kalendoriaus. Vieną kartą atidarykite programėlę Kalendorius ir bandykite dar kartą.",
-        "Your vote: {choice}": "Jūsų balsas: {choice}"
+        "Your vote: {choice}": "Jūsų balsas: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Pasirinkite paskelbimo datą ir paskelbimo atšaukimo datą, kuri nėra ankstesnė.",
+        "Could not export the step-down schedule.": "Nepavyko eksportuoti kadencijų pabaigos grafiko.",
+        "Export PDF": "Eksportuoti PDF",
+        "Export step-down schedule": "Eksportuoti kadencijų pabaigos grafiką",
+        "Exporting…": "Eksportuojama…",
+        "Governance body not found.": "Organas nerastas.",
+        "Give the dates as YYYY-MM-DD.": "Nurodykite datas formatu MMMM-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Paskelbimo atšaukimo data %1$s yra ankstesnė už paskelbimo datą %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportui reikia programėlės filinq, kuri čia nepasiekiama.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kaip kitos programėlės grupuoja šio šablono sprendimus. Tuščia: grupuojama pagal sprendimo tipą."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

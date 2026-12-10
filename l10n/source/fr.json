@@ -5032,7 +5032,17 @@
         "Name the committee whose meeting decides this step.": "Indiquez la commission dont la réunion décide de cette étape.",
         "Name the key the committee's outcome is written under.": "Indiquez la clé sous laquelle le résultat de la commission est enregistré.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Vous n'avez pas encore de calendrier de tâches. Ouvrez une fois l'application Agenda et réessayez.",
-        "Your vote: {choice}": "Votre vote : {choice}"
+        "Your vote: {choice}": "Votre vote : {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Choisissez une date de publication et une date de dépublication qui n’est pas antérieure.",
+        "Could not export the step-down schedule.": "Impossible d’exporter le calendrier de sortie.",
+        "Export PDF": "Exporter en PDF",
+        "Export step-down schedule": "Exporter le calendrier de sortie",
+        "Exporting…": "Exportation…",
+        "Governance body not found.": "Organe introuvable.",
+        "Give the dates as YYYY-MM-DD.": "Indiquez les dates au format AAAA-MM-JJ.",
+        "The depublication date %1$s lies before the publication date %2$s.": "La date de dépublication %1$s est antérieure à la date de publication %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "L’export PDF nécessite l’application filinq, qui n’est pas disponible ici.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Comment les autres applications regroupent les décisions de ce modèle. Vide : regroupées par type de décision."
     },
     "plurals": null
 }

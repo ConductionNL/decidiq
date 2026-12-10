@@ -5058,7 +5058,17 @@
         "Name the committee whose meeting decides this step.": "Norādiet komiteju, kuras sēde lemj par šo soli.",
         "Name the key the committee's outcome is written under.": "Norādiet atslēgu, ar kuru tiek ierakstīts komitejas lēmums.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Jums vēl nav uzdevumu kalendāra. Vienreiz atveriet lietotni Kalendārs un mēģiniet vēlreiz.",
-        "Your vote: {choice}": "Jūsu balss: {choice}"
+        "Your vote: {choice}": "Jūsu balss: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Izvēlieties publicēšanas datumu un publikācijas atsaukšanas datumu, kas nav agrāks par to.",
+        "Could not export the step-down schedule.": "Neizdevās eksportēt atkāpšanās grafiku.",
+        "Export PDF": "Eksportēt PDF",
+        "Export step-down schedule": "Eksportēt atkāpšanās grafiku",
+        "Exporting…": "Eksportē…",
+        "Governance body not found.": "Institūcija nav atrasta.",
+        "Give the dates as YYYY-MM-DD.": "Ievadiet datumus formātā GGGG-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Atsaukšanas datums %1$s ir agrāks par publicēšanas datumu %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportam nepieciešama lietotne filinq, kas šeit nav pieejama.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kā citas lietotnes grupē šīs veidnes lēmumus. Tukšs: grupēti pēc lēmuma veida."
     },
     "plurals": null
 }

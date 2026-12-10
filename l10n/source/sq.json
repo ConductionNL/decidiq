@@ -5032,7 +5032,17 @@
         "Name the committee whose meeting decides this step.": "Tregoni komisionin, mbledhja e të cilit vendos për këtë hap.",
         "Name the key the committee's outcome is written under.": "Tregoni çelësin nën të cilin shkruhet rezultati i komisionit.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Ende nuk keni kalendar detyrash. Hapni një herë aplikacionin Kalendari dhe provoni përsëri.",
-        "Your vote: {choice}": "Vota juaj: {choice}"
+        "Your vote: {choice}": "Vota juaj: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Zgjidhni një datë publikimi dhe një datë heqjeje që nuk është para saj.",
+        "Could not export the step-down schedule.": "Orari i largimit nuk mund të eksportohej.",
+        "Export PDF": "Eksporto PDF",
+        "Export step-down schedule": "Eksporto orarin e largimit",
+        "Exporting…": "Po eksportohet…",
+        "Governance body not found.": "Organi nuk u gjet.",
+        "Give the dates as YYYY-MM-DD.": "Jepni datat si VVVV-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Data e heqjes %1$s është para datës së publikimit %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Eksporti PDF kërkon aplikacionin filinq, i cili nuk është i disponueshëm këtu.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Si i grupojnë aplikacionet e tjera vendimet e këtij shablloni. Bosh: të grupuara sipas llojit të vendimit."
     },
     "plurals": null
 }

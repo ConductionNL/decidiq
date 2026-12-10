@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Repair\SeedDecisionTypes
  * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class SeedDecisionTypesTest extends TestCase {
 
@@ -69,7 +69,7 @@ class SeedDecisionTypesTest extends TestCase {
 	/**
 	 * An absent vocabulary row is seeded with the shipped list.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -94,7 +94,7 @@ class SeedDecisionTypesTest extends TestCase {
 	 * A stored vocabulary is never overwritten, however it differs from the
 	 * shipped seed. After the first seed the store is the only authority.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -112,7 +112,7 @@ class SeedDecisionTypesTest extends TestCase {
 	/**
 	 * The step announces itself with a stable name.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */

@@ -768,7 +768,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * path consults the STORED vocabulary, so a new decision type is one
 	 * admin edit, never a release.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -801,7 +801,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * validator that quietly unions the seed back in would take the
 	 * vocabulary away from the administrator again.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -890,7 +890,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	 * re-added enum would drift from the store and quietly resurrect the
 	 * four-homes problem.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -941,12 +941,12 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * The shipped seed covers every decisionType a fleet caller sends today.
 	 *
-	 * dossiq raises contract-renewal, report-adoption, advice,
+	 * dossiq raises contract-renewal, contract-termination, report-adoption, advice,
 	 * bezwaar-decision and woo-decision; stackiq raises contract and
 	 * contract-renewal. A seed missing one of these would fail the caller
 	 * closed on a fresh install before any admin ever edited the vocabulary.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -954,6 +954,8 @@ class DecisionIntegrationServiceTest extends TestCase {
 		$fleetTypes = [
 			// dossiq (case flow delegation services and the WOO flow).
 			'contract-renewal',
+			// A contract's termination decision (ContractDecisionRequester kind termination).
+			'contract-termination',
 			'report-adoption',
 			'advice',
 			'bezwaar-decision',

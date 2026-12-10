@@ -149,4 +149,27 @@ class SigningConcludedListenerTest extends TestCase {
 
 		$this->addToAssertionCount(count: 1);
 	}//end testAFailureIsContained()
+
+	/**
+	 * An event under filinq's old namespace that predates a getter is still
+	 * handled: each missing field reads as ''. Runs in its own process so the
+	 * legacy class it declares cannot reach another test.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testAMissingGetterReadsAsEmpty(): void {
+		eval(
+			'namespace OCA\\DocuDesk\\Event; class SigningConcludedEvent extends \\OCP\\EventDispatcher\\Event {'
+			. ' public function getSourceApp(): string { return "decidiq"; }'
+			. ' public function getStatus(): string { return "signed"; } }'
+		);
+		$this->conclusion->expects($this->once())->method('record')
+			->with('', '', ['requestId' => '', 'status' => 'signed', 'signedDocumentRef' => '', 'signedAt' => ''])
+			->willReturn('ignored');
+
+		$this->listener()->handle(event: new \OCA\DocuDesk\Event\SigningConcludedEvent());
+	}//end testAMissingGetterReadsAsEmpty()
 }//end class

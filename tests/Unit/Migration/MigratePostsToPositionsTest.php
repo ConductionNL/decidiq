@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The move of posts onto positions and position holds.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 class MigratePostsToPositionsTest extends TestCase {
 
@@ -83,7 +83,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAPostBecomesAPositionAndItsHolderAHold(): void {
 		$service = $this->run_(
@@ -140,7 +140,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAPostWithNoBodyIsSkipped(): void {
 		$service = $this->run_(
@@ -160,7 +160,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testNoStartDateWritesNoHold(): void {
 		$service = $this->run_(
@@ -180,7 +180,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testTheMembershipStartIsUsedWhenThePostHasNone(): void {
 		$hold = MigratePostsToPositions::holdPayload(
@@ -201,7 +201,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$service = $this->run_(
@@ -223,7 +223,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAnAppointmentIsRepointedAtThePositions(): void {
 		$service = $this->run_(
@@ -255,7 +255,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAHalfMappableListIsLeftWhole(): void {
 		self::assertNull(actual: MigratePostsToPositions::repointedTargets(targets: ['post-1', 'post-gone'], positions: ['post-1' => 'pt-1']));
@@ -273,7 +273,7 @@ class MigratePostsToPositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAnUnlabelledPostIsNamedAfterItsRole(): void {
 		self::assertSame(

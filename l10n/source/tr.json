@@ -5006,7 +5006,17 @@
         "Name the committee whose meeting decides this step.": "Toplantısı bu adıma karar veren komisyonu belirtin.",
         "Name the key the committee's outcome is written under.": "Komisyonun sonucunun altına yazıldığı anahtarı belirtin.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Henüz bir görev takviminiz yok. Takvim uygulamasını bir kez açın ve yeniden deneyin.",
-        "Your vote: {choice}": "Oyunuz: {choice}"
+        "Your vote: {choice}": "Oyunuz: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Bir yayın tarihi ve bundan önce olmayan bir yayından kaldırma tarihi seçin.",
+        "Could not export the step-down schedule.": "Görevden ayrılma çizelgesi dışa aktarılamadı.",
+        "Export PDF": "PDF olarak dışa aktar",
+        "Export step-down schedule": "Görevden ayrılma çizelgesini dışa aktar",
+        "Exporting…": "Dışa aktarılıyor…",
+        "Governance body not found.": "Kurul bulunamadı.",
+        "Give the dates as YYYY-MM-DD.": "Tarihleri YYYY-AA-GG biçiminde girin.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Yayından kaldırma tarihi %1$s, yayın tarihi %2$s tarihinden önce.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF dışa aktarma, burada kullanılamayan filinq uygulamasını gerektirir.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Diğer uygulamaların bu şablonun kararlarını nasıl grupladığı. Boş: karar türüne göre gruplanır."
     },
     "plurals": null
 }

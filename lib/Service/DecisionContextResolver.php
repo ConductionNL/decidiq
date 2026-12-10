@@ -54,6 +54,12 @@ class DecisionContextResolver {
 	public const UNRESOLVED_DOMAIN = 'restricted';
 
 	/**
+	 * The lifecycle domains a decision template may name: the keys of
+	 * DecisionTransitionGuard's policy table (REQ-DCDH-011).
+	 */
+	public const TEMPLATE_DOMAINS = ['legislative', 'association', 'corporate', 'operations', 'citizen'];
+
+	/**
 	 * Constructor for DecisionContextResolver.
 	 *
 	 * @param LoggerInterface $logger The logger
@@ -168,8 +174,10 @@ class DecisionContextResolver {
 	 * the same body. It is loaded through ObjectService (RBAC applies) and
 	 * its `domain` is returned verbatim.
 	 *
-	 * FAILS CLOSED: when no body is linked, the body cannot be read, or it
-	 * carries no domain, UNRESOLVED_DOMAIN is returned. That value is not a
+	 * FAILS CLOSED: when no body is linked or the body cannot be read,
+	 * UNRESOLVED_DOMAIN is returned. A readable body that carries no domain
+	 * takes its decision template's `context` when that is a policy key
+	 * (REQ-DCDH-011), and UNRESOLVED_DOMAIN otherwise. That value is not a
 	 * key of DecisionTransitionGuard's domain-policy table, so the guard
 	 * applies its restricted default-deny policy (quorum enforced, sensitive
 	 * transitions chair-only, no decide-without-vote). The permissive
@@ -205,11 +213,54 @@ class DecisionContextResolver {
 			return self::UNRESOLVED_DOMAIN;
 		}
 
-		$body = (array)$entity->jsonSerialize();
+		$body   = (array)$entity->jsonSerialize();
+		$domain = $this->firstNonEmptyString(candidates: [($body['domain'] ?? null)]);
+		if ($domain !== null) {
+			return $domain;
+		}
 
-		return ($this->firstNonEmptyString(candidates: [($body['domain'] ?? null)]) ?? self::UNRESOLVED_DOMAIN);
+		// The body was read and names no domain: the decision's template may (REQ-DCDH-011).
+		return ($this->templateDomain(objectService: $objectService, decision: $decision) ?? self::UNRESOLVED_DOMAIN);
 
 	}//end resolveDomain()
+
+	/**
+	 * The lifecycle domain the decision's template names in its `context`
+	 * ("maps to the guard fallback domain when unset"), when it is one the
+	 * transition guard knows; null when there is no template, it cannot be
+	 * read as the caller, or it names none or another value.
+	 *
+	 * @param object               $objectService OpenRegister ObjectService instance
+	 * @param array<string, mixed> $decision      Decision object array
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 *
+	 * @return string|null
+	 */
+	private function templateDomain(object $objectService, array $decision): ?string {
+		$templateId = $this->resolveRelationId(value: ($decision['type'] ?? null));
+		if ($templateId === null) {
+			return null;
+		}
+
+		try {
+			$template = $objectService->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision-template'));
+		} catch (\Throwable) {
+			return null;
+		}
+
+		if ($template === null) {
+			return null;
+		}
+
+		$domain = ((array)$template->jsonSerialize())['context'] ?? null;
+		if (is_string($domain) === false || in_array($domain, self::TEMPLATE_DOMAINS, true) === false) {
+			return null;
+		}
+
+		return $domain;
+
+	}//end templateDomain()
 
 	/**
 	 * The sentence for a transition the domain policy refuses on this decision.

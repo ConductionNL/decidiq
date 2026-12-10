@@ -41,4 +41,40 @@ class ApprovalRouteFlowCapabilitiesTest extends TestCase {
 		$this->assertFalse($capabilities->offers(ApprovalRouteFlowCapabilities::LAPSE_OUTCOME));
 		$this->assertFalse($capabilities->offers(ApprovalRouteFlowCapabilities::PERFORMER_RULE));
 	}//end testOpenRegisterOffersOnlyWhatItsCatalogueProves()
+	/**
+	 * Run in its own process so this task entity, not the shared stub, is the
+	 * one OpenRegister answers with: every vocabulary entry maps to a feature.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function testEveryCatalogueEntryIsReported(): void {
+		eval('namespace OCA\OpenRegister\Db; class Task { public const OUTCOME_BEHAVIOURS = ["hold", "outcome"]; public const ROUTING_STRATEGIES = ["rule"]; }');
+		$capabilities = new ApprovalRouteFlowCapabilities();
+
+		$this->assertSame(
+			[
+				ApprovalRouteFlowCapabilities::RETURN_EDGE,
+				ApprovalRouteFlowCapabilities::HOLD,
+				ApprovalRouteFlowCapabilities::LAPSE_OUTCOME,
+				ApprovalRouteFlowCapabilities::PERFORMER_RULE,
+			],
+			$capabilities->offered()
+		);
+	}//end testEveryCatalogueEntryIsReported()
+
+	/**
+	 * A task entity without the vocabulary, or with one that is not a list,
+	 * offers nothing from it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function testMissingOrMalformedVocabularyOffersNothing(): void {
+		eval('namespace OCA\OpenRegister\Db; class Task { public const ROUTING_STRATEGIES = "rule"; }');
+		$capabilities = new ApprovalRouteFlowCapabilities();
+
+		$this->assertSame([ApprovalRouteFlowCapabilities::RETURN_EDGE], $capabilities->offered());
+		$this->assertFalse($capabilities->offers(ApprovalRouteFlowCapabilities::PERFORMER_RULE));
+	}//end testMissingOrMalformedVocabularyOffersNothing()
 }//end class

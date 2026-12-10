@@ -4955,7 +4955,17 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Nimeä valiokunta, jonka kokous ratkaisee tämän vaiheen.",
         "Name the key the committee's outcome is written under.": "Nimeä avain, jonka alle valiokunnan päätös kirjoitetaan.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Sinulla ei ole vielä tehtäväkalenteria. Avaa Kalenteri-sovellus kerran ja yritä uudelleen.",
-        "Your vote: {choice}": "Äänesi: {choice}"
+        "Your vote: {choice}": "Äänesi: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Valitse julkaisupäivä ja poistopäivä, joka ei ole sitä aiemmin.",
+        "Could not export the step-down schedule.": "Erovuoroluetteloa ei voitu viedä.",
+        "Export PDF": "Vie PDF",
+        "Export step-down schedule": "Vie erovuoroluettelo",
+        "Exporting…": "Viedään…",
+        "Governance body not found.": "Toimielintä ei löytynyt.",
+        "Give the dates as YYYY-MM-DD.": "Anna päivämäärät muodossa VVVV-KK-PP.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Poistopäivä %1$s on ennen julkaisupäivää %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-vienti vaatii filinq-sovelluksen, joka ei ole täällä käytettävissä.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Miten muut sovellukset ryhmittelevät tämän mallin päätökset. Tyhjä: ryhmitellään päätöstyypin mukaan."
     },
     "nplurals=2; plural=(n != 1);"
 )

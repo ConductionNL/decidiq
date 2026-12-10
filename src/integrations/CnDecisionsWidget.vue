@@ -154,7 +154,7 @@ import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import { decisionBucket } from './decisionLink.js'
+import { decisionBucket, listTemplateKinds } from './decisionLink.js'
 import { hostDecisionsMixin } from './hostDecisions.js'
 import { hostProposalMixin } from './hostProposalCreate.js'
 import { hostWording } from './hostWording.js'
@@ -204,6 +204,12 @@ export default {
 		emptyText: { type: String, default: '' },
 		/** The create-proposal button in the host's words, already translated. */
 		createLabel: { type: String, default: '' },
+	},
+
+	data() {
+		return {
+			templateKinds: {},
+		}
 	},
 
 	computed: {
@@ -299,7 +305,7 @@ export default {
 		groups() {
 			const buckets = { proposals: [], advice: [], decisions: [] }
 			for (const decision of this.decisions) {
-				buckets[decisionBucket(decision)].push(decision)
+				buckets[decisionBucket(decision, this.templateKinds)].push(decision)
 			}
 			return [
 				{
@@ -327,6 +333,17 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read the kind of each template the listed decisions reference, so
+		 * they group by it (REQ-DCDH-011).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+		 */
+		async loadDecisionDetails() {
+			this.templateKinds = await listTemplateKinds(this.decisions)
+		},
+
 		/** @spec openspec/specs/decidesk-contract-decision-hub/spec.md — REQ-DCDH-007 open decidiq decisions app. */
 		openApp() {
 			if (typeof window !== 'undefined') {
