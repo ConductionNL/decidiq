@@ -350,8 +350,8 @@ class DecisionContextResolverTest extends TestCase {
 				'named' => ['id' => 'named', 'domain' => 'corporate'],
 			],
 			templates: [
-				'tpl-legislative' => ['id' => 'tpl-legislative', 'lifecycleDomain' => 'legislative'],
-				'tpl-unknown' => ['id' => 'tpl-unknown', 'lifecycleDomain' => 'municipality'],
+				'tpl-legislative' => ['id' => 'tpl-legislative', 'context' => 'legislative'],
+				'tpl-unknown' => ['id' => 'tpl-unknown', 'context' => 'municipality'],
 				'tpl-none' => ['id' => 'tpl-none'],
 			]
 		);

@@ -2,7 +2,7 @@
 
 ### Requirement: REQ-DCDH-011 — A decision template carries its decisions' kind and default lifecycle domain
 
-A DecisionTemplate MAY carry a `kind` (proposal, advice or decision) and a `lifecycleDomain`. The decision leaf MUST group a decision by its template's `kind` when the template carries one, and by the shipped grouping of its `decisionType` otherwise. The lifecycle MUST use the governance body's `domain`; only when the body is readable and names no domain MUST it use the template's `lifecycleDomain`. A body or template that cannot be read MUST keep the restricted policy.
+A DecisionTemplate MAY carry a `kind` (proposal, advice or decision); its `context` names the lifecycle domain it is meant for. The decision leaf MUST group a decision by its template's `kind` when the template carries one, and by the shipped grouping of its `decisionType` otherwise. The lifecycle MUST use the governance body's `domain`; only when the body is readable and names no domain MUST it use the template's `context`. A body or template that cannot be read MUST keep the restricted policy.
 
 #### Scenario: an added type is grouped by its template
 
@@ -12,7 +12,7 @@ A DecisionTemplate MAY carry a `kind` (proposal, advice or decision) and a `life
 
 #### Scenario: a silent body takes the template's domain
 
-- GIVEN the Commissie Ruimte has no domain and the decision's template has lifecycle domain legislative
+- GIVEN the Commissie Ruimte has no domain and the decision's template has context legislative
 - WHEN the decision's lifecycle resolves its domain
 - THEN the domain is legislative
 
