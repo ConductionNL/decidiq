@@ -27,7 +27,7 @@ Both belong to the type, and ADR-037 put the type on DecisionTemplate.
 
 ### In scope
 
-- DecisionTemplate gains optional `kind` (`proposal` | `advice` | `decision`) and `lifecycleDomain` (the governance body's `domain` values). Both are optional, and existing templates keep working unchanged.
+- DecisionTemplate gains optional `kind` (`proposal` | `advice` | `decision`) and `lifecycleDomain` (one of the lifecycle policy domains `DecisionTransitionGuard::DOMAIN_POLICIES` knows: legislative, association, corporate, operations, citizen). Both are optional, and existing templates keep working unchanged.
 - The decision leaf groups a decision by its template's `kind` when the decision references a template that carries one, and falls back to `KIND_GROUPS` by `decisionType` otherwise. `KIND_GROUPS` stays as the seed fallback, as `DEFAULT_TYPES` does in D2 of `decision-types-as-configuration`.
 - `resolveDomain()`: the body's `domain` first. If the body is readable but names no domain, the template's `lifecycleDomain` applies. An unreadable body, a missing body or a missing template still resolve to `restricted`.
 - The seed profiles set `kind` on the shipped templates, matching `KIND_GROUPS` so that nothing moves on upgrade.
