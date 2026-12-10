@@ -380,6 +380,37 @@ class DecisionContextResolverTest extends TestCase {
 	}//end testSilentBodyTakesTheTemplatesLifecycleDomain()
 
 	/**
+	 * A template lookup that throws (no read rights, a broken register) is
+	 * treated as no template: a silent body stays restricted and the error
+	 * does not escape (REQ-DCDH-011).
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 *
+	 * @return void
+	 */
+	public function testATemplateLookupThatThrowsStaysRestricted(): void {
+		$this->objectService->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options = null) {
+				if ($options?->schema === 'decision-template') {
+					throw new \RuntimeException('no read rights on the template');
+				}
+
+				return $this->entity(data: ['id' => $id]);
+			}
+		);
+
+		self::assertSame(
+			expected: DecisionContextResolver::UNRESOLVED_DOMAIN,
+			actual: $this->resolver->resolveDomain(
+				objectService: $this->objectService,
+				decision: ['id' => 'dec-1', 'governanceBody' => 'silent', 'type' => 'tpl-legislative'],
+				meeting: null
+			)
+		);
+
+	}//end testATemplateLookupThatThrowsStaysRestricted()
+
+	/**
 	 * The fallback value, and body presets outside the policy table, map to
 	 * the guard's restricted default-deny policy, never to `operations`.
 	 *
