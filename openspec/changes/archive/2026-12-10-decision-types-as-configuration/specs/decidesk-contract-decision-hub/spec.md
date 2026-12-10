@@ -4,7 +4,7 @@ The `decisionType` vocabulary moves out of code and schema enums into one stored
 
 ## ADDED Requirements
 
-### Requirement: REQ-DCDH-009 — The decisionType vocabulary is configuration with one authority
+### Requirement: REQ-DCDH-012 — The decisionType vocabulary is configuration with one authority
 
 The system SHALL hold the valid `decisionType` vocabulary as data in the `decision_types` app-config value, seeded on install with the shipped list (which SHALL include every type a fleet caller sends: `contract`, `contract-renewal`, `report-adoption`, `advice`, `bezwaar-decision`, `woo-decision`). The seed step SHALL be idempotent and SHALL never overwrite a stored vocabulary. `DecisionIntegrationService` SHALL validate `decisionType` referentially against the stored vocabulary and SHALL fail closed on an unknown type, with a message naming the admin path that adds one. No other home for the vocabulary SHALL exist: neither a PHP constant nor a schema `enum`, generated or hand-written. The `decisionType` schema declarations SHALL remain free-text strings.
 
@@ -56,7 +56,7 @@ Decision back to the originating object in a consuming app, without breaking exi
 `sourceApp` (the app that raised it), `subjectRegister` + `subjectSchema` + `subjectId` (the
 OpenRegister coordinates of the originating object), `subjectLabel` (human display label),
 `outcomeCallbackUrl` (optional registry callback target), and `externalReference` (the consumer's own
-reference for idempotency/linking). The `decisionType` vocabulary is configuration per REQ-DCDH-009:
+reference for idempotency/linking). The `decisionType` vocabulary is configuration per REQ-DCDH-012:
 the schema declares a free-text string and the stored `decision_types` vocabulary decides validity, so
 a consumer's new type needs no schema change. No new Decision/approval/signing entity SHALL be
 introduced (ADR-005/006); these are schema metadata only (ADR-031), fragment-located per ADR-037, with

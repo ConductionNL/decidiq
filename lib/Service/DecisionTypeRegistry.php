@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCP\IL10N;
  * and the fallback for the window before that seed has run, so a fresh
  * install never fails closed on the whole vocabulary.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 
@@ -90,7 +90,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @return list<string> The valid decisionType values
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function getTypes(): array {
 		$stored = $this->appConfig->getValueArray(AppIdentity::APP_ID, self::CONFIG_KEY, []);
@@ -124,7 +124,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @throws \InvalidArgumentException When an entry is not a slug, or nothing is left
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function setTypes(array $types): array {
 		$clean = [];
@@ -165,7 +165,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @return bool True when the type is configured
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function isAllowed(string $decisionType): bool {
 		return in_array($decisionType, $this->getTypes(), true);

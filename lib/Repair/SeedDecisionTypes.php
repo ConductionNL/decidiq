@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\Migration\IRepairStep;
  * asymmetry is the point of the change: after the first seed the store is
  * the only authority, and code stops deciding the vocabulary.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class SeedDecisionTypes implements IRepairStep {
 
@@ -61,7 +61,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function getName(): string {
 		return 'Seed the decidiq decision-type vocabulary into app config';
@@ -74,7 +74,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$existing = $this->appConfig->getValueArray(

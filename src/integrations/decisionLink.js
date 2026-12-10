@@ -182,7 +182,7 @@ export const FALLBACK_DECISION_TYPES = [
  *
  * @return {Promise<string[]>} The configured types, or the shipped seed.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 export async function listDecisionTypes() {
 	try {
@@ -213,7 +213,7 @@ export async function listDecisionTypes() {
  *
  * @return {Object<string, string>} Raw type value to translated label.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 export function decisionTypeLabels() {
 	return {
@@ -297,7 +297,7 @@ export function proposalFormSchema(types) {
  *                  the vocabulary as `enum` + translated `enumLabels`, or
  *                  the input untouched when it has no decisionType property.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 export function withDecisionTypeVocabulary(schema, types) {
 	if (!hasDecisionTypeProperty(schema)) return schema

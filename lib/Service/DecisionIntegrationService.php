@@ -109,7 +109,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @param DelegatedDecisionDefaults $decisionDefaults Derivation of the schema-required title/text
 	 * @param DecisionTypeRegistry $typeRegistry The configured decisionType vocabulary
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -134,7 +134,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @return array{success: bool, decisionId?: string, created?: bool, message?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */

@@ -29,7 +29,7 @@
  manifest-declared replacement is mounted with `v-bind="slotProps"`
  only, so saving goes through the page's own persistence path.
 
- @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 -->
 <template>
 	<CnFormDialog
@@ -115,7 +115,7 @@ export default {
 		 *
 		 * @return {object} The enriched schema.
 		 *
-		 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+		 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 		 */
 		typedSchema() {
 			return withThemeVocabulary(
@@ -130,7 +130,7 @@ export default {
 	 * the page (before the dialog first opens), so the answer is normally
 	 * in place by the time anyone clicks Add.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	async mounted() {
 		this.decisionTypes = await listDecisionTypes()
@@ -182,7 +182,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+		 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 		 */
 		async onConfirm(formData, extra) {
 			const result = await this.confirm(formData, extra)

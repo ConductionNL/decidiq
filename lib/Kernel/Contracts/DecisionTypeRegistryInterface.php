@@ -87,7 +87,7 @@ interface DecisionTypeRegistryInterface {
 	 *
 	 * @return list<string> The valid decisionType values
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function getTypes(): array;
 
@@ -105,7 +105,7 @@ interface DecisionTypeRegistryInterface {
 	 *
 	 * @throws \InvalidArgumentException When an entry is not a slug, or nothing is left
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function setTypes(array $types): array;
 }//end interface

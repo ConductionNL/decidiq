@@ -23,7 +23,7 @@
  * with no @vitejs/plugin-vue, so a `.vue` file cannot be imported by a spec.
  * The logic that must be tested lives here and the SFC calls it.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 
 /**
@@ -38,7 +38,7 @@
  * @return {boolean} True when the dialog was settled, false when there was
  *   nothing to settle (no dialog, or no result to settle it with).
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 export function settleFormDialogResult(dialog, result) {
 	// `setResult` reads `resultData.success`, so a null / undefined result
