@@ -252,6 +252,10 @@
             "description": "Register to speak at a meeting, and the secretariat's moderation."
         },
         {
+            "name": "step-down-schedule",
+            "description": "A governance body's step-down schedule (rooster van aftreden) as a dated PDF."
+        },
+        {
             "name": "store",
             "description": "Declarative store search and install for AppHost-adopting apps."
         },
@@ -9284,6 +9288,84 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/governance-bodies/{bodyId}/step-down-schedule/export": {
+            "get": {
+                "operationId": "step-down-schedule-export",
+                "summary": "Export a governance body's step-down schedule as a dated PDF",
+                "description": "Export a governance body's step-down schedule (rooster van aftreden) for one window as a dated PDF; nothing is stored. GET /api/governance-bodies/{bodyId}/step-down-schedule/export?window=&publicationDate=&depublicationDate= The body and every line are read as the caller; a body the caller cannot read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "step-down-schedule"
+                ],
+                "parameters": [
+                    {
+                        "name": "bodyId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Governance body UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "window",
+                        "in": "query",
+                        "required": false,
+                        "description": "The window the schedule covers.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "publicationDate",
+                        "in": "query",
+                        "required": false,
+                        "description": "The publication date printed on the document.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "depublicationDate",
+                        "in": "query",
+                        "required": false,
+                        "description": "The depublication date printed on the document, if any.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The PDF of the step-down schedule.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
