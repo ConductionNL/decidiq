@@ -26,6 +26,7 @@ use OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar;
 use OCA\Decidiq\Listener\Registrar\FlowNodeRegistrar;
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Flow\DecidiqFlowNodeListener;
+use OCA\Decidiq\Listener\ApprovalRunEndedListener;
 use OCA\Decidiq\Listener\FlowDecisionConcludedListener;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
@@ -106,4 +107,23 @@ class FlowNodeRegistrarTest extends TestCase {
 		$application = (string)file_get_contents(__DIR__ . '/../../../lib/AppInfo/Application.php');
 		self::assertStringContainsString('(new CrossAppEventRegistrar())->register(context: $context);', $application);
 	}//end testTheCrossAppRegistrarCallsItFromTheApplication()
+
+	/**
+	 * With OpenRegister's run-terminal event a route that ran as a flow is
+	 * concluded by ApprovalRunEndedListener. Runs in its own process so the
+	 * stub event it declares cannot reach another test.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testWithTheRunTerminalEventTheRunEndedListenerIsRegistered(): void {
+		eval('namespace OCA\\OpenRegister\\Event; class FlowRunTerminalEvent extends \\OCP\\EventDispatcher\\Event {}');
+
+		$registered = $this->registrations(registrar: new FlowNodeRegistrar());
+
+		self::assertSame([DecisionConcludedEvent::class, FlowDecisionConcludedListener::class], $registered[1]);
+		self::assertSame(['OCA\\OpenRegister\\Event\\FlowRunTerminalEvent', ApprovalRunEndedListener::class], $registered[2]);
+	}//end testWithTheRunTerminalEventTheRunEndedListenerIsRegistered()
 }//end class
