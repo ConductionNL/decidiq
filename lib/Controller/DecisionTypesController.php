@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCP\IUserSession;
  * callers are refused so the vocabulary is not an anonymous fingerprinting
  * surface.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class DecisionTypesController extends Controller {
 	/**
@@ -82,7 +82,7 @@ class DecisionTypesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -102,7 +102,7 @@ class DecisionTypesController extends Controller {
 	 *
 	 * @return JSONResponse The stored types, or the reason the list was refused
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function update(): JSONResponse {

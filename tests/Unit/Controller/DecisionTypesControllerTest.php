@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Decidiq\AppInfo\Application
  * @uses \OCA\Decidiq\Service\DecisionTypeRegistry
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class DecisionTypesControllerTest extends TestCase {
 
@@ -99,7 +99,7 @@ class DecisionTypesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function testUpdateStoresThroughTheRegistry(): void {
 		$request = $this->createMock(IRequest::class);
@@ -120,7 +120,7 @@ class DecisionTypesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function testUpdateAnswersTheReasonForARefusedList(): void {
 		$request = $this->createMock(IRequest::class);
@@ -138,7 +138,7 @@ class DecisionTypesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function testUpdateRefusesABodyWithoutAList(): void {
 		$request = $this->createMock(IRequest::class);
@@ -156,7 +156,7 @@ class DecisionTypesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function testUpdateIsAnAdminSetting(): void {
 		$attributes = (new \ReflectionMethod(DecisionTypesController::class, 'update'))
