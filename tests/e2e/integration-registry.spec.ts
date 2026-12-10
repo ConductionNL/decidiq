@@ -694,7 +694,7 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 		await login(page)
 	})
 
-	test('every provider id in OCS caps is also in the JS registry (no drift)', async ({
+	test('every usable render-surface leaf in OCS caps is also in the JS registry (no drift)', async ({
 		page,
 	}) => {
 		await page.goto('/apps/decidiq/')
@@ -725,85 +725,39 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 			},
 		)
 		const caps = await capsResponse.json()
-		const ocsIds = (
-			caps?.ocs?.data?.capabilities?.openregister?.integrations?.providers
-			?? []
-		)
-			.map((p: { id: string }) => p.id)
+		const integrations = caps?.ocs?.data?.capabilities?.openregister?.integrations ?? {}
+
+		// Compare against `leaves` (ADR-066), not `providers`. `providers` also
+		// lists headless catalogue providers (kvk, opencorporates, integriq's
+		// adapters such as database, intune, jamf-pro, microsoft-365), which have
+		// no JS half by design; comparing against them needed a waiver list that
+		// grew every time an app added one. A leaf of kind `render-surface` is
+		// the server half of a JS registration correlated by id, and
+		// LeafScriptListener loads its providing app's leaves bundle on this
+		// page. So every USABLE one (its app installed and enabled) must be in
+		// the JS registry, or its surface renders nothing.
+		const leafIds = ((integrations.leaves ?? []) as Array<{
+			id: string
+			kinds?: string[]
+			usable?: boolean
+		}>)
+			.filter((leaf) => (leaf.kinds ?? []).includes('render-surface') && leaf.usable !== false)
+			.map((leaf) => leaf.id)
 			.sort()
 
 		test.skip(
-			jsIds.length === 0 || ocsIds.length === 0,
+			jsIds.length === 0 || !Array.isArray(integrations.leaves),
 			'registry not initialised on either side',
 		)
 
-		// JS side may have MORE ids than OCS (consuming app
-		// registered something OR doesn't know about). OCS side
-		// MUST be a subset of JS side; every PHP-side provider must
-		// also be registered in JS.
-		//
-		// Report the WHOLE drifting set, not just the alphabetically first.
-		// The previous per-id loop threw on the first mismatch, so a run in
-		// which three providers had drifted named only one — and the fix looked
-		// one-third the size it actually was.
-		const missing = ocsIds.filter((id: string) => !jsIds.includes(id))
-
-		// KNOWN UPSTREAM DRIFT — deliberately waived here, NOT skipped, and not
-		// decidiq's to fix.
-		//
-		// openregister commit 3bc2977a6 (2026-06-21) added KvkProvider and
-		// OpenCorporatesProvider and registered them in
-		// lib/AppInfo/Application.php:4077-4078, so its Capabilities surface
-		// (lib/Capabilities/IntegrationsCapability.php:88) advertises both ids.
-		// No counterpart leaf descriptor was ever added to
-		// @conduction/nextcloud-vue's src/integrations/builtin/leaves.js — checked
-		// on origin/beta, origin/development and origin/main, zero hits for
-		// either id — so there is no published version of the library a bump
-		// here could pick up. Both ids are therefore advertised by OCS with no
-		// renderable JS leaf behind them, which is a real defect in those two
-		// repos and is reported upstream rather than papered over here.
-		//
-		// The waiver is SHRINK-ONLY: a third drifting id still fails the first
-		// assertion, and the second assertion fails as soon as either side is
-		// repaired, forcing this list to be deleted rather than quietly
-		// outliving the defect it documents.
-		//
-		// The same holds for four integriq ids. integriq's
-		// lib/AppInfo/Application.php::registerIntegrationProviders() registers
-		// AzureVirtualDesktopAdapter, SharePointOnlineAdapter,
-		// Microsoft365Adapter and S3Adapter with OR's IntegrationRegistry, and
-		// its src/integration.js registers only `sync-contract` on the JS side.
-		// They surfaced here when decidiq's E2E began installing integriq
-		// (decidiq#1313). Reported upstream as integriq#2046.
-		const KNOWN_UPSTREAM_DRIFT = [
-			'kvk',
-			'opencorporates',
-			'azure-virtual-desktop',
-			'data-infra-s3',
-			'microsoft-365',
-			'sharepoint-online',
-		]
-
-		const unexpected = missing.filter(
-			(id: string) => !KNOWN_UPSTREAM_DRIFT.includes(id),
-		)
+		// JS may hold MORE ids (built-ins and decidiq's own leaves without a
+		// server descriptor). Report the whole drifting set, not the first id.
+		const missing = leafIds.filter((id: string) => !jsIds.includes(id))
 		expect(
-			unexpected,
-			`OCS advertises provider(s) the JS registry does not declare: ${unexpected.join(', ')}\n`
-				+ `  OCS ids: ${ocsIds.join(', ')}\n`
-				+ `  JS  ids: ${jsIds.join(', ')}\n`
-				+ `  (known upstream drift, already waived: ${KNOWN_UPSTREAM_DRIFT.join(', ')})`,
-		).toEqual([])
-
-		const staleWaiver = KNOWN_UPSTREAM_DRIFT.filter(
-			(id: string) => !missing.includes(id),
-		)
-		expect(
-			staleWaiver,
-			`KNOWN_UPSTREAM_DRIFT no longer drifts and must be deleted from this spec: `
-				+ `${staleWaiver.join(', ')}. Either @conduction/nextcloud-vue now declares `
-				+ `the leaf, or openregister stopped advertising the provider. A waiver `
-				+ `that outlives its defect is how a check goes quiet.`,
+			missing,
+			`OCS advertises usable render-surface leaves the JS registry does not declare: ${missing.join(', ')}\n`
+				+ `  OCS leaves: ${leafIds.join(', ')}\n`
+				+ `  JS  ids:    ${jsIds.join(', ')}`,
 		).toEqual([])
 	})
 })
