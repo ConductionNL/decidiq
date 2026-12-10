@@ -31,7 +31,9 @@ namespace OCA\Decidiq\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -316,6 +318,10 @@ class ApiController extends CorsJsonController {
 			) {
 				$object = null;
 			}
+		} catch (DoesNotExistException) {
+			// OpenRegister throws for an id it has in no table: an unknown id is
+			// Not Found, as a null result is, not a server error.
+			$object = null;
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -433,6 +439,10 @@ class ApiController extends CorsJsonController {
 					uuid: $id
 				)
 			);
+		} catch (NotAuthorizedException $e) {
+			// OpenRegister's RBAC refused the acting user (a governance body
+			// they may not change): that is a 403, not a malformed request.
+			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_FORBIDDEN);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected

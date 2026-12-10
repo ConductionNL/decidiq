@@ -431,6 +431,33 @@ class ApiControllerReadTest extends TestCase {
 	}
 
 	/**
+	 * An id OpenRegister has in no table (it throws DoesNotExistException)
+	 * answers 404 Not found, not 500, and logs no error.
+	 *
+	 * @return void
+	 */
+	public function testShowUnknownIdThrownByOpenRegisterIs404(): void {
+		$this->signIn();
+		$objectService = new class {
+			/**
+			 * OpenRegister's answer for an id in no magic table.
+			 *
+			 * @return object|null Never.
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null): ?object {
+				throw new \OCP\AppFramework\Db\DoesNotExistException("Object with identifier '$id' not found in any magic table");
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller()->show(resource: 'meetings', id: '00000000-0000-4000-8000-000000000000');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Not found', 'code' => 404], $response->getData());
+	}
+
+	/**
 	 * A decision of the wrong decisionType is Not Found under `/motions/{id}`.
 	 *
 	 * @return void

@@ -252,6 +252,41 @@ class ApiControllerWriteTest extends TestCase {
 	}
 
 	/**
+	 * OpenRegister's RBAC refusing the acting user answers 403 with its
+	 * message, not 400 as if the request were malformed.
+	 *
+	 * @return void
+	 */
+	public function testARbacRefusalIs403(): void {
+		$this->signIn();
+		$this->request->method('getParams')->willReturn(['name' => 'Hijacked', 'bodyType' => 'legislative', 'domain' => 'x']);
+		$refusing = new class {
+			/**
+			 * The PermissionHandler's refusal.
+			 *
+			 * @return array<string, mixed> Never.
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				throw new \OCA\OpenRegister\Exception\NotAuthorizedException("User 'u' does not have permission to 'update' objects in schema 'GovernanceBody'");
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($refusing);
+		$controller = new ApiController(
+			$this->request,
+			$this->userSession,
+			$this->createMock(IConfig::class),
+			$container,
+			$this->createMock(LoggerInterface::class),
+		);
+
+		$response = $controller->update(resource: 'governance-bodies', id: 'gb-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertStringContainsString('does not have permission', $response->getData()['message']);
+	}
+
+	/**
 	 * An unknown resource is refused rather than guessed at.
 	 *
 	 * @return void
