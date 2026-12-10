@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * The move of shared-body participations onto representation compositions.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 class MigrateParticipationsToCompositionsTest extends TestCase {
 
@@ -91,7 +91,7 @@ class MigrateParticipationsToCompositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	public function testAParticipationBecomesARepresentationComposition(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -141,7 +141,7 @@ class MigrateParticipationsToCompositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	public function testEmptyAndUnreadableFieldsAreLeftOut(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -180,7 +180,7 @@ class MigrateParticipationsToCompositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	public function testAParticipationWithoutBothBodiesIsSkipped(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
@@ -206,7 +206,7 @@ class MigrateParticipationsToCompositionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	public function testASecondRunCopiesNothing(): void {
 		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);

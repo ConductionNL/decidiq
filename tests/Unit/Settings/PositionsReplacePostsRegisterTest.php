@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The merged register points an appointment's targets at position types.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 final class PositionsReplacePostsRegisterTest extends TestCase {
 
@@ -49,7 +49,7 @@ final class PositionsReplacePostsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testTargetPositionsReferencePositionTypes(): void {
 		$targets = self::$schemas['Decision']['properties']['targetPosts'];
@@ -69,7 +69,7 @@ final class PositionsReplacePostsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testTheLandedDecisionVersionIsTheHighest(): void {
 		$highest = '0.0.0';
@@ -90,7 +90,7 @@ final class PositionsReplacePostsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testPostIsMarkedSupersededAndKept(): void {
 		$post = self::$schemas['Post'];
@@ -107,7 +107,7 @@ final class PositionsReplacePostsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testNoExampleSetSeedsAPost(): void {
 		$settings = dirname(path: SettingsService::baseDescriptorPath());
@@ -133,7 +133,7 @@ final class PositionsReplacePostsRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testTheTargetSchemasDeclareWhatIsWritten(): void {
 		foreach (['name', 'key', 'governanceBody', 'migratedFromObject'] as $field) {

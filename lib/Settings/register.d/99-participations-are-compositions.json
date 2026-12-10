@@ -1,6 +1,6 @@
 {
 	"_note": "configurable-types-domain-model task 3.5 — a shared body's participating organisations are a representation GovernanceBodyComposition: the shared body is the composite, the organisation the component, and it sends `seats` representatives. BodyParticipation was the same idea half built: sharedBody/participant/seats with no seatPosition, so its seats were anonymous. Its rows are copied by MigrateParticipationsToCompositions and the participations widget, its dialog and the add-member dialog read and write the composition.",
-	"_spec": "openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md",
+	"_spec": "openspec/specs/configurable-types-domain-model/spec.md",
 	"components": {
 		"schemas": {
 			"GovernanceBodyComposition": {

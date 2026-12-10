@@ -13,7 +13,7 @@
  * `seats` representatives. BodyParticipation is superseded.
  *
  * @spec openspec/specs/shared-governance-bodies/spec.md#requirement-req-sgbp-001-the-secretary-keeps-the-participations-of-a-shared-body
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 
 /**
@@ -37,7 +37,7 @@ export const PARTICIPATION_TYPE = 'representation'
  *
  * @return {object} The query: its representation compositions.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 export function participationQuery(sharedBodyId) {
 	return {
@@ -111,7 +111,7 @@ function fillsSeat(membership, now) {
  *
  * @return {string} The date, or '' when there is none or it is not a date.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 export function calendarDate(value) {
 	if (!value) return ''
