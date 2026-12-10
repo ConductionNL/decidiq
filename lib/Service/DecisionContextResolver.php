@@ -174,8 +174,10 @@ class DecisionContextResolver {
 	 * the same body. It is loaded through ObjectService (RBAC applies) and
 	 * its `domain` is returned verbatim.
 	 *
-	 * FAILS CLOSED: when no body is linked, the body cannot be read, or it
-	 * carries no domain, UNRESOLVED_DOMAIN is returned. That value is not a
+	 * FAILS CLOSED: when no body is linked or the body cannot be read,
+	 * UNRESOLVED_DOMAIN is returned. A readable body that carries no domain
+	 * takes its decision template's `context` when that is a policy key
+	 * (REQ-DCDH-011), and UNRESOLVED_DOMAIN otherwise. That value is not a
 	 * key of DecisionTransitionGuard's domain-policy table, so the guard
 	 * applies its restricted default-deny policy (quorum enforced, sensitive
 	 * transitions chair-only, no decide-without-vote). The permissive
@@ -223,7 +225,8 @@ class DecisionContextResolver {
 	}//end resolveDomain()
 
 	/**
-	 * The lifecycle domain the decision's template names, when it is one the
+	 * The lifecycle domain the decision's template names in its `context`
+	 * ("maps to the guard fallback domain when unset"), when it is one the
 	 * transition guard knows; null when there is no template, it cannot be
 	 * read as the caller, or it names none or another value.
 	 *
@@ -250,7 +253,7 @@ class DecisionContextResolver {
 			return null;
 		}
 
-		$domain = ((array)$template->jsonSerialize())['lifecycleDomain'] ?? null;
+		$domain = ((array)$template->jsonSerialize())['context'] ?? null;
 		if (is_string($domain) === false || in_array($domain, self::TEMPLATE_DOMAINS, true) === false) {
 			return null;
 		}

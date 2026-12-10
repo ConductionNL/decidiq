@@ -2,12 +2,12 @@
 
 ## 1. Schema
 
-- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) and `lifecycleDomain` (enum: the `DecisionTransitionGuard::DOMAIN_POLICIES` keys) with titles and descriptions; schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
+- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) with title and description (the lifecycle fallback is the existing `context`, no new property); schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
 
 ## 2. Consumers
 
 - [ ] 2.1 `decisionKind(decision)` in `src/integrations/decisionLink.js`: template `kind`, then `KIND_GROUPS`, then `decision`; the leaf buckets use it; Vitest for each branch.
-- [x] 2.2 `DecisionContextResolver::resolveDomain()` uses the template's `lifecycleDomain` only when the body is readable and has no `domain`; unit tests for readable+domain, readable+silent+template, unreadable body, unreadable template. (done 10 Dec: `templateDomain()` reads `Decision.type` as the caller, accepts only `TEMPLATE_DOMAINS`; `testSilentBodyTakesTheTemplatesLifecycleDomain`, 7 cases.)
+- [x] 2.2 `DecisionContextResolver::resolveDomain()` uses the template's `context` only when the body is readable and has no `domain`; unit tests for readable+domain, readable+silent+template, unreadable body, unreadable template. (done 10 Dec: `templateDomain()` reads `Decision.type` as the caller, accepts only `TEMPLATE_DOMAINS`; `testSilentBodyTakesTheTemplatesLifecycleDomain`, 7 cases.)
 - [ ] 2.3 Template form shows both fields (labels en + nl and every required locale).
 
 ## 3. Follow-through

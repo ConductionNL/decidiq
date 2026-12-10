@@ -2,7 +2,7 @@
 
 ## D1. The template is consulted, the string still decides validity
 
-`DecisionTypeRegistry` stays the authority on which `decisionType` strings are allowed. The template only adds behaviour for decisions that reference it (`Decision.type`, uuid). A decision without a template, or whose template carries no `kind` or `lifecycleDomain`, behaves exactly as before.
+`DecisionTypeRegistry` stays the authority on which `decisionType` strings are allowed. The template only adds behaviour for decisions that reference it (`Decision.type`, uuid). A decision without a template, or whose template carries no `kind` or `context`, behaves exactly as before.
 
 ## D2. Kind: template first, then the seed map
 
@@ -10,8 +10,8 @@
 
 ## D3. Domain: only when the body is readable and silent
 
-`lifecycleDomain` widens policy compared with `restricted`, so it applies in exactly one case: the body was read as the caller and has no `domain`. An unreadable or missing body keeps the fail-closed `restricted` (REQ-DDE-009), and so does a template that cannot be read. A value that is not a `DecisionTransitionGuard::DOMAIN_POLICIES` key (legislative, association, corporate, operations, citizen) is ignored. Note, measured 10 Dec on the Zuiddrecht set: the Gemeenteraad carries `domain: municipality`, which is not a policy key either, so its decisions get the restricted policy today. That is the body's value and outside this change; recorded as a NOTE for a follow-up. Covered by unit tests for all four branches.
+The template's `context` widens policy compared with `restricted`, so it applies in exactly one case: the body was read as the caller and has no `domain`. An unreadable or missing body keeps the fail-closed `restricted` (REQ-DDE-009), and so does a template that cannot be read. A value that is not a `DecisionTransitionGuard::DOMAIN_POLICIES` key (legislative, association, corporate, operations, citizen) is ignored. Note, measured 10 Dec on the Zuiddrecht set: the Gemeenteraad carries `domain: municipality`, which is not a policy key either, so its decisions get the restricted policy today. That is the body's value and outside this change; recorded as a NOTE for a follow-up. Covered by unit tests for all four branches.
 
 ## D4. No migration
 
-Both properties are optional. The seed profiles fill in `kind` on the shipped templates with the values `KIND_GROUPS` gives today, so the leaf renders the same buckets before and after. `lifecycleDomain` is left empty in the seeds. Schema version bump and app version bump, as in D6 of `decision-types-as-configuration`.
+`kind` is optional and `context` already exists. The seed profiles fill in `kind` on the shipped templates with the values `KIND_GROUPS` gives today, so the leaf renders the same buckets before and after. The seeds already set `context` on every template. Schema version bump and app version bump, as in D6 of `decision-types-as-configuration`.
