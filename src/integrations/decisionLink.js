@@ -342,13 +342,40 @@ function offeredDecisionTypes(types) {
 }
 
 /**
- * Classify a decision into one of the three presentation buckets.
+ * The bucket each template kind lands in (REQ-DCDH-011).
+ *
+ * @type {Object<string, string>}
+ */
+const KIND_BUCKETS = { proposal: 'proposals', advice: 'advice', decision: 'decisions' }
+
+/**
+ * The template uuid a decision references (`Decision.type`, ADR-037), or ''.
  *
  * @param {object} decision A decidiq Decision object.
+ * @return {string} The uuid.
+ */
+function templateIdOf(decision) {
+	const type = decision?.type ?? decision?.data?.type
+	if (type && typeof type === 'object') return String(type.id || type.uuid || '')
+	return type ? String(type) : ''
+}
+
+/**
+ * Classify a decision into one of the three presentation buckets: by its
+ * template's `kind` when the template names one, otherwise by the shipped
+ * grouping of its `decisionType` (REQ-DCDH-011).
+ *
+ * @param {object} decision A decidiq Decision object.
+ * @param {Object<string, string>} [kindsByTemplate] Template uuid to kind.
  *
  * @return {'proposals'|'advice'|'decisions'} The bucket key.
+ * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
  */
-export function decisionBucket(decision) {
+export function decisionBucket(decision, kindsByTemplate = {}) {
+	const bucket = KIND_BUCKETS[kindsByTemplate[templateIdOf(decision)]]
+	if (bucket) {
+		return bucket
+	}
 	const type = String(decision?.decisionType ?? decision?.data?.decisionType ?? '')
 	if (KIND_GROUPS.proposals.includes(type)) {
 		return 'proposals'
@@ -357,6 +384,36 @@ export function decisionBucket(decision) {
 		return 'advice'
 	}
 	return 'decisions'
+}
+
+/**
+ * The `kind` of every template the decisions reference, read once per
+ * template as the caller. A template that cannot be read, or names no kind,
+ * is left out, so its decisions fall back to the shipped grouping.
+ *
+ * @param {object[]} decisions The listed decisions.
+ * @return {Promise<Object<string, string>>} Template uuid to kind.
+ * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+ */
+export async function listTemplateKinds(decisions) {
+	const ids = [...new Set((decisions || []).map(templateIdOf).filter(Boolean))]
+	const found = await Promise.all(
+		ids.map((id) =>
+			axios
+				.get(
+					generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', {
+						register: 'decidiq',
+						schema: 'decision-template',
+						id,
+					}),
+				)
+				.then((res) => res?.data?.kind)
+				.catch(() => undefined),
+		),
+	)
+	return Object.fromEntries(
+		ids.map((id, i) => [id, found[i]]).filter(([, kind]) => KIND_BUCKETS[kind]),
+	)
 }
 
 /**
