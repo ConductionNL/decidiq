@@ -10,7 +10,7 @@
 
 ## D3. Domain: only when the body is readable and silent
 
-`lifecycleDomain` widens policy compared with `restricted`, so it applies in exactly one case: the body was read as the caller and has no `domain`. An unreadable or missing body keeps the fail-closed `restricted` (REQ-DDE-009), and so does a template that cannot be read. A value outside the body `domain` enum is ignored. Covered by unit tests for all four branches.
+`lifecycleDomain` widens policy compared with `restricted`, so it applies in exactly one case: the body was read as the caller and has no `domain`. An unreadable or missing body keeps the fail-closed `restricted` (REQ-DDE-009), and so does a template that cannot be read. A value that is not a `DecisionTransitionGuard::DOMAIN_POLICIES` key (legislative, association, corporate, operations, citizen) is ignored. Note, measured 10 Dec on the Zuiddrecht set: the Gemeenteraad carries `domain: municipality`, which is not a policy key either, so its decisions get the restricted policy today. That is the body's value and outside this change; recorded as a NOTE for a follow-up. Covered by unit tests for all four branches.
 
 ## D4. No migration
 

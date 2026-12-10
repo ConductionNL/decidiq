@@ -12,9 +12,9 @@ A DecisionTemplate MAY carry a `kind` (proposal, advice or decision) and a `life
 
 #### Scenario: a silent body takes the template's domain
 
-- GIVEN the Commissie Ruimte has no domain and the decision's template has lifecycle domain municipality
+- GIVEN the Commissie Ruimte has no domain and the decision's template has lifecycle domain legislative
 - WHEN the decision's lifecycle resolves its domain
-- THEN the domain is municipality
+- THEN the domain is legislative
 
 #### Scenario: an unreadable body stays restricted
 

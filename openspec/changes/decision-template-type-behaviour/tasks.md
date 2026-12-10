@@ -2,7 +2,7 @@
 
 ## 1. Schema
 
-- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) and `lifecycleDomain` (body `domain` enum) with titles and descriptions; schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
+- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) and `lifecycleDomain` (enum: the `DecisionTransitionGuard::DOMAIN_POLICIES` keys) with titles and descriptions; schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
 
 ## 2. Consumers
 
