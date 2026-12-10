@@ -292,7 +292,7 @@ export function shortDate(value) {
  * @param {?Date} value The picked date.
  * @return {string} The day.
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 export function isoDay(value) {
 	if (!(value instanceof Date) || Number.isNaN(value.getTime())) return ''
@@ -310,7 +310,7 @@ export function isoDay(value) {
  * @param {?Date} depublication The picked depublication date, or null.
  * @return {{params: object, valid: boolean}} The query.
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 export function exportQuery(window, publication, depublication) {
 	const publicationDate = isoDay(publication)

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Export a governance body's step-down schedule as a dated PDF.
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 class StepDownScheduleController extends Controller {
 	/**
@@ -50,7 +50,7 @@ class StepDownScheduleController extends Controller {
 	 * @param ObjectServiceInterface $objectService Reads the body as the caller (OpenRegister RBAC).
 	 * @param IL10N                  $l10n          The reader's language.
 	 *
-	 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 */
 	public function __construct(
 		IRequest $request,
@@ -74,7 +74,7 @@ class StepDownScheduleController extends Controller {
 	 *
 	 * @param string $bodyId The governance body id.
 	 *
-	 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 *
 	 * @return Response
 	 */

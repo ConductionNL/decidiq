@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -41,7 +41,7 @@ use Throwable;
  * and depublication dates are printed in the header and stored nowhere:
  * the export writes no object (REQ-TOS-002, REQ-TOS-006).
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 class StepDownScheduleExport {
 	/**
@@ -71,7 +71,7 @@ class StepDownScheduleExport {
 	 * @param ITimeFactory           $time          Today.
 	 * @param IL10N                  $l10n          The reader's language.
 	 *
-	 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -91,7 +91,7 @@ class StepDownScheduleExport {
 	 * @param string      $publicationDate   ISO date the schedule is published.
 	 * @param string|null $depublicationDate ISO date it is withdrawn, or null.
 	 *
-	 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+	 * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 *
 	 * @throws ExportBundleException 400 on bad dates, 404 on an unreadable body, 503 without a PDF renderer.
 	 *

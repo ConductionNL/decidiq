@@ -5,7 +5,7 @@
  * Parity of the step-down schedule lines with the server twin
  * lib/Service/StepDown/StepDownSchedule.php: both read the same fixture.
  *
- * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
  */
 
 import { readFileSync } from 'node:fs'
