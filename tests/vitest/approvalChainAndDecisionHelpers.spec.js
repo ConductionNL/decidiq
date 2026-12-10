@@ -104,3 +104,18 @@ describe('decisionBucket', () => {
 		).toBe('proposals')
 	})
 })
+
+describe('decisionBucket by template kind (REQ-DCDH-011)', () => {
+	it('uses the template kind before the shipped grouping', () => {
+		const kinds = { 'tpl-1': 'advice', 'tpl-2': 'proposal' }
+		expect(decisionBucket({ decisionType: 'motion', type: 'tpl-1' }, kinds)).toBe('advice')
+		expect(decisionBucket({ decisionType: 'zienswijze', type: 'tpl-2' }, kinds)).toBe('proposals')
+		expect(decisionBucket({ decisionType: 'zienswijze', type: { id: 'tpl-1' } }, kinds)).toBe('advice')
+	})
+
+	it('falls back to the shipped grouping without a known template kind', () => {
+		expect(decisionBucket({ decisionType: 'motion', type: 'tpl-x' }, { 'tpl-x': 'bogus' })).toBe('proposals')
+		expect(decisionBucket({ decisionType: 'appointment', type: 'tpl-none' }, {})).toBe('advice')
+		expect(decisionBucket({ decisionType: 'zienswijze' })).toBe('decisions')
+	})
+})
