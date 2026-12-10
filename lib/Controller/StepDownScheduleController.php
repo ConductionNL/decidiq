@@ -25,12 +25,15 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\Exception\ExportBundleException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\StepDown\StepDownScheduleExport;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -42,14 +45,18 @@ class StepDownScheduleController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest               $request The request.
-	 * @param StepDownScheduleExport $exports The export.
+	 * @param IRequest               $request       The request.
+	 * @param StepDownScheduleExport $exports       The export.
+	 * @param ObjectServiceInterface $objectService Reads the body as the caller (OpenRegister RBAC).
+	 * @param IL10N                  $l10n          The reader's language.
 	 *
 	 * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly StepDownScheduleExport $exports,
+		private readonly ObjectServiceInterface $objectService,
+		private readonly IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -60,9 +67,10 @@ class StepDownScheduleController extends Controller {
 	 * GET /api/governance-bodies/{bodyId}/step-down-schedule/export
 	 * ?window=&publicationDate=&depublicationDate=
 	 *
-	 * Any signed-in user may call it; the body and every line are read as the
-	 * caller through OpenRegister's RBAC, so a body the caller cannot read
-	 * answers 404 (StepDownScheduleExport::body()).
+	 * Any signed-in user may call it. The body is read here as the caller
+	 * through OpenRegister's RBAC (design D4): a body the caller cannot read
+	 * answers 404, so the answer is no existence oracle. The export reads
+	 * every line as the caller too.
 	 *
 	 * @param string $bodyId The governance body id.
 	 *
@@ -72,6 +80,11 @@ class StepDownScheduleController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function export(string $bodyId): Response {
+		$body = $this->objectService->find(id: $bodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
+		if ($body === null) {
+			return new JSONResponse(['message' => $this->l10n->t('Governance body not found.')], Http::STATUS_NOT_FOUND);
+		}
+
 		$depublication = $this->request->getParam('depublicationDate');
 		if ($depublication !== null) {
 			$depublication = (string) $depublication;
