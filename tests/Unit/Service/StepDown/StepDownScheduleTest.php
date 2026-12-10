@@ -254,4 +254,98 @@ class StepDownScheduleTest extends TestCase {
 		$this->expectExceptionCode(503);
 		$this->exporter(objects: $objects, pdf: null)->export(bodyId: 'body-1', window: 'all', publicationDate: '2027-01-15', depublicationDate: '');
 	}//end testNoPdfRendererIsUnavailable()
+	/**
+	 * A body whose read throws is not found, just as an absent one.
+	 *
+	 * @return void
+	 */
+	public function testBodyReadThatThrowsIsNotFound(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willThrowException(new \RuntimeException('forbidden'));
+		$objects->expects(self::never())->method('findAll');
+
+		$this->expectException(ExportBundleException::class);
+		$this->expectExceptionCode(404);
+		$this->exporter(objects: $objects, pdf: '%PDF')->export(bodyId: 'body-1', window: 'all', publicationDate: '2027-01-15', depublicationDate: null);
+	}//end testBodyReadThatThrowsIsNotFound()
+
+	/**
+	 * An unknown window falls back to the next 12 months; each person is read
+	 * once, a membership without a person reads nobody, an unreadable person
+	 * prints as unknown, a relation given as an object counts by its id, and a
+	 * body name without letters names the file "body".
+	 *
+	 * @return void
+	 */
+	public function testExportReadsEachPersonOnceAndFallsBack(): void {
+		$read    = [];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnCallback(
+			function (int|string $id) use (&$read): ?ObjectEntityInterface {
+				$read[] = $id;
+				if ($id === 'body-1') {
+					return $this->entity(row: ['id' => 'body-1', 'name' => '***']);
+				}
+
+				if ($id === 'p-anna') {
+					return $this->entity(row: ['id' => 'p-anna', 'name' => 'Anna Jansen']);
+				}
+
+				throw new \RuntimeException('not readable');
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config): array {
+				return match ($config['filters']['schema']) {
+					'membership' => [
+						['id' => 'm-1', 'person' => ['id' => 'p-anna'], 'endDate' => '2027-02-01'],
+						['id' => 'm-2', 'person' => 'p-anna', 'endDate' => '2027-03-01'],
+						['id' => 'm-3', 'person' => '', 'endDate' => '2030-01-01'],
+						['id' => 'm-4', 'person' => 'p-gone', 'endDate' => '2027-04-01'],
+					],
+					default => [],
+				};
+			}
+		);
+
+		$html   = null;
+		$result = $this->exporter(objects: $objects, pdf: '%PDF', html: $html)->export(
+			bodyId: 'body-1',
+			window: 'no-such-window',
+			publicationDate: '2027-01-15',
+			depublicationDate: null
+		);
+
+		self::assertSame(['body-1', 'p-anna', 'p-gone'], $read);
+		self::assertSame('step-down-schedule-body-2027-01-15.pdf', $result['name']);
+		self::assertStringContainsString('Next 12 months', (string) $html);
+		preg_match_all('#<tr><td>([^<]*)</td>#', (string) $html, $rows);
+		self::assertSame(['Anna Jansen', 'Anna Jansen', 'Unknown person'], $rows[1]);
+	}//end testExportReadsEachPersonOnceAndFallsBack()
+
+	/**
+	 * A hold that is not reappointable, by its own flag or its position's,
+	 * answers no; a line with an unreadable end date is left out.
+	 *
+	 * @return void
+	 */
+	public function testNotReappointableAndUnreadableEndDates(): void {
+		$schedule = new StepDownSchedule();
+		self::assertSame('no', $schedule->holdReappointable(hold: ['reappointable' => false], positionType: null));
+		self::assertSame('no', $schedule->holdReappointable(hold: [], positionType: ['reappointable' => false]));
+		self::assertSame('yes', $schedule->holdReappointable(hold: [], positionType: null));
+
+		$lines = $schedule->lines(
+			memberships: [
+				['id' => 'm-1', 'person' => 'p-1', 'endDate' => 'not a date at all'],
+				['id' => 'm-2', 'person' => 'p-1', 'endDate' => '2027-02-01'],
+			],
+			holds: [],
+			personsById: ['p-1' => ['name' => 'Piet']],
+			positionTypesById: [],
+			until: null,
+			now: new DateTimeImmutable('2027-01-10T12:00:00Z'),
+		);
+		self::assertSame(['membership:m-2'], array_column($lines, 'id'));
+	}//end testNotReappointableAndUnreadableEndDates()
 }//end class
