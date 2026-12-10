@@ -122,6 +122,8 @@ $extra = [
         ['name' => 'memberPathway#revokeGroups', 'url' => '/api/member-offboardings/{id}/revoke-groups', 'verb' => 'POST'],
         ['name' => 'memberPathway#turnoverSuggestions', 'url' => '/api/governance-bodies/{bodyId}/turnover/suggestions', 'verb' => 'POST'],
         ['name' => 'memberPathway#confirmTurnover', 'url' => '/api/governance-bodies/{bodyId}/turnover/confirm', 'verb' => 'POST'],
+        // step-down-schedule-export (REQ-TOS-006): the rooster van aftreden as a dated PDF, nothing stored.
+        ['name' => 'stepDownSchedule#export', 'url' => '/api/governance-bodies/{bodyId}/step-down-schedule/export', 'verb' => 'GET'],
 
         // Member import (admin-only — AuthorizedAdminSetting on every method).
         // @spec openspec/specs/admin-settings/spec.md

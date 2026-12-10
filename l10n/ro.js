@@ -4955,7 +4955,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Indicați comisia a cărei ședință decide acest pas.",
         "Name the key the committee's outcome is written under.": "Indicați cheia sub care se scrie rezultatul comisiei.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Nu aveți încă un calendar de sarcini. Deschideți o dată aplicația Calendar și încercați din nou.",
-        "Your vote: {choice}": "Votul dumneavoastră: {choice}"
+        "Your vote: {choice}": "Votul dumneavoastră: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Alegeți o dată de publicare și o dată de retragere care nu este anterioară.",
+        "Could not export the step-down schedule.": "Calendarul de retragere nu a putut fi exportat.",
+        "Export PDF": "Exportă PDF",
+        "Export step-down schedule": "Exportă calendarul de retragere",
+        "Exporting…": "Se exportă…",
+        "Governance body not found.": "Organismul nu a fost găsit.",
+        "Give the dates as YYYY-MM-DD.": "Introduceți datele ca AAAA-LL-ZZ.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Data de retragere %1$s este anterioară datei de publicare %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Exportul PDF necesită aplicația filinq, care nu este disponibilă aici."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

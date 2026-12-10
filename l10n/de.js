@@ -4955,7 +4955,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Geben Sie den Ausschuss an, dessen Sitzung über diesen Schritt entscheidet.",
         "Name the key the committee's outcome is written under.": "Geben Sie den Schlüssel an, unter dem das Ergebnis des Ausschusses gespeichert wird.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Sie haben noch keinen Aufgabenkalender. Öffnen Sie einmal die App Kalender und versuchen Sie es erneut.",
-        "Your vote: {choice}": "Ihre Stimme: {choice}"
+        "Your vote: {choice}": "Ihre Stimme: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Wählen Sie ein Veröffentlichungsdatum und ein Depublikationsdatum, das nicht davor liegt.",
+        "Could not export the step-down schedule.": "Der Rücktrittsplan konnte nicht exportiert werden.",
+        "Export PDF": "PDF exportieren",
+        "Export step-down schedule": "Rücktrittsplan exportieren",
+        "Exporting…": "Wird exportiert…",
+        "Governance body not found.": "Gremium nicht gefunden.",
+        "Give the dates as YYYY-MM-DD.": "Geben Sie die Daten als JJJJ-MM-TT an.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Das Depublikationsdatum %1$s liegt vor dem Veröffentlichungsdatum %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Für einen PDF-Export wird die App filinq benötigt, die hier nicht verfügbar ist."
     },
     "nplurals=2; plural=(n != 1);"
 )

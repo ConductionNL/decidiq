@@ -16,13 +16,13 @@ A municipality publishes its rooster van aftreden (Gemeentewet, art. 3 Regeling 
 
 ## Affected Projects
 
-- [x] Project: `decidiq`. One export endpoint, a PDF renderer reusing the existing export PDF path, the Export action on the schedule widget, l10n.
+- [x] Project: `decidiq`. One export endpoint, a PDF rendered through filinq's PDF service (`FilinqPdf`), as the other generated decidiq documents are, the Export action on the schedule widget, l10n.
 
 ## Scope
 
 ### In scope
 
-- `GET /api/bodies/{id}/step-down-schedule/export` with `window`, `publicationDate` and optional `depublicationDate`; returns a PDF of exactly the lines the widget shows for that window.
+- `GET /api/governance-bodies/{bodyId}/step-down-schedule/export` with `window`, `publicationDate` and optional `depublicationDate`; returns a PDF of exactly the lines the widget shows for that window.
 - The PDF header names the body, the window, the publication date and, when given, the depublication date. A depublication date before the publication date is refused (400).
 - Nothing is stored: no schedule object, no export object (REQ-TOS-002 stays true).
 - Export action in `StepDownScheduleWidget` with a small dialog for the two dates (publication date defaults to today).

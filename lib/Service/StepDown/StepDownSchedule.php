@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * Decidiq StepDownSchedule
+ *
+ * @category Service
+ * @package  OCA\Decidiq\Service\StepDown
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ */
+
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
+// SPDX-License-Identifier: EUPL-1.2
+
+declare(strict_types=1);
+
+namespace OCA\Decidiq\Service\StepDown;
+
+use DateTimeImmutable;
+use Throwable;
+
+/**
+ * The lines of a body's step-down schedule, the PHP twin of
+ * src/utils/stepDownSchedule.js. Both read tests/fixtures/step-down-schedule.json,
+ * so a drift between the two fails both suites. Pure: reads and writes nothing.
+ *
+ * @spec openspec/changes/step-down-schedule-export/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ */
+final class StepDownSchedule {
+	/**
+	 * The window values, the first being the default.
+	 */
+	public const WINDOWS = ['next-12-months', 'this-term', 'all'];
+
+	/**
+	 * The last moment a window reaches, null when it is open-ended.
+	 *
+	 * @param string               $window One of WINDOWS; anything else is the default.
+	 * @param array<string, mixed> $body   The governance body.
+	 * @param DateTimeImmutable    $now    Today.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 *
+	 * @return int|null Epoch seconds, or null for no upper bound.
+	 */
+	public static function windowUntil(string $window, array $body, DateTimeImmutable $now): ?int {
+		if ($window === 'all') {
+			return null;
+		}
+
+		if ($window === 'this-term') {
+			return self::timeOf(value: ($body['termEnd'] ?? null));
+		}
+
+		return $now->modify('+12 months')->getTimestamp();
+	}//end windowUntil()
+
+	/**
+	 * Herbenoembaar of a position hold (REQ-TOS-003).
+	 *
+	 * @param array<string, mixed>      $hold         The position hold.
+	 * @param array<string, mixed>|null $positionType Its position type.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-003-herbenoembaar-follows-the-positions-rules
+	 *
+	 * @return string yes, no or last-term.
+	 */
+	public static function holdReappointable(array $hold, ?array $positionType): string {
+		if (($positionType['reappointable'] ?? null) === false || ($hold['reappointable'] ?? null) === false) {
+			return 'no';
+		}
+
+		$max  = $positionType['maxConsecutiveTerms'] ?? null;
+		$term = (int) ($hold['termNumber'] ?? 1);
+		if (is_numeric($max) === true && (int) $max == $max && (int) $max > 0 && $term >= (int) $max) {
+			return 'last-term';
+		}
+
+		return 'yes';
+	}//end holdReappointable()
+
+	/**
+	 * Every membership and position hold whose end date falls from today up
+	 * to the window's end, soonest first, equal end dates by name.
+	 *
+	 * @param array<int, array<string, mixed>>    $memberships       The body's memberships.
+	 * @param array<int, array<string, mixed>>    $holds             The body's position holds.
+	 * @param array<string, array<string, mixed>> $personsById       People by id.
+	 * @param array<string, array<string, mixed>> $positionTypesById Position types by id.
+	 * @param int|null                            $until             Last moment included, null for none.
+	 * @param DateTimeImmutable                   $now               Today.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 *
+	 * @return array<int, array<string, mixed>> The lines.
+	 */
+	public static function lines(
+		array $memberships,
+		array $holds,
+		array $personsById,
+		array $positionTypesById,
+		?int $until,
+		DateTimeImmutable $now,
+	): array {
+		$membershipsById = [];
+		foreach ($memberships as $membership) {
+			$membershipsById[(string) ($membership['id'] ?? '')] = $membership;
+		}
+
+		$lines = [];
+		foreach ($memberships as $membership) {
+			$lines[] = self::membershipLine(membership: $membership, personsById: $personsById);
+		}
+
+		foreach ($holds as $hold) {
+			$membership     = ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []);
+			$positionType   = ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null);
+			$person         = (string) ($membership['person'] ?? '');
+			$lines[]        = [
+				'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
+				'kind'          => 'position-hold',
+				'objectId'      => (string) ($hold['id'] ?? ''),
+				'person'        => $person,
+				'name'          => (string) ($personsById[$person]['name'] ?? ''),
+				'position'      => (string) ($positionType['name'] ?? ''),
+				'termNumber'    => ($hold['termNumber'] ?? 1),
+				'endDate'       => ($hold['endDate'] ?? null),
+				'reappointable' => self::holdReappointable(hold: $hold, positionType: $positionType),
+			];
+		}
+
+		$from = $now->setTime(0, 0)->getTimestamp();
+		$kept = [];
+		foreach ($lines as $line) {
+			$time = self::timeOf(value: $line['endDate']);
+			if ($time === null || $time < $from || ($until !== null && $time > $until)) {
+				continue;
+			}
+
+			$line['time'] = $time;
+			$kept[]       = $line;
+		}
+
+		usort(
+			$kept,
+			static fn (array $a, array $b): int => (($a['time'] <=> $b['time']) ?: strcmp((string) $a['name'], (string) $b['name']))
+		);
+
+		return $kept;
+	}//end lines()
+
+	/**
+	 * The line of a membership.
+	 *
+	 * @param array<string, mixed>                $membership  The membership.
+	 * @param array<string, array<string, mixed>> $personsById People by id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function membershipLine(array $membership, array $personsById): array {
+		$person = (string) ($membership['person'] ?? '');
+		return [
+			'id'            => 'membership:' . (string) ($membership['id'] ?? ''),
+			'kind'          => 'membership',
+			'objectId'      => (string) ($membership['id'] ?? ''),
+			'person'        => $person,
+			'name'          => (string) ($personsById[$person]['name'] ?? ''),
+			'position'      => '',
+			'termNumber'    => null,
+			'endDate'       => ($membership['endDate'] ?? null),
+			'reappointable' => 'yes',
+		];
+	}//end membershipLine()
+
+	/**
+	 * Epoch seconds of a date value, null when empty or unreadable.
+	 *
+	 * A date-only value reads as UTC midnight, as JavaScript's Date does.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return int|null
+	 */
+	private static function timeOf(mixed $value): ?int {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		try {
+			if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+				return (new DateTimeImmutable($value . 'T00:00:00Z'))->getTimestamp();
+			}
+
+			return (new DateTimeImmutable($value))->getTimestamp();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end timeOf()
+}//end class

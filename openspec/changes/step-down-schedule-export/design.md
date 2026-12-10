@@ -10,7 +10,7 @@ The schedule lines are computed today in `src/utils/stepDownSchedule.js` (union 
 
 ## D3. PDF rendering
 
-Reuse the PDF path `ExportBundleController` already uses (`pdfAvailable()`); when PDF rendering is unavailable on the instance the action is hidden and the endpoint answers 503 with a message naming the missing renderer.
+The schedule is a generated document, not a merge of existing files, so it renders HTML through filinq's PDF service (`Support\FilinqPdf::fromHtml`), the path the minutes, the decision list and the destruction certificate use. (`ExportBundleController::pdfAvailable()` checks filinq's merge service, which this export does not need.) When filinq cannot render, the endpoint answers 503 with a message naming filinq, and the export dialog shows that message; the Export action stays visible, since asking the server is the only way to know whether rendering works.
 
 ## D4. Access
 

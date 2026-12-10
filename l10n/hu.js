@@ -4955,7 +4955,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Adja meg a bizottságot, amelynek ülése dönt erről a lépésről.",
         "Name the key the committee's outcome is written under.": "Adja meg a kulcsot, amely alá a bizottság döntése kerül.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Még nincs feladatnaptára. Nyissa meg egyszer a Naptár alkalmazást, és próbálja újra.",
-        "Your vote: {choice}": "Az Ön szavazata: {choice}"
+        "Your vote: {choice}": "Az Ön szavazata: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Válasszon közzétételi dátumot és egy legalább ilyen késői visszavonási dátumot.",
+        "Could not export the step-down schedule.": "A kilépési ütemterv exportálása nem sikerült.",
+        "Export PDF": "PDF exportálása",
+        "Export step-down schedule": "Kilépési ütemterv exportálása",
+        "Exporting…": "Exportálás…",
+        "Governance body not found.": "A testület nem található.",
+        "Give the dates as YYYY-MM-DD.": "Adja meg a dátumokat ÉÉÉÉ-HH-NN formában.",
+        "The depublication date %1$s lies before the publication date %2$s.": "A visszavonás dátuma (%1$s) korábbi, mint a közzététel dátuma (%2$s).",
+        "Exporting a PDF needs the filinq app, which is not available here.": "A PDF-exportáláshoz a filinq alkalmazás szükséges, amely itt nem érhető el."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5052,7 +5052,16 @@
         "Name the committee whose meeting decides this step.": "Uveďte komisiu, ktorej zasadnutie rozhoduje o tomto kroku.",
         "Name the key the committee's outcome is written under.": "Uveďte kľúč, pod ktorý sa zapíše výsledok komisie.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Zatiaľ nemáte kalendár úloh. Raz otvorte aplikáciu Kalendár a skúste to znova.",
-        "Your vote: {choice}": "Váš hlas: {choice}"
+        "Your vote: {choice}": "Váš hlas: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Zvoľte dátum zverejnenia a dátum stiahnutia, ktorý nie je skôr.",
+        "Could not export the step-down schedule.": "Harmonogram odstupovania sa nepodarilo exportovať.",
+        "Export PDF": "Exportovať PDF",
+        "Export step-down schedule": "Exportovať harmonogram odstupovania",
+        "Exporting…": "Exportuje sa…",
+        "Governance body not found.": "Orgán sa nenašiel.",
+        "Give the dates as YYYY-MM-DD.": "Zadajte dátumy vo formáte RRRR-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Dátum stiahnutia %1$s je skôr ako dátum zverejnenia %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Export do PDF vyžaduje aplikáciu filinq, ktorá tu nie je dostupná."
     },
     "plurals": null
 }

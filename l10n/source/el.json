@@ -5032,7 +5032,16 @@
         "Name the committee whose meeting decides this step.": "Ορίστε την επιτροπή της οποίας η συνεδρίαση αποφασίζει για αυτό το βήμα.",
         "Name the key the committee's outcome is written under.": "Ορίστε το κλειδί κάτω από το οποίο καταγράφεται το αποτέλεσμα της επιτροπής.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Δεν έχετε ακόμη ημερολόγιο εργασιών. Ανοίξτε μία φορά την εφαρμογή Ημερολόγιο και δοκιμάστε ξανά.",
-        "Your vote: {choice}": "Η ψήφος σας: {choice}"
+        "Your vote: {choice}": "Η ψήφος σας: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Επιλέξτε ημερομηνία δημοσίευσης και ημερομηνία απόσυρσης που δεν είναι πριν από αυτήν.",
+        "Could not export the step-down schedule.": "Δεν ήταν δυνατή η εξαγωγή του χρονοδιαγράμματος αποχώρησης.",
+        "Export PDF": "Εξαγωγή PDF",
+        "Export step-down schedule": "Εξαγωγή χρονοδιαγράμματος αποχώρησης",
+        "Exporting…": "Εξαγωγή…",
+        "Governance body not found.": "Το όργανο δεν βρέθηκε.",
+        "Give the dates as YYYY-MM-DD.": "Δώστε τις ημερομηνίες ως ΕΕΕΕ-ΜΜ-ΗΗ.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Η ημερομηνία απόσυρσης %1$s είναι πριν από την ημερομηνία δημοσίευσης %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Η εξαγωγή PDF απαιτεί την εφαρμογή filinq, η οποία δεν είναι διαθέσιμη εδώ."
     },
     "plurals": null
 }

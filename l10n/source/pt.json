@@ -5032,7 +5032,16 @@
         "Name the committee whose meeting decides this step.": "Indique a comissão cuja reunião decide este passo.",
         "Name the key the committee's outcome is written under.": "Indique a chave sob a qual o resultado da comissão é escrito.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Ainda não tem um calendário de tarefas. Abra uma vez a aplicação Calendário e tente novamente.",
-        "Your vote: {choice}": "O seu voto: {choice}"
+        "Your vote: {choice}": "O seu voto: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Escolha uma data de publicação e uma data de despublicação que não seja anterior.",
+        "Could not export the step-down schedule.": "Não foi possível exportar o calendário de renovação.",
+        "Export PDF": "Exportar PDF",
+        "Export step-down schedule": "Exportar calendário de renovação",
+        "Exporting…": "A exportar…",
+        "Governance body not found.": "Órgão não encontrado.",
+        "Give the dates as YYYY-MM-DD.": "Indique as datas como AAAA-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "A data de despublicação %1$s é anterior à data de publicação %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Exportar um PDF requer a aplicação filinq, que não está disponível aqui."
     },
     "plurals": null
 }

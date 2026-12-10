@@ -5325,7 +5325,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Geef de commissie aan waarvan de vergadering over deze stap beslist.",
         "Name the key the committee's outcome is written under.": "Geef de sleutel aan waaronder de uitkomst van de commissie wordt geschreven.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "U hebt nog geen takenagenda. Open de app Agenda één keer en probeer het opnieuw.",
-        "Your vote: {choice}": "Uw stem: {choice}"
+        "Your vote: {choice}": "Uw stem: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Kies een publicatiedatum en een depublicatiedatum die er niet voor ligt.",
+        "Could not export the step-down schedule.": "Het rooster van aftreden kon niet worden geëxporteerd.",
+        "Export PDF": "PDF exporteren",
+        "Export step-down schedule": "Rooster van aftreden exporteren",
+        "Exporting…": "Bezig met exporteren…",
+        "Governance body not found.": "Bestuursorgaan niet gevonden.",
+        "Give the dates as YYYY-MM-DD.": "Geef de datums op als JJJJ-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "De depublicatiedatum %1$s ligt voor de publicatiedatum %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Voor een PDF-export is de app filinq nodig, die hier niet beschikbaar is."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5058,7 +5058,16 @@
         "Name the committee whose meeting decides this step.": "Ainmnigh an coiste a gcinneann a chruinniú an chéim seo.",
         "Name the key the committee's outcome is written under.": "Ainmnigh an eochair faoina scríobhtar toradh an choiste.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Níl féilire tascanna agat fós. Oscail an aip Féilire uair amháin agus bain triail eile as.",
-        "Your vote: {choice}": "Do vóta: {choice}"
+        "Your vote: {choice}": "Do vóta: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Roghnaigh dáta foilsithe agus dáta dífhoilsithe nach bhfuil roimhe.",
+        "Could not export the step-down schedule.": "Níorbh fhéidir an sceideal éirí as a easpórtáil.",
+        "Export PDF": "Easpórtáil PDF",
+        "Export step-down schedule": "Easpórtáil sceideal éirí as",
+        "Exporting…": "Á easpórtáil…",
+        "Governance body not found.": "Níor aimsíodh an comhlacht.",
+        "Give the dates as YYYY-MM-DD.": "Tabhair na dátaí mar BBBB-MM-LL.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Tá an dáta dífhoilsithe %1$s roimh an dáta foilsithe %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Teastaíonn an aip filinq le PDF a easpórtáil, agus níl sí ar fáil anseo."
     },
     "plurals": null
 }
