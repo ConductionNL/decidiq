@@ -1,0 +1,16 @@
+# Tasks: decision-template-type-behaviour
+
+## 1. Schema
+
+- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) and `lifecycleDomain` (body `domain` enum) with titles and descriptions; schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
+
+## 2. Consumers
+
+- [ ] 2.1 `decisionKind(decision)` in `src/integrations/decisionLink.js`: template `kind`, then `KIND_GROUPS`, then `decision`; the leaf buckets use it; Vitest for each branch.
+- [ ] 2.2 `DecisionContextResolver::resolveDomain()` uses the template's `lifecycleDomain` only when the body is readable and has no `domain`; unit tests for readable+domain, readable+silent+template, unreadable body, unreadable template.
+- [ ] 2.3 Template form shows both fields (labels en + nl and every required locale).
+
+## 3. Follow-through
+
+- [ ] 3.1 Tick `decision-types-as-configuration` 4.1 citing this change.
+- [ ] 3.2 Live: on NC34 + OR main with the Zuiddrecht set, a decision of an added type whose template says `advice` shows under Adviezen in the decision leaf.
