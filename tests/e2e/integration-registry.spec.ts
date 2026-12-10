@@ -418,9 +418,38 @@ async function openMeetingIntegrations(page: Page): Promise<string> {
 	//
 	// Deliberately not guarded with a skip: if the control is missing the
 	// assertions below fail honestly rather than reporting a false absence.
+	// The detail page header now carries "Open sidebar" as an item of its
+	// "More" actions menu; older layouts show a standalone button.
 	const openSidebar = page.getByRole('button', { name: 'Open sidebar' })
-	if (await openSidebar.isVisible({ timeout: 2_000 }).catch(() => false)) {
+	const moreMenu = page.getByRole('button', { name: 'More', exact: true })
+	// isVisible() does not wait, so wait for either control first: on a slow
+	// instance the header renders after the sidebar element mounts.
+	await openSidebar
+		.or(moreMenu)
+		.first()
+		.waitFor({ state: 'visible', timeout: 10_000 })
+		.catch(() => {
+			/* neither control: the assertions below fail honestly */
+		})
+	let opened = false
+	if (await openSidebar.isVisible()) {
 		await openSidebar.click()
+		opened = true
+	} else if (await moreMenu.isVisible()) {
+		await moreMenu.click()
+		const item = page.getByRole('menuitem', { name: 'Open sidebar' })
+		const shown = await item
+			.waitFor({ state: 'visible', timeout: 5_000 })
+			.then(() => true)
+			.catch(() => false)
+		if (shown) {
+			await item.click()
+			opened = true
+		} else {
+			await page.keyboard.press('Escape')
+		}
+	}
+	if (opened) {
 		await page
 			.locator('aside.app-sidebar [role="tab"]')
 			.first()
