@@ -123,6 +123,10 @@ export async function createHostDecision(payload) {
  * placeholder such as `pending` is outside the enum, so OpenRegister refused
  * every proposal with a 400.
  *
+ * It starts in `draft`, the decision lifecycle's initial state: OpenRegister
+ * refuses any other state on create (422), so a proposal written as
+ * `proposed` never saved. The leaf still lists a draft under proposals.
+ *
  * @param {object} formData The form's values (`title`, `text`, `decisionType`).
  * @param {{register: string, schema: string, objectId: string, label?: string}} host The host object.
  * @param {string} fallbackTitle The title when the form has none.
@@ -135,7 +139,7 @@ export function hostProposalPayload(formData, host, fallbackTitle) {
 		title: data.title || fallbackTitle,
 		text: data.text || '',
 		decisionType: data.decisionType || 'motion',
-		lifecycle: 'proposed',
+		lifecycle: 'draft',
 		decisionDate: new Date().toISOString(),
 		sourceApp: host.schema || 'openregister',
 		subjectRegister: host.register,
