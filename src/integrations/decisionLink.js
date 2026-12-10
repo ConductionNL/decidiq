@@ -369,7 +369,7 @@ function templateIdOf(decision) {
  * @param {Object<string, string>} [kindsByTemplate] Template uuid to kind.
  *
  * @return {'proposals'|'advice'|'decisions'} The bucket key.
- * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
  */
 export function decisionBucket(decision, kindsByTemplate = {}) {
 	const bucket = KIND_BUCKETS[kindsByTemplate[templateIdOf(decision)]]
@@ -393,7 +393,7 @@ export function decisionBucket(decision, kindsByTemplate = {}) {
  *
  * @param {object[]} decisions The listed decisions.
  * @return {Promise<Object<string, string>>} Template uuid to kind.
- * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
  */
 export async function listTemplateKinds(decisions) {
 	const ids = [...new Set((decisions || []).map(templateIdOf).filter(Boolean))]

@@ -339,7 +339,7 @@ class DecisionContextResolverTest extends TestCase {
 	 * domain (REQ-DCDH-011); a body that names one keeps it; an unknown
 	 * template value, an unreadable template or none stays restricted.
 	 *
-	 * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
 	 *
 	 * @return void
 	 */
