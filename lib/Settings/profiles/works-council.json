@@ -437,6 +437,7 @@
 						"name": "Works council advice request",
 						"description": "The route a WOR advice or consent request travels: received, consulted, decided, sent to the director.",
 						"decisionType": "report-adoption",
+						"kind": "advice",
 						"context": "corporate",
 						"templateCategory": "works-council-consultation",
 						"builtIn": true,

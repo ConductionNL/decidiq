@@ -4957,7 +4957,8 @@ OC.L10N.register(
         "Governance body not found.": "Governance body not found.",
         "Give the dates as YYYY-MM-DD.": "Give the dates as YYYY-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "The depublication date %1$s lies before the publication date %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Exporting a PDF needs the filinq app, which is not available here."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Exporting a PDF needs the filinq app, which is not available here.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "How other apps group decisions of this template. When empty, they are grouped by decision type."
     },
     "nplurals=2; plural=(n != 1);"
 )

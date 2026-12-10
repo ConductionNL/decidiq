@@ -2,7 +2,7 @@
 
 ## 1. Schema
 
-- [ ] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) with title and description (the lifecycle fallback is the existing `context`, no new property); schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`.
+- [x] 1.1 DecisionTemplate gains optional `kind` (`proposal`|`advice`|`decision`) with title and description (the lifecycle fallback is the existing `context`, no new property); schema and register versions bumped; seed profiles set `kind` on the shipped templates per `KIND_GROUPS`. (done 10 Dec: fragment 152-a-decision-template-names-its-kind, properties only so no schema version moves, as in fragment 141; 10 seeded templates with a decisionType carry `kind` per KIND_GROUPS, resolution/bezwaar-decision -> decision; description in 37 locales.)
 
 ## 2. Consumers
 

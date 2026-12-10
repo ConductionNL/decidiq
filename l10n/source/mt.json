@@ -5093,7 +5093,8 @@
         "Governance body not found.": "Il-korp ma nstabx.",
         "Give the dates as YYYY-MM-DD.": "Daħħal id-dati bħala SSSS-XX-JJ.",
         "The depublication date %1$s lies before the publication date %2$s.": "Id-data tat-tneħħija %1$s hija qabel id-data tal-pubblikazzjoni %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "L-esportazzjoni PDF teħtieġ l-app filinq, li mhijiex disponibbli hawn."
+        "Exporting a PDF needs the filinq app, which is not available here.": "L-esportazzjoni PDF teħtieġ l-app filinq, li mhijiex disponibbli hawn.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kif apps oħra jiġbru d-deċiżjonijiet ta’ din il-mudell. Vojt: miġbura skont it-tip ta’ deċiżjoni."
     },
     "plurals": null
 }

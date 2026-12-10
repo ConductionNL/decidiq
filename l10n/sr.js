@@ -4958,7 +4958,8 @@ OC.L10N.register(
         "Governance body not found.": "Тело није пронађено.",
         "Give the dates as YYYY-MM-DD.": "Унесите датуме као ГГГГ-ММ-ДД.",
         "The depublication date %1$s lies before the publication date %2$s.": "Датум повлачења %1$s је пре датума објаве %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Извоз у PDF захтева апликацију filinq, која овде није доступна."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Извоз у PDF захтева апликацију filinq, која овде није доступна.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Како друге апликације групишу одлуке овог шаблона. Празно: груписано по врсти одлуке."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

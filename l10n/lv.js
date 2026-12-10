@@ -4964,7 +4964,8 @@ OC.L10N.register(
         "Governance body not found.": "Institūcija nav atrasta.",
         "Give the dates as YYYY-MM-DD.": "Ievadiet datumus formātā GGGG-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Atsaukšanas datums %1$s ir agrāks par publicēšanas datumu %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportam nepieciešama lietotne filinq, kas šeit nav pieejama."
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportam nepieciešama lietotne filinq, kas šeit nav pieejama.",
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kā citas lietotnes grupē šīs veidnes lēmumus. Tukšs: grupēti pēc lēmuma veida."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
