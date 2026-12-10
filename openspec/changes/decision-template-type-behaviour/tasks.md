@@ -7,7 +7,7 @@
 ## 2. Consumers
 
 - [ ] 2.1 `decisionKind(decision)` in `src/integrations/decisionLink.js`: template `kind`, then `KIND_GROUPS`, then `decision`; the leaf buckets use it; Vitest for each branch.
-- [ ] 2.2 `DecisionContextResolver::resolveDomain()` uses the template's `lifecycleDomain` only when the body is readable and has no `domain`; unit tests for readable+domain, readable+silent+template, unreadable body, unreadable template.
+- [x] 2.2 `DecisionContextResolver::resolveDomain()` uses the template's `lifecycleDomain` only when the body is readable and has no `domain`; unit tests for readable+domain, readable+silent+template, unreadable body, unreadable template. (done 10 Dec: `templateDomain()` reads `Decision.type` as the caller, accepts only `TEMPLATE_DOMAINS`; `testSilentBodyTakesTheTemplatesLifecycleDomain`, 7 cases.)
 - [ ] 2.3 Template form shows both fields (labels en + nl and every required locale).
 
 ## 3. Follow-through
