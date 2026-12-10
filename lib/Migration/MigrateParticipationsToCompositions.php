@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Copies the participations of shared bodies onto compositions.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 class MigrateParticipationsToCompositions implements IRepairStep {
 	use ReadsLegacyRows;
@@ -118,7 +118,7 @@ class MigrateParticipationsToCompositions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
@@ -134,7 +134,7 @@ class MigrateParticipationsToCompositions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	private function migrateAll(object $objectService, IOutput $output): void {
 		$existing = $this->originIndex(objectService: $objectService);
@@ -227,7 +227,7 @@ class MigrateParticipationsToCompositions implements IRepairStep {
 	 *
 	 * @return array<string,mixed>|null The generic payload.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
 	 */
 	private function mapComposition(object $objectService, array $source, string $origin): ?array {
 		$composite = $this->resolveBody(objectService: $objectService, reference: (string) ($source['sharedBody'] ?? ''));

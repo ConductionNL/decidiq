@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * membership says who sits on the body, the hold says which position they
  * fill, how and from when, and which decision appointed them.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 class AppointmentPositionHolds {
 
@@ -77,7 +77,7 @@ class AppointmentPositionHolds {
 	 *
 	 * @return array<string,string>|null The payload.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public static function payload(string $membershipId, ?string $positionId, array $appointment): ?array {
 		$day = self::day(value: (string)($appointment['startDate'] ?? ''));
@@ -111,7 +111,7 @@ class AppointmentPositionHolds {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function write(string $membershipId, ?string $positionId, array $appointment): void {
 		$hold = self::payload(membershipId: $membershipId, positionId: $positionId, appointment: $appointment);

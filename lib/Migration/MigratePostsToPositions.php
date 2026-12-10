@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Moves posts onto positions and the holding of a post onto position holds.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 class MigratePostsToPositions implements IRepairStep {
 	use ReadsLegacyRows;
@@ -109,7 +109,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
@@ -125,7 +125,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	private function migrateAll(object $objectService, IOutput $output): void {
 		$posts     = $this->postsById(objectService: $objectService);
@@ -234,7 +234,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @return array<string,string> The payload.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public static function positionPayload(array $post, string $body, string $origin): array {
 		$role = trim((string)($post['role'] ?? ''));
@@ -355,7 +355,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @return array<string,string>|null The payload.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public static function holdPayload(
 		array $membership,
@@ -437,7 +437,7 @@ class MigratePostsToPositions implements IRepairStep {
 	 *
 	 * @return list<string>|null The rewritten list.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public static function repointedTargets(array $targets, array $positions): ?array {
 		$known   = array_flip(array_values($positions));
