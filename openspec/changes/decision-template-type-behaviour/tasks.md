@@ -12,5 +12,5 @@
 
 ## 3. Follow-through
 
-- [ ] 3.1 Tick `decision-types-as-configuration` 4.1 citing this change.
+- [x] 3.1 Tick `decision-types-as-configuration` 4.1 citing this change.
 - [ ] 3.2 Live: on NC34 + OR main with the Zuiddrecht set, a decision of an added type whose template says `advice` shows under Adviezen in the decision leaf.
