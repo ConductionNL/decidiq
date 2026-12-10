@@ -4955,7 +4955,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Посочете комисията, чието заседание решава тази стъпка.",
         "Name the key the committee's outcome is written under.": "Посочете ключа, под който се записва решението на комисията.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Все още нямате календар за задачи. Отворете веднъж приложението Календар и опитайте отново.",
-        "Your vote: {choice}": "Вашият глас: {choice}"
+        "Your vote: {choice}": "Вашият глас: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Изберете дата на публикуване и дата на оттегляне, която не е преди нея.",
+        "Could not export the step-down schedule.": "Графикът за освобождаване не можа да бъде експортиран.",
+        "Export PDF": "Експортиране в PDF",
+        "Export step-down schedule": "Експортиране на графика за освобождаване",
+        "Exporting…": "Експортиране…",
+        "Governance body not found.": "Органът не е намерен.",
+        "Give the dates as YYYY-MM-DD.": "Въведете датите като ГГГГ-ММ-ДД.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Датата на оттегляне %1$s е преди датата на публикуване %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Експортирането в PDF изисква приложението filinq, което не е налично тук."
     },
     "nplurals=2; plural=(n != 1);"
 )

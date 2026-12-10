@@ -5032,7 +5032,16 @@
         "Name the committee whose meeting decides this step.": "Angi komiteen hvis møte avgjør dette steget.",
         "Name the key the committee's outcome is written under.": "Angi nøkkelen som komiteens utfall skrives under.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Du har ingen oppgavekalender ennå. Åpne Kalender-appen én gang og prøv igjen.",
-        "Your vote: {choice}": "Din stemme: {choice}"
+        "Your vote: {choice}": "Din stemme: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Velg en publiseringsdato og en avpubliseringsdato som ikke er før den.",
+        "Could not export the step-down schedule.": "Kunne ikke eksportere fratredelsesplanen.",
+        "Export PDF": "Eksporter PDF",
+        "Export step-down schedule": "Eksporter fratredelsesplan",
+        "Exporting…": "Eksporterer…",
+        "Governance body not found.": "Organet ble ikke funnet.",
+        "Give the dates as YYYY-MM-DD.": "Oppgi datoene som ÅÅÅÅ-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Avpubliseringsdatoen %1$s er før publiseringsdatoen %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her."
     },
     "plurals": null
 }

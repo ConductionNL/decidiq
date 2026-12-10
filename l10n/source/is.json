@@ -5032,7 +5032,16 @@
         "Name the committee whose meeting decides this step.": "Tilgreindu nefndina sem ákveður þetta skref á fundi sínum.",
         "Name the key the committee's outcome is written under.": "Tilgreindu lykilinn sem niðurstaða nefndarinnar er skráð undir.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Þú ert ekki enn með verkefnadagatal. Opnaðu Dagatal-forritið einu sinni og reyndu aftur.",
-        "Your vote: {choice}": "Atkvæði þitt: {choice}"
+        "Your vote: {choice}": "Atkvæði þitt: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Veldu birtingardag og afbirtingardag sem er ekki á undan honum.",
+        "Could not export the step-down schedule.": "Ekki tókst að flytja út áætlun um starfslok.",
+        "Export PDF": "Flytja út PDF",
+        "Export step-down schedule": "Flytja út áætlun um starfslok",
+        "Exporting…": "Flyt út…",
+        "Governance body not found.": "Stofnun fannst ekki.",
+        "Give the dates as YYYY-MM-DD.": "Sláðu dagsetningarnar inn sem ÁÁÁÁ-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Afbirtingardagurinn %1$s er á undan birtingardeginum %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-útflutningur krefst forritsins filinq, sem er ekki tiltækt hér."
     },
     "plurals": null
 }

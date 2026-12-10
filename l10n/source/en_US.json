@@ -5025,6 +5025,15 @@
         "Put the item on the committee's next meeting, and pause the flow until the committee has decided.": "Put the item on the committee's next meeting, and pause the flow until the committee has decided.",
         "Name the committee whose meeting decides this step.": "Name the committee whose meeting decides this step.",
         "Name the key the committee's outcome is written under.": "Name the key the committee's outcome is written under.",
-        "Your vote: {choice}": "Your vote: {choice}"
+        "Your vote: {choice}": "Your vote: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Choose a publication date, and a depublication date that is not before it.",
+        "Could not export the step-down schedule.": "Could not export the step-down schedule.",
+        "Export PDF": "Export PDF",
+        "Export step-down schedule": "Export step-down schedule",
+        "Exporting…": "Exporting…",
+        "Governance body not found.": "Governance body not found.",
+        "Give the dates as YYYY-MM-DD.": "Give the dates as YYYY-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "The depublication date %1$s lies before the publication date %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "Exporting a PDF needs the filinq app, which is not available here."
     }
 }

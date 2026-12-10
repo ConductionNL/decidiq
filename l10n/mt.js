@@ -4955,7 +4955,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Semmi l-kumitat li l-laqgħa tiegħu tiddeċiedi dan il-pass.",
         "Name the key the committee's outcome is written under.": "Semmi ċ-ċavetta li taħtha jinkiteb l-eżitu tal-kumitat.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Għad m'għandekx kalendarju tal-kompiti. Iftaħ l-app Kalendarju darba u erġa' pprova.",
-        "Your vote: {choice}": "Il-vot tiegħek: {choice}"
+        "Your vote: {choice}": "Il-vot tiegħek: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Agħżel data tal-pubblikazzjoni u data tat-tneħħija li ma tkunx qabilha.",
+        "Could not export the step-down schedule.": "L-iskeda tal-irtirar ma setgħetx tiġi esportata.",
+        "Export PDF": "Esporta PDF",
+        "Export step-down schedule": "Esporta l-iskeda tal-irtirar",
+        "Exporting…": "Qed jiġi esportat…",
+        "Governance body not found.": "Il-korp ma nstabx.",
+        "Give the dates as YYYY-MM-DD.": "Daħħal id-dati bħala SSSS-XX-JJ.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Id-data tat-tneħħija %1$s hija qabel id-data tal-pubblikazzjoni %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "L-esportazzjoni PDF teħtieġ l-app filinq, li mhijiex disponibbli hawn."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -4925,7 +4925,16 @@ OC.L10N.register(
         "Name the committee whose meeting decides this step.": "Inditgai la cumissiun che decida en sia sesida davart quest pass.",
         "Name the key the committee's outcome is written under.": "Inditgai la clav sut la quala il resultat da la cumissiun vegn scrit.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Vus n'avais anc nagin chalender da lavurs. Avri ina giada l'app Chalender ed empruvai danovamain.",
-        "Your vote: {choice}": "Voss vot: {choice}"
+        "Your vote: {choice}": "Voss vot: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Tscherni ina data da publicaziun ed ina data da depublicaziun che n’è betg avant quella.",
+        "Could not export the step-down schedule.": "Il plan da retratga n’ha betg pudì vegnir exportà.",
+        "Export PDF": "Exportar PDF",
+        "Export step-down schedule": "Exportar il plan da retratga",
+        "Exporting…": "Exportar…",
+        "Governance body not found.": "Gremi betg chattà.",
+        "Give the dates as YYYY-MM-DD.": "Endatescha las datas sco AAAA-MM-DD.",
+        "The depublication date %1$s lies before the publication date %2$s.": "La data da depublicaziun %1$s è avant la data da publicaziun %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "In export da PDF dovra l’app filinq che n’è betg disponibla qua."
     },
     "nplurals=1; plural=0;"
 )

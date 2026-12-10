@@ -5032,7 +5032,16 @@
         "Name the committee whose meeting decides this step.": "Märgi komisjon, kelle koosolek selle sammu üle otsustab.",
         "Name the key the committee's outcome is written under.": "Märgi võti, mille alla komisjoni tulemus kirjutatakse.",
         "You have no task calendar yet. Open the Calendar app once and try again.": "Teil pole veel ülesannete kalendrit. Avage korra rakendus Kalender ja proovige uuesti.",
-        "Your vote: {choice}": "Teie hääl: {choice}"
+        "Your vote: {choice}": "Teie hääl: {choice}",
+        "Choose a publication date, and a depublication date that is not before it.": "Valige avaldamiskuupäev ja avaldamise lõpu kuupäev, mis ei ole sellest varasem.",
+        "Could not export the step-down schedule.": "Tagasiastumise ajakava ei õnnestunud eksportida.",
+        "Export PDF": "Ekspordi PDF",
+        "Export step-down schedule": "Ekspordi tagasiastumise ajakava",
+        "Exporting…": "Eksportimine…",
+        "Governance body not found.": "Organit ei leitud.",
+        "Give the dates as YYYY-MM-DD.": "Sisestage kuupäevad kujul AAAA-KK-PP.",
+        "The depublication date %1$s lies before the publication date %2$s.": "Avaldamise lõpu kuupäev %1$s on varasem kui avaldamiskuupäev %2$s.",
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-i eksportimiseks on vaja rakendust filinq, mis siin pole saadaval."
     },
     "plurals": null
 }
