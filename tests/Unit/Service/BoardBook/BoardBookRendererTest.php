@@ -279,4 +279,46 @@ class BoardBookRendererTest extends TestCase {
 
 		$this->assertNull((new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments));
 	}//end testASectionThatCannotBeRenderedMeansNoMergedPack()
+
+	/**
+	 * Papers each within the per-file limit are merged until together they
+	 * fill the pack exactly; the next one would exceed MAX_PACK_BYTES and is
+	 * skipped with a placeholder instead of merged.
+	 *
+	 * @return void
+	 */
+	public function testAPaperBeyondThePackSizeLimitIsSkipped(): void {
+		$big   = '%PDF-1.7 ' . str_repeat('x', BoardBookRenderer::MAX_ATTACHMENT_BYTES - 9);
+		$rows  = [];
+		$nodes = [];
+		for ($index = 1; $index <= 4; $index++) {
+			$rows[]  = ['name' => 'deel' . $index . '.pdf', 'mime' => 'application/pdf', 'size' => BoardBookRenderer::MAX_ATTACHMENT_BYTES];
+			$nodes[] = self::node(name: 'deel' . $index . '.pdf', content: $big);
+		}
+
+		$rows[]      = ['name' => 'laat.pdf', 'mime' => 'application/pdf', 'size' => 14];
+		$nodes[]     = self::node(name: 'laat.pdf', content: '%PDF-1.7 laat');
+		$items       = [['id' => 'a', 'orderNumber' => 6, 'title' => 'Kadernota']];
+		$attachments = ['rows' => ['a' => $rows], 'nodes' => ['a' => $nodes]];
+
+		$merged = [];
+		$pdf    = $this->createMock(originalClassName: FilinqPdf::class);
+		$pdf->method('fromHtml')->willReturn('HTML');
+		$pdf->method('merge')->willReturnCallback(
+			static function (array $pdfs) use (&$merged): string {
+				$merged = array_map(static fn (string $stream): int => strlen($stream), $pdfs);
+				return 'MERGED';
+			}
+		);
+
+		$result = (new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments);
+
+		$this->assertSame(expected: 'MERGED', actual: $result['pdf']);
+		$this->assertSame(expected: ['06 - Kadernota/laat.pdf (the pack size limit is reached)'], actual: $result['skipped']);
+		$this->assertSame(
+			expected: BoardBookRenderer::MAX_PACK_BYTES,
+			actual: array_sum(array_filter($merged, static fn (int $length): bool => $length === BoardBookRenderer::MAX_ATTACHMENT_BYTES))
+		);
+		$this->assertNotContains(needle: strlen('%PDF-1.7 laat'), haystack: $merged);
+	}//end testAPaperBeyondThePackSizeLimitIsSkipped()
 }//end class

@@ -116,6 +116,29 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	}//end testReturnsFalseWhenDisabled()
 
 	/**
+	 * An enabled OpenRegister whose app path has no lib/ directory is the
+	 * degraded path: false, and no loader is put on the SPL chain.
+	 *
+	 * @return void
+	 */
+	public function testReturnsFalseWhenTheAppHasNoLibDirectory(): void {
+		OpenRegisterAutoloader::unregister();
+		$empty = $this->appPath.'/no-lib';
+		mkdir($empty);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($empty.'/');
+		$loaders = count(spl_autoload_functions());
+
+		$registered = OpenRegisterAutoloader::register(appManager: $appManager);
+		rmdir($empty);
+
+		$this->assertFalse(condition: $registered);
+		$this->assertCount(expectedCount: $loaders, haystack: spl_autoload_functions());
+
+	}//end testReturnsFalseWhenTheAppHasNoLibDirectory()
+
+	/**
 	 * Any failure is swallowed and reported as false.
 	 *
 	 * @return void
