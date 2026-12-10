@@ -941,7 +941,7 @@ class DecisionIntegrationServiceTest extends TestCase {
 	/**
 	 * The shipped seed covers every decisionType a fleet caller sends today.
 	 *
-	 * dossiq raises contract-renewal, report-adoption, advice,
+	 * dossiq raises contract-renewal, contract-termination, report-adoption, advice,
 	 * bezwaar-decision and woo-decision; stackiq raises contract and
 	 * contract-renewal. A seed missing one of these would fail the caller
 	 * closed on a fresh install before any admin ever edited the vocabulary.
@@ -954,6 +954,8 @@ class DecisionIntegrationServiceTest extends TestCase {
 		$fleetTypes = [
 			// dossiq (case flow delegation services and the WOO flow).
 			'contract-renewal',
+			// A contract's termination decision (ContractDecisionRequester kind termination).
+			'contract-termination',
 			'report-adoption',
 			'advice',
 			'bezwaar-decision',
