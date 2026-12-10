@@ -13,4 +13,4 @@
 ## 3. Follow-through
 
 - [x] 3.1 Tick `decision-types-as-configuration` 4.1 citing this change.
-- [ ] 3.2 Live: on NC34 + OR main with the Zuiddrecht set, a decision of an added type whose template says `advice` shows under Adviezen in the decision leaf.
+- [x] 3.2 Live: on NC34 + OR main with the Zuiddrecht set, a decision of an added type whose template says `advice` shows under Adviezen in the decision leaf. (LIVE 10 Dec, NC34.0.6 sqlite, OR main 0a0023cc, decidiq development 351f357, Zuiddrecht set: added type `zienswijze` through PUT /api/settings/decision-types, template "Zienswijze op begroting" with kind advice and competent body Gemeenteraad; on the Raadsvergadering's Besluitvorming leaf (OR integrations page, nl) the decision of that template is listed under ADVIES (1), a `zienswijze` decision without a template under BESLUITEN (1); the leaf read the template once, 200.)

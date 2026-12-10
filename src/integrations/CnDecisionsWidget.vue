@@ -338,7 +338,7 @@ export default {
 		 * they group by it (REQ-DCDH-011).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+		 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
 		 */
 		async loadDecisionDetails() {
 			this.templateKinds = await listTemplateKinds(this.decisions)

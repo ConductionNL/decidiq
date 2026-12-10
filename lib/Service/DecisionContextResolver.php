@@ -233,7 +233,7 @@ class DecisionContextResolver {
 	 * @param object               $objectService OpenRegister ObjectService instance
 	 * @param array<string, mixed> $decision      Decision object array
 	 *
-	 * @spec openspec/changes/decision-template-type-behaviour/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-011-a-decision-template-carries-its-decisions-kind-and-default-lifecycle-domain
 	 *
 	 * @return string|null
 	 */
