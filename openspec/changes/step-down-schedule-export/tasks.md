@@ -17,4 +17,4 @@
 ## 4. Follow-through
 
 - [x] 4.1 Tick `configurable-types-domain-model` 3.4 citing this change.
-- [ ] 4.2 Live: export a Zuiddrecht body's schedule on NC34 + OR main and check the header dates and the line order against the widget.
+- [x] 4.2 Live: export a Zuiddrecht body's schedule on NC34 + OR main and check the header dates and the line order against the widget. (10 Dec, NC34.0.6 sqlite, OR main, filinq + decidiq development, Zuiddrecht set; Gemeenteraad Zuiddrecht with three terms ending in 2027 and one in 2029: the widget (Actions > Step-down schedule, Next 12 months) and the PDF both list Bram Hoekstra/Griffier 2027-03-31, Gerard Lammers 2027-03-31, Ingrid Tuinman 2027-06-30; the PDF header shows publication 2027-01-15 and depublication 2027-12-31; 2027-01-01 before 2027-01-15 refused in the dialog and with 400 by the API; an unreadable body 404.)
