@@ -78,5 +78,48 @@ class ExampleSetVoorbeeldzakenRouteTest extends TestCase {
 		$this->assertSame('policy', $decision['data']['decisionType']);
 		$this->assertSame(['identifier' => 'MVZ-2026-4021'], $decision['lookups']['case']['where']);
 		$this->assertSame('{{lookup:case}}', $decision['data']['subjectId']);
+		$this->assertArrayNotHasKey('approvalRouteStatus', $decision['data'], 'the movie sends this decision; it starts off the route');
 	}//end testTheDecisionIsWoutersDraftOnTheWdtoCase()
+
+	/**
+	 * Wouter's other notes already went along the route, so his "papers in
+	 * decision-making" list (approvalRouteStatus set) is filled before the movie.
+	 *
+	 * @return void
+	 */
+	public function testWoutersOtherNotesStandOnTheRoute(): void {
+		$objects = $this->objects();
+		$expected = [
+			'mvz-besluit-nota-informatiehuishouding' => ['MVZ-2026-4007', 'running'],
+			'mvz-besluit-nota-openbaarmaking'        => ['MVZ-2026-4012', 'returned'],
+		];
+		foreach ($expected as $key => [$identifier, $status]) {
+			$decision = $objects[$key];
+			$this->assertSame('decision', $decision['schema']);
+			$this->assertSame('{{cast:wouter.uid}}', $decision['owner']);
+			$this->assertSame(['identifier' => $identifier], $decision['lookups']['case']['where']);
+			$this->assertSame('{{object:mvz-route-nota-advies-vaststelling.id}}', $decision['data']['approvalRoute']);
+			$this->assertSame($status, $decision['data']['approvalRouteStatus']);
+			$this->assertArrayNotHasKey('approvalRun', $decision['data'], 'written with its state, not sent: no run, no task, no notification');
+		}
+
+		$this->assertSame(2, $objects['mvz-besluit-nota-informatiehuishouding']['data']['approvalCurrentOrder']);
+	}//end testWoutersOtherNotesStandOnTheRoute()
+
+	/**
+	 * No other decision's title carries the words the movie waits for in a
+	 * notification subject ("Juridisch advies", "Vaststelling").
+	 *
+	 * @return void
+	 */
+	public function testNoDecisionTitleCarriesTheMoviesNotificationWords(): void {
+		foreach ($this->objects() as $object) {
+			if ($object['schema'] !== 'decision') {
+				continue;
+			}
+
+			$this->assertStringNotContainsString('Juridisch advies', $object['data']['title']);
+			$this->assertStringNotContainsString('Vaststelling', $object['data']['title']);
+		}
+	}//end testNoDecisionTitleCarriesTheMoviesNotificationWords()
 }//end class
