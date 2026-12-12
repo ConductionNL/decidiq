@@ -352,8 +352,6 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - WHEN the organiser tries to invite a guest by email
 - THEN it is refused, because a public link to that folder must never reach confidential papers
 
-@e2e exclude covered by tests/Unit/Service/GuestInvitationServiceTest.php::testAMeetingOfAGoverningBodyTakesNoGuests
-
 #### Scenario: The participants list shows who is a guest (board DcAdhocMeeting)
 - GIVEN an ad hoc meeting with a colleague and an invited guest
 - WHEN the organiser opens the participants

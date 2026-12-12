@@ -461,14 +461,12 @@ In the simple structure the dashboard MUST show, from the top: a greeting, an at
 - **THEN** the attention card MUST NOT show
 
 #### Scenario: No widget is dropped
-@e2e exclude A comparison of two built pages, asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the widgets and the layout of the full dashboard
 - **WHEN** the simple dashboard is built
 - **THEN** every widget MUST be there unchanged
 - **AND** every widget MUST be laid out once, and no two cards MUST share a cell
 
 #### Scenario: Two columns under the counters
-@e2e exclude A reading of the layout, asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the simple dashboard
 - **WHEN** its layout is read
 - **THEN** the proposals per step, the pending votes and my action items MUST sit in a column eight wide at the left
@@ -505,7 +503,6 @@ In the simple structure the proposals list and the decisions list MUST show five
 - **AND** Decided and Urgent MUST follow
 
 #### Scenario: Nothing else on the list changes
-@e2e exclude A comparison of two built pages, asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the full structure's list page
 - **WHEN** the simple one is compared with it
 - **THEN** only the views, their limit and the header links MUST differ

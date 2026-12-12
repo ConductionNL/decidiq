@@ -261,7 +261,6 @@ The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with
 - **AND** the sections of the other tabs MUST NOT be mounted
 
 #### Scenario: The ORI connection opens its tab
-@e2e exclude Asserted in tests/Unit/Settings/ConnectionsDeclarationTest.php.
 - **GIVEN** the ORI connection declared in lib/Settings/connections.json
 - **WHEN** an administrator follows its settings link
 - **THEN** the link MUST be /settings/admin/decidiq#publication
