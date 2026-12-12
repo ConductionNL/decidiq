@@ -9,7 +9,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"Raad","roomType":2}",
+          "body": "{"name":"Raad","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -71,7 +71,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"Meeting","roomType":2}",
+          "body": "{"name":"Meeting","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -133,7 +133,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"T","roomType":2}",
+          "body": "{"name":"T","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -159,7 +159,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"Meeting","roomType":2}",
+          "body": "{"name":"Meeting","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -185,7 +185,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"T","roomType":2}",
+          "body": "{"name":"T","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -208,7 +208,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"T","roomType":2}",
+          "body": "{"name":"T","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
@@ -231,7 +231,7 @@ exports[`MeetingVideoCallTab golden runs > createRoom and inviteMembers 1`] = `
         "fetch",
         "/index.php/apps/openregister/api/objects/decidiq/meeting/mt-1/talk/new",
         {
-          "body": "{"roomName":"T","roomType":2}",
+          "body": "{"name":"T","type":2}",
           "headers": {
             "Accept": "application/json",
             "Content-Type": "application/json",
