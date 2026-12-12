@@ -53,6 +53,13 @@ final class ImplementationUpdateListenerTest extends TestCase {
 	/** @var array<int, array<string, mixed>> */
 	private array $saved = [];
 
+	/**
+	 * How deep the fake runAsSystem scope is while a callable runs.
+	 *
+	 * @var integer
+	 */
+	private int $systemDepth = 0;
+
 	/** @var list<array<int|string, mixed>> */
 	private array $findCalls = [];
 
@@ -91,8 +98,18 @@ final class ImplementationUpdateListenerTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
-				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
+				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'asSystem' => $this->systemDepth > 0];
 				return new ObjectEntity();
+			}
+		);
+		$objects->method('runAsSystem')->willReturnCallback(
+			function (callable $operation): mixed {
+				$this->systemDepth++;
+				try {
+					return $operation();
+				} finally {
+					$this->systemDepth--;
+				}
 			}
 		);
 
@@ -251,6 +268,8 @@ final class ImplementationUpdateListenerTest extends TestCase {
 		self::assertSame('adopted', $object['outcome']);
 		self::assertFalse($this->saved[0]['_rbac']);
 		self::assertFalse($this->saved[0]['_multitenancy']);
+		// The status fields are readOnly: OpenRegister accepts the stamp only from a system operation.
+		self::assertTrue($this->saved[0]['asSystem']);
 	}//end testTheNewestUpdateSetsTheDecisionStatus()
 
 	public function testTheFirstUpdateAndASameDayUpdateSetTheStatus(): void {
