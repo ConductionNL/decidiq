@@ -106,7 +106,6 @@ recording address.
 - GIVEN a live broadcast with one open window that started at 0 seconds
 - WHEN the secretary presses "Pause for a closed session" at 5400 seconds and "Resume" at 6300 seconds
 - THEN the broadcast holds a closed window from 0 to 5400 and an open window from 6300
-- @e2e exclude service path; covered by PHPUnit on MeetingBroadcastService with a fixed clock
 
 #### Scenario: Stopping ends the broadcast
 

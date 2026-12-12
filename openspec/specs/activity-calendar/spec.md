@@ -120,4 +120,3 @@ The `publicCalendar` collection SHALL declare `valueLabels` for `meetingType` an
 - GIVEN the same meeting
 - WHEN a reader without a Dutch catalogue opens the calendar
 - THEN the column reads "Regular meeting"
-- @e2e exclude covered by the same PHPUnit test
