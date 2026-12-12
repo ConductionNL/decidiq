@@ -4966,7 +4966,17 @@ OC.L10N.register(
         "Budget proposal": "Бюджетна пропозиція",
         "Public consultation": "Публічна консультація",
         "Consultation reaction": "Реакція на консультацію",
-        "Board evaluation": "Оцінювання органу"
+        "Board evaluation": "Оцінювання органу",
+        "Governance report": "Звіт про управління",
+        "Board proxy": "Довіреність",
+        "Decision stage": "Етап рішення",
+        "Monetary amount": "Грошова сума",
+        "Citizen vote": "Голос мешканця",
+        "Citizen panel": "Громадська панель",
+        "Publication record": "Запис про публікацію",
+        "Publication payload": "Вміст публікації",
+        "Evaluation template": "Шаблон оцінювання",
+        "Evaluation response": "Відповідь на оцінювання"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

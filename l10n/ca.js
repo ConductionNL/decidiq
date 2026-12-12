@@ -4966,7 +4966,17 @@ OC.L10N.register(
         "Budget proposal": "Proposta de pressupost",
         "Public consultation": "Consulta pública",
         "Consultation reaction": "Reacció a una consulta",
-        "Board evaluation": "Avaluació de l'òrgan"
+        "Board evaluation": "Avaluació de l'òrgan",
+        "Governance report": "Informe de govern",
+        "Board proxy": "Delegació de vot",
+        "Decision stage": "Etapa de la decisió",
+        "Monetary amount": "Import monetari",
+        "Citizen vote": "Vot ciutadà",
+        "Citizen panel": "Panell ciutadà",
+        "Publication record": "Registre de publicació",
+        "Publication payload": "Contingut publicat",
+        "Evaluation template": "Plantilla d'avaluació",
+        "Evaluation response": "Resposta a l'avaluació"
     },
     "nplurals=2; plural=(n != 1);"
 )

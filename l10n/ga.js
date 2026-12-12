@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Togra buiséid",
         "Public consultation": "Comhairliúchán poiblí",
         "Consultation reaction": "Imoibriú ar chomhairliúchán",
-        "Board evaluation": "Meastóireacht boird"
+        "Board evaluation": "Meastóireacht boird",
+        "Governance report": "Tuarascáil rialachais",
+        "Board proxy": "Seachvótáil",
+        "Decision stage": "Céim chinnidh",
+        "Monetary amount": "Méid airgid",
+        "Citizen vote": "Vóta saoránaigh",
+        "Citizen panel": "Painéal saoránach",
+        "Publication record": "Taifead foilsithe",
+        "Publication payload": "Ábhar foilsithe",
+        "Evaluation template": "Teimpléad meastóireachta",
+        "Evaluation response": "Freagra meastóireachta"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -4966,7 +4966,17 @@ OC.L10N.register(
         "Budget proposal": "Návrh do rozpočtu",
         "Public consultation": "Verejná konzultácia",
         "Consultation reaction": "Reakcia na konzultáciu",
-        "Board evaluation": "Hodnotenie orgánu"
+        "Board evaluation": "Hodnotenie orgánu",
+        "Governance report": "Správa o riadení",
+        "Board proxy": "Splnomocnenie",
+        "Decision stage": "Fáza rozhodnutia",
+        "Monetary amount": "Peňažná suma",
+        "Citizen vote": "Hlas občana",
+        "Citizen panel": "Občiansky panel",
+        "Publication record": "Záznam o zverejnení",
+        "Publication payload": "Obsah zverejnenia",
+        "Evaluation template": "Šablóna hodnotenia",
+        "Evaluation response": "Odpoveď v hodnotení"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

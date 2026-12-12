@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Biudžeto siūlymas",
         "Public consultation": "Viešoji konsultacija",
         "Consultation reaction": "Reakcija į konsultaciją",
-        "Board evaluation": "Kolegijos vertinimas"
+        "Board evaluation": "Kolegijos vertinimas",
+        "Governance report": "Valdymo ataskaita",
+        "Board proxy": "Įgaliojimas",
+        "Decision stage": "Sprendimo etapas",
+        "Monetary amount": "Pinigų suma",
+        "Citizen vote": "Piliečio balsas",
+        "Citizen panel": "Piliečių grupė",
+        "Publication record": "Paskelbimo įrašas",
+        "Publication payload": "Paskelbtas turinys",
+        "Evaluation template": "Vertinimo šablonas",
+        "Evaluation response": "Vertinimo atsakymas"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

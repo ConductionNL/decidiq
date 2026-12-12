@@ -4966,7 +4966,17 @@ OC.L10N.register(
         "Budget proposal": "Предлог буџета",
         "Public consultation": "Јавно саветовање",
         "Consultation reaction": "Реакција на саветовање",
-        "Board evaluation": "Евалуација органа"
+        "Board evaluation": "Евалуација органа",
+        "Governance report": "Извештај о управљању",
+        "Board proxy": "Пуномоћје",
+        "Decision stage": "Фаза одлуке",
+        "Monetary amount": "Новчани износ",
+        "Citizen vote": "Глас грађанина",
+        "Citizen panel": "Грађански панел",
+        "Publication record": "Запис о објави",
+        "Publication payload": "Садржај објаве",
+        "Evaluation template": "Шаблон евалуације",
+        "Evaluation response": "Одговор на евалуацију"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Budžeta priekšlikums",
         "Public consultation": "Sabiedriskā apspriešana",
         "Consultation reaction": "Reakcija konsultācijā",
-        "Board evaluation": "Institūcijas novērtējums"
+        "Board evaluation": "Institūcijas novērtējums",
+        "Governance report": "Pārvaldības ziņojums",
+        "Board proxy": "Pilnvara",
+        "Decision stage": "Lēmuma posms",
+        "Monetary amount": "Naudas summa",
+        "Citizen vote": "Iedzīvotāja balss",
+        "Citizen panel": "Iedzīvotāju panelis",
+        "Publication record": "Publicēšanas ieraksts",
+        "Publication payload": "Publicētais saturs",
+        "Evaluation template": "Novērtējuma veidne",
+        "Evaluation response": "Novērtējuma atbilde"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

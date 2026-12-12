@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Proposta tal-baġit",
         "Public consultation": "Konsultazzjoni pubblika",
         "Consultation reaction": "Reazzjoni għal konsultazzjoni",
-        "Board evaluation": "Evalwazzjoni tal-bord"
+        "Board evaluation": "Evalwazzjoni tal-bord",
+        "Governance report": "Rapport tal-governanza",
+        "Board proxy": "Prokura",
+        "Decision stage": "Stadju tad-deċiżjoni",
+        "Monetary amount": "Ammont ta' flus",
+        "Citizen vote": "Vot taċ-ċittadin",
+        "Citizen panel": "Panel taċ-ċittadini",
+        "Publication record": "Rekord tal-pubblikazzjoni",
+        "Publication payload": "Kontenut ippubblikat",
+        "Evaluation template": "Mudell ta' evalwazzjoni",
+        "Evaluation response": "Tweġiba tal-evalwazzjoni"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

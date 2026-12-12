@@ -4966,7 +4966,17 @@ OC.L10N.register(
         "Budget proposal": "Budgetspropositioun",
         "Public consultation": "Ëffentlech Konsultatioun",
         "Consultation reaction": "Reaktioun op eng Consultatioun",
-        "Board evaluation": "Evaluatioun vum Gremium"
+        "Board evaluation": "Evaluatioun vum Gremium",
+        "Governance report": "Governance-Bericht",
+        "Board proxy": "Vollmuecht",
+        "Decision stage": "Decisiounsetapp",
+        "Monetary amount": "Geldbetrag",
+        "Citizen vote": "Biergerstëmm",
+        "Citizen panel": "Biergerpanel",
+        "Publication record": "Publikatiounsenregistrement",
+        "Publication payload": "Publizéierten Inhalt",
+        "Evaluation template": "Evaluatiounsmodell",
+        "Evaluation response": "Evaluatiounsäntwert"
     },
     "nplurals=2; plural=(n != 1);"
 )

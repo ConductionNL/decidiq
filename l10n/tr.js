@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Bütçe teklifi",
         "Public consultation": "Kamu danışması",
         "Consultation reaction": "Danışma tepkisi",
-        "Board evaluation": "Kurul değerlendirmesi"
+        "Board evaluation": "Kurul değerlendirmesi",
+        "Governance report": "Yönetişim raporu",
+        "Board proxy": "Vekâlet",
+        "Decision stage": "Karar aşaması",
+        "Monetary amount": "Parasal tutar",
+        "Citizen vote": "Vatandaş oyu",
+        "Citizen panel": "Vatandaş paneli",
+        "Publication record": "Yayın kaydı",
+        "Publication payload": "Yayımlanan içerik",
+        "Evaluation template": "Değerlendirme şablonu",
+        "Evaluation response": "Değerlendirme yanıtı"
     },
     "nplurals=1; plural=0;"
 )

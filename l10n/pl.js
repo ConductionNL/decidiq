@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Propozycja budżetowa",
         "Public consultation": "Konsultacje publiczne",
         "Consultation reaction": "Reakcja na konsultacje",
-        "Board evaluation": "Ocena gremium"
+        "Board evaluation": "Ocena gremium",
+        "Governance report": "Sprawozdanie z zarządzania",
+        "Board proxy": "Pełnomocnictwo",
+        "Decision stage": "Etap decyzji",
+        "Monetary amount": "Kwota",
+        "Citizen vote": "Głos mieszkańca",
+        "Citizen panel": "Panel obywatelski",
+        "Publication record": "Zapis publikacji",
+        "Publication payload": "Treść publikacji",
+        "Evaluation template": "Szablon oceny",
+        "Evaluation response": "Odpowiedź w ocenie"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

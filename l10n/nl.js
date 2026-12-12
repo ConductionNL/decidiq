@@ -5340,7 +5340,17 @@ OC.L10N.register(
         "Contact detail": "Contactgegeven",
         "Budget proposal": "Begrotingsvoorstel",
         "Consultation reaction": "Reactie op een consultatie",
-        "Board evaluation": "Bestuursevaluatie"
+        "Board evaluation": "Bestuursevaluatie",
+        "Governance report": "Bestuursverslag",
+        "Board proxy": "Volmacht",
+        "Decision stage": "Besluitfase",
+        "Monetary amount": "Geldbedrag",
+        "Citizen vote": "Burgerstem",
+        "Citizen panel": "Burgerpanel",
+        "Publication record": "Publicatierecord",
+        "Publication payload": "Publicatie-inhoud",
+        "Evaluation template": "Evaluatiesjabloon",
+        "Evaluation response": "Evaluatieantwoord"
     },
     "nplurals=2; plural=(n != 1);"
 )

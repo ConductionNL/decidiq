@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Haushaltsvorschlag",
         "Public consultation": "Öffentliche Konsultation",
         "Consultation reaction": "Reaktion auf eine Konsultation",
-        "Board evaluation": "Gremienevaluation"
+        "Board evaluation": "Gremienevaluation",
+        "Governance report": "Governance-Bericht",
+        "Board proxy": "Stimmrechtsvollmacht",
+        "Decision stage": "Entscheidungsschritt",
+        "Monetary amount": "Geldbetrag",
+        "Citizen vote": "Bürgerstimme",
+        "Citizen panel": "Bürgerpanel",
+        "Publication record": "Veröffentlichungsnachweis",
+        "Publication payload": "Veröffentlichungsinhalt",
+        "Evaluation template": "Evaluationsvorlage",
+        "Evaluation response": "Evaluationsantwort"
     },
     "nplurals=2; plural=(n != 1);"
 )
