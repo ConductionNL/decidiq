@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Unesite datume kao GGGG-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Datum povlačenja %1$s je prije datuma objave %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Izvoz u PDF zahtijeva aplikaciju filinq, koja ovdje nije dostupna.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije grupiraju odluke ovog predloška. Prazno: grupirano po vrsti odluke."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije grupiraju odluke ovog predloška. Prazno: grupirano po vrsti odluke.",
+        "Engagement record": "Zapis angažiranosti"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

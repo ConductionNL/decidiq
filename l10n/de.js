@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Geben Sie die Daten als JJJJ-MM-TT an.",
         "The depublication date %1$s lies before the publication date %2$s.": "Das Depublikationsdatum %1$s liegt vor dem Veröffentlichungsdatum %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Für einen PDF-Export wird die App filinq benötigt, die hier nicht verfügbar ist.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Wie andere Apps Beschlüsse dieser Vorlage gruppieren. Leer: nach Beschlusstyp gruppiert."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Wie andere Apps Beschlüsse dieser Vorlage gruppieren. Leer: nach Beschlusstyp gruppiert.",
+        "Engagement record": "Beteiligungsnachweis"
     },
     "nplurals=2; plural=(n != 1);"
 )

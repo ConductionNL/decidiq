@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Podaj daty w formacie RRRR-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Data wycofania %1$s jest wcześniejsza niż data publikacji %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksport do PDF wymaga aplikacji filinq, która nie jest tu dostępna.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak inne aplikacje grupują decyzje z tego szablonu. Puste: grupowane według typu decyzji."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak inne aplikacje grupują decyzje z tego szablonu. Puste: grupowane według typu decyzji.",
+        "Engagement record": "Zapis zaangażowania"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

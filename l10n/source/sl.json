@@ -5088,7 +5088,8 @@
         "Give the dates as YYYY-MM-DD.": "Datume vnesite kot LLLL-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Datum umika %1$s je pred datumom objave %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Za izvoz PDF je potrebna aplikacija filinq, ki tu ni na voljo.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije združujejo odločitve te predloge. Prazno: združeno po vrsti odločitve."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije združujejo odločitve te predloge. Prazno: združeno po vrsti odločitve.",
+        "Engagement record": "Zapis o angažiranosti"
     },
     "plurals": null
 }

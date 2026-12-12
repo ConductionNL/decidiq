@@ -4959,7 +4959,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Indiqueu les dates com AAAA-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "La data de despublicació %1$s és anterior a la data de publicació %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Exportar un PDF requereix l’aplicació filinq, que aquí no està disponible.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Com agrupen altres aplicacions les decisions d’aquesta plantilla. Buit: agrupades per tipus de decisió."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Com agrupen altres aplicacions les decisions d’aquesta plantilla. Buit: agrupades per tipus de decisió.",
+        "Engagement record": "Registre d'implicació"
     },
     "nplurals=2; plural=(n != 1);"
 )

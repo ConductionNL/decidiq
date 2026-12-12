@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Decidiq Register",
-    "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check).",
-    "version": "0.16.1"
+    "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check). v0.16.2 gives the schemas an index page or form shows a plain, translated title (Governance body, Agenda item, Action item, Engagement record, Voting round, Document, Conflict of interest) instead of the class name, so the create dialog no longer reads \"Create GovernanceBody\".",
+    "version": "0.16.2"
   },
   "x-openregister": {
     "type": "application",
@@ -528,8 +528,8 @@
       "GovernanceBody": {
         "slug": "governance-body",
         "icon": "AccountGroupOutline",
-        "version": "0.4.0",
-        "title": "GovernanceBody",
+        "version": "0.4.1",
+        "title": "Governance body",
         "description": "A governance body (council, board, committee, assembly)",
         "type": "object",
         "x-openregister": {
@@ -1312,8 +1312,8 @@
       "AgendaItem": {
         "slug": "agenda-item",
         "icon": "FormatListNumbered",
-        "version": "0.2.0",
-        "title": "AgendaItem",
+        "version": "0.2.1",
+        "title": "Agenda item",
         "description": "An item on a meeting agenda with type, time, and ordering",
         "type": "object",
         "x-openregister": {
@@ -1397,8 +1397,8 @@
       "VotingRound": {
         "slug": "voting-round",
         "icon": "VoteOutline",
-        "version": "0.2.0",
-        "title": "VotingRound",
+        "version": "0.2.1",
+        "title": "Voting round",
         "description": "A voting session on a motion or amendment",
         "type": "object",
         "x-openregister": {
@@ -3022,8 +3022,8 @@
         },
         "slug": "action-item",
         "icon": "CheckboxMarkedOutline",
-        "version": "0.2.0",
-        "title": "ActionItem",
+        "version": "0.2.1",
+        "title": "Action item",
         "description": "A follow-up task from a meeting decision. Backed by CalDAV VTODOs (ADR-002): this schema is a READ-ONLY OpenRegister projection over the user's action-item VTODOs (action-items-vtodo-deck-reconcile). Writes go through the Decidiq action-item endpoints / ActionItemWriter (OpenRegister TaskService), never ObjectService::saveObject.",
         "type": "object",
         "x-openregister": {
@@ -3576,8 +3576,8 @@
       "DigitalDocument": {
         "slug": "digital-document",
         "icon": "FileDocumentOutline",
-        "version": "0.1.0",
-        "title": "DigitalDocument",
+        "version": "0.1.1",
+        "title": "Document",
         "description": "Schema.org DigitalDocument for document metadata",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
@@ -5041,8 +5041,8 @@
       "EngagementRecord": {
         "slug": "engagement-record",
         "icon": "CommentAccountOutline",
-        "version": "0.1.0",
-        "title": "EngagementRecord",
+        "version": "0.1.1",
+        "title": "Engagement record",
         "description": "A record of participant engagement during a meeting: speeches, questions raised, and topics suggested",
         "type": "object",
         "x-openregister": {
@@ -5111,8 +5111,8 @@
       "ConflictOfInterest": {
         "slug": "conflict-of-interest",
         "icon": "AlertOctagonOutline",
-        "version": "0.2.0",
-        "title": "ConflictOfInterest",
+        "version": "0.2.1",
+        "title": "Conflict of interest",
         "description": "A declared or detected conflict-of-interest disclosure per MCCG / governance code",
         "type": "object",
         "x-openregister": {
