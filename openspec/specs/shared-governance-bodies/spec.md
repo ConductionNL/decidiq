@@ -18,5 +18,3 @@ The shared body page SHALL let the secretary add, edit and end a participation a
 - GIVEN Gemeente Oss takes part with 2 seats
 - WHEN Anna adds Pieter as member on behalf of Gemeente Oss
 - THEN the widget reads 1 of 2 seats filled for Gemeente Oss
-
-@e2e exclude covered by tests/vitest/bodyParticipations.spec.js "a member fills a seat" (onBehalfOf payload against the merged membership schema, filled-seat count); a Playwright run on a seeded shared body is owed (STATE.md Still owed)

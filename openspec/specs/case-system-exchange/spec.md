@@ -23,7 +23,6 @@ answer 409 with "No case system is connected".
 - GIVEN no source is linked to the `case-system` connection
 - WHEN the griffier opens an agenda item
 - THEN no case actions are shown
-- @e2e exclude visibility follows the connection status; covered by PHPUnit on the controller returning 409 and a vitest on the widget
 
 ### Requirement: REQ-CSDX-002 An agenda item links to its case
 

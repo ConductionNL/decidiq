@@ -818,7 +818,6 @@ The Decision Detail page MUST render a read-only declarative `object-list` widge
 In the simple structure, the decision page MUST show one primary button: the transition that leaves the decision's current state. The button MUST post to the guarded transition endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A decision in deliberation
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js with the library's own visibility evaluator; the suite has no fixture that holds a decision in each state.
 - **GIVEN** the simple structure and a decision whose lifecycle is `deliberating`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Open voting
@@ -838,7 +837,6 @@ In the simple structure, the decision page MUST show one primary button: the tra
 - **AND** the page MUST show the server's message
 
 #### Scenario: An enacted decision that is not public
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js.
 - **GIVEN** a decision whose lifecycle is `enacted` and whose publication state is not `public`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Publish, and it MUST ask before it publishes
@@ -854,7 +852,6 @@ In the simple structure, the decision page MUST show one primary button: the tra
 Every state with a next step MUST have a card with a checklist. Each item MUST read a field of the decision. A decision without a state MUST show no card and no next-step button.
 
 #### Scenario: A draft with its text written
-@e2e exclude Resolved with the library's resolveNextStep in simpleDecisionPage.spec.js.
 - **GIVEN** a draft decision with a text, a proposer and a legal basis
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -870,7 +867,6 @@ Every state with a next step MUST have a card with a checklist. Each item MUST r
 The page MUST show the seven states of a decision as a bar, with the current one marked. The bar MUST NOT move a decision. A withdrawn decision MUST be said to be withdrawn in words.
 
 #### Scenario: A decision in voting
-@e2e exclude The model is buildTimeline, asserted in simpleDecisionPage.spec.js and decisionLifecycle.spec.js.
 - **GIVEN** a decision whose lifecycle is `voting`
 - **WHEN** the bar is drawn
 - **THEN** Draft, Proposed and Deliberating MUST be done, Voting current, and the rest upcoming
@@ -897,7 +893,6 @@ In the simple structure the fifteen blocks MUST be behind the tabs Content, Rout
 In the simple structure the motion page MUST show the state as a pill, one primary button for the step that leaves the state, and a what-now card. The buttons MUST post to the motion transition endpoint with the words the Stage block sends. Its blocks MUST stay where they are.
 
 #### Scenario: A motion in voting
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js.
 - **GIVEN** a motion whose lifecycle is `voting`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Record as adopted

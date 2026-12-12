@@ -187,14 +187,10 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage shows the ratification date and a link to the ratification Decision
 
-@e2e exclude the underlying stage-computation (ratification stage `populated: true` once `ratificationDate`/`ratificationDecision` are set) is covered by tests/vitest/registerDetailWidgets.spec.js::"never flags overdue once the record has moved past imposed..."; no e2e test seeds a ratified geheimhouding and asserts the timeline renders a working link to the ratification Decision — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Overdue bekrachtiging is visually distinguished
 - GIVEN a `geheimhouding` with `lifecycle: "imposed"` and `ratificationDeadline` in the past
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage renders an overdue indicator distinct from a not-yet-due pending stage
-
-@e2e exclude the underlying overdue-flagging logic is covered by tests/vitest/registerDetailWidgets.spec.js::"flags the ratification stage overdue when the deadline has passed and lifecycle is still imposed" / "does not flag overdue when the deadline is still in the future"; no e2e test seeds an overdue geheimhouding and asserts the visual indicator renders — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-EMB-011 Confidentiality ground resolves with legacy citation on GeheimhoudingDetail
 
