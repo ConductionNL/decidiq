@@ -401,6 +401,387 @@
 							"raw": "{\n  \"title\": \"RMA Newman Raadsvergadering 10 december 2026\",\n  \"meetingType\": \"regular\",\n  \"scheduledDate\": \"2026-12-10T19:30:00+00:00\",\n  \"meetingMode\": \"in-person\",\n  \"lifecycle\": \"scheduled\"\n}"
 						}
 					}
+				},
+				{
+					"name": "Read the selectielijst table OpenRegister uses",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// OpenRegister resolves a dossier's own category against ITS selectielijst table and imports",
+									"// decidiq's rows into it only when one is configured. A fresh CI instance has none, so the",
+									"// collection configures a probe table for its own run and puts it back in teardown.",
+									"pm.test('Setup: archival settings readable', () => pm.response.to.have.status(200));",
+									"const s = pm.response.json();",
+									"pm.collectionVariables.set('rmaSlConfigured', (s.selectielijstRegister === null || s.selectielijstRegister === undefined) ? 'yes' : 'no');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/archival",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create a probe selectielijst register",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: probe register created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.collectionVariables.set('rmaSlRegisterId', String(pm.response.json().id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"decidiq rma selectielijst probe\",\n \"slug\": \"decidiq-rma-selectielijst\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Create a probe selectielijst schema",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: probe schema created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.collectionVariables.set('rmaSlSchemaId', String(pm.response.json().id));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"decidiq rma selectielijst probe row\",\n \"slug\": \"decidiq-rma-selectielijst-row\",\n \"properties\": {\n  \"categorie\": {\n   \"type\": \"string\"\n  },\n  \"archiefnominatie\": {\n   \"type\": \"string\"\n  },\n  \"bewaartermijn\": {\n   \"type\": \"string\"\n  },\n  \"omschrijving\": {\n   \"type\": \"string\"\n  }\n }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Put the probe schema in the probe register",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }",
+									"pm.request.body.update(JSON.stringify({title: 'decidiq rma selectielijst probe', slug: 'decidiq-rma-selectielijst', schemas: [Number(pm.collectionVariables.get('rmaSlSchemaId'))]}));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: probe register holds the schema', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{rmaSlRegisterId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Point OpenRegister at the probe table",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }",
+									"pm.request.body.update(JSON.stringify({selectielijstRegister: Number(pm.collectionVariables.get('rmaSlRegisterId')), selectielijstSchema: Number(pm.collectionVariables.get('rmaSlSchemaId'))}));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: OpenRegister uses the probe table', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/archival",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Seed row 11.1 the dossier's own category resolves to",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: row 11.1 seeded', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq-rma-selectielijst/decidiq-rma-selectielijst-row",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"categorie\": \"11.1\",\n \"archiefnominatie\": \"vernietigen\",\n \"bewaartermijn\": \"P10Y\",\n \"omschrijving\": \"decidiq rma probe row\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
 				}
 			]
 		},
@@ -2243,6 +2624,127 @@
 							]
 						}
 					}
+				},
+				{
+					"name": "Put OpenRegister's selectielijst table back",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Teardown: selectielijst table unset', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/archival",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"selectielijstRegister\": null,\n \"selectielijstSchema\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Delete the probe selectielijst register",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.collectionVariables.get('rmaSlConfigured') !== 'yes') { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Teardown: probe register removed or kept with its row', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 409]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{rmaSlRegisterId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						}
+					}
 				}
 			]
 		}
@@ -2290,6 +2792,18 @@
 		},
 		{
 			"key": "rmaDossierId",
+			"value": ""
+		},
+		{
+			"key": "rmaSlConfigured",
+			"value": ""
+		},
+		{
+			"key": "rmaSlRegisterId",
+			"value": ""
+		},
+		{
+			"key": "rmaSlSchemaId",
 			"value": ""
 		}
 	],

@@ -2912,6 +2912,7 @@ OC.L10N.register(
         "The records of one meeting, kept together for the archive: its minutes, decisions, voting rounds and documents. Frozen when closed; OpenRegister decides how long it is kept and transfers or destroys it.": "De stukken van één vergadering, bijeengehouden voor het archief: notulen, besluiten, stemmingen en documenten. Bevroren bij sluiten; OpenRegister bepaalt hoe lang het bewaard wordt en brengt het over of vernietigt het.",
         "The referenced motion ({id}) could not be loaded.": "De gerefereerde motie ({id}) kon niet worden geladen.",
         "The register ships no Selectielijst category %1$s for dossiers.": "Het register bevat geen Selectielijst-categorie %1$s voor dossiers.",
+        "OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.": "OpenRegister heeft geen Selectielijst-rij voor categorie %1$s: stel eerst het selectielijstregister in bij de bewaarinstellingen.",
         "The requested board could not be loaded.": "Het gevraagde bestuur kon niet worden geladen.",
         "The requested board meeting could not be loaded.": "De gevraagde bestuursvergadering kon niet worden geladen.",
         "The requested resolution could not be loaded.": "Het gevraagde besluit kon niet worden geladen.",

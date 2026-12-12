@@ -168,6 +168,7 @@
         "The motion %s was forwarded to you for approval": "De motie %s is ter goedkeuring aan u doorgestuurd",
         "The papers of this page could not be read.": "De stukken van deze pagina konden niet worden gelezen.",
         "The register ships no Selectielijst category %1$s for dossiers.": "Het register bevat geen Selectielijst-categorie %1$s voor dossiers.",
+        "OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.": "OpenRegister heeft geen Selectielijst-rij voor categorie %1$s: stel eerst het selectielijstregister in bij de bewaarinstellingen.",
         "The submission deadline of %s is coming up": "De indieningstermijn van %s loopt bijna af",
         "Tied": "Gelijk",
         "Treasurer": "Penningmeester",
