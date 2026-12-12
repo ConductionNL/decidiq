@@ -24,13 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\AppInfo\Application;
-use OCA\Decidiq\Service\MemberImportService;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\MemberImportServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 
 /**
@@ -49,14 +50,27 @@ class MemberImportController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object.
-	 * @param MemberImportService $memberImportService The member import service.
+	 * @param MemberImportServiceInterface $memberImportService The member import service.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 */
 	public function __construct(
 		IRequest $request,
-		private MemberImportService $memberImportService,
+		private MemberImportServiceInterface $memberImportService,
+		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * List all Nextcloud groups (id, display name, member count).
@@ -90,7 +104,7 @@ class MemberImportController extends Controller {
 		$members = $this->memberImportService->getGroupMembers($groupId);
 		if ($members === null) {
 			return new JSONResponse(
-				['message' => 'Group not found'],
+				['message' => $this->translate(text: 'Group not found')],
 				Http::STATUS_NOT_FOUND
 			);
 		}

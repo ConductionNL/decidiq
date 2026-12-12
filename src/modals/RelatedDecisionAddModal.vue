@@ -12,7 +12,7 @@
  @spec openspec/specs/relation-tab-ui/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add related decision')"
 		data-testid="related-decision-add-modal"
 		@closing="$emit('close')">
@@ -56,16 +56,16 @@
 				{{ t('decidiq', 'Add relation') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnNoteCard } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 
 export default {
 	name: 'RelatedDecisionAddModal',
-	components: { CnNoteCard, NcButton, NcDialog, NcSelect },
+	components: { CnNoteCard, NcButton, CnDialog, NcSelect },
 	props: {
 		/** Relation type options: [{ value, label }]. */
 		typeOptions: { type: Array, default: () => [] },

@@ -72,7 +72,7 @@ The system SHALL display lifecycle action buttons in the `CnDetailPage` `#header
 | paused | Open (resume), Adjourn, Cancel |
 | adjourned | Open (reconvene), Close, Cancel |
 
-@e2e exclude no current e2e test drives a MeetingDetail lifecycle action button (Schedule/Open/Pause/Adjourn/Close/Cancel) and asserts the badge + button-set update; genuine coverage gap from tonight's archival sync, tracked as e2e debt (writing/verifying a new Playwright test is out of scope for this gate-closing pass).
+@e2e exclude no current e2e test drives a MeetingDetail lifecycle action button (Schedule/Open/Pause/Adjourn/Close/Cancel) and asserts the badge + button-set update; genuine coverage gap from tonight's archival sync, tracked as e2e debt in ConductionNL/decidiq#1277 (writing/verifying a new Playwright test is out of scope for this gate-closing pass).
 
 #### Scenario: REQ-MDV-003-S1 — Draft meeting shows Schedule and Cancel
 - **GIVEN** a meeting is in "draft" state
@@ -95,7 +95,7 @@ The system SHALL display lifecycle action buttons in the `CnDetailPage` `#header
 
 The system SHALL display `CnObjectSidebar` on the meeting detail page with the following tabs: Files (agenda documents), Notes, Audit Trail (change history), Tags.
 
-@e2e exclude no current e2e test opens the meeting detail CnObjectSidebar's Files or Audit Trail tab and asserts their content; genuine coverage gap from tonight's archival sync, tracked as e2e debt.
+@e2e exclude no current e2e test opens the meeting detail CnObjectSidebar's Files or Audit Trail tab and asserts their content; genuine coverage gap from tonight's archival sync, tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-MDV-004-S1 — Sidebar with files tab
 - **GIVEN** a meeting has 2 attached agenda documents (PDF)
@@ -111,7 +111,7 @@ The system SHALL display `CnObjectSidebar` on the meeting detail page with the f
 
 The system SHALL provide a Delete button (trash icon) on the meeting detail page. Clicking it SHALL open `CnDeleteDialog` for confirmation before calling DELETE `/api/meetings/{id}`.
 
-@e2e exclude the confirm-and-delete path is exercised by tests/e2e/workflows/crud-persistence.spec.ts ("Meeting: create persists, appears in list, detail shows values, delete removes it") but that test is tagged to the meeting-management spec; the delete-cancelled path (S2) has no e2e assertion at all — genuine coverage gap tracked as e2e debt.
+@e2e exclude the confirm-and-delete path is exercised by tests/e2e/workflows/crud-persistence.spec.ts ("Meeting: create persists, appears in list, detail shows values, delete removes it") but that test is tagged to the meeting-management spec; the delete-cancelled path (S2) has no e2e assertion at all — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-MDV-005-S1 — Delete with confirmation
 - **GIVEN** the user is viewing a meeting in "draft" state
@@ -128,7 +128,7 @@ The system SHALL provide a Delete button (trash icon) on the meeting detail page
 
 The system SHALL provide "Add attendee" and "Remove attendee" controls in the Attendees `CnDetailCard` `#header-actions` slot. Adding an attendee SHALL open a dialog to select a Person and assign a role. Removing SHALL remove the ATTENDEE from the VEVENT.
 
-@e2e exclude no current e2e test drives the "Add attendee" dialog on MeetingDetail; genuine coverage gap from tonight's archival sync, tracked as e2e debt.
+@e2e exclude no current e2e test drives the "Add attendee" dialog on MeetingDetail; genuine coverage gap from tonight's archival sync, tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: REQ-MDV-006-S1 — Add attendee from detail view
 - **GIVEN** the user is viewing a meeting with 39 attendees
@@ -186,7 +186,6 @@ from that facet with `targetMeeting` pre-filled to the current meeting.
   target this meeting
 - AND each row links to that question's detail page
 
-@e2e exclude the oral-questions facet's rendering mechanism is exercised by tests/e2e/spec-coverage/facets-meeting-detail.spec.ts ("MeetingDetail: oral-questions facet lists a mondelinge-vraag created via API") whose own @e2e anchor still targets the pre-archival openspec/changes/meeting-facet-composition/... path so this gate does not match it; that test seeds only one targeting question and does not seed a second question targeting a different meeting, so it does not prove this scenario's exclusion/scoping half — recorded here rather than overclaiming exact coverage.
 
 #### Scenario: Creating an oral question in context
 - GIVEN the user is on a meeting's detail page
@@ -194,7 +193,7 @@ from that facet with `targetMeeting` pre-filled to the current meeting.
 - THEN the new `mondelinge-vraag` object is created with `targetMeeting`
   set to the current meeting without the user having to select it
 
-@e2e exclude no current e2e test drives the create-from-facet flow (only the read/list path is exercised, by facets-meeting-detail.spec.ts); genuine coverage gap tracked as e2e debt.
+@e2e exclude no current e2e test drives the create-from-facet flow (only the read/list path is exercised, by facets-meeting-detail.spec.ts); genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-MDV-010 — Interpellations facet
 The Meeting detail page SHALL show a facet listing the
@@ -210,7 +209,6 @@ meeting's object id.
   at this meeting
 - AND the unscheduled request does not appear
 
-@e2e exclude the interpellations facet's rendering mechanism is exercised by tests/e2e/spec-coverage/facets-meeting-detail.spec.ts ("MeetingDetail: interpellations, proxy-authorizations and routed-documents facets render their real empty states...") whose own @e2e anchor still targets the pre-archival openspec/changes/meeting-facet-composition/... path so this gate does not match it; that test only proves the empty state, not this scenario's specific behandeldIn-filter (scheduled-vs-unscheduled) assertion — recorded here rather than overclaiming exact coverage.
 
 ### Requirement: REQ-MDV-011 — Proxy authorizations (voting) facet
 The Meeting detail page SHALL show a facet listing the `proxyAuthorization`
@@ -225,7 +223,6 @@ let the user register a new proxy authorization from that facet with
 - THEN the proxy-authorizations facet lists both, showing each one's
   signature and countersign status
 
-@e2e exclude tests/e2e/spec-coverage/facets-meeting-detail.spec.ts only exercises this facet's EMPTY state (zero proxy authorizations); this scenario's populated-list assertion (two entries with signature/countersign status) is untested — genuine coverage gap tracked as e2e debt.
 
 #### Scenario: Registering a proxy authorization in context
 - GIVEN the user is on a meeting's detail page
@@ -233,7 +230,7 @@ let the user register a new proxy authorization from that facet with
 - THEN the new `proxyAuthorization` object is created with `meeting` set
   to the current meeting without the user having to select it
 
-@e2e exclude no current e2e test drives the create-from-facet flow; genuine coverage gap tracked as e2e debt.
+@e2e exclude no current e2e test drives the create-from-facet flow; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-MDV-012 — Audit statements facet (assoc mode only)
 The Meeting detail page SHALL show a facet listing `audit-statement`
@@ -254,7 +251,7 @@ Dutch wording is a mode label, not a schema name.
 - WHEN the user opens the meeting's detail page
 - THEN the audit statement facet renders and lists that statement
 
-@e2e exclude no current e2e test switches the tenant to `assoc` mode and asserts the audit statement facet renders; only the hidden-in-gov-mode half is exercised (see the sibling scenario below), which is a genuine coverage gap tracked as e2e debt.
+@e2e exclude no current e2e test switches the tenant to `assoc` mode and asserts the audit statement facet renders; only the hidden-in-gov-mode half is exercised (see the sibling scenario below), which is a genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Audit statement facet hidden outside association mode
 - GIVEN the tenant's `organisatie_modus` is `gov`
@@ -263,8 +260,6 @@ Dutch wording is a mode label, not a schema name.
 - WHEN the user opens the meeting's detail page
 - THEN the audit statement facet does not render any content
 - AND no other facet on the page is affected
-
-@e2e exclude exercised by tests/e2e/spec-coverage/facets-meeting-detail.spec.ts, which asserts `getByTestId('meeting-audit-statements-tab')` has count 0 in gov mode.
 
 ### Requirement: REQ-MDV-013 — Routed incoming documents facet (read-only)
 The Meeting detail page SHALL show a single read-only facet listing every
@@ -285,4 +280,100 @@ affordance.
 - AND the unrouted incoming document does not appear
 - AND no create button is offered on this facet
 
-@e2e exclude tests/e2e/spec-coverage/facets-meeting-detail.spec.ts only exercises this facet's EMPTY state ("No incoming documents routed to this meeting yet."); this scenario's populated-list assertion (two routed documents, one unrouted excluded, no create button) is untested — genuine coverage gap tracked as e2e debt.
+
+### Requirement: REQ-SMP-001 The next step is the one primary button
+
+In the simple structure, the meeting page MUST show one primary button for every state but `closed`: the step that moves the meeting on. The button MUST post to the guarded lifecycle endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The header MUST NOT offer a step a governance domain can switch off. The full structure MUST keep the page as the manifest declares it.
+
+#### Scenario: A convened meeting
+@e2e exclude Read from the built page in simpleMeetingPage.spec.js with the library's own visibility evaluator; the suite has no fixture that holds a meeting in each state.
+- **GIVEN** the simple structure and a meeting whose lifecycle is `scheduled`
+- **WHEN** somebody opens it
+- **THEN** the primary button MUST be Open meeting, and it MUST ask before it opens
+- **AND** Close meeting MUST be under More
+
+#### Scenario: Every step is offered in exactly the states the server allows
+@e2e exclude A comparison with MeetingService's transition table, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** the transition table in `MeetingService`
+- **WHEN** the header actions are read
+- **THEN** convene, open, resume and close MUST each be offered in every state the table allows them from
+- **AND** none MUST be offered in any other state
+
+#### Scenario: Pause and adjourn stay in the Stage block
+@e2e exclude A reading of WorkflowService's domain rules, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** the two edges a governance domain can forbid
+- **WHEN** the header actions are read
+- **THEN** neither pause nor adjourn MUST be among them
+- **AND** the Stage block MUST still be on the page
+
+#### Scenario: A closed meeting
+@e2e exclude Read from the built page in simpleMeetingPage.spec.js.
+- **GIVEN** a meeting whose lifecycle is `closed`
+- **WHEN** somebody opens it
+- **THEN** no step and no what-now card MUST show
+
+#### Scenario: The full structure
+@e2e exclude An equality with the manifest, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** `menu_structure` is `full`
+- **WHEN** the meeting page is built
+- **THEN** it MUST equal the page the manifest declares
+
+### Requirement: REQ-SMP-002 A what-now card lists what the state still needs
+
+A draft, a convened and an open meeting MUST each have a card with a checklist. Each item MUST read a field of the meeting. A card MUST NOT show in a state without a primary button. The quorum item MUST read the field the server refuses on.
+
+#### Scenario: A convened meeting that is ready
+@e2e exclude Resolved with the library's resolveNextStep in simpleMeetingPage.spec.js.
+- **GIVEN** a convened meeting with a published agenda, a sent convocation and a quorum
+- **WHEN** the card is drawn
+- **THEN** all three items MUST be ticked
+
+#### Scenario: A field that does not exist
+@e2e exclude A reading of the schema, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** the checklists, the pill and the side column
+- **WHEN** their fields are compared with the meeting schema
+- **THEN** every field MUST exist
+
+### Requirement: REQ-SMP-003 A step bar shows where the meeting stands
+
+The page MUST show four steps as a bar: draft, convened, in session and closed, with the current one marked in a word and not by colour alone. The bar MUST NOT move a meeting. A paused or adjourned meeting MUST stay on the third step, and the bar MUST say the break in words.
+
+#### Scenario: A paused meeting
+@e2e exclude The model is buildMeetingSteps, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** a meeting whose lifecycle is `paused`
+- **WHEN** the bar is drawn
+- **THEN** Draft and Convened MUST be done, In session current and Closed upcoming
+
+### Requirement: REQ-SMP-004 The page says who takes the next step
+
+The step bar MUST ask the server which steps it offers the reader. When the step the primary button takes is not among them, the bar MUST say that only the chair or the secretary can take the next step. Without an answer the bar MUST say nothing about roles.
+
+#### Scenario: A member opens a convened meeting
+@e2e exclude The decision is nextStepIsOffered, asserted in simpleMeetingPage.spec.js; the refusal itself is MeetingController's and is covered by its own tests.
+- **GIVEN** a convened meeting and a member who is not its chair or secretary
+- **WHEN** the server offers that member no step
+- **THEN** the bar MUST say that only the chair or the secretary can take the next step
+- **AND** pressing Open meeting MUST show the server's refusal, as it does today
+
+#### Scenario: The chair opens a convened meeting
+@e2e exclude The decision is nextStepIsOffered, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** a convened meeting and its chair
+- **WHEN** the server offers `open`
+- **THEN** the bar MUST NOT show that sentence
+
+### Requirement: REQ-SMP-005 The blocks of a meeting sit behind five tabs and More
+
+In the simple structure the twenty-five blocks MUST be behind the tabs Agenda, Participants, Documents, Decisions and Minutes, with the rest under More. Every block the manifest declares MUST be in exactly one tab. The Stage block MUST stay on the page.
+
+#### Scenario: No block is lost
+@e2e exclude A comparison of widget ids, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** the twenty-five widgets the manifest declares
+- **WHEN** the tabs and their sections are read
+- **THEN** each widget MUST be in one tab, and in one only
+
+#### Scenario: A block a tab cannot resolve
+@e2e exclude A reading of widget types against the registry and the library's catalog, asserted in simpleMeetingPage.spec.js.
+- **GIVEN** the blocks in the tabs
+- **WHEN** their types are read
+- **THEN** none MUST be `custom`
+- **AND** each MUST be a library widget, the sections container or a component in the app registry

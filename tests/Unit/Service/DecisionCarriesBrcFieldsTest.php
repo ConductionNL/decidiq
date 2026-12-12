@@ -13,16 +13,15 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/the-decision-carries-the-brc-besluit-fields/specs/decision-management/spec.md#requirement-the-decision-carries-the-brc-besluit-fields-req-dm-040
+ * @spec openspec/specs/decision-management/spec.md#requirement-the-decision-carries-the-brc-besluit-fields-req-dm-040
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
-use OCA\Decidiq\Service\SettingsService;
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * Asserts on the MERGED register, not on the fragment.
@@ -52,6 +51,7 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 		'publicationDate',
 		'responsibleOrganisation',
 		'governingBody',
+		'besluittype',
 	];
 
 	/**
@@ -68,9 +68,6 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 		);
 		$this->assertIsArray($base, 'the register JSON must parse');
 
-		$merge = new ReflectionMethod(SettingsService::class, 'deepMergeConfig');
-		$merge->setAccessible(true);
-
 		$fragments = glob($root.'/lib/Settings/register.d/*.json');
 		$this->assertNotEmpty($fragments, 'there must be fragments to merge');
 
@@ -78,7 +75,7 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 		foreach ($fragments as $fragment) {
 			$overlay = json_decode((string)file_get_contents($fragment), true);
 			$this->assertIsArray($overlay, basename($fragment).' must parse');
-			$base = $merge->invoke(null, $base, $overlay);
+			$base = RegisterFragmentMerger::deepMerge(base: $base, overlay: $overlay);
 		}
 
 		return $base;
@@ -188,5 +185,24 @@ final class DecisionCarriesBrcFieldsTest extends TestCase {
 		}
 
 	}//end testTheExistingDateFieldsSurvive()
+
+	/**
+	 * The merged Decision names the governance body that decides it, as a
+	 * reference to a governance-body (a uuid), which the context resolver reads
+	 * to resolve the decision's domain.
+	 *
+	 * @spec openspec/specs/decidesk-decision-events/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheMergedDecisionNamesItsGovernanceBody(): void {
+		$properties = $this->mergedRegister()['components']['schemas']['Decision']['properties'];
+
+		$this->assertArrayHasKey(key: 'governanceBody', array: $properties);
+		$this->assertSame(expected: 'string', actual: $properties['governanceBody']['type']);
+		$this->assertSame(expected: 'uuid', actual: $properties['governanceBody']['format']);
+		$this->assertSame(expected: 'governance-body', actual: $properties['governanceBody']['$ref']);
+
+	}//end testTheMergedDecisionNamesItsGovernanceBody()
 
 }//end class

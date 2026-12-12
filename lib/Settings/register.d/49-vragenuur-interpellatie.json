@@ -7,8 +7,8 @@
       "MondelingeVraag": {
         "slug": "mondelinge-vraag",
         "icon": "CommentQuestionOutline",
-        "version": "0.1.0",
-        "title": "MondelingeVraag",
+        "version": "0.1.1",
+        "title": "Oral question",
         "description": "An oral question (mondelinge vraag) for the vragenuur: a raadslid submits a question to a portefeuillehouder before a per-body configurable deadline (VragenuurConfiguratie), the chair/griffier admits or rejects it, admitted questions are scheduled into the vragenuur AgendaItem of the target meeting, and the spoken answer is recorded with optional follow-ups, a Toezegging in the sibling toezeggingen register (vervolgToezegging) or a follow-up written question (vervolgSchriftelijkeVraag). Implements the vragenrecht side of Gemeentewet art. 155 / the local Reglement van Orde; complements SchriftelijkeVraag (fractievoorzitter-fractie-koppeling) with bidirectional escalation via bronSchriftelijkeVraag. AUTHORITY (design D3): raadsleden create; only griffie/chair transition admission, scheduling and answering, enforced by OR RBAC groups plus per-object guards on the imperative OralQuestionService action endpoints (not declared in this fragment; the read/write RBAC group dialect is not established in decidesk's register fragments today, so authority is documented here and carried by the action endpoints). NUMBERING + DEADLINE (design D3): vraagNummer (MV-{jaar}-{volgnummer}, per body per year) and the submission deadline (targetMeeting.start − indieningstermijnUren, griffier override) are computed imperatively by OralQuestionService, sequence allocation and cross-object datetime comparison are not expressible as a dialect. PUBLICATION (design D4): the live object is NEVER public (rejection reasons and pre-decision context must not publish raw); public exposure runs exclusively through the derived allow-list PublicationPayload (public-publication), so this schema declares no public read predicate.",
         "type": "object",
         "x-schema-org": "schema:Question",
@@ -102,8 +102,8 @@
               }
             ],
             "subject": {
-              "nl": "Mondelinge vraag ingediend: {{vraagNummer}} — {{onderwerp}}",
-              "en": "Oral question submitted: {{vraagNummer}} — {{onderwerp}}"
+              "nl": "Mondelinge vraag ingediend: {{questionNumber}} — {{subject}}",
+              "en": "Oral question submitted: {{questionNumber}} — {{subject}}"
             },
             "_note": "Submission confirmation to the indiener and the griffie group (REQ-VRI-007). Declarative created-trigger (ADR-031); gate-18 hard-fails imperative dispatch. Recipients resolve via object-acl (read) + the decidesk-members group, never kind:field on the indiener Person reference (per decidesk-notifications recipient rules — no recipient kind targets a Person reference directly)."
           },
@@ -134,8 +134,8 @@
               }
             ],
             "subject": {
-              "nl": "Mondelinge vraag toegelaten: {{vraagNummer}} — {{onderwerp}}",
-              "en": "Oral question admitted: {{vraagNummer}} — {{onderwerp}}"
+              "nl": "Mondelinge vraag toegelaten: {{questionNumber}} — {{subject}}",
+              "en": "Oral question admitted: {{questionNumber}} — {{subject}}"
             },
             "_note": "Admission notification to the indiener and portefeuillehouder (REQ-VRI-007). updated-trigger filtered on lifecycle toegelaten."
           },
@@ -166,8 +166,8 @@
               }
             ],
             "subject": {
-              "nl": "Mondelinge vraag afgewezen: {{vraagNummer}} — {{afwijzingsReden}}",
-              "en": "Oral question rejected: {{vraagNummer}} — {{afwijzingsReden}}"
+              "nl": "Mondelinge vraag afgewezen: {{questionNumber}} — {{rejectionReason}}",
+              "en": "Oral question rejected: {{questionNumber}} — {{rejectionReason}}"
             },
             "_note": "Rejection notification to the indiener including the afwijzingsReden (REQ-VRI-007). updated-trigger filtered on lifecycle afgewezen."
           },
@@ -198,8 +198,8 @@
               }
             ],
             "subject": {
-              "nl": "Mondelinge vraag ingepland voor het vragenuur: {{vraagNummer}} — {{onderwerp}}",
-              "en": "Oral question scheduled for the question hour: {{vraagNummer}} — {{onderwerp}}"
+              "nl": "Mondelinge vraag ingepland voor het vragenuur: {{questionNumber}} — {{subject}}",
+              "en": "Oral question scheduled for the question hour: {{questionNumber}} — {{subject}}"
             }
           }
         },
@@ -418,8 +418,8 @@
               }
             ],
             "subject": {
-              "nl": "Interpellatieverzoek ingediend: {{verzoekNummer}} — {{onderwerp}}",
-              "en": "Interpellation request submitted: {{verzoekNummer}} — {{onderwerp}}"
+              "nl": "Interpellatieverzoek ingediend: {{requestNumber}} — {{subject}}",
+              "en": "Interpellation request submitted: {{requestNumber}} — {{subject}}"
             },
             "_note": "Submission confirmation to the verzoeker and the griffie group (REQ-VRI-014). Declarative created-trigger (ADR-031); gate-18 hard-fails imperative dispatch. Recipients via object-acl (read) + decidesk-members group, never kind:field on the verzoeker Person reference."
           },
@@ -450,8 +450,8 @@
               }
             ],
             "subject": {
-              "nl": "Interpellatieverzoek toegelaten: {{verzoekNummer}} — {{onderwerp}}",
-              "en": "Interpellation request admitted: {{verzoekNummer}} — {{onderwerp}}"
+              "nl": "Interpellatieverzoek toegelaten: {{requestNumber}} — {{subject}}",
+              "en": "Interpellation request admitted: {{requestNumber}} — {{subject}}"
             },
             "_note": "Admission-decision notification to the verzoeker and portefeuillehouder (REQ-VRI-014). updated-trigger filtered on lifecycle toegelaten."
           },
@@ -482,8 +482,8 @@
               }
             ],
             "subject": {
-              "nl": "Interpellatieverzoek afgewezen: {{verzoekNummer}} — {{afwijzingsReden}}",
-              "en": "Interpellation request rejected: {{verzoekNummer}} — {{afwijzingsReden}}"
+              "nl": "Interpellatieverzoek afgewezen: {{requestNumber}} — {{rejectionReason}}",
+              "en": "Interpellation request rejected: {{requestNumber}} — {{rejectionReason}}"
             },
             "_note": "Rejection notification to the verzoeker including the afwijzingsReden (REQ-VRI-014). updated-trigger filtered on lifecycle afgewezen."
           },
@@ -514,8 +514,8 @@
               }
             ],
             "subject": {
-              "nl": "Interpellatie geagendeerd: {{verzoekNummer}} — {{onderwerp}}",
-              "en": "Interpellation scheduled: {{verzoekNummer}} — {{onderwerp}}"
+              "nl": "Interpellatie geagendeerd: {{requestNumber}} — {{subject}}",
+              "en": "Interpellation scheduled: {{requestNumber}} — {{subject}}"
             },
             "_note": "Scheduling notification to the verzoeker and portefeuillehouder (REQ-VRI-014). updated-trigger filtered on lifecycle geagendeerd."
           }
@@ -645,8 +645,8 @@
       "VragenuurConfiguratie": {
         "slug": "vragenuur-configuratie",
         "icon": "CogOutline",
-        "version": "0.1.0",
-        "title": "VragenuurConfiguratie",
+        "version": "0.1.1",
+        "title": "Question hour configuration",
         "description": "Per-governance-body vragenuur/interpellatie settings: at most one object per body, carrying the oral-question submission deadline (indieningstermijnUren) and the interpellation support threshold (interpellatieSteunDrempelType/-Waarde per Reglement van Orde). Modelled as its own schema rather than properties on GovernanceBody (design D2) so this change stays ADDED-only, does not race sibling changes touching GovernanceBody, and a body with no vragenuur simply has no configuratie object (threshold display degrades gracefully). Internal configuration: never published.",
         "type": "object",
         "x-schema-org": "schema:StructuredValue",

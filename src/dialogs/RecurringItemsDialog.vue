@@ -11,7 +11,7 @@
  @spec openspec/specs/agenda-management/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add recurring items')"
 		data-testid="recurring-items-dialog"
 		@closing="$emit('close')">
@@ -51,16 +51,17 @@
 				{{ t('decidiq', 'Add selected') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
 export default {
 	name: 'RecurringItemsDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog },
 
 	props: {
 		/** Recurring agenda items available for selection */

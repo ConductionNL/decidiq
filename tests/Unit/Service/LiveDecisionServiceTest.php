@@ -117,7 +117,7 @@ class LiveDecisionServiceTest extends TestCase {
 			'outcome' => 'adopted',
 		];
 
-		$result = $this->makeService($mockObjectService)->recordDecision('meeting-1', $decisionData, 'user-1');
+		$result = $this->makeService($mockObjectService)->recordDecision('meeting-1', $decisionData);
 
 		$this->assertEquals('council-decision-1', $result);
 	}
@@ -153,8 +153,26 @@ class LiveDecisionServiceTest extends TestCase {
 
 		$this->expectException(\Exception::class);
 		$this->expectExceptionCode(409);
+		$this->expectExceptionMessage(message: 'A decision can only be recorded while the meeting is in session.');
 
-		$this->makeService($mockObjectService)->recordDecision('meeting-1', $decisionData, 'user-1');
+		$this->makeService($mockObjectService)->recordDecision('meeting-1', $decisionData);
+	}
+
+	/**
+	 * An unknown meeting is refused with the catalogue sentence, without its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.2
+	 */
+	public function testRecordDecisionUnknownMeetingNamesNoId(): void {
+		$mockObjectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mockObjectService->method('find')->willReturn(null);
+
+		$this->expectException(exception: \OCA\Decidiq\Exception\MissingObjectException::class);
+		$this->expectExceptionMessage(message: 'Meeting not found.');
+
+		$this->makeService(objectService: $mockObjectService)->recordDecision('ghost-42', ['title' => 't', 'text' => 'x', 'outcome' => 'adopted']);
 	}
 
 }

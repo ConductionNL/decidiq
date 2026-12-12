@@ -12,10 +12,10 @@
  secretary takes minutes, member votes) is enforced by the backend
  services that consume the role field.
 
- @spec openspec/changes/model-debt-cleanup-code/specs/admin-settings/spec.md
+ @spec openspec/specs/admin-settings/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Change role')"
 		size="small"
 		data-testid="member-role-dialog"
@@ -50,20 +50,22 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import {
 	buildMembershipPayload,
 	ensureRelationType,
 } from '../components/tabs/useRelationStore.js'
 import { MEMBER_ROLES } from '../utils/memberImport.js'
+import { saveOrThrow } from '../utils/saveOrThrow.js'
 
 export default {
 	name: 'MemberRoleDialog',
-	components: { NcButton, NcDialog, NcSelect },
+	components: { NcButton, CnDialog, NcSelect },
 	props: {
 		/** The joined membership row (body member) whose role is being changed. */
 		member: { type: Object, required: true },
@@ -113,7 +115,7 @@ export default {
 		 * Persist the selected role onto the Membership (not a Participant).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/model-debt-cleanup-code/specs/admin-settings/spec.md
+		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		async save() {
 			if (!this.selectedRole) {
@@ -123,7 +125,8 @@ export default {
 			this.error = ''
 			try {
 				const store = ensureRelationType('membership')
-				await store.saveObject(
+				await saveOrThrow(
+					store,
 					'membership',
 					buildMembershipPayload({
 						id: this.member.id,
@@ -132,6 +135,10 @@ export default {
 						role: this.selectedRole.id,
 						party: this.member.party,
 						votingWeight: this.member.votingWeight,
+						// Keep the term and faction: the save replaces the object.
+						startDate: this.member.startDate || '',
+						endDate: this.member.endDate || '',
+						faction: this.member.faction || '',
 					}),
 				)
 				this.$emit('saved')

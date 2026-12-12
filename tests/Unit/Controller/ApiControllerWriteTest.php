@@ -26,6 +26,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Contract tests for the ONE writable resource on the cross-app REST surface.
@@ -86,7 +87,10 @@ class ApiControllerWriteTest extends TestCase {
 			 *
 			 * @return array<string, mixed> The stored object.
 			 */
-			public function saveObject(array $object, string $register, string $schema, ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saves[] = ['object' => $object, 'schema' => $schema, 'uuid' => $uuid];
 
 				return ($object + ['id' => ($uuid ?? 'new-uuid')]);
@@ -245,6 +249,41 @@ class ApiControllerWriteTest extends TestCase {
 				sprintf('"%s" is writable but has no schema mapping; write() would fail on a missing key.', $slug)
 			);
 		}
+	}
+
+	/**
+	 * OpenRegister's RBAC refusing the acting user answers 403 with its
+	 * message, not 400 as if the request were malformed.
+	 *
+	 * @return void
+	 */
+	public function testARbacRefusalIs403(): void {
+		$this->signIn();
+		$this->request->method('getParams')->willReturn(['name' => 'Hijacked', 'bodyType' => 'legislative', 'domain' => 'x']);
+		$refusing = new class {
+			/**
+			 * The PermissionHandler's refusal.
+			 *
+			 * @return array<string, mixed> Never.
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				throw new \OCA\OpenRegister\Exception\NotAuthorizedException("User 'u' does not have permission to 'update' objects in schema 'GovernanceBody'");
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($refusing);
+		$controller = new ApiController(
+			$this->request,
+			$this->userSession,
+			$this->createMock(IConfig::class),
+			$container,
+			$this->createMock(LoggerInterface::class),
+		);
+
+		$response = $controller->update(resource: 'governance-bodies', id: 'gb-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertStringContainsString('does not have permission', $response->getData()['message']);
 	}
 
 	/**

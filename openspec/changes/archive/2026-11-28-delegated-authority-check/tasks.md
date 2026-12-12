@@ -1,0 +1,12 @@
+# Tasks: delegated-authority-check
+
+- [x] 1. Add `delegateUser`, `delegateGroup` and `acts` to `bevoegdheidstoedeling`; bump schema and register versions
+  - spec_ref: `specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-009-another-app-can-ask-whether-an-account-holds-an-authority-for-an-act`
+  - files: `lib/Settings/register.d/54-delegatie-mandaatregister.json`, `lib/Settings/decidesk_register.json`
+- [x] 2. `Service/DelegatedAuthorityCheck` with unit tests on a neutral fixture act, rows validated against the merged schema
+  - files: `lib/Service/DelegatedAuthorityCheck.php`, `tests/Unit/Service/DelegatedAuthorityCheckTest.php`
+  - Fixed 27 Nov 2026 (found by the delegatie-mandaatregister code review): the rename to `authority-delegation` (fragment 86) did not declare `delegateUser`, `delegateGroup` and `acts`, so the copy dropped them, and the check, `MandateDirectory` and `DecisionAuthority` still read the retired `bevoegdheidstoedeling`, which no longer follows a withdrawal recorded on the copy. Fragment `140-delegation-account-fields.json` declares the three fields on `authority-delegation`; the three services read through `AuthorityDelegationRows`, which answers from `authority-delegation` and finds a pre-rename id through the copy's `migratedFromObject`; the rename repair step now carries those fields onto a copy made before they were declared, never replacing a value the copy holds. Tests: `AuthorityDelegationRowsTest`, `MigrateTheLastTwoDutchNamesTest` (+3), `DelegatedAuthorityCheckTest` and `ParaferingRouteRuntimeTest` now on `authority-delegation`.
+- [x] 3. Mandate matrix CSV import through OpenRegister's import preview (C23)
+  - spec_ref: `specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-010-a-mandate-matrix-is-imported-as-delegations-checked-first`
+  - files: `src/manifest.d/delegatie-mandaatregister.json`, `tests/Unit/Settings/AuthorityDelegationRegisterTest.php`
+  - Built 28 Nov 2026 as configuration only: the delegations index sets `importTemplate`, `importMapping` and `importCheckFirst`, so the shared import dialog offers OpenRegister's empty template for `authority-delegation`, maps each column of the organisation's matrix to a field or leaves it out, and checks the file first with `dryRun`. Test: `AuthorityDelegationRegisterTest::testAMandateMatrixIsImportedThroughTheCheckedImport`. The account requirement is renumbered REQ-DMR-009, because the main spec already holds a REQ-DMR-008 (the ondermandaat chain widget). Left for the live pass: importing a real matrix file on an instance.

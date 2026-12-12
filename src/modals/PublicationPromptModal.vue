@@ -11,7 +11,7 @@
  @spec openspec/specs/public-publication/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Publish this decision?')"
 		data-testid="publication-prompt-modal"
 		@closing="$emit('dismiss')">
@@ -38,14 +38,15 @@
 				{{ t('decidiq', 'Not now') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'PublicationPromptModal',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 }
 </script>

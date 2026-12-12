@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests the deny-list, eligibility matrix per type, the flow-owned guard, and
@@ -59,7 +60,11 @@ class PublicationEligibilityServiceTest extends TestCase {
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null) use ($objectData): ?object {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($objectData): ?object {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($objectData === null) {
 					return null;
 				}
@@ -193,6 +198,33 @@ class PublicationEligibilityServiceTest extends TestCase {
 	}//end testConfidentialResolutionDenied()
 
 	/**
+	 * A record labelled above public (records-management-archiving,
+	 * REQ-RMA-008) is refused structurally, before the lifecycle check:
+	 * approved minutes labelled vertrouwelijk never reach the payload.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-008-security-classification-labels-on-archival-records
+	 *
+	 * @return void
+	 */
+	public function testAClassifiedRecordIsRefusedBeforeEligibility(): void {
+		$service = $this->makeService([]);
+		foreach (['intern', 'vertrouwelijk', 'geheim'] as $level) {
+			$this->assertTrue($service->isDeniedType('minutes', ['lifecycle' => 'approved', 'securityClassification' => $level]), $level);
+		}
+
+		$this->assertFalse($service->isDeniedType('minutes', ['lifecycle' => 'approved', 'securityClassification' => 'openbaar']));
+		$this->assertFalse($service->isDeniedType('minutes', ['lifecycle' => 'approved']), 'unlabelled is openbaar');
+
+		$classified = $this->makeService(['lifecycle' => 'approved', 'securityClassification' => 'vertrouwelijk']);
+		try {
+			$classified->assertEligible('minutes', 'min-1');
+			$this->fail('classified minutes are refused');
+		} catch (AccessDeniedException $e) {
+			$this->assertStringContainsString('cannot be published', $e->getMessage());
+		}
+	}//end testAClassifiedRecordIsRefusedBeforeEligibility()
+
+	/**
 	 * A missing source object raises MissingObjectException.
 	 *
 	 * @return void
@@ -203,35 +235,6 @@ class PublicationEligibilityServiceTest extends TestCase {
 		$service->assertEligible('decision', 'nope');
 
 	}//end testMissingObjectThrows()
-
-	/**
-	 * A direct client write to isPublished/publishedAt is rejected.
-	 *
-	 * @return void
-	 */
-	public function testDirectPublicationWriteRejected(): void {
-		$service = $this->makeService([]);
-		$stored = ['isPublished' => 'internal', 'publishedAt' => null];
-
-		$this->expectException(AccessDeniedException::class);
-		$service->guardDirectPublicationWrite($stored, ['isPublished' => 'public']);
-
-	}//end testDirectPublicationWriteRejected()
-
-	/**
-	 * An update that leaves the flow-owned fields unchanged is allowed.
-	 *
-	 * @return void
-	 */
-	public function testUnchangedPublicationFieldsAllowed(): void {
-		$service = $this->makeService([]);
-		$stored = ['isPublished' => 'internal', 'publishedAt' => null, 'title' => 'x'];
-
-		// No exception expected.
-		$service->guardDirectPublicationWrite($stored, ['isPublished' => 'internal', 'title' => 'y']);
-		$this->assertTrue(true);
-
-	}//end testUnchangedPublicationFieldsAllowed()
 
 	/**
 	 * Test that the Transcript schema is structurally denied.

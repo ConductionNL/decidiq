@@ -21,6 +21,8 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\VotingBehaviourController;
 use OCA\Decidiq\Service\VotingBehaviourService;
+use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
+use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
@@ -112,6 +114,9 @@ class VotingBehaviourControllerTest extends TestCase {
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
 			objectService: $this->objectService,
+			// A MIGRATED instance, which is what these tests always assumed without
+			// saying so. RegisterSlugResolutionTest tells the two states apart.
+			slugResolver: new FakeSlugResolver(['decidiq']),
 		);
 
 	}//end setUp()
@@ -154,6 +159,9 @@ class VotingBehaviourControllerTest extends TestCase {
 			userSession: $unauthSession,
 			groupManager: $this->groupManager,
 			objectService: $this->objectService,
+			// A MIGRATED instance, which is what these tests always assumed without
+			// saying so. RegisterSlugResolutionTest tells the two states apart.
+			slugResolver: new FakeSlugResolver(['decidiq']),
 		);
 
 		$this->behaviourService->expects($this->never())->method('getStats');
@@ -232,7 +240,19 @@ class VotingBehaviourControllerTest extends TestCase {
 		// Participant UUID resolves to the calling user.
 		$this->objectService->expects($this->once())
 			->method('find')
-			->with($participantUuid, [], false, 'decidesk', 'participant')
+			// The RESOLVED slug, not a literal. This read 'decidesk' and passed
+			// for as long as the controller pinned the same word, which is what
+			// an assertion that copies the implementation buys you: it agreed
+			// with the code and with no instance the code ran on. The controller
+			// is built here with a migrated instance, so this is now the
+			// assertion that reddens if the resolution is dropped.
+			->with(...LegacyObjectArgs::with(method: 'find', expected: [
+				'id' => $participantUuid,
+				'_extend' => [],
+				'files' => false,
+				'register' => 'decidiq',
+				'schema' => 'participant',
+			]))
 			->willReturn($this->makeParticipantEntity('user-1'));
 
 		$expectedStats = [
@@ -293,6 +313,28 @@ class VotingBehaviourControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $result->getStatus());
 
 	}//end testGetStatsAdminCanAccessOtherParticipantStats()
+
+	/**
+	 * getStats() answers 400 with the service's message when it refuses an argument.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsInvalidArgumentReturns400(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(true);
+		$this->objectService->method('find')->willReturn(null);
+
+		$this->behaviourService
+			->expects($this->once())
+			->method('getStats')
+			->with(participantId: 'p-9', governanceBodyId: 'gb1')
+			->willThrowException(new \InvalidArgumentException('governanceBodyId is not a body'));
+
+		$result = $this->controller->getStats(participantId: 'p-9', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		self::assertSame(['message' => 'governanceBodyId is not a body'], $result->getData());
+
+	}//end testGetStatsInvalidArgumentReturns400()
 
 	/**
 	 * getStats() returns 403 when participant UUID cannot be resolved and caller is not admin.

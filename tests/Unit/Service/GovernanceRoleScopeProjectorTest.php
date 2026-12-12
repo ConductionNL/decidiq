@@ -156,13 +156,169 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 	}//end testReconcileFromMemberRow()
 
 	/**
+	 * A scope nobody holds has no group; the scope somebody holds has one.
+	 *
+	 * @return void
+	 */
+	public function testAScopeNobodyHoldsHasNoGroup(): void {
+		$projector = $this->makeProjector(
+			[['role' => 'secretary', 'nextcloudUserId' => 'bob', 'governanceBody' => 'body-1']]
+		);
+
+		$projector->reconcileBody('body-1');
+
+		$this->assertArrayNotHasKey('decidesk:body:body-1:chair', $this->groups);
+		$this->assertSame(['bob' => true], $this->groups['decidesk:body:body-1:signatory']);
+	}//end testAScopeNobodyHoldsHasNoGroup()
+
+	/**
+	 * A scope whose last holder goes loses its group.
+	 *
+	 * @return void
+	 */
+	public function testTheLastHolderLeavingDeletesTheGroup(): void {
+		$this->groups['decidesk:body:body-1:chair']     = ['alice' => true];
+		$this->groups['decidesk:body:body-1:signatory'] = ['alice' => true];
+
+		$this->makeProjector([])->reconcileBody('body-1');
+
+		$this->assertSame([], $this->groups);
+	}//end testTheLastHolderLeavingDeletesTheGroup()
+
+	/**
+	 * Removing a body deletes its two groups and leaves another body's alone.
+	 *
+	 * @return void
+	 */
+	public function testRemovingABodyDeletesItsGroupsOnly(): void {
+		$this->groups['decidesk:body:body-1:chair']     = ['alice' => true];
+		$this->groups['decidesk:body:body-1:signatory'] = ['alice' => true, 'bob' => true];
+		$this->groups['decidesk:body:body-2:chair']     = ['carol' => true];
+
+		$this->makeProjector([])->removeBody('body-1');
+
+		$this->assertSame(['decidesk:body:body-2:chair' => ['carol' => true]], $this->groups);
+	}//end testRemovingABodyDeletesItsGroupsOnly()
+
+	/**
+	 * Removing a body without an id touches no group.
+	 *
+	 * @return void
+	 */
+	public function testRemovingAnEmptyBodyIdIsNoOp(): void {
+		$this->groups['decidesk:body:body-1:chair'] = ['alice' => true];
+		$this->groups['decidesk:body::chair']       = ['bob' => true];
+
+		$this->makeProjector([])->removeBody('');
+
+		$this->assertSame(['decidesk:body:body-1:chair' => ['alice' => true], 'decidesk:body::chair' => ['bob' => true]], $this->groups);
+	}//end testRemovingAnEmptyBodyIdIsNoOp()
+
+	/**
+	 * A row naming no body reconciles nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMemberRowWithoutBodyReconcilesNothing(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects($this->never())->method('findAll');
+
+		$this->makeProjector([], $objectService)->reconcileFromMemberRow(['role' => 'chair', 'nextcloudUserId' => 'alice']);
+
+		$this->assertSame([], $this->groups);
+	}//end testAMemberRowWithoutBodyReconcilesNothing()
+
+	/**
+	 * A failing read leaves the scopes as they were and logs a warning.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadLeavesScopesUnchanged(): void {
+		$this->groups['decidesk:body:body-1:chair'] = ['alice' => true];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('db down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'GovernanceRoleScopeProjector::reconcileBody failed; scopes left unchanged (deny-biased)',
+			['exception' => 'db down', 'bodyId' => 'body-1']
+		);
+
+		$this->makeProjector([], $objectService, $logger)->reconcileBody('body-1');
+
+		$this->assertSame(['decidesk:body:body-1:chair' => ['alice' => true]], $this->groups);
+	}//end testAFailingReadLeavesScopesUnchanged()
+
+	/**
+	 * The backfill reconciles every governance body with an id, from either id shape.
+	 *
+	 * @return void
+	 */
+	public function testReconcileAllReconcilesEveryBody(): void {
+		$schemas = [];
+		$rows    = [
+			'governance-body' => [['id' => 'body-1'], ['@self' => ['id' => 'body-2']], ['name' => 'no id']],
+			'participant' => [
+				['role' => 'chair', 'nextcloudUserId' => 'alice', 'governanceBody' => 'body-1'],
+				['role' => 'secretary', 'nextcloudUserId' => 'bob', 'governanceBody' => 'body-2'],
+			],
+		];
+		$current = '';
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setSchema')->willReturnCallback(
+			function (string $schema) use (&$current, &$schemas, &$objectService): ObjectServiceInterface {
+				$current   = $schema;
+				$schemas[] = $schema;
+				return $objectService;
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			function () use (&$current, $rows): array {
+				$entities = [];
+				foreach (($rows[$current] ?? []) as $row) {
+					$entity = $this->createMock(ObjectEntity::class);
+					$entity->method('jsonSerialize')->willReturn($row);
+					$entities[] = $entity;
+				}
+
+				return $entities;
+			}
+		);
+
+		$count = $this->makeProjector([], $objectService)->reconcileAll();
+
+		$this->assertSame(2, $count);
+		$this->assertSame('governance-body', $schemas[0]);
+		$this->assertSame(['alice' => true], $this->groups['decidesk:body:body-1:chair']);
+		$this->assertSame(['bob' => true], $this->groups['decidesk:body:body-2:signatory']);
+		$this->assertArrayNotHasKey('decidesk:body:body-2:chair', $this->groups);
+	}//end testReconcileAllReconcilesEveryBody()
+
+	/**
 	 * Build a projector whose ObjectService returns the given participant rows.
 	 *
-	 * @param array<int, array<string, mixed>> $participants Participant rows
+	 * @param array<int, array<string, mixed>> $participants  Participant rows
+	 * @param ObjectServiceInterface|null      $objectService Object service to use instead of one over the rows
+	 * @param LoggerInterface|null             $logger        Logger for the projector
 	 *
 	 * @return GovernanceRoleScopeProjector
 	 */
-	private function makeProjector(array $participants): GovernanceRoleScopeProjector {
+	private function makeProjector(
+		array $participants,
+		?ObjectServiceInterface $objectService = null,
+		?LoggerInterface $logger = null,
+	): GovernanceRoleScopeProjector {
+		$objectService ??= $this->participantService(participants: $participants);
+		return $this->projectorOver(objectService: $objectService, logger: $logger);
+	}//end makeProjector()
+
+	/**
+	 * An ObjectService whose findAll returns the given participant rows.
+	 *
+	 * @param array<int, array<string, mixed>> $participants Participant rows
+	 *
+	 * @return ObjectServiceInterface
+	 */
+	private function participantService(array $participants): ObjectServiceInterface {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('setRegister');
 		$objectService->method('setSchema');
@@ -179,6 +335,18 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 			}
 		);
 
+		return $objectService;
+	}//end participantService()
+
+	/**
+	 * Build a projector over an ObjectService and the recorded groups.
+	 *
+	 * @param ObjectServiceInterface $objectService The object service
+	 * @param LoggerInterface|null   $logger        Logger for the projector
+	 *
+	 * @return GovernanceRoleScopeProjector
+	 */
+	private function projectorOver(ObjectServiceInterface $objectService, ?LoggerInterface $logger = null): GovernanceRoleScopeProjector {
 		// A user manager that resolves any uid to a stub IUser with that UID.
 		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
@@ -201,13 +369,13 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 			}
 		);
 		$groupManager->method('get')->willReturnCallback(
-			fn (string $gid): IGroup => $this->makeGroup($gid)
+			fn (string $gid): ?IGroup => isset($this->groups[$gid]) === true ? $this->makeGroup($gid) : null
 		);
 
 		return new GovernanceRoleScopeProjector(
 			$groupManager,
 			$userManager,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 			new GovernanceScopeGuard(
 				$groupManager,
 				$this->createMock(LoggerInterface::class),
@@ -215,7 +383,7 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 			),
 			objectService: $objectService,
 		);
-	}//end makeProjector()
+	}//end projectorOver()
 
 	/**
 	 * Build an IGroup double backed by the shared $this->groups membership map.
@@ -250,6 +418,12 @@ class GovernanceRoleScopeProjectorTest extends TestCase {
 		$group->method('removeUser')->willReturnCallback(
 			function (IUser $user) use ($gid): void {
 				unset($this->groups[$gid][$user->getUID()]);
+			}
+		);
+		$group->method('delete')->willReturnCallback(
+			function () use ($gid): bool {
+				unset($this->groups[$gid]);
+				return true;
 			}
 		);
 

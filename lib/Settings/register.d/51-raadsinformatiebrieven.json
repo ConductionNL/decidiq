@@ -68,8 +68,8 @@
               }
             ],
             "subject": {
-              "nl": "Nieuwe raadsinformatiebrief: {{number}} — {{onderwerp}}",
-              "en": "New council information letter: {{number}} — {{onderwerp}}"
+              "nl": "Nieuwe raadsinformatiebrief: {{number}} — {{subject}}",
+              "en": "New council information letter: {{number}} — {{subject}}"
             },
             "_note": "New-RIB notification to the council members of the directed-to governance body (REQ-RIB-008). Declarative created-trigger (ADR-031); gate-18 hard-fails imperative dispatch. Recipients resolve via object-acl (read) + the decidesk-members group, never kind:field on the portefeuillehouder/Person reference (per decidesk-notifications recipient rules). No bespoke notification BackgroundJob."
           }
@@ -82,7 +82,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ]
@@ -220,8 +221,8 @@
       "TechnischeVraag": {
         "slug": "technische-vraag",
         "icon": "CommentQuestionOutline",
-        "version": "0.1.0",
-        "title": "TechnischeVraag",
+        "version": "0.1.1",
+        "title": "Technical question",
         "description": "A technische vraag: a short informational Q&A entry scoped to one raadsinformatiebrief, a brief question from a council member and the organisation's answer, rendered as a thread on the RIB detail. A technische vraag is explicitly NOT the formal art. 33 schriftelijke-vragen instrument (the planned SchriftelijkeVraag of fractievoorzitter-fractie-koppeling owns that): it carries NO answer deadlines/termijnbewaking, NO college-workflow states, and NO fractie-quorum machinery, and it is never auto-converted, escalation is a manual re-filing once SchriftelijkeVraag lands. CONSTRAINT (design D4): only publishable fields by construction (council members are public officeholders); an answered question is anonymously readable through the compound published-predicate (publicationDate <= $now AND lifecycle = beantwoord), so an unanswered question is never exposed even if its predicate is set prematurely.",
         "type": "object",
         "x-schema-org": "schema:Question",
@@ -259,7 +260,8 @@
                   "$lte": "$now"
                 },
                 "lifecycle": "answered"
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ]

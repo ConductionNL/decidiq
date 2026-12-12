@@ -25,14 +25,14 @@
  * here: past-cycle coexistence, template question shape, default-template
  * seed presence, and the one-mode-adaptive-entity claim.
  *
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#a-body-opens-an-evaluation-cycle
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#a-response-cannot-be-traced-to-its-author
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#completion-is-tracked-without-de-anonymising
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#scores-are-computed-on-close
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#small-body-breakdown-is-suppressed
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#results-render-via-the-analytics-leaf
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#publishing-exposes-only-the-aggregate
- * @e2e openspec/changes/board-self-evaluation/specs/board-self-evaluation/spec.md#lifecycle-gating-is-or-rbac-not-app-local
+ * @e2e board-self-evaluation::a-body-opens-an-evaluation-cycle
+ * @e2e board-self-evaluation::a-response-cannot-be-traced-to-its-author
+ * @e2e board-self-evaluation::completion-is-tracked-without-de-anonymising
+ * @e2e board-self-evaluation::scores-are-computed-on-close
+ * @e2e board-self-evaluation::small-body-breakdown-is-suppressed
+ * @e2e board-self-evaluation::results-render-via-the-analytics-leaf
+ * @e2e board-self-evaluation::publishing-exposes-only-the-aggregate
+ * @e2e board-self-evaluation::lifecycle-gating-is-or-rbac-not-app-local
  */
 import type { SeedLedger } from './governance-fixture.ts'
 

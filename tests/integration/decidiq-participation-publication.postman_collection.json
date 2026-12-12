@@ -5,14 +5,38 @@
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://localhost:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "register", "value": "decidiq" },
-		{ "key": "budgetId", "value": "" },
-		{ "key": "proposalId", "value": "" },
-		{ "key": "votingDeadline", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "register",
+			"value": "decidiq"
+		},
+		{
+			"key": "budgetId",
+			"value": ""
+		},
+		{
+			"key": "proposalId",
+			"value": ""
+		},
+		{
+			"key": "votingDeadline",
+			"value": ""
+		}
 	],
 	"item": [
 		{
@@ -40,6 +64,15 @@
 							"  const v = pm.collectionVariables.get('votingDeadline');",
 							"  pm.expect(v, 'votingDeadline').to.be.a('string').and.to.have.length.above(0);",
 							"  pm.expect(new Date(v).getTime()).to.be.above(Date.now());",
+							"});",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 200) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b[\"baseUrl\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"openregister\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"version\"]).to.be.a(\"string\");",
 							"});"
 						]
 					}
@@ -49,19 +82,41 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "GET",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/health",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "health"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"health"
+					]
 				}
 			}
 		},
@@ -86,15 +141,32 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"body": {
 					"mode": "raw",
@@ -102,8 +174,18 @@
 				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participatory-budget",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "openregister", "api", "objects", "{{register}}", "participatory-budget"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"participatory-budget"
+					]
 				}
 			}
 		},
@@ -132,15 +214,32 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"body": {
 					"mode": "raw",
@@ -148,12 +247,21 @@
 				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/budget-proposal",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "openregister", "api", "objects", "{{register}}", "budget-proposal"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"budget-proposal"
+					]
 				}
 			}
 		},
-
 		{
 			"name": "GET /api/settings/publication-config (authed staff)",
 			"event": [
@@ -175,19 +283,42 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "GET",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings/publication-config",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "settings", "publication-config"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"settings",
+						"publication-config"
+					]
 				}
 			}
 		},
@@ -199,7 +330,13 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('getPublicationConfig anon: 401', () => pm.response.to.have.status(401));"
+							"pm.test('getPublicationConfig anon: 401', () => pm.response.to.have.status(401));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 200) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b[\"config\"]).to.be.an('array');",
+							"});"
 						]
 					}
 				}
@@ -207,13 +344,28 @@
 			"request": {
 				"method": "GET",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/settings/publication-config",
-					"host": ["{{noAuthBase}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "settings", "publication-config"]
+					"host": [
+						"{{noAuthBase}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"settings",
+						"publication-config"
+					]
 				}
 			}
 		},
@@ -257,15 +409,32 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "PUT",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"body": {
 					"mode": "raw",
@@ -273,8 +442,17 @@
 				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings/publication-config",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "settings", "publication-config"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"settings",
+						"publication-config"
+					]
 				}
 			}
 		},
@@ -301,19 +479,42 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "GET",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings/publication-config",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "settings", "publication-config"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"settings",
+						"publication-config"
+					]
 				}
 			}
 		},
@@ -325,7 +526,14 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('setPublicationConfig anon: 401', () => pm.response.to.have.status(401));"
+							"pm.test('setPublicationConfig anon: 401', () => pm.response.to.have.status(401));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 200) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b[\"config\"]).to.be.an('array');",
+							"    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
+							"});"
 						]
 					}
 				}
@@ -333,19 +541,39 @@
 			"request": {
 				"method": "PUT",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
-				"body": { "mode": "raw", "raw": "{\n  \"config\": {}\n}" },
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"config\": {}\n}"
+				},
 				"url": {
 					"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/settings/publication-config",
-					"host": ["{{noAuthBase}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "settings", "publication-config"]
+					"host": [
+						"{{noAuthBase}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"settings",
+						"publication-config"
+					]
 				}
 			}
 		},
-
 		{
 			"name": "POST castAdvisoryVote rejects a value outside voor/tegen (400)",
 			"event": [
@@ -369,21 +597,52 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
-				"body": { "mode": "raw", "raw": "{\n  \"value\": \"misschien\"\n}" },
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"value\": \"misschien\"\n}"
+				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/participation/proposals/{{proposalId}}/vote",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "proposals", "{{proposalId}}", "vote"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"proposals",
+						"{{proposalId}}",
+						"vote"
+					]
 				}
 			}
 		},
@@ -395,7 +654,15 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('castAdvisoryVote anon: 401', () => pm.response.to.have.status(401));"
+							"pm.test('castAdvisoryVote anon: 401', () => pm.response.to.have.status(401));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 201) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b[\"vote\"]).to.be.an('object');",
+							"    pm.expect(b[\"votesAgainst\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"votesFor\"]).to.be.a(\"number\");",
+							"});"
 						]
 					}
 				}
@@ -403,15 +670,38 @@
 			"request": {
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
-				"body": { "mode": "raw", "raw": "{\n  \"value\": \"voor\"\n}" },
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"value\": \"voor\"\n}"
+				},
 				"url": {
 					"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/participation/proposals/{{proposalId}}/vote",
-					"host": ["{{noAuthBase}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "proposals", "{{proposalId}}", "vote"]
+					"host": [
+						"{{noAuthBase}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"proposals",
+						"{{proposalId}}",
+						"vote"
+					]
 				}
 			}
 		},
@@ -446,21 +736,52 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
-				"body": { "mode": "raw", "raw": "{\n  \"value\": \"voor\"\n}" },
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"value\": \"voor\"\n}"
+				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/participation/proposals/{{proposalId}}/vote",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "proposals", "{{proposalId}}", "vote"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"proposals",
+						"{{proposalId}}",
+						"vote"
+					]
 				}
 			}
 		},
@@ -486,21 +807,52 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
-				"body": { "mode": "raw", "raw": "{\n  \"value\": \"tegen\"\n}" },
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"value\": \"tegen\"\n}"
+				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/participation/proposals/{{proposalId}}/vote",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "proposals", "{{proposalId}}", "vote"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"proposals",
+						"{{proposalId}}",
+						"vote"
+					]
 				}
 			}
 		},
@@ -526,23 +878,47 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "GET",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/budget-proposal/{{proposalId}}",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "openregister", "api", "objects", "{{register}}", "budget-proposal", "{{proposalId}}"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"budget-proposal",
+						"{{proposalId}}"
+					]
 				}
 			}
 		},
-
 		{
 			"name": "POST publishBudgetResults no-auth -> 401",
 			"event": [
@@ -551,7 +927,18 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('publishBudgetResults anon: 401', () => pm.response.to.have.status(401));"
+							"pm.test('publishBudgetResults anon: 401', () => pm.response.to.have.status(401));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 200) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b[\"anonVisibilityVerified\"]).to.be.a(\"boolean\");",
+							"    pm.expect(b[\"openCatalogiInstalled\"]).to.be.a(\"boolean\");",
+							"    pm.expect(b[\"openCatalogiRouted\"]).to.be.a(\"boolean\");",
+							"    pm.expect(b[\"publishedPredicateSet\"]).to.be.a(\"boolean\");",
+							"    pm.expect(b[\"summary\"]).to.be.an('object');",
+							"    pm.expect(b[\"warning\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -559,13 +946,30 @@
 			"request": {
 				"method": "POST",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/participation/budgets/{{budgetId}}/publish",
-					"host": ["{{noAuthBase}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "budgets", "{{budgetId}}", "publish"]
+					"host": [
+						"{{noAuthBase}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"budgets",
+						"{{budgetId}}",
+						"publish"
+					]
 				}
 			}
 		},
@@ -607,24 +1011,51 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "POST",
 				"header": [
-					{ "key": "Content-Type", "value": "application/json" },
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/decidiq/api/participation/budgets/{{budgetId}}/publish",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "decidiq", "api", "participation", "budgets", "{{budgetId}}", "publish"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"decidiq",
+						"api",
+						"participation",
+						"budgets",
+						"{{budgetId}}",
+						"publish"
+					]
 				}
 			}
 		},
-
 		{
 			"name": "Teardown: delete the budget proposal",
 			"event": [
@@ -633,7 +1064,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: proposal removed (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+							"pm.test('Teardown: proposal removed (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 204) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+							"});"
 						]
 					}
 				}
@@ -642,19 +1077,44 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "DELETE",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/budget-proposal/{{proposalId}}",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "openregister", "api", "objects", "{{register}}", "budget-proposal", "{{proposalId}}"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"budget-proposal",
+						"{{proposalId}}"
+					]
 				}
 			}
 		},
@@ -666,7 +1126,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: budget removed (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+							"pm.test('Teardown: budget removed (2xx)', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 204) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+							"});"
 						]
 					}
 				}
@@ -675,19 +1139,44 @@
 				"auth": {
 					"type": "basic",
 					"basic": [
-						{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-						{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				},
 				"method": "DELETE",
 				"header": [
-					{ "key": "Accept", "value": "application/json" },
-					{ "key": "OCS-APIRequest", "value": "true" }
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
 				],
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participatory-budget/{{budgetId}}",
-					"host": ["{{baseUrl}}"],
-					"path": ["index.php", "apps", "openregister", "api", "objects", "{{register}}", "participatory-budget", "{{budgetId}}"]
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"participatory-budget",
+						"{{budgetId}}"
+					]
 				}
 			}
 		}

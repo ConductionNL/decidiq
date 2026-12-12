@@ -37,17 +37,17 @@
 					}}</span>
 				</h3>
 				<ul class="running-processes__list">
-					<li
-						v-for="motion in groups[stage.key]"
-						:key="motion.id"
-						:data-testid="`running-motion-row-${motion.id}`"
-						class="running-processes__row"
-						role="button"
-						tabindex="0"
-						@click="openMotion(motion)"
-						@keydown.enter.prevent="openMotion(motion)"
-						@keydown.space.prevent="openMotion(motion)">
-						{{ motion.title || motion.name }}
+					<li v-for="motion in groups[stage.key]" :key="motion.id">
+						<div
+							:data-testid="`running-motion-row-${motion.id}`"
+							class="running-processes__row"
+							role="button"
+							tabindex="0"
+							@click="openMotion(motion)"
+							@keydown.enter.prevent="openMotion(motion)"
+							@keydown.space.prevent="openMotion(motion)">
+							{{ motion.title || motion.name }}
+						</div>
 					</li>
 				</ul>
 			</section>

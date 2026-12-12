@@ -1,6 +1,6 @@
 {
 	"_note": "the-decision-carries-the-brc-besluit-fields — two apps declared a `decision`, and a schema slug is global per organisation, so SchemaMapper::find() returned whichever row it reached first. They were not two copies of one record: this one is the governance decision (motions, voting, resolutions, amends/repeals/implements), and dossiq's was the VNG **Besluit** behind its BRC API — the standards-compliant Besluiten Registratie Component, wired into ZRC, WOO assessments and the bezwaar lifecycle. Folding them means this schema has to hold what the BRC serves. Five fields do that: deliveryDate, expiryDate, publicationDate, responsibleOrganisation and governingBody. The fifth was found by running the migration against a loaded instance: `governingBody` is the bestuursorgaan that TOOK the decision, and the only field here shaped like it, `targetBody`, is the body an appointment is made FOR and is a uuid. Mapping onto it would have been both a validation failure and the wrong meaning. `case` is deliberately NOT among them — cases and decisions are already linked, and adding a case reference here would be a second, competing link. dossiq keeps its BrcController; it serves from this register instead of its own.",
-	"_spec": "openspec/changes/the-decision-carries-the-brc-besluit-fields/specs/decision-management/spec.md",
+	"_spec": "openspec/specs/decision-management/spec.md",
 	"components": {
 		"schemas": {
 			"Decision": {

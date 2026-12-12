@@ -72,7 +72,7 @@
 				data-testid="series-preview"
 				aria-live="polite">
 				{{
-					t('decidiq', 'This pattern creates {n} meeting(s).', {
+					n('decidiq', 'This pattern creates {n} meeting.', 'This pattern creates {n} meetings.', preview.dates.length, {
 						n: preview.dates.length,
 					})
 				}}
@@ -276,33 +276,9 @@ export default {
 }
 </script>
 
+<style scoped src="./relationTab.css"></style>
+
 <style scoped>
-.decidiq-tab {
-	display: flex;
-	flex-direction: column;
-	gap: var(--default-grid-baseline);
-	padding: var(--default-grid-baseline);
-}
-
-.decidiq-tab__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--default-grid-baseline);
-}
-
-.decidiq-tab__title {
-	margin: 0;
-	font-size: 1rem;
-	font-weight: bold;
-}
-
-.decidiq-tab__count {
-	color: var(--color-text-maxcontrast);
-	font-weight: normal;
-	margin-inline-start: 4px;
-}
-
 .series-form {
 	display: flex;
 	flex-direction: column;

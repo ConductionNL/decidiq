@@ -21,7 +21,7 @@
  * importable .js modules, and the manifest wiring is asserted against
  * src/manifest.json itself.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 
 import { readFileSync } from 'node:fs'

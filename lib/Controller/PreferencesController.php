@@ -3,8 +3,8 @@
 /**
  * Decidiq PreferencesController.
  *
- * Generic per-user key/value preferences, backed by Nextcloud IConfig
- * user values. Used by shared @conduction/nextcloud-vue widgets (e.g.
+ * Generic per-user key/value preferences, backed by Nextcloud's per-user
+ * config store (IUserConfig). Used by shared @conduction/nextcloud-vue widgets (e.g.
  * CnSupportDialog's "seen" flag) that need to persist a small per-user
  * UI flag cross-device without a bespoke endpoint per feature.
  *
@@ -24,33 +24,33 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\AppInfo\Application;
+use OCA\Decidiq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IConfig;
+use OCP\Config\IUserConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
  * Per-user preferences controller.
  *
- * @spec openspec/changes/p2-meeting-management-core-t1/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-meeting-management-core-t1/tasks.md#task-1
  */
 class PreferencesController extends Controller {
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param IConfig $config The Nextcloud config (user values).
+	 * @param IUserConfig $userConfig The Nextcloud per-user config store.
 	 * @param IUserSession $userSession The user session.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly IConfig $config,
+		private readonly IUserConfig $userConfig,
 		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -77,9 +77,9 @@ class PreferencesController extends Controller {
 			return new JSONResponse(data: ['message' => 'Invalid key'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$value = $this->config->getUserValue(
+		$value = $this->userConfig->getValueString(
 			userId: $user->getUID(),
-			appName: Application::APP_ID,
+			app: AppIdentity::APP_ID,
 			key: 'pref_' . $safeKey,
 			default: ''
 		);
@@ -118,18 +118,18 @@ class PreferencesController extends Controller {
 
 		// An empty value clears the preference rather than storing a blank one.
 		if ($value === '') {
-			$this->config->deleteUserValue(
+			$this->userConfig->deleteUserConfig(
 				userId: $user->getUID(),
-				appName: Application::APP_ID,
+				app: AppIdentity::APP_ID,
 				key: 'pref_' . $safeKey
 			);
 
 			return new JSONResponse(data: ['value' => null]);
 		}
 
-		$this->config->setUserValue(
+		$this->userConfig->setValueString(
 			userId: $user->getUID(),
-			appName: Application::APP_ID,
+			app: AppIdentity::APP_ID,
 			key: 'pref_' . $safeKey,
 			value: $value
 		);
@@ -139,7 +139,7 @@ class PreferencesController extends Controller {
 
 	/**
 	 * Restrict keys to a safe charset so callers cannot reach arbitrary
-	 * IConfig user values outside the `pref_` namespace.
+	 * per-user config values outside the `pref_` namespace.
 	 *
 	 * @param string $key The raw key.
 	 *
@@ -147,6 +147,6 @@ class PreferencesController extends Controller {
 	 */
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class

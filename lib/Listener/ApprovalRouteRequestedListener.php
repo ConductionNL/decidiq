@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/approval-route-events/specs/approval-route-events/spec.md
+ * @spec openspec/specs/approval-route-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,10 +27,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Event\ApprovalRouteRequestedEvent;
-use OCA\Decidiq\Service\ApprovalRouteCommandService;
+use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
+use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -38,19 +41,24 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/approval-route-events/specs/approval-route-events/spec.md
+ * @spec openspec/specs/approval-route-events/spec.md
  */
 class ApprovalRouteRequestedListener implements IEventListener {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ApprovalRouteCommandService $commandService The idempotent upsert engine.
+	 * @param ApprovalRouteCommandServiceInterface $commandService The idempotent upsert engine.
 	 * @param LoggerInterface             $logger         Logger.
+	 * @param ApprovalRouteServiceInterface        $engine         The route engine, for a
+	 *        route held from named people rather than from a template.
+	 * @param ApprovalRouteFlowStarter|null $flows Sends a route from named people as a flow run; null refuses it.
 	 */
 	public function __construct(
-		private readonly ApprovalRouteCommandService $commandService,
+		private readonly ApprovalRouteCommandServiceInterface $commandService,
 		private readonly LoggerInterface $logger,
+		private readonly ApprovalRouteServiceInterface $engine,
+		private readonly ?ApprovalRouteFlowStarter $flows = null,
 	) {
 	}//end __construct()
 
@@ -61,31 +69,47 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/approval-route-events/specs/approval-route-events/spec.md
+	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ApprovalRouteRequestedEvent === false) {
 			return;
 		}
 
+		$result = $this->holdRequestedRoute(event: $event);
+		if ($result === null) {
+			return;
+		}
+
+		$this->answer(event: $event, result: $result);
+
+	}//end handle()
+
+	/**
+	 * Hold the requested route, or log why not.
+	 *
+	 * A producer that names PEOPLE rather than steps gets the ad-hoc path: no
+	 * template row is written, because a template nobody reuses on every
+	 * document review is a register full of them. That path answers the event
+	 * itself, so it yields no result here.
+	 *
+	 * Never rethrown: an exception out of handle() aborts the whole dispatch,
+	 * so an unrelated listener on the same event would stop running because
+	 * this one failed. The producer sees isHandled().
+	 *
+	 * @param ApprovalRouteRequestedEvent $event The command
+	 *
+	 * @return array{id: string, created: bool, stageCount: int}|null The result, null when there is none to write.
+	 */
+	private function holdRequestedRoute(ApprovalRouteRequestedEvent $event): ?array {
 		try {
-			$result = $this->commandService->holdRoute(
-				sourceApp: $event->getSourceApp(),
-				externalReference: $event->getExternalReference(),
-				template: [
-					'name' => $event->getName(),
-					'steps' => $event->getSteps(),
-					'subjectType' => $event->getSubjectType(),
-					'description' => $event->getDescription(),
-					'isDefault' => $event->isDefault(),
-				],
-				subject: $event->getSubject(),
-				subjectSchema: $event->getSubjectSchema(),
-			);
+			if ($event->getActors() !== [] && $event->getSubject() !== '') {
+				$this->handleAdhoc(event: $event);
+				return null;
+			}
+
+			return $this->holdTemplateRoute(event: $event);
 		} catch (Throwable $e) {
-			// Never rethrown: an exception out of handle() aborts the whole
-			// dispatch, so an unrelated listener on the same event would stop
-			// running because this one failed. The producer sees isHandled().
 			$this->logger->error(
 				'Decidiq: ApprovalRouteRequestedEvent not handled',
 				[
@@ -94,9 +118,42 @@ class ApprovalRouteRequestedListener implements IEventListener {
 					'exception' => $e,
 				]
 			);
-			return;
+			return null;
 		}//end try
+	}//end holdRequestedRoute()
 
+	/**
+	 * Hold a route from the steps the producer named, as a reusable template.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event The command
+	 *
+	 * @return array{id: string, created: bool, stageCount: int} The held route.
+	 */
+	private function holdTemplateRoute(ApprovalRouteRequestedEvent $event): array {
+		return $this->commandService->holdRoute(
+			sourceApp: $event->getSourceApp(),
+			externalReference: $event->getExternalReference(),
+			template: [
+				'name' => $event->getName(),
+				'steps' => $event->getSteps(),
+				'subjectType' => $event->getSubjectType(),
+				'description' => $event->getDescription(),
+				'isDefault' => $event->isDefault(),
+			],
+			subject: $event->getSubject(),
+			subjectSchema: $event->getSubjectSchema(),
+		);
+	}//end holdTemplateRoute()
+
+	/**
+	 * Write the result slots on the command and log that it was handled.
+	 *
+	 * @param ApprovalRouteRequestedEvent                         $event  The command
+	 * @param array{id: string, created: bool, stageCount: int} $result The held route
+	 *
+	 * @return void
+	 */
+	private function answer(ApprovalRouteRequestedEvent $event, array $result): void {
 		$event->setRouteId($result['id']);
 		$event->setCreated($result['created']);
 		$event->setStageCount($result['stageCount']);
@@ -112,7 +169,73 @@ class ApprovalRouteRequestedListener implements IEventListener {
 				'stageCount' => $result['stageCount'],
 			]
 		);
+	}//end answer()
 
-	}//end handle()
+	/**
+	 * Hold a route from the people the producer named, with no template.
+	 *
+	 * @param ApprovalRouteRequestedEvent $event The command.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-008)
+	 */
+	private function handleAdhoc(ApprovalRouteRequestedEvent $event): void {
+		$routeName = $event->getName();
+		if ($routeName === '') {
+			$routeName = 'Review';
+		}
+
+		if ($this->flows === null) {
+			// The stage engine that held a route from named people without
+			// OpenRegister's flows was retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
+		}
+
+		$named  = array_map('strval', $event->getActors());
+		$actors = array_values(array_unique(array_filter($named, static fn (string $actor): bool => trim($actor) !== '')));
+		$steps  = [];
+		foreach ($actors as $index => $actor) {
+			$steps[] = ['order' => ($index + 1), 'stageType' => 'endorsement', 'actorType' => 'person', 'actor' => $actor];
+		}
+
+		// One run per travel, as holdRoute() does for a template route: a
+		// subject whose route from named people is still open starts nothing.
+		$open = array_filter(
+			$this->engine->runStepsFor(subject: $event->getSubject()),
+			static fn (array $step): bool => ($step['status'] ?? '') === 'active'
+		);
+		if ($open === []) {
+			$this->flows->send(
+				route: ['name' => $routeName, 'origin' => 'adhoc', 'steps' => $steps],
+				request: [
+					'subject'       => $event->getSubject(),
+					'subjectSchema' => $event->getSubjectSchema(),
+					'nominations'   => [],
+					'requester'     => '',
+					'deadline'      => $event->getDeadline(),
+				]
+			);
+		}
+
+		$stages = $steps;
+		// No route id, because there is no route row. Carrying the producer's
+		// own reference back would read as an id this app can be asked about,
+		// and it cannot.
+		$event->setRouteId('');
+		$event->setCreated(true);
+		$event->setStageCount(count($stages));
+		$event->setHandled(true);
+
+		$this->logger->info(
+			'Decidiq: held an ad-hoc approval route from named people',
+			[
+				'sourceApp' => $event->getSourceApp(),
+				'externalReference' => $event->getExternalReference(),
+				'stageCount' => count($stages),
+			]
+		);
+
+	}//end handleAdhoc()
 
 }//end class

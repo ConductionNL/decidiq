@@ -7,19 +7,34 @@
  channel so detail pages (CnDetailPage) can drive a single host-rendered
  CnObjectSidebar through the #sidebar slot.
 
- @spec openspec/changes/decidesk-manifest-v1/tasks.md#task-7.2
+ @spec openspec/changes/archive/2026-05-11-decidesk-manifest-v1/tasks.md#task-7.2
 -->
 <template>
 	<CnAppRoot
+		ref="appRoot"
 		:aiCompanion="true"
 		:manifest="manifest"
 		:registry="registry"
 		:pageTypes="pageTypes"
 		:formatters="cellFormatters"
+		:cellWidgets="cellWidgets"
+		:customComponents="headerActionHandlers"
 		appId="decidiq"
 		data-testid="app-root"
 		:translate="translateForApp"
+		:userSettingsSections="['app', 'credentials', 'walkthrough', 'integrations']"
 		:permissions="permissions">
+		<!--
+			The user settings dialog. Every per-person preference lives here;
+			decidiq has no Nextcloud personal settings page and no
+			/user-settings page (Ruben, 11 Oct 2026). The five sections follow
+			board DcMySettings; the library draws credentials, the tour
+			replay and integrations after them. Its generic notifications pane
+			is hidden: the board draws one Meldingen section, decidiq's own.
+		-->
+		<template #user-settings-sections>
+			<UserSettings />
+		</template>
 		<template #sidebar>
 			<CnObjectSidebar
 				v-if="objectSidebarState.active"
@@ -38,15 +53,55 @@
 				@update:open="objectSidebarState.open = $event" />
 		</template>
 	</CnAppRoot>
+	<!-- Export with attachments: opened by the Motions and Decisions bulk action
+	     (CnIndexPage emits open-modal to nobody, so the handler opens it here). -->
+	<ExportBundleModal
+		v-if="exportBundleState.open"
+		:list="exportBundleState.list"
+		:selectedIds="exportBundleState.selectedIds"
+		:baseFilter="exportBundleState.baseFilter"
+		@close="exportBundleState.open = false" />
 </template>
 
 <script>
-import { CnAppRoot, CnObjectSidebar } from '@conduction/nextcloud-vue'
+import { CnAppRoot } from '@conduction/nextcloud-vue'
+import axios from '@nextcloud/axios'
+import { showError, showSuccess, showWarning } from '@nextcloud/dialogs'
 import { translate as ncT } from '@nextcloud/l10n'
-import { reactive } from 'vue'
+import { generateUrl } from '@nextcloud/router'
+import { defineAsyncComponent, reactive } from 'vue'
+import SpeakingRequestDeadlineCell from './components/cells/SpeakingRequestDeadlineCell.vue'
+import ExportBundleModal from './modals/ExportBundleModal.vue'
+import UserSettings from './views/settings/UserSettings.vue'
 import { DEFAULT_MODE, MODE_LABELS } from './config/modeLabels.js'
 import { initializeStores, useSettingsStore } from './store/store.js'
 import cellFormatters from './utils/cellFormatters.js'
+import { createConnectionHandlers } from './utils/connectionRegistry.js'
+import { createExportBundleHandlers } from './utils/exportBundle.js'
+import { createPlannedAgendaReportHandlers } from './utils/plannedAgendaReport.js'
+
+/**
+ * The object sidebar, loaded the first time a detail page opens it.
+ *
+ * A static import from the library's index put the sidebar and everything
+ * its tabs need (files browser with webdav, notes with the rich text box,
+ * audit trail, ...) in the first bundle of every page, though it only
+ * renders while `objectSidebarState.active`. CnAppRoot already loads this
+ * same module on demand for its own fallback sidebar, so both share one
+ * chunk.
+ *
+ * @spec openspec/changes/archive/2026-05-11-decidesk-manifest-v1/tasks.md#task-7.2
+ */
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
+)
+
+/**
+ * The location hash that opens the user settings dialog.
+ */
+const USER_SETTINGS_HASH = '#user-settings'
 
 export default {
 	name: 'App',
@@ -54,6 +109,8 @@ export default {
 	components: {
 		CnAppRoot,
 		CnObjectSidebar,
+		ExportBundleModal,
+		UserSettings,
 	},
 
 	/** @spec exclude Vue provide() wiring only; exposes the objectSidebarState channel, no domain logic */
@@ -98,16 +155,94 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/**
+		 * The permission strings this account holds, built by
+		 * `utils/permissions.js` from the server's own `isAdmin` answer and
+		 * forwarded to `CnAppNav`'s filter.
+		 *
+		 * 🔴 THIS USED TO BE A COMPUTED READING `window`, AND THAT WAS THE BUG:
+		 *
+		 *     window.OC?.currentUser?.permissions ?? []
+		 *
+		 * `OC.currentUser` is the uid STRING, so `.permissions` is `undefined`
+		 * and that expression is always `[]` — and `CnAppNav.passesPermission`
+		 * reads an empty list as "the app did not say" and renders the entry
+		 * anyway. The filter therefore failed OPEN for every gated entry.
+		 *
+		 * `required: false` with a DENYING default rather than `required: true`:
+		 * a mount that forgets this prop should hide the gated entries, not
+		 * throw a dev-only warning in production and show them. The default is
+		 * `['user']` rather than `[]` because an EMPTY list is exactly the
+		 * input that trips the library's escape.
+		 */
+		permissions: {
+			type: Array,
+			default: () => ['user'],
+		},
 	},
 
 	data() {
+		// The export dialog's state; the bulk action handlers below fill it.
+		const exportBundleState = reactive({
+			open: false,
+			list: 'Decisions',
+			baseFilter: {},
+			selectedIds: [],
+		})
+
 		return {
+			exportBundleState,
+
 			/**
 			 * Cell-formatter registry passed to CnAppRoot's `formatters`
 			 * prop (see src/utils/cellFormatters.js). Static — no need to
-			 * be reactive.
+			 * be reactive. The Integrations page's connectionStatus and
+			 * connectionSettingsLabel are nextcloud-vue built-ins, which
+			 * CnAppRoot merges under this registry.
 			 */
 			cellFormatters,
+			/**
+			 * Cell-widget registry passed to CnAppRoot's `cellWidgets` prop: a
+			 * column's `widget` id names one. `speaking-deadline` is the
+			 * registration deadline warning on the speaking requests overview
+			 * (inspreekrecht-plenair REQ-INS-010).
+			 */
+			cellWidgets: {
+				'speaking-deadline': SpeakingRequestDeadlineCell,
+			},
+
+			/**
+			 * Header-action handlers resolved by name. CnIndexPage looks a
+			 * `headerActions[].handler` name up in `customComponents` only, not
+			 * in `registry`, so the Integrations page's Add integration handler
+			 * has to travel through that prop. CnAppRoot logs a one-time
+			 * deprecation notice for it beside a v2 manifest.
+			 */
+			headerActionHandlers: {
+				...createConnectionHandlers({
+					generateUrl,
+					assign: (url) => window.location.assign(url),
+				}),
+
+				// Bulk actions resolve their handler name the same way.
+				...createExportBundleHandlers(exportBundleState),
+
+				// The long-term agenda's Download report (REQ-LTAT-004).
+				...createPlannedAgendaReportHandlers({
+					post: (url, body) => axios.post(url, body),
+					generateUrl,
+					open: (url) => window.open(url, '_blank', 'noopener'),
+					query: () => (this.$route ? this.$route.query : {}),
+					notify: (kind, message) =>
+						({
+							success: showSuccess,
+							warning: showWarning,
+							error: showError,
+						})[kind](message),
+				}),
+			},
+
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
@@ -130,11 +265,6 @@ export default {
 	},
 
 	computed: {
-		/** @spec exclude trivial framework-state passthrough of window.OC currentUser permissions */
-		permissions() {
-			return window.OC?.currentUser?.permissions ?? []
-		},
-
 		/**
 		 * Active organisatie_modus from the settings store.
 		 * Defaults to DEFAULT_MODE ('gov') when not yet configured.
@@ -156,7 +286,42 @@ export default {
 		await initializeStores()
 	},
 
+	/** @spec openspec/specs/user-settings/spec.md */
+	mounted() {
+		window.addEventListener('hashchange', this.openUserSettingsFromHash)
+		this.openUserSettingsFromHash()
+	},
+
+	/** @spec openspec/specs/user-settings/spec.md */
+	beforeUnmount() {
+		window.removeEventListener('hashchange', this.openUserSettingsFromHash)
+	},
+
 	methods: {
+		/**
+		 * The mounted CnAppRoot, or null before it mounts.
+		 *
+		 * @return {object|null} The CnAppRoot instance.
+		 * @spec openspec/specs/user-settings/spec.md
+		 */
+		appRoot() {
+			return this.$refs.appRoot || null
+		},
+
+		/**
+		 * Open the user settings dialog when the location hash is
+		 * `#user-settings`, the deep link that replaces /settings/user/decidiq.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/user-settings/spec.md
+		 */
+		openUserSettingsFromHash() {
+			const root = this.appRoot()
+			if (root && window.location.hash === USER_SETTINGS_HASH) {
+				root.userSettingsOpen = true
+			}
+		},
+
 		/**
 		 * Translate function passed down to CnAppRoot / CnAppNav /
 		 * CnPageRenderer. Closes over the Nextcloud `translate` import so

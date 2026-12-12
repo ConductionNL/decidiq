@@ -27,7 +27,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Exception\ParticipationWindowClosedException;
+use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -41,7 +47,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/citizen-participation/spec.md
  */
-class ParticipationLifecycleService {
+class ParticipationLifecycleService implements ParticipationLifecycleServiceInterface {
 
 	/**
 	 * Legal consultation status transitions (source => allowed targets).
@@ -72,6 +78,7 @@ class ParticipationLifecycleService {
 	 * Constructor for ParticipationLifecycleService.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -79,8 +86,20 @@ class ParticipationLifecycleService {
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string $text The English source string.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Resolve the OpenRegister ObjectService lazily.
@@ -104,15 +123,7 @@ class ParticipationLifecycleService {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		if ($saved instanceof \OCA\OpenRegister\Db\ObjectEntity === true) {
-			return $saved->jsonSerialize();
-		}
-
-		if (is_array($saved) === true) {
-			return $saved;
-		}
-
-		return $fallback;
+		return (new SavedObjectNormaliser())->toArray(saved: $saved, fallback: $fallback);
 	}//end normaliseSaved()
 
 	/**
@@ -157,9 +168,9 @@ class ParticipationLifecycleService {
 	 */
 	public function transitionConsultation(string $consultationId, string $newStatus): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, register: 'decidiq', schema: 'public-consultation');
+		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
 		if ($entity === null) {
-			throw new RuntimeException("PublicConsultation {$consultationId} not found");
+			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
 
 		$consultation = $entity->jsonSerialize();
@@ -181,7 +192,10 @@ class ParticipationLifecycleService {
 		}
 
 		$consultation['status'] = $newStatus;
-		$saved = $objectService->saveObject(register: 'decidiq', schema: 'public-consultation', object: $consultation);
+		$saved = $objectService->saveObject(
+			object: $consultation,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation'))
+		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $consultation);
 	}//end transitionConsultation()
@@ -201,9 +215,9 @@ class ParticipationLifecycleService {
 	 */
 	public function transitionBudgetRound(string $budgetId, string $newStatus): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $budgetId, register: 'decidiq', schema: 'participatory-budget');
+		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($entity === null) {
-			throw new RuntimeException("ParticipatoryBudget {$budgetId} not found");
+			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $entity->jsonSerialize();
@@ -217,7 +231,10 @@ class ParticipationLifecycleService {
 		);
 
 		$round['status'] = $newStatus;
-		$saved = $objectService->saveObject(register: 'decidiq', schema: 'participatory-budget', object: $round);
+		$saved = $objectService->saveObject(
+			object: $round,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participatory-budget'))
+		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $round);
 	}//end transitionBudgetRound()
@@ -271,6 +288,26 @@ class ParticipationLifecycleService {
 
 		return $this->deadlineInFuture(value: ($consultation['submissionDeadline'] ?? null));
 	}//end consultationAcceptsSubmissions()
+
+	/**
+	 * Refuse a submission on a consultation that does not accept one.
+	 *
+	 * The throwing form of consultationAcceptsSubmissions(), so the refusal
+	 * carries the window exception ParticipationResponder answers with 400.
+	 *
+	 * @param array<string, mixed> $consultation The consultation object.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationWindowClosedException When the consultation is closed or past its deadline.
+	 *
+	 * @spec openspec/specs/p3-citizen-participation/spec.md
+	 */
+	public function assertConsultationAcceptsSubmissions(array $consultation): void {
+		if ($this->consultationAcceptsSubmissions(consultation: $consultation) === false) {
+			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This consultation is not open for submissions'));
+		}
+	}//end assertConsultationAcceptsSubmissions()
 
 	/**
 	 * Determine whether a budget round currently accepts proposal submissions.

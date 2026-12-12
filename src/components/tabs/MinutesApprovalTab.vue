@@ -33,7 +33,7 @@
 
 			<CnTimelineStages
 				:stages="stages"
-				:current="currentStageIndex"
+				:currentStage="stages[currentStageIndex].id"
 				:aria-label="t('decidiq', 'Minutes lifecycle')" />
 
 			<div class="decidiq-tab__actions" data-testid="minutes-approval-actions">

@@ -30,8 +30,10 @@ namespace OCA\Decidiq\Service;
 use DomainException;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
+use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -46,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/meeting-transcription/spec.md
  */
-class TranscriptionService {
+class TranscriptionService implements TranscriptionServiceInterface {
 
 	/**
 	 * Object + file access for the transcription pipeline.
@@ -71,6 +73,7 @@ class TranscriptionService {
 	 * @param MeetingFolderService $folderService Meeting folder + file writer.
 	 * @param FileService $fileService OpenRegister's file service, handed to the repository.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service, handed to the repository.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
@@ -81,6 +84,7 @@ class TranscriptionService {
 		private readonly MeetingFolderService $folderService,
 		FileService $fileService,
 		ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->repository = new TranscriptRepository(
 			fileService: $fileService,
@@ -89,6 +93,18 @@ class TranscriptionService {
 		$this->aligner = new TranscriptAlignmentService(repository: $this->repository);
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Whether a SpeechToText provider is available on this instance.
@@ -174,11 +190,11 @@ class TranscriptionService {
 		}
 
 		if (trim($sourcePath) === '') {
-			throw new InvalidArgumentException('A source file path is required.', 422);
+			throw new InvalidArgumentException($this->translate(text: 'A source file path is required.'), 422);
 		}
 
 		if (trim($confirmedBy) === '') {
-			throw new InvalidArgumentException('A consent confirmation is required.', 422);
+			throw new InvalidArgumentException($this->translate(text: 'A consent confirmation is required.'), 422);
 		}
 
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
@@ -224,11 +240,11 @@ class TranscriptionService {
 
 		$consent = ($transcript['consent'] ?? null);
 		if (is_array($consent) === false || trim((string)($consent['confirmedBy'] ?? '')) === '') {
-			throw new DomainException('Consent is required before a transcription can be requested.', 422);
+			throw new DomainException($this->translate(text: 'Consent is required before a transcription can be requested.'), 422);
 		}
 
 		if ($this->isProviderAvailable() === false) {
-			throw new DomainException('No SpeechToText provider is available on this instance.', 503);
+			throw new DomainException($this->translate(text: 'No speech-to-text provider is available on this server.'), 503);
 		}
 
 		// Preconditions satisfied; the queued TranscriptionJob will move the

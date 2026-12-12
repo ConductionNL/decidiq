@@ -8,8 +8,6 @@ openspec-changes:
 # Voting System Specification
 
 ## Purpose
-@e2e exclude All voting scenarios require a live meeting in-progress with active voting rounds, quorum calculations, and multi-user ballot state that cannot be deterministically set up via pure UI interactions. The VotingRoundPanel component exists but its scenarios are integration-level (vote casting, real-time tallying, secret ballot, proxy enforcement) requiring backend state that must be tested at the PHP/WebSocket layer.
-
 The voting system is Decidiq's most critical feature. It supports multiple voting methods (open vote, secret ballot, roll call, weighted voting), real-time ballot casting and result calculation, quorum-aware majority thresholds, proxy vote handling, and configurable voting rules per governing body. The system ensures legally compliant voting for associations (ALV), corporate boards (BV/NV), and government councils.
 
 **Standards**: Schema.org (`VoteAction`, `ChooseAction`), Akoma Ntoso (`voting`, `count`), OpenRaadsinformatie (`Stemming`, `Stem`)
@@ -19,6 +17,7 @@ The voting system is Decidiq's most critical feature. It supports multiple votin
 ## Data Model
 
 See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the full Vote and VotingRound entity definitions including property tables, Schema.org mappings, and OpenRaadsinformatie alignment.
+
 ## Requirements
 
 ---
@@ -31,6 +30,7 @@ The system MUST support open (public) voting where each participant casts a for,
 
 #### Scenario: Conduct an open vote on an agenda item
 
+
 - GIVEN a meeting with quorum met and an active agenda item of type "decision"
 - WHEN the chair initiates an open vote
 - THEN each eligible member MUST see a voting panel with "For", "Against", and "Abstain" buttons
@@ -40,12 +40,16 @@ The system MUST support open (public) voting where each participant casts a for,
 
 #### Scenario: View individual votes after an open vote
 
+@e2e exclude no test opens a closed open-vote round and checks how each member voted, or reads the result back from the decision audit trail: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+
 - GIVEN an open vote has been completed
 - WHEN a user views the voting results
 - THEN the system MUST display how each member voted (for/against/abstain)
 - AND the results MUST be recorded in the decision audit trail
 
 #### Scenario: Reject a vote when quorum is lost mid-meeting
+
+@e2e exclude the quorum gate on opening a round is covered by VotingServiceTest::testOpenVotingRoundBlocksOnQuorumFailure and by voting-quorum-workflow.spec.ts, which is tagged to meeting-management. No test lets members leave after quorum was met and then retries: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 - GIVEN a meeting where quorum was initially met but members have since left
 - WHEN the chair attempts to start a new vote
@@ -63,6 +67,8 @@ The system MUST support secret (anonymous) voting where individual votes are not
 
 #### Scenario: Conduct a secret ballot for board election
 
+@e2e exclude no test casts a secret ballot. The masking rules live in the `secret-ballot` spec, and RegisterJsonTest::testVotingRoundSchema pins only the `isSecret` field. Candidate options and the eligible-voter count check are untested: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
+
 - GIVEN a meeting with an agenda item "Board Election — Treasurer"
 - WHEN the chair initiates a secret ballot
 - THEN each eligible member MUST see a voting panel with candidate options
@@ -71,6 +77,8 @@ The system MUST support secret (anonymous) voting where individual votes are not
 - AND the system MUST verify that the total vote count matches the number of eligible voters
 
 #### Scenario: Verify vote count integrity for secret ballot
+
+@e2e exclude no test tallies a secret ballot against its eligible-voter count or checks that a discrepancy is flagged for the chair: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 - GIVEN a secret ballot has been completed with 12 eligible voters
 - WHEN the results are tallied
@@ -132,6 +140,16 @@ abstentions, T = F+A+B):
 - WHEN the open-round dialog is shown
 - THEN the chair MUST be able to select the vote threshold (simple majority, two-thirds, three-quarters, unanimous), the abstention handling (exclude or count), and the tie-break rule (motion fails, chair decides, revote)
 - AND the defaults MUST be simple majority, abstentions excluded, and motion fails on a tie
+
+#### Scenario: A round opens only on a motion of the meeting whose chair opens it
+
+@e2e exclude needs two meetings with different chairs and a forged request body, which the UI cannot send; covered by PHPUnit (VotingOpenSubjectScopeTest)
+
+- GIVEN a user who is chair or secretary of meeting A and holds no role in meeting B
+- WHEN that user opens a round with `meetingId` A on a motion of meeting B, on an amendment of a motion of meeting B, or on a motion without a meeting
+- THEN the system MUST refuse it with 403 and open no round
+- AND a round with `revoteOfRound` MUST be refused with 403 when the referenced round votes on another motion or amendment than the new round
+- AND the motion's meeting MUST be read from the stored motion (for an amendment, from its parent motion), never from the request
 
 #### Scenario: Abstentions counted toward the base
 
@@ -239,11 +257,15 @@ A `VotingRound` SHALL be relatable to the `DecisionStage` it resolves, so that a
 
 #### Scenario: A voting round is linked to the stage it resolves
 
+@e2e exclude a data-model rule with no page of its own. VotingRoundCloserStageOutcomeTest::testResultMapsToTheStageOutcome covers the stage outcome deriving from the round result, and ::testARoundWithNoStageWritesNothing covers the unlinked case.
+
 - **GIVEN** a `method=vote` DecisionStage and a `VotingRound` with `result=adopted`
 - **WHEN** the stage references the round via `votingRound`
 - **THEN** the round resolves that stage and the stage outcome derives from `VotingRound.result`
 
 #### Scenario: Secret ballot sub-variant is carried by the round
+
+@e2e exclude a data-model rule with no page of its own. RegisterJsonTest::testVotingRoundSchema pins `isSecret` and `votingMethod` on VotingRound. No test pins that `DecisionStage.method` has no secret-ballot value.
 
 - **GIVEN** a `VotingRound` with `isSecret=true` linked to a `method=vote` stage
 - **WHEN** the ballot is configured
@@ -279,9 +301,40 @@ The voting machinery (tally calculation, atomic tally updates, deadline/phase en
 
 #### Scenario: Duplicate detection shared with statutory voting
 
+@e2e exclude VotingServiceAdvisoryTest::testDuplicateAdvisoryVoteRejected covers it: a second advisory vote throws and nothing is saved, so the tally is unchanged. The statutory path detects the same repeat but updates the earlier ballot instead (VotingServiceTest::testCastVoteOverwritesDuplicate). No browser test casts a second advisory vote: tracked as e2e debt in ConductionNL/decidiq#1277.
+
 - **GIVEN** a citizen who has already cast an advisory vote on a proposal
 - **WHEN** they attempt to vote again on the same proposal
 - **THEN** the duplicate is rejected by the same duplicate-detection mechanism used for statutory votes and the tally is unchanged
+
+### Requirement: REQ-VPB-001 A body declares whether its chair votes, and staff never vote
+
+A governance body SHALL carry `chairHasVote` (boolean, default true). A membership role SHALL carry a vote in a body when it is `member`, `vice-chair` or `treasurer`, or when it is `chair` and the body does not set `chairHasVote` to false. The roles `secretary`, `observer` and `guest`, and any unknown role, SHALL never carry a vote. The public voting record list (`memberVotingRecords`) SHALL name only people who hold a voting role in a body that publishes its voting records, and SHALL return no record for anyone else.
+
+#### Scenario: The mayor chairs the council without a vote
+- GIVEN Gemeenteraad Voorbeeld publishes its voting records and sets `chairHasVote` to false
+- AND Anna Burgemeester is its chair and Bram Griffier its secretary
+- WHEN portaliq reads the member list
+- THEN neither Anna Burgemeester nor Bram Griffier is listed, and neither has a record
+
+#### Scenario: A committee chair votes
+- GIVEN Commissie ruimte publishes its voting records and does not set `chairHasVote`
+- WHEN portaliq reads the member list
+- THEN its chair is listed with the subtitle "Chair, Commissie ruimte", and its secretary is not
+
+#### Scenario: Every councillor of the example set shows named votes
+- GIVEN the shipped example set is installed
+- WHEN portaliq reads the record of each voting councillor
+- THEN each record holds one named vote per public round, and the named votes add up to each round's totals
+
+### Requirement: REQ-VPB-002 A dangling reference skips one object, not the whole list
+
+When an object a public vote list walks past refers to an object that does not exist (a decision named by slug, or deleted), decidiq SHALL treat that reference as absent and skip only the object that depends on it.
+
+#### Scenario: A stage names a decision that does not exist
+- GIVEN a closed open round whose stage names the decision `besluit-by-slug`, which does not exist, and Marie voted in it
+- WHEN portaliq reads Marie's record
+- THEN that round is not in her rows, and her other public votes are
 
 ## User Stories
 
