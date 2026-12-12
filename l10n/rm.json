@@ -683,7 +683,8 @@
         "Governance body not found.": "Gremi betg chattà.",
         "Give the dates as YYYY-MM-DD.": "Endatescha las datas sco AAAA-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "La data da depublicaziun %1$s è avant la data da publicaziun %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "In export da PDF dovra l’app filinq che n’è betg disponibla qua."
+        "Exporting a PDF needs the filinq app, which is not available here.": "In export da PDF dovra l’app filinq che n’è betg disponibla qua.",
+        "Expected type": "Tip spetgà"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

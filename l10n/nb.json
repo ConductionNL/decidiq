@@ -684,7 +684,8 @@
         "Governance body not found.": "Organet ble ikke funnet.",
         "Give the dates as YYYY-MM-DD.": "Oppgi datoene som ÅÅÅÅ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Avpubliseringsdatoen %1$s er før publiseringsdatoen %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her."
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her.",
+        "Expected type": "Forventet type"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
