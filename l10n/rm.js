@@ -5406,7 +5406,10 @@ OC.L10N.register(
         "Zienswijze text": "Text da l'opiniun",
         "Verwerking": "Elavuraziun",
         "Ronde": "Turn",
-        "Rooster": "Plan"
+        "Rooster": "Plan",
+        "Horizon": "Orizont da planisaziun",
+        "ORI type": "Tip ORI",
+        "Unit": "Unitad"
     },
     "nplurals=1; plural=0;"
 )

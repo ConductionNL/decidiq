@@ -5430,7 +5430,10 @@ OC.L10N.register(
         "Zienswijze text": "Text i yttrande",
         "Verwerking": "Behandling",
         "Ronde": "Omgång",
-        "Rooster": "Schema"
+        "Rooster": "Schema",
+        "Horizon": "Planeringshorisont",
+        "ORI type": "ORI-typ",
+        "Unit": "Enhet"
     },
     "nplurals=2; plural=(n != 1);"
 )

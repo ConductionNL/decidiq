@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Κείμενο γνώμης",
         "Verwerking": "Επεξεργασία",
         "Ronde": "Γύρος",
-        "Rooster": "Πρόγραμμα"
+        "Rooster": "Πρόγραμμα",
+        "Horizon": "Ορίζοντας προγραμματισμού",
+        "ORI type": "Τύπος ORI",
+        "Unit": "Μονάδα"
     },
     "nplurals=2; plural=(n != 1);"
 )

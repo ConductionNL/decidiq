@@ -5430,7 +5430,10 @@ OC.L10N.register(
         "Zienswijze text": "Text de les observacions",
         "Verwerking": "Tramitació",
         "Ronde": "Ronda",
-        "Rooster": "Calendari"
+        "Rooster": "Calendari",
+        "Horizon": "Horitzó de planificació",
+        "ORI type": "Tipus ORI",
+        "Unit": "Unitat"
     },
     "nplurals=2; plural=(n != 1);"
 )

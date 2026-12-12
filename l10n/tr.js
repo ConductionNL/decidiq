@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Görüş metni",
         "Verwerking": "İşleme",
         "Ronde": "Tur",
-        "Rooster": "Çizelge"
+        "Rooster": "Çizelge",
+        "Horizon": "Planlama ufku",
+        "ORI type": "ORI türü",
+        "Unit": "Birim"
     },
     "nplurals=1; plural=0;"
 )

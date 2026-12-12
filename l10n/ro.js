@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Textul opiniei",
         "Verwerking": "Procesare",
         "Ronde": "Rundă",
-        "Rooster": "Calendar"
+        "Rooster": "Calendar",
+        "Horizon": "Orizont de planificare",
+        "ORI type": "Tip ORI",
+        "Unit": "Unitate"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

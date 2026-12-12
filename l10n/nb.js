@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Tekst i høringsuttalelse",
         "Verwerking": "Behandling",
         "Ronde": "Runde",
-        "Rooster": "Plan"
+        "Rooster": "Plan",
+        "Horizon": "Planleggingshorisont",
+        "ORI type": "ORI-type",
+        "Unit": "Enhet"
     },
     "nplurals=2; plural=(n != 1);"
 )

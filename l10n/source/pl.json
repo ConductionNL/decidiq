@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Treść opinii",
         "Verwerking": "Rozpatrzenie",
         "Ronde": "Runda",
-        "Rooster": "Harmonogram"
+        "Rooster": "Harmonogram",
+        "Horizon": "Horyzont planowania",
+        "ORI type": "Typ ORI",
+        "Unit": "Jednostka"
     },
     "plurals": null
 }

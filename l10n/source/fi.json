@@ -5513,7 +5513,10 @@
         "Zienswijze text": "Lausunnon teksti",
         "Verwerking": "Käsittely",
         "Ronde": "Kierros",
-        "Rooster": "Aikataulu"
+        "Rooster": "Aikataulu",
+        "Horizon": "Suunnitteluhorisontti",
+        "ORI type": "ORI-tyyppi",
+        "Unit": "Yksikkö"
     },
     "plurals": null
 }

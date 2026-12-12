@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Texti umsagnar",
         "Verwerking": "Meðferð",
         "Ronde": "Umferð",
-        "Rooster": "Áætlun"
+        "Rooster": "Áætlun",
+        "Horizon": "Áætlunartímabil",
+        "ORI type": "ORI-tegund",
+        "Unit": "Eining"
     },
     "nplurals=2; plural=(n != 1);"
 )

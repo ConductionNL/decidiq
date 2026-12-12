@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Test tal-opinjoni",
         "Verwerking": "Ipproċessar",
         "Ronde": "Rawnd",
-        "Rooster": "Skeda"
+        "Rooster": "Skeda",
+        "Horizon": "Orizzont tal-ippjanar",
+        "ORI type": "Tip ORI",
+        "Unit": "Unità"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

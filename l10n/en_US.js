@@ -5312,7 +5312,10 @@ OC.L10N.register(
         "Zienswijze text": "Zienswijze text",
         "Verwerking": "Verwerking",
         "Ronde": "Ronde",
-        "Rooster": "Rooster"
+        "Rooster": "Rooster",
+        "Horizon": "Horizon",
+        "ORI type": "ORI type",
+        "Unit": "Unit"
     },
     "nplurals=2; plural=(n != 1);"
 )

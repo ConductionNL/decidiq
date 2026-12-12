@@ -5750,7 +5750,9 @@ OC.L10N.register(
         "Verwerking note": "Notitie verwerking",
         "Zienswijze text": "Tekst zienswijze",
         "Verwerking": "Verwerking",
-        "Rooster": "Rooster"
+        "Rooster": "Rooster",
+        "ORI type": "ORI-type",
+        "Unit": "Eenheid"
     },
     "nplurals=2; plural=(n != 1);"
 )

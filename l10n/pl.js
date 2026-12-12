@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Treść opinii",
         "Verwerking": "Rozpatrzenie",
         "Ronde": "Runda",
-        "Rooster": "Harmonogram"
+        "Rooster": "Harmonogram",
+        "Horizon": "Horyzont planowania",
+        "ORI type": "Typ ORI",
+        "Unit": "Jednostka"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

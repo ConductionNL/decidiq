@@ -5430,7 +5430,10 @@ OC.L10N.register(
         "Zienswijze text": "Text vun der Stellungnam",
         "Verwerking": "Veraarbechtung",
         "Ronde": "Ronn",
-        "Rooster": "Plang"
+        "Rooster": "Plang",
+        "Horizon": "Planungshorizont",
+        "ORI type": "ORI-Typ",
+        "Unit": "Eenheet"
     },
     "nplurals=2; plural=(n != 1);"
 )

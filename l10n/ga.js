@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Téacs na tuairime",
         "Verwerking": "Próiseáil",
         "Ronde": "Babhta",
-        "Rooster": "Sceideal"
+        "Rooster": "Sceideal",
+        "Horizon": "Léaslíne pleanála",
+        "ORI type": "Cineál ORI",
+        "Unit": "Aonad"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
