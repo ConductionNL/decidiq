@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Utløpsdato",
         "Explanatory note": "Forklarende merknad",
         "External name": "Eksternt navn",
-        "Failure reason": "Årsak til feil"
+        "Failure reason": "Årsak til feil",
+        "Approval action": "Godkjenningshandling",
+        "Body participation": "Organdeltakelse",
+        "Consultation request": "Høringsforespørsel",
+        "Cycle template": "Syklusmal",
+        "Decision template": "Beslutningsmal"
     },
     "nplurals=2; plural=(n != 1);"
 )

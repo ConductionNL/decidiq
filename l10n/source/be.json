@@ -5246,7 +5246,12 @@
         "Expiry date": "Дата заканчэння тэрміну дзеяння",
         "Explanatory note": "Тлумачальная запіска",
         "External name": "Знешняя назва",
-        "Failure reason": "Прычына збою"
+        "Failure reason": "Прычына збою",
+        "Approval action": "Дзеянне зацвярджэння",
+        "Body participation": "Удзел органа",
+        "Consultation request": "Запыт на кансультацыю",
+        "Cycle template": "Шаблон цыкла",
+        "Decision template": "Шаблон рашэння"
     },
     "plurals": null
 }

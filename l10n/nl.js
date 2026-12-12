@@ -5502,7 +5502,11 @@ OC.L10N.register(
         "Expiry date": "Vervaldatum",
         "Explanatory note": "Toelichting",
         "External name": "Externe naam",
-        "Failure reason": "Reden van mislukking"
+        "Failure reason": "Reden van mislukking",
+        "Approval action": "Goedkeuringshandeling",
+        "Body participation": "Deelname van orgaan",
+        "Consultation request": "Adviesaanvraag ondernemingsraad",
+        "Cycle template": "Cyclussjabloon"
     },
     "nplurals=2; plural=(n != 1);"
 )

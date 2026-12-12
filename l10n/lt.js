@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Galiojimo pabaigos data",
         "Explanatory note": "Aiškinamasis raštas",
         "External name": "Išorinis pavadinimas",
-        "Failure reason": "Nesėkmės priežastis"
+        "Failure reason": "Nesėkmės priežastis",
+        "Approval action": "Tvirtinimo veiksmas",
+        "Body participation": "Organo dalyvavimas",
+        "Consultation request": "Prašymas konsultuotis",
+        "Cycle template": "Ciklo šablonas",
+        "Decision template": "Sprendimo šablonas"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Oflafdatum",
         "Explanatory note": "Erklärend Notiz",
         "External name": "Externen Numm",
-        "Failure reason": "Grond fir de Feeler"
+        "Failure reason": "Grond fir de Feeler",
+        "Approval action": "Guttheeschungsaktioun",
+        "Body participation": "Bedeelegung vum Gremium",
+        "Consultation request": "Konsultatiounsufro",
+        "Cycle template": "Schabloun fir den Zyklus",
+        "Decision template": "Schabloun fir eng Decisioun"
     },
     "nplurals=2; plural=(n != 1);"
 )

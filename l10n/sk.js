@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Dátum skončenia platnosti",
         "Explanatory note": "Dôvodová správa",
         "External name": "Externý názov",
-        "Failure reason": "Dôvod zlyhania"
+        "Failure reason": "Dôvod zlyhania",
+        "Approval action": "Schvaľovací úkon",
+        "Body participation": "Účasť orgánu",
+        "Consultation request": "Žiadosť o konzultáciu",
+        "Cycle template": "Šablóna cyklu",
+        "Decision template": "Šablóna rozhodnutia"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

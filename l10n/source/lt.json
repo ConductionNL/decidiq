@@ -5252,7 +5252,12 @@
         "Expiry date": "Galiojimo pabaigos data",
         "Explanatory note": "Aiškinamasis raštas",
         "External name": "Išorinis pavadinimas",
-        "Failure reason": "Nesėkmės priežastis"
+        "Failure reason": "Nesėkmės priežastis",
+        "Approval action": "Tvirtinimo veiksmas",
+        "Body participation": "Organo dalyvavimas",
+        "Consultation request": "Prašymas konsultuotis",
+        "Cycle template": "Ciklo šablonas",
+        "Decision template": "Sprendimo šablonas"
     },
     "plurals": null
 }

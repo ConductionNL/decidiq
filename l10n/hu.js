@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Lejárat dátuma",
         "Explanatory note": "Indokolás",
         "External name": "Külső név",
-        "Failure reason": "Hiba oka"
+        "Failure reason": "Hiba oka",
+        "Approval action": "Jóváhagyási művelet",
+        "Body participation": "Testületi részvétel",
+        "Consultation request": "Konzultációs kérelem",
+        "Cycle template": "Ciklussablon",
+        "Decision template": "Határozatsablon"
     },
     "nplurals=2; plural=(n != 1);"
 )

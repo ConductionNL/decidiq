@@ -5246,7 +5246,12 @@
         "Expiry date": "Датум истека",
         "Explanatory note": "Образложење",
         "External name": "Спољни назив",
-        "Failure reason": "Разлог неуспеха"
+        "Failure reason": "Разлог неуспеха",
+        "Approval action": "Радња одобравања",
+        "Body participation": "Учешће тела",
+        "Consultation request": "Захтев за консултацију",
+        "Cycle template": "Шаблон циклуса",
+        "Decision template": "Шаблон одлуке"
     },
     "plurals": null
 }

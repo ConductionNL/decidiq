@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Gildislokadagur",
         "Explanatory note": "Skýring",
         "External name": "Ytra heiti",
-        "Failure reason": "Ástæða villu"
+        "Failure reason": "Ástæða villu",
+        "Approval action": "Samþykktaraðgerð",
+        "Body participation": "Þátttaka aðila",
+        "Consultation request": "Beiðni um samráð",
+        "Cycle template": "Lotusniðmát",
+        "Decision template": "Ákvörðunarsniðmát"
     },
     "nplurals=2; plural=(n != 1);"
 )

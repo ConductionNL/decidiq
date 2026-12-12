@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Datum isteka",
         "Explanatory note": "Obrazloženje",
         "External name": "Vanjski naziv",
-        "Failure reason": "Razlog neuspjeha"
+        "Failure reason": "Razlog neuspjeha",
+        "Approval action": "Radnja odobrenja",
+        "Body participation": "Učešće tijela",
+        "Consultation request": "Zahtjev za konsultaciju",
+        "Cycle template": "Šablon ciklusa",
+        "Decision template": "Šablon odluke"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

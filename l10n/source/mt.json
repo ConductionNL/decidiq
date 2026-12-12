@@ -5278,7 +5278,12 @@
         "Expiry date": "Data tal-iskadenza",
         "Explanatory note": "Nota spjegattiva",
         "External name": "Isem estern",
-        "Failure reason": "Raġuni tal-falliment"
+        "Failure reason": "Raġuni tal-falliment",
+        "Approval action": "Azzjoni ta' approvazzjoni",
+        "Body participation": "Parteċipazzjoni tal-korp",
+        "Consultation request": "Talba għal konsultazzjoni",
+        "Cycle template": "Mudell taċ-ċiklu",
+        "Decision template": "Mudell tad-deċiżjoni"
     },
     "plurals": null
 }

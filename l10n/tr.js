@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Sona erme tarihi",
         "Explanatory note": "Açıklayıcı not",
         "External name": "Harici ad",
-        "Failure reason": "Hata nedeni"
+        "Failure reason": "Hata nedeni",
+        "Approval action": "Onay işlemi",
+        "Body participation": "Organ katılımı",
+        "Consultation request": "Danışma talebi",
+        "Cycle template": "Döngü şablonu",
+        "Decision template": "Karar şablonu"
     },
     "nplurals=1; plural=0;"
 )

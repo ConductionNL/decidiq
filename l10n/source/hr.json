@@ -5252,7 +5252,12 @@
         "Expiry date": "Datum isteka",
         "Explanatory note": "Obrazloženje",
         "External name": "Vanjski naziv",
-        "Failure reason": "Razlog neuspjeha"
+        "Failure reason": "Razlog neuspjeha",
+        "Approval action": "Radnja odobrenja",
+        "Body participation": "Sudjelovanje tijela",
+        "Consultation request": "Zahtjev za savjetovanje",
+        "Cycle template": "Predložak ciklusa",
+        "Decision template": "Predložak odluke"
     },
     "plurals": null
 }

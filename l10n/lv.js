@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Derīguma beigu datums",
         "Explanatory note": "Paskaidrojums",
         "External name": "Ārējais nosaukums",
-        "Failure reason": "Kļūmes iemesls"
+        "Failure reason": "Kļūmes iemesls",
+        "Approval action": "Apstiprināšanas darbība",
+        "Body participation": "Institūcijas dalība",
+        "Consultation request": "Konsultācijas pieprasījums",
+        "Cycle template": "Cikla veidne",
+        "Decision template": "Lēmuma veidne"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
