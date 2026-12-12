@@ -97,8 +97,24 @@ class UrgencyTriggerGuardTest extends TestCase {
 		$guard = $this->guard(hasRole: true, calls: $calls);
 
 		$this->assertNull($guard->refusal(policy: self::policy(['chair', 'secretary']), meetingId: 'meet-1', chairUserId: 'ceo', userId: 'secretaris', reason: 'Datalek'));
-		$this->assertSame([['meet-1', 'secretaris', ['chair', 'secretary']]], $calls);
+		$this->assertSame([['meet-1', 'secretaris', ['secretary']]], $calls);
 	}//end testAnAllowedRoleMayDeclare()
+
+	/**
+	 * A participant of the body whose role is chair, but who does not chair this
+	 * decision's meeting, is refused under a chair-only policy; the roster is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnotherMeetingsChairIsRefused(): void {
+		$guard = $this->guard(hasRole: true, calls: $calls);
+
+		$refusal = $guard->refusal(policy: self::policy(['chair']), meetingId: 'meet-2', chairUserId: 'other-chair', userId: 'admin', reason: 'Acute crisis');
+
+		$this->assertSame(403, $refusal['status']);
+		$this->assertStringContainsString('chair', $refusal['message']);
+		$this->assertSame([], $calls);
+	}//end testAnotherMeetingsChairIsRefused()
 
 	/**
 	 * Anyone else is refused with 403, before the reason is looked at.

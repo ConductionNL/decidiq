@@ -354,7 +354,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			$current = $entity->getObject();
 
 			if ($this->deniesCaller(proxy: $current, callerUid: $callerUid) === true) {
-				return $this->transitionFailure(
+				return $this->transitionForbidden(
 					message: $this->translate(text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.')
 				);
 			}
@@ -455,6 +455,17 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		];
 
 	}//end transitionFailure()
+
+	/**
+	 * Build the refusal of a caller who may not change the proxy (403, not 422).
+	 *
+	 * @param string $message Refusal message
+	 *
+	 * @return array{success: false, proxy: null, message: string, forbidden: true}
+	 */
+	private function transitionForbidden(string $message): array {
+		return [...$this->transitionFailure(message: $message), 'forbidden' => true];
+	}//end transitionForbidden()
 
 	/**
 	 * Convenience: suspend a proxy (e.g. grantor joins remotely).
