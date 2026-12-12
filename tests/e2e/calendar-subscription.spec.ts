@@ -89,6 +89,7 @@ test.afterAll(async ({ playwright }) => {
 })
 
 // @e2e microsoft-365-work::a-member-subscribes-from-the-personal-settings
+// @e2e microsoft-365-work::a-member-stops-a-subscription
 test('a member subscribes in Outlook, then stops the subscription', async ({
 	browser,
 	playwright,
@@ -128,6 +129,7 @@ test('a member subscribes in Outlook, then stops the subscription', async ({
 })
 
 // @e2e microsoft-365-work::members-join-the-teams-meeting-from-decidiq
+// @e2e microsoft-365-work::a-member-joins-from-the-live-meeting-page
 test('the live page of a digital meeting links to its Teams meeting in a new tab', async ({
 	browser,
 	playwright,
