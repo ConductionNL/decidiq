@@ -284,7 +284,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'motion id captured').to.be.a('string');",
-									"pm.collectionVariables.set('motionId', id);"
+									"pm.collectionVariables.set('motionId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"proposed\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -322,7 +339,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"decisionType\": \"motion\",\n  \"title\": \"Newman Motion\",\n  \"text\": \"That this contract suite be adopted.\",\n  \"motionType\": \"motion\",\n  \"proposer\": \"Newman Admin\",\n  \"lifecycle\": \"proposed\",\n  \"submittedAt\": \"2026-06-19T09:00:00+00:00\",\n  \"meeting\": \"{{meetingId}}\"\n}"
+							"raw": "{\n  \"decisionType\": \"motion\",\n  \"title\": \"Newman Motion\",\n  \"text\": \"That this contract suite be adopted.\",\n  \"motionType\": \"motion\",\n  \"proposer\": \"Newman Admin\",\n  \"submittedAt\": \"2026-06-19T09:00:00+00:00\",\n  \"meeting\": \"{{meetingId}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision",
@@ -491,7 +508,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'decision id captured').to.be.a('string');",
-									"pm.collectionVariables.set('decisionId', id);"
+									"pm.collectionVariables.set('decisionId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"decided\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\", \"voting\", \"decided\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -529,7 +563,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"decisionType\": \"meeting-outcome\",\n  \"title\": \"Newman Decision\",\n  \"text\": \"Adopted by the assembly.\",\n  \"lifecycle\": \"decided\",\n  \"decisionDate\": \"2026-06-20T10:00:00+00:00\",\n  \"outcome\": \"adopted\",\n  \"isPublished\": \"internal\"\n}"
+							"raw": "{\n  \"decisionType\": \"meeting-outcome\",\n  \"title\": \"Newman Decision\",\n  \"text\": \"Adopted by the assembly.\",\n  \"decisionDate\": \"2026-06-20T10:00:00+00:00\",\n  \"outcome\": \"adopted\",\n  \"isPublished\": \"internal\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision",
@@ -1077,9 +1111,13 @@
 									"  url: base + '/index.php/apps/openregister/api/objects/decidiq/decision',",
 									"  method: 'POST',",
 									"  header: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'OCS-APIRequest': 'true', 'Authorization': auth },",
-									"  body: { mode: 'raw', raw: JSON.stringify({ title: 'Newman Open Motion', text: 'Round-open motion', motionType: 'motion', proposer: 'Newman Admin', lifecycle: 'deliberating', meeting: pm.collectionVariables.get('meetingId') }) }",
+									"  body: { mode: 'raw', raw: JSON.stringify({ decisionType: 'motion', title: 'Newman Open Motion', text: 'Round-open motion', motionType: 'motion', proposer: 'Newman Admin', meeting: pm.collectionVariables.get('meetingId') }) }",
 									"}, function (err, res) {",
-									"  if (!err && res) { const b = res.json(); const id = (b['@self'] && b['@self'].id) || b.id; pm.collectionVariables.set('openMotionId', id); }",
+									"  // OpenRegister starts a new decision in draft (lifecycle-invalid-initial): walk it draft -> proposed -> deliberating.",
+									"  if (err || !res) { return; }",
+									"  const b = res.json(); const id = (b['@self'] && b['@self'].id) || b.id; pm.collectionVariables.set('openMotionId', id);",
+									"  const hop = (states) => { if (!id || states.length === 0) { return; } pm.sendRequest({ url: base + '/index.php/apps/openregister/api/objects/decidiq/decision/' + id, method: 'PATCH', header: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'OCS-APIRequest': 'true', 'Authorization': auth }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: states[0] }) } }, function (e, r) { if (!e && r && r.code === 200) { hop(states.slice(1)); } }); };",
+									"  hop(['proposed', 'deliberating']);",
 									"});"
 								]
 							}
@@ -2395,6 +2433,26 @@
 					}
 				}
 			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }
