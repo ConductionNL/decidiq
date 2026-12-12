@@ -5063,7 +5063,13 @@
         "The depublication date %1$s lies before the publication date %2$s.": "Дата зняття з публікації %1$s раніша за дату публікації %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Для експорту в PDF потрібен застосунок filinq, який тут недоступний.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Як інші застосунки групують рішення за цим шаблоном. Порожньо: групування за типом рішення.",
-        "Engagement record": "Запис про залученість"
+        "Engagement record": "Запис про залученість",
+        "Contact detail": "Спосіб зв'язку",
+        "Participatory budget": "Партиципаторний бюджет",
+        "Budget proposal": "Бюджетна пропозиція",
+        "Public consultation": "Публічна консультація",
+        "Consultation reaction": "Реакція на консультацію",
+        "Board evaluation": "Оцінювання органу"
     },
     "plurals": null
 }

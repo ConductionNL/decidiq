@@ -5043,7 +5043,13 @@
         "The depublication date %1$s lies before the publication date %2$s.": "Avpubliseringsdatoen %1$s er før publiseringsdatoen %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hvordan andre apper grupperer vedtak fra denne malen. Tom: gruppert etter vedtakstype.",
-        "Engagement record": "Engasjementspost"
+        "Engagement record": "Engasjementspost",
+        "Contact detail": "Kontaktopplysning",
+        "Participatory budget": "Medvirkningsbudsjett",
+        "Budget proposal": "Budsjettforslag",
+        "Public consultation": "Offentlig høring",
+        "Consultation reaction": "Høringsreaksjon",
+        "Board evaluation": "Styreevaluering"
     },
     "plurals": null
 }

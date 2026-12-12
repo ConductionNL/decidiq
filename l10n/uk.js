@@ -4960,7 +4960,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Дата зняття з публікації %1$s раніша за дату публікації %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Для експорту в PDF потрібен застосунок filinq, який тут недоступний.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Як інші застосунки групують рішення за цим шаблоном. Порожньо: групування за типом рішення.",
-        "Engagement record": "Запис про залученість"
+        "Engagement record": "Запис про залученість",
+        "Contact detail": "Спосіб зв'язку",
+        "Participatory budget": "Партиципаторний бюджет",
+        "Budget proposal": "Бюджетна пропозиція",
+        "Public consultation": "Публічна консультація",
+        "Consultation reaction": "Реакція на консультацію",
+        "Board evaluation": "Оцінювання органу"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

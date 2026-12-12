@@ -4960,7 +4960,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Datum povlačenja %1$s je prije datuma objave %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Izvoz u PDF zahtijeva aplikaciju filinq, koja ovdje nije dostupna.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije grupišu odluke ovog šablona. Prazno: grupisano po vrsti odluke.",
-        "Engagement record": "Zapis o angažmanu"
+        "Engagement record": "Zapis o angažmanu",
+        "Contact detail": "Kontakt podatak",
+        "Participatory budget": "Participativni budžet",
+        "Budget proposal": "Prijedlog budžeta",
+        "Public consultation": "Javna konsultacija",
+        "Consultation reaction": "Reakcija na konsultaciju",
+        "Board evaluation": "Evaluacija organa"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

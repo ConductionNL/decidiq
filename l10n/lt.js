@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Paskelbimo atšaukimo data %1$s yra ankstesnė už paskelbimo datą %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportui reikia programėlės filinq, kuri čia nepasiekiama.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kaip kitos programėlės grupuoja šio šablono sprendimus. Tuščia: grupuojama pagal sprendimo tipą.",
-        "Engagement record": "Įsitraukimo įrašas"
+        "Engagement record": "Įsitraukimo įrašas",
+        "Contact detail": "Kontaktas",
+        "Participatory budget": "Dalyvaujamasis biudžetas",
+        "Budget proposal": "Biudžeto siūlymas",
+        "Public consultation": "Viešoji konsultacija",
+        "Consultation reaction": "Reakcija į konsultaciją",
+        "Board evaluation": "Kolegijos vertinimas"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Decidiq Register",
-    "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check). v0.16.2 gives the schemas an index page or form shows a plain, translated title (Governance body, Agenda item, Action item, Engagement record, Voting round, Document, Conflict of interest) instead of the class name, so the create dialog no longer reads \"Create GovernanceBody\".",
-    "version": "0.16.2"
+    "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check). v0.16.2 gives the schemas an index page or form shows a plain, translated title (Governance body, Agenda item, Action item, Engagement record, Voting round, Document, Conflict of interest) instead of the class name, so the create dialog no longer reads \"Create GovernanceBody\". v0.16.3 gives the remaining schemas a plain title too (Contact detail, Participatory budget, Budget proposal, Public consultation, Consultation reaction, Board evaluation, Notification preferences, ...); the first six and the last are catalogue keys.",
+    "version": "0.16.3"
   },
   "x-openregister": {
     "type": "application",
@@ -450,8 +450,8 @@
       "ContactDetail": {
         "slug": "contact-detail",
         "icon": "CardAccountDetailsOutline",
-        "version": "0.1.0",
-        "title": "ContactDetail",
+        "version": "0.1.1",
+        "title": "Contact detail",
         "description": "A means of contacting a person or organization. Popolo: ContactDetail. Replaces the single email field on Participant with typed, multi-value contacts.",
         "type": "object",
         "x-openregister": {
@@ -1554,8 +1554,8 @@
       "GovernanceReport": {
         "slug": "governance-report",
         "icon": "ChartBoxOutline",
-        "version": "0.1.0",
-        "title": "GovernanceReport",
+        "version": "0.1.1",
+        "title": "Governance report",
         "description": "A generated annual governance report for one board and year (meeting/resolution counts, vote tally, independence ratio, attendance rate, conflict count and the compliance flags derived from them). This is the row GovernanceReportingService persists so /api/governance-reports/{id} and /{id}/export/{format} have something to address.",
         "type": "object",
         "x-openregister": {
@@ -1631,8 +1631,8 @@
       "BoardProxy": {
         "slug": "board-proxy",
         "icon": "AccountArrowRightOutline",
-        "version": "0.1.0",
-        "title": "BoardProxy",
+        "version": "0.1.1",
+        "title": "Board proxy",
         "description": "A proxy (volmacht) granted by one board member to another for a single meeting. Retired: proxy rows now live on ProxyAuthorization (fragment 67), and a proxy granted in a voting round is stored on that round, where the per-holder proxy cap counts it.",
         "type": "object",
         "x-openregister": {
@@ -2717,8 +2717,8 @@
       "DecisionStage": {
         "slug": "decision-stage",
         "icon": "TransitConnectionVariant",
-        "version": "0.2.0",
-        "title": "DecisionStage",
+        "version": "0.2.1",
+        "title": "Decision stage",
         "description": "One step in a Decision's route: an ordered stage owned by a named decision-maker (Person or GovernanceBody) with its own status lifecycle, outcome, and method. Implements the ambtelijk → politiek bridge described in ADR-005/ADR-006/ADR-031 (design D1). C5 (decision-methods) expands the method enum; C6 builds the route UI.",
         "type": "object",
         "x-openregister": {
@@ -3627,8 +3627,8 @@
       "MonetaryAmount": {
         "slug": "monetary-amount",
         "icon": "CurrencyEur",
-        "version": "0.1.0",
-        "title": "MonetaryAmount",
+        "version": "0.1.1",
+        "title": "Monetary amount",
         "description": "Schema.org MonetaryAmount for monetary values",
         "type": "object",
         "x-schema-org": "schema:MonetaryAmount",
@@ -3832,8 +3832,8 @@
       "CitizenVote": {
         "slug": "citizen-vote",
         "icon": "AccountVoice",
-        "version": "0.2.0",
-        "title": "CitizenVote",
+        "version": "0.2.1",
+        "title": "Citizen vote",
         "description": "A vote cast by a citizen, either on a motion (citizenVotingAllowed) or: in citizen-participation advisory mode, on a validated BudgetProposal. Distinct from staff Vote entities tied to a VotingRound; advisory citizen tallies are kept strictly separate from statutory VotingRound tallies. Version 0.2.0 added the proposalId field + proposal relation and relaxed motionId from required (a vote targets EITHER a motion OR a proposal).",
         "type": "object",
         "x-openregister": {
@@ -3924,8 +3924,8 @@
       "CitizenPanel": {
         "slug": "citizen-panel",
         "icon": "AccountGroupOutline",
-        "version": "0.1.0",
-        "title": "CitizenPanel",
+        "version": "0.1.1",
+        "title": "Citizen panel",
         "description": "A structured citizen advisory group with defined membership, term, and scope (p3-citizen-participation). Modelled as schema:Organization with classification 'citizen-panel' per Popolo.",
         "type": "object",
         "x-schema-org": "schema:Organization",
@@ -4008,8 +4008,8 @@
       "ParticipatoryBudget": {
         "slug": "participatory-budget",
         "icon": "CurrencyEur",
-        "version": "0.1.0",
-        "title": "ParticipatoryBudget",
+        "version": "0.1.1",
+        "title": "Participatory budget",
         "description": "A participatory budgeting round in which citizens propose projects and allocate funds (p3-citizen-participation). Modelled as schema:Grant for compatibility with funding-transparency vocabularies.",
         "type": "object",
         "x-schema-org": "schema:Grant",
@@ -4171,8 +4171,8 @@
         },
         "slug": "budget-proposal",
         "icon": "LightbulbOnOutline",
-        "version": "0.1.0",
-        "title": "BudgetProposal",
+        "version": "0.1.1",
+        "title": "Budget proposal",
         "description": "A project proposed for funding under a ParticipatoryBudget (p3-citizen-participation).",
         "type": "object",
         "x-openregister": {
@@ -4287,8 +4287,8 @@
         },
         "slug": "public-consultation",
         "icon": "ForumOutline",
-        "version": "0.3.1",
-        "title": "PublicConsultation",
+        "version": "0.3.2",
+        "title": "Public consultation",
         "description": "Supertype for every public-engagement round, distinguished by consultationType (citizen-participation | market-consultation | tender | idea-box | participatory-budget). One list + detail surface filtered by type, mirroring the Decision/decisionType supertype (ADR-005). ADR-006 addendum (consultation-discriminator, 2026-08-19): PublicConsultation remains the sole discriminated concept for the public/market-consultation family; MemberConsultation and ConsultationRequest are each independently exempted from folding into this schema as genuinely distinct concepts (measured field overlap 13%/10%, no shared public-authorization block, distinct x-schema-org types), see openspec/architecture/adr-006-mode-adaptation-over-parallel-entities.md. Version 0.3.0 (consultations-engagement-hub): added consultationType + additive optional type fields (tender, market, idea-box, participatory-budget) and broadened the status enum to the per-type union; states are declared in x-openregister-lifecycle. Version 0.2.0: renamed status value 'summarised' to 'results-published' and added anonymousReactionsAllowed + moderationPolicy. Legacy 'summarised' objects are normalised to 'results-published' on read by ParticipationLifecycleService; rows with no consultationType are treated as citizen-participation.",
         "type": "object",
         "x-openregister": {
@@ -4634,8 +4634,8 @@
         },
         "slug": "consultation-reaction",
         "icon": "CommentTextOutline",
-        "version": "0.1.0",
-        "title": "ConsultationReaction",
+        "version": "0.1.1",
+        "title": "Consultation reaction",
         "description": "A citizen reaction (idea, feedback) submitted on an open PublicConsultation (citizen-participation). Carries NO contact details or PII: the submitter is identified only by a Nextcloud UID (authenticated) or a pseudonymous token (anonymous). Soft-delete only so rejected reactions remain auditable.",
         "type": "object",
         "x-openregister": {
@@ -4908,8 +4908,8 @@
       "NotificationPreference": {
         "slug": "notification-preference",
         "icon": "BellCogOutline",
-        "version": "0.2.0",
-        "title": "NotificationPreference",
+        "version": "0.2.1",
+        "title": "Notification preferences",
         "description": "Per-user personal preferences for Decidiq (user-settings spec): notification event toggles + delivery channels, meeting-reminder timing, absence delegation (delegate + period, automatic expiry by date comparison), and governance communication preferences. One object per person; reads/writes are scoped to the session user by NotificationPreferenceController.",
         "type": "object",
         "x-openregister": {
@@ -5239,8 +5239,8 @@
         },
         "slug": "publication-record",
         "icon": "BullhornOutline",
-        "version": "0.2.0",
-        "title": "PublicationRecord",
+        "version": "0.2.1",
+        "title": "Publication record",
         "description": "Bookkeeping record for a single public-publication action (publish-decisions-via-opencatalogi). Tracks which source governance object was published, the derived immutable payload object that received publicationDate, the OpenCatalogi catalog publication reference, and the withdraw/rectify lifecycle. Anonymous read of published data happens exclusively through OR's RBAC published-predicate (public-group authorization.read matching publicationDate <= $now) / OpenCatalogi. NOT through any app-local route. Maps schema:PublicationEvent.",
         "type": "object",
         "x-schema-org": "schema:PublicationEvent",
@@ -5426,8 +5426,8 @@
       "PublicationPayload": {
         "slug": "publication-payload",
         "icon": "FileDocumentOutline",
-        "version": "0.1.0",
-        "title": "PublicationPayload",
+        "version": "0.1.1",
+        "title": "Publication payload",
         "description": "Derived, immutable public payload (publish-decisions-via-opencatalogi). Constructed ALLOW-LIST style by PublicationPayloadService: one polymorphic shape discriminated by oriType (Besluit / Vergadering / Verslag). Carries OpenRaadsinformatie-mapped fields alongside schema.org annotations so OpenCatalogi/OR public-API consumers receive ORI-compatible data without a bespoke harvester. By construction this schema contains NO UID fields, NO contact details, NO individual vote records, and NO voter identities: decision payloads carry vote TOTALS only, agenda payloads omit confidential items, minutes payloads render attendance per the body's policy. Anonymous visibility is governed by the OpenRegister RBAC published-predicate: the authorization.read rule grants the public group read access when publicationDate <= $now; publishing sets publicationDate on the payload instance, withdraw sets depublicationDate. The live source object is never published.",
         "type": "object",
         "x-openregister": {
@@ -5640,8 +5640,8 @@
       "EvaluationTemplate": {
         "slug": "evaluation-template",
         "icon": "FormatListChecks",
-        "version": "0.1.0",
-        "title": "EvaluationTemplate",
+        "version": "0.1.1",
+        "title": "Evaluation template",
         "description": "A reusable, dimension-organised question set for a board self-evaluation (board-self-evaluation). Templates are editable and reusable across GovernanceBody objects and evaluation cycles.",
         "type": "object",
         "x-schema-org": "schema:CreativeWork",
@@ -5758,8 +5758,8 @@
       "BoardEvaluation": {
         "slug": "board-evaluation",
         "icon": "ChartBoxOutline",
-        "version": "0.1.0",
-        "title": "BoardEvaluation",
+        "version": "0.1.1",
+        "title": "Board evaluation",
         "description": "One board self-evaluation cycle for a GovernanceBody (board-self-evaluation): anonymous member responses scored per-dimension and overall, materialised as scoreSummary on close, optionally published as an aggregate-only summary (raw responses are never published).",
         "type": "object",
         "x-schema-org": "schema:Action",
@@ -5930,8 +5930,8 @@
       "EvaluationResponse": {
         "slug": "evaluation-response",
         "icon": "CheckboxMarkedOutline",
-        "version": "0.2.0",
-        "title": "EvaluationResponse",
+        "version": "0.2.1",
+        "title": "Evaluation response",
         "_authorizationNote": "evaluation-response declared no schema-level authorization block, so it fell back to the decidesk register baseline and every raw board self-evaluation answer was readable by ANY authenticated user through OpenRegister's generic object API. That does not de-anonymise anyone — this schema carries no member relation and its responseToken is a server-secret HMAC — but it defeats the DELIBERATE anonymity threshold on the aggregate: BoardEvaluation suppresses dimensionScores and themes (suppressed=true) when too few members responded, precisely so a small board cannot be read individually, while the underlying answers stayed open to the whole instance. You could not learn WHO said it; you could read WHAT was said in a cycle whose summary was withheld for exactly that reason. Declaring a block with 'read' OMITTED closes it to everyone except the response's own author and admins. BoardEvaluationScoreService::closeCycle() therefore reads the set with `_rbac: false` — the caller is already authorised by BoardEvaluationAccessGuard::requireChairOrSecretary(), and a chair does not own the other members' responses, so under caller RBAC the query would return nothing and the cycle would close with a vacuous score summary on a healthy 200. NOTE: only CRUD actions (create/read/update/delete) are valid here — 'list' is NOT an action and makes validateAuthorization() reject the schema, after which the importer silently SKIPS it on an HTTP 200 'imported successfully'.",
         "authorization": {
           "create": [

@@ -5069,7 +5069,13 @@
         "The depublication date %1$s lies before the publication date %2$s.": "Data wycofania %1$s jest wcześniejsza niż data publikacji %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksport do PDF wymaga aplikacji filinq, która nie jest tu dostępna.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak inne aplikacje grupują decyzje z tego szablonu. Puste: grupowane według typu decyzji.",
-        "Engagement record": "Zapis zaangażowania"
+        "Engagement record": "Zapis zaangażowania",
+        "Contact detail": "Dana kontaktowa",
+        "Participatory budget": "Budżet partycypacyjny",
+        "Budget proposal": "Propozycja budżetowa",
+        "Public consultation": "Konsultacje publiczne",
+        "Consultation reaction": "Reakcja na konsultacje",
+        "Board evaluation": "Ocena gremium"
     },
     "plurals": null
 }
