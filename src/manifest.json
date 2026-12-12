@@ -1527,6 +1527,12 @@
 			"config": {
 				"register": "decidiq",
 				"schema": "minutes",
+				"createDefaults": {
+					"lifecycle": "draft",
+					"version": 1
+				},
+				"createSuccessRoute": "MinutesDetail",
+				"_createNote": "p2-minutes-and-decisions REQ-ML-002: new minutes start in draft at version 1 and open on their own page. Without these the Add dialog stored a record with no status and no version, and stayed on the list.",
 				"sortKey": "@self.created",
 				"sortOrder": "desc",
 				"columns": [
