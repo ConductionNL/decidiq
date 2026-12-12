@@ -5220,7 +5220,12 @@
         "Expiry date": "Oflafdatum",
         "Explanatory note": "Erklärend Notiz",
         "External name": "Externen Numm",
-        "Failure reason": "Grond fir de Feeler"
+        "Failure reason": "Grond fir de Feeler",
+        "Approval action": "Guttheeschungsaktioun",
+        "Body participation": "Bedeelegung vum Gremium",
+        "Consultation request": "Konsultatiounsufro",
+        "Cycle template": "Schabloun fir den Zyklus",
+        "Decision template": "Schabloun fir eng Decisioun"
     },
     "plurals": null
 }

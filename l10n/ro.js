@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Data expirării",
         "Explanatory note": "Notă explicativă",
         "External name": "Nume extern",
-        "Failure reason": "Motivul eșecului"
+        "Failure reason": "Motivul eșecului",
+        "Approval action": "Acțiune de aprobare",
+        "Body participation": "Participarea organului",
+        "Consultation request": "Cerere de consultare",
+        "Cycle template": "Șablon de ciclu",
+        "Decision template": "Șablon de decizie"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

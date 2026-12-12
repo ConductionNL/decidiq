@@ -5252,7 +5252,12 @@
         "Expiry date": "Дата истечения срока",
         "Explanatory note": "Пояснительная записка",
         "External name": "Внешнее имя",
-        "Failure reason": "Причина сбоя"
+        "Failure reason": "Причина сбоя",
+        "Approval action": "Действие по утверждению",
+        "Body participation": "Участие органа",
+        "Consultation request": "Запрос на консультацию",
+        "Cycle template": "Шаблон цикла",
+        "Decision template": "Шаблон решения"
     },
     "plurals": null
 }

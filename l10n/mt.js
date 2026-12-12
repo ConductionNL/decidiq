@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Data tal-iskadenza",
         "Explanatory note": "Nota spjegattiva",
         "External name": "Isem estern",
-        "Failure reason": "Raġuni tal-falliment"
+        "Failure reason": "Raġuni tal-falliment",
+        "Approval action": "Azzjoni ta' approvazzjoni",
+        "Body participation": "Parteċipazzjoni tal-korp",
+        "Consultation request": "Talba għal konsultazzjoni",
+        "Cycle template": "Mudell taċ-ċiklu",
+        "Decision template": "Mudell tad-deċiżjoni"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

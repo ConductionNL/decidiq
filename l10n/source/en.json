@@ -5220,7 +5220,12 @@
         "Expiry date": "Expiry date",
         "Explanatory note": "Explanatory note",
         "External name": "External name",
-        "Failure reason": "Failure reason"
+        "Failure reason": "Failure reason",
+        "Approval action": "Approval action",
+        "Body participation": "Body participation",
+        "Consultation request": "Consultation request",
+        "Cycle template": "Cycle template",
+        "Decision template": "Decision template"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

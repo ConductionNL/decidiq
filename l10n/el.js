@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Ημερομηνία λήξης",
         "Explanatory note": "Αιτιολογική σημείωση",
         "External name": "Εξωτερικό όνομα",
-        "Failure reason": "Αιτία αποτυχίας"
+        "Failure reason": "Αιτία αποτυχίας",
+        "Approval action": "Ενέργεια έγκρισης",
+        "Body participation": "Συμμετοχή οργάνου",
+        "Consultation request": "Αίτημα διαβούλευσης",
+        "Cycle template": "Πρότυπο κύκλου",
+        "Decision template": "Πρότυπο απόφασης"
     },
     "nplurals=2; plural=(n != 1);"
 )

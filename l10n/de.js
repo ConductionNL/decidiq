@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Ablaufdatum",
         "Explanatory note": "Erläuterung",
         "External name": "Externer Name",
-        "Failure reason": "Fehlerursache"
+        "Failure reason": "Fehlerursache",
+        "Approval action": "Genehmigungsaktion",
+        "Body participation": "Beteiligung des Gremiums",
+        "Consultation request": "Beteiligungsanfrage",
+        "Cycle template": "Zyklusvorlage",
+        "Decision template": "Beschlussvorlage"
     },
     "nplurals=2; plural=(n != 1);"
 )

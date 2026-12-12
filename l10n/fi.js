@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Vanhenemispäivä",
         "Explanatory note": "Selittävä huomautus",
         "External name": "Ulkoinen nimi",
-        "Failure reason": "Epäonnistumisen syy"
+        "Failure reason": "Epäonnistumisen syy",
+        "Approval action": "Hyväksyntätoimenpide",
+        "Body participation": "Toimielimen osallistuminen",
+        "Consultation request": "Kuulemispyyntö",
+        "Cycle template": "Kierrospohja",
+        "Decision template": "Päätöspohja"
     },
     "nplurals=2; plural=(n != 1);"
 )

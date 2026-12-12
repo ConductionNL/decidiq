@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Aegumiskuupäev",
         "Explanatory note": "Selgitav märkus",
         "External name": "Väline nimi",
-        "Failure reason": "Tõrke põhjus"
+        "Failure reason": "Tõrke põhjus",
+        "Approval action": "Kinnitustoiming",
+        "Body participation": "Organi osalus",
+        "Consultation request": "Konsulteerimise taotlus",
+        "Cycle template": "Tsükli mall",
+        "Decision template": "Otsuse mall"
     },
     "nplurals=2; plural=(n != 1);"
 )

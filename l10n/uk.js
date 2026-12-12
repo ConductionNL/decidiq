@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Дата закінчення строку дії",
         "Explanatory note": "Пояснювальна записка",
         "External name": "Зовнішня назва",
-        "Failure reason": "Причина збою"
+        "Failure reason": "Причина збою",
+        "Approval action": "Дія погодження",
+        "Body participation": "Участь органу",
+        "Consultation request": "Запит на консультацію",
+        "Cycle template": "Шаблон циклу",
+        "Decision template": "Шаблон рішення"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

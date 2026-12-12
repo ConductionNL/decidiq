@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Data e skadimit",
         "Explanatory note": "Shënim shpjegues",
         "External name": "Emri i jashtëm",
-        "Failure reason": "Arsyeja e dështimit"
+        "Failure reason": "Arsyeja e dështimit",
+        "Approval action": "Veprim miratimi",
+        "Body participation": "Pjesëmarrja e organit",
+        "Consultation request": "Kërkesë për konsultim",
+        "Cycle template": "Shabllon cikli",
+        "Decision template": "Shabllon vendimi"
     },
     "nplurals=2; plural=(n != 1);"
 )

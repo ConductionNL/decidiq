@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Utgångsdatum",
         "Explanatory note": "Förklarande anmärkning",
         "External name": "Externt namn",
-        "Failure reason": "Orsak till fel"
+        "Failure reason": "Orsak till fel",
+        "Approval action": "Godkännandeåtgärd",
+        "Body participation": "Organets deltagande",
+        "Consultation request": "Begäran om samråd",
+        "Cycle template": "Cykelmall",
+        "Decision template": "Beslutsmall"
     },
     "nplurals=2; plural=(n != 1);"
 )

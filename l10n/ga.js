@@ -5149,7 +5149,12 @@ OC.L10N.register(
         "Expiry date": "Dáta éaga",
         "Explanatory note": "Nóta míniúcháin",
         "External name": "Ainm seachtrach",
-        "Failure reason": "Cúis teipe"
+        "Failure reason": "Cúis teipe",
+        "Approval action": "Gníomh formheasa",
+        "Body participation": "Rannpháirtíocht comhlachta",
+        "Consultation request": "Iarratas ar chomhairliúchán",
+        "Cycle template": "Teimpléad timthrialla",
+        "Decision template": "Teimpléad cinnidh"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

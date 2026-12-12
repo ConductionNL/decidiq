@@ -5143,7 +5143,12 @@ OC.L10N.register(
         "Expiry date": "Data de caducitat",
         "Explanatory note": "Nota explicativa",
         "External name": "Nom extern",
-        "Failure reason": "Motiu de l'error"
+        "Failure reason": "Motiu de l'error",
+        "Approval action": "Acció d'aprovació",
+        "Body participation": "Participació de l'òrgan",
+        "Consultation request": "Sol·licitud de consulta",
+        "Cycle template": "Plantilla de cicle",
+        "Decision template": "Plantilla de decisió"
     },
     "nplurals=2; plural=(n != 1);"
 )
