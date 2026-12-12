@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Werdykt",
         "Vote totals": "Wyniki głosowania",
         "Voting opened": "Głosowanie otwarte",
-        "Voting rule": "Zasada głosowania"
+        "Voting rule": "Zasada głosowania",
+        "Member consultation": "Konsultacje z członkami",
+        "Member consultation response": "Odpowiedź na konsultacje z członkami",
+        "Oral question": "Pytanie ustne",
+        "Question hour configuration": "Konfiguracja godziny pytań",
+        "Technical question": "Pytanie techniczne",
+        "Planning and control cycle": "Cykl planowania i kontroli",
+        "Regulation export package": "Pakiet eksportu przepisu",
+        "Audit committee statement": "Oświadczenie komisji rewizyjnej",
+        "Model regulation preset": "Ustawienie wstępne regulaminu wzorcowego",
+        "Owners' association configuration": "Konfiguracja wspólnoty mieszkaniowej",
+        "Owners' association decision template": "Szablon uchwały wspólnoty mieszkaniowej",
+        "Woo category mapping": "Mapowanie kategorii Woo",
+        "Woo governing body": "Organ administracji Woo",
+        "Onboarding": "Wdrożenie",
+        "Offboarding": "Odejście",
+        "Term rules": "Zasady kadencji",
+        "Retirement schedule": "Harmonogram ustępowania",
+        "Retirement schedule entry": "Pozycja harmonogramu ustępowania"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

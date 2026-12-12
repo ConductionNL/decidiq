@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Presuda",
         "Vote totals": "Rezultati glasovanja",
         "Voting opened": "Glasovanje otvoreno",
-        "Voting rule": "Pravilo glasovanja"
+        "Voting rule": "Pravilo glasovanja",
+        "Member consultation": "Savjetovanje s članovima",
+        "Member consultation response": "Odgovor na savjetovanje s članovima",
+        "Oral question": "Usmeno pitanje",
+        "Question hour configuration": "Postavke aktualnog sata",
+        "Technical question": "Tehničko pitanje",
+        "Planning and control cycle": "Ciklus planiranja i kontrole",
+        "Regulation export package": "Izvozni paket propisa",
+        "Audit committee statement": "Izjava nadzornog odbora",
+        "Model regulation preset": "Predpostavka oglednog pravilnika",
+        "Owners' association configuration": "Postavke zajednice suvlasnika",
+        "Owners' association decision template": "Predložak odluke zajednice suvlasnika",
+        "Woo category mapping": "Mapiranje kategorija Woo",
+        "Woo governing body": "Upravno tijelo Woo",
+        "Onboarding": "Uvođenje",
+        "Offboarding": "Odlazak",
+        "Term rules": "Pravila o mandatu",
+        "Retirement schedule": "Raspored istupanja",
+        "Retirement schedule entry": "Stavka rasporeda istupanja"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

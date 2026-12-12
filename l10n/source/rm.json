@@ -5336,7 +5336,25 @@
         "Verdict": "Verdict",
         "Vote totals": "Resultats da la votaziun",
         "Voting opened": "Votaziun averta",
-        "Voting rule": "Regla da votaziun"
+        "Voting rule": "Regla da votaziun",
+        "Member consultation": "Consultaziun dals commembers",
+        "Member consultation response": "Resposta a la consultaziun dals commembers",
+        "Oral question": "Dumonda a bucca",
+        "Question hour configuration": "Configuraziun da l'ura da dumondas",
+        "Technical question": "Dumonda tecnica",
+        "Planning and control cycle": "Ciclus da planisaziun e controlla",
+        "Regulation export package": "Pachet d'export dal reglament",
+        "Audit committee statement": "Decleraziun da la cumissiun da revisiun",
+        "Model regulation preset": "Preconfiguraziun dal reglament model",
+        "Owners' association configuration": "Configuraziun da la cuminanza da proprietaris",
+        "Owners' association decision template": "Model da decisiun da la cuminanza da proprietaris",
+        "Woo category mapping": "Attribuziun da las categorias Woo",
+        "Woo governing body": "Organ administrativ Woo",
+        "Onboarding": "Introducziun",
+        "Offboarding": "Sortida",
+        "Term rules": "Reglas da mandat",
+        "Retirement schedule": "Plan da demissiun",
+        "Retirement schedule entry": "Inscripziun en il plan da demissiun"
     },
     "plurals": null
 }

@@ -693,7 +693,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF dışa aktarma, burada kullanılamayan filinq uygulamasını gerektirir.",
         "Expected type": "Beklenen tür",
         "Report": "Rapor",
-        "Transcript": "Döküm"
+        "Transcript": "Döküm",
+        "Oral question": "Sözlü soru",
+        "Technical question": "Teknik soru"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

@@ -5444,7 +5444,25 @@
         "Verdict": "Vurdering",
         "Vote totals": "Afstemningsresultat",
         "Voting opened": "Afstemning åbnet",
-        "Voting rule": "Afstemningsregel"
+        "Voting rule": "Afstemningsregel",
+        "Member consultation": "Medlemshøring",
+        "Member consultation response": "Svar på medlemshøring",
+        "Oral question": "Mundtligt spørgsmål",
+        "Question hour configuration": "Konfiguration af spørgetime",
+        "Technical question": "Teknisk spørgsmål",
+        "Planning and control cycle": "Planlægnings- og kontrolcyklus",
+        "Regulation export package": "Eksportpakke for regulativ",
+        "Audit committee statement": "Erklæring fra revisionsudvalget",
+        "Model regulation preset": "Forudindstilling af standardvedtægt",
+        "Owners' association configuration": "Konfiguration af ejerforening",
+        "Owners' association decision template": "Beslutningsskabelon for ejerforening",
+        "Woo category mapping": "Tilknytning af Woo-kategori",
+        "Woo governing body": "Woo-forvaltningsorgan",
+        "Onboarding": "Introduktion",
+        "Offboarding": "Udtræden",
+        "Term rules": "Regler for funktionsperiode",
+        "Retirement schedule": "Fratrædelsesplan",
+        "Retirement schedule entry": "Post i fratrædelsesplan"
     },
     "plurals": null
 }

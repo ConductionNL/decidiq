@@ -5772,7 +5772,18 @@
         "Validation errors": "Validatiefouten",
         "Vote totals": "Stemuitslag",
         "Voting opened": "Stemming geopend",
-        "Voting rule": "Stemregel"
+        "Voting rule": "Stemregel",
+        "Member consultation": "Ledenraadpleging",
+        "Member consultation response": "Reactie op ledenraadpleging",
+        "Question hour configuration": "Configuratie vragenuur",
+        "Technical question": "Technische vraag",
+        "Planning and control cycle": "Planning- en controlcyclus",
+        "Regulation export package": "Exportpakket regeling",
+        "Audit committee statement": "Kascommissieverklaring",
+        "Model regulation preset": "Voorinstelling modelreglement",
+        "Owners' association configuration": "VvE-configuratie",
+        "Owners' association decision template": "VvE-besluitsjabloon",
+        "Retirement schedule entry": "Regel rooster van aftreden"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

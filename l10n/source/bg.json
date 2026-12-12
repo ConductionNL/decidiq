@@ -5444,7 +5444,25 @@
         "Verdict": "Присъда",
         "Vote totals": "Резултати от гласуването",
         "Voting opened": "Гласуването е открито",
-        "Voting rule": "Правило за гласуване"
+        "Voting rule": "Правило за гласуване",
+        "Member consultation": "Консултация с членовете",
+        "Member consultation response": "Отговор на консултацията с членовете",
+        "Oral question": "Устен въпрос",
+        "Question hour configuration": "Настройки на парламентарния контрол",
+        "Technical question": "Технически въпрос",
+        "Planning and control cycle": "Цикъл на планиране и контрол",
+        "Regulation export package": "Пакет за експорт на наредбата",
+        "Audit committee statement": "Декларация на контролната комисия",
+        "Model regulation preset": "Предварителна настройка на типовия правилник",
+        "Owners' association configuration": "Настройки на етажната собственост",
+        "Owners' association decision template": "Шаблон за решение на етажната собственост",
+        "Woo category mapping": "Съпоставяне на категориите Woo",
+        "Woo governing body": "Административен орган по Woo",
+        "Onboarding": "Въвеждане",
+        "Offboarding": "Напускане",
+        "Term rules": "Правила за мандата",
+        "Retirement schedule": "График за ротация",
+        "Retirement schedule entry": "Запис в графика за ротация"
     },
     "plurals": null
 }

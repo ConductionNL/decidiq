@@ -694,7 +694,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "Η εξαγωγή PDF απαιτεί την εφαρμογή filinq, η οποία δεν είναι διαθέσιμη εδώ.",
         "Expected type": "Αναμενόμενος τύπος",
         "Report": "Έκθεση",
-        "Transcript": "Απομαγνητοφώνηση"
+        "Transcript": "Απομαγνητοφώνηση",
+        "Oral question": "Προφορική ερώτηση",
+        "Technical question": "Τεχνική ερώτηση"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -7,8 +7,8 @@
       "PCCyclus": {
         "slug": "pc-cyclus",
         "icon": "CalendarMonthOutline",
-        "version": "0.1.0",
-        "title": "PCCyclus",
+        "version": "0.1.1",
+        "title": "Planning and control cycle",
         "description": "A Planning & Control cyclus: one governance body's recurring annual decision/document cycle for a single execution year, generated from a CyclusTemplate. Municipal: kadernota -> programmabegroting -> bestuursrapportage(s) -> jaarrekening; association/corporate analogue: jaarplan -> begroting -> tussenrapportage -> jaarstukken + decharge. A PCCyclus binds one governanceBody, one execution year, and one template; its CyclusStap objects are generated from the template step list and tracked from aanlevering through behandeling to vaststelling. This capability owns the recurring document/decision cycle; meeting-series keeps owning recurring meetings and vve-alv-pack keeps owning statutory decision templates (hard boundary). NOTE (design D4): year is the EXECUTION year (when the steps happen), not the subject year; each step's betreftJaar = year + template subjectYearOffset. NOTE (design D3): stepCount/completedStepCount/overdueStepCount are materialised progress aggregations over the child steps that consumers read and MUST NOT recompute client-side.",
         "type": "object",
         "x-schema-org": "schema:Schedule",

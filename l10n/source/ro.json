@@ -5470,7 +5470,25 @@
         "Verdict": "Verdict",
         "Vote totals": "Rezultatele votului",
         "Voting opened": "Vot deschis",
-        "Voting rule": "Regulă de vot"
+        "Voting rule": "Regulă de vot",
+        "Member consultation": "Consultarea membrilor",
+        "Member consultation response": "Răspuns la consultarea membrilor",
+        "Oral question": "Întrebare orală",
+        "Question hour configuration": "Configurarea orei întrebărilor",
+        "Technical question": "Întrebare tehnică",
+        "Planning and control cycle": "Ciclu de planificare și control",
+        "Regulation export package": "Pachet de export al regulamentului",
+        "Audit committee statement": "Declarația comisiei de cenzori",
+        "Model regulation preset": "Presetare a regulamentului-cadru",
+        "Owners' association configuration": "Configurarea asociației de proprietari",
+        "Owners' association decision template": "Șablon de hotărâre a asociației de proprietari",
+        "Woo category mapping": "Corespondența categoriilor Woo",
+        "Woo governing body": "Organ administrativ Woo",
+        "Onboarding": "Integrare",
+        "Offboarding": "Plecare",
+        "Term rules": "Reguli privind mandatul",
+        "Retirement schedule": "Calendar de retragere",
+        "Retirement schedule entry": "Intrare în calendarul de retragere"
     },
     "plurals": null
 }

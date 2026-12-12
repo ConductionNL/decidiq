@@ -5361,7 +5361,25 @@ OC.L10N.register(
         "Verdict": "Verdikt",
         "Vote totals": "Výsledky hlasování",
         "Voting opened": "Hlasování zahájeno",
-        "Voting rule": "Pravidlo hlasování"
+        "Voting rule": "Pravidlo hlasování",
+        "Member consultation": "Konzultace se členy",
+        "Member consultation response": "Odpověď na konzultaci se členy",
+        "Oral question": "Ústní dotaz",
+        "Question hour configuration": "Nastavení hodiny otázek",
+        "Technical question": "Technický dotaz",
+        "Planning and control cycle": "Cyklus plánování a kontroly",
+        "Regulation export package": "Exportní balíček předpisu",
+        "Audit committee statement": "Prohlášení revizní komise",
+        "Model regulation preset": "Předvolba vzorového řádu",
+        "Owners' association configuration": "Nastavení společenství vlastníků",
+        "Owners' association decision template": "Šablona usnesení společenství vlastníků",
+        "Woo category mapping": "Mapování kategorií Woo",
+        "Woo governing body": "Správní orgán Woo",
+        "Onboarding": "Zapracování",
+        "Offboarding": "Odchod",
+        "Term rules": "Pravidla funkčního období",
+        "Retirement schedule": "Rozpis odstupování",
+        "Retirement schedule entry": "Položka rozpisu odstupování"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

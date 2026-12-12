@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Ítélet",
         "Vote totals": "Szavazási eredmények",
         "Voting opened": "Szavazás megnyitva",
-        "Voting rule": "Szavazási szabály"
+        "Voting rule": "Szavazási szabály",
+        "Member consultation": "Tagi konzultáció",
+        "Member consultation response": "Válasz a tagi konzultációra",
+        "Oral question": "Szóbeli kérdés",
+        "Question hour configuration": "Kérdések órájának beállításai",
+        "Technical question": "Technikai kérdés",
+        "Planning and control cycle": "Tervezési és ellenőrzési ciklus",
+        "Regulation export package": "Rendelet exportcsomagja",
+        "Audit committee statement": "Számvizsgáló bizottság nyilatkozata",
+        "Model regulation preset": "Mintaszabályzat előbeállítása",
+        "Owners' association configuration": "Társasház beállításai",
+        "Owners' association decision template": "Társasházi határozatsablon",
+        "Woo category mapping": "Woo-kategóriák megfeleltetése",
+        "Woo governing body": "Woo közigazgatási szerv",
+        "Onboarding": "Beilleszkedés",
+        "Offboarding": "Távozás",
+        "Term rules": "Megbízatási szabályok",
+        "Retirement schedule": "Lemondási rend",
+        "Retirement schedule entry": "Lemondási rend bejegyzése"
     },
     "nplurals=2; plural=(n != 1);"
 )

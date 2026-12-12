@@ -695,7 +695,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "A PDF-exportáláshoz a filinq alkalmazás szükséges, amely itt nem érhető el.",
         "Expected type": "Várt típus",
         "Report": "Jelentés",
-        "Transcript": "Átirat"
+        "Transcript": "Átirat",
+        "Oral question": "Szóbeli kérdés",
+        "Technical question": "Technikai kérdés"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

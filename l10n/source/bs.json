@@ -5464,7 +5464,25 @@
         "Verdict": "Presuda",
         "Vote totals": "Rezultati glasanja",
         "Voting opened": "Glasanje otvoreno",
-        "Voting rule": "Pravilo glasanja"
+        "Voting rule": "Pravilo glasanja",
+        "Member consultation": "Konsultacije s članovima",
+        "Member consultation response": "Odgovor na konsultacije s članovima",
+        "Oral question": "Usmeno pitanje",
+        "Question hour configuration": "Postavke vremena za pitanja",
+        "Technical question": "Tehničko pitanje",
+        "Planning and control cycle": "Ciklus planiranja i kontrole",
+        "Regulation export package": "Izvozni paket propisa",
+        "Audit committee statement": "Izjava nadzornog odbora",
+        "Model regulation preset": "Predpostavka oglednog pravilnika",
+        "Owners' association configuration": "Postavke zajednice etažnih vlasnika",
+        "Owners' association decision template": "Šablon odluke zajednice etažnih vlasnika",
+        "Woo category mapping": "Mapiranje kategorija Woo",
+        "Woo governing body": "Upravni organ Woo",
+        "Onboarding": "Uvođenje",
+        "Offboarding": "Odlazak",
+        "Term rules": "Pravila o mandatu",
+        "Retirement schedule": "Raspored istupanja",
+        "Retirement schedule entry": "Stavka rasporeda istupanja"
     },
     "plurals": null
 }

@@ -687,7 +687,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her.",
         "Expected type": "Forventet type",
         "Report": "Rapport",
-        "Transcript": "Transkripsjon"
+        "Transcript": "Transkripsjon",
+        "Oral question": "Muntlig spørsmål",
+        "Technical question": "Teknisk spørsmål"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

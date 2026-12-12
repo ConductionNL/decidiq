@@ -5361,7 +5361,25 @@ OC.L10N.register(
         "Verdict": "Вердыкт",
         "Vote totals": "Вынікі галасавання",
         "Voting opened": "Галасаванне адкрыта",
-        "Voting rule": "Правіла галасавання"
+        "Voting rule": "Правіла галасавання",
+        "Member consultation": "Кансультацыя з членамі",
+        "Member consultation response": "Адказ на кансультацыю з членамі",
+        "Oral question": "Вуснае пытанне",
+        "Question hour configuration": "Налады гадзіны пытанняў",
+        "Technical question": "Тэхнічнае пытанне",
+        "Planning and control cycle": "Цыкл планавання і кантролю",
+        "Regulation export package": "Пакет экспарту палажэння",
+        "Audit committee statement": "Заключэнне рэвізійнай камісіі",
+        "Model regulation preset": "Папярэдняя налада тыпавога рэгламенту",
+        "Owners' association configuration": "Налады таварыства ўласнікаў",
+        "Owners' association decision template": "Шаблон рашэння таварыства ўласнікаў",
+        "Woo category mapping": "Супастаўленне катэгорый Woo",
+        "Woo governing body": "Адміністрацыйны орган Woo",
+        "Onboarding": "Адаптацыя",
+        "Offboarding": "Выбыццё",
+        "Term rules": "Правілы аб тэрмінах паўнамоцтваў",
+        "Retirement schedule": "Графік ратацыі",
+        "Retirement schedule entry": "Запіс графіка ратацыі"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Otsus",
         "Vote totals": "Hääletuse tulemused",
         "Voting opened": "Hääletus avatud",
-        "Voting rule": "Hääletusreegel"
+        "Voting rule": "Hääletusreegel",
+        "Member consultation": "Liikmete konsultatsioon",
+        "Member consultation response": "Vastus liikmete konsultatsioonile",
+        "Oral question": "Suuline küsimus",
+        "Question hour configuration": "Infotunni seaded",
+        "Technical question": "Tehniline küsimus",
+        "Planning and control cycle": "Planeerimise ja kontrolli tsükkel",
+        "Regulation export package": "Määruse ekspordipakett",
+        "Audit committee statement": "Revisjonikomisjoni avaldus",
+        "Model regulation preset": "Näidiskorra eelseadistus",
+        "Owners' association configuration": "Korteriühistu seaded",
+        "Owners' association decision template": "Korteriühistu otsuse mall",
+        "Woo category mapping": "Woo kategooriate vastavus",
+        "Woo governing body": "Woo haldusorgan",
+        "Onboarding": "Sisseelamine",
+        "Offboarding": "Lahkumine",
+        "Term rules": "Ametiaja reeglid",
+        "Retirement schedule": "Tagasiastumise ajakava",
+        "Retirement schedule entry": "Tagasiastumise ajakava kanne"
     },
     "nplurals=2; plural=(n != 1);"
 )

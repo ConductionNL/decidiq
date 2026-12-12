@@ -5361,7 +5361,25 @@ OC.L10N.register(
         "Verdict": "Veredicte",
         "Vote totals": "Resultat de la votació",
         "Voting opened": "Votació oberta",
-        "Voting rule": "Regla de votació"
+        "Voting rule": "Regla de votació",
+        "Member consultation": "Consulta als membres",
+        "Member consultation response": "Resposta a la consulta als membres",
+        "Oral question": "Pregunta oral",
+        "Question hour configuration": "Configuració de l'hora de preguntes",
+        "Technical question": "Pregunta tècnica",
+        "Planning and control cycle": "Cicle de planificació i control",
+        "Regulation export package": "Paquet d'exportació del reglament",
+        "Audit committee statement": "Declaració de la comissió de comptes",
+        "Model regulation preset": "Preajust del reglament tipus",
+        "Owners' association configuration": "Configuració de la comunitat de propietaris",
+        "Owners' association decision template": "Plantilla d'acord de la comunitat de propietaris",
+        "Woo category mapping": "Correspondència de categories Woo",
+        "Woo governing body": "Òrgan administratiu Woo",
+        "Onboarding": "Incorporació",
+        "Offboarding": "Sortida",
+        "Term rules": "Regles de mandat",
+        "Retirement schedule": "Calendari de renovació",
+        "Retirement schedule entry": "Entrada del calendari de renovació"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Veredicto",
         "Vote totals": "Resultado da votação",
         "Voting opened": "Votação aberta",
-        "Voting rule": "Regra de votação"
+        "Voting rule": "Regra de votação",
+        "Member consultation": "Consulta aos membros",
+        "Member consultation response": "Resposta à consulta aos membros",
+        "Oral question": "Pergunta oral",
+        "Question hour configuration": "Configuração do período de perguntas",
+        "Technical question": "Pergunta técnica",
+        "Planning and control cycle": "Ciclo de planeamento e controlo",
+        "Regulation export package": "Pacote de exportação do regulamento",
+        "Audit committee statement": "Declaração da comissão de contas",
+        "Model regulation preset": "Predefinição do regulamento-tipo",
+        "Owners' association configuration": "Configuração do condomínio",
+        "Owners' association decision template": "Modelo de deliberação do condomínio",
+        "Woo category mapping": "Correspondência de categorias Woo",
+        "Woo governing body": "Órgão administrativo Woo",
+        "Onboarding": "Integração",
+        "Offboarding": "Saída",
+        "Term rules": "Regras de mandato",
+        "Retirement schedule": "Calendário de renovação",
+        "Retirement schedule entry": "Entrada do calendário de renovação"
     },
     "nplurals=2; plural=(n != 1);"
 )

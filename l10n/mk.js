@@ -5361,7 +5361,25 @@ OC.L10N.register(
         "Verdict": "Пресуда",
         "Vote totals": "Резултати од гласањето",
         "Voting opened": "Гласањето е отворено",
-        "Voting rule": "Правило за гласање"
+        "Voting rule": "Правило за гласање",
+        "Member consultation": "Консултации со членовите",
+        "Member consultation response": "Одговор на консултациите со членовите",
+        "Oral question": "Усно прашање",
+        "Question hour configuration": "Поставки за пратенички прашања",
+        "Technical question": "Техничко прашање",
+        "Planning and control cycle": "Циклус на планирање и контрола",
+        "Regulation export package": "Пакет за извоз на прописот",
+        "Audit committee statement": "Изјава на ревизорската комисија",
+        "Model regulation preset": "Претходна поставка на огледниот правилник",
+        "Owners' association configuration": "Поставки на заедницата на сопственици",
+        "Owners' association decision template": "Шаблон за одлука на заедницата на сопственици",
+        "Woo category mapping": "Мапирање на категории Woo",
+        "Woo governing body": "Управен орган Woo",
+        "Onboarding": "Воведување",
+        "Offboarding": "Заминување",
+        "Term rules": "Правила за мандат",
+        "Retirement schedule": "Распоред на повлекување",
+        "Retirement schedule entry": "Ставка од распоредот на повлекување"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )
