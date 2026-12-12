@@ -99,6 +99,7 @@ async function act(page: Page, widget: Locator, name: string, action: string): P
 }
 
 // @e2e meeting-attendees::req-mat-004-s1-mark-attendee-as-present
+// @e2e p2-meeting-management::mark-participant-as-present
 // @e2e meeting-attendees::req-mat-004-s2-mark-attendee-with-proxy
 test('the chair marks one member present and another represented by proxy', async ({
 	page,
