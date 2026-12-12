@@ -278,4 +278,3 @@ these filters".
 - GIVEN filinq is not installed
 - WHEN the griffier presses "Download report"
 - THEN an HTML report is saved in their Files and the page says "filinq is not installed, so the report was saved as HTML"
-- @e2e exclude degraded path; covered by PHPUnit with FilinqPdf returning null

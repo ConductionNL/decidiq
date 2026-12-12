@@ -243,8 +243,6 @@ resolved). No session-verification theater is performed.
 
 #### Scenario: Cast vote remotely during hybrid meeting
 
-@e2e exclude requires a remote-attending second user with live round state; castAs stamping is covered by PHPUnit (VotingServiceCastAsTest)
-
 - GIVEN a hybrid meeting where member is attending remotely
 - WHEN the chair initiates a vote
 - THEN the remote member MUST see the same voting panel as in-person attendees
