@@ -172,14 +172,19 @@ class ImplementationUpdateListener implements IEventListener {
 
 			$decision['implementationStatus']     = $status;
 			$decision['implementationStatusDate'] = $reportedOn;
-			$this->objectService->saveObject(
-				object: $decision,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				),
-				_rbac: false,
-				_multitenancy: false
+			// The two status fields are readOnly to clients; OpenRegister lets a trusted
+			// system operation stamp them, and refuses this save otherwise
+			// ("Cannot modify readOnly properties").
+			$this->objectService->runAsSystem(
+				fn () => $this->objectService->saveObject(
+					object: $decision,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+						uuid: $decisionId
+					),
+					_rbac: false,
+					_multitenancy: false
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Decidiq: the implementation status of a decision could not be updated', ['exception' => $e->getMessage()]);
