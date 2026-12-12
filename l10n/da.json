@@ -683,7 +683,9 @@
         "Give the dates as YYYY-MM-DD.": "Angiv datoerne som ÅÅÅÅ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Afpubliceringsdatoen %1$s ligger før udgivelsesdatoen %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "En PDF-eksport kræver appen filinq, som ikke er tilgængelig her.",
-        "Expected type": "Forventet type"
+        "Expected type": "Forventet type",
+        "Report": "Rapport",
+        "Transcript": "Transskription"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

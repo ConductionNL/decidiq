@@ -686,7 +686,9 @@
         "Give the dates as YYYY-MM-DD.": "Ange datumen som ÅÅÅÅ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Avpubliceringsdatumet %1$s ligger före publiceringsdatumet %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-export kräver appen filinq, som inte är tillgänglig här.",
-        "Expected type": "Förväntad typ"
+        "Expected type": "Förväntad typ",
+        "Report": "Rapport",
+        "Transcript": "Transkription"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -687,7 +687,8 @@
         "Governance body not found.": "Bestuursorgaan niet gevonden.",
         "Give the dates as YYYY-MM-DD.": "Geef de datums op als JJJJ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "De depublicatiedatum %1$s ligt voor de publicatiedatum %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "Voor een PDF-export is de app filinq nodig, die hier niet beschikbaar is."
+        "Exporting a PDF needs the filinq app, which is not available here.": "Voor een PDF-export is de app filinq nodig, die hier niet beschikbaar is.",
+        "Report": "Rapport"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
