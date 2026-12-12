@@ -60,7 +60,6 @@ integrity register.
 - **WHEN** the user clicks a row in the governance bodies list
 - **THEN** the router navigates to `/governance-bodies/:id` and `CnDetailPage` renders the body's properties
 
-@e2e exclude the detail page rendering real content (not just an empty shell) is exercised by tests/e2e/spec-coverage/facets-organisation-detail.spec.ts ("GovernanceBodyDetail: factions facet lists the seeded factions under their parent council" — asserts the body's own name "Gemeenteraad Amsterdam" renders), but that test navigates directly by id rather than clicking a list row, and is tagged to the organisation-facet-composition change path, not this spec — no e2e file carries an @e2e tag for this exact scenario id.
 
 #### Scenario: Related Meetings shown in detail
 - **WHEN** the governance body detail page loads

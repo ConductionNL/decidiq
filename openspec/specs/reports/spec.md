@@ -18,7 +18,6 @@ The app SHALL offer a "Reports" entry in the navigation footer that opens `/repo
 - GIVEN a signed-in griffier
 - WHEN she clicks Reports in the navigation footer and then the Voting card
 - THEN the voting report opens at `/reports/voting`
-- @e2e exclude reachability is asserted by tests/e2e/app-chrome.spec.ts ("the voting report reads the kebab-case slug"), written before this spec without a scenario anchor
 
 ### Requirement: REQ-RPT-002 The voting report counts rounds and votes
 
@@ -30,7 +29,6 @@ The voting report SHALL show, over every voting round in the register: the numbe
 - WHEN the griffier opens the voting report
 - THEN "Rounds held" shows 3, "Rounds adopted" 2 and "Rounds tied" 1
 - AND "How votes fell" splits the eleven votes by for, against and abstain
-- @e2e exclude declarative dashboard over OpenRegister aggregation; tests/e2e/app-chrome.spec.ts asserts that a number reaches the page, not the counts
 
 #### Scenario: No votes yet
 
@@ -49,4 +47,3 @@ The meetings and attendance report SHALL show the number of scheduled and of clo
 - WHEN the griffier opens the meetings and attendance report
 - THEN "Recorded absences" shows 2
 - AND the Attendance chart splits the recorded attendance by present, absent, excused and proxy
-- @e2e exclude tests/e2e/app-chrome.spec.ts ("the meetings report is reachable and titled") asserts the page and the Recorded absences card, not the count

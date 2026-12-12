@@ -181,7 +181,6 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 - WHEN the user opens `GeheimhoudingDetail`
 - THEN the timeline shows the imposed stage populated and the bekrachtiging + dissolution stages as pending
 
-@e2e exclude the underlying `buildConfidentialityStages` computation is covered by tests/vitest/registerDetailWidgets.spec.js::"an imposed-only record shows the imposed stage populated and the other two pending"; tests/e2e/spec-coverage/register-detail-widgets.spec.ts's GeheimhoudingDetail test exercises the imposed stage populated, not this exact three-stage pending pattern in one page load — the Vue rendering of the pending-vs-populated distinction has no direct e2e assertion.
 
 #### Scenario: Ratified record links to its ratification decision
 - GIVEN a `geheimhouding` with `ratificationDate` and `ratificationDecision` set
