@@ -535,20 +535,17 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 decidiq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
-@e2e exclude The e2e instance runs on the full structure for the whole suite (tests/e2e/ci-seed.sh sets it); MenuStructureTest and structureProfile.spec.js cover the setting and the save.
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens decidiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
-@e2e exclude A rule on a string, covered by MenuStructureTest and structureProfile.spec.js.
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
-@e2e exclude A rule on a response body, covered by structureProfile.spec.js and MenuStructureTest.
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved

@@ -27,7 +27,6 @@ The system SHALL let the secretary or chair attach a transcription source to a m
 
 #### Scenario: Talk recording offered as source
 
-@e2e exclude Talk-recording discovery — depends on a Talk call recording fixture; covered by PHPUnit on the source resolver with a mocked Talk file
 - **GIVEN** a meeting whose Talk conversation has a call recording
 - **WHEN** the secretary opens the attach flow
 - **THEN** the Talk recording is offered as a selectable source alongside files from the meeting folder
