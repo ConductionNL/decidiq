@@ -602,6 +602,19 @@
           "name": "Dissolve the restriction",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The ground requires ratification, so the restriction is lifted only once ratified (LiftAfterRatificationGuard): ratify it first.",
+                  "const auth = 'Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass'));",
+                  "pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{restrictionId}}'), method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json', 'OCS-APIRequest': 'true' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: 'ratified' }) } }, (err, res) => {",
+                  "    pm.test('Setup: restriction ratified before it is lifted (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); });",
+                  "});"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",

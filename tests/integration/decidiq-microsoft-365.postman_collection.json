@@ -161,7 +161,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/decidiq?_extend[]=schemas",
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/decidiq/schemas?_limit=500",
 						"auth": {
 							"type": "basic",
 							"basic": [
@@ -185,7 +185,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('register answers', () => pm.response.to.have.status(200));",
-									"const schemas = pm.response.json().schemas || [];",
+									"const body = pm.response.json(); // the register's own schemas endpoint; GET /registers/{id} returns schema ids only",
+									"const schemas = body.results || body.schemas || [];",
 									"const meeting = schemas.find((s) => s && String(s.slug || '').toLowerCase() === 'meeting');",
 									"pm.test('the register has the meeting schema', () => pm.expect(meeting).to.be.an('object'));",
 									"pm.collectionVariables.set('meetingSchemaId', String(meeting.id));"
