@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Költségvetési javaslat",
         "Public consultation": "Nyilvános konzultáció",
         "Consultation reaction": "Konzultációs reakció",
-        "Board evaluation": "Testületi értékelés"
+        "Board evaluation": "Testületi értékelés",
+        "Governance report": "Irányítási jelentés",
+        "Board proxy": "Meghatalmazás",
+        "Decision stage": "Döntési szakasz",
+        "Monetary amount": "Pénzösszeg",
+        "Citizen vote": "Lakossági szavazat",
+        "Citizen panel": "Lakossági panel",
+        "Publication record": "Közzétételi bejegyzés",
+        "Publication payload": "Közzétett tartalom",
+        "Evaluation template": "Értékelési sablon",
+        "Evaluation response": "Értékelési válasz"
     },
     "nplurals=2; plural=(n != 1);"
 )

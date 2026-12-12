@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Fjárhagsáætlunartillaga",
         "Public consultation": "Opinbert samráð",
         "Consultation reaction": "Athugasemd við samráð",
-        "Board evaluation": "Mat ráðsins"
+        "Board evaluation": "Mat ráðsins",
+        "Governance report": "Stjórnarháttaskýrsla",
+        "Board proxy": "Umboð",
+        "Decision stage": "Ákvörðunarstig",
+        "Monetary amount": "Fjárhæð",
+        "Citizen vote": "Atkvæði íbúa",
+        "Citizen panel": "Íbúapallborð",
+        "Publication record": "Birtingarskrá",
+        "Publication payload": "Birt efni",
+        "Evaluation template": "Matssniðmát",
+        "Evaluation response": "Matssvar"
     },
     "nplurals=2; plural=(n != 1);"
 )

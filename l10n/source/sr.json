@@ -5069,7 +5069,17 @@
         "Budget proposal": "Предлог буџета",
         "Public consultation": "Јавно саветовање",
         "Consultation reaction": "Реакција на саветовање",
-        "Board evaluation": "Евалуација органа"
+        "Board evaluation": "Евалуација органа",
+        "Governance report": "Извештај о управљању",
+        "Board proxy": "Пуномоћје",
+        "Decision stage": "Фаза одлуке",
+        "Monetary amount": "Новчани износ",
+        "Citizen vote": "Глас грађанина",
+        "Citizen panel": "Грађански панел",
+        "Publication record": "Запис о објави",
+        "Publication payload": "Садржај објаве",
+        "Evaluation template": "Шаблон евалуације",
+        "Evaluation response": "Одговор на евалуацију"
     },
     "plurals": null
 }

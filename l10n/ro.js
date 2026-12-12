@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Propunere de buget",
         "Public consultation": "Consultare publică",
         "Consultation reaction": "Reacție la o consultare",
-        "Board evaluation": "Evaluarea organismului"
+        "Board evaluation": "Evaluarea organismului",
+        "Governance report": "Raport de guvernanță",
+        "Board proxy": "Procură",
+        "Decision stage": "Etapă a deciziei",
+        "Monetary amount": "Sumă de bani",
+        "Citizen vote": "Vot cetățenesc",
+        "Citizen panel": "Panel cetățenesc",
+        "Publication record": "Înregistrare de publicare",
+        "Publication payload": "Conținut publicat",
+        "Evaluation template": "Șablon de evaluare",
+        "Evaluation response": "Răspuns la evaluare"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

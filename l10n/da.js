@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Budgetforslag",
         "Public consultation": "Offentlig høring",
         "Consultation reaction": "Høringsreaktion",
-        "Board evaluation": "Bestyrelsesevaluering"
+        "Board evaluation": "Bestyrelsesevaluering",
+        "Governance report": "Ledelsesberetning",
+        "Board proxy": "Fuldmagt",
+        "Decision stage": "Beslutningstrin",
+        "Monetary amount": "Pengebeløb",
+        "Citizen vote": "Borgerstemme",
+        "Citizen panel": "Borgerpanel",
+        "Publication record": "Publiceringspost",
+        "Publication payload": "Publiceret indhold",
+        "Evaluation template": "Evalueringsskabelon",
+        "Evaluation response": "Evalueringssvar"
     },
     "nplurals=2; plural=(n != 1);"
 )

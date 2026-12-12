@@ -5049,7 +5049,17 @@
         "Budget proposal": "Propozim për buxhetin",
         "Public consultation": "Konsultim publik",
         "Consultation reaction": "Reagim në konsultim",
-        "Board evaluation": "Vlerësim i organit"
+        "Board evaluation": "Vlerësim i organit",
+        "Governance report": "Raport qeverisjeje",
+        "Board proxy": "Prokurë",
+        "Decision stage": "Fazë e vendimit",
+        "Monetary amount": "Shumë monetare",
+        "Citizen vote": "Votë qytetare",
+        "Citizen panel": "Panel qytetar",
+        "Publication record": "Regjistër publikimi",
+        "Publication payload": "Përmbajtje e publikuar",
+        "Evaluation template": "Shabllon vlerësimi",
+        "Evaluation response": "Përgjigje vlerësimi"
     },
     "plurals": null
 }

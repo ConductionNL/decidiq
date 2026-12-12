@@ -5069,7 +5069,17 @@
         "Budget proposal": "Бюджетна пропозиція",
         "Public consultation": "Публічна консультація",
         "Consultation reaction": "Реакція на консультацію",
-        "Board evaluation": "Оцінювання органу"
+        "Board evaluation": "Оцінювання органу",
+        "Governance report": "Звіт про управління",
+        "Board proxy": "Довіреність",
+        "Decision stage": "Етап рішення",
+        "Monetary amount": "Грошова сума",
+        "Citizen vote": "Голос мешканця",
+        "Citizen panel": "Громадська панель",
+        "Publication record": "Запис про публікацію",
+        "Publication payload": "Вміст публікації",
+        "Evaluation template": "Шаблон оцінювання",
+        "Evaluation response": "Відповідь на оцінювання"
     },
     "plurals": null
 }

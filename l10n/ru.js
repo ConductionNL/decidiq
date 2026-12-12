@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Бюджетное предложение",
         "Public consultation": "Публичная консультация",
         "Consultation reaction": "Отклик на консультацию",
-        "Board evaluation": "Оценка органа"
+        "Board evaluation": "Оценка органа",
+        "Governance report": "Отчёт об управлении",
+        "Board proxy": "Доверенность",
+        "Decision stage": "Этап решения",
+        "Monetary amount": "Денежная сумма",
+        "Citizen vote": "Голос жителя",
+        "Citizen panel": "Гражданская панель",
+        "Publication record": "Запись о публикации",
+        "Publication payload": "Содержимое публикации",
+        "Evaluation template": "Шаблон оценки",
+        "Evaluation response": "Ответ на оценку"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

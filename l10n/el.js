@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Πρόταση για τον προϋπολογισμό",
         "Public consultation": "Δημόσια διαβούλευση",
         "Consultation reaction": "Αντίδραση σε διαβούλευση",
-        "Board evaluation": "Αξιολόγηση του οργάνου"
+        "Board evaluation": "Αξιολόγηση του οργάνου",
+        "Governance report": "Έκθεση διακυβέρνησης",
+        "Board proxy": "Εξουσιοδότηση",
+        "Decision stage": "Στάδιο απόφασης",
+        "Monetary amount": "Χρηματικό ποσό",
+        "Citizen vote": "Ψήφος πολίτη",
+        "Citizen panel": "Επιτροπή πολιτών",
+        "Publication record": "Εγγραφή δημοσίευσης",
+        "Publication payload": "Περιεχόμενο δημοσίευσης",
+        "Evaluation template": "Πρότυπο αξιολόγησης",
+        "Evaluation response": "Απάντηση αξιολόγησης"
     },
     "nplurals=2; plural=(n != 1);"
 )

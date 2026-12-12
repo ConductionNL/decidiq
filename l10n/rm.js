@@ -4942,7 +4942,17 @@ OC.L10N.register(
         "Budget proposal": "Proposta da budget",
         "Public consultation": "Consultaziun publica",
         "Consultation reaction": "Reacziun ad ina consultaziun",
-        "Board evaluation": "Evaluaziun dal gremi"
+        "Board evaluation": "Evaluaziun dal gremi",
+        "Governance report": "Rapport da direcziun",
+        "Board proxy": "Plenpudair",
+        "Decision stage": "Stadi da la decisiun",
+        "Monetary amount": "Import",
+        "Citizen vote": "Vusch da burgais",
+        "Citizen panel": "Panel da burgais",
+        "Publication record": "Endataziun da publicaziun",
+        "Publication payload": "Cuntegn publitgà",
+        "Evaluation template": "Model d'evaluaziun",
+        "Evaluation response": "Resposta a l'evaluaziun"
     },
     "nplurals=1; plural=0;"
 )

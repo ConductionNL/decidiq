@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Budjettiehdotus",
         "Public consultation": "Julkinen kuuleminen",
         "Consultation reaction": "Kuulemisreaktio",
-        "Board evaluation": "Toimielimen arviointi"
+        "Board evaluation": "Toimielimen arviointi",
+        "Governance report": "Hallintoraportti",
+        "Board proxy": "Valtakirja",
+        "Decision stage": "Päätöksen vaihe",
+        "Monetary amount": "Rahamäärä",
+        "Citizen vote": "Kansalaisen ääni",
+        "Citizen panel": "Kansalaispaneeli",
+        "Publication record": "Julkaisutieto",
+        "Publication payload": "Julkaistu sisältö",
+        "Evaluation template": "Arviointipohja",
+        "Evaluation response": "Arviointivastaus"
     },
     "nplurals=2; plural=(n != 1);"
 )

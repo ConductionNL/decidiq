@@ -4972,7 +4972,17 @@ OC.L10N.register(
         "Budget proposal": "Eelarveettepanek",
         "Public consultation": "Avalik konsultatsioon",
         "Consultation reaction": "Reaktsioon konsultatsioonile",
-        "Board evaluation": "Kogu hindamine"
+        "Board evaluation": "Kogu hindamine",
+        "Governance report": "Juhtimisaruanne",
+        "Board proxy": "Volikiri",
+        "Decision stage": "Otsuse etapp",
+        "Monetary amount": "Rahasumma",
+        "Citizen vote": "Kodaniku hääl",
+        "Citizen panel": "Kodanike paneel",
+        "Publication record": "Avaldamise kirje",
+        "Publication payload": "Avaldatud sisu",
+        "Evaluation template": "Hindamise mall",
+        "Evaluation response": "Hindamise vastus"
     },
     "nplurals=2; plural=(n != 1);"
 )
