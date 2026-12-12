@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\FullExportService;
+use OCA\Decidiq\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -67,6 +68,7 @@ class FullExportServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->temps as $temp) {
 			if (is_file($temp) === true) {
 				unlink($temp);
@@ -284,4 +286,25 @@ class FullExportServiceCoverageTest extends TestCase {
 		self::assertSame($file, $service->open('decidiq-export-20261014-201500.zip'));
 	}//end testOpenReturnsTheExportFile()
 
-}//end class
+	/**
+	 * An archive that cannot be read back after writing is refused, and no
+	 * export is stored.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeReadBackIsRefused(): void {
+		FunctionShadow::override('fopen', static fn (array $args, callable $real): mixed => str_contains((string)$args[0], 'decidiq-export-cov') ? false : $real(...$args));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no FileService'));
+		$appData = $this->createMock(IAppData::class);
+		$appData->expects(self::never())->method('getFolder');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The export archive could not be read back.');
+		try {
+			$this->service($this->objects([['id' => 'm1']]), $container, $appData, $this->tempManager())->build();
+		} finally {
+			self::assertSame([], $this->stored);
+		}
+	}//end testAnArchiveThatCannotBeReadBackIsRefused()
+}
