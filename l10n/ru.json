@@ -694,7 +694,9 @@
         "Give the dates as YYYY-MM-DD.": "Укажите даты в формате ГГГГ-ММ-ДД.",
         "The depublication date %1$s lies before the publication date %2$s.": "Дата снятия с публикации %1$s раньше даты публикации %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Для экспорта в PDF нужно приложение filinq, которое здесь недоступно.",
-        "Expected type": "Ожидаемый тип"
+        "Expected type": "Ожидаемый тип",
+        "Report": "Отчёт",
+        "Transcript": "Стенограмма"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

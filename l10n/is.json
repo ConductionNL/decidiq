@@ -692,7 +692,9 @@
         "Give the dates as YYYY-MM-DD.": "Sláðu dagsetningarnar inn sem ÁÁÁÁ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Afbirtingardagurinn %1$s er á undan birtingardeginum %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-útflutningur krefst forritsins filinq, sem er ekki tiltækt hér.",
-        "Expected type": "Væntanleg tegund"
+        "Expected type": "Væntanleg tegund",
+        "Report": "Skýrsla",
+        "Transcript": "Afrit"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

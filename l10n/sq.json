@@ -690,7 +690,9 @@
         "Give the dates as YYYY-MM-DD.": "Jepni datat si VVVV-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Data e heqjes %1$s është para datës së publikimit %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksporti PDF kërkon aplikacionin filinq, i cili nuk është i disponueshëm këtu.",
-        "Expected type": "Lloji i pritur"
+        "Expected type": "Lloji i pritur",
+        "Report": "Raport",
+        "Transcript": "Transkriptim"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"
