@@ -188,8 +188,6 @@ The system MUST notify members of the owning governance body's organisation when
 
 The `GoverningDocumentDetail` page MUST render a `version-timeline` widget listing every `governing-document-versie` object referencing the current document, ordered by effective date ascending, each entry showing version number, effective date, status, notarial-deed metadata when present (`aktedatum`/`notaris`), and a resolved link to the enacting Decision where one is set (amendments without a notarial deed or an enacting Decision — e.g. an initial adoption predating decidiq — render the entry without that link rather than omitting the version).
 
-@e2e exclude the shared ascending-order algorithm is covered by tests/vitest/registerDetailWidgets.spec.js::"sortVersionsByEffectiveDate (REQ-VOR-009 / REQ-GDR-009)"; no e2e test opens a GoverningDocumentDetail page (this widget is not exercised by tests/e2e/spec-coverage/register-detail-widgets.spec.ts, which covers only RegelingDetail/BevoegdheidstoedelingDetail/GeheimhoudingDetail) and asserts the notarial-deed metadata or the enacting-Decision link render — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Governing document with a notarised amendment shows deed metadata
 - GIVEN a `governing-document-versie` with `aktedatum` and `notaris` set
 - WHEN the user opens `GoverningDocumentDetail` for the owning document
