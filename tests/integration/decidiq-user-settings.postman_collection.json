@@ -1046,7 +1046,8 @@
 									"pm.test('unknown delegator proxy cast is rejected (400)', () => pm.response.to.have.status(400));",
 									"pm.test('generic no-proxy message returned (not the delegation message)', () => {",
 									"    const msg = pm.response.json().message;",
-									"    pm.expect(msg).to.include('Geen geldige volmacht gevonden');",
+									"    // The refusal is translated into the caller's language; the Newman user has none set, so accept the English source or its Dutch translation.",
+									"    pm.expect(msg).to.satisfy((m) => m.includes('No valid proxy found') || m.includes('Geen geldige volmacht gevonden'));",
 									"});"
 								]
 							}
