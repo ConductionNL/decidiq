@@ -5361,7 +5361,27 @@ OC.L10N.register(
         "Hourly rate": "Uurtarief",
         "Transcript retention policy": "Bewaarbeleid transcripties",
         "Transcript retention days": "Bewaartermijn transcripties (dagen)",
-        "Parent body": "Bovenliggend orgaan"
+        "Parent body": "Bovenliggend orgaan",
+        "Completed at": "Afgerond op",
+        "Relations": "Relaties",
+        "Paused duration": "Gepauzeerde duur",
+        "Parent item": "Bovenliggend punt",
+        "Quorum override": "Afwijkend quorum",
+        "Recurrence pattern": "Herhalingspatroon",
+        "Video-conference link": "Videovergaderlink",
+        "Submission deadline": "Indieningstermijn",
+        "Opened at": "Geopend op",
+        "Closed at": "Gesloten op",
+        "Subject register": "Register van het onderwerp",
+        "Subject schema": "Schema van het onderwerp",
+        "Shortened notice": "Verkorte oproeptermijn",
+        "Notice deviation reason": "Reden afwijkende oproeptermijn",
+        "Signed by": "Ondertekend door",
+        "Corrections": "Correcties",
+        "Review comments": "Opmerkingen bij de beoordeling",
+        "Display name": "Weergavenaam",
+        "Joined at": "Toegetreden op",
+        "Nextcloud user": "Nextcloud-gebruiker"
     },
     "nplurals=2; plural=(n != 1);"
 )
