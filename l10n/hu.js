@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "A visszavonás dátuma (%1$s) korábbi, mint a közzététel dátuma (%2$s).",
         "Exporting a PDF needs the filinq app, which is not available here.": "A PDF-exportáláshoz a filinq alkalmazás szükséges, amely itt nem érhető el.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Más alkalmazások így csoportosítják a sablon döntéseit. Üresen: döntéstípus szerint csoportosítva.",
-        "Engagement record": "Részvételi feljegyzés"
+        "Engagement record": "Részvételi feljegyzés",
+        "Contact detail": "Elérhetőség",
+        "Participatory budget": "Részvételi költségvetés",
+        "Budget proposal": "Költségvetési javaslat",
+        "Public consultation": "Nyilvános konzultáció",
+        "Consultation reaction": "Konzultációs reakció",
+        "Board evaluation": "Testületi értékelés"
     },
     "nplurals=2; plural=(n != 1);"
 )

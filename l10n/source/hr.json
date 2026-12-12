@@ -5069,7 +5069,13 @@
         "The depublication date %1$s lies before the publication date %2$s.": "Datum povlačenja %1$s je prije datuma objave %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Izvoz u PDF zahtijeva aplikaciju filinq, koja ovdje nije dostupna.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Kako druge aplikacije grupiraju odluke ovog predloška. Prazno: grupirano po vrsti odluke.",
-        "Engagement record": "Zapis angažiranosti"
+        "Engagement record": "Zapis angažiranosti",
+        "Contact detail": "Kontakt podatak",
+        "Participatory budget": "Participativni proračun",
+        "Budget proposal": "Proračunski prijedlog",
+        "Public consultation": "Javno savjetovanje",
+        "Consultation reaction": "Reakcija na savjetovanje",
+        "Board evaluation": "Evaluacija tijela"
     },
     "plurals": null
 }

@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Data de retragere %1$s este anterioară datei de publicare %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Exportul PDF necesită aplicația filinq, care nu este disponibilă aici.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Cum grupează alte aplicații deciziile acestui șablon. Gol: grupate după tipul deciziei.",
-        "Engagement record": "Înregistrare de implicare"
+        "Engagement record": "Înregistrare de implicare",
+        "Contact detail": "Dată de contact",
+        "Participatory budget": "Buget participativ",
+        "Budget proposal": "Propunere de buget",
+        "Public consultation": "Consultare publică",
+        "Consultation reaction": "Reacție la o consultare",
+        "Board evaluation": "Evaluarea organismului"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

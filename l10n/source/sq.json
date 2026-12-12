@@ -5043,7 +5043,13 @@
         "The depublication date %1$s lies before the publication date %2$s.": "Data e heqjes %1$s është para datës së publikimit %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksporti PDF kërkon aplikacionin filinq, i cili nuk është i disponueshëm këtu.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Si i grupojnë aplikacionet e tjera vendimet e këtij shablloni. Bosh: të grupuara sipas llojit të vendimit.",
-        "Engagement record": "Regjistri i angazhimit"
+        "Engagement record": "Regjistri i angazhimit",
+        "Contact detail": "E dhënë kontakti",
+        "Participatory budget": "Buxhet pjesëmarrës",
+        "Budget proposal": "Propozim për buxhetin",
+        "Public consultation": "Konsultim publik",
+        "Consultation reaction": "Reagim në konsultim",
+        "Board evaluation": "Vlerësim i organit"
     },
     "plurals": null
 }

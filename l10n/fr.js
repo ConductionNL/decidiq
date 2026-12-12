@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "La date de dépublication %1$s est antérieure à la date de publication %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "L’export PDF nécessite l’application filinq, qui n’est pas disponible ici.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Comment les autres applications regroupent les décisions de ce modèle. Vide : regroupées par type de décision.",
-        "Engagement record": "Registre d'engagement"
+        "Engagement record": "Registre d'engagement",
+        "Contact detail": "Coordonnée",
+        "Participatory budget": "Budget participatif",
+        "Budget proposal": "Proposition budgétaire",
+        "Public consultation": "Consultation publique",
+        "Consultation reaction": "Réaction à une consultation",
+        "Board evaluation": "Évaluation de l'instance"
     },
     "nplurals=2; plural=(n > 1);"
 )

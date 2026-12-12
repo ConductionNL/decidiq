@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Poistopäivä %1$s on ennen julkaisupäivää %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-vienti vaatii filinq-sovelluksen, joka ei ole täällä käytettävissä.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Miten muut sovellukset ryhmittelevät tämän mallin päätökset. Tyhjä: ryhmitellään päätöstyypin mukaan.",
-        "Engagement record": "Sitoutumistieto"
+        "Engagement record": "Sitoutumistieto",
+        "Contact detail": "Yhteystieto",
+        "Participatory budget": "Osallistuva budjetti",
+        "Budget proposal": "Budjettiehdotus",
+        "Public consultation": "Julkinen kuuleminen",
+        "Consultation reaction": "Kuulemisreaktio",
+        "Board evaluation": "Toimielimen arviointi"
     },
     "nplurals=2; plural=(n != 1);"
 )

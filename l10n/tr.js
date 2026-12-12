@@ -4966,7 +4966,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Yayından kaldırma tarihi %1$s, yayın tarihi %2$s tarihinden önce.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF dışa aktarma, burada kullanılamayan filinq uygulamasını gerektirir.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Diğer uygulamaların bu şablonun kararlarını nasıl grupladığı. Boş: karar türüne göre gruplanır.",
-        "Engagement record": "Katılım kaydı"
+        "Engagement record": "Katılım kaydı",
+        "Contact detail": "İletişim bilgisi",
+        "Participatory budget": "Katılımcı bütçe",
+        "Budget proposal": "Bütçe teklifi",
+        "Public consultation": "Kamu danışması",
+        "Consultation reaction": "Danışma tepkisi",
+        "Board evaluation": "Kurul değerlendirmesi"
     },
     "nplurals=1; plural=0;"
 )

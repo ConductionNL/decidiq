@@ -4960,7 +4960,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "Den Depublikatiounsdatum %1$s läit virum Publikatiounsdatum %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Fir e PDF-Export brauch et d’App filinq, déi hei net verfügbar ass.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Wéi aner Appen d’Decisioune vun dëser Virlag gruppéieren. Eidel: no Decisiounstyp gruppéiert.",
-        "Engagement record": "Engagement-Enregistrement"
+        "Engagement record": "Engagement-Enregistrement",
+        "Contact detail": "Kontaktdetail",
+        "Participatory budget": "Partizipativ Budget",
+        "Budget proposal": "Budgetspropositioun",
+        "Public consultation": "Ëffentlech Konsultatioun",
+        "Consultation reaction": "Reaktioun op eng Consultatioun",
+        "Board evaluation": "Evaluatioun vum Gremium"
     },
     "nplurals=2; plural=(n != 1);"
 )

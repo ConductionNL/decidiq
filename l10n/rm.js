@@ -4936,7 +4936,13 @@ OC.L10N.register(
         "The depublication date %1$s lies before the publication date %2$s.": "La data da depublicaziun %1$s è avant la data da publicaziun %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "In export da PDF dovra l’app filinq che n’è betg disponibla qua.",
         "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Co autras apps gruppeschan las decisiuns da quest model. Vid: gruppà tenor il tip da decisiun.",
-        "Engagement record": "Endataziun da participaziun"
+        "Engagement record": "Endataziun da participaziun",
+        "Contact detail": "Indicaziun da contact",
+        "Participatory budget": "Budget participativ",
+        "Budget proposal": "Proposta da budget",
+        "Public consultation": "Consultaziun publica",
+        "Consultation reaction": "Reacziun ad ina consultaziun",
+        "Board evaluation": "Evaluaziun dal gremi"
     },
     "nplurals=1; plural=0;"
 )
