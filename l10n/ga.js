@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Breithiúnas",
         "Vote totals": "Torthaí na vótála",
         "Voting opened": "Vótáil oscailte",
-        "Voting rule": "Riail vótála"
+        "Voting rule": "Riail vótála",
+        "Member consultation": "Comhairliúchán le comhaltaí",
+        "Member consultation response": "Freagra ar chomhairliúchán le comhaltaí",
+        "Oral question": "Ceist ó bhéal",
+        "Question hour configuration": "Cumraíocht an ama ceisteanna",
+        "Technical question": "Ceist theicniúil",
+        "Planning and control cycle": "Timthriall pleanála agus rialaithe",
+        "Regulation export package": "Pacáiste easpórtála rialacháin",
+        "Audit committee statement": "Ráiteas an choiste iniúchta",
+        "Model regulation preset": "Réamhshocrú an rialacháin samhla",
+        "Owners' association configuration": "Cumraíocht chumann na n-úinéirí",
+        "Owners' association decision template": "Teimpléad cinnidh chumann na n-úinéirí",
+        "Woo category mapping": "Mapáil catagóirí Woo",
+        "Woo governing body": "Comhlacht riaracháin Woo",
+        "Onboarding": "Ionduchtú",
+        "Offboarding": "Imeacht",
+        "Term rules": "Rialacha téarma",
+        "Retirement schedule": "Sceideal scoir",
+        "Retirement schedule entry": "Iontráil sa sceideal scoir"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

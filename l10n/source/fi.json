@@ -5444,7 +5444,25 @@
         "Verdict": "Arvio",
         "Vote totals": "Äänestystulos",
         "Voting opened": "Äänestys avattu",
-        "Voting rule": "Äänestyssääntö"
+        "Voting rule": "Äänestyssääntö",
+        "Member consultation": "Jäsenkuuleminen",
+        "Member consultation response": "Vastaus jäsenkuulemiseen",
+        "Oral question": "Suullinen kysymys",
+        "Question hour configuration": "Kyselytunnin asetukset",
+        "Technical question": "Tekninen kysymys",
+        "Planning and control cycle": "Suunnittelu- ja seurantasykli",
+        "Regulation export package": "Säännöksen vientipaketti",
+        "Audit committee statement": "Tilintarkastajien lausunto",
+        "Model regulation preset": "Mallisääntöjen esiasetus",
+        "Owners' association configuration": "Taloyhtiön asetukset",
+        "Owners' association decision template": "Taloyhtiön päätösmalli",
+        "Woo category mapping": "Woo-luokan vastaavuus",
+        "Woo governing body": "Woo-hallintoelin",
+        "Onboarding": "Perehdytys",
+        "Offboarding": "Poistuminen",
+        "Term rules": "Toimikausisäännöt",
+        "Retirement schedule": "Erovuoroluettelo",
+        "Retirement schedule entry": "Erovuoroluettelon merkintä"
     },
     "plurals": null
 }

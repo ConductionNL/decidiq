@@ -5361,7 +5361,25 @@ OC.L10N.register(
         "Verdict": "Utlåtande",
         "Vote totals": "Röstresultat",
         "Voting opened": "Röstning öppnad",
-        "Voting rule": "Röstregel"
+        "Voting rule": "Röstregel",
+        "Member consultation": "Medlemssamråd",
+        "Member consultation response": "Svar på medlemssamråd",
+        "Oral question": "Muntlig fråga",
+        "Question hour configuration": "Konfiguration av frågestund",
+        "Technical question": "Teknisk fråga",
+        "Planning and control cycle": "Planerings- och uppföljningscykel",
+        "Regulation export package": "Exportpaket för föreskrift",
+        "Audit committee statement": "Revisorernas utlåtande",
+        "Model regulation preset": "Förinställning för normalstadga",
+        "Owners' association configuration": "Konfiguration av bostadsrättsförening",
+        "Owners' association decision template": "Beslutsmall för bostadsrättsförening",
+        "Woo category mapping": "Mappning av Woo-kategori",
+        "Woo governing body": "Woo-förvaltningsorgan",
+        "Onboarding": "Introduktion",
+        "Offboarding": "Avgång",
+        "Term rules": "Regler för mandattid",
+        "Retirement schedule": "Avgångsordning",
+        "Retirement schedule entry": "Post i avgångsordning"
     },
     "nplurals=2; plural=(n != 1);"
 )

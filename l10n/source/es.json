@@ -5444,7 +5444,25 @@
         "Verdict": "Veredicto",
         "Vote totals": "Resultado de la votación",
         "Voting opened": "Votación abierta",
-        "Voting rule": "Regla de votación"
+        "Voting rule": "Regla de votación",
+        "Member consultation": "Consulta a los miembros",
+        "Member consultation response": "Respuesta a la consulta a los miembros",
+        "Oral question": "Pregunta oral",
+        "Question hour configuration": "Configuración de la hora de preguntas",
+        "Technical question": "Pregunta técnica",
+        "Planning and control cycle": "Ciclo de planificación y control",
+        "Regulation export package": "Paquete de exportación del reglamento",
+        "Audit committee statement": "Declaración de la comisión de cuentas",
+        "Model regulation preset": "Preajuste del reglamento tipo",
+        "Owners' association configuration": "Configuración de la comunidad de propietarios",
+        "Owners' association decision template": "Plantilla de acuerdo de la comunidad de propietarios",
+        "Woo category mapping": "Correspondencia de categorías Woo",
+        "Woo governing body": "Órgano administrativo Woo",
+        "Onboarding": "Incorporación",
+        "Offboarding": "Salida",
+        "Term rules": "Reglas de mandato",
+        "Retirement schedule": "Calendario de renovación",
+        "Retirement schedule entry": "Entrada del calendario de renovación"
     },
     "plurals": null
 }

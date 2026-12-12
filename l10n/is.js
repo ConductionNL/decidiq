@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Niðurstaða",
         "Vote totals": "Atkvæðatölur",
         "Voting opened": "Atkvæðagreiðsla opnuð",
-        "Voting rule": "Atkvæðaregla"
+        "Voting rule": "Atkvæðaregla",
+        "Member consultation": "Félagsráðgjöf",
+        "Member consultation response": "Svar við félagsráðgjöf",
+        "Oral question": "Munnleg fyrirspurn",
+        "Question hour configuration": "Stillingar fyrirspurnatíma",
+        "Technical question": "Tæknileg fyrirspurn",
+        "Planning and control cycle": "Áætlunar- og eftirlitsferli",
+        "Regulation export package": "Útflutningspakki reglugerðar",
+        "Audit committee statement": "Yfirlýsing skoðunarmanna reikninga",
+        "Model regulation preset": "Forstilling fyrirmyndarsamþykkta",
+        "Owners' association configuration": "Stillingar húsfélags",
+        "Owners' association decision template": "Ákvörðunarsniðmát húsfélags",
+        "Woo category mapping": "Vörpun Woo-flokka",
+        "Woo governing body": "Woo-stjórnvald",
+        "Onboarding": "Innleiðing",
+        "Offboarding": "Útganga",
+        "Term rules": "Reglur um kjörtímabil",
+        "Retirement schedule": "Áætlun um úrsögn",
+        "Retirement schedule entry": "Færsla í áætlun um úrsögn"
     },
     "nplurals=2; plural=(n != 1);"
 )

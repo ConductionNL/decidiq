@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Вердикт",
         "Vote totals": "Итоги голосования",
         "Voting opened": "Голосование открыто",
-        "Voting rule": "Правило голосования"
+        "Voting rule": "Правило голосования",
+        "Member consultation": "Консультация с членами",
+        "Member consultation response": "Ответ на консультацию с членами",
+        "Oral question": "Устный вопрос",
+        "Question hour configuration": "Настройки часа вопросов",
+        "Technical question": "Технический вопрос",
+        "Planning and control cycle": "Цикл планирования и контроля",
+        "Regulation export package": "Пакет экспорта положения",
+        "Audit committee statement": "Заключение ревизионной комиссии",
+        "Model regulation preset": "Предустановка типового регламента",
+        "Owners' association configuration": "Настройки товарищества собственников",
+        "Owners' association decision template": "Шаблон решения товарищества собственников",
+        "Woo category mapping": "Сопоставление категорий Woo",
+        "Woo governing body": "Административный орган Woo",
+        "Onboarding": "Адаптация",
+        "Offboarding": "Выбытие",
+        "Term rules": "Правила о сроках полномочий",
+        "Retirement schedule": "График ротации",
+        "Retirement schedule entry": "Запись графика ротации"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -5438,7 +5438,25 @@
         "Verdict": "Uerteel",
         "Vote totals": "Ofstëmmungsresultat",
         "Voting opened": "Ofstëmmung opgemaach",
-        "Voting rule": "Ofstëmmungsreegel"
+        "Voting rule": "Ofstëmmungsreegel",
+        "Member consultation": "Memberkonsultatioun",
+        "Member consultation response": "Äntwert op d'Memberkonsultatioun",
+        "Oral question": "Mëndlech Fro",
+        "Question hour configuration": "Astellunge vun der Froestonn",
+        "Technical question": "Technesch Fro",
+        "Planning and control cycle": "Planungs- a Kontrollzyklus",
+        "Regulation export package": "Exportpak vum Reglement",
+        "Audit committee statement": "Erklärung vun de Keesserevisoren",
+        "Model regulation preset": "Virastellung vum Modellreglement",
+        "Owners' association configuration": "Astellunge vun der Copropriétéit",
+        "Owners' association decision template": "Beschlossschabloun vun der Copropriétéit",
+        "Woo category mapping": "Zouuerdnung vun de Woo-Kategorien",
+        "Woo governing body": "Woo-Verwaltungsorgan",
+        "Onboarding": "Aféierung",
+        "Offboarding": "Ausscheeden",
+        "Term rules": "Mandatsreegelen",
+        "Retirement schedule": "Rotatiounsplang",
+        "Retirement schedule entry": "Entrée am Rotatiounsplang"
     },
     "plurals": null
 }

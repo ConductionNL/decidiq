@@ -692,7 +692,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksporti PDF kërkon aplikacionin filinq, i cili nuk është i disponueshëm këtu.",
         "Expected type": "Lloji i pritur",
         "Report": "Raport",
-        "Transcript": "Transkriptim"
+        "Transcript": "Transkriptim",
+        "Oral question": "Pyetje me gojë",
+        "Technical question": "Pyetje teknike"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

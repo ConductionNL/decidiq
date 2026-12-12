@@ -691,7 +691,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "Izvoz u PDF zahtijeva aplikaciju filinq, koja ovdje nije dostupna.",
         "Expected type": "Očekivana vrsta",
         "Report": "Izvješće",
-        "Transcript": "Transkript"
+        "Transcript": "Transkript",
+        "Oral question": "Usmeno pitanje",
+        "Technical question": "Tehničko pitanje"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

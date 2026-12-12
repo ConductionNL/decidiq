@@ -5243,7 +5243,25 @@ OC.L10N.register(
         "Verdict": "Verdict",
         "Vote totals": "Vote totals",
         "Voting opened": "Voting opened",
-        "Voting rule": "Voting rule"
+        "Voting rule": "Voting rule",
+        "Member consultation": "Member consultation",
+        "Member consultation response": "Member consultation response",
+        "Oral question": "Oral question",
+        "Question hour configuration": "Question hour configuration",
+        "Technical question": "Technical question",
+        "Planning and control cycle": "Planning and control cycle",
+        "Regulation export package": "Regulation export package",
+        "Audit committee statement": "Audit committee statement",
+        "Model regulation preset": "Model regulation preset",
+        "Owners' association configuration": "Owners' association configuration",
+        "Owners' association decision template": "Owners' association decision template",
+        "Woo category mapping": "Woo category mapping",
+        "Woo governing body": "Woo governing body",
+        "Onboarding": "Onboarding",
+        "Offboarding": "Offboarding",
+        "Term rules": "Term rules",
+        "Retirement schedule": "Retirement schedule",
+        "Retirement schedule entry": "Retirement schedule entry"
     },
     "nplurals=2; plural=(n != 1);"
 )

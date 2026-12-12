@@ -695,7 +695,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportam nepieciešama lietotne filinq, kas šeit nav pieejama.",
         "Expected type": "Sagaidāmais tips",
         "Report": "Ziņojums",
-        "Transcript": "Atšifrējums"
+        "Transcript": "Atšifrējums",
+        "Oral question": "Mutisks jautājums",
+        "Technical question": "Tehnisks jautājums"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

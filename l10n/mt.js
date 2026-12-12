@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Verdett",
         "Vote totals": "Riżultati tal-vot",
         "Voting opened": "Votazzjoni miftuħa",
-        "Voting rule": "Regola tal-vot"
+        "Voting rule": "Regola tal-vot",
+        "Member consultation": "Konsultazzjoni mal-membri",
+        "Member consultation response": "Tweġiba għall-konsultazzjoni mal-membri",
+        "Oral question": "Mistoqsija orali",
+        "Question hour configuration": "Konfigurazzjoni tal-ħin tal-mistoqsijiet",
+        "Technical question": "Mistoqsija teknika",
+        "Planning and control cycle": "Ċiklu tal-ippjanar u l-kontroll",
+        "Regulation export package": "Pakkett tal-esportazzjoni tar-regolament",
+        "Audit committee statement": "Dikjarazzjoni tal-kumitat tal-awditjar",
+        "Model regulation preset": "Issettjar minn qabel tar-regolament mudell",
+        "Owners' association configuration": "Konfigurazzjoni tal-assoċjazzjoni tas-sidien",
+        "Owners' association decision template": "Mudell ta' deċiżjoni tal-assoċjazzjoni tas-sidien",
+        "Woo category mapping": "Mappatura tal-kategoriji Woo",
+        "Woo governing body": "Korp amministrattiv Woo",
+        "Onboarding": "Integrazzjoni",
+        "Offboarding": "Tluq",
+        "Term rules": "Regoli tal-mandat",
+        "Retirement schedule": "Skeda tal-irtirar",
+        "Retirement schedule entry": "Entrata fl-iskeda tal-irtirar"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

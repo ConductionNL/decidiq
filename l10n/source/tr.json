@@ -5418,7 +5418,25 @@
         "Verdict": "Hüküm",
         "Vote totals": "Oylama sonuçları",
         "Voting opened": "Oylama açıldı",
-        "Voting rule": "Oylama kuralı"
+        "Voting rule": "Oylama kuralı",
+        "Member consultation": "Üye danışması",
+        "Member consultation response": "Üye danışmasına yanıt",
+        "Oral question": "Sözlü soru",
+        "Question hour configuration": "Soru saati yapılandırması",
+        "Technical question": "Teknik soru",
+        "Planning and control cycle": "Planlama ve kontrol döngüsü",
+        "Regulation export package": "Düzenleme dışa aktarma paketi",
+        "Audit committee statement": "Denetim komisyonu beyanı",
+        "Model regulation preset": "Örnek yönetmelik ön ayarı",
+        "Owners' association configuration": "Kat malikleri yapılandırması",
+        "Owners' association decision template": "Kat malikleri karar şablonu",
+        "Woo category mapping": "Woo kategori eşlemesi",
+        "Woo governing body": "Woo idari organı",
+        "Onboarding": "Uyum süreci",
+        "Offboarding": "Ayrılış",
+        "Term rules": "Görev süresi kuralları",
+        "Retirement schedule": "Görevden ayrılma çizelgesi",
+        "Retirement schedule entry": "Görevden ayrılma çizelgesi kaydı"
     },
     "plurals": null
 }

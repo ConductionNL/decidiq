@@ -7,8 +7,8 @@
       "MondelingeVraag": {
         "slug": "mondelinge-vraag",
         "icon": "CommentQuestionOutline",
-        "version": "0.1.0",
-        "title": "MondelingeVraag",
+        "version": "0.1.1",
+        "title": "Oral question",
         "description": "An oral question (mondelinge vraag) for the vragenuur: a raadslid submits a question to a portefeuillehouder before a per-body configurable deadline (VragenuurConfiguratie), the chair/griffier admits or rejects it, admitted questions are scheduled into the vragenuur AgendaItem of the target meeting, and the spoken answer is recorded with optional follow-ups, a Toezegging in the sibling toezeggingen register (vervolgToezegging) or a follow-up written question (vervolgSchriftelijkeVraag). Implements the vragenrecht side of Gemeentewet art. 155 / the local Reglement van Orde; complements SchriftelijkeVraag (fractievoorzitter-fractie-koppeling) with bidirectional escalation via bronSchriftelijkeVraag. AUTHORITY (design D3): raadsleden create; only griffie/chair transition admission, scheduling and answering, enforced by OR RBAC groups plus per-object guards on the imperative OralQuestionService action endpoints (not declared in this fragment; the read/write RBAC group dialect is not established in decidesk's register fragments today, so authority is documented here and carried by the action endpoints). NUMBERING + DEADLINE (design D3): vraagNummer (MV-{jaar}-{volgnummer}, per body per year) and the submission deadline (targetMeeting.start − indieningstermijnUren, griffier override) are computed imperatively by OralQuestionService, sequence allocation and cross-object datetime comparison are not expressible as a dialect. PUBLICATION (design D4): the live object is NEVER public (rejection reasons and pre-decision context must not publish raw); public exposure runs exclusively through the derived allow-list PublicationPayload (public-publication), so this schema declares no public read predicate.",
         "type": "object",
         "x-schema-org": "schema:Question",
@@ -645,8 +645,8 @@
       "VragenuurConfiguratie": {
         "slug": "vragenuur-configuratie",
         "icon": "CogOutline",
-        "version": "0.1.0",
-        "title": "VragenuurConfiguratie",
+        "version": "0.1.1",
+        "title": "Question hour configuration",
         "description": "Per-governance-body vragenuur/interpellatie settings: at most one object per body, carrying the oral-question submission deadline (indieningstermijnUren) and the interpellation support threshold (interpellatieSteunDrempelType/-Waarde per Reglement van Orde). Modelled as its own schema rather than properties on GovernanceBody (design D2) so this change stays ADDED-only, does not race sibling changes touching GovernanceBody, and a body with no vragenuur simply has no configuratie object (threshold display degrades gracefully). Internal configuration: never published.",
         "type": "object",
         "x-schema-org": "schema:StructuredValue",

@@ -5470,7 +5470,25 @@
         "Verdict": "Verdiktas",
         "Vote totals": "Balsavimo rezultatai",
         "Voting opened": "Balsavimas atidarytas",
-        "Voting rule": "Balsavimo taisyklė"
+        "Voting rule": "Balsavimo taisyklė",
+        "Member consultation": "Konsultacija su nariais",
+        "Member consultation response": "Atsakymas į konsultaciją su nariais",
+        "Oral question": "Žodinis klausimas",
+        "Question hour configuration": "Klausimų valandos nustatymai",
+        "Technical question": "Techninis klausimas",
+        "Planning and control cycle": "Planavimo ir kontrolės ciklas",
+        "Regulation export package": "Teisės akto eksporto paketas",
+        "Audit committee statement": "Revizijos komisijos pareiškimas",
+        "Model regulation preset": "Pavyzdinio reglamento išankstinė nuostata",
+        "Owners' association configuration": "Bendrijos nustatymai",
+        "Owners' association decision template": "Bendrijos sprendimo šablonas",
+        "Woo category mapping": "Woo kategorijų atitikmenys",
+        "Woo governing body": "Woo administracinis organas",
+        "Onboarding": "Įvedimas",
+        "Offboarding": "Išėjimas",
+        "Term rules": "Kadencijos taisyklės",
+        "Retirement schedule": "Rotacijos grafikas",
+        "Retirement schedule entry": "Rotacijos grafiko įrašas"
     },
     "plurals": null
 }

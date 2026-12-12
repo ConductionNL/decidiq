@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Spriedums",
         "Vote totals": "Balsošanas rezultāti",
         "Voting opened": "Balsošana atvērta",
-        "Voting rule": "Balsošanas noteikums"
+        "Voting rule": "Balsošanas noteikums",
+        "Member consultation": "Konsultācija ar biedriem",
+        "Member consultation response": "Atbilde uz konsultāciju ar biedriem",
+        "Oral question": "Mutisks jautājums",
+        "Question hour configuration": "Jautājumu stundas iestatījumi",
+        "Technical question": "Tehnisks jautājums",
+        "Planning and control cycle": "Plānošanas un kontroles cikls",
+        "Regulation export package": "Noteikumu eksporta pakete",
+        "Audit committee statement": "Revīzijas komisijas atzinums",
+        "Model regulation preset": "Paraugnolikuma iepriekšējais iestatījums",
+        "Owners' association configuration": "Dzīvokļu īpašnieku biedrības iestatījumi",
+        "Owners' association decision template": "Dzīvokļu īpašnieku biedrības lēmuma veidne",
+        "Woo category mapping": "Woo kategoriju atbilstība",
+        "Woo governing body": "Woo pārvaldes iestāde",
+        "Onboarding": "Ievadīšana",
+        "Offboarding": "Aiziešana",
+        "Term rules": "Pilnvaru termiņa noteikumi",
+        "Retirement schedule": "Rotācijas grafiks",
+        "Retirement schedule entry": "Rotācijas grafika ieraksts"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

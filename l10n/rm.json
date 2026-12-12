@@ -686,7 +686,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "In export da PDF dovra l’app filinq che n’è betg disponibla qua.",
         "Expected type": "Tip spetgà",
         "Report": "Rapport",
-        "Transcript": "Transcripziun"
+        "Transcript": "Transcripziun",
+        "Oral question": "Dumonda a bucca",
+        "Technical question": "Dumonda tecnica"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

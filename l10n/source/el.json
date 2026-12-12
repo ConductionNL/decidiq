@@ -5444,7 +5444,25 @@
         "Verdict": "Ετυμηγορία",
         "Vote totals": "Αποτελέσματα ψηφοφορίας",
         "Voting opened": "Η ψηφοφορία άνοιξε",
-        "Voting rule": "Κανόνας ψηφοφορίας"
+        "Voting rule": "Κανόνας ψηφοφορίας",
+        "Member consultation": "Διαβούλευση με τα μέλη",
+        "Member consultation response": "Απάντηση σε διαβούλευση με τα μέλη",
+        "Oral question": "Προφορική ερώτηση",
+        "Question hour configuration": "Ρυθμίσεις ώρας ερωτήσεων",
+        "Technical question": "Τεχνική ερώτηση",
+        "Planning and control cycle": "Κύκλος προγραμματισμού και ελέγχου",
+        "Regulation export package": "Πακέτο εξαγωγής κανονισμού",
+        "Audit committee statement": "Δήλωση ελεγκτικής επιτροπής",
+        "Model regulation preset": "Προεπιλογή πρότυπου κανονισμού",
+        "Owners' association configuration": "Ρυθμίσεις συνιδιοκτησίας",
+        "Owners' association decision template": "Πρότυπο απόφασης συνιδιοκτησίας",
+        "Woo category mapping": "Αντιστοίχιση κατηγοριών Woo",
+        "Woo governing body": "Διοικητικό όργανο Woo",
+        "Onboarding": "Ένταξη",
+        "Offboarding": "Αποχώρηση",
+        "Term rules": "Κανόνες θητείας",
+        "Retirement schedule": "Πρόγραμμα αποχώρησης",
+        "Retirement schedule entry": "Εγγραφή προγράμματος αποχώρησης"
     },
     "plurals": null
 }

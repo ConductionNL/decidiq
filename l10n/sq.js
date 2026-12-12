@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Vendim",
         "Vote totals": "Rezultatet e votimit",
         "Voting opened": "Votimi u hap",
-        "Voting rule": "Rregulli i votimit"
+        "Voting rule": "Rregulli i votimit",
+        "Member consultation": "Konsultim me anëtarët",
+        "Member consultation response": "Përgjigje ndaj konsultimit me anëtarët",
+        "Oral question": "Pyetje me gojë",
+        "Question hour configuration": "Konfigurimi i orës së pyetjeve",
+        "Technical question": "Pyetje teknike",
+        "Planning and control cycle": "Cikli i planifikimit dhe kontrollit",
+        "Regulation export package": "Paketa e eksportit të rregullores",
+        "Audit committee statement": "Deklarata e komisionit të auditimit",
+        "Model regulation preset": "Paracaktim i rregullores model",
+        "Owners' association configuration": "Konfigurimi i shoqatës së pronarëve",
+        "Owners' association decision template": "Shabllon vendimi i shoqatës së pronarëve",
+        "Woo category mapping": "Përputhja e kategorive Woo",
+        "Woo governing body": "Organi administrativ Woo",
+        "Onboarding": "Integrimi",
+        "Offboarding": "Largimi",
+        "Term rules": "Rregullat e mandatit",
+        "Retirement schedule": "Orari i largimeve",
+        "Retirement schedule entry": "Hyrje në orarin e largimeve"
     },
     "nplurals=2; plural=(n != 1);"
 )

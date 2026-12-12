@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Verdiktas",
         "Vote totals": "Balsavimo rezultatai",
         "Voting opened": "Balsavimas atidarytas",
-        "Voting rule": "Balsavimo taisyklė"
+        "Voting rule": "Balsavimo taisyklė",
+        "Member consultation": "Konsultacija su nariais",
+        "Member consultation response": "Atsakymas į konsultaciją su nariais",
+        "Oral question": "Žodinis klausimas",
+        "Question hour configuration": "Klausimų valandos nustatymai",
+        "Technical question": "Techninis klausimas",
+        "Planning and control cycle": "Planavimo ir kontrolės ciklas",
+        "Regulation export package": "Teisės akto eksporto paketas",
+        "Audit committee statement": "Revizijos komisijos pareiškimas",
+        "Model regulation preset": "Pavyzdinio reglamento išankstinė nuostata",
+        "Owners' association configuration": "Bendrijos nustatymai",
+        "Owners' association decision template": "Bendrijos sprendimo šablonas",
+        "Woo category mapping": "Woo kategorijų atitikmenys",
+        "Woo governing body": "Woo administracinis organas",
+        "Onboarding": "Įvedimas",
+        "Offboarding": "Išėjimas",
+        "Term rules": "Kadencijos taisyklės",
+        "Retirement schedule": "Rotacijos grafikas",
+        "Retirement schedule entry": "Rotacijos grafiko įrašas"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

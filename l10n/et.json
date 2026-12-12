@@ -692,7 +692,9 @@
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-i eksportimiseks on vaja rakendust filinq, mis siin pole saadaval.",
         "Expected type": "Oodatav tüüp",
         "Report": "Aruanne",
-        "Transcript": "Transkriptsioon"
+        "Transcript": "Transkriptsioon",
+        "Oral question": "Suuline küsimus",
+        "Technical question": "Tehniline küsimus"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

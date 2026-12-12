@@ -5367,7 +5367,25 @@ OC.L10N.register(
         "Verdict": "Vurdering",
         "Vote totals": "Avstemningsresultat",
         "Voting opened": "Avstemning åpnet",
-        "Voting rule": "Avstemningsregel"
+        "Voting rule": "Avstemningsregel",
+        "Member consultation": "Medlemshøring",
+        "Member consultation response": "Svar på medlemshøring",
+        "Oral question": "Muntlig spørsmål",
+        "Question hour configuration": "Konfigurasjon av spørretime",
+        "Technical question": "Teknisk spørsmål",
+        "Planning and control cycle": "Plan- og kontrollsyklus",
+        "Regulation export package": "Eksportpakke for forskrift",
+        "Audit committee statement": "Erklæring fra revisjonsutvalget",
+        "Model regulation preset": "Forhåndsinnstilling for normalvedtekter",
+        "Owners' association configuration": "Konfigurasjon av sameie",
+        "Owners' association decision template": "Vedtaksmal for sameie",
+        "Woo category mapping": "Tilordning av Woo-kategori",
+        "Woo governing body": "Woo-forvaltningsorgan",
+        "Onboarding": "Introduksjon",
+        "Offboarding": "Fratredelse",
+        "Term rules": "Regler for funksjonstid",
+        "Retirement schedule": "Uttredelsesplan",
+        "Retirement schedule entry": "Oppføring i uttredelsesplan"
     },
     "nplurals=2; plural=(n != 1);"
 )
