@@ -587,8 +587,10 @@ The "Moderation queue" leaf is retained (see the hub-wide moderation requirement
 #### Scenario: One engagement entry in the menu
 - GIVEN the app navigation
 - WHEN it renders
-- THEN there is a single "Consultations" entry, the separate "Participation" and "Participatory
-  budgets" top-level leaves are gone, and "Moderation queue" remains as its own top-level leaf.
+- THEN there is a single "Consultations" entry (id `Consultations`, labelled "Public consultations";
+  the menu layout nests it under Decisions), the separate "Participation" and "Participatory
+  budgets" leaves are gone, and "Moderation queue" remains as its own leaf (the menu layout parks it
+  in the settings foldout).
 
 #### Scenario: Type tabs live in the action bar
 - GIVEN the Consultations index
