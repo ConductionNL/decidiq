@@ -1853,7 +1853,7 @@
 								{
 									"label": "Start on the agenda",
 									"doneField": "currentAgendaItem",
-									"hint": "To pause or adjourn the meeting, open Stage under More."
+									"hint": "To pause or adjourn the meeting, open Stage under Actions."
 								}
 							]
 						}
