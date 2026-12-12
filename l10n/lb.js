@@ -4976,7 +4976,18 @@ OC.L10N.register(
         "Publication record": "Publikatiounsenregistrement",
         "Publication payload": "Publizéierten Inhalt",
         "Evaluation template": "Evaluatiounsmodell",
-        "Evaluation response": "Evaluatiounsäntwert"
+        "Evaluation response": "Evaluatiounsäntwert",
+        "Body name": "Numm vum Gremium",
+        "Body type": "Typ vum Gremium",
+        "Type of governance body": "Typ vum Verwaltungsorgan",
+        "Workflow template": "Workflow-Modell",
+        "Default voting method": "Standard-Ofstëmmungsmethod",
+        "Term start": "Ufank vum Mandat",
+        "Term end": "Enn vum Mandat",
+        "Hourly rate": "Stonnesaz",
+        "Transcript retention policy": "Opbewarungsregel fir Transkriptiounen",
+        "Transcript retention days": "Opbewarungsdeeg fir Transkriptiounen",
+        "Parent body": "Iwwergeuerdent Gremium"
     },
     "nplurals=2; plural=(n != 1);"
 )

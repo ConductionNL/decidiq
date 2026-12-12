@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Taifead foilsithe",
         "Publication payload": "Ábhar foilsithe",
         "Evaluation template": "Teimpléad meastóireachta",
-        "Evaluation response": "Freagra meastóireachta"
+        "Evaluation response": "Freagra meastóireachta",
+        "Body name": "Ainm an chomhlachta",
+        "Body type": "Cineál comhlachta",
+        "Type of governance body": "Cineál comhlachta rialachais",
+        "Workflow template": "Teimpléad sreabhadh oibre",
+        "Default voting method": "Modh vótála réamhshocraithe",
+        "Term start": "Tús an téarma",
+        "Term end": "Deireadh an téarma",
+        "Hourly rate": "Ráta in aghaidh na huaire",
+        "Transcript retention policy": "Beartas coinneála tras-scríbhinní",
+        "Transcript retention days": "Laethanta coinneála tras-scríbhinní",
+        "Parent body": "Comhlacht máthar"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

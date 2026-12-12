@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Rekord tal-pubblikazzjoni",
         "Publication payload": "Kontenut ippubblikat",
         "Evaluation template": "Mudell ta' evalwazzjoni",
-        "Evaluation response": "Tweġiba tal-evalwazzjoni"
+        "Evaluation response": "Tweġiba tal-evalwazzjoni",
+        "Body name": "Isem tal-korp",
+        "Body type": "Tip ta' korp",
+        "Type of governance body": "Tip ta' korp ta' governanza",
+        "Workflow template": "Mudell tal-fluss tax-xogħol",
+        "Default voting method": "Metodu tal-votazzjoni awtomatiku",
+        "Term start": "Bidu tal-mandat",
+        "Term end": "Tmiem il-mandat",
+        "Hourly rate": "Rata kull siegħa",
+        "Transcript retention policy": "Politika taż-żamma tat-traskrizzjonijiet",
+        "Transcript retention days": "Jiem taż-żamma tat-traskrizzjonijiet",
+        "Parent body": "Korp superjuri"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

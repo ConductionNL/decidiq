@@ -5079,7 +5079,18 @@
         "Publication record": "Запіс аб публікацыі",
         "Publication payload": "Змест публікацыі",
         "Evaluation template": "Шаблон ацэнкі",
-        "Evaluation response": "Адказ на ацэнку"
+        "Evaluation response": "Адказ на ацэнку",
+        "Body name": "Назва органа",
+        "Body type": "Тып органа",
+        "Type of governance body": "Тып органа кіравання",
+        "Workflow template": "Шаблон працоўнага працэсу",
+        "Default voting method": "Спосаб галасавання па змаўчанні",
+        "Term start": "Пачатак тэрміну паўнамоцтваў",
+        "Term end": "Канец тэрміну паўнамоцтваў",
+        "Hourly rate": "Пагадзінная стаўка",
+        "Transcript retention policy": "Палітыка захоўвання транскрыпцый",
+        "Transcript retention days": "Дні захоўвання транскрыпцый",
+        "Parent body": "Вышэйшы орган"
     },
     "plurals": null
 }

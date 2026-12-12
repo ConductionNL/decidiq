@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Paskelbimo įrašas",
         "Publication payload": "Paskelbtas turinys",
         "Evaluation template": "Vertinimo šablonas",
-        "Evaluation response": "Vertinimo atsakymas"
+        "Evaluation response": "Vertinimo atsakymas",
+        "Body name": "Organo pavadinimas",
+        "Body type": "Organo tipas",
+        "Type of governance body": "Valdymo organo tipas",
+        "Workflow template": "Darbo eigos šablonas",
+        "Default voting method": "Numatytasis balsavimo būdas",
+        "Term start": "Kadencijos pradžia",
+        "Term end": "Kadencijos pabaiga",
+        "Hourly rate": "Valandinis įkainis",
+        "Transcript retention policy": "Nuorašų saugojimo taisyklė",
+        "Transcript retention days": "Nuorašų saugojimo dienos",
+        "Parent body": "Aukštesnysis organas"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

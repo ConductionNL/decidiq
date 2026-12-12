@@ -5053,7 +5053,18 @@
         "Publication record": "Registre de publicació",
         "Publication payload": "Contingut publicat",
         "Evaluation template": "Plantilla d'avaluació",
-        "Evaluation response": "Resposta a l'avaluació"
+        "Evaluation response": "Resposta a l'avaluació",
+        "Body name": "Nom de l'òrgan",
+        "Body type": "Tipus d'òrgan",
+        "Type of governance body": "Tipus d'òrgan de govern",
+        "Workflow template": "Plantilla de flux de treball",
+        "Default voting method": "Mètode de votació per defecte",
+        "Term start": "Inici del mandat",
+        "Term end": "Fi del mandat",
+        "Hourly rate": "Tarifa horària",
+        "Transcript retention policy": "Política de conservació de transcripcions",
+        "Transcript retention days": "Dies de conservació de transcripcions",
+        "Parent body": "Òrgan superior"
     },
     "plurals": null
 }

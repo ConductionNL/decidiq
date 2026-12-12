@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Запись о публикации",
         "Publication payload": "Содержимое публикации",
         "Evaluation template": "Шаблон оценки",
-        "Evaluation response": "Ответ на оценку"
+        "Evaluation response": "Ответ на оценку",
+        "Body name": "Название органа",
+        "Body type": "Тип органа",
+        "Type of governance body": "Тип органа управления",
+        "Workflow template": "Шаблон рабочего процесса",
+        "Default voting method": "Способ голосования по умолчанию",
+        "Term start": "Начало срока полномочий",
+        "Term end": "Окончание срока полномочий",
+        "Hourly rate": "Почасовая ставка",
+        "Transcript retention policy": "Правило хранения расшифровок",
+        "Transcript retention days": "Дни хранения расшифровок",
+        "Parent body": "Вышестоящий орган"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

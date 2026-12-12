@@ -5079,7 +5079,18 @@
         "Publication record": "Запис про публікацію",
         "Publication payload": "Вміст публікації",
         "Evaluation template": "Шаблон оцінювання",
-        "Evaluation response": "Відповідь на оцінювання"
+        "Evaluation response": "Відповідь на оцінювання",
+        "Body name": "Назва органу",
+        "Body type": "Тип органу",
+        "Type of governance body": "Тип органу управління",
+        "Workflow template": "Шаблон робочого процесу",
+        "Default voting method": "Типовий спосіб голосування",
+        "Term start": "Початок строку повноважень",
+        "Term end": "Кінець строку повноважень",
+        "Hourly rate": "Погодинна ставка",
+        "Transcript retention policy": "Правило зберігання транскрипцій",
+        "Transcript retention days": "Дні зберігання транскрипцій",
+        "Parent body": "Вищий орган"
     },
     "plurals": null
 }

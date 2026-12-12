@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Julkaisutieto",
         "Publication payload": "Julkaistu sisältö",
         "Evaluation template": "Arviointipohja",
-        "Evaluation response": "Arviointivastaus"
+        "Evaluation response": "Arviointivastaus",
+        "Body name": "Toimielimen nimi",
+        "Body type": "Toimielimen tyyppi",
+        "Type of governance body": "Hallintotoimielimen tyyppi",
+        "Workflow template": "Työnkulkupohja",
+        "Default voting method": "Oletusäänestystapa",
+        "Term start": "Toimikauden alku",
+        "Term end": "Toimikauden loppu",
+        "Hourly rate": "Tuntihinta",
+        "Transcript retention policy": "Litterointien säilytyskäytäntö",
+        "Transcript retention days": "Litterointien säilytyspäivät",
+        "Parent body": "Ylempi toimielin"
     },
     "nplurals=2; plural=(n != 1);"
 )

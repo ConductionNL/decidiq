@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Εγγραφή δημοσίευσης",
         "Publication payload": "Περιεχόμενο δημοσίευσης",
         "Evaluation template": "Πρότυπο αξιολόγησης",
-        "Evaluation response": "Απάντηση αξιολόγησης"
+        "Evaluation response": "Απάντηση αξιολόγησης",
+        "Body name": "Όνομα οργάνου",
+        "Body type": "Τύπος οργάνου",
+        "Type of governance body": "Τύπος φορέα διακυβέρνησης",
+        "Workflow template": "Πρότυπο ροής εργασιών",
+        "Default voting method": "Προεπιλεγμένη μέθοδος ψηφοφορίας",
+        "Term start": "Έναρξη θητείας",
+        "Term end": "Λήξη θητείας",
+        "Hourly rate": "Ωριαία αμοιβή",
+        "Transcript retention policy": "Πολιτική διατήρησης απομαγνητοφωνήσεων",
+        "Transcript retention days": "Ημέρες διατήρησης απομαγνητοφωνήσεων",
+        "Parent body": "Ανώτερο όργανο"
     },
     "nplurals=2; plural=(n != 1);"
 )

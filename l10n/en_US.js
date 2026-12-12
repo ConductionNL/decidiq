@@ -4975,7 +4975,18 @@ OC.L10N.register(
         "Publication record": "Publication record",
         "Publication payload": "Publication payload",
         "Evaluation template": "Evaluation template",
-        "Evaluation response": "Evaluation response"
+        "Evaluation response": "Evaluation response",
+        "Body name": "Body name",
+        "Body type": "Body type",
+        "Type of governance body": "Type of governance body",
+        "Workflow template": "Workflow template",
+        "Default voting method": "Default voting method",
+        "Term start": "Term start",
+        "Term end": "Term end",
+        "Hourly rate": "Hourly rate",
+        "Transcript retention policy": "Transcript retention policy",
+        "Transcript retention days": "Transcript retention days",
+        "Parent body": "Parent body"
     },
     "nplurals=2; plural=(n != 1);"
 )

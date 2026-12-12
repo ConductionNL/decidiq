@@ -4976,7 +4976,18 @@ OC.L10N.register(
         "Publication record": "Záznam o zverejnení",
         "Publication payload": "Obsah zverejnenia",
         "Evaluation template": "Šablóna hodnotenia",
-        "Evaluation response": "Odpoveď v hodnotení"
+        "Evaluation response": "Odpoveď v hodnotení",
+        "Body name": "Názov orgánu",
+        "Body type": "Typ orgánu",
+        "Type of governance body": "Typ riadiaceho orgánu",
+        "Workflow template": "Šablóna pracovného postupu",
+        "Default voting method": "Predvolený spôsob hlasovania",
+        "Term start": "Začiatok funkčného obdobia",
+        "Term end": "Koniec funkčného obdobia",
+        "Hourly rate": "Hodinová sadzba",
+        "Transcript retention policy": "Pravidlá uchovávania prepisov",
+        "Transcript retention days": "Dni uchovávania prepisov",
+        "Parent body": "Nadradený orgán"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

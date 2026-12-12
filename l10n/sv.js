@@ -4976,7 +4976,18 @@ OC.L10N.register(
         "Publication record": "Publiceringspost",
         "Publication payload": "Publicerat innehåll",
         "Evaluation template": "Utvärderingsmall",
-        "Evaluation response": "Utvärderingssvar"
+        "Evaluation response": "Utvärderingssvar",
+        "Body name": "Organets namn",
+        "Body type": "Organtyp",
+        "Type of governance body": "Typ av styrande organ",
+        "Workflow template": "Arbetsflödesmall",
+        "Default voting method": "Standardröstningsmetod",
+        "Term start": "Mandatperiodens början",
+        "Term end": "Mandatperiodens slut",
+        "Hourly rate": "Timpris",
+        "Transcript retention policy": "Lagringsregel för transkriptioner",
+        "Transcript retention days": "Lagringsdagar för transkriptioner",
+        "Parent body": "Överordnat organ"
     },
     "nplurals=2; plural=(n != 1);"
 )
