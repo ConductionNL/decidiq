@@ -7,8 +7,8 @@
       "ProxyAuthorization": {
         "slug": "proxy-authorization",
         "icon": "FileSign",
-        "version": "0.2.0",
-        "title": "ProxyAuthorization",
+        "version": "0.2.1",
+        "title": "Proxy authorization",
         "description": "A signed machtiging instrument (Schema.org AuthorizeAction over a DigitalDocument) evidencing that an absent member (grantor) authorized another member (holder) to cast their proxy vote for a meeting. It is a sibling of the proxy row on the unified vote schema, never a replacement: the vote row stays the ballot machinery (proxy-voting the REQ-BPV guard, cap counting) and back-references its instrument via the nullable authorizationRef property; this object owns the evidentiary lifecycle (generated -> getekend | geweigerd, plus a later signed revocation act). Signature status (signatureStatus) is a declarative guarded state machine (x-openregister-lifecycle, ADR-031): getekend is writable ONLY from a signing-provider completion through the reused eIDAS/docudesk seam (decidesk-contract-decision-hub). Decidiq never marks a machtiging signed on its own authority (no signature theatre; fail closed when no provider). The machtiging document, the signing/countersigning orchestration, the revocation signing act, and the per-meeting proxy register are IMPERATIVE (ProxyAuthorizationService reusing the seam and the resolution-minutes markdown-fallback pattern): out of declarative scope. All widget/filter/manifest sources reference this schema by its slug proxy-authorization, never a PascalCase key. As of model-debt-cleanup-schema, grantor/holder reference Person (was Participant: an identity question, not a governance-role question) and the schema additionally carries proxyStatus, the approval-workflow concept folded in from the now-retired BoardProxy schema.",
         "type": "object",
         "x-schema-org": "schema:AuthorizeAction",
