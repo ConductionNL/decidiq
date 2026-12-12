@@ -168,7 +168,6 @@ The dashboard MUST include a `RunningProcessesWidget` component that shows motio
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Display in-flight motions grouped by lifecycle
 
@@ -193,7 +192,6 @@ The dashboard MUST include a `MyActionItemsWidget` component showing action item
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Display current user's open action items
 
@@ -217,7 +215,6 @@ The dashboard MUST include a `RecentDecisionsWidget` component showing the lates
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Display recent decisions with badges
 
@@ -235,7 +232,6 @@ The dashboard MUST include a `GovernanceHealthWidget` component that renders a l
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Render governance health chart from meeting data
 
@@ -259,7 +255,6 @@ The dashboard MUST include a `DashboardEmptyState` component shown when no gover
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Display empty state for fresh installation
 
@@ -278,7 +273,6 @@ All dashboard widget components MUST respond to a dashboard-wide refresh signal 
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Widget refreshes when dashboard refresh is triggered
 
@@ -295,7 +289,6 @@ All user-visible strings in dashboard widget components MUST use `t('decidiq', '
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: All widget labels use i18n
 
@@ -312,7 +305,6 @@ The dashboard MUST include an `UpcomingMeetingsKpiWidget` component showing the 
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Display count of upcoming scheduled meetings
 
@@ -328,7 +320,6 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Count open voting rounds pending user's vote
 
@@ -358,7 +349,6 @@ The dashboard MUST include an `OverdueActionsKpiWidget` component showing the co
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Count overdue action items
 
@@ -381,7 +371,6 @@ The dashboard MUST include an `UpcomingMeetingsListWidget` component listing upc
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: List upcoming meetings with 24h highlight
 
@@ -405,7 +394,6 @@ The dashboard MUST include a `PendingVotesListWidget` component listing decision
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: List decisions pending the user's vote with urgency
 
@@ -436,7 +424,6 @@ The dashboard MUST include an `ActiveDecisionsKpiWidget` component showing the c
 
 **Feature tier**: MVP
 
-@e2e exclude full-dashboard-only — widgets are component-only in this change; they are not wired into a renderable manifest surface (manifest wiring is owned by decidesk-dashboard-v2-layout), so browser rendering is covered there. Component/computed logic is covered by tests/vitest/dashboard/.
 
 #### Scenario: Count undecided decisions
 
