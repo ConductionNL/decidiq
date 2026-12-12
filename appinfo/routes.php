@@ -530,8 +530,10 @@ $extra = [
 // Preferred path: the OpenRegister AppHost owns the canonical route table.
 // `class_exists()` autoloads without fatalling when the class is unavailable.
 if (class_exists('OCA\OpenRegister\AppHost\Routes') === true) {
-    // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-    return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
+    // Every unversioned API route is also served under /api/v1/, mostly by the same
+    // route (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that
+    // list paths read this declaration through ApiPathAliases::expanded().
+    return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedPaths(\OCA\OpenRegister\AppHost\Routes::standard($extra));
 }
 
 // Fallback: openregister is not installed. Reproduce `Routes::standard()`
@@ -576,4 +578,4 @@ foreach ($canonicalRoutes as $canonicalRoute) {
 $mergedRoutes   = array_merge($mergedRoutes, $extra);
 $mergedRoutes[] = $catchAllRoute;
 
-return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(['routes' => $mergedRoutes]);
+return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedPaths(['routes' => $mergedRoutes]);

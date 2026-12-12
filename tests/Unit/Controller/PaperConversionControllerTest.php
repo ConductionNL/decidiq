@@ -190,7 +190,7 @@ class PaperConversionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteIsRegistered(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$found  = array_filter(
 			$routes['routes'],
 			static fn (array $r): bool => $r['name'] === 'paperConversion#convert'

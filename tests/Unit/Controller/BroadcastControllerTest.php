@@ -345,7 +345,7 @@ final class BroadcastControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRouteIsRegistered(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		// The declared routes; their /api/v1/ aliases are pinned by ApiPathAliasesTest.
 		$routes['routes'] = array_values(
 			array_filter(
