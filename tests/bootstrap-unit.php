@@ -19,6 +19,12 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader and register OCP namespace for standalone test runs.
 $autoloader = require __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced function shadows (tests/Support/FunctionShadow.php), declared
+// before any lib code runs so a test can reach a lib class's file-read
+// failure arms; each shadow calls the real function unless a test overrides it.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\Decidiq\Tests\Support\FunctionShadow::loadShadows();
+
 // Register the OpenRegister test-stub namespace at test time ONLY. These stubs are
 // Doctrine placeholders, loaded BEFORE anything can mock an OCP DB interface.
 // IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
