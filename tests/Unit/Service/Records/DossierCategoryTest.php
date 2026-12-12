@@ -35,6 +35,7 @@ use OCA\Decidiq\Service\Records\SelectionCategoryReader;
 use OCA\Decidiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
@@ -100,6 +101,13 @@ class DossierCategoryTest extends TestCase {
 	private bool $signedIn = true;
 
 	/**
+	 * Whether OpenRegister refuses the save (no selectielijst row it can resolve).
+	 *
+	 * @var bool
+	 */
+	private bool $openRegisterRefuses = false;
+
+	/**
 	 * The setter over the fakes of this test.
 	 *
 	 * @return DossierCategory
@@ -151,6 +159,10 @@ class DossierCategoryTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->saves[] = [$object, $register, $schema, $uuid, $_rbac, $_multitenancy];
+				if ($this->openRegisterRefuses === true) {
+					throw new ValidationException(message: 'The selectielijst category "11.1" in "selectielijstCategorie" matches no selectielijst row.');
+				}
+
 				return self::entity(id: (string)$uuid, data: $object);
 			}
 		);
@@ -290,6 +302,25 @@ class DossierCategoryTest extends TestCase {
 
 		self::assertSame([], $this->saves);
 	}//end testAnUnknownCategoryIsRefused()
+
+	/**
+	 * A category decidiq ships but OpenRegister cannot resolve (no selectielijst
+	 * table configured, so the register's rows were never imported) is a
+	 * refusal that says what to configure, not a server error.
+	 *
+	 * @return void
+	 */
+	public function testACategoryOpenRegisterCannotResolveIsRefused(): void {
+		$this->openRegisterRefuses = true;
+
+		try {
+			$this->category()->set(dossierId: self::DOSSIER, category: '11.1');
+			self::fail('A category OpenRegister refuses is a refusal.');
+		} catch (DossierRefusedException $e) {
+			self::assertSame(DossierRefusedException::NO_CATEGORY, $e->getReason());
+			self::assertStringStartsWith('OpenRegister has no Selectielijst row for category 11.1.', $e->getMessage());
+		}
+	}//end testACategoryOpenRegisterCannotResolveIsRefused()
 
 	/**
 	 * Someone who is not an archivist is refused before the dossier is even read.
