@@ -50,6 +50,34 @@ use Throwable;
 class MeetingService implements MeetingServiceInterface {
 
 	/**
+	 * The workflow presets WorkflowService knows (REQ-MWF-002).
+	 *
+	 * @var list<string>
+	 */
+	private const PRESET_DOMAINS = ['legislative', 'association', 'corporate', 'operations', 'citizen'];
+
+	/**
+	 * The preset a governance body's type implies when its domain is not a preset key
+	 * (municipality, province, water-authority, ...).
+	 *
+	 * @var array<string, string>
+	 */
+	private const BODY_TYPE_DOMAINS = [
+		'legislative' => 'legislative',
+		'association' => 'association',
+		'corporate-board' => 'corporate',
+		'supervisory-board' => 'corporate',
+		'executive-board' => 'corporate',
+		'operational' => 'operations',
+		'citizen-panel' => 'citizen',
+	];
+
+	/**
+	 * Not a preset key, so WorkflowService applies its default-deny workflow.
+	 */
+	private const RESTRICTED_DOMAIN = 'restricted';
+
+	/**
 	 * Valid lifecycle transitions keyed by action name.
 	 *
 	 * Each entry defines:
@@ -170,8 +198,54 @@ class MeetingService implements MeetingServiceInterface {
 		}
 
 		$lifecycle = (string)($meetingData['lifecycle'] ?? 'draft');
-		return ['lifecycle' => $lifecycle, 'domain' => (string)($meetingData['domain'] ?? 'operations'), 'meeting' => $meetingData, 'userId' => $userId];
+		return ['lifecycle' => $lifecycle, 'domain' => $this->meetingDomain(meetingData: $meetingData), 'meeting' => $meetingData, 'userId' => $userId];
 	}//end stageContext()
+
+	/**
+	 * The governance domain whose workflow preset gates this meeting's stages
+	 * (REQ-MWF-002: "a meeting belongs to a GovernanceBody with domain X").
+	 *
+	 * The Meeting schema has no domain of its own, so the meeting's governance
+	 * body answers: its `domain` when that is a preset key, otherwise the preset
+	 * its `bodyType` names (a council is legislative, a board corporate). A body
+	 * that is linked but unreadable or names neither gets the restricted
+	 * default-deny preset. A `domain` on the meeting itself still wins, and a
+	 * meeting without a body keeps the operations preset.
+	 *
+	 * @param array<string,mixed> $meetingData The meeting object
+	 *
+	 * @return string The preset key, or 'restricted'
+	 *
+	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-mwf-002-domain-specific-workflow-presets
+	 */
+	private function meetingDomain(array $meetingData): string {
+		$own = ($meetingData['domain'] ?? null);
+		if (is_string($own) === true && $own !== '') {
+			return $own;
+		}
+
+		$bodyId = $this->resolveBodyId(meetingData: $meetingData);
+		if ($bodyId === null) {
+			return 'operations';
+		}
+
+		try {
+			$body = $this->objectService->find(id: $bodyId)?->getObject();
+		} catch (Throwable) {
+			$body = null;
+		}
+
+		if (is_array($body) === false) {
+			return self::RESTRICTED_DOMAIN;
+		}
+
+		$domain = ($body['domain'] ?? null);
+		if (is_string($domain) === true && in_array($domain, self::PRESET_DOMAINS, true) === true) {
+			return $domain;
+		}
+
+		return (self::BODY_TYPE_DOMAINS[(string)($body['bodyType'] ?? '')] ?? self::RESTRICTED_DOMAIN);
+	}//end meetingDomain()
 
 	/**
 	 * Apply a lifecycle transition to a meeting object.
@@ -231,7 +305,7 @@ class MeetingService implements MeetingServiceInterface {
 		$meetingData = $entity->getObject();
 		$context     = [
 			'lifecycle' => ($meetingData['lifecycle'] ?? 'draft'),
-			'domain' => ($meetingData['domain'] ?? 'operations'),
+			'domain' => $this->meetingDomain(meetingData: $meetingData),
 			'meeting' => $meetingData,
 			'userId' => $request['userId'],
 		];
