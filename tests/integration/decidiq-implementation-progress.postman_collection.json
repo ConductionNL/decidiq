@@ -48,6 +48,7 @@
 									"const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);",
 									"pm.collectionVariables.set('runTag', 'nm-ip-' + Date.now());",
 									"pm.collectionVariables.set('silentDate', day(100));",
+									"pm.collectionVariables.set('silentDateTime', day(100) + 'T10:00:00Z'); // decision.decisionDate is a date-time",
 									"pm.collectionVariables.set('recentDate', day(10));",
 									"pm.collectionVariables.set('cronRuns', '0');"
 								]
@@ -350,7 +351,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"{{runTag}} silent motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"lifecycle\": \"decided\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDate}}\"\n}"
+							"raw": "{\n  \"text\": \"Newman fixture decision.\",\n  \"title\": \"{{runTag}} silent motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDateTime}}\"\n}"
 						}
 					},
 					"event": [
@@ -363,7 +364,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'silentId captured').to.be.a('string');",
-									"pm.collectionVariables.set('silentId', id);"
+									"pm.collectionVariables.set('silentId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"decided\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\", \"voting\", \"decided\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -405,7 +423,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"{{runTag}} reported motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"lifecycle\": \"decided\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDate}}\"\n}"
+							"raw": "{\n  \"text\": \"Newman fixture decision.\",\n  \"title\": \"{{runTag}} reported motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDateTime}}\"\n}"
 						}
 					},
 					"event": [
@@ -418,7 +436,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'reportedId captured').to.be.a('string');",
-									"pm.collectionVariables.set('reportedId', id);"
+									"pm.collectionVariables.set('reportedId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"decided\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\", \"voting\", \"decided\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -515,7 +550,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"{{runTag}} completed motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"lifecycle\": \"decided\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDate}}\"\n}"
+							"raw": "{\n  \"text\": \"Newman fixture decision.\",\n  \"title\": \"{{runTag}} completed motion\",\n  \"decisionType\": \"motion\",\n  \"proposer\": \"Newman\",\n  \"outcome\": \"adopted\",\n  \"decisionDate\": \"{{silentDateTime}}\"\n}"
 						}
 					},
 					"event": [
@@ -528,7 +563,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'completedId captured').to.be.a('string');",
-									"pm.collectionVariables.set('completedId', id);"
+									"pm.collectionVariables.set('completedId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"decided\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\", \"voting\", \"decided\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -1172,6 +1224,26 @@
 		{
 			"key": "ipSecretaryPass",
 			"value": "Nm-ip-Secretary-2026!"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }

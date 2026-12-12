@@ -500,7 +500,7 @@
 						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"title\": \"{{runTag}} urgent\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{meetingId}}\"\n}"
+							"raw": "{\n \"title\": \"{{runTag}} urgent\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"meeting\": \"{{meetingId}}\"\n}"
 						}
 					},
 					"event": [
@@ -511,7 +511,24 @@
 								"exec": [
 									"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
 									"const o = pm.response.json();",
-									"pm.collectionVariables.set('decisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);"
+									"pm.collectionVariables.set('decisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"deliberating\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -538,7 +555,7 @@
 						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"title\": \"{{runTag}} other chair\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{otherMeetingId}}\"\n}"
+							"raw": "{\n \"title\": \"{{runTag}} other chair\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"meeting\": \"{{otherMeetingId}}\"\n}"
 						}
 					},
 					"event": [
@@ -549,7 +566,24 @@
 								"exec": [
 									"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
 									"const o = pm.response.json();",
-									"pm.collectionVariables.set('otherDecisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);"
+									"pm.collectionVariables.set('otherDecisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"deliberating\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -576,7 +610,7 @@
 						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"title\": \"{{runTag}} plain\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{meetingId}}\"\n}"
+							"raw": "{\n \"title\": \"{{runTag}} plain\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"meeting\": \"{{meetingId}}\"\n}"
 						}
 					},
 					"event": [
@@ -587,7 +621,24 @@
 								"exec": [
 									"pm.test('created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
 									"const o = pm.response.json();",
-									"pm.collectionVariables.set('plainDecisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);"
+									"pm.collectionVariables.set('plainDecisionId', o.id || (o['@self'] && o['@self'].id) || o.uuid);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"deliberating\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -654,13 +705,13 @@
 								"value": "true"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
 						"auth": {
 							"type": "noauth"
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"reason\": \"Now.\"\n}"
+							"raw": "{\n \"urgencyDeclaredByBody\": \"{{boardId}}\",\n \"reason\": \"Now.\"\n}"
 						}
 					},
 					"event": [
@@ -703,7 +754,7 @@
 						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{otherDecisionId}}/urgency",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"reason\": \"Now.\"\n}"
+							"raw": "{\n \"urgencyDeclaredByBody\": \"{{boardId}}\",\n \"reason\": \"Now.\"\n}"
 						}
 					},
 					"event": [
@@ -772,7 +823,7 @@
 						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"reason\": \"\"\n}"
+							"raw": "{\n \"urgencyDeclaredByBody\": \"{{boardId}}\",\n \"reason\": \"\"\n}"
 						}
 					},
 					"event": [
@@ -815,7 +866,7 @@
 						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"reason\": \"The regulator must be told within 72 hours.\"\n}"
+							"raw": "{\n \"urgencyDeclaredByBody\": \"{{boardId}}\",\n \"reason\": \"The regulator must be told within 72 hours.\"\n}"
 						}
 					},
 					"event": [
@@ -961,7 +1012,7 @@
 						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"reason\": \"Again.\"\n}"
+							"raw": "{\n \"urgencyDeclaredByBody\": \"{{boardId}}\",\n \"reason\": \"Again.\"\n}"
 						}
 					},
 					"event": [
@@ -1198,7 +1249,7 @@
 								"value": "true"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
 						"auth": {
 							"type": "noauth"
 						},
@@ -1567,7 +1618,7 @@
 						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n \"title\": \"Information letter {{runTag}}\",\n \"typeFields\": {\n  \"reportsOnDecision\": \"{{plainDecisionId}}\"\n }\n}"
+							"raw": "{\n  \"orderNumber\": 1,\n  \"itemType\": \"informational\",\n \"title\": \"Information letter {{runTag}}\",\n \"typeFields\": {\n  \"reportsOnDecision\": \"{{plainDecisionId}}\"\n }\n}"
 						}
 					},
 					"event": [
@@ -2301,6 +2352,26 @@
 					]
 				}
 			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }

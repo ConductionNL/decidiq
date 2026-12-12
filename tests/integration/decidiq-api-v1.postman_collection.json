@@ -262,7 +262,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/health",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/health",
 						"auth": {
 							"type": "noauth"
 						}
@@ -301,7 +301,7 @@
 								"value": "https://consumer.example.test"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/health",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/health",
 						"auth": {
 							"type": "noauth"
 						}
@@ -384,7 +384,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/decision-types",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/decision-types",
 						"auth": {
 							"type": "noauth"
 						}
@@ -1319,7 +1319,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/governance-bodies",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/governance-bodies",
 						"auth": {
 							"type": "noauth"
 						}
@@ -1354,7 +1354,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/governance-bodies/{{v1_body}}",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/governance-bodies/{{v1_body}}",
 						"auth": {
 							"type": "noauth"
 						}
@@ -1393,7 +1393,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/governance-bodies",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/governance-bodies",
 						"auth": {
 							"type": "noauth"
 						},
@@ -1436,7 +1436,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/governance-bodies/{{v1_body}}",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/governance-bodies/{{v1_body}}",
 						"auth": {
 							"type": "noauth"
 						},
@@ -1721,7 +1721,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/governance-bodies/{{v1_body}}/step-down-schedule/export?publicationDate=2026-12-10",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/governance-bodies/{{v1_body}}/step-down-schedule/export?publicationDate=2026-12-10",
 						"auth": {
 							"type": "noauth"
 						}
@@ -2515,7 +2515,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/decisions",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/decisions",
 						"auth": {
 							"type": "noauth"
 						},
@@ -2554,7 +2554,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/decisions/{{v1_decision}}/outcome",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/decisions/{{v1_decision}}/outcome",
 						"auth": {
 							"type": "noauth"
 						}
@@ -2593,7 +2593,7 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/index.php/apps/decidiq/api/v1/decisions/{{v1_decision}}/subscriptions",
+						"url": "{{noAuthBase}}/index.php/apps/decidiq/api/v1/decisions/{{v1_decision}}/subscriptions",
 						"auth": {
 							"type": "noauth"
 						},
@@ -2916,6 +2916,26 @@
 		{
 			"key": "v1_decision",
 			"value": ""
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }

@@ -365,7 +365,24 @@
 									"const b = pm.response.json();",
 									"const id = (b['@self'] && b['@self'].id) || b.id;",
 									"pm.expect(id, 'npvMotionId captured').to.be.a('string');",
-									"pm.collectionVariables.set('npvMotionId', id);"
+									"pm.collectionVariables.set('npvMotionId', id);",
+									"// OpenRegister starts every new decision in \"draft\" (lifecycle-invalid-initial, 422): walk this fixture along the declared transitions to \"voting\".",
+									"(function () {",
+									"    const created = pm.response.code === 201 || pm.response.code === 200 ? pm.response.json() : {};",
+									"    const id = created.id || (created['@self'] || {}).id;",
+									"    if (!id) { return; }",
+									"    const url = pm.variables.replaceIn(pm.request.url.toString()).replace(/\\/+$/, '') + '/' + id;",
+									"    const auth = pm.request.headers.get('Authorization') || ('Basic ' + require('btoa')(pm.variables.get('adminUser') + ':' + pm.variables.get('adminPass')));",
+									"    const hops = [\"proposed\", \"deliberating\", \"voting\"];",
+									"    const step = (i) => {",
+									"        if (i >= hops.length) { return; }",
+									"        pm.sendRequest({ url: url, method: 'PATCH', header: { 'Authorization': auth, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true', 'Accept': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ lifecycle: hops[i] }) } }, (err, res) => {",
+									"            pm.test('Setup: fixture moves to ' + hops[i] + ' (200)', () => { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); pm.expect(res.json().lifecycle).to.equal(hops[i]); });",
+									"            if (!err && res.code === 200) { step(i + 1); }",
+									"        });",
+									"    };",
+									"    step(0);",
+									"})();"
 								]
 							}
 						}
@@ -418,7 +435,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"decisionType\": \"motion\",\n  \"title\": \"Newman NPV Motion\",\n  \"text\": \"That the votes be recorded by name.\",\n  \"motionType\": \"motion\",\n  \"proposer\": \"Newman NPV Chair\",\n  \"lifecycle\": \"voting\",\n  \"submittedAt\": \"2026-06-19T09:00:00+00:00\",\n  \"meeting\": \"{{npvMeetingId}}\"\n}"
+							"raw": "{\n  \"decisionType\": \"motion\",\n  \"title\": \"Newman NPV Motion\",\n  \"text\": \"That the votes be recorded by name.\",\n  \"motionType\": \"motion\",\n  \"proposer\": \"Newman NPV Chair\",\n  \"submittedAt\": \"2026-06-19T09:00:00+00:00\",\n  \"meeting\": \"{{npvMeetingId}}\"\n}"
 						}
 					}
 				},
@@ -1625,6 +1642,26 @@
 		{
 			"key": "npvCastRoundId",
 			"value": ""
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();"
+				]
+			}
 		}
 	]
 }
