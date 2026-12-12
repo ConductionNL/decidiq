@@ -283,7 +283,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * Validates that the requested transition follows the allowed sequence
 	 * (draft → review → approved → signed → published). Populates server-side
-	 * fields: approvedAt for the "approved" transition and signedBy (with the
+	 * fields: approvedAt and the next version for the "approved" transition and signedBy (with the
 	 * authenticated user's display name) for the "approved" and "signed" transitions.
 	 *
 	 * @param string $minutesId UUID of the Minutes object
@@ -321,6 +321,8 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 
 		if ($newLifecycle === 'approved') {
 			$updated['approvedAt'] = (new DateTimeImmutable())->format(DateTimeImmutable::ATOM);
+			// Approval fixes a new revision of the minutes (REQ-ML-004).
+			$updated['version'] = (int)($minutes['version'] ?? 1) + 1;
 		}
 
 		if (in_array($newLifecycle, ['approved', 'signed'], true) === true) {
