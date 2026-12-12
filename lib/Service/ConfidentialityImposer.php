@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
@@ -227,7 +228,13 @@ class ConfidentialityImposer {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
 	 */
 	private function requireSelectableGround(string $groundId): void {
-		$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+		try {
+			$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+		} catch (DoesNotExistException) {
+			// OpenRegister's find() throws for an id it does not know: that is an unknown ground (422), not a 404.
+			$ground = null;
+		}
+
 		if ($ground === null) {
 			throw new ConfidentialityImposeRefusedException(message: 'No such ground. A restriction needs one of the configured legal grounds.');
 		}

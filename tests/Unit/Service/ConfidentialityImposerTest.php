@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,13 @@ class ConfidentialityImposerTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $throwingForCaller = [];
+
+	/**
+	 * Ids the system read reports as not existing by throwing DoesNotExistException.
+	 *
+	 * @var list<string>
+	 */
+	private array $unknownToSystem = [];
 
 	/**
 	 * Ids the system read no longer finds.
@@ -132,6 +140,10 @@ class ConfidentialityImposerTest extends TestCase {
 
 				if ($_rbac === false && in_array((string)$id, $this->hiddenFromSystem, true) === true) {
 					return null;
+				}
+
+				if ($_rbac === false && in_array((string)$id, $this->unknownToSystem, true) === true) {
+					throw new DoesNotExistException('Object not found');
 				}
 
 				$row = ($this->objects[$schema][(string)$id] ?? null);
@@ -372,6 +384,22 @@ class ConfidentialityImposerTest extends TestCase {
 		$this->assertSame(422, self::refusal(fn () => $imposer->impose(userId: 'griffier', params: self::params(['ground' => 'ground-old']))));
 		$this->assertSame([], $this->saves);
 	}//end testAGroundIsRequiredAndMustBeInUse()
+
+	/**
+	 * A ground OpenRegister does not know (find() throws) is a 422, not a 404
+	 * (cov-newman-n1: 'Impose on an unknown ground' answered 404).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 */
+	public function testAGroundOpenRegisterDoesNotKnowIs422(): void {
+		$this->unknownToSystem = ['00000000-0000-4000-8000-000000000000'];
+		$imposer = $this->imposer();
+
+		$this->assertSame(422, self::refusal(fn () => $imposer->impose(userId: 'griffier', params: self::params(['ground' => '00000000-0000-4000-8000-000000000000']))));
+		$this->assertSame([], $this->saves);
+	}//end testAGroundOpenRegisterDoesNotKnowIs422()
 
 	/**
 	 * A target the caller cannot read, or that does not exist, answers 404.
