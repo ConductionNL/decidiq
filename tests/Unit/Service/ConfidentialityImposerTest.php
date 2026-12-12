@@ -84,6 +84,13 @@ class ConfidentialityImposerTest extends TestCase {
 	private array $hiddenFromSystem = [];
 
 	/**
+	 * Ids whose system read throws, as OpenRegister does for an id it does not know.
+	 *
+	 * @var list<string>
+	 */
+	private array $throwingForSystem = [];
+
+	/**
 	 * Schemas whose save throws.
 	 *
 	 * @var list<string>
@@ -128,6 +135,10 @@ class ConfidentialityImposerTest extends TestCase {
 
 				if ($_rbac === true && in_array((string)$id, $this->throwingForCaller, true) === true) {
 					throw new RuntimeException('not allowed');
+				}
+
+				if ($_rbac === false && in_array((string)$id, $this->throwingForSystem, true) === true) {
+					throw new RuntimeException(message: 'Object not found');
 				}
 
 				if ($_rbac === false && in_array((string)$id, $this->hiddenFromSystem, true) === true) {
@@ -403,6 +414,22 @@ class ConfidentialityImposerTest extends TestCase {
 		$this->assertSame(400, self::refusal(static fn () => ConfidentialityImposer::request(params: self::params(['imposedByBody' => ['x']]))));
 		$this->assertSame('doc-1', ConfidentialityImposer::request(params: self::params(['target' => ' doc-1 ']))['target']);
 	}//end testTheRequestIsValidated()
+
+	/**
+	 * An unknown ground whose read throws is refused with 422, not 404, and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 */
+	public function testAnUnknownGroundWhoseReadThrowsIsUnprocessable(): void {
+		$this->throwingForSystem = ['00000000-0000-4000-8000-000000000000'];
+
+		$params = self::params(overrides: ['ground' => '00000000-0000-4000-8000-000000000000']);
+		$status = self::refusal(call: fn () => $this->imposer()->impose(userId: 'griffier', params: $params));
+		$this->assertSame(expected: 422, actual: $status);
+		$this->assertSame(expected: [], actual: $this->saves);
+	}//end testAnUnknownGroundWhoseReadThrowsIsUnprocessable()
 
 	/**
 	 * A target whose read as the caller throws answers 404 too.

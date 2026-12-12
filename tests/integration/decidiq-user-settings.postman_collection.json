@@ -1046,7 +1046,9 @@
 									"pm.test('unknown delegator proxy cast is rejected (400)', () => pm.response.to.have.status(400));",
 									"pm.test('generic no-proxy message returned (not the delegation message)', () => {",
 									"    const msg = pm.response.json().message;",
-									"    pm.expect(msg).to.include('Geen geldige volmacht gevonden');",
+									"    // Translated in the caller's language, like the delegation message above: English source or nl.",
+									"    pm.expect(msg).to.match(/No valid proxy found|Geen geldige volmacht gevonden/);",
+									"    pm.expect(msg).to.not.include('Delegation does not include voting rights');",
 									"});"
 								]
 							}

@@ -227,7 +227,13 @@ class ConfidentialityImposer {
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
 	 */
 	private function requireSelectableGround(string $groundId): void {
-		$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+		try {
+			$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+		} catch (Throwable) {
+			// OpenRegister answers an id it does not know with an exception, which would escape as 404.
+			$ground = null;
+		}
+
 		if ($ground === null) {
 			throw new ConfidentialityImposeRefusedException(message: 'No such ground. A restriction needs one of the configured legal grounds.');
 		}
