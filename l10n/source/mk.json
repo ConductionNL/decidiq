@@ -5036,7 +5036,8 @@
         "Give the dates as YYYY-MM-DD.": "Внесете ги датумите како ГГГГ-ММ-ДД.",
         "The depublication date %1$s lies before the publication date %2$s.": "Датумот на повлекување %1$s е пред датумот на објавување %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Извозот во PDF бара апликација filinq, која овде не е достапна.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Како другите апликации ги групираат одлуките од овој образец. Празно: групирани по вид на одлука."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Како другите апликации ги групираат одлуките од овој образец. Празно: групирани по вид на одлука.",
+        "Engagement record": "Запис за ангажираноста"
     },
     "plurals": null
 }

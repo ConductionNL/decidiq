@@ -5335,7 +5335,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Geef de datums op als JJJJ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "De depublicatiedatum %1$s ligt voor de publicatiedatum %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Voor een PDF-export is de app filinq nodig, die hier niet beschikbaar is.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hoe andere apps besluiten van dit sjabloon groeperen. Leeg: gegroepeerd op besluittype."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hoe andere apps besluiten van dit sjabloon groeperen. Leeg: gegroepeerd op besluittype.",
+        "Engagement record": "Betrokkenheidsregistratie"
     },
     "nplurals=2; plural=(n != 1);"
 )

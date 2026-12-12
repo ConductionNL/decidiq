@@ -4959,7 +4959,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Zadejte data ve formátu RRRR-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Datum stažení %1$s je dříve než datum zveřejnění %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Export do PDF vyžaduje aplikaci filinq, která zde není k dispozici.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak ostatní aplikace seskupují rozhodnutí podle této šablony. Prázdné: seskupeno podle typu rozhodnutí."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Jak ostatní aplikace seskupují rozhodnutí podle této šablony. Prázdné: seskupeno podle typu rozhodnutí.",
+        "Engagement record": "Záznam o zapojení"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

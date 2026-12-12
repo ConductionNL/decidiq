@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Oppgi datoene som ÅÅÅÅ-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Avpubliseringsdatoen %1$s er før publiseringsdatoen %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF-eksport krever appen filinq, som ikke er tilgjengelig her.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hvordan andre apper grupperer vedtak fra denne malen. Tom: gruppert etter vedtakstype."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Hvordan andre apper grupperer vedtak fra denne malen. Tom: gruppert etter vedtakstype.",
+        "Engagement record": "Engasjementspost"
     },
     "nplurals=2; plural=(n != 1);"
 )

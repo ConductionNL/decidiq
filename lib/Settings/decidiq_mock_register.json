@@ -146,7 +146,7 @@
         "slug": "action-item",
         "icon": "CheckboxMarkedOutline",
         "version": "0.2.0",
-        "title": "ActionItem",
+        "title": "Action item",
         "description": "A follow-up task from a meeting decision. Backed by CalDAV VTODOs (ADR-002): this schema is a READ-ONLY OpenRegister projection over the user's action-item VTODOs (action-items-vtodo-deck-reconcile). Writes go through the Decidiq action-item endpoints / ActionItemWriter (OpenRegister TaskService), never ObjectService::saveObject.",
         "type": "object",
         "x-openregister": {
@@ -234,7 +234,7 @@
         "slug": "agenda-item",
         "icon": "FormatListNumbered",
         "version": "0.2.0",
-        "title": "AgendaItem",
+        "title": "Agenda item",
         "description": "An item on a meeting agenda with type, time, and ordering",
         "type": "object",
         "x-openregister": {
@@ -849,7 +849,7 @@
         "slug": "conflict-of-interest",
         "icon": "AlertOctagonOutline",
         "version": "0.2.0",
-        "title": "ConflictOfInterest",
+        "title": "Conflict of interest",
         "description": "A declared or detected conflict-of-interest disclosure per MCCG / governance code",
         "type": "object",
         "x-openregister": {
@@ -2431,7 +2431,7 @@
         "slug": "digital-document",
         "icon": "FileDocumentOutline",
         "version": "0.1.0",
-        "title": "DigitalDocument",
+        "title": "Document",
         "description": "Schema.org DigitalDocument for document metadata",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
@@ -2482,7 +2482,7 @@
         "slug": "engagement-record",
         "icon": "CommentAccountOutline",
         "version": "0.1.0",
-        "title": "EngagementRecord",
+        "title": "Engagement record",
         "description": "A record of participant engagement during a meeting: speeches, questions raised, and topics suggested",
         "type": "object",
         "x-openregister": {
@@ -2745,7 +2745,7 @@
         "slug": "governance-body",
         "icon": "AccountGroupOutline",
         "version": "0.3.0",
-        "title": "GovernanceBody",
+        "title": "Governance body",
         "description": "A governance body (council, board, committee, assembly)",
         "type": "object",
         "x-openregister": {
@@ -5742,7 +5742,7 @@
         "slug": "voting-round",
         "icon": "VoteOutline",
         "version": "0.2.0",
-        "title": "VotingRound",
+        "title": "Voting round",
         "description": "A voting session on a motion or amendment",
         "type": "object",
         "x-openregister": {

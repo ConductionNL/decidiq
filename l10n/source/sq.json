@@ -5042,7 +5042,8 @@
         "Give the dates as YYYY-MM-DD.": "Jepni datat si VVVV-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Data e heqjes %1$s është para datës së publikimit %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Eksporti PDF kërkon aplikacionin filinq, i cili nuk është i disponueshëm këtu.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Si i grupojnë aplikacionet e tjera vendimet e këtij shablloni. Bosh: të grupuara sipas llojit të vendimit."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Si i grupojnë aplikacionet e tjera vendimet e këtij shablloni. Bosh: të grupuara sipas llojit të vendimit.",
+        "Engagement record": "Regjistri i angazhimit"
     },
     "plurals": null
 }

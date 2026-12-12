@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Tabhair na dátaí mar BBBB-MM-LL.",
         "The depublication date %1$s lies before the publication date %2$s.": "Tá an dáta dífhoilsithe %1$s roimh an dáta foilsithe %2$s.",
         "Exporting a PDF needs the filinq app, which is not available here.": "Teastaíonn an aip filinq le PDF a easpórtáil, agus níl sí ar fáil anseo.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Conas a ghrúpálann aipeanna eile cinntí an teimpléid seo. Folamh: grúpáilte de réir cineál cinnidh."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Conas a ghrúpálann aipeanna eile cinntí an teimpléid seo. Folamh: grúpáilte de réir cineál cinnidh.",
+        "Engagement record": "Taifead rannpháirtíochta"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

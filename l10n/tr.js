@@ -4965,7 +4965,8 @@ OC.L10N.register(
         "Give the dates as YYYY-MM-DD.": "Tarihleri YYYY-AA-GG biçiminde girin.",
         "The depublication date %1$s lies before the publication date %2$s.": "Yayından kaldırma tarihi %1$s, yayın tarihi %2$s tarihinden önce.",
         "Exporting a PDF needs the filinq app, which is not available here.": "PDF dışa aktarma, burada kullanılamayan filinq uygulamasını gerektirir.",
-        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Diğer uygulamaların bu şablonun kararlarını nasıl grupladığı. Boş: karar türüne göre gruplanır."
+        "How other apps group decisions of this template. When empty, they are grouped by decision type.": "Diğer uygulamaların bu şablonun kararlarını nasıl grupladığı. Boş: karar türüne göre gruplanır.",
+        "Engagement record": "Katılım kaydı"
     },
     "nplurals=1; plural=0;"
 )
