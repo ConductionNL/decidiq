@@ -106,10 +106,10 @@ class MeetingCalendarFeedRegisterTest extends TestCase {
 		$provider = ($schema['configuration']['calendarProvider'] ?? []);
 
 		self::assertTrue($provider['enabled'] ?? false);
-		self::assertSame('{title}', ($provider['titleTemplate'] ?? null));
+		self::assertSame('{{ title }}', ($provider['titleTemplate'] ?? null));
 		self::assertSame('location', ($provider['locationField'] ?? null));
 		self::assertSame(
-			['kind' => 'appointment', 'endProperty' => 'endDate', 'durationMinutes' => 120, 'summaryTemplate' => '{title}'],
+			['kind' => 'appointment', 'endProperty' => 'endDate', 'durationMinutes' => 120, 'summaryTemplate' => '{{ title }}'],
 			($provider['dates']['scheduledDate'] ?? null)
 		);
 		self::assertArrayNotHasKey('submissionDeadline', $provider['dates'], 'a clerk-set deadline is not resolved through the working calendar');
