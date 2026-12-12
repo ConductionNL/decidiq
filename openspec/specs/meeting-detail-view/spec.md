@@ -186,7 +186,6 @@ from that facet with `targetMeeting` pre-filled to the current meeting.
   target this meeting
 - AND each row links to that question's detail page
 
-@e2e exclude the oral-questions facet's rendering mechanism is exercised by tests/e2e/spec-coverage/facets-meeting-detail.spec.ts ("MeetingDetail: oral-questions facet lists a mondelinge-vraag created via API") whose own @e2e anchor still targets the pre-archival openspec/changes/meeting-facet-composition/... path so this gate does not match it; that test seeds only one targeting question and does not seed a second question targeting a different meeting, so it does not prove this scenario's exclusion/scoping half — recorded here rather than overclaiming exact coverage.
 
 #### Scenario: Creating an oral question in context
 - GIVEN the user is on a meeting's detail page
@@ -210,7 +209,6 @@ meeting's object id.
   at this meeting
 - AND the unscheduled request does not appear
 
-@e2e exclude the interpellations facet's rendering mechanism is exercised by tests/e2e/spec-coverage/facets-meeting-detail.spec.ts ("MeetingDetail: interpellations, proxy-authorizations and routed-documents facets render their real empty states...") whose own @e2e anchor still targets the pre-archival openspec/changes/meeting-facet-composition/... path so this gate does not match it; that test only proves the empty state, not this scenario's specific behandeldIn-filter (scheduled-vs-unscheduled) assertion — recorded here rather than overclaiming exact coverage.
 
 ### Requirement: REQ-MDV-011 — Proxy authorizations (voting) facet
 The Meeting detail page SHALL show a facet listing the `proxyAuthorization`
@@ -225,7 +223,6 @@ let the user register a new proxy authorization from that facet with
 - THEN the proxy-authorizations facet lists both, showing each one's
   signature and countersign status
 
-@e2e exclude tests/e2e/spec-coverage/facets-meeting-detail.spec.ts only exercises this facet's EMPTY state (zero proxy authorizations); this scenario's populated-list assertion (two entries with signature/countersign status) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Registering a proxy authorization in context
 - GIVEN the user is on a meeting's detail page
@@ -283,7 +280,6 @@ affordance.
 - AND the unrouted incoming document does not appear
 - AND no create button is offered on this facet
 
-@e2e exclude tests/e2e/spec-coverage/facets-meeting-detail.spec.ts only exercises this facet's EMPTY state ("No incoming documents routed to this meeting yet."); this scenario's populated-list assertion (two routed documents, one unrouted excluded, no create button) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-SMP-001 The next step is the one primary button
 

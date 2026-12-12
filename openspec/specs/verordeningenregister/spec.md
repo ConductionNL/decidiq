@@ -15,7 +15,6 @@ The `RegelingDetail` page MUST render a `version-timeline` widget listing every 
 - THEN the version-timeline widget renders the three versions in ascending date order
 - AND each entry shows its status badge and a link to its amending Decision
 
-@e2e exclude the 3-item ascending-order algorithm is covered by tests/vitest/registerDetailWidgets.spec.js::"sortVersionsByEffectiveDate (REQ-VOR-009 / REQ-GDR-009)" → "sorts ascending by the configured effective-date field"; the Vue rendering mechanism (heading, list, status badges) is exercised by tests/e2e/spec-coverage/register-detail-widgets.spec.ts ("RegelingDetail: version-timeline widget renders both seeded versions of Afvalstoffenverordening Amsterdam") against the real 2-version seed chain — that test's own @e2e anchor still targets the pre-archival openspec/changes/register-detail-optimisation/... path so this gate does not match it. Neither test drives the amending-Decision LINK specifically (see the scenario below) — recorded here rather than reported as a total gap.
 
 #### Scenario: Version entry links to its amending Decision
 - GIVEN a `regeling-versie` with `vastgesteldDoor` set to a Decision object
