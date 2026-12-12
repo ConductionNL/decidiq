@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Teksti i mendimit",
         "Verwerking": "Përpunimi",
         "Ronde": "Raund",
-        "Rooster": "Orari"
+        "Rooster": "Orari",
+        "Horizon": "Horizonti i planifikimit",
+        "ORI type": "Lloji ORI",
+        "Unit": "Njësia"
     },
     "nplurals=2; plural=(n != 1);"
 )

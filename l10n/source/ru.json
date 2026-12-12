@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Текст мнения",
         "Verwerking": "Обработка",
         "Ronde": "Раунд",
-        "Rooster": "График"
+        "Rooster": "График",
+        "Horizon": "Горизонт планирования",
+        "ORI type": "Тип ORI",
+        "Unit": "Единица"
     },
     "plurals": null
 }

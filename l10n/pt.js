@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Texto do parecer",
         "Verwerking": "Tratamento",
         "Ronde": "Ronda",
-        "Rooster": "Calendário"
+        "Rooster": "Calendário",
+        "Horizon": "Horizonte de planeamento",
+        "ORI type": "Tipo ORI",
+        "Unit": "Unidade"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Text der Stellungnahme",
         "Verwerking": "Verarbeitung",
         "Ronde": "Runde",
-        "Rooster": "Plan"
+        "Rooster": "Plan",
+        "Horizon": "Planungshorizont",
+        "ORI type": "ORI-Typ",
+        "Unit": "Einheit"
     },
     "nplurals=2; plural=(n != 1);"
 )

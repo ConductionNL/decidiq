@@ -5507,7 +5507,10 @@
         "Zienswijze text": "Text de les observacions",
         "Verwerking": "Tramitació",
         "Ronde": "Ronda",
-        "Rooster": "Calendari"
+        "Rooster": "Calendari",
+        "Horizon": "Horitzó de planificació",
+        "ORI type": "Tipus ORI",
+        "Unit": "Unitat"
     },
     "plurals": null
 }

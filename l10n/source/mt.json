@@ -5565,7 +5565,10 @@
         "Zienswijze text": "Test tal-opinjoni",
         "Verwerking": "Ipproċessar",
         "Ronde": "Rawnd",
-        "Rooster": "Skeda"
+        "Rooster": "Skeda",
+        "Horizon": "Orizzont tal-ippjanar",
+        "ORI type": "Tip ORI",
+        "Unit": "Unità"
     },
     "plurals": null
 }

@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Arvamuse tekst",
         "Verwerking": "Menetlus",
         "Ronde": "Voor",
-        "Rooster": "Ajakava"
+        "Rooster": "Ajakava",
+        "Horizon": "Planeerimisperiood",
+        "ORI type": "ORI tüüp",
+        "Unit": "Ühik"
     },
     "nplurals=2; plural=(n != 1);"
 )

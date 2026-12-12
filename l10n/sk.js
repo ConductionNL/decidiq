@@ -5430,7 +5430,10 @@ OC.L10N.register(
         "Zienswijze text": "Text vyjadrenia",
         "Verwerking": "Spracovanie",
         "Ronde": "Kolo",
-        "Rooster": "Rozpis"
+        "Rooster": "Rozpis",
+        "Horizon": "Plánovací horizont",
+        "ORI type": "Typ ORI",
+        "Unit": "Jednotka"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

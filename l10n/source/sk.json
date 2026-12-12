@@ -5533,7 +5533,10 @@
         "Zienswijze text": "Text vyjadrenia",
         "Verwerking": "Spracovanie",
         "Ronde": "Kolo",
-        "Rooster": "Rozpis"
+        "Rooster": "Rozpis",
+        "Horizon": "Plánovací horizont",
+        "ORI type": "Typ ORI",
+        "Unit": "Jednotka"
     },
     "plurals": null
 }

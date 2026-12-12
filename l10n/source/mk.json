@@ -5507,7 +5507,10 @@
         "Zienswijze text": "Текст на мислењето",
         "Verwerking": "Обработка",
         "Ronde": "Круг",
-        "Rooster": "Распоред"
+        "Rooster": "Распоред",
+        "Horizon": "Хоризонт на планирање",
+        "ORI type": "Вид ORI",
+        "Unit": "Единица"
     },
     "plurals": null
 }

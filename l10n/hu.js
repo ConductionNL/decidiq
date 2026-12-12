@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Vélemény szövege",
         "Verwerking": "Feldolgozás",
         "Ronde": "Forduló",
-        "Rooster": "Ütemterv"
+        "Rooster": "Ütemterv",
+        "Horizon": "Tervezési időtáv",
+        "ORI type": "ORI-típus",
+        "Unit": "Mértékegység"
     },
     "nplurals=2; plural=(n != 1);"
 )

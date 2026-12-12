@@ -5513,7 +5513,10 @@
         "Zienswijze text": "Κείμενο γνώμης",
         "Verwerking": "Επεξεργασία",
         "Ronde": "Γύρος",
-        "Rooster": "Πρόγραμμα"
+        "Rooster": "Πρόγραμμα",
+        "Horizon": "Ορίζοντας προγραμματισμού",
+        "ORI type": "Τύπος ORI",
+        "Unit": "Μονάδα"
     },
     "plurals": null
 }

@@ -5513,7 +5513,10 @@
         "Zienswijze text": "Texto de las observaciones",
         "Verwerking": "Tramitación",
         "Ronde": "Ronda",
-        "Rooster": "Calendario"
+        "Rooster": "Calendario",
+        "Horizon": "Horizonte de planificación",
+        "ORI type": "Tipo ORI",
+        "Unit": "Unidad"
     },
     "plurals": null
 }

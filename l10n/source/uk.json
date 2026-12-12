@@ -5533,7 +5533,10 @@
         "Zienswijze text": "Текст думки",
         "Verwerking": "Опрацювання",
         "Ronde": "Раунд",
-        "Rooster": "Графік"
+        "Rooster": "Графік",
+        "Horizon": "Горизонт планування",
+        "ORI type": "Тип ORI",
+        "Unit": "Одиниця"
     },
     "plurals": null
 }

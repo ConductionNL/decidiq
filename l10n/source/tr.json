@@ -5487,7 +5487,10 @@
         "Zienswijze text": "Görüş metni",
         "Verwerking": "İşleme",
         "Ronde": "Tur",
-        "Rooster": "Çizelge"
+        "Rooster": "Çizelge",
+        "Horizon": "Planlama ufku",
+        "ORI type": "ORI türü",
+        "Unit": "Birim"
     },
     "plurals": null
 }

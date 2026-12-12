@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Textul opiniei",
         "Verwerking": "Procesare",
         "Ronde": "Rundă",
-        "Rooster": "Calendar"
+        "Rooster": "Calendar",
+        "Horizon": "Orizont de planificare",
+        "ORI type": "Tip ORI",
+        "Unit": "Unitate"
     },
     "plurals": null
 }

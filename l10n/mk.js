@@ -5430,7 +5430,10 @@ OC.L10N.register(
         "Zienswijze text": "Текст на мислењето",
         "Verwerking": "Обработка",
         "Ronde": "Круг",
-        "Rooster": "Распоред"
+        "Rooster": "Распоред",
+        "Horizon": "Хоризонт на планирање",
+        "ORI type": "Вид ORI",
+        "Unit": "Единица"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

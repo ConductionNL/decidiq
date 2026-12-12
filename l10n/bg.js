@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Текст на становището",
         "Verwerking": "Обработка",
         "Ronde": "Кръг",
-        "Rooster": "График"
+        "Rooster": "График",
+        "Horizon": "Хоризонт на планиране",
+        "ORI type": "Тип ORI",
+        "Unit": "Единица"
     },
     "nplurals=2; plural=(n != 1);"
 )

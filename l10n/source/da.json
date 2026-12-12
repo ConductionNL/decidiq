@@ -5513,7 +5513,10 @@
         "Zienswijze text": "Tekst til høringssvar",
         "Verwerking": "Behandling",
         "Ronde": "Runde",
-        "Rooster": "Plan"
+        "Rooster": "Plan",
+        "Horizon": "Planlægningshorisont",
+        "ORI type": "ORI-type",
+        "Unit": "Enhed"
     },
     "plurals": null
 }

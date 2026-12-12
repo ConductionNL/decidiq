@@ -5533,7 +5533,10 @@
         "Zienswijze text": "Текст мишљења",
         "Verwerking": "Обрада",
         "Ronde": "Круг",
-        "Rooster": "Распоред"
+        "Rooster": "Распоред",
+        "Horizon": "Плански хоризонт",
+        "ORI type": "Врста ORI",
+        "Unit": "Јединица"
     },
     "plurals": null
 }

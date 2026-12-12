@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Viedokļa teksts",
         "Verwerking": "Apstrāde",
         "Ronde": "Kārta",
-        "Rooster": "Grafiks"
+        "Rooster": "Grafiks",
+        "Horizon": "Plānošanas periods",
+        "ORI type": "ORI veids",
+        "Unit": "Mērvienība"
     },
     "plurals": null
 }

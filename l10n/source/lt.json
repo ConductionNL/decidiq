@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Nuomonės tekstas",
         "Verwerking": "Nagrinėjimas",
         "Ronde": "Etapas",
-        "Rooster": "Grafikas"
+        "Rooster": "Grafikas",
+        "Horizon": "Planavimo laikotarpis",
+        "ORI type": "ORI tipas",
+        "Unit": "Vienetas"
     },
     "plurals": null
 }

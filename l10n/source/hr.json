@@ -5539,7 +5539,10 @@
         "Zienswijze text": "Tekst mišljenja",
         "Verwerking": "Obrada",
         "Ronde": "Krug",
-        "Rooster": "Raspored"
+        "Rooster": "Raspored",
+        "Horizon": "Planski horizont",
+        "ORI type": "Vrsta ORI",
+        "Unit": "Jedinica"
     },
     "plurals": null
 }

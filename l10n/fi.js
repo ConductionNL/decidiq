@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Lausunnon teksti",
         "Verwerking": "Käsittely",
         "Ronde": "Kierros",
-        "Rooster": "Aikataulu"
+        "Rooster": "Aikataulu",
+        "Horizon": "Suunnitteluhorisontti",
+        "ORI type": "ORI-tyyppi",
+        "Unit": "Yksikkö"
     },
     "nplurals=2; plural=(n != 1);"
 )

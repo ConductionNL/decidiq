@@ -5436,7 +5436,10 @@ OC.L10N.register(
         "Zienswijze text": "Viedokļa teksts",
         "Verwerking": "Apstrāde",
         "Ronde": "Kārta",
-        "Rooster": "Grafiks"
+        "Rooster": "Grafiks",
+        "Horizon": "Plānošanas periods",
+        "ORI type": "ORI veids",
+        "Unit": "Mērvienība"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

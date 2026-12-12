@@ -5513,7 +5513,10 @@
         "Zienswijze text": "Текст на становището",
         "Verwerking": "Обработка",
         "Ronde": "Кръг",
-        "Rooster": "График"
+        "Rooster": "График",
+        "Horizon": "Хоризонт на планиране",
+        "ORI type": "Тип ORI",
+        "Unit": "Единица"
     },
     "plurals": null
 }
