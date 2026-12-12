@@ -438,6 +438,10 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
 							}
 						],
 						"url": {
