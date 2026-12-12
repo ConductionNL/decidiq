@@ -125,7 +125,10 @@ class DossierCategory implements DossierCategoryInterface {
 			// without one every own category is refused there: a refusal, not
 			// a server error.
 			throw new DossierRefusedException(
-				message: $this->l10n->t('OpenRegister has no Selectielijst row for category %1$s. An administrator sets the selectielijst register under OpenRegister\'s retention settings, after which the register\'s categories are imported.', [$category]),
+				message: $this->l10n->t(
+					'OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.',
+					[$category]
+				),
 				reason: DossierRefusedException::NO_CATEGORY
 			);
 		}//end try

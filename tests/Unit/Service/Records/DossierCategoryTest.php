@@ -318,7 +318,7 @@ class DossierCategoryTest extends TestCase {
 			self::fail('A category OpenRegister refuses is a refusal.');
 		} catch (DossierRefusedException $e) {
 			self::assertSame(DossierRefusedException::NO_CATEGORY, $e->getReason());
-			self::assertStringStartsWith('OpenRegister has no Selectielijst row for category 11.1.', $e->getMessage());
+			self::assertSame('OpenRegister has no Selectielijst row for category 11.1: set its selectielijst register in the retention settings.', $e->getMessage());
 		}
 	}//end testACategoryOpenRegisterCannotResolveIsRefused()
 
