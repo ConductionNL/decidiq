@@ -475,14 +475,12 @@ unproven — a check that never ran would look identical.
 decidiq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
-@e2e exclude An equality between two built manifests, asserted in structureProfile.spec.js against the library's real buildManifest.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
 - **AND** the menu MUST count 44 entries: 24 in the main list, 4 in the footer and 16 in settings
 
 #### Scenario: Every page keeps its route
-@e2e exclude A comparison of two page lists, asserted in structureProfile.spec.js.
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same pages, with the same ids, in the same order
@@ -528,7 +526,6 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 - **AND** Bodies and members MUST link to Position holders
 
 #### Scenario: The links exist in the simple structure only
-@e2e exclude A comparison of two built pages, asserted in structureProfile.spec.js.
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** Motions, Meetings and Governance bodies MUST have no header links
@@ -588,20 +585,17 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and a primary button that opens the proposals list. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a municipality. A value the instance does not answer MUST stay empty. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
-@e2e exclude A reading of the built nav, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 - **AND** `nav.primaryAction` MUST open the Proposals page
 
 #### Scenario: The instance has no theming answer
-@e2e exclude A reading of the built nav, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
-@e2e exclude A reading of the built nav, asserted in the structure profile unit tests.
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem
