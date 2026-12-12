@@ -1,12 +1,12 @@
 {
   "x-openregister": {
-    "_note": "planning-long-term-agenda-tracks-and-report tasks 1 and 4 (REQ-LTAT-001, REQ-LTAT-003): a planned agenda item can be a track under a topic, one level deep (PlannedAgendaTrackGuardListener refuses deeper nesting on save). The topic counts its tracks through declared aggregations. The named portfolio holder (owner) becomes facetable and the item gains an author, the official who drafts the proposal. A fragment per ADR-037; PlannedAgendaItem moves to 0.2.0 so an existing install re-imports the schema. Schemas only, no seed objects."
+    "_note": "planning-long-term-agenda-tracks-and-report tasks 1 and 4 (REQ-LTAT-001, REQ-LTAT-003): a planned agenda item can be a track under a topic, one level deep (PlannedAgendaTrackGuardListener refuses deeper nesting on save). The topic counts its tracks through declared aggregations. The named portfolio holder (owner) becomes facetable and the item gains an author, the official who drafts the proposal. A fragment per ADR-037; PlannedAgendaItem moves to 0.2.0 so an existing install re-imports the schema. Schemas only, no seed objects. 0.2.1: the counts are materialised through x-openregister-aggregate-refs and x-openregister-calculations, re-saved by PlannedAgendaTopicRefreshListener when a track is created, changed or deleted (x-openregister-aggregations alone is an on-demand query and never reached the topic)."
   },
   "components": {
     "schemas": {
       "PlannedAgendaItem": {
         "slug": "planned-agenda-item",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "properties": {
           "parentItem": {
             "title": "Topic",
@@ -21,13 +21,13 @@
             "title": "Tracks",
             "type": "integer",
             "nullable": true,
-            "description": "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregations. Never written by decidiq."
+            "description": "How many tracks name this item as their topic. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes."
           },
           "openTrackCount": {
             "title": "Open tracks",
             "type": "integer",
             "nullable": true,
-            "description": "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregations. Never written by decidiq."
+            "description": "How many of this item's tracks are still planned or postponed. Materialised by OpenRegister from x-openregister-aggregate-refs and x-openregister-calculations when the topic is saved; PlannedAgendaTopicRefreshListener re-saves the topic when one of its tracks changes."
           },
           "owner": {
             "title": "Portfolio holder",
@@ -60,6 +60,54 @@
               "lifecycle": [
                 "planned",
                 "postponed"
+              ]
+            }
+          }
+        },
+        "x-openregister-aggregate-refs": {
+          "allTrackCount": {
+            "metric": "count",
+            "schema": "planned-agenda-item",
+            "filters": {
+              "parentItem": "@self.id"
+            }
+          },
+          "plannedTrackCount": {
+            "metric": "count",
+            "schema": "planned-agenda-item",
+            "filters": {
+              "parentItem": "@self.id",
+              "lifecycle": "planned"
+            }
+          },
+          "postponedTrackCount": {
+            "metric": "count",
+            "schema": "planned-agenda-item",
+            "filters": {
+              "parentItem": "@self.id",
+              "lifecycle": "postponed"
+            }
+          }
+        },
+        "x-openregister-calculations": {
+          "trackCount": {
+            "type": "integer",
+            "materialise": true,
+            "expression": {
+              "prop": "@aggregate.allTrackCount"
+            }
+          },
+          "openTrackCount": {
+            "type": "integer",
+            "materialise": true,
+            "expression": {
+              "+": [
+                {
+                  "prop": "@aggregate.plannedTrackCount"
+                },
+                {
+                  "prop": "@aggregate.postponedTrackCount"
+                }
               ]
             }
           }

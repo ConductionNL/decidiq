@@ -36,6 +36,7 @@ use OCA\Decidiq\Listener\ConfidentialityLapseListener;
 use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
 use OCA\Decidiq\Listener\AgendaItemChangeListener;
 use OCA\Decidiq\Listener\GoalProgressRefreshListener;
+use OCA\Decidiq\Listener\PlannedAgendaTopicRefreshListener;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\PlanningCycleCreatedListener;
@@ -321,6 +322,14 @@ class ObjectListenerRegistrar {
 				listener: GoalProgressRefreshListener::class,
 				registers: null,
 				schemas: array_keys(GoalProgressRefreshListener::CONTRIBUTORS)
+			);
+			// A track re-saves its topic so the topic's track counts are materialised (REQ-LTAT-001).
+			$this->subscribe(
+				dispatcher: $dispatcher,
+				event: $goalEvent,
+				listener: PlannedAgendaTopicRefreshListener::class,
+				registers: null,
+				schemas: [PlannedAgendaTopicRefreshListener::SCHEMA]
 			);
 		}
 	}//end subscribeGoalProgress()
