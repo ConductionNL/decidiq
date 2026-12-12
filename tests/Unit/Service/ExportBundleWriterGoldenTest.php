@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Service\ExportBundleWriter;
+use OCA\Decidiq\Tests\Support\FunctionShadow;
 use OCA\Decidiq\Support\FilinqPdf;
 use OCA\Decidiq\Support\OpenRegisterFiles;
 use OCP\App\IAppManager;
@@ -93,6 +94,7 @@ class ExportBundleWriterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->temp as $path) {
 			if (is_file($path) === true) {
 				unlink($path);
@@ -526,4 +528,25 @@ class ExportBundleWriterGoldenTest extends TestCase {
 			}
 		};
 	}//end merger()
-}//end class
+
+	/**
+	 * A written archive that cannot be opened for reading is refused with a
+	 * 500, before anything is stored in the folder.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeReadBackIsRefused(): void {
+		$this->case = [];
+		FunctionShadow::override('fopen', static fn (array $args, callable $real): mixed => (($args[1] ?? '') === 'r') ? false : $real(...$args));
+
+		try {
+			$this->writer()->zip($this->folder(), 'Export.zip', []);
+			self::fail('Expected the export to be refused.');
+		} catch (\OCA\Decidiq\Exception\ExportBundleException $e) {
+			self::assertSame('The export could not be written. Try again.', $e->getMessage());
+			self::assertSame(500, $e->getCode());
+		}
+
+		self::assertSame([], array_filter($this->log, static fn (array $entry): bool => isset($entry['work.newFile']) || isset($entry['newFile'])));
+	}//end testAnArchiveThatCannotBeReadBackIsRefused()
+}
