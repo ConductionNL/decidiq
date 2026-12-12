@@ -241,7 +241,6 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=decidiq` and `link=1`
 
 #### Scenario: A status renders as a word
-@e2e exclude The formatter is a pure function and every value is asserted in tests/vitest/connectionRegistry.spec.js; a browser run adds nothing it can observe.
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
@@ -251,7 +250,6 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with the version card first and an underline tab strip General, Meetings and voting, People and rights, Publication, Documents and Accessibility (board DcAdminSystem, hydra admin-settings-tabs). It MUST mount only the open tab's sections, MUST keep the open tab in the URL fragment, MUST draw every part of the page in a settings section, and MUST keep every part the page had on one of the tabs: General holds the organisation, the process templates, the organisation defaults, the menu structure and the decision types; Meetings and voting holds email voting, the voting groups, motion forwarding and office papers; People and rights holds member provisioning and the rights per record type; Publication holds the public publication, the ORI endpoint, the citizen participation defaults and the full export; Documents holds the confidential papers, the document accessibility check and the case system; Accessibility holds the accessibility settings.
 
 #### Scenario: An admin opens the Publication tab
-@e2e exclude Asserted in tests/vitest/adminSettingsTabs.spec.js; the pixel check against board DcAdminSystem covers the drawn page.
 - **GIVEN** an administrator on /settings/admin/decidiq
 - **WHEN** they open the Publication tab
 - **THEN** the address MUST end in `#publication`

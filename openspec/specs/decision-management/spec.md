@@ -246,7 +246,6 @@ The `decision` schema SHALL carry a required `decisionType` enum discriminator w
 
 #### Scenario: A typed nav filter is the same store
 
-@e2e exclude the "Moties" nav entry this scenario opens is retired (app-navigation REQ-RMN-001). /motions is now the manifest page `Motions`, a `decisionType: motion` filter over the `decision` schema, and motion-amendment.spec.ts proves its create dialog is the Decision form. No test seeds mixed types and checks the filter: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 - **GIVEN** decisions exist with `decisionType` values `motion` and `resolution`
 - **WHEN** the user opens the "Moties" nav entry
 - **THEN** the decision register list is shown pre-filtered to `decisionType=motion`, sourced from the same `decision` store as all other decisions
@@ -259,7 +258,6 @@ The `decision` schema SHALL absorb the type-specific fields formerly carried by 
 
 #### Scenario: Motion fields appear only for a motion decision
 
-@e2e exclude progressive-disclosure UI binding — covered by vitest on the form's conditional field rendering
 - **GIVEN** a user creating a decision
 - **WHEN** they select `decisionType = motion`
 - **THEN** the form reveals the `proposer`, `coSigners`, and `motionType` fields, and these fields are hidden when `decisionType` is `meeting-outcome`
@@ -459,14 +457,12 @@ The decision list SHALL offer an in-force filter exposing the values `in force`,
 
 #### Scenario: Filter the register to decisions in force
 
-@e2e exclude effective-status filter contract — covered by PHPUnit/Newman on the in-force filter over derived status
 - **GIVEN** a register containing enacted, superseded, and repealed decisions
 - **WHEN** the user filters the decision list by `in force`
 - **THEN** superseded and repealed decisions are excluded from the results and the result count reflects only decisions in force
 
 #### Scenario: Superseded banner with chain navigation
 
-@e2e exclude detail-view derived-banner binding — covered by vitest on the banner component fed the derived effectiveStatus
 - **GIVEN** a decision whose effectiveStatus is `superseded` by "Programmabegroting 2027"
 - **WHEN** the user opens its detail view
 - **THEN** a banner states it is superseded by "Programmabegroting 2027" with its date, activating the banner navigates to "Programmabegroting 2027", and the original lifecycle badge remains visible
@@ -836,7 +832,6 @@ In the simple structure, the decision page MUST show one primary button: the tra
 - **AND** none MUST be offered in a state the map does not allow it from
 
 #### Scenario: A member tries a chair-only step
-@e2e exclude The refusal is DecisionLifecycleService's and is covered by DecisionLifecycleServiceTest; simpleDecisionPage.spec.js asserts the page sends the action only and names no role.
 - **GIVEN** a decision in deliberation and a member who is not the chair
 - **WHEN** they choose Open voting
 - **THEN** the server MUST refuse it, as it does today

@@ -243,7 +243,6 @@ enforce its own access server-side, and nothing SHALL depend on the guard for au
 - **WHEN** the frontend builds the permission list
 - **THEN** the list is `["user", "admin"]` for boolean `true` and `["user"]` for every other value, never empty
 
-@e2e exclude The server only ever publishes a real boolean (see the scenario above, which a Playwright test covers), so the absent and string values this scenario guards against cannot be produced by a page load, and the list itself is a module-local value no browser test can read. Pinned by `tests/vitest/navPermissions.spec.js` ("never returns an empty list" and "grants admin only for a real boolean true").
 
 ### Requirement: REQ-PRR-001 Administrators see and map rights per record type
 
