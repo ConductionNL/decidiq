@@ -173,4 +173,42 @@ class MinutesGenerationServiceCoverageTest extends TestCase {
 		$this->assertSame('approved', $saved[0]['lifecycle']);
 	}//end testApprovalAddsASecondSignerOnce()
 
+	/**
+	 * Approving raises the version by one.
+	 *
+	 * @return void
+	 */
+	public function testApprovalRaisesTheVersionByOne(): void {
+		$saved = [];
+		$this->objects->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved[] = $object;
+				return $this->entity(data: $object);
+			}
+		);
+
+		$this->serve(minutes: ['lifecycle' => 'review', 'version' => 3]);
+		$this->service->transition(minutesId: 'min-1', newLifecycle: 'approved', displayName: 'Griffier');
+		$this->assertSame(expected: 4, actual: $saved[0]['version']);
+	}//end testApprovalRaisesTheVersionByOne()
+
+	/**
+	 * Minutes without a version start at 1, so approval makes them 2.
+	 *
+	 * @return void
+	 */
+	public function testApprovalOfUnversionedMinutesMakesVersionTwo(): void {
+		$saved = [];
+		$this->objects->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved[] = $object;
+				return $this->entity(data: $object);
+			}
+		);
+
+		$this->serve(minutes: ['lifecycle' => 'review']);
+		$this->service->transition(minutesId: 'min-1', newLifecycle: 'approved', displayName: 'Griffier');
+		$this->assertSame(expected: 2, actual: $saved[0]['version']);
+	}//end testApprovalOfUnversionedMinutesMakesVersionTwo()
+
 }//end class
