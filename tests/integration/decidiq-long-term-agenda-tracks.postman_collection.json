@@ -562,7 +562,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: track 1 deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: track 1 deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+							"});"
 						]
 					}
 				}
@@ -624,7 +628,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: track 2 deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: track 2 deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+							"});"
 						]
 					}
 				}
@@ -686,7 +694,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: topic deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: topic deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+							"});"
 						]
 					}
 				}
@@ -748,7 +760,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: governance body deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: governance body deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+							"});"
 						]
 					}
 				}
@@ -804,6 +820,18 @@
 		}
 	],
 	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
 		{
 			"key": "bodyId",
 			"value": ""

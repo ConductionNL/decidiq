@@ -740,7 +740,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -802,7 +814,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -864,7 +888,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -926,7 +962,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -988,7 +1036,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}
@@ -1050,7 +1110,11 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('Teardown: governance body deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+							"pm.test('Teardown: governance body deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+							"});"
 						]
 					}
 				}

@@ -7,15 +7,15 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:8080"
     },
     {
       "key": "adminUser",
-      "value": ""
+      "value": "admin"
     },
     {
       "key": "adminPass",
-      "value": ""
+      "value": "admin"
     },
     {
       "key": "bodyId",
@@ -118,9 +118,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman embargo raad\",\n  \"bodyType\": \"legislative\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body"
           }
         },
         {
@@ -175,9 +173,7 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Newman embargo meeting\",\n  \"meetingType\": \"regular\",\n  \"meetingMode\": \"in-person\",\n  \"scheduledDate\": \"2026-12-10T19:30:00Z\",\n  \"lifecycle\": \"scheduled\",\n  \"isPublic\": true\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting"
           }
         },
         {
@@ -232,9 +228,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman plain\",\n  \"documentType\": \"report\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
           }
         },
         {
@@ -289,9 +283,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman embargoed\",\n  \"documentType\": \"report\",\n  \"embargoActive\": true,\n  \"embargoUntil\": \"2099-01-01T00:00:00Z\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
           }
         },
         {
@@ -346,9 +338,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman released\",\n  \"documentType\": \"report\",\n  \"embargoActive\": false,\n  \"embargoUntil\": \"2020-01-01T00:00:00Z\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
           }
         },
         {
@@ -403,9 +393,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman restricted\",\n  \"documentType\": \"report\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document"
           }
         },
         {
@@ -460,9 +448,7 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Newman grondexploitatie\",\n  \"itemType\": \"discussion\",\n  \"orderNumber\": 1,\n  \"meeting\": \"{{meetingId}}\",\n  \"documents\": [\n    \"{{plainDoc}}\",\n    \"{{embargoedDoc}}\",\n    \"{{releasedDoc}}\",\n    \"{{restrictedDoc}}\"\n  ]\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item"
           }
         },
         {
@@ -517,9 +503,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Newman financial interests\",\n  \"citation\": \"Gemeentewet art. 87\",\n  \"category\": \"municipalities-act\",\n  \"requiresRatification\": true,\n  \"active\": true\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-ground"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-ground"
           }
         },
         {
@@ -574,9 +558,7 @@
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"targetDocument\": \"{{restrictedDoc}}\",\n  \"ground\": \"{{groundId}}\",\n  \"imposedBy\": \"body\",\n  \"imposedByBody\": \"{{bodyId}}\",\n  \"imposedAt\": \"2026-11-17T12:00:00Z\",\n  \"lifecycle\": \"imposed\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction"
           }
         }
       ]
@@ -608,9 +590,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/feed/ori/documents.rss"
-            }
+            "url": "{{baseUrl}}/index.php/apps/decidiq/feed/ori/documents.rss"
           }
         }
       ]
@@ -666,9 +646,7 @@
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"targetDocument\": \"{{restrictedDoc}}\",\n  \"ground\": \"{{groundId}}\",\n  \"imposedBy\": \"body\",\n  \"imposedByBody\": \"{{bodyId}}\",\n  \"imposedAt\": \"2026-11-17T12:00:00Z\",\n  \"lifecycle\": \"dissolved\",\n  \"liftingDate\": \"2026-11-18\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{restrictionId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{restrictionId}}"
           }
         },
         {
@@ -695,9 +673,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/feed/ori/documents.rss"
-            }
+            "url": "{{baseUrl}}/index.php/apps/decidiq/feed/ori/documents.rss"
           }
         }
       ]
@@ -735,9 +711,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"target\": \"{{plainDoc}}\",\n  \"ground\": \"{{groundId}}\",\n  \"imposedBy\": \"executive-board\",\n  \"imposedByBody\": \"{{bodyId}}\"\n}"
@@ -776,9 +750,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"target\": \"{{plainDoc}}\",\n  \"imposedBy\": \"executive-board\",\n  \"imposedByBody\": \"{{bodyId}}\"\n}"
@@ -829,9 +801,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"target\": \"{{plainDoc}}\",\n  \"ground\": \"00000000-0000-4000-8000-000000000000\",\n  \"imposedBy\": \"executive-board\",\n  \"imposedByBody\": \"{{bodyId}}\"\n}"
@@ -892,9 +862,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/impose",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"scope\": \"document\",\n  \"target\": \"{{plainDoc}}\",\n  \"ground\": \"{{groundId}}\",\n  \"imposedBy\": \"executive-board\",\n  \"imposedByBody\": \"{{bodyId}}\"\n}"
@@ -945,9 +913,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/ratify"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/ratify",
             "body": {
               "mode": "raw",
               "raw": "{}"
@@ -998,9 +964,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/ratify"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/ratify",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"ratificationDecision\": \"00000000-0000-4000-8000-000000000000\"\n}"
@@ -1051,9 +1015,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/lift"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/{{imposedId}}/lift",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"dissolutionDecision\": \"00000000-0000-4000-8000-000000000000\"\n}"
@@ -1104,9 +1066,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/00000000-0000-4000-8000-000000000000/lift"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/confidentiality/restrictions/00000000-0000-4000-8000-000000000000/lift",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"dissolutionDecision\": \"00000000-0000-4000-8000-000000000000\"\n}"
@@ -1186,9 +1146,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{imposedId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{imposedId}}"
           }
         },
         {
@@ -1244,9 +1202,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{ratificationItemId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{ratificationItemId}}"
           }
         },
         {
@@ -1293,9 +1249,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{restrictionId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-restriction/{{restrictionId}}"
           }
         },
         {
@@ -1342,9 +1296,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-ground/{{groundId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/confidentiality-ground/{{groundId}}"
           }
         },
         {
@@ -1391,9 +1343,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{itemId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/agenda-item/{{itemId}}"
           }
         },
         {
@@ -1440,9 +1390,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{plainDoc}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{plainDoc}}"
           }
         },
         {
@@ -1489,9 +1437,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{embargoedDoc}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{embargoedDoc}}"
           }
         },
         {
@@ -1538,9 +1484,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{releasedDoc}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{releasedDoc}}"
           }
         },
         {
@@ -1587,9 +1531,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{restrictedDoc}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/digital-document/{{restrictedDoc}}"
           }
         },
         {
@@ -1636,9 +1578,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
           }
         },
         {
@@ -1685,9 +1625,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body/{{bodyId}}"
-            }
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body/{{bodyId}}"
           }
         }
       ]
