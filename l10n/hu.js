@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Közzétételi bejegyzés",
         "Publication payload": "Közzétett tartalom",
         "Evaluation template": "Értékelési sablon",
-        "Evaluation response": "Értékelési válasz"
+        "Evaluation response": "Értékelési válasz",
+        "Body name": "A testület neve",
+        "Body type": "Testület típusa",
+        "Type of governance body": "A döntéshozó testület típusa",
+        "Workflow template": "Munkafolyamat-sablon",
+        "Default voting method": "Alapértelmezett szavazási mód",
+        "Term start": "A megbízatás kezdete",
+        "Term end": "A megbízatás vége",
+        "Hourly rate": "Órabér",
+        "Transcript retention policy": "Átiratok megőrzési szabálya",
+        "Transcript retention days": "Átiratok megőrzési napjai",
+        "Parent body": "Felettes testület"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4952,7 +4952,18 @@ OC.L10N.register(
         "Publication record": "Endataziun da publicaziun",
         "Publication payload": "Cuntegn publitgà",
         "Evaluation template": "Model d'evaluaziun",
-        "Evaluation response": "Resposta a l'evaluaziun"
+        "Evaluation response": "Resposta a l'evaluaziun",
+        "Body name": "Num dal gremi",
+        "Body type": "Tip da gremi",
+        "Type of governance body": "Tip d'organ da direcziun",
+        "Workflow template": "Model dal flux da lavur",
+        "Default voting method": "Metoda da votaziun predefinida",
+        "Term start": "Entschatta dal mandat",
+        "Term end": "Fin dal mandat",
+        "Hourly rate": "Tariffa per ura",
+        "Transcript retention policy": "Regla da conservaziun da transcripziuns",
+        "Transcript retention days": "Dis da conservaziun da transcripziuns",
+        "Parent body": "Gremi superiur"
     },
     "nplurals=1; plural=0;"
 )

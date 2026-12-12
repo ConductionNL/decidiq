@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Yayın kaydı",
         "Publication payload": "Yayımlanan içerik",
         "Evaluation template": "Değerlendirme şablonu",
-        "Evaluation response": "Değerlendirme yanıtı"
+        "Evaluation response": "Değerlendirme yanıtı",
+        "Body name": "Kurul adı",
+        "Body type": "Kurul türü",
+        "Type of governance body": "Yönetişim organı türü",
+        "Workflow template": "İş akışı şablonu",
+        "Default voting method": "Varsayılan oylama yöntemi",
+        "Term start": "Görev süresi başlangıcı",
+        "Term end": "Görev süresi bitişi",
+        "Hourly rate": "Saatlik ücret",
+        "Transcript retention policy": "Transkript saklama politikası",
+        "Transcript retention days": "Transkript saklama günleri",
+        "Parent body": "Üst kurul"
     },
     "nplurals=1; plural=0;"
 )

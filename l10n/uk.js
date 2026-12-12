@@ -4976,7 +4976,18 @@ OC.L10N.register(
         "Publication record": "Запис про публікацію",
         "Publication payload": "Вміст публікації",
         "Evaluation template": "Шаблон оцінювання",
-        "Evaluation response": "Відповідь на оцінювання"
+        "Evaluation response": "Відповідь на оцінювання",
+        "Body name": "Назва органу",
+        "Body type": "Тип органу",
+        "Type of governance body": "Тип органу управління",
+        "Workflow template": "Шаблон робочого процесу",
+        "Default voting method": "Типовий спосіб голосування",
+        "Term start": "Початок строку повноважень",
+        "Term end": "Кінець строку повноважень",
+        "Hourly rate": "Погодинна ставка",
+        "Transcript retention policy": "Правило зберігання транскрипцій",
+        "Transcript retention days": "Дні зберігання транскрипцій",
+        "Parent body": "Вищий орган"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

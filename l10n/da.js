@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Publiceringspost",
         "Publication payload": "Publiceret indhold",
         "Evaluation template": "Evalueringsskabelon",
-        "Evaluation response": "Evalueringssvar"
+        "Evaluation response": "Evalueringssvar",
+        "Body name": "Organets navn",
+        "Body type": "Organtype",
+        "Type of governance body": "Type styrende organ",
+        "Workflow template": "Arbejdsgangsskabelon",
+        "Default voting method": "Standardafstemningsmetode",
+        "Term start": "Valgperiodens start",
+        "Term end": "Valgperiodens slut",
+        "Hourly rate": "Timepris",
+        "Transcript retention policy": "Opbevaringspolitik for transskriptioner",
+        "Transcript retention days": "Opbevaringsdage for transskriptioner",
+        "Parent body": "Overordnet organ"
     },
     "nplurals=2; plural=(n != 1);"
 )

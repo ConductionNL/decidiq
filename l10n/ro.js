@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Înregistrare de publicare",
         "Publication payload": "Conținut publicat",
         "Evaluation template": "Șablon de evaluare",
-        "Evaluation response": "Răspuns la evaluare"
+        "Evaluation response": "Răspuns la evaluare",
+        "Body name": "Denumirea organismului",
+        "Body type": "Tipul organismului",
+        "Type of governance body": "Tipul organului de guvernanță",
+        "Workflow template": "Șablon de flux de lucru",
+        "Default voting method": "Metodă de vot implicită",
+        "Term start": "Începutul mandatului",
+        "Term end": "Sfârșitul mandatului",
+        "Hourly rate": "Tarif orar",
+        "Transcript retention policy": "Politica de păstrare a transcrierilor",
+        "Transcript retention days": "Zile de păstrare a transcrierilor",
+        "Parent body": "Organism superior"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

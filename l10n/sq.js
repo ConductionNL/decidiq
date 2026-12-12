@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Regjistër publikimi",
         "Publication payload": "Përmbajtje e publikuar",
         "Evaluation template": "Shabllon vlerësimi",
-        "Evaluation response": "Përgjigje vlerësimi"
+        "Evaluation response": "Përgjigje vlerësimi",
+        "Body name": "Emri i organit",
+        "Body type": "Lloji i organit",
+        "Type of governance body": "Lloji i organit qeverisës",
+        "Workflow template": "Shabllon i rrjedhës së punës",
+        "Default voting method": "Metoda e paracaktuar e votimit",
+        "Term start": "Fillimi i mandatit",
+        "Term end": "Fundi i mandatit",
+        "Hourly rate": "Tarifë për orë",
+        "Transcript retention policy": "Politika e ruajtjes së transkripteve",
+        "Transcript retention days": "Ditët e ruajtjes së transkripteve",
+        "Parent body": "Organi epror"
     },
     "nplurals=2; plural=(n != 1);"
 )

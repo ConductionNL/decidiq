@@ -5079,7 +5079,18 @@
         "Publication record": "Запис о објави",
         "Publication payload": "Садржај објаве",
         "Evaluation template": "Шаблон евалуације",
-        "Evaluation response": "Одговор на евалуацију"
+        "Evaluation response": "Одговор на евалуацију",
+        "Body name": "Назив органа",
+        "Body type": "Врста органа",
+        "Type of governance body": "Врста управног тела",
+        "Workflow template": "Шаблон тока рада",
+        "Default voting method": "Подразумевани начин гласања",
+        "Term start": "Почетак мандата",
+        "Term end": "Крај мандата",
+        "Hourly rate": "Цена по сату",
+        "Transcript retention policy": "Правила чувања транскрипата",
+        "Transcript retention days": "Дани чувања транскрипата",
+        "Parent body": "Надређено тело"
     },
     "plurals": null
 }

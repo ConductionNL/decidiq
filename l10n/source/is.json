@@ -5059,7 +5059,18 @@
         "Publication record": "Birtingarskrá",
         "Publication payload": "Birt efni",
         "Evaluation template": "Matssniðmát",
-        "Evaluation response": "Matssvar"
+        "Evaluation response": "Matssvar",
+        "Body name": "Heiti ráðs",
+        "Body type": "Tegund ráðs",
+        "Type of governance body": "Tegund stjórnareiningar",
+        "Workflow template": "Verkflæðissniðmát",
+        "Default voting method": "Sjálfgefin kosningaaðferð",
+        "Term start": "Upphaf kjörtímabils",
+        "Term end": "Lok kjörtímabils",
+        "Hourly rate": "Tímagjald",
+        "Transcript retention policy": "Varðveislureglur afrita",
+        "Transcript retention days": "Varðveisludagar afrita",
+        "Parent body": "Yfirráð"
     },
     "plurals": null
 }

@@ -5085,7 +5085,18 @@
         "Publication record": "Запись о публикации",
         "Publication payload": "Содержимое публикации",
         "Evaluation template": "Шаблон оценки",
-        "Evaluation response": "Ответ на оценку"
+        "Evaluation response": "Ответ на оценку",
+        "Body name": "Название органа",
+        "Body type": "Тип органа",
+        "Type of governance body": "Тип органа управления",
+        "Workflow template": "Шаблон рабочего процесса",
+        "Default voting method": "Способ голосования по умолчанию",
+        "Term start": "Начало срока полномочий",
+        "Term end": "Окончание срока полномочий",
+        "Hourly rate": "Почасовая ставка",
+        "Transcript retention policy": "Правило хранения расшифровок",
+        "Transcript retention days": "Дни хранения расшифровок",
+        "Parent body": "Вышестоящий орган"
     },
     "plurals": null
 }

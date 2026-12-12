@@ -4976,7 +4976,18 @@ OC.L10N.register(
         "Publication record": "Запис о објави",
         "Publication payload": "Садржај објаве",
         "Evaluation template": "Шаблон евалуације",
-        "Evaluation response": "Одговор на евалуацију"
+        "Evaluation response": "Одговор на евалуацију",
+        "Body name": "Назив органа",
+        "Body type": "Врста органа",
+        "Type of governance body": "Врста управног тела",
+        "Workflow template": "Шаблон тока рада",
+        "Default voting method": "Подразумевани начин гласања",
+        "Term start": "Почетак мандата",
+        "Term end": "Крај мандата",
+        "Hourly rate": "Цена по сату",
+        "Transcript retention policy": "Правила чувања транскрипата",
+        "Transcript retention days": "Дани чувања транскрипата",
+        "Parent body": "Надређено тело"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

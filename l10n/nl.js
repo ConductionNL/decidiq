@@ -5350,7 +5350,18 @@ OC.L10N.register(
         "Publication record": "Publicatierecord",
         "Publication payload": "Publicatie-inhoud",
         "Evaluation template": "Evaluatiesjabloon",
-        "Evaluation response": "Evaluatieantwoord"
+        "Evaluation response": "Evaluatieantwoord",
+        "Body name": "Naam van het orgaan",
+        "Body type": "Type orgaan",
+        "Type of governance body": "Soort bestuursorgaan",
+        "Workflow template": "Werkstroomsjabloon",
+        "Default voting method": "Standaard stemwijze",
+        "Term start": "Begin zittingstermijn",
+        "Term end": "Einde zittingstermijn",
+        "Hourly rate": "Uurtarief",
+        "Transcript retention policy": "Bewaarbeleid transcripties",
+        "Transcript retention days": "Bewaartermijn transcripties (dagen)",
+        "Parent body": "Bovenliggend orgaan"
     },
     "nplurals=2; plural=(n != 1);"
 )

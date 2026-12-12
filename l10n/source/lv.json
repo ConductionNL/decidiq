@@ -5085,7 +5085,18 @@
         "Publication record": "Publicēšanas ieraksts",
         "Publication payload": "Publicētais saturs",
         "Evaluation template": "Novērtējuma veidne",
-        "Evaluation response": "Novērtējuma atbilde"
+        "Evaluation response": "Novērtējuma atbilde",
+        "Body name": "Institūcijas nosaukums",
+        "Body type": "Institūcijas veids",
+        "Type of governance body": "Pārvaldības institūcijas veids",
+        "Workflow template": "Darbplūsmas veidne",
+        "Default voting method": "Noklusējuma balsošanas veids",
+        "Term start": "Pilnvaru termiņa sākums",
+        "Term end": "Pilnvaru termiņa beigas",
+        "Hourly rate": "Stundas likme",
+        "Transcript retention policy": "Transkripciju glabāšanas politika",
+        "Transcript retention days": "Transkripciju glabāšanas dienas",
+        "Parent body": "Augstāka institūcija"
     },
     "plurals": null
 }

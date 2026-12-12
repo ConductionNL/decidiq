@@ -5079,7 +5079,18 @@
         "Publication record": "Záznam o zveřejnění",
         "Publication payload": "Obsah zveřejnění",
         "Evaluation template": "Šablona hodnocení",
-        "Evaluation response": "Odpověď v hodnocení"
+        "Evaluation response": "Odpověď v hodnocení",
+        "Body name": "Název orgánu",
+        "Body type": "Typ orgánu",
+        "Type of governance body": "Typ řídícího orgánu",
+        "Workflow template": "Šablona pracovního postupu",
+        "Default voting method": "Výchozí způsob hlasování",
+        "Term start": "Začátek funkčního období",
+        "Term end": "Konec funkčního období",
+        "Hourly rate": "Hodinová sazba",
+        "Transcript retention policy": "Zásady uchovávání přepisů",
+        "Transcript retention days": "Dny uchovávání přepisů",
+        "Parent body": "Nadřazený orgán"
     },
     "plurals": null
 }

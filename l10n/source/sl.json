@@ -5105,7 +5105,18 @@
         "Publication record": "Zapis o objavi",
         "Publication payload": "Vsebina objave",
         "Evaluation template": "Predloga ocene",
-        "Evaluation response": "Odgovor na oceno"
+        "Evaluation response": "Odgovor na oceno",
+        "Body name": "Ime telesa",
+        "Body type": "Vrsta telesa",
+        "Type of governance body": "Vrsta upravnega organa",
+        "Workflow template": "Predloga poteka dela",
+        "Default voting method": "Privzeti način glasovanja",
+        "Term start": "Začetek mandata",
+        "Term end": "Konec mandata",
+        "Hourly rate": "Urna postavka",
+        "Transcript retention policy": "Pravilo hrambe prepisov",
+        "Transcript retention days": "Dnevi hrambe prepisov",
+        "Parent body": "Nadrejeno telo"
     },
     "plurals": null
 }

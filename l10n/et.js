@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Avaldamise kirje",
         "Publication payload": "Avaldatud sisu",
         "Evaluation template": "Hindamise mall",
-        "Evaluation response": "Hindamise vastus"
+        "Evaluation response": "Hindamise vastus",
+        "Body name": "Kogu nimi",
+        "Body type": "Kogu liik",
+        "Type of governance body": "Juhtimisorgani liik",
+        "Workflow template": "Töövoo mall",
+        "Default voting method": "Vaikimisi hääletusviis",
+        "Term start": "Ametiaja algus",
+        "Term end": "Ametiaja lõpp",
+        "Hourly rate": "Tunnitasu",
+        "Transcript retention policy": "Transkriptsioonide säilitamise reegel",
+        "Transcript retention days": "Transkriptsioonide säilitamise päevad",
+        "Parent body": "Ülemkogu"
     },
     "nplurals=2; plural=(n != 1);"
 )

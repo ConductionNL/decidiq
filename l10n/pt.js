@@ -4982,7 +4982,18 @@ OC.L10N.register(
         "Publication record": "Registo de publicação",
         "Publication payload": "Conteúdo publicado",
         "Evaluation template": "Modelo de avaliação",
-        "Evaluation response": "Resposta à avaliação"
+        "Evaluation response": "Resposta à avaliação",
+        "Body name": "Nome do órgão",
+        "Body type": "Tipo de órgão",
+        "Type of governance body": "Tipo de órgão de governança",
+        "Workflow template": "Modelo de fluxo de trabalho",
+        "Default voting method": "Método de votação predefinido",
+        "Term start": "Início do mandato",
+        "Term end": "Fim do mandato",
+        "Hourly rate": "Taxa horária",
+        "Transcript retention policy": "Política de conservação de transcrições",
+        "Transcript retention days": "Dias de conservação de transcrições",
+        "Parent body": "Órgão superior"
     },
     "nplurals=2; plural=(n != 1);"
 )
