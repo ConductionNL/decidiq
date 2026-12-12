@@ -5706,7 +5706,25 @@ OC.L10N.register(
         "Model regulation preset": "Voorinstelling modelreglement",
         "Owners' association configuration": "VvE-configuratie",
         "Owners' association decision template": "VvE-besluitsjabloon",
-        "Retirement schedule entry": "Regel rooster van aftreden"
+        "Retirement schedule entry": "Regel rooster van aftreden",
+        "Geheimhouding": "Geheimhouding",
+        "Geheimhoudingsgrond": "Geheimhoudingsgrond",
+        "Geschenk": "Geschenk",
+        "Integriteitsbeleid": "Integriteitsbeleid",
+        "Interpellatieverzoek": "Interpellatieverzoek",
+        "Namens": "Namens",
+        "Nevenfunctie": "Nevenfunctie",
+        "Raadsbesluit": "Raadsbesluit",
+        "Raadsinformatiebrief": "Raadsinformatiebrief",
+        "Regeling": "Regeling",
+        "Strekking": "Strekking",
+        "Toelichting": "Toelichting",
+        "Toezegging": "Toezegging",
+        "Vaststellingsbesluit": "Vaststellingsbesluit",
+        "Verantwoording": "Verantwoording",
+        "Versies": "Versies",
+        "Vervaldatum": "Vervaldatum",
+        "Zienswijze": "Zienswijze"
     },
     "nplurals=2; plural=(n != 1);"
 )
