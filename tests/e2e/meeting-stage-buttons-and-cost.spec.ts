@@ -8,6 +8,8 @@
  *
  * @spec openspec/specs/meeting-workflow/spec.md
  */
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {
@@ -19,6 +21,19 @@ import {
 const ledger = newLedger()
 const tag = `e2e-${ledger.runId}`
 const idOf = (o: Record<string, any>) => o.id ?? o['@self']?.id
+
+/**
+ * The meeting page draws its blocks as they scroll in: bring the Stage block
+ * into view and wait until it names a stage.
+ *
+ * @param page The page on the meeting
+ */
+async function showStage(page: Page): Promise<void> {
+	const block = page.getByRole('group', { name: 'meeting-stage' })
+	await expect(block).toBeAttached({ timeout: 30_000 })
+	await block.scrollIntoViewIfNeeded()
+	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', { timeout: 30_000 })
+}
 
 test.afterAll(async ({ browser }) => {
 	const page = await browser.newPage()
@@ -39,6 +54,7 @@ test('the chair opens a convened meeting from the meeting page', async ({
 	})
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}`)
+	await showStage(page)
 	await page.getByTestId('meeting-stage-open').click()
 	await expect(page.getByTestId('meeting-stage')).toHaveText(/in session/i)
 })
@@ -47,6 +63,7 @@ test('the chair opens a convened meeting from the meeting page', async ({
 test('closing the meeting shows its cost', async ({ page }) => {
 	const body = await createObject(page, ledger, 'governance-body', {
 		name: `${tag}-raad`,
+		bodyType: 'legislative',
 		hourlyRate: 50,
 	})
 	const meeting = await createObject(page, ledger, 'meeting', {
@@ -60,6 +77,7 @@ test('closing the meeting shows its cost', async ({ page }) => {
 	})
 
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}`)
+	await showStage(page)
 	await page.getByTestId('meeting-stage-close').click()
 	await expect(page.getByTestId('meeting-stage')).toHaveText(/closed/i)
 	await expect(page.getByTestId('meeting-stage-cost')).toBeVisible()

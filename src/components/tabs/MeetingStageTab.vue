@@ -120,9 +120,17 @@ export default {
 			this.stage = readStageAnswer(null)
 			if (!this.objectId) return
 			try {
+				// The route is CSRF-checked: a GET without the request token is
+				// answered with 412, which left the stage blank and offered no
+				// step (the same fix MotionStageTab carries).
 				const response = await fetch(
 					generateUrl(transitionsPath(this.objectId)),
-					{ headers: { Accept: 'application/json' } },
+					{
+						headers: {
+							Accept: 'application/json',
+							requesttoken: OC.requestToken,
+						},
+					},
 				)
 				if (response.ok) {
 					this.stage = readStageAnswer(await response.json())
