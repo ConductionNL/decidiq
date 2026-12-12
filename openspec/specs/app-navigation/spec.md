@@ -496,7 +496,6 @@ In the simple structure the main menu MUST be flat and MUST show, in this order:
 - **AND** no entry the full structure nests under a parent MUST be in the main menu
 
 #### Scenario: The menu reads in Dutch as the design writes it
-@e2e exclude A reading of the labels against l10n/nl.json, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure and a Dutch reader
 - **WHEN** the menu is drawn
 - **THEN** it MUST read Start, Dashboard, Mijn acties, Besluitvorming, Voorstellen, Vergaderingen, Besluiten, Toezeggingen, Organisatie, Organen en leden, Registers
@@ -519,7 +518,6 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Meetings and bodies link to what was nested under them
-@e2e exclude A reading of the built pages, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** Meetings MUST link to Long-term agenda and P&C cycles
@@ -572,7 +570,6 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 - **AND** it MUST show a tile for each of the eleven registers
 
 #### Scenario: A tile counts the list it opens
-@e2e exclude A reading of the page config, asserted in structureProfile.spec.js.
 - **GIVEN** the Registers page
 - **WHEN** its tiles are read
 - **THEN** each tile MUST count the schema of the list it opens, with no filter
@@ -604,14 +601,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 In the simple structure, the menu entry My actions MUST open the work list board DcMyActions draws (page MyActions): proposals waiting for review, decisions up for a vote, and the action items assigned to the reader. The action items card MUST find them by the `assignee` field, with the reader filled in when the list is fetched. The list of every action item MUST stay one link away: the card's All action items link opens the action item list, which opens on the reader's own items and lists every item under the view Everyone. A view's count MUST ask the same question as its list. The full structure MUST keep the list as the manifest declares it.
 
 #### Scenario: A member opens My actions
-@e2e exclude The filter is resolved with the library's resolveFilterMap in simpleAmendmentPage.spec.js; the suite has no fixture with action items for two users.
 - **GIVEN** the simple structure and action items assigned to several people
 - **WHEN** a member opens My actions
 - **THEN** the Action items card MUST show the items whose assignee is that member
 - **AND** its All action items link MUST open the action item list, whose view Everyone shows all of them
 
 #### Scenario: A count and its list
-@e2e exclude Both addresses are built with the library's own calls and compared in simpleAmendmentPage.spec.js.
 - **GIVEN** the views Mine and Everyone
 - **WHEN** their counts are asked
 - **THEN** each count MUST carry the filter its view lists with, and no token

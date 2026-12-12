@@ -28,8 +28,6 @@ The `RegelingDetail` page MUST render a `version-timeline` widget listing every 
 - WHEN the user opens `RegelingDetail`
 - THEN the version-timeline widget renders an empty-state message instead of an empty list or a loading spinner stuck indefinitely
 
-@e2e exclude the underlying empty-input case is covered by tests/vitest/registerDetailWidgets.spec.js::"returns an empty array for non-array input"; no e2e test opens a zero-version regeling and asserts the Vue empty-state message renders (as opposed to a stuck spinner) — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 ### Requirement: REQ-VOR-010 In-force status and CVDR identifier are foregrounded on RegelingDetail
 
 `RegelingDetail` MUST present the regulation's in-force status and CVDR identifier prominently — in the first visual group of the data widget, not interleaved alphabetically with lower-priority fields — so a reader can answer "is this regulation currently in force, and under which CVDR number" without scanning the full field list.

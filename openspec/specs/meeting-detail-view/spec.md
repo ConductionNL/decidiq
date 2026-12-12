@@ -286,7 +286,6 @@ affordance.
 In the simple structure, the meeting page MUST show one primary button for every state but `closed`: the step that moves the meeting on. The button MUST post to the guarded lifecycle endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The header MUST NOT offer a step a governance domain can switch off. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A convened meeting
-@e2e exclude Read from the built page in simpleMeetingPage.spec.js with the library's own visibility evaluator; the suite has no fixture that holds a meeting in each state.
 - **GIVEN** the simple structure and a meeting whose lifecycle is `scheduled`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Open meeting, and it MUST ask before it opens
@@ -307,7 +306,6 @@ In the simple structure, the meeting page MUST show one primary button for every
 - **AND** the Stage block MUST still be on the page
 
 #### Scenario: A closed meeting
-@e2e exclude Read from the built page in simpleMeetingPage.spec.js.
 - **GIVEN** a meeting whose lifecycle is `closed`
 - **WHEN** somebody opens it
 - **THEN** no step and no what-now card MUST show
@@ -323,7 +321,6 @@ In the simple structure, the meeting page MUST show one primary button for every
 A draft, a convened and an open meeting MUST each have a card with a checklist. Each item MUST read a field of the meeting. A card MUST NOT show in a state without a primary button. The quorum item MUST read the field the server refuses on.
 
 #### Scenario: A convened meeting that is ready
-@e2e exclude Resolved with the library's resolveNextStep in simpleMeetingPage.spec.js.
 - **GIVEN** a convened meeting with a published agenda, a sent convocation and a quorum
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -339,7 +336,6 @@ A draft, a convened and an open meeting MUST each have a card with a checklist. 
 The page MUST show four steps as a bar: draft, convened, in session and closed, with the current one marked in a word and not by colour alone. The bar MUST NOT move a meeting. A paused or adjourned meeting MUST stay on the third step, and the bar MUST say the break in words.
 
 #### Scenario: A paused meeting
-@e2e exclude The model is buildMeetingSteps, asserted in simpleMeetingPage.spec.js.
 - **GIVEN** a meeting whose lifecycle is `paused`
 - **WHEN** the bar is drawn
 - **THEN** Draft and Convened MUST be done, In session current and Closed upcoming
@@ -349,14 +345,12 @@ The page MUST show four steps as a bar: draft, convened, in session and closed, 
 The step bar MUST ask the server which steps it offers the reader. When the step the primary button takes is not among them, the bar MUST say that only the chair or the secretary can take the next step. Without an answer the bar MUST say nothing about roles.
 
 #### Scenario: A member opens a convened meeting
-@e2e exclude The decision is nextStepIsOffered, asserted in simpleMeetingPage.spec.js; the refusal itself is MeetingController's and is covered by its own tests.
 - **GIVEN** a convened meeting and a member who is not its chair or secretary
 - **WHEN** the server offers that member no step
 - **THEN** the bar MUST say that only the chair or the secretary can take the next step
 - **AND** pressing Open meeting MUST show the server's refusal, as it does today
 
 #### Scenario: The chair opens a convened meeting
-@e2e exclude The decision is nextStepIsOffered, asserted in simpleMeetingPage.spec.js.
 - **GIVEN** a convened meeting and its chair
 - **WHEN** the server offers `open`
 - **THEN** the bar MUST NOT show that sentence
