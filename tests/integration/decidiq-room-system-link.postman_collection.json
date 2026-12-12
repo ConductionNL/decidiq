@@ -22,9 +22,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -76,9 +74,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -134,9 +130,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsSyncUser}}/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsSyncUser}}/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -188,9 +182,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -242,9 +234,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -300,9 +290,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsMemberUser}}/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsMemberUser}}/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -358,9 +346,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body",
             "auth": {
               "type": "basic",
               "basic": [
@@ -424,9 +410,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
             "auth": {
               "type": "basic",
               "basic": [
@@ -481,9 +465,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person",
             "auth": {
               "type": "basic",
               "basic": [
@@ -538,9 +520,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant",
             "auth": {
               "type": "basic",
               "basic": [
@@ -600,9 +580,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant/{{participantId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant/{{participantId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -650,9 +628,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message",
             "auth": {
               "type": "basic",
               "basic": [
@@ -707,9 +683,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message",
             "auth": {
               "type": "basic",
               "basic": [
@@ -764,9 +738,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/room-system-messages/{{messageId}}/apply"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/room-system-messages/{{messageId}}/apply",
             "auth": {
               "type": "basic",
               "basic": [
@@ -813,9 +785,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{messageId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{messageId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -867,9 +837,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{messageId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{messageId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -916,9 +884,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{strayId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/room-system-message/{{strayId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -965,9 +931,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant/{{participantId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/participant/{{participantId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1014,9 +978,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person/{{personId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/person/{{personId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1063,9 +1025,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1112,9 +1072,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body/{{bodyId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/governance-body/{{bodyId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1157,9 +1115,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsSyncUser}}?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsSyncUser}}?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1202,9 +1158,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsMemberUser}}?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{rsMemberUser}}?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1237,6 +1191,9 @@
     }
   ],
   "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminUser", "value": "admin" },
+    { "key": "adminPass", "value": "admin" },
     {
       "key": "runTag",
       "value": ""

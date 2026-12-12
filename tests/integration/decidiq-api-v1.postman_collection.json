@@ -2833,6 +2833,9 @@
 		}
 	],
 	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "adminUser", "value": "admin" },
+		{ "key": "adminPass", "value": "admin" },
 		{
 			"key": "v1_user",
 			"value": ""

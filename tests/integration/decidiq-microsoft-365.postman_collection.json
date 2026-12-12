@@ -58,9 +58,7 @@
                 }
               ]
             },
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json"
-            }
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json"
           },
           "event": [
             {
@@ -96,9 +94,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
             "auth": {
               "type": "basic",
               "basic": [
@@ -165,9 +161,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/decidiq?_extend[]=schemas"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/registers/decidiq?_extend[]=schemas",
             "auth": {
               "type": "basic",
               "basic": [
@@ -223,9 +217,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/calendar-feeds"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/calendar-feeds",
             "auth": {
               "type": "basic",
               "basic": [
@@ -285,9 +277,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{feedUrl}}"
-            },
+            "url": "{{feedUrl}}",
             "auth": {
               "type": "noauth"
             }
@@ -331,9 +321,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -389,9 +377,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{feedUrl}}"
-            },
+            "url": "{{feedUrl}}",
             "auth": {
               "type": "noauth"
             }
@@ -436,9 +422,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/teams-meeting"
-            },
+            "url": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{meetingId}}/teams-meeting",
             "auth": {
               "type": "basic",
               "basic": [
@@ -494,9 +478,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -552,9 +534,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -617,9 +597,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/calendar-feeds/{{feedId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/calendar-feeds/{{feedId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -666,9 +644,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{feedUrl}}"
-            },
+            "url": "{{feedUrl}}",
             "auth": {
               "type": "noauth"
             }
@@ -703,9 +679,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{meetingId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -763,9 +737,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}?format=json"
-            }
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}?format=json"
           },
           "event": [
             {

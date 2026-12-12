@@ -20,6 +20,9 @@
   ]
  },
  "variable": [
+   { "key": "baseUrl", "value": "http://localhost:8080" },
+   { "key": "adminUser", "value": "admin" },
+   { "key": "adminPass", "value": "admin" },
   {
    "key": "runTag",
    "value": ""
@@ -131,9 +134,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings"
-      }
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/settings"
      },
      "event": [
       {
@@ -168,9 +169,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body",
       "body": {
        "mode": "raw",
        "raw": "{\n \"name\": \"{{runTag}} raad\",\n \"bodyType\": \"supervisory-board\",\n \"domain\": \"corporate\"\n}"
@@ -208,9 +207,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} regular\",\n \"meetingType\": \"regular\",\n \"meetingMode\": \"in-person\",\n \"scheduledDate\": \"{{farFuture}}\",\n \"lifecycle\": \"scheduled\",\n \"governanceBody\": \"{{ratifyingBodyId}}\"\n}"
@@ -248,9 +245,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-template"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-template",
       "body": {
        "mode": "raw",
        "raw": "{\n \"name\": \"{{runTag}} template\",\n \"urgencyPolicy\": {\n  \"allowedTriggerRoles\": [\n   \"chair\"\n  ],\n  \"minimumNoticeFloorHours\": 12,\n  \"responseDeadlineHours\": {\n   \"min\": 4,\n   \"max\": 72\n  },\n  \"ratificationRequired\": true,\n  \"ratifyingBody\": \"{{ratifyingBodyId}}\"\n }\n}"
@@ -288,9 +283,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body",
       "body": {
        "mode": "raw",
        "raw": "{\n \"name\": \"{{runTag}} board\",\n \"bodyType\": \"corporate-board\",\n \"domain\": \"corporate\",\n \"processTemplate\": \"{{templateId}}\"\n}"
@@ -328,9 +321,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant",
       "body": {
        "mode": "raw",
        "raw": "{\n \"displayName\": \"Chair\",\n \"role\": \"chair\",\n \"nextcloudUserId\": \"{{adminUser}}\",\n \"governanceBody\": \"{{boardId}}\"\n}"
@@ -368,9 +359,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant",
       "body": {
        "mode": "raw",
        "raw": "{\n \"displayName\": \"Other chair\",\n \"role\": \"chair\",\n \"nextcloudUserId\": \"{{runTag}}-other\",\n \"governanceBody\": \"{{boardId}}\"\n}"
@@ -408,9 +397,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} emergency\",\n \"meetingType\": \"extraordinary\",\n \"meetingMode\": \"digital\",\n \"scheduledDate\": \"{{soon}}\",\n \"lifecycle\": \"scheduled\",\n \"governanceBody\": \"{{boardId}}\",\n \"chair\": \"{{chairId}}\"\n}"
@@ -448,9 +435,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} other\",\n \"meetingType\": \"extraordinary\",\n \"meetingMode\": \"digital\",\n \"scheduledDate\": \"{{soon}}\",\n \"lifecycle\": \"scheduled\",\n \"governanceBody\": \"{{boardId}}\",\n \"chair\": \"{{otherChairId}}\"\n}"
@@ -488,9 +473,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} urgent\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{meetingId}}\"\n}"
@@ -528,9 +511,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} other chair\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{otherMeetingId}}\"\n}"
@@ -568,9 +549,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"{{runTag}} plain\",\n \"text\": \"Report the data breach to the regulator.\",\n \"decisionType\": \"resolution\",\n \"lifecycle\": \"deliberating\",\n \"meeting\": \"{{meetingId}}\"\n}"
@@ -608,9 +587,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage",
       "body": {
        "mode": "raw",
        "raw": "{\n \"decision\": \"{{decisionId}}\",\n \"sequence\": 1,\n \"stageType\": \"decisive\",\n \"status\": \"pending\",\n \"decisionMakerType\": \"body\",\n \"assignedBody\": \"{{boardId}}\",\n \"label\": \"Board decides\"\n}"
@@ -653,9 +630,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
       "auth": {
        "type": "noauth"
       },
@@ -694,9 +669,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{otherDecisionId}}/urgency"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{otherDecisionId}}/urgency",
       "body": {
        "mode": "raw",
        "raw": "{\n \"reason\": \"Now.\"\n}"
@@ -733,9 +706,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{otherDecisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{otherDecisionId}}"
      },
      "event": [
       {
@@ -767,9 +738,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
       "body": {
        "mode": "raw",
        "raw": "{\n \"reason\": \"\"\n}"
@@ -805,9 +774,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
       "body": {
        "mode": "raw",
        "raw": "{\n \"reason\": \"The regulator must be told within 72 hours.\"\n}"
@@ -843,9 +810,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
      },
      "event": [
       {
@@ -879,9 +844,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage?decision={{decisionId}}&_limit=50"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage?decision={{decisionId}}&_limit=50"
      },
      "event": [
       {
@@ -916,9 +879,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item?ratifiesDecision={{decisionId}}&_limit=50"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item?ratifiesDecision={{decisionId}}&_limit=50"
      },
      "event": [
       {
@@ -952,9 +913,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency",
       "body": {
        "mode": "raw",
        "raw": "{\n \"reason\": \"Again.\"\n}"
@@ -995,9 +954,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}",
       "body": {
        "mode": "raw",
        "raw": "{{putBody}}"
@@ -1046,9 +1003,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
      },
      "event": [
       {
@@ -1080,9 +1035,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}",
       "body": {
        "mode": "raw",
        "raw": "{{putBody}}"
@@ -1131,9 +1084,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
      },
      "event": [
       {
@@ -1171,9 +1122,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
       "auth": {
        "type": "noauth"
       },
@@ -1212,9 +1161,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
       "body": {
        "mode": "raw",
        "raw": "{\n \"responseDeadlineHours\": 1\n}"
@@ -1251,9 +1198,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
       "body": {
        "mode": "raw",
        "raw": "{\n \"responseDeadlineHours\": 100\n}"
@@ -1289,9 +1234,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{plainDecisionId}}/expedited-round"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{plainDecisionId}}/expedited-round",
       "body": {
        "mode": "raw",
        "raw": "{\n \"responseDeadlineHours\": 24\n}"
@@ -1327,9 +1270,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/expedited-round",
       "body": {
        "mode": "raw",
        "raw": "{\n \"responseDeadlineHours\": 24\n}"
@@ -1374,9 +1315,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
      },
      "event": [
       {
@@ -1410,9 +1349,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency/reported"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{decisionId}}/urgency/reported",
       "body": {
        "mode": "raw",
        "raw": "{}"
@@ -1448,9 +1385,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
      },
      "event": [
       {
@@ -1482,9 +1417,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{plainDecisionId}}/urgency/reported"
-      },
+      "url": "{{baseUrl}}/index.php/apps/decidiq/api/decisions/{{plainDecisionId}}/urgency/reported",
       "body": {
        "mode": "raw",
        "raw": "{}"
@@ -1520,9 +1453,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item"
-      },
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item",
       "body": {
        "mode": "raw",
        "raw": "{\n \"title\": \"Information letter {{runTag}}\",\n \"typeFields\": {\n  \"reportsOnDecision\": \"{{plainDecisionId}}\"\n }\n}"
@@ -1559,9 +1490,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
      },
      "event": [
       {
@@ -1598,9 +1527,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item/{{letterItemId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item/{{letterItemId}}"
      },
      "event": [
       {
@@ -1632,9 +1559,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/voting-round/{{roundId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/voting-round/{{roundId}}"
      },
      "event": [
       {
@@ -1666,9 +1591,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item/{{agendaItemId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/agenda-item/{{agendaItemId}}"
      },
      "event": [
       {
@@ -1700,9 +1623,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage/{{ratifyingStageId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage/{{ratifyingStageId}}"
      },
      "event": [
       {
@@ -1734,9 +1655,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage/{{stageId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-stage/{{stageId}}"
      },
      "event": [
       {
@@ -1768,9 +1687,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{decisionId}}"
      },
      "event": [
       {
@@ -1802,9 +1719,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{otherDecisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{otherDecisionId}}"
      },
      "event": [
       {
@@ -1836,9 +1751,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/{{plainDecisionId}}"
      },
      "event": [
       {
@@ -1870,9 +1783,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{meetingId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{meetingId}}"
      },
      "event": [
       {
@@ -1904,9 +1815,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{otherMeetingId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{otherMeetingId}}"
      },
      "event": [
       {
@@ -1938,9 +1847,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{ratifyingMeetingId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/meeting/{{ratifyingMeetingId}}"
      },
      "event": [
       {
@@ -1972,9 +1879,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant/{{chairId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant/{{chairId}}"
      },
      "event": [
       {
@@ -2006,9 +1911,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant/{{otherChairId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participant/{{otherChairId}}"
      },
      "event": [
       {
@@ -2040,9 +1943,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{boardId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{boardId}}"
      },
      "event": [
       {
@@ -2074,9 +1975,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{ratifyingBodyId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/governance-body/{{ratifyingBodyId}}"
      },
      "event": [
       {
@@ -2108,9 +2007,7 @@
         "value": "true"
        }
       ],
-      "url": {
-       "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-template/{{templateId}}"
-      }
+      "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision-template/{{templateId}}"
      },
      "event": [
       {

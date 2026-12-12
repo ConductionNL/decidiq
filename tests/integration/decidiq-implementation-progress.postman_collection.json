@@ -22,9 +22,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -82,9 +80,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -136,9 +132,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -190,9 +184,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -248,9 +240,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{ipSecretaryUser}}/groups?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{ipSecretaryUser}}/groups?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -306,9 +296,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision",
             "auth": {
               "type": "basic",
               "basic": [
@@ -363,9 +351,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision",
             "auth": {
               "type": "basic",
               "basic": [
@@ -420,9 +406,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update",
             "auth": {
               "type": "basic",
               "basic": [
@@ -477,9 +461,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision",
             "auth": {
               "type": "basic",
               "basic": [
@@ -534,9 +516,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update",
             "auth": {
               "type": "basic",
               "basic": [
@@ -591,9 +571,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{reportedId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{reportedId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -639,9 +617,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/cron.php"
-            },
+            "url": "{{baseUrl}}/cron.php",
             "auth": {
               "type": "noauth"
             }
@@ -673,9 +649,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -743,9 +717,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update/{{recentUpdateId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update/{{recentUpdateId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -792,9 +764,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update/{{completedUpdateId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/implementation-update/{{completedUpdateId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -841,9 +811,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{silentId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{silentId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -890,9 +858,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{reportedId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{reportedId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -939,9 +905,7 @@
                 "value": "true"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{completedId}}"
-            },
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/decision/{{completedId}}",
             "auth": {
               "type": "basic",
               "basic": [
@@ -984,9 +948,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{ipSecretaryUser}}?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{ipSecretaryUser}}?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1029,9 +991,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json"
-            },
+            "url": "{{baseUrl}}/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/core/backgroundjobs_mode?format=json",
             "auth": {
               "type": "basic",
               "basic": [
@@ -1073,6 +1033,9 @@
     }
   ],
   "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminUser", "value": "admin" },
+    { "key": "adminPass", "value": "admin" },
     {
       "key": "runTag",
       "value": ""
