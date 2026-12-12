@@ -98,6 +98,36 @@ class ApiController extends CorsJsonController {
 	];
 
 	/**
+	 * Per resource: the query parameters it filters on (REQ-API-002), mapped
+	 * to the schema property they narrow.
+	 *
+	 * An allowlist: any other query parameter is ignored, so a caller can
+	 * never widen or replace the register, schema or decisionType narrowing.
+	 * A property listed in RANGE_FILTERS takes `[gte]` / `[lte]` bounds; every
+	 * other one takes one plain value.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private const RESOURCE_FILTERS = [
+		'governance-bodies' => ['domain' => 'domain', 'bodyType' => 'bodyType'],
+		'persons' => ['email' => 'email'],
+		'memberships' => ['role' => 'role', 'party' => 'party'],
+		'meetings' => ['lifecycle' => 'lifecycle', 'meetingType' => 'meetingType', 'scheduledDate' => 'scheduledDate'],
+		'motions' => ['lifecycle' => 'lifecycle', 'motionType' => 'motionType'],
+		'voting-rounds' => ['result' => 'result'],
+		'votes' => ['votingRoundId' => 'votingRound'],
+		'agenda-items' => ['itemType' => 'itemType'],
+		'minutes' => ['lifecycle' => 'lifecycle'],
+	];
+
+	/**
+	 * Filter parameters that take a date range instead of a single value.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RANGE_FILTERS = ['scheduledDate'];
+
+	/**
 	 * REST resource slugs this API accepts WRITES for.
 	 *
 	 * An allowlist rather than a denylist: a new entry in `RESOURCE_MAP` is
@@ -186,6 +216,14 @@ class ApiController extends CorsJsonController {
 			return $this->errorResponse(message: 'Invalid pagination parameters', status: Http::STATUS_BAD_REQUEST);
 		}
 
+		$fieldFilters = $this->requestedFilters(resource: $resource);
+		if (is_string($fieldFilters) === true) {
+			return $this->errorResponse(
+				message: "Invalid value for parameter '".$fieldFilters."'",
+				status: Http::STATUS_BAD_REQUEST
+			);
+		}
+
 		// ObjectService::findAll() takes a single $config array. The previous
 		// named-argument form (register:/schema:/params:) threw "Unknown named
 		// parameter" — and `params:` was never a real key at all — so every list
@@ -196,7 +234,7 @@ class ApiController extends CorsJsonController {
 			$offset = (($page - 1) * $limit);
 			$results = $objectService->findAll(
 				[
-					'filters' => $this->listFilters(resource: $resource, schema: $schema),
+					'filters' => array_merge($fieldFilters, $this->listFilters(resource: $resource, schema: $schema)),
 					'limit' => $limit,
 					'offset' => $offset,
 				]
@@ -235,6 +273,85 @@ class ApiController extends CorsJsonController {
 	private function validPage(int $page, int $limit): bool {
 		return $limit <= 100 && $limit >= 1 && $page >= 1;
 	}//end validPage()
+
+	/**
+	 * The property filters the request asks for, or the name of the first
+	 * parameter whose value is malformed.
+	 *
+	 * A plain filter takes one non-empty string. A range filter takes an
+	 * array of `gte` and/or `lte` bounds, each a date (YYYY-MM-DD) or an
+	 * ISO 8601 date-time; any other shape is malformed.
+	 *
+	 * @param string $resource The API resource.
+	 *
+	 * @return array<string, mixed>|string The filters, or the bad parameter's name.
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-api-002
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-api-003
+	 */
+	private function requestedFilters(string $resource): array|string {
+		$filters = [];
+		foreach ((self::RESOURCE_FILTERS[$resource] ?? []) as $param => $property) {
+			$value = $this->request->getParam(key: $param);
+			if ($value === null) {
+				continue;
+			}
+
+			if (in_array($param, self::RANGE_FILTERS, true) === true) {
+				$range = $this->dateRange(value: $value);
+				if ($range === null) {
+					return $param;
+				}
+
+				$filters[$property] = $range;
+				continue;
+			}
+
+			if (is_string($value) === false || trim($value) === '') {
+				return $param;
+			}
+
+			$filters[$property] = $value;
+		}//end foreach
+
+		return $filters;
+	}//end requestedFilters()
+
+	/**
+	 * A validated `[gte]` / `[lte]` date range, or null when malformed.
+	 *
+	 * @param mixed $value The raw query value (PHP parses `x[gte]=` into an array).
+	 *
+	 * @return array<string, string>|null
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-api-002
+	 */
+	private function dateRange(mixed $value): ?array {
+		if (is_array($value) === false || $value === []) {
+			return null;
+		}
+
+		$range = [];
+		foreach ($value as $operator => $bound) {
+			if (in_array($operator, ['gte', 'lte'], true) === false
+				|| is_string($bound) === false
+				|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
+				|| checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4)) === false
+			) {
+				return null;
+			}
+
+			// A date-only upper bound includes that whole day: a meeting at
+			// 19:30 on the 30th is "within June" (spec: Date range filter).
+			if ($operator === 'lte' && strlen($bound) === 10) {
+				$bound .= 'T23:59:59';
+			}
+
+			$range[$operator] = $bound;
+		}
+
+		return $range;
+	}//end dateRange()
 
 	/**
 	 * The list filters for a resource.

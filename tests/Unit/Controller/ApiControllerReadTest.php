@@ -331,6 +331,114 @@ class ApiControllerReadTest extends TestCase {
 	}
 
 	/**
+	 * Request params: pagination defaults plus the given query values.
+	 *
+	 * @param array<string, mixed> $query The query values.
+	 *
+	 * @return void
+	 */
+	private function query(array $query): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default=null): mixed => $query[$key] ?? $default
+		);
+	}
+
+	/**
+	 * `/meetings?lifecycle=scheduled&scheduledDate[gte]..[lte]` narrows on both;
+	 * a date-only upper bound covers that whole day, and an unlisted parameter
+	 * cannot replace the schema.
+	 *
+	 * @return void
+	 */
+	public function testIndexMeetingsPassesLifecycleAndDateRange(): void {
+		$this->signIn();
+		$this->query(
+			[
+				'lifecycle' => 'scheduled',
+				'scheduledDate' => ['gte' => '2025-06-01', 'lte' => '2025-06-30'],
+				'schema' => 'participant',
+				'domain' => 'ignored-on-meetings',
+			]
+		);
+		$this->wireObjectService();
+
+		$response = $this->controller()->index(resource: 'meetings');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(
+			[
+				'lifecycle' => 'scheduled',
+				'scheduledDate' => ['gte' => '2025-06-01', 'lte' => '2025-06-30T23:59:59'],
+				'register' => 'decidiq',
+				'schema' => 'meeting',
+			],
+			$this->objectService->findAllConfigs[0]['filters']
+		);
+	}
+
+	/**
+	 * `/votes?votingRoundId=` filters on the votingRound property; `/motions`
+	 * keeps its decisionType whatever the caller sends.
+	 *
+	 * @return void
+	 */
+	public function testIndexMapsParameterToPropertyAndKeepsDecisionType(): void {
+		$this->signIn();
+		$this->query(['votingRoundId' => 'r-1', 'decisionType' => 'amendment', 'motionType' => 'initiative']);
+		$this->container->method('get')->willReturn($this->objectService);
+
+		$this->controller()->index(resource: 'votes');
+		$this->controller()->index(resource: 'motions');
+
+		$this->assertSame(
+			['votingRound' => 'r-1', 'register' => 'decidiq', 'schema' => 'vote'],
+			$this->objectService->findAllConfigs[0]['filters']
+		);
+		$this->assertSame(
+			['motionType' => 'initiative', 'register' => 'decidiq', 'schema' => 'decision', 'decisionType' => 'motion'],
+			$this->objectService->findAllConfigs[1]['filters']
+		);
+	}
+
+	/**
+	 * A malformed filter value is refused 400 naming the parameter (REQ-API-003).
+	 *
+	 * @param string               $resource The resource.
+	 * @param array<string, mixed> $query    The query.
+	 * @param string               $param    The parameter named in the error.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider malformedFilters
+	 */
+	public function testIndexMalformedFilterIs400(string $resource, array $query, string $param): void {
+		$this->signIn();
+		$this->query($query);
+		$this->container->expects($this->never())->method('get');
+
+		$response = $this->controller()->index(resource: $resource);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => "Invalid value for parameter '".$param."'", 'code' => 400], $response->getData());
+	}
+
+	/**
+	 * Filter values that must be refused.
+	 *
+	 * @return array<string, array<int, mixed>>
+	 */
+	public static function malformedFilters(): array {
+		return [
+			'domain as array'        => ['governance-bodies', ['domain' => ['a', 'b']], 'domain'],
+			'empty lifecycle'        => ['meetings', ['lifecycle' => ' '], 'lifecycle'],
+			'date not a range'       => ['meetings', ['scheduledDate' => '2025-06-01'], 'scheduledDate'],
+			'unknown range operator' => ['meetings', ['scheduledDate' => ['gt' => '2025-06-01']], 'scheduledDate'],
+			'impossible date'        => ['meetings', ['scheduledDate' => ['gte' => '2025-02-31']], 'scheduledDate'],
+			'not a date'             => ['meetings', ['scheduledDate' => ['lte' => 'next week']], 'scheduledDate'],
+		];
+	}
+
+	/**
 	 * A non-array list result counts as zero results.
 	 *
 	 * @return void
