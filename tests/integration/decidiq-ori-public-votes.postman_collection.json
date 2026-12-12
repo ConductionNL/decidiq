@@ -244,7 +244,19 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test('an unknown vote id is not found', () => pm.response.to.have.status(404));"
+							"pm.test('an unknown vote id is not found', () => pm.response.to.have.status(404));",
+							"pm.test(\"the body has the recorded shape\", function () {",
+							"    if (pm.response.code !== 404) { return; }",
+							"    const b = pm.response.json();",
+							"    pm.expect(b).to.be.an('object');",
+							"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+							"    pm.expect(b[\"code\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+							"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+							"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+							"});"
 						]
 					}
 				}

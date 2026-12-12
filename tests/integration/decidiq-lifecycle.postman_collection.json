@@ -155,7 +155,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Lifecycle: unknown id is 404 (no 500)', () => pm.response.to.have.status(404));"
+									"pm.test('Lifecycle: unknown id is 404 (no 500)', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -415,7 +422,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Lifecycle: missing action rejected (422)', () => pm.response.to.have.status(422));"
+									"pm.test('Lifecycle: missing action rejected (422)', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -485,7 +499,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Lifecycle: unauthenticated rejected (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Lifecycle: unauthenticated rejected (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -539,7 +560,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Teardown: lifecycle decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('Teardown: lifecycle decision deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
 								]
 							}
 						}

@@ -32902,6 +32902,10 @@
 								"exec": [
 									"pm.test(\"POST /api/participation/consultations/{consultationId}/transition (user) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -32976,6 +32980,10 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -33255,6 +33263,13 @@
 								"exec": [
 									"pm.test(\"POST /api/participation/public/consultations/{consultationId}/reactions (anonymous) answers 404 or 429 (429: the rate limit of an earlier run on the same instance)\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([400, 404, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -33327,6 +33342,13 @@
 								"exec": [
 									"pm.test(\"POST /api/participation/public/consultations/{consultationId}/reactions (user) answers 404 or 429 (429: the rate limit of an earlier run on the same instance)\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([400, 404, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -34443,6 +34465,10 @@
 								"exec": [
 									"pm.test(\"POST /api/participation/budgets/{budgetId}/transition (user) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -34517,6 +34543,10 @@
 									"});",
 									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
 									"    pm.expect(pm.response.code).to.be.below(500);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -36651,6 +36681,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -36716,6 +36755,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}

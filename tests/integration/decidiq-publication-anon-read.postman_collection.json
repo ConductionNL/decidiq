@@ -44,20 +44,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/publication-payload",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "openregister", "api", "objects", "decidiq", "publication-payload" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"publication-payload"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -89,13 +116,30 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications"
+							]
 						}
 					}
 				},
@@ -107,19 +151,49 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Future-dated payload show is 404 (not 403, never confirm existence)', () => pm.response.to.have.status(404));"
+									"pm.test('Future-dated payload show is 404 (not 403, never confirm existence)', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"code\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications/{{payloadId}}",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications", "{{payloadId}}" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications",
+								"{{payloadId}}"
+							]
 						}
 					}
 				}
@@ -146,7 +220,22 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Publish: payload updated to past publicationDate (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+									"pm.test('Publish: payload updated to past publicationDate (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"agendaItems\");",
+									"    pm.expect(b).to.have.property(\"attendance\");",
+									"    pm.expect(b).to.have.property(\"audiences\");",
+									"    pm.expect(b).to.have.property(\"blocks\");",
+									"    pm.expect(b[\"bodyName\"]).to.be.a(\"string\");",
+									"    pm.expect(b).to.have.property(\"content\");",
+									"    pm.expect(b).to.have.property(\"decisionDate\");",
+									"    pm.expect(b).to.have.property(\"depublicationDate\");",
+									"    pm.expect(b).to.have.property(\"documentType\");",
+									"});"
 								]
 							}
 						}
@@ -155,20 +244,48 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/publication-payload/{{payloadId}}",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "openregister", "api", "objects", "decidiq", "publication-payload", "{{payloadId}}" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"publication-payload",
+								"{{payloadId}}"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -206,13 +323,30 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications"
+							]
 						}
 					}
 				},
@@ -233,13 +367,31 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications/{{payloadId}}",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications", "{{payloadId}}" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications",
+								"{{payloadId}}"
+							]
 						}
 					}
 				}
@@ -256,22 +408,53 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Anonymous write to published payload rejected (401)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 405]));"
+									"pm.test('Anonymous write to published payload rejected (401)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 405]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 412) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/openregister/api/objects/decidiq/publication-payload/{{payloadId}}",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "openregister", "api", "objects", "decidiq", "publication-payload", "{{payloadId}}" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"publication-payload",
+								"{{payloadId}}"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -302,7 +485,22 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Withdraw: payload depublicationDate set (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+									"pm.test('Withdraw: payload depublicationDate set (200)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"agendaItems\");",
+									"    pm.expect(b).to.have.property(\"attendance\");",
+									"    pm.expect(b).to.have.property(\"audiences\");",
+									"    pm.expect(b).to.have.property(\"blocks\");",
+									"    pm.expect(b[\"bodyName\"]).to.be.a(\"string\");",
+									"    pm.expect(b).to.have.property(\"content\");",
+									"    pm.expect(b).to.have.property(\"decisionDate\");",
+									"    pm.expect(b[\"depublicationDate\"]).to.be.a(\"string\");",
+									"    pm.expect(b).to.have.property(\"documentType\");",
+									"});"
 								]
 							}
 						}
@@ -311,20 +509,48 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/publication-payload/{{payloadId}}",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "openregister", "api", "objects", "decidiq", "publication-payload", "{{payloadId}}" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"publication-payload",
+								"{{payloadId}}"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -351,13 +577,30 @@
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications"
+							]
 						}
 					}
 				},
@@ -369,19 +612,49 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Withdrawn payload show is 404', () => pm.response.to.have.status(404));"
+									"pm.test('Withdrawn payload show is 404', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"code\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/ori/v1/publications/{{payloadId}}",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "ori", "v1", "publications", "{{payloadId}}" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"ori",
+								"v1",
+								"publications",
+								"{{payloadId}}"
+							]
 						}
 					}
 				}
@@ -398,7 +671,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Teardown: payload deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+									"pm.test('Teardown: payload deleted', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
 								]
 							}
 						}
@@ -407,19 +684,44 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "DELETE",
 						"header": [
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/publication-payload/{{payloadId}}",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "openregister", "api", "objects", "decidiq", "publication-payload", "{{payloadId}}" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"publication-payload",
+								"{{payloadId}}"
+							]
 						}
 					}
 				}
@@ -427,14 +729,41 @@
 		}
 	],
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "payloadId", "value": "" },
-		{ "key": "payloadTag", "value": "" },
-		{ "key": "futurePublicationDate", "value": "" },
-		{ "key": "pastPublicationDate", "value": "" },
-		{ "key": "pastDepublicationDate", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "payloadId",
+			"value": ""
+		},
+		{
+			"key": "payloadTag",
+			"value": ""
+		},
+		{
+			"key": "futurePublicationDate",
+			"value": ""
+		},
+		{
+			"key": "pastPublicationDate",
+			"value": ""
+		},
+		{
+			"key": "pastDepublicationDate",
+			"value": ""
+		}
 	]
 }

@@ -721,7 +721,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('No proxy registration endpoint: 405', () => pm.response.to.have.status(405));"
+									"pm.test('No proxy registration endpoint: 405', () => pm.response.to.have.status(405));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 405) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"});"
 								]
 							}
 						}
@@ -777,7 +781,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Revoke by unrelated participant: 403 (IDOR guard)', () => pm.response.to.have.status(403));"
+									"pm.test('Revoke by unrelated participant: 403 (IDOR guard)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1320,7 +1331,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('certStatus no-auth: 401 (real middleware, not a controller-internal check)', () => pm.response.to.have.status(401));"
+									"pm.test('certStatus no-auth: 401 (real middleware, not a controller-internal check)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1440,7 +1458,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Generate governance report no-auth: 401', () => pm.response.to.have.status(401));"
+									"pm.test('Generate governance report no-auth: 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1554,7 +1579,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Generate regulator export no-auth: 401', () => pm.response.to.have.status(401));"
+									"pm.test('Generate regulator export no-auth: 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}

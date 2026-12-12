@@ -32,20 +32,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "meeting"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"meeting"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -66,22 +93,47 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Series: unauthenticated rejected (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Series: unauthenticated rejected (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/series",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "series"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"series"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -109,20 +161,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/series",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "series"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"series"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -150,20 +229,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/series",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "series"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"series"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -179,7 +285,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Series: unknown meeting rejected (422)', () => pm.response.to.have.status(422));"
+									"pm.test('Series: unknown meeting rejected (422)', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -188,20 +301,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/00000000-0000-4000-8000-000000000000/series",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "00000000-0000-4000-8000-000000000000", "series"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"00000000-0000-4000-8000-000000000000",
+								"series"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -237,20 +377,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/series",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "series"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"series"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -271,22 +438,47 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Package: unauthenticated rejected (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Package: unauthenticated rejected (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
 					],
 					"request": {
-						"auth": { "type": "noauth" },
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/package",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "package"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"package"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -302,7 +494,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Package: unknown meeting rejected (422)', () => pm.response.to.have.status(422));"
+									"pm.test('Package: unknown meeting rejected (422)', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -311,20 +510,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/00000000-0000-4000-8000-000000000000/package",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "00000000-0000-4000-8000-000000000000", "package"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"00000000-0000-4000-8000-000000000000",
+								"package"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -359,20 +585,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{maTemplateMeetingId}}/package",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{maTemplateMeetingId}}", "package"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{maTemplateMeetingId}}",
+								"package"
+							]
 						},
 						"body": {
 							"mode": "raw",
@@ -418,22 +671,52 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "GET",
 						"header": [
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting?series={{maSeriesSlug}}&_limit=100",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "meeting"],
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"meeting"
+							],
 							"query": [
-								{ "key": "series", "value": "{{maSeriesSlug}}" },
-								{ "key": "_limit", "value": "100" }
+								{
+									"key": "series",
+									"value": "{{maSeriesSlug}}"
+								},
+								{
+									"key": "_limit",
+									"value": "100"
+								}
 							]
 						}
 					}
@@ -448,6 +731,10 @@
 								"exec": [
 									"pm.test('Teardown: template meeting deleted (2xx)', () => {",
 									"    pm.expect(pm.response.code).to.be.within(200, 299);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -457,19 +744,44 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "DELETE",
 						"header": [
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{maTemplateMeetingId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "meeting", "{{maTemplateMeetingId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"meeting",
+								"{{maTemplateMeetingId}}"
+							]
 						}
 					}
 				}
@@ -477,11 +789,29 @@
 		}
 	],
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "maTemplateMeetingId", "value": "" },
-		{ "key": "maSeriesSlug", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "maTemplateMeetingId",
+			"value": ""
+		},
+		{
+			"key": "maSeriesSlug",
+			"value": ""
+		}
 	]
 }
