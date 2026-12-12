@@ -296,7 +296,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "approvedAt": "<date>",
@@ -325,7 +325,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "approvedAt": "<date>",
@@ -583,7 +583,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "relations": {
@@ -618,7 +618,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "relations": {
@@ -832,7 +832,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "meeting": {
@@ -864,7 +864,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "meeting": {
@@ -1028,7 +1028,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "meeting": "",
@@ -1058,7 +1058,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "meeting": "",
@@ -1326,7 +1326,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "meeting": "m-1",
@@ -1356,7 +1356,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "meeting": "m-1",
@@ -1991,7 +1991,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "meeting": "m-none",
@@ -2021,7 +2021,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "meeting": "m-none",
@@ -2200,7 +2200,7 @@
             "returns": {
                 "saved": {
                     "title": "Raad",
-                    "version": 2,
+                    "version": 3,
                     "content": "Body",
                     "lifecycle": "approved",
                     "meeting": "m-throws",
@@ -2230,7 +2230,7 @@
                     "saveObject": {
                         "object": {
                             "title": "Raad",
-                            "version": 2,
+                            "version": 3,
                             "content": "Body",
                             "lifecycle": "approved",
                             "meeting": "m-throws",
