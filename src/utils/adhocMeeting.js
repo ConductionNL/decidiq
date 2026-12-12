@@ -262,8 +262,8 @@ async function postJson(url, body) {
  */
 export async function createTalkRoom(meetingId, title, uids) {
 	const link = await postJson(generateUrl(`${talkLinksPath(meetingId)}/new`), {
-		roomName: title,
-		roomType: 2,
+		name: title,
+		type: 2,
 	})
 	const token = roomToken([link?.link || link])
 	for (const uid of token ? uids : []) {
