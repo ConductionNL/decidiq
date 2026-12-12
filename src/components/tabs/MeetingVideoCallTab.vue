@@ -264,9 +264,8 @@ export default {
 				{
 					method: 'POST',
 					body: JSON.stringify({
-						roomName:
-							this.meeting?.title || this.t('decidiq', 'Meeting'),
-						roomType: 2,
+						name: this.meeting?.title || this.t('decidiq', 'Meeting'),
+						type: 2,
 					}),
 				},
 			)
