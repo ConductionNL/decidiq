@@ -345,8 +345,6 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - WHEN he invites a guest or edits the meeting
 - THEN it is refused
 
-@e2e exclude covered by tests/Unit/Service/GuestInvitationServiceTest.php::testSomeoneWhoDidNotOrganiseTheMeetingIsRefused and tests/Unit/RegisterAuthorizationTest.php::testTheOrganiserOfAMeetingKeepsEditingIt; a two-user Playwright run is owed
-
 #### Scenario: A meeting of a governing body takes no guests from outside
 - GIVEN a council meeting whose folder can hold confidential papers
 - WHEN the organiser tries to invite a guest by email
@@ -356,8 +354,6 @@ The Nieuw overleg page (board DcAdhocMeeting, route `/meetings/new`, reached thr
 - GIVEN an ad hoc meeting with a colleague and an invited guest
 - WHEN the organiser opens the participants
 - THEN each row reads Medewerker or Gast, and Gast uitnodigen sits next to Add participant
-
-@e2e exclude covered by tests/vitest/guestInvitation.spec.js (isGuest, the button only on a meeting without a body); a Playwright run is owed
 
 #### Scenario: The organiser sets up a meeting with guests on one page
 - GIVEN Anna opens New ad hoc meeting on the meeting index
