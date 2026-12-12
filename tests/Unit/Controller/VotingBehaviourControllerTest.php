@@ -21,6 +21,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\VotingBehaviourController;
 use OCA\Decidiq\Service\VotingBehaviourService;
+use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\Decidiq\Tests\Unit\Support\FakeSlugResolver;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -245,7 +246,13 @@ class VotingBehaviourControllerTest extends TestCase {
 			// with the code and with no instance the code ran on. The controller
 			// is built here with a migrated instance, so this is now the
 			// assertion that reddens if the resolution is dropped.
-			->with($participantUuid, [], false, 'decidiq', 'participant')
+			->with(...LegacyObjectArgs::with(method: 'find', expected: [
+				'id' => $participantUuid,
+				'_extend' => [],
+				'files' => false,
+				'register' => 'decidiq',
+				'schema' => 'participant',
+			]))
 			->willReturn($this->makeParticipantEntity('user-1'));
 
 		$expectedStats = [
@@ -306,6 +313,28 @@ class VotingBehaviourControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $result->getStatus());
 
 	}//end testGetStatsAdminCanAccessOtherParticipantStats()
+
+	/**
+	 * getStats() answers 400 with the service's message when it refuses an argument.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsInvalidArgumentReturns400(): void {
+		$this->groupManager->method('isAdmin')->with('user-1')->willReturn(true);
+		$this->objectService->method('find')->willReturn(null);
+
+		$this->behaviourService
+			->expects($this->once())
+			->method('getStats')
+			->with(participantId: 'p-9', governanceBodyId: 'gb1')
+			->willThrowException(new \InvalidArgumentException('governanceBodyId is not a body'));
+
+		$result = $this->controller->getStats(participantId: 'p-9', governanceBodyId: 'gb1');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		self::assertSame(['message' => 'governanceBodyId is not a body'], $result->getData());
+
+	}//end testGetStatsInvalidArgumentReturns400()
 
 	/**
 	 * getStats() returns 403 when participant UUID cannot be resolved and caller is not admin.

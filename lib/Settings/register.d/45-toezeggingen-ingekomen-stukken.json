@@ -116,7 +116,7 @@
               "filter": {
                 "lifecycle": [
                   "open",
-                  "in-uitvoering"
+                  "in-execution"
                 ]
               }
             },
@@ -149,7 +149,7 @@
               "filter": {
                 "lifecycle": [
                   "open",
-                  "in-uitvoering"
+                  "in-execution"
                 ]
               }
             },
@@ -184,7 +184,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ]
@@ -261,7 +262,7 @@
             "title": "Afdoening evidence",
             "type": "string",
             "description": "Link or reference to evidence of afdoening (e.g. the raadsbrief). Optional. A plain URL/reference string: not a UID field, so the object stays fully publishable (design D4).",
-            "example": "https://gemeente-voorbeeldingen.nl/raadsbrieven/evaluatie-afvalbeleid-2026.pdf"
+            "example": "https://gemeente-voorbeeldingen.example/raadsbrieven/evaluatie-afvalbeleid-2026.pdf"
           },
           "relatedMotion": {
             "title": "Related motion",
@@ -297,8 +298,8 @@
       "IngekomenStuk": {
         "slug": "ingekomen-stuk",
         "icon": "EmailArrowLeftOutline",
-        "version": "0.1.0",
-        "title": "IngekomenStuk",
+        "version": "0.1.1",
+        "title": "Incoming document",
         "description": "An incoming document registered by the council griffie (letter from a resident or organisation, college submission, petition, invitation): a griffie routing advice per document, placement on the 'Lijst ingekomen stukken' AgendaItem of the next council meeting, bulk council confirmation via the hamerstuk flow, follow-up status tracking, and WOO-aware public publication in which natural-person senders are anonymised. The LIVE object is never public (a sender may be a natural person, WOO/AVG); public exposure runs exclusively through the derived immutable PublicationPayload (design D4/D7). Files attach via the existing Files leaf.",
         "type": "object",
         "x-schema-org": "schema:Message",

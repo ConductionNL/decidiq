@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,11 +28,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for QuorumVerificationService.
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-2.4
  */
 class QuorumVerificationServiceTest extends TestCase {
 
@@ -50,7 +51,11 @@ class QuorumVerificationServiceTest extends TestCase {
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null) use ($meeting): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($meeting): ?ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'meeting' && (string)$id === (string)($meeting['id'] ?? '')) {
 					$entity = $this->createMock(ObjectEntity::class);
 					$entity->method('jsonSerialize')->willReturn($meeting);
@@ -221,5 +226,82 @@ class QuorumVerificationServiceTest extends TestCase {
 		$this->assertTrue($quorum['met']);
 
 	}//end testUnanimousQuorumRule()
+
+	/**
+	 * Members of another board, non-array rows and entity rows are handled;
+	 * an unknown attendance mode counts as absent; a three-quarters rule
+	 * rounds up.
+	 *
+	 * @return void
+	 */
+	public function testMemberRowsAreFilteredAndNormalised(): void {
+		$meeting = [
+			'id' => 'mq',
+			'boardIntegration' => 'b1',
+			'quorumRule' => 'qualified-majority-three-quarters',
+			'attendance' => [
+				'not an entry',
+				['mode' => 'in-person'],
+				['boardMemberKoppeling' => 'p1', 'mode' => 'in-person'],
+				['boardMemberKoppeling' => 'p2', 'mode' => 'teleported'],
+				['boardMemberKoppeling' => 'p3'],
+				['boardMemberKoppeling' => 'p9', 'mode' => 'in-person'],
+			],
+		];
+
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['uuid' => 'p3', 'boardIntegration' => 'b1']);
+		$members = [
+			['id' => 'p1', 'boardIntegration' => 'b1'],
+			['id' => 'p2'],
+			$entity,
+			'garbage',
+			['id' => 'p9', 'boardIntegration' => 'b2'],
+		];
+
+		$report = $this->makeService($meeting, $members)->getAttendanceReport('mq');
+
+		$this->assertSame(3, $report['total']);
+		$this->assertSame(3, $report['threshold']);
+		$this->assertSame(
+			[
+				['boardMemberKoppeling' => 'p1', 'status' => 'in-person'],
+				['boardMemberKoppeling' => 'p2', 'status' => 'absent'],
+				['boardMemberKoppeling' => 'p3', 'status' => 'absent'],
+			],
+			$report['members']
+		);
+		$this->assertFalse($this->makeService($meeting, $members)->computeQuorum('mq')['met']);
+	}//end testMemberRowsAreFilteredAndNormalised()
+
+	/**
+	 * A board without members has a zero threshold and never meets quorum.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBoardHasNoThreshold(): void {
+		$quorum = $this->makeService(['id' => 'me', 'boardIntegration' => 'b1', 'quorumRequired' => 0], [])->computeQuorum('me');
+
+		$this->assertSame(['total' => 0, 'present' => 0, 'threshold' => 0, 'met' => false], $quorum);
+	}//end testAnEmptyBoardHasNoThreshold()
+
+	/**
+	 * A failing read is logged and yields an empty report.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsLogged(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no service'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Decidiq: failed to build attendance report',
+			['meetingId' => 'm1', 'exception' => 'no service']
+		);
+
+		$service = new QuorumVerificationService($container, $logger);
+
+		$this->assertSame([], $service->getAttendanceReport('m1'));
+	}//end testAFailingReadIsLogged()
 
 }//end class

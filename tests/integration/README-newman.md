@@ -11,7 +11,7 @@ not maintained by it.
 **`decidiq-security-flow-e2e.postman_collection.json`** (security-flow-e2e-coverage,
 also run via `run-newman.sh`) covers real-HTTP e2e for the four security-relevant
 endpoint groups that were previously exercised only by PHPUnit tests instantiating
-the controller directly: proxy-vote delegation (register/revoke, including the
+the controller directly: proxy-vote revocation (including the
 board-proxy-vote-authorization-guard IDOR check — unrelated caller → 403), eIDAS
 signing-endpoint reachability + auth posture, and governance-report /
 regulator-export reachability. Full external QES signing-provider round-trip is
@@ -144,3 +144,54 @@ closed}).
 The seeded object UUIDs — `govBodyId`, `participantId`, `meetingId`, `motionId`,
 `sohRoundId`, `fabRoundId`, `decisionId` — are **discovered at runtime** by the
 setup requests, so the suite is not pinned to specific seed UUIDs.
+
+## Route reach: `decidiq-api-read` and `decidiq-api-write-guards` (7 Dec 2026)
+
+Two generated collections call every one of decidiq's 249 own `/api` routes
+(before: 69 of 249 hit by a CI-run collection).
+
+- `decidiq-api-read`: every GET route as admin (status and body shape; a made-up
+  id asserts the 4xx error path), as a non-admin (403 on admin-only routes) and
+  anonymously (401/403 unless the route is public). OPTIONS routes: the CORS
+  preflight.
+- `decidiq-api-write-guards`: every POST, PUT and DELETE route. Anonymous and a
+  non-admin send an empty JSON body and must be refused where the route needs
+  it; the admin call is made only where the route takes an id, with a made-up
+  one, and asserts the error path. No admin write that could succeed is sent.
+- `00 setup` creates the non-admin `newman-reach-user` and app passwords; `99
+  teardown` revokes them. Nothing depends on demo data.
+
+`ApiContractMiddleware::afterException` now answers an unknown OpenRegister
+object (`DoesNotExistException`) on the API with 404 instead of Nextcloud's HTML
+500 page: that took the routes answering 500 to a made-up id from 111 calls to
+34.
+
+The last 34 calls that still answered 500 (part 2, 7 Dec 2026) now take their
+error path, and their admin and non-admin calls are back in the collections:
+
+- `SystemObjectStore::read`, `ProcessTemplateService::get` and
+  `ClosedAgendaItemNumbers::authorizeMeetingRead` answer an unknown id as
+  missing (OpenRegister throws instead of returning null), so the services reach
+  their own 404.
+- The catch-alls in nine controllers and `MinutesResponder` let
+  `DoesNotExistException` through to `ApiContractMiddleware` (404) instead of
+  turning it into a 500 (or a 400).
+- A missing process template is 404 on update and delete (was 409).
+- A broadcast action checks the broadcast exists before the streaming
+  connection: an unknown broadcast is 404, not 409.
+- `POST /api/action-items` for a user without a task calendar answers 409 with
+  what to do, not 500.
+
+No call in `decidiq-api-read` or `decidiq-api-write-guards` answers 500 on a
+clean instance.
+
+## decidiq-api-v1
+
+The public `/api/v1` API and the step-down schedule export:
+
+- **Health** (public) and **decision types**.
+- **The generic resource API**, with governance bodies as its one writable resource: create, read, list and update; the refusals (missing fields, a bodyType outside the list, an empty body, bad paging); an unknown id answers 404; unknown and read-only resources answer 404; the CORS preflights; a non-admin's rename is refused with 403; anonymous callers get 401.
+- **Integration decisions**: raise one, read its outcome, read it through the generic read, and confirm the same id is no motion. Outcome subscriptions are refused for `http://` and loopback callbacks (anti-SSRF), and another user cannot attach a callback or read the outcome.
+- **Step-down export**: the date refusals, an unknown body, and the dated PDF. Without filinq the export answers 503.
+
+The collection seeds its own user, body and decision, and teardown removes them.

@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the recurring meeting series generation engine.
@@ -51,7 +53,11 @@ class MeetingSeriesServiceTest extends TestCase {
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null) use (&$meetings): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null) use (&$meetings): ?ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if (isset($meetings[(string)$id]) === false) {
 					return null;
 				}
@@ -64,7 +70,11 @@ class MeetingSeriesServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ?array $extend = [], string|int|null $register = null, string|int|null $schema = null, ?string $uuid = null) use (&$meetings, &$created): ObjectEntity {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$meetings, &$created): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				if ($uuid === null) {
 					$uuid = 'gen-' . (count($created) + 1);
 					$row = array_merge(['id' => $uuid], $object);
@@ -128,6 +138,23 @@ class MeetingSeriesServiceTest extends TestCase {
 		$this->assertSame('2026-12-23T19:30:00+02:00', $result['dates'][8]);
 
 	}//end testMonthlyExpansionProducesNineInstances()
+
+	/**
+	 * An until date that falls before the day-of-month ends the monthly series in that month.
+	 *
+	 * @return void
+	 */
+	public function testMonthlyExpansionStopsBeforeAnOccurrencePastUntil(): void {
+		$service = $this->makeBareService();
+
+		$result = $service->expandPattern(
+			'2026-04-23T19:30:00+02:00',
+			['frequency' => 'monthly', 'interval' => 1, 'until' => '2026-06-10']
+		);
+
+		$this->assertFalse($result['truncated']);
+		$this->assertSame(['2026-04-23T19:30:00+02:00', '2026-05-23T19:30:00+02:00'], $result['dates']);
+	}//end testMonthlyExpansionStopsBeforeAnOccurrencePastUntil()
 
 	/**
 	 * REQ-MSR-001-S2: exception dates are skipped.

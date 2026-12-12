@@ -30,6 +30,12 @@ export const DEFAULT_MODE = 'gov'
  *
  * @type {Object<string, Object<string, string>>}
  */
+//
+// A key here rewords EVERY string translated under it, not only the menu: the
+// map was keyed on 'Organisation', which also titles an outside organisation's
+// name (an ancillary position's organisation, a speaker's organisation), so
+// that field read Bodies, Board or Teams. Key a menu entry by its own label,
+// never by a generic word a form or column also uses.
 export const MODE_LABELS = {
 	/**
 	 * Government / municipal mode (default).
@@ -44,7 +50,7 @@ export const MODE_LABELS = {
 	 * second schema exists. The duplication was only ever in this string.
 	 */
 	gov: {
-		Organisation: 'Bodies',
+		// The bodies menu entry's canonical label IS 'Bodies'; nothing to reword.
 		// Scaffold — canonical labels fall through to standard l10n:
 		// Meetings    → 'Meetings'    (resolved as 'Vergaderingen' by nl_NL)
 		// Decisions   → 'Decisions'   (resolved as 'Besluiten' by nl_NL)
@@ -57,8 +63,11 @@ export const MODE_LABELS = {
 	 * Bodies = Board, Decisions = Resolutions.
 	 */
 	corp: {
-		Organisation: 'Board',
+		Bodies: 'Board',
 		Decisions: 'Resolutions',
+		// The simple structure words the entry 'Bodies and members'
+		// (src/menu-layout.simple.json). A company has a board, not bodies.
+		'Bodies and members': 'Board and members',
 		// Scaffold:
 		// Meetings    → 'Meetings'
 		// ActionItems → 'Action items'
@@ -71,7 +80,7 @@ export const MODE_LABELS = {
 	 * GovernanceBody with bodyType 'advisory-body', not a sibling concept.
 	 */
 	assoc: {
-		Organisation: 'Bodies',
+		// The bodies menu entry keeps 'Bodies' (Organen).
 		// An audit statement is the generic record; a VvE or vereniging calls
 		// the committee that files it the kascommissie. THIS is where that word
 		// belongs — in the per-mode label map — rather than in the schema name,
@@ -91,7 +100,9 @@ export const MODE_LABELS = {
 	 * Bodies = Teams.
 	 */
 	ops: {
-		Organisation: 'Teams',
+		Bodies: 'Teams',
+		// The simple structure's wording of the same entry, for a team.
+		'Bodies and members': 'Teams and members',
 		// Scaffold:
 		// Meetings    → 'Meetings'
 		// Decisions   → 'Decisions'
@@ -101,10 +112,10 @@ export const MODE_LABELS = {
 
 	/**
 	 * Citizen portal mode.
-	 * No relabeling of Organisation; canonical label used.
+	 * The bodies menu entry reads Organisation.
 	 */
 	citizen: {
-		Organisation: 'Organisation',
+		Bodies: 'Organisation',
 		// Scaffold:
 		// Meetings    → 'Meetings'
 		// Decisions   → 'Decisions'

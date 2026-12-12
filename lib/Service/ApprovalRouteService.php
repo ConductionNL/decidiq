@@ -37,63 +37,66 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/approval-routes/specs/approval-routes/spec.md
- * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
+ * @spec openspec/specs/approval-routes/spec.md
+ * @spec openspec/specs/parafering-route-runtime/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
+use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
- * Instantiates approval routes and advances them.
+ * What a route on a subject reads: its runs on OpenRegister's flow engine, and
+ * the stage rows of routes the retired stage engine ran, kept as history.
  *
- * @spec openspec/changes/approval-routes/specs/approval-routes/spec.md
- * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
+ * The stage engine that advanced those rows was deleted (retire-the-stage-approval-engine
+ * 9.1). Every route is sent as a flow (ApprovalRouteFlowStarter) and acted on
+ * through its step tasks; this class answers whether a subject may be reached,
+ * which routes it waits on, and what its steps are.
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The engine owns every route
- *   rule (REQ-ARE-004 forbids a second engine), so the mandate directory and
- *   the task projector attach here rather than growing a sibling.
+ * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
-class ApprovalRouteService {
+class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	/**
-	 * Actions that COMPLETE the active stage, mapped to the outcome they record.
+	 * Shapes a run's open step tasks as the routes the clearance answer reads.
 	 *
-	 * `returned` is deliberately absent: it does not complete a stage, it
-	 * re-opens an earlier one or concludes the route back to its sender, and
-	 * treating it as a completion is precisely the mistake `rejected` and
-	 * `deferred` invite.
-	 *
-	 * @var array<string, string>
+	 * @var OpenApprovalGuard
 	 */
-	private const COMPLETING_ACTIONS = [
-		'approved' => 'approved',
-		'endorsed' => 'endorsed',
-		'advised' => 'advised',
-		'skipped' => 'skipped',
-	];
+	private readonly OpenApprovalGuard $openGuard;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterObjectStore $store Reads and writes the objects a route is made of.
-	 * @param ApprovalStageGuard $guard The fail-closed gate every action passes through.
-	 * @param ApprovalRouteStepMapper $mapper Pure shaping of steps into stage fields.
-	 * @param ApprovalStageTaskProjector|null $projector Mirrors active stages
-	 *        onto OpenRegister's task surface. Nullable so the engine's rules
-	 *        never depend on the projection: a missing task surface changes
-	 *        where the ask is SEEN, never whether the route advances.
+	 * @param RegisterObjectStore      $store Reads the subject, the route rows and the stage rows.
+	 * @param ApprovalFlowGateway|null $flows Reads the tasks of routes sent as flows; null reads stage rows only.
+	 * @param IL10N|null               $l10n  Translates the refusals; null keeps the English source.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	public function __construct(
 		private readonly RegisterObjectStore $store,
-		private readonly ApprovalStageGuard $guard,
-		private readonly ApprovalRouteStepMapper $mapper,
-		private readonly ?ApprovalStageTaskProjector $projector = null,
+		private readonly ?ApprovalFlowGateway $flows=null,
+		private readonly ?IL10N $l10n=null,
 	) {
+		$this->openGuard = new OpenApprovalGuard();
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Refuse a caller who cannot reach the subject.
@@ -106,16 +109,26 @@ class ApprovalRouteService {
 	 * so OR's register RBAC and multitenancy decide. A user who cannot reach the
 	 * subject gets nothing back, and nothing back is a refusal.
 	 *
+	 * THE SUBJECT MAY BE ANOTHER APP'S OBJECT (REQ-AR-008 holds a route on a
+	 * document). A subject named with its register is read there. Without one,
+	 * decidiq's own register is asked first; when OpenRegister refuses because
+	 * that register does not carry the schema (a dossiq `informatieobject`),
+	 * the subject is read by uuid across every register instead. Both reads
+	 * still run as the acting user, so the check stays an authorisation check.
+	 * A schema decidiq DOES carry whose object is not there is still refused:
+	 * the fallback answers "wrong register", never "not allowed".
+	 *
 	 * @param string $subject The subject's uuid.
 	 * @param string $subjectSchema The subject's schema slug.
+	 * @param string $subjectRegister The subject's register; '' when unknown.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the subject cannot be reached.
 	 *
-	 * @spec openspec/changes/approval-routes/specs/approval-routes/spec.md
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
-	public function assertSubjectAccessible(string $subject, string $subjectSchema): void {
+	public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void {
 		if ($subject === '' || $subjectSchema === '') {
 			throw new RuntimeException('A subject and its schema are required.');
 		}
@@ -124,364 +137,10 @@ class ApprovalRouteService {
 		// applies filters to the object's own JSON properties and its identity
 		// lives in `@self`, so the filter form matches nothing and reads as
 		// "unreachable" for every subject that exists (dossiq#1686's class).
-		if ($this->store->find(schema: $subjectSchema, uuid: $subject) === null) {
-			throw new RuntimeException('This subject cannot be reached, so no route may be started on it.');
+		if ($this->store->findSubject(uuid: $subject, schema: $subjectSchema, register: $subjectRegister) === null) {
+			throw new RuntimeException($this->translate(text: 'This subject cannot be reached, so no route may be started on it.'));
 		}
 	}//end assertSubjectAccessible()
-
-	/**
-	 * Materialise a route's steps as stages against a subject.
-	 *
-	 * Idempotent: a subject that already has stages is left alone, so a repeated
-	 * call cannot give it a second route.
-	 *
-	 * A stage's `sequence` is the step's OWN `order`, not its position: the
-	 * parafering surfaces read the step number and it must mean what the route
-	 * meant, and two steps DECLARING the same order are a parallel group that
-	 * signs side by side. Steps without an order fall back to their position.
-	 *
-	 * @param array<string, mixed> $route The ApprovalRoute object.
-	 * @param string $subject The subject's uuid.
-	 * @param string $subjectSchema The subject's schema.
-	 *
-	 * @return array<int, array<string, mixed>> The stages, existing or created.
-	 *
-	 * @throws RuntimeException When the route declares no usable steps.
-	 *
-	 * @spec openspec/changes/approval-routes/specs/approval-routes/spec.md
-	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
-	 */
-	public function instantiate(array $route, string $subject, string $subjectSchema): array {
-		$existing = $this->stagesFor(subject: $subject);
-		if ($existing !== []) {
-			return $existing;
-		}
-
-		$steps = $this->mapper->orderedSteps(route: $route);
-		if ($steps === []) {
-			throw new RuntimeException('This route declares no steps, so there is nothing to travel.');
-		}
-
-		$routeId = (string)($route['id'] ?? ($route['@self']['id'] ?? ''));
-		$firstSequence = $this->mapper->sequenceOf(step: $steps[0], index: 0);
-
-		$created = [];
-		foreach ($steps as $index => $step) {
-			$sequence = $this->mapper->sequenceOf(step: $step, index: $index);
-			$created[] = $this->store->save(
-				schema: 'decision-stage',
-				object: [
-					'sequence' => $sequence,
-					'stageType' => (string)$step['stageType'],
-					// Every stage in the FIRST parallel group is active
-					// immediately. A route whose every stage is pending is
-					// indistinguishable from one nobody has started, and
-					// nothing would ever start it.
-					'status' => $this->mapper->initialStatus(sequence: $sequence, firstSequence: $firstSequence),
-					'decisionMakerType' => $this->mapper->decisionMakerType(step: $step),
-					// Derived when the step carries none: the schema REQUIRES a
-					// label, an empty string stores as NULL, and a NULL label
-					// 400s the patch that records the FIRST sign-off — after
-					// the action row was already appended. Cross-app routes
-					// (dossiq) never carry step labels, so they always hit it.
-					'label' => $this->mapper->labelOf(step: $step, sequence: $sequence),
-					'mandatory' => (bool)($step['mandatory'] ?? true),
-					'decision' => $subject,
-					'assignedPerson' => $this->mapper->assignedPerson(step: $step),
-					'assignedBody' => $this->mapper->assignedBody(step: $step),
-					'note' => $subjectSchema,
-					'route' => $routeId,
-				],
-			);
-		}
-
-		$this->projectTasks(subject: $subject);
-
-		return $created;
-	}//end instantiate()
-
-	/**
-	 * Record an action and advance the route.
-	 *
-	 * THE STAGE WRITE COMES FIRST, the action row after. The old order appended
-	 * the action and THEN patched the stage, so a stage write that failed left
-	 * an orphan action row claiming a sign-off the route never took — and the
-	 * signer's retry appended another. With this order a failed stage write
-	 * throws before any action row exists, so the retry starts clean. The
-	 * inverse gap (stage advanced, action append failed) surfaces loudly: the
-	 * caller gets the throw, and a retry is refused by the guard because the
-	 * next stage names a different actor.
-	 *
-	 * @param array<string, mixed> $action The action: subject, step, actor, action, and optional fields.
-	 *
-	 * @return array<string, mixed> The recorded action.
-	 *
-	 * @throws RuntimeException When the action is refused.
-	 *
-	 * @spec openspec/changes/approval-routes/specs/approval-routes/spec.md
-	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
-	 */
-	public function record(array $action): array {
-		$subject = (string)($action['subject'] ?? '');
-		$actor = (string)($action['actor'] ?? '');
-		$verb = (string)($action['action'] ?? '');
-		if ($subject === '' || $actor === '' || $verb === '') {
-			throw new RuntimeException('An action needs a subject, an actor and a verb.');
-		}
-
-		$stages = $this->stagesFor(subject: $subject);
-		$actives = $this->activeStages(stages: $stages);
-		if ($actives === []) {
-			throw new RuntimeException('This subject has no active stage; there is nothing to act on.');
-		}
-
-		$active = $this->guard->stageForAction(actives: $actives, action: $action);
-
-		if ($verb === 'returned') {
-			$this->guard->assertRequiredFields(verb: $verb, action: $action);
-			// Validated BEFORE any write: a refused return must leave no
-			// action row, the same promise every other refusal keeps.
-			$this->guard->assertReturnTargetValid(action: $action, active: $active);
-			$this->applyReturnVerb(action: $action, stages: $stages, active: $active);
-			$recorded = $this->appendAction(action: $action, stage: $active);
-			$this->projectTasks(subject: $subject);
-
-			return $recorded;
-		}
-
-		if (isset(self::COMPLETING_ACTIONS[$verb]) === false) {
-			throw new RuntimeException('Unknown action: ' . $verb);
-		}
-
-		if ($verb === 'skipped' && (bool)($active['mandatory'] ?? true) === true) {
-			throw new RuntimeException('This stage is mandatory and cannot be skipped.');
-		}
-
-		$this->guard->assertVerbFitsStage(stage: $active, verb: $verb);
-		$this->guard->assertRequiredFields(verb: $verb, action: $action);
-
-		$this->completeAndAdvance(stages: $stages, active: $active, verb: $verb);
-		$recorded = $this->appendAction(action: $action, stage: $active);
-		$this->projectTasks(subject: $subject);
-
-		return $recorded;
-	}//end record()
-
-	/**
-	 * Route a `returned` action to its meaning.
-	 *
-	 * Naming a step rewinds the route to it. Naming none concludes the route
-	 * back to its sender: that is what dossiq's terugsturen has always meant —
-	 * the voorstel goes back to the steller, and the approvers after this one
-	 * are never asked.
-	 *
-	 * @param array<string, mixed> $action The returned action.
-	 * @param array<int, array<string, mixed>> $stages All stages, in order.
-	 * @param array<string, mixed> $active The addressed active stage.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
-	 */
-	private function applyReturnVerb(array $action, array $stages, array $active): void {
-		$target = (int)($action['returnToStep'] ?? 0);
-		if ($target > 0) {
-			$this->applyReturn(action: $action, stages: $stages, active: $active);
-
-			return;
-		}
-
-		$this->applyTerminalReturn(stages: $stages, active: $active);
-	}//end applyReturnVerb()
-
-	/**
-	 * Conclude the route back to its sender.
-	 *
-	 * The addressed stage records the `returned` outcome. Every OTHER stage
-	 * that is still active or pending goes back to `pending` with its outcome
-	 * cleared — never `skipped`, because nobody chose to skip it; the route
-	 * simply ended before it. No stage is left active, which is the engine's
-	 * own definition of a concluded route, and `finalOutcomeOf` then reads
-	 * `returned` off the last decided stage.
-	 *
-	 * @param array<int, array<string, mixed>> $stages All stages, in order.
-	 * @param array<string, mixed> $active The stage whose actor returned it.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
-	 */
-	private function applyTerminalReturn(array $stages, array $active): void {
-		$this->store->patch(
-			schema: 'decision-stage',
-			data: [
-				'status' => 'decided',
-				'outcome' => 'returned',
-				'decidedAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
-			],
-			uuid: (string)$active['id'],
-		);
-
-		foreach ($stages as $stage) {
-			if ((string)$stage['id'] === (string)$active['id']) {
-				continue;
-			}
-
-			$status = (string)($stage['status'] ?? '');
-			if ($status !== 'active' && $status !== 'pending') {
-				continue;
-			}
-
-			$this->store->patch(
-				schema: 'decision-stage',
-				data: ['status' => 'pending', 'outcome' => null, 'decidedAt' => null],
-				uuid: (string)$stage['id'],
-			);
-		}
-	}//end applyTerminalReturn()
-
-	/**
-	 * Complete the addressed stage and make the next group active.
-	 *
-	 * A PARALLEL group advances only when its last live member completes: a
-	 * group with a sibling still active stays where it is. When no later stage
-	 * remains the route is finished, and NO stage is left active — a completed
-	 * route that still shows an active stage would keep inviting actions on a
-	 * decision already taken.
-	 *
-	 * @param array<int, array<string, mixed>> $stages All stages, in order.
-	 * @param array<string, mixed> $active The addressed stage.
-	 * @param string $verb The action verb.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/parafering-route-runtime/specs/parafering-route-runtime/spec.md
-	 */
-	private function completeAndAdvance(array $stages, array $active, string $verb): void {
-		$status = 'decided';
-		if ($verb === 'skipped') {
-			$status = 'skipped';
-		}
-
-		$this->store->patch(
-			schema: 'decision-stage',
-			data: [
-				'status' => $status,
-				'outcome' => self::COMPLETING_ACTIONS[$verb],
-				'decidedAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
-			],
-			uuid: (string)$active['id'],
-		);
-
-		$sequence = (int)$active['sequence'];
-		if ($this->groupStillSigning(stages: $stages, active: $active) === true) {
-			// A parallel sibling is still signing; the group is not done.
-			return;
-		}
-
-		$nextSequence = $this->nextPendingSequence(stages: $stages, after: $sequence);
-		if ($nextSequence === null) {
-			return;
-		}
-
-		foreach ($stages as $stage) {
-			if ((int)$stage['sequence'] === $nextSequence && (string)($stage['status'] ?? '') === 'pending') {
-				$this->store->patch(schema: 'decision-stage', data: ['status' => 'active'], uuid: (string)$stage['id']);
-			}
-		}
-	}//end completeAndAdvance()
-
-	/**
-	 * Whether the addressed stage's parallel group still has a live signer.
-	 *
-	 * @param array<int, array<string, mixed>> $stages All stages, in order.
-	 * @param array<string, mixed> $active The addressed stage.
-	 *
-	 * @return boolean True when a sibling at the same sequence is still active.
-	 */
-	private function groupStillSigning(array $stages, array $active): bool {
-		$sequence = (int)$active['sequence'];
-		foreach ($stages as $stage) {
-			$sibling = ((int)$stage['sequence'] === $sequence && (string)$stage['id'] !== (string)$active['id']);
-			if ($sibling === true && (string)($stage['status'] ?? '') === 'active') {
-				return true;
-			}
-		}
-
-		return false;
-	}//end groupStillSigning()
-
-	/**
-	 * Re-open an earlier stage and reset everything after it.
-	 *
-	 * The outcomes of the reset stages are CLEARED, because a stage that is
-	 * pending again while still showing an outcome reads as decided to every
-	 * consumer that looks at the outcome rather than the status.
-	 *
-	 * The ApprovalActions are NOT touched. They are what happened; the stages
-	 * are where the route is.
-	 *
-	 * @param array<string, mixed> $action The returned action.
-	 * @param array<int, array<string, mixed>> $stages All stages, in order.
-	 * @param array<string, mixed> $active The active stage.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the target step is not before the active one.
-	 */
-	private function applyReturn(array $action, array $stages, array $active): void {
-		$target = (int)($action['returnToStep'] ?? 0);
-		$activeSequence = (int)$active['sequence'];
-		if ($target < 1 || $target >= $activeSequence) {
-			throw new RuntimeException('A return must name a step BEFORE the active one.');
-		}
-
-		foreach ($stages as $stage) {
-			$sequence = (int)$stage['sequence'];
-			if ($sequence < $target) {
-				continue;
-			}
-
-			$status = 'pending';
-			if ($sequence === $target) {
-				$status = 'active';
-			}
-
-			$this->store->patch(
-				schema: 'decision-stage',
-				data: ['status' => $status, 'outcome' => null, 'decidedAt' => null],
-				uuid: (string)$stage['id'],
-			);
-		}
-	}//end applyReturn()
-
-	/**
-	 * Append the action as a new object.
-	 *
-	 * @param array<string, mixed> $action The action.
-	 * @param array<string, mixed> $stage The active stage.
-	 *
-	 * @return array<string, mixed> The stored action.
-	 */
-	private function appendAction(array $action, array $stage): array {
-		return $this->store->save(
-			schema: 'approval-action',
-			object: [
-				'subject' => (string)$action['subject'],
-				'subjectSchema' => (string)($action['subjectSchema'] ?? ''),
-				'step' => (int)($action['step'] ?? $stage['sequence']),
-				'actor' => (string)$action['actor'],
-				'actorType' => (string)($action['actorType'] ?? 'user'),
-				'onBehalfOf' => (string)($action['onBehalfOf'] ?? ''),
-				'mandate' => (string)($action['mandate'] ?? ''),
-				'action' => (string)$action['action'],
-				'returnToStep' => ($action['returnToStep'] ?? null),
-				'comment' => (string)($action['comment'] ?? ''),
-				'advice' => (string)($action['advice'] ?? ''),
-				'recordedAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
-			],
-		);
-	}//end appendAction()
 
 	/**
 	 * The subject's stages, ordered by sequence.
@@ -495,7 +154,7 @@ class ApprovalRouteService {
 	 *
 	 * @return array<int, array<string, mixed>> The stages.
 	 *
-	 * @spec openspec/changes/approval-route-events/specs/approval-route-events/spec.md
+	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
 	public function stagesFor(string $subject): array {
 		$rows = $this->store->findAll(schema: 'decision-stage', filters: ['decision' => $subject]);
@@ -505,53 +164,96 @@ class ApprovalRouteService {
 	}//end stagesFor()
 
 	/**
-	 * Every active stage — one ordinarily, several in a parallel group.
+	 * The routes on a subject, each with the steps it still waits on, shaped for the clearance question.
 	 *
-	 * @param array<int, array<string, mixed>> $stages The stages.
-	 *
-	 * @return array<int, array<string, mixed>> The active stages.
-	 */
-	private function activeStages(array $stages): array {
-		$actives = [];
-		foreach ($stages as $stage) {
-			if ((string)($stage['status'] ?? '') === 'active') {
-				$actives[] = $stage;
-			}
-		}
-
-		return $actives;
-	}//end activeStages()
-
-	/**
-	 * The lowest pending sequence after the given one.
-	 *
-	 * @param array<int, array<string, mixed>> $stages The stages.
-	 * @param int $after The sequence to search past.
-	 *
-	 * @return int|null The next sequence, or null when none remains.
-	 */
-	private function nextPendingSequence(array $stages, int $after): ?int {
-		foreach ($stages as $stage) {
-			if ((int)$stage['sequence'] > $after && (string)($stage['status'] ?? '') === 'pending') {
-				return (int)$stage['sequence'];
-			}
-		}
-
-		return null;
-	}//end nextPendingSequence()
-
-	/**
-	 * Mirror the subject's stages onto the task surface, best effort.
-	 *
-	 * The projection changes where an ask is SEEN, never whether the route
-	 * advances, so a missing or failing task surface is logged by the
-	 * projector and swallowed here.
+	 * A route sent as a flow waits on the open steps of its run
+	 * (retire-the-stage-approval-engine 5.2). Stage rows are what the retired
+	 * stage engine left: they still hold a subject that was never sent as a flow,
+	 * since a route somebody started there was never concluded and reading it as
+	 * cleared would let the subject past an approval nobody gave; once the
+	 * subject is sent as a flow, the run answers and the stage rows are history.
+	 * A stage whose `route` is empty is a route in its own right.
 	 *
 	 * @param string $subject The subject uuid.
 	 *
-	 * @return void
+	 * @return array<int, array<string, mixed>> The routes with their waiting steps.
+	 *
+	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private function projectTasks(string $subject): void {
-		$this->projector?->sync(subject: $subject, stages: $this->stagesFor(subject: $subject));
-	}//end projectTasks()
+	public function routesWithStagesFor(string $subject): array {
+		$tasks = [];
+		if ($this->flows !== null) {
+			$tasks = $this->flows->routeTasksOn(subject: $subject);
+		}
+
+		if ($tasks !== []) {
+			$open = array_values(array_filter($tasks, static fn (array $task): bool => ($task['terminal'] ?? false) === false));
+			$routes = [];
+			foreach ($this->openGuard->routesFromOpenTasks(tasks: $open) as $run) {
+				$routes[] = $this->routeWithStages(routeId: $run['id'], stages: $run['stages']);
+			}
+
+			return $routes;
+		}
+
+		$grouped = [];
+		foreach ($this->stagesFor(subject: $subject) as $stage) {
+			$routeId = (string)($stage['route'] ?? '');
+			if (isset($grouped[$routeId]) === false) {
+				$grouped[$routeId] = [];
+			}
+
+			$grouped[$routeId][] = $stage;
+		}
+
+		$routes = [];
+		foreach ($grouped as $routeId => $stages) {
+			$routes[] = $this->routeWithStages(routeId: (string)$routeId, stages: $stages);
+		}
+
+		return $routes;
+	}//end routesWithStagesFor()
+
+	/**
+	 * A subject's route steps, read from its approval runs' tasks.
+	 *
+	 * @param string $subject The subject uuid; the caller has checked it is reachable.
+	 *
+	 * @return list<array<string, mixed>> The steps, oldest run first; none without a flow reader.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function runStepsFor(string $subject): array {
+		if ($this->flows === null) {
+			return [];
+		}
+
+		return $this->openGuard->stepsFromRunTasks(tasks: $this->flows->routeTasksOn(subject: $subject));
+	}//end runStepsFor()
+
+	/**
+	 * One route on a subject, in the shape the clearance question reads.
+	 *
+	 * @param string                           $routeId The route's id; '' for a route held without a template.
+	 * @param array<int, array<string, mixed>> $stages  Its stages, or the open steps of its run.
+	 *
+	 * @return array<string, mixed> The route with `id`, `name`, `required` and `stages`.
+	 */
+	private function routeWithStages(string $routeId, array $stages): array {
+		$route = null;
+		if ($routeId !== '') {
+			$route = $this->store->find(schema: 'approval-route', uuid: $routeId);
+		}
+
+		return [
+			'id' => $routeId,
+			'name' => (string)($route['name'] ?? ''),
+			// Unset reads as required, here as in the clearance service: a
+			// route somebody bothered to start is one somebody is waiting
+			// on, and a route we could not read must not clear a subject.
+			'required' => (($route['required'] ?? true) !== false),
+			'stages' => $stages,
+		];
+	}//end routeWithStages()
 }//end class

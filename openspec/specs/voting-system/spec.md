@@ -17,6 +17,7 @@ The voting system is Decidiq's most critical feature. It supports multiple votin
 ## Data Model
 
 See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md) for the full Vote and VotingRound entity definitions including property tables, Schema.org mappings, and OpenRaadsinformatie alignment.
+
 ## Requirements
 
 ---
@@ -29,7 +30,6 @@ The system MUST support open (public) voting where each participant casts a for,
 
 #### Scenario: Conduct an open vote on an agenda item
 
-@e2e exclude tests/e2e/workflows/voting-quorum-workflow.spec.ts opens, casts and closes rounds over the real API and asserts the exact tally, and VotingServiceTest::testTallyResultsAdopted covers the result; that spec is tagged to meeting-management and decision-management. No test clicks the For, Against and Abstain panel or watches the running tally: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 - GIVEN a meeting with quorum met and an active agenda item of type "decision"
 - WHEN the chair initiates an open vote
@@ -140,6 +140,16 @@ abstentions, T = F+A+B):
 - WHEN the open-round dialog is shown
 - THEN the chair MUST be able to select the vote threshold (simple majority, two-thirds, three-quarters, unanimous), the abstention handling (exclude or count), and the tie-break rule (motion fails, chair decides, revote)
 - AND the defaults MUST be simple majority, abstentions excluded, and motion fails on a tie
+
+#### Scenario: A round opens only on a motion of the meeting whose chair opens it
+
+@e2e exclude needs two meetings with different chairs and a forged request body, which the UI cannot send; covered by PHPUnit (VotingOpenSubjectScopeTest)
+
+- GIVEN a user who is chair or secretary of meeting A and holds no role in meeting B
+- WHEN that user opens a round with `meetingId` A on a motion of meeting B, on an amendment of a motion of meeting B, or on a motion without a meeting
+- THEN the system MUST refuse it with 403 and open no round
+- AND a round with `revoteOfRound` MUST be refused with 403 when the referenced round votes on another motion or amendment than the new round
+- AND the motion's meeting MUST be read from the stored motion (for an amendment, from its parent motion), never from the request
 
 #### Scenario: Abstentions counted toward the base
 
@@ -296,6 +306,35 @@ The voting machinery (tally calculation, atomic tally updates, deadline/phase en
 - **GIVEN** a citizen who has already cast an advisory vote on a proposal
 - **WHEN** they attempt to vote again on the same proposal
 - **THEN** the duplicate is rejected by the same duplicate-detection mechanism used for statutory votes and the tally is unchanged
+
+### Requirement: REQ-VPB-001 A body declares whether its chair votes, and staff never vote
+
+A governance body SHALL carry `chairHasVote` (boolean, default true). A membership role SHALL carry a vote in a body when it is `member`, `vice-chair` or `treasurer`, or when it is `chair` and the body does not set `chairHasVote` to false. The roles `secretary`, `observer` and `guest`, and any unknown role, SHALL never carry a vote. The public voting record list (`memberVotingRecords`) SHALL name only people who hold a voting role in a body that publishes its voting records, and SHALL return no record for anyone else.
+
+#### Scenario: The mayor chairs the council without a vote
+- GIVEN Gemeenteraad Voorbeeld publishes its voting records and sets `chairHasVote` to false
+- AND Anna Burgemeester is its chair and Bram Griffier its secretary
+- WHEN portaliq reads the member list
+- THEN neither Anna Burgemeester nor Bram Griffier is listed, and neither has a record
+
+#### Scenario: A committee chair votes
+- GIVEN Commissie ruimte publishes its voting records and does not set `chairHasVote`
+- WHEN portaliq reads the member list
+- THEN its chair is listed with the subtitle "Chair, Commissie ruimte", and its secretary is not
+
+#### Scenario: Every councillor of the example set shows named votes
+- GIVEN the shipped example set is installed
+- WHEN portaliq reads the record of each voting councillor
+- THEN each record holds one named vote per public round, and the named votes add up to each round's totals
+
+### Requirement: REQ-VPB-002 A dangling reference skips one object, not the whole list
+
+When an object a public vote list walks past refers to an object that does not exist (a decision named by slug, or deleted), decidiq SHALL treat that reference as absent and skip only the object that depends on it.
+
+#### Scenario: A stage names a decision that does not exist
+- GIVEN a closed open round whose stage names the decision `besluit-by-slug`, which does not exist, and Marie voted in it
+- WHEN portaliq reads Marie's record
+- THEN that round is not in her rows, and her other public votes are
 
 ## User Stories
 

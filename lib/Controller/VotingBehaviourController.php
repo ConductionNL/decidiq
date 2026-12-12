@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -24,23 +24,25 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use InvalidArgumentException;
-use OCA\Decidiq\AppInfo\Application;
-use OCA\Decidiq\Service\VotingBehaviourService;
+use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Kernel\Contracts\VotingBehaviourServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
  * Thin controller for voting behaviour API endpoint.
  *
- * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 class VotingBehaviourController extends Controller {
 
@@ -60,30 +62,43 @@ class VotingBehaviourController extends Controller {
 	 * Constructor for VotingBehaviourController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param VotingBehaviourService $behaviourService The voting behaviour service
+	 * @param VotingBehaviourServiceInterface $behaviourService The voting behaviour service
 	 * @param IUserSession $userSession The user session
 	 * @param IGroupManager $groupManager The group manager
 	 * @param ObjectServiceInterface $objectService OpenRegister object service for participant lookup
 	 * @param RegisterSlugResolverInterface $slugResolver Which slug the decidiq register answers to on THIS
-	 *                                                    instance. Not nullable: the only fallback a null would
-	 *                                                    leave is a literal, and both literals are wrong on half
-	 *                                                    the estate.
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
+	 *                         instance. Not nullable: the only fallback a null would
+	 *                         leave is a literal, and both literals are wrong on half
+	 *                         the estate.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly VotingBehaviourService $behaviourService,
+		private readonly VotingBehaviourServiceInterface $behaviourService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterSlugResolverInterface $slugResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * A refusal in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Get voting behaviour statistics for a participant.
@@ -101,7 +116,7 @@ class VotingBehaviourController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
 	#[NoAdminRequired]
 	public function getStats(string $participantId, string $governanceBodyId = ''): JSONResponse {
@@ -110,8 +125,30 @@ class VotingBehaviourController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
+		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
+		if ($governanceBodyId === '') {
+			return new JSONResponse(['message' => 'governanceBodyId required'], Http::STATUS_BAD_REQUEST);
+		}
+
+		return $this->statsResponse(participantId: $participantId, governanceBodyId: $governanceBodyId);
+	}//end getStats()
+
+	/**
+	 * The refusal when the participant register is unavailable or the caller may not
+	 * see this participant's statistics (not theirs and not an admin), else null.
+	 *
+	 * @param string $participantId The participant.
+	 * @param string $uid           The caller.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 */
+	private function accessRefusal(string $participantId, string $uid): ?JSONResponse {
 		// Which slug the participant register carries HERE, resolved once for
 		// the request. An absence is NOT "not your stats": answering 403 for a
 		// register that is not on the instance is exactly the silent recolouring
@@ -124,6 +161,11 @@ class VotingBehaviourController extends Controller {
 		// the analyser: `isResolved()` is DEFINED as `slug !== null`, but psalm
 		// cannot see through the method call, so without it `->slug` stays
 		// `?string` where a `string` is required below.
+		//
+		// Same caveat as `VotingBehaviourService::registerSlug()`, which carries
+		// the measurements: openregister#3582 would make the narrowing real, but
+		// not for a copy taken before the branch, which is what the next line is.
+		// Reorder before deleting the second condition.
 		$slug = $registerSlug->slug;
 		if ($registerSlug->isResolved() === false || $slug === null) {
 			return new JSONResponse(
@@ -142,13 +184,23 @@ class VotingBehaviourController extends Controller {
 		) || $this->groupManager->isAdmin($uid);
 
 		if ($canViewOther === false) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
 		}
 
-		if ($governanceBodyId === '') {
-			return new JSONResponse(['message' => 'governanceBodyId required'], Http::STATUS_BAD_REQUEST);
-		}
+		return null;
+	}//end accessRefusal()
 
+	/**
+	 * The participant's statistics in the body, or the 404/400 the service's errors map to.
+	 *
+	 * @param string $participantId    The participant.
+	 * @param string $governanceBodyId The governance body.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
+	 */
+	private function statsResponse(string $participantId, string $governanceBodyId): JSONResponse {
 		// The service reaches OpenRegister for rounds and votes, so the same
 		// "unknown id throws" contract applies to the governance body. Translate
 		// it to the status the caller is owed instead of letting it surface as
@@ -160,7 +212,7 @@ class VotingBehaviourController extends Controller {
 			);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(
-				['message' => 'Governance body or participant not found.'],
+				['message' => $this->translate(text: 'Governance body or participant not found.')],
 				Http::STATUS_NOT_FOUND
 			);
 		} catch (InvalidArgumentException $e) {
@@ -168,7 +220,7 @@ class VotingBehaviourController extends Controller {
 		}
 
 		return new JSONResponse($stats);
-	}//end getStats()
+	}//end statsResponse()
 
 	/**
 	 * Whether a Nextcloud user owns the given participant record.
@@ -216,13 +268,13 @@ class VotingBehaviourController extends Controller {
 	 * @param string $registerSlug The slug the participant register answers to here,
 	 *                             already resolved by the caller
 	 *
-	 * @spec openspec/changes/p2-motion-and-voting-core-t2/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 *
 	 * @return bool True when the participant belongs to this user
 	 */
 	private function ownsParticipant(string $participantId, string $uid, string $registerSlug): bool {
 		try {
-			$participantEntity = $this->objectService->find($participantId, [], false, $registerSlug, 'participant');
+			$participantEntity = $this->objectService->find($participantId, new ObjectFindOptions(register: $registerSlug, schema: 'participant'));
 		} catch (DoesNotExistException) {
 			return false;
 		}

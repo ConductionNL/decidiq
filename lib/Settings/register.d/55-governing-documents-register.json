@@ -7,9 +7,9 @@
       "GoverningDocument": {
         "slug": "governing-document",
         "icon": "FileDocumentOutline",
-        "version": "0.2.0",
-        "title": "GoverningDocument",
-        "description": "A governing document (Schema.org DigitalDocument, Akoma Ntoso doc work level): an organisation's own constitutive or internal governing document, statuten, huishoudelijk reglement, reglement van orde, directiestatuut, splitsingsakte. Owned by a GovernanceBody, with a geldend → vervallen lifecycle (drafting happens at version level via concept versions, so no document-level draft state). Versions are GoverningDocumentVersie objects (the Akoma Ntoso expression level). BOUNDARY (design): this register owns private-law / internal constitutive documents and carries NO CVDR identifier, NO DROP/STOP delivery, and NO bekendmaking field, public-law regelingen with publication machinery belong to the verordeningenregister capability. CONDITIONAL RULE (enforced save-time by GoverningDocumentConsolidationService, not by a schema constraint): a version may be sealed to in-werking only when its inwerkingtreding is after the latest already-sealed version's, so in-force resolution is deterministic.",
+        "version": "0.2.1",
+        "title": "Governing document",
+        "description": "A governing document (Schema.org DigitalDocument, Akoma Ntoso doc work level): an organisation's own constitutive or internal governing document, statuten, huishoudelijk reglement, reglement van orde, directiestatuut, splitsingsakte. Owned by a GovernanceBody, with a geldend → vervallen lifecycle (drafting happens at version level via concept versions, so no document-level draft state). Versions are GoverningDocumentVersie objects (the Akoma Ntoso expression level). BOUNDARY (design): this register owns an organisation's governing documents and carries NO DROP/STOP delivery and NO bekendmaking field; an external register identifier (such as a CVDR number) may be recorded but nothing is delivered to that register (REQ-GDR-001, amended 28 Nov 2026). CONDITIONAL RULE (enforced save-time by GoverningDocumentConsolidationService, not by a schema constraint): a version may be sealed to in-werking only when its inwerkingtreding is after the latest already-sealed version's, so in-force resolution is deterministic.",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
         "x-openregister": {
@@ -22,7 +22,11 @@
         "x-openregister-lifecycle": {
           "field": "status",
           "initial": "in-force",
+          "createStates": [
+            "in-preparation"
+          ],
           "states": [
+            "in-preparation",
             "in-force",
             "lapsed"
           ],
@@ -31,19 +35,31 @@
           ],
           "transitions": [
             {
+              "from": "in-preparation",
+              "to": "in-force"
+            },
+            {
+              "from": "in-preparation",
+              "to": "lapsed"
+            },
+            {
               "from": "in-force",
               "to": "lapsed"
             }
           ],
-          "_note": "Declarative guarded transition map (ADR-031, REQ-GDR-001). Canonical dialect (keyword 'initial', never 'initialState'/'default'). geldend initial, vervallen terminal; the only transition is geldend → vervallen. Transitions outside this map are rejected by OpenRegister; Decidiq implements no parallel state machine. Drafting is a version-level concern (GoverningDocumentVersie concept state), so there is deliberately no document-level draft/concept state."
+          "_note": "Declarative guarded transition map (ADR-031, REQ-GDR-001). Canonical dialect (keyword 'initial', never 'initialState'/'default'). geldend initial, vervallen terminal; the only transition is geldend → vervallen. Transitions outside this map are rejected by OpenRegister; Decidiq implements no parallel state machine. Drafting is a version-level concern (GoverningDocumentVersie concept state). A document may also start in-preparation (fragment 77, the fold of regulations, defaults status to it), then moves to in-force or lapses; REQ-GDR-001 amended per the coordinator decision of 28 Nov 2026, option (a)."
         },
         "authorization": {
           "read": [
             {
               "group": "public",
               "match": {
-                "isPublic": true
-              }
+                "isPublic": true,
+                "currentEffectiveDate": {
+                  "$lte": "$now"
+                }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ],
@@ -132,8 +148,8 @@
       "GoverningDocumentVersie": {
         "slug": "governing-document-versie",
         "icon": "FileDocumentMultipleOutline",
-        "version": "0.1.0",
-        "title": "GoverningDocumentVersie",
+        "version": "0.1.1",
+        "title": "Governing document version",
         "description": "An immutable version (Akoma Ntoso expression level, mirroring the verordeningenregister RegelingVersie conventions) of a GoverningDocument. Carries the parent document reference, a per-document unique versienummer, the enacting Decision (vastgesteldDoor), inwerkingtreding / vervaldatum, a toelichting, optional notarial-deed metadata (aktedatum, notaris), and the consolidated text attached through OpenRegister's file abstraction (a File leaf, not a schema property). SEAL-ON-EFFECTIVE: when the version transitions to in-werking its versienummer, vastgesteldDoor, inwerkingtreding, notarial-deed metadata, and consolidated-text file reference become immutable, enforced server-side; corrections are made as a NEW version traced to its own rectification Decision, never by editing a sealed version. There is no declarative immutable-after-state dialect key, so the seal is a save-time server guard (imperative, out of declarative scope) keyed on the in-werking lifecycle state. CONDITIONAL TRACE RULE (enforced save-time by GoverningDocumentConsolidationService, not by a schema constraint: a cross-object conditional-required cannot be expressed in JSON Schema without composition keywords, which OR rejects): every version of a document that already has at least one sealed version MUST carry a resolvable vastgesteldDoor; only the first (constitutive/historical) version MAY omit it, in which case notarial-deed metadata or a toelichting documenting its origin SHOULD be recorded. versienummer MUST be a positive integer unique per document (uniqueness enforced save-time). inwerkingtreding MUST be set before the version is sealed to in-werking (activation-time requirement).",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
@@ -229,6 +245,7 @@
           "versionNumber": {
             "title": "Version number",
             "type": "integer",
+            "minimum": 1,
             "facetable": true,
             "description": "Positive integer version number, unique per document (uniqueness enforced save-time, not by a schema constraint). Required.",
             "example": 2

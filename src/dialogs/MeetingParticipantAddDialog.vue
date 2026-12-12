@@ -11,7 +11,7 @@
  @spec openspec/specs/relation-tab-ui/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Add participant')"
 		data-testid="meeting-participant-add-dialog"
 		@closing="$emit('close')">
@@ -31,16 +31,17 @@
 				{{ t('decidiq', 'No more participants available to link.') }}
 			</p>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'MeetingParticipantAddDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** Participants not yet linked to the meeting */
@@ -63,19 +64,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.decidiq-tab__list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.decidiq-tab__empty,
-.decidiq-tab__loading {
-	color: var(--color-text-maxcontrast);
-	margin: 0;
-}
-</style>
+<style scoped src="./personPickerDialog.css"></style>

@@ -4,7 +4,9 @@
 		"description": "Contract + authorization tests for the admin process-template management API (process-config-v1). Admin requests expect 200/201; the non-admin probe and unauthenticated requests expect 403/401. Mirrors the decidiq-lifecycle / decidiq-admin-settings auth model.\n\n@spec openspec/specs/process-configuration/spec.md",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
-	"auth": { "type": "noauth" },
+	"auth": {
+		"type": "noauth"
+	},
 	"event": [
 		{
 			"listen": "prerequest",
@@ -30,12 +32,30 @@
 		}
 	],
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "nonAdminUser", "value": "decidesk-proccfg-nonadmin" },
-		{ "key": "nonAdminPass", "value": "Decidiq-ProcCfg!42x" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "nonAdminUser",
+			"value": "decidesk-proccfg-nonadmin"
+		},
+		{
+			"key": "nonAdminPass",
+			"value": "Decidiq-ProcCfg!42x"
+		}
 	],
 	"item": [
 		{
@@ -45,18 +65,82 @@
 					"name": "Create non-admin probe user",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/x-www-form-urlencoded" } ],
-						"body": { "mode": "urlencoded", "urlencoded": [ { "key": "userid", "value": "{{nonAdminUser}}" }, { "key": "password", "value": "{{nonAdminPass}}" } ] },
-						"url": { "raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json", "host": [ "{{baseUrl}}" ], "path": [ "ocs", "v2.php", "cloud", "users" ], "query": [ { "key": "format", "value": "json" } ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "userid",
+									"value": "{{nonAdminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('Setup: non-admin probe user available', () => {",
-						"    if (pm.response.code === 200) { return; }",
-						"    const sc = pm.response.json()?.ocs?.meta?.statuscode;",
-						"    pm.expect(sc, 'user already exists is acceptable').to.eql(102);",
-						"});"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Setup: non-admin probe user available', () => {",
+									"    if (pm.response.code === 200) { return; }",
+									"    const sc = pm.response.json()?.ocs?.meta?.statuscode;",
+									"    pm.expect(sc, 'user already exists is acceptable').to.eql(102);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -67,17 +151,60 @@
 					"name": "GET process-templates as admin returns the built-in catalogue",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('admin can list templates (200)', () => pm.response.to.have.status(200));",
-						"const body = pm.response.json();",
-						"pm.test('response has a results array', () => pm.expect(body.results).to.be.an('array'));",
-						"const slugs = (body.results || []).map(t => t.slug || (t['@self'] && t['@self'].slug));",
-						"pm.test.skip('the built-in catalogue is not empty', () => pm.expect(slugs.length).to.be.above(0));"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('admin can list templates (200)', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('response has a results array', () => pm.expect(body.results).to.be.an('array'));",
+									"const slugs = (body.results || []).map(t => t.slug || (t['@self'] && t['@self'].slug));",
+									"pm.test.skip('the built-in catalogue is not empty', () => pm.expect(slugs.length).to.be.above(0));"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -88,62 +215,270 @@
 					"name": "POST validate rejects a dangling transition (400-ish payload)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[{\"from\":\"draft\",\"to\":\"ghost\"}]}}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/validate", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates", "validate" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[{\"from\":\"draft\",\"to\":\"ghost\"}]}}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/validate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"validate"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('validate endpoint responds 200 with a verdict', () => pm.response.to.have.status(200));",
-						"const body = pm.response.json();",
-						"pm.test('dangling graph is invalid', () => pm.expect(body.valid).to.eql(false));",
-						"pm.test('error mentions the dangling state', () => pm.expect(JSON.stringify(body.errors)).to.include('ghost'));"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('validate endpoint responds 200 with a verdict', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('dangling graph is invalid', () => pm.expect(body.valid).to.eql(false));",
+									"pm.test('error mentions the dangling state', () => pm.expect(JSON.stringify(body.errors)).to.include('ghost'));"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "POST create rejects an invalid graph (400)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\"name\":\"Newman Invalid\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"},{\"name\":\"orphan\"}],\"transitions\":[]}}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Newman Invalid\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"},{\"name\":\"orphan\"}],\"transitions\":[]}}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('invalid graph create is rejected (400)', () => pm.response.to.have.status(400));"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('invalid graph create is rejected (400)', () => pm.response.to.have.status(400));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "POST create a valid template (201) and store its id",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\"name\":\"Newman Process Template\",\"context\":\"association\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"},{\"name\":\"proposed\"},{\"name\":\"decided\"}],\"transitions\":[{\"from\":\"draft\",\"to\":\"proposed\"},{\"from\":\"proposed\",\"to\":\"decided\"}]},\"votingRule\":{\"voteThreshold\":\"simple-majority\",\"abstentionHandling\":\"exclude\",\"tieBreakRule\":\"rejected\"},\"quorumRequired\":true}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Newman Process Template\",\"context\":\"association\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"},{\"name\":\"proposed\"},{\"name\":\"decided\"}],\"transitions\":[{\"from\":\"draft\",\"to\":\"proposed\"},{\"from\":\"proposed\",\"to\":\"decided\"}]},\"votingRule\":{\"voteThreshold\":\"simple-majority\",\"abstentionHandling\":\"exclude\",\"tieBreakRule\":\"rejected\"},\"quorumRequired\":true}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('valid template created (201)', () => pm.response.to.have.status(201));",
-						"const body = pm.response.json();",
-						"pm.test('created template is not built-in', () => pm.expect(body.builtIn).to.not.eql(true));",
-						"const id = body.id || (body['@self'] && body['@self'].id);",
-						"if (id) { pm.collectionVariables.set('createdTemplateId', id); }"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('valid template created (201)', () => pm.response.to.have.status(201));",
+									"const body = pm.response.json();",
+									"pm.test('created template is not built-in', () => pm.expect(body.builtIn).to.not.eql(true));",
+									"const id = body.id || (body['@self'] && body['@self'].id);",
+									"if (id) { pm.collectionVariables.set('createdTemplateId', id); }"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "DELETE the created template (cleanup, 200)",
 					"request": {
 						"method": "DELETE",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/{{createdTemplateId}}", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates", "{{createdTemplateId}}" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/{{createdTemplateId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"{{createdTemplateId}}"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('created template deletable when an id was captured', () => {",
-						"    if (!pm.collectionVariables.get('createdTemplateId')) { pm.skip(); return; }",
-						"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-						"});"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('created template deletable when an id was captured', () => {",
+									"    if (!pm.collectionVariables.get('createdTemplateId')) { pm.skip(); return; }",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -154,73 +489,314 @@
 					"name": "GET process-templates unauthenticated (401)",
 					"request": {
 						"method": "GET",
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"url": { "raw": "{{noAuthBase}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{noAuthBase}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('unauthenticated list is rejected (401)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('unauthenticated list is rejected (401)', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "Identity guard: the probe requests really run as the non-admin",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"url": { "raw": "{{baseUrl}}/ocs/v2.php/cloud/user?format=json", "host": [ "{{baseUrl}}" ], "path": [ "ocs", "v2.php", "cloud", "user" ], "query": [ { "key": "format", "value": "json" } ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/user?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"user"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
 					},
 					"event": [
-						{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-							"pm.test('identity guard: whoami read succeeded (200)', () => pm.response.to.have.status(200));",
-							"const who = pm.response.json()?.ocs?.data?.id;",
-							"pm.test('identity guard: probe requests act as the non-admin, not admin', () => {",
-							"    pm.expect(who, 'authenticated account id').to.eql(pm.variables.replaceIn('{{nonAdminUser}}'));",
-							"});"
-						] } }
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('identity guard: whoami read succeeded (200)', () => pm.response.to.have.status(200));",
+									"const who = pm.response.json()?.ocs?.data?.id;",
+									"pm.test('identity guard: probe requests act as the non-admin, not admin', () => {",
+									"    pm.expect(who, 'authenticated account id').to.eql(pm.variables.replaceIn('{{nonAdminUser}}'));",
+									"});"
+								]
+							}
+						}
 					]
 				},
 				{
 					"name": "GET process-templates as non-admin (403)",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
 					"event": [
-						{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-							"pm.test('non-admin list is forbidden (403)', () => pm.response.to.have.status(403));"
-						] } }
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('non-admin list is forbidden (403)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
 					]
 				},
 				{
 					"name": "POST create as non-admin (403)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\"name\":\"hacker\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[]}}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"hacker\",\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[]}}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates"
+							]
+						}
 					},
 					"event": [
-						{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-							"pm.test('non-admin create is forbidden (403)', () => pm.response.to.have.status(403));"
-						] } }
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('non-admin create is forbidden (403)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
 					]
 				},
 				{
 					"name": "POST validate as non-admin (403)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
-						"body": { "mode": "raw", "raw": "{\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[]}}" },
-						"url": { "raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/validate", "host": [ "{{baseUrl}}" ], "path": [ "index.php", "apps", "decidiq", "api", "process-templates", "validate" ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"initialState\":\"draft\",\"stateMachine\":{\"states\":[{\"name\":\"draft\"}],\"transitions\":[]}}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/process-templates/validate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"process-templates",
+								"validate"
+							]
+						}
 					},
 					"event": [
-						{ "listen": "test", "script": { "type": "text/javascript", "exec": [
-							"pm.test('non-admin validate is forbidden (403)', () => pm.response.to.have.status(403));"
-						] } }
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('non-admin validate is forbidden (403)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
 					]
 				}
 			]
@@ -232,13 +808,71 @@
 					"name": "Delete non-admin probe user",
 					"request": {
 						"method": "DELETE",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ],
-						"url": { "raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}?format=json", "host": [ "{{baseUrl}}" ], "path": [ "ocs", "v2.php", "cloud", "users", "{{nonAdminUser}}" ], "query": [ { "key": "format", "value": "json" } ] }
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}?format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users",
+								"{{nonAdminUser}}"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
 					},
-					"event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
-						"pm.test('Teardown: probe user removed (or already gone)', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
-					] } } ]
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Teardown: probe user removed (or already gone)', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		}

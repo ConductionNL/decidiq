@@ -1,0 +1,374 @@
+{
+	"_note": "Manual WCAG 2.1 A and AA checks for decidiq, filled in per release by a tester (platform-accessibility-audit-report, plt-22). result is pass, fail, not-applicable or not-tested; an empty result counts as not-tested, never as pass. Record the tester and the date with every result.",
+	"release": "1.2.41-unstable.20261201052207 (development a9e5ce71)",
+	"entries": [
+		{
+			"criterion": "1.1.1",
+			"check": "Every image, icon button and chart has a text alternative that says what it shows or does.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No img in the sampled pages; every visible button, link and tab has a name (accessibility tree); axe image-alt, button-name, svg-img-alt clean on all 12 sampled pages."
+		},
+		{
+			"criterion": "1.2.1",
+			"check": "Every prerecorded audio-only or video-only item, such as a meeting recording without sound, has a transcript or a text alternative.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "decidiq shows no prerecorded audio or video on the sampled pages (0 video, audio, iframe, object). A meeting recording is linked to the streaming provider, not played in decidiq."
+		},
+		{
+			"criterion": "1.2.2",
+			"check": "Every prerecorded video with sound, such as a meeting recording, has captions.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No prerecorded video with sound in decidiq; see 1.2.1."
+		},
+		{
+			"criterion": "1.2.3",
+			"check": "Every prerecorded video has an audio description or a full text alternative.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No prerecorded video in decidiq; see 1.2.1."
+		},
+		{
+			"criterion": "1.3.1",
+			"check": "Headings, lists, tables and form labels are marked up as such, so a screen reader announces the same structure you see.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Landmarks header, nav and main; headings, tables with headers and form labels in the markup. Calendar grid rows and dashboard list items fixed in decidiq#2643. The dashboard, calendar and search pages start at h2, not h1: not a 1.3.1 failure, noted."
+		},
+		{
+			"criterion": "1.3.2",
+			"check": "Read each page with a screen reader: the reading order matches the visual order.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Tab and accessibility-tree order matches the visual order on the dashboard, meeting, decision and minutes pages. Read from the tree, not with a screen reader."
+		},
+		{
+			"criterion": "1.3.3",
+			"check": "No instruction relies only on shape, colour, size, position or sound, such as \"click the green button on the right\".",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No instruction refers to shape, colour, size or position: the English catalogue (4490 strings) was searched for colour and position words; only colour names of a colour picker matched."
+		},
+		{
+			"criterion": "1.4.1",
+			"check": "Colour is never the only way to tell things apart, such as a vote result or a status badge.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Status badges, vote outcomes and stepper states carry text next to their colour; an empty dashboard badge holds no information."
+		},
+		{
+			"criterion": "1.4.2",
+			"check": "Audio that plays by itself for more than three seconds can be paused or muted.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "decidiq plays no audio."
+		},
+		{
+			"criterion": "2.1.1",
+			"check": "Every function works with the keyboard alone: open a meeting, cast a vote, reorder the agenda, fill in a form.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Keyboard only: skip links, navigation, dashboard rows (Enter and Space), cards, tabs, dialogs; the agenda and the signers reorder with Move up and Move down; vote buttons are buttons."
+		},
+		{
+			"criterion": "2.1.2",
+			"check": "Tab into and out of every dialog, menu and editor without getting stuck.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "45 Tab stops through the dashboard without a trap; the Add Decision dialog takes focus and Escape closes it."
+		},
+		{
+			"criterion": "2.1.4",
+			"check": "Any single-key shortcut can be turned off or remapped, or only works while its component has focus.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "decidiq registers no single-key shortcut on the window or the document (source search)."
+		},
+		{
+			"criterion": "2.2.1",
+			"check": "Every time limit, such as a voting round or a session timeout, can be turned off, adjusted or extended.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No time limit ends a user task: voting rounds are closed by the chair, the agenda item timer is informational with Pause and Extend for the chair; the session timeout is Nextcloud own."
+		},
+		{
+			"criterion": "2.2.2",
+			"check": "Moving, blinking or auto-updating content, such as a live agenda or a timer, can be paused, stopped or hidden.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "The live meeting refreshes vote counts and the speaker queue as they happen, which is essential to a live meeting; the agenda item timer can be paused by the chair. Nothing moves or blinks."
+		},
+		{
+			"criterion": "2.3.1",
+			"check": "Nothing flashes more than three times in one second.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No flashing content on any sampled page."
+		},
+		{
+			"criterion": "2.4.1",
+			"check": "A skip link or landmarks let you jump past the navigation to the main content.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Skip to app navigation and Skip to main content on every page; a detail page adds a skip link to its main action."
+		},
+		{
+			"criterion": "2.4.3",
+			"check": "Tab through each page: focus moves in an order that keeps the meaning, and a closed dialog returns focus to what opened it.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Focus moves header, navigation, page header, then content in reading order; closing the Add Decision dialog with Escape returns focus to the Add Decision button."
+		},
+		{
+			"criterion": "2.4.4",
+			"check": "Every link says where it goes, alone or with its sentence, list item or table cell.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No link reads here, more or click; every link names its target."
+		},
+		{
+			"criterion": "2.5.1",
+			"check": "Everything done with a multipoint or path gesture, such as drag to reorder, can also be done with a single tap or click.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Agenda and signer reorder have Move up and Move down; free-hand drawing on a paper is essential to that tool and notes are placed with a single click."
+		},
+		{
+			"criterion": "2.5.2",
+			"check": "An action fires on release, not on press, or can be cancelled by moving away.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Actions fire on click; the only down event starts a free-hand stroke and completes nothing."
+		},
+		{
+			"criterion": "2.5.3",
+			"check": "The accessible name of each control contains its visible label text.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Visible labels are part of the names (vote buttons, cards). The dashboard date chip did not match until nextcloud-vue#2844; decidiq needs the next nextcloud-vue -dev release for it."
+		},
+		{
+			"criterion": "2.5.4",
+			"check": "Nothing works only by shaking or tilting the device.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Nothing in decidiq reacts to device motion."
+		},
+		{
+			"criterion": "3.2.1",
+			"check": "Focusing a control never submits a form, opens a window or moves you elsewhere.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Focusing a control never navigates or submits (Tab pass on every sampled page)."
+		},
+		{
+			"criterion": "3.2.2",
+			"check": "Changing a field or a choice never submits or navigates without warning.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Filters and choices update the list in place; nothing submits or navigates on change."
+		},
+		{
+			"criterion": "3.3.1",
+			"check": "A form error names the field and says what is wrong, in text.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "The create dialog names the missing required fields in text on its submit button (Fill in: Text, Title) and keeps Create disabled until they are filled."
+		},
+		{
+			"criterion": "3.3.2",
+			"check": "Every form field has a visible label or instruction.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Every field has a visible label; optional fields say (optional); checkboxes are named by their visible label through aria-labelledby."
+		},
+		{
+			"criterion": "4.1.2",
+			"check": "Every control, including custom ones like the vote buttons and the agenda reorder, exposes its name, role and state to a screen reader.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Controls expose name, role and state in the accessibility tree; axe ARIA rules clean on all sampled pages with nextcloud-vue development (the relation skeleton fixed in nextcloud-vue#2846)."
+		},
+		{
+			"criterion": "1.2.4",
+			"check": "A live meeting stream offered with sound has live captions.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "decidiq does not stream a meeting itself; the live stream is the streaming provider page, linked from the meeting."
+		},
+		{
+			"criterion": "1.2.5",
+			"check": "Every prerecorded video has an audio description where the picture carries information the sound does not.",
+			"result": "not-applicable",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No prerecorded video in decidiq; see 1.2.1."
+		},
+		{
+			"criterion": "1.3.4",
+			"check": "Every page works in portrait and in landscape.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No orientation lock in the CSS; every sampled page renders in portrait (320 by 640) and landscape (1280 by 900)."
+		},
+		{
+			"criterion": "1.3.5",
+			"check": "Fields asking for the user's own details, such as name and email, carry the matching autocomplete value.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "The only fields asking for the user own details, governance email and urgent phone in the personal settings, carry autocomplete email and tel (added in this pass)."
+		},
+		{
+			"criterion": "1.4.4",
+			"check": "At 200 percent browser zoom all text is readable and no function is lost.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "At 640 CSS pixels wide (200 percent of 1280) every sampled page keeps its text and functions; checked down to 320 as well (1.4.10)."
+		},
+		{
+			"criterion": "1.4.5",
+			"check": "No text is shown as an image, apart from logos.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "No images of text; the sampled pages hold no img elements."
+		},
+		{
+			"criterion": "1.4.10",
+			"check": "At 320 CSS pixels wide (400 percent zoom) each page reads without scrolling in two directions, apart from tables and the agenda grid.",
+			"result": "fail",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "At 320 CSS pixels the pages scroll in one direction only (document width 320), but a detail page title is cut to two lines with an ellipsis, for example a meeting title, so part of it is not shown. Owner: nextcloud-vue (CnDetailPage title clamp). The meeting tab header actions also run past 320 pixels (decidiq-tab__header-actions, owner decidiq)."
+		},
+		{
+			"criterion": "1.4.11",
+			"check": "Borders of fields and buttons, focus rings, icons and chart parts have a contrast of at least 3 to 1.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Field and secondary button borders 4.12 to 1 on white, checkbox 6.12 to 1, focus rings in the theme colour; chart segments in the theme blues against white."
+		},
+		{
+			"criterion": "1.4.12",
+			"check": "With increased line, paragraph, letter and word spacing no text is cut off or overlaps.",
+			"result": "fail",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "With 1.5 line height, 0.12em letter and 0.16em word spacing, the decision stepper labels are cut with an ellipsis (Deliberating, Decision taken; owner nextcloud-vue CnTimelineStages) and the dashboard banner card is cut at its fixed grid height (owner nextcloud-vue CnDashboardPage). Body text stays readable."
+		},
+		{
+			"criterion": "1.4.13",
+			"check": "A tooltip or popover can be dismissed with Escape, can be hovered, and stays until you move away.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Menus and popovers (NcActions) close with Escape and stay open while hovered; tooltips are native title attributes."
+		},
+		{
+			"criterion": "2.4.5",
+			"check": "Each page can be reached in more than one way, such as the navigation and the search.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Each page is reachable from the navigation, the app search page and Nextcloud unified search."
+		},
+		{
+			"criterion": "2.4.6",
+			"check": "Headings and labels say what the section or field is about.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Headings and field labels name their section or field (Proposals per step, Upcoming meetings, Decision date, and so on)."
+		},
+		{
+			"criterion": "2.4.7",
+			"check": "The keyboard focus is always visible.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Every decidiq focus stop shows an outline or ring. Three Nextcloud header buttons showed no outline in the check; owner nextcloud."
+		},
+		{
+			"criterion": "3.1.2",
+			"check": "Text in another language than the page, such as a Dutch motion title on an English page, is marked with its language where it matters.",
+			"result": "fail",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Dutch content (meeting, decision and motion titles from the register) on an English page carries no lang attribute; 0 elements with lang in the sampled content. Owner: decidiq; the register would need to say which language a text is in."
+		},
+		{
+			"criterion": "3.2.3",
+			"check": "The navigation appears in the same place and order on every page.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "The navigation is the same app navigation in the same order on every page."
+		},
+		{
+			"criterion": "3.2.4",
+			"check": "Controls with the same function, such as Save or Delete, have the same name everywhere.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "The same functions carry the same names: Create, Cancel, Edit, Delete, More, Actions."
+		},
+		{
+			"criterion": "3.3.3",
+			"check": "When a correction is known, such as a date format, the error message suggests it.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Dates use the browser date and time inputs, so no format error can occur; the required-field message names the fields."
+		},
+		{
+			"criterion": "3.3.4",
+			"check": "A vote, a signature or a deletion can be reviewed, corrected or confirmed before it is final.",
+			"result": "fail",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "A vote is final on the first click: For, Against and Abstain record it at once and the buttons disappear, with no review, confirmation or correction while the round is open. Deletions do ask for confirmation. Owner: decidiq (VotingRoundPanel)."
+		},
+		{
+			"criterion": "4.1.3",
+			"check": "A saved, queued or failed message is announced by a screen reader without moving focus.",
+			"result": "pass",
+			"tester": "ClaudeCode agent, decidiq app lane (browser pass with Playwright Chromium and the accessibility tree; no human screen reader)",
+			"date": "2026-12-05",
+			"note": "Toasts are aria-live regions; a cast vote, a list action and a roll call announce through role status without moving focus."
+		}
+	]
+}

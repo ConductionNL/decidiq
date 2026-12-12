@@ -10,7 +10,7 @@
  @spec openspec/specs/agenda-management/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Confirm adoption')"
 		data-testid="adopt-consent-dialog"
 		@closing="$emit('close')">
@@ -36,16 +36,17 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'AdoptConsentAgendaDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** Number of consent agenda items that will be adopted */

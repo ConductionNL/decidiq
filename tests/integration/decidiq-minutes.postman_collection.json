@@ -32,15 +32,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -48,8 +65,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "meeting"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"meeting"
+							]
 						}
 					}
 				},
@@ -74,15 +101,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -90,8 +134,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/minutes",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "minutes"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"minutes"
+							]
 						}
 					}
 				}
@@ -129,15 +183,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -145,8 +216,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections"
+							]
 						}
 					}
 				},
@@ -168,15 +249,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -184,8 +282,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections"
+							]
 						}
 					}
 				},
@@ -212,15 +320,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -228,8 +353,19 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections/{{workflowCorrectionId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections", "{{workflowCorrectionId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections",
+								"{{workflowCorrectionId}}"
+							]
 						}
 					}
 				},
@@ -241,7 +377,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Already-resolved correction conflicts (409)', () => pm.response.to.have.status(409));"
+									"pm.test('Already-resolved correction conflicts (409)', () => pm.response.to.have.status(409));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 409) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -250,15 +393,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -266,8 +426,19 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections/{{workflowCorrectionId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections", "{{workflowCorrectionId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections",
+								"{{workflowCorrectionId}}"
+							]
 						}
 					}
 				},
@@ -279,7 +450,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Invalid status rejected (400)', () => pm.response.to.have.status(400));"
+									"pm.test('Invalid status rejected (400)', () => pm.response.to.have.status(400));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -288,15 +466,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "PUT",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -304,8 +499,19 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections/{{workflowCorrectionId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections", "{{workflowCorrectionId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections",
+								"{{workflowCorrectionId}}"
+							]
 						}
 					}
 				}
@@ -322,7 +528,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Reject from draft refused (422) — only review can be rejected', () => pm.response.to.have.status(422));"
+									"pm.test('Reject from draft refused (422) — only review can be rejected', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -331,15 +544,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -347,8 +577,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/reject",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "reject"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"reject"
+							]
 						}
 					}
 				},
@@ -370,20 +610,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/submit-for-approval",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "submit-for-approval"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"submit-for-approval"
+							]
 						}
 					}
 				},
@@ -395,7 +662,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Reject without a comment refused (422)', () => pm.response.to.have.status(422));"
+									"pm.test('Reject without a comment refused (422)', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -404,15 +678,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -420,8 +711,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/reject",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "reject"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"reject"
+							]
 						}
 					}
 				},
@@ -452,15 +753,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -468,8 +786,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/reject",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "reject"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"reject"
+							]
 						}
 					}
 				}
@@ -501,15 +829,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -517,8 +862,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/generate-document",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "generate-document"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"generate-document"
+							]
 						}
 					}
 				},
@@ -548,15 +903,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -564,8 +936,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/generate-document",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "generate-document"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"generate-document"
+							]
 						}
 					}
 				},
@@ -577,7 +959,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Unsupported format refused (422) — no fake ODT', () => pm.response.to.have.status(422));"
+									"pm.test('Unsupported format refused (422) — no fake ODT', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -586,15 +975,32 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -602,8 +1008,18 @@
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/generate-document",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "generate-document"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"generate-document"
+							]
 						}
 					}
 				}
@@ -635,20 +1051,47 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/meetings/{{minutesMeetingId}}/proof-package",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{minutesMeetingId}}", "proof-package"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{minutesMeetingId}}",
+								"proof-package"
+							]
 						}
 					}
 				}
@@ -665,7 +1108,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Unauthenticated correction denied (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Unauthenticated correction denied (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -673,8 +1123,14 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -682,8 +1138,18 @@
 						},
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/corrections",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "corrections"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"corrections"
+							]
 						}
 					}
 				},
@@ -695,7 +1161,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Unauthenticated reject denied (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Unauthenticated reject denied (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -703,8 +1176,14 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -712,8 +1191,18 @@
 						},
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/reject",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "reject"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"reject"
+							]
 						}
 					}
 				},
@@ -725,7 +1214,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Unauthenticated document generation denied (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Unauthenticated document generation denied (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -733,8 +1229,14 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"body": {
 							"mode": "raw",
@@ -742,8 +1244,18 @@
 						},
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/minutes/{{workflowMinutesId}}/generate-document",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "minutes", "{{workflowMinutesId}}", "generate-document"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"minutes",
+								"{{workflowMinutesId}}",
+								"generate-document"
+							]
 						}
 					}
 				},
@@ -755,7 +1267,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Unauthenticated proof package denied (401)', () => pm.response.to.have.status(401));"
+									"pm.test('Unauthenticated proof package denied (401)', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -763,13 +1282,29 @@
 					"request": {
 						"method": "POST",
 						"header": [
-							{ "key": "Content-Type", "value": "application/json" },
-							{ "key": "Accept", "value": "application/json" }
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
 						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/meetings/{{minutesMeetingId}}/proof-package",
-							"host": ["{{noAuthBase}}"],
-							"path": ["index.php", "apps", "decidiq", "api", "meetings", "{{minutesMeetingId}}", "proof-package"]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"meetings",
+								"{{minutesMeetingId}}",
+								"proof-package"
+							]
 						}
 					}
 				}
@@ -786,7 +1321,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Teardown: minutes deleted (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+									"pm.test('Teardown: minutes deleted (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
 								]
 							}
 						}
@@ -795,19 +1334,44 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "DELETE",
 						"header": [
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/minutes/{{workflowMinutesId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "minutes", "{{workflowMinutesId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"minutes",
+								"{{workflowMinutesId}}"
+							]
 						}
 					}
 				},
@@ -819,7 +1383,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Teardown: meeting deleted (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+									"pm.test('Teardown: meeting deleted (2xx)', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
 								]
 							}
 						}
@@ -828,19 +1396,44 @@
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{adminUser}}", "type": "string" },
-								{ "key": "password", "value": "{{adminPass}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
 							]
 						},
 						"method": "DELETE",
 						"header": [
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "OCS-APIRequest", "value": "true" }
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/decidiq/meeting/{{minutesMeetingId}}",
-							"host": ["{{baseUrl}}"],
-							"path": ["index.php", "apps", "openregister", "api", "objects", "decidiq", "meeting", "{{minutesMeetingId}}"]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"decidiq",
+								"meeting",
+								"{{minutesMeetingId}}"
+							]
 						}
 					}
 				}
@@ -848,12 +1441,33 @@
 		}
 	],
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "minutesMeetingId", "value": "" },
-		{ "key": "workflowMinutesId", "value": "" },
-		{ "key": "workflowCorrectionId", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "minutesMeetingId",
+			"value": ""
+		},
+		{
+			"key": "workflowMinutesId",
+			"value": ""
+		},
+		{
+			"key": "workflowCorrectionId",
+			"value": ""
+		}
 	]
 }

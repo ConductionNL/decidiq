@@ -1,0 +1,129 @@
+{
+	"set": "voorbeeldzaken",
+	"$comment": "decidiq's part of the Voorbeeldzaken example set (the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry), for the ministry movie 'working from the mailbox': the demo-sized way a policy note goes from submission to a recorded decision. One approval route, 'Nota: juridisch advies en vaststelling' (subject type decision, the default), with two steps that name their people: Daan Mulder (Juridische Zaken) gives legal advice, then Hans Koster (afdelingshoofd) decides. And one draft decision, 'Nota hoofdlijnen Wet digitale toegang overheid', owned by Wouter Dijkstra and about the Wdto policy note case MVZ-2026-4021 (dossiq's part of this set; looked up by its identifier, so this part installs after dossiq). Two of Wouter's other notes went along the same route before the movie starts, so his start page lists papers in decision-making from the first visit: 'Beleidsnota Informatiehuishouding op orde 2027' (case MVZ-2026-4007) is in the route at its second step, and 'Beleidsnota Actieve openbaarmaking' (case MVZ-2026-4012) came back to him for internal alignment. They are written with their route state, not sent, so they start no run and nobody gets a task or notification for them. In the movie Wouter opens the decision, sends it for approval along the route, Daan approves his step with his advice and Hans approves the decisive step; the route timeline on the decision and on Hans's start page shows the sign-off. The procedure is configuration: another route or other people is another row here, not code. Install with `occ openregister:example-set:install voorbeeldzaken`.",
+	"after": [
+		"dossiq"
+	],
+	"objects": [
+		{
+			"key": "mvz-route-nota-advies-vaststelling",
+			"register": "decidiq",
+			"schema": "approval-route",
+			"data": {
+				"name": "Nota: juridisch advies en vaststelling",
+				"subjectType": "decision",
+				"isDefault": true,
+				"active": true,
+				"description": "De route van een beleidsnota van directie Beleid: Juridische Zaken geeft advies, het afdelingshoofd stelt de nota vast.",
+				"steps": [
+					{
+						"order": 1,
+						"stageType": "advisory",
+						"actorType": "person",
+						"actor": "{{cast:daan.uid}}",
+						"mandatory": true,
+						"label": "Juridisch advies"
+					},
+					{
+						"order": 2,
+						"stageType": "decisive",
+						"actorType": "person",
+						"actor": "{{cast:hans.uid}}",
+						"mandatory": true,
+						"label": "Vaststelling door het afdelingshoofd"
+					}
+				]
+			}
+		},
+		{
+			"key": "mvz-besluit-nota-wdto",
+			"register": "decidiq",
+			"schema": "decision",
+			"owner": "{{cast:wouter.uid}}",
+			"lookups": {
+				"case": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-4021"
+					}
+				}
+			},
+			"data": {
+				"title": "Nota hoofdlijnen Wet digitale toegang overheid",
+				"text": "Versie 3 van de hoofdlijnennota: 24 maanden invoeringstermijn voor gemeenten, 'moet' in artikel 4, tweede lid, en een startbijdrage voor gemeenten die eerder aansluiten. Ter vaststelling, na juridisch advies.",
+				"decisionType": "policy",
+				"lifecycle": "draft",
+				"isPublished": "internal",
+				"securityClassification": "intern",
+				"sourceApp": "dossiq",
+				"subjectRegister": "dossiq",
+				"subjectSchema": "case",
+				"subjectId": "{{lookup:case}}",
+				"subjectLabel": "Nota hoofdlijnen Wdto (MVZ-2026-4021)",
+				"legalBasis": "Wet digitale toegang overheid (wetsvoorstel)"
+			}
+		},
+		{
+			"key": "mvz-besluit-nota-informatiehuishouding",
+			"register": "decidiq",
+			"schema": "decision",
+			"owner": "{{cast:wouter.uid}}",
+			"lookups": {
+				"case": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-4007"
+					}
+				}
+			},
+			"data": {
+				"title": "Beleidsnota Informatiehuishouding op orde 2027",
+				"text": "De nota zet de stappen voor 2027: één archiefplan per directie, e-mail van bewindspersonen en topambtenaren bewaard volgens de Capstone-aanpak en een jaarlijkse meting van de informatiehuishouding. Juridische Zaken heeft geadviseerd; ligt bij het afdelingshoofd ter vaststelling.",
+				"decisionType": "policy",
+				"lifecycle": "draft",
+				"isPublished": "internal",
+				"securityClassification": "intern",
+				"sourceApp": "dossiq",
+				"subjectRegister": "dossiq",
+				"subjectSchema": "case",
+				"subjectId": "{{lookup:case}}",
+				"subjectLabel": "Beleidsnota Informatiehuishouding op orde 2027 (MVZ-2026-4007)",
+				"approvalRoute": "{{object:mvz-route-nota-advies-vaststelling.id}}",
+				"approvalRouteStatus": "running",
+				"approvalCurrentOrder": 2
+			}
+		},
+		{
+			"key": "mvz-besluit-nota-openbaarmaking",
+			"register": "decidiq",
+			"schema": "decision",
+			"owner": "{{cast:wouter.uid}}",
+			"lookups": {
+				"case": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-4012"
+					}
+				}
+			},
+			"data": {
+				"title": "Beleidsnota Actieve openbaarmaking",
+				"text": "Voorstel om de documentcategorieën van artikel 3.3 Woo per kwartaal actief openbaar te maken. Juridische Zaken stuurde de nota terug: eerst afstemmen met Communicatie over de volgorde van publicatie.",
+				"decisionType": "policy",
+				"lifecycle": "draft",
+				"isPublished": "internal",
+				"securityClassification": "intern",
+				"sourceApp": "dossiq",
+				"subjectRegister": "dossiq",
+				"subjectSchema": "case",
+				"subjectId": "{{lookup:case}}",
+				"subjectLabel": "Beleidsnota Actieve openbaarmaking (MVZ-2026-4012)",
+				"approvalRoute": "{{object:mvz-route-nota-advies-vaststelling.id}}",
+				"approvalRouteStatus": "returned"
+			}
+		}
+	]
+}

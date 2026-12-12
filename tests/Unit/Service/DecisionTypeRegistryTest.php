@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Decidiq\Service\DecisionTypeRegistry
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
  */
 class DecisionTypeRegistryTest extends TestCase {
 
@@ -80,7 +80,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	/**
 	 * The stored vocabulary is served as-is, trimmed and de-duplicated.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -95,7 +95,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	 * An absent row falls back to the shipped seed, so a fresh install never
 	 * refuses the whole vocabulary before the seed step has run.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -112,7 +112,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	 * A vocabulary of empty strings and non-strings validates nothing; serving
 	 * it would fail every create closed on a config typo.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -126,7 +126,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	/**
 	 * Malformed entries are dropped without discarding the usable ones.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -140,7 +140,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	/**
 	 * isAllowed() answers from the stored vocabulary, in both directions.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ class DecisionTypeRegistryTest extends TestCase {
 	/**
 	 * isAllowed() matches strictly: no case folding, no partial matches.
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 *
 	 * @return void
 	 */
@@ -169,4 +169,53 @@ class DecisionTypeRegistryTest extends TestCase {
 		self::assertFalse($this->registry->isAllowed(decisionType: ''));
 
 	}//end testIsAllowedMatchesStrictly()
+
+	/**
+	 * A saved list is trimmed, de-duplicated and stored whole.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 */
+	public function testSetTypesStoresTheCleanedList(): void {
+		$this->appConfig->expects(self::once())
+			->method('setValueArray')
+			->with(Application::APP_ID, DecisionTypeRegistry::CONFIG_KEY, ['motion', 'subsidie-besluit']);
+
+		$stored = $this->registry->setTypes(types: [' motion ', 'subsidie-besluit', 'motion', '']);
+
+		self::assertSame(['motion', 'subsidie-besluit'], $stored);
+
+	}//end testSetTypesStoresTheCleanedList()
+
+	/**
+	 * An empty list is refused, because it would read back as the seed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 */
+	public function testSetTypesRefusesAListWithNothingLeft(): void {
+		$this->appConfig->expects(self::never())->method('setValueArray');
+		$this->expectException(\InvalidArgumentException::class);
+
+		$this->registry->setTypes(types: ['', '  ']);
+
+	}//end testSetTypesRefusesAListWithNothingLeft()
+
+	/**
+	 * An entry that is not a slug is refused, and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
+	 */
+	public function testSetTypesRefusesAnEntryThatIsNotASlug(): void {
+		$this->appConfig->expects(self::never())->method('setValueArray');
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('"Subsidie Besluit" is not a valid decision type');
+
+		$this->registry->setTypes(types: ['motion', 'Subsidie Besluit']);
+
+	}//end testSetTypesRefusesAnEntryThatIsNotASlug()
 }//end class

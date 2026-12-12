@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "decidiq demo data",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -146,7 +146,7 @@
         "slug": "action-item",
         "icon": "CheckboxMarkedOutline",
         "version": "0.2.0",
-        "title": "ActionItem",
+        "title": "Action item",
         "description": "A follow-up task from a meeting decision. Backed by CalDAV VTODOs (ADR-002): this schema is a READ-ONLY OpenRegister projection over the user's action-item VTODOs (action-items-vtodo-deck-reconcile). Writes go through the Decidiq action-item endpoints / ActionItemWriter (OpenRegister TaskService), never ObjectService::saveObject.",
         "type": "object",
         "x-openregister": {
@@ -234,7 +234,7 @@
         "slug": "agenda-item",
         "icon": "FormatListNumbered",
         "version": "0.2.0",
-        "title": "AgendaItem",
+        "title": "Agenda item",
         "description": "An item on a meeting agenda with type, time, and ordering",
         "type": "object",
         "x-openregister": {
@@ -319,7 +319,7 @@
         "slug": "board-evaluation",
         "icon": "ChartBoxOutline",
         "version": "0.1.0",
-        "title": "BoardEvaluation",
+        "title": "Board evaluation",
         "description": "One board self-evaluation cycle for a GovernanceBody (board-self-evaluation): anonymous member responses scored per-dimension and overall, materialised as scoreSummary on close, optionally published as an aggregate-only summary (raw responses are never published).",
         "type": "object",
         "x-schema-org": "schema:Action",
@@ -338,7 +338,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ],
@@ -490,8 +491,8 @@
         "slug": "board-proxy",
         "icon": "AccountArrowRightOutline",
         "version": "0.1.0",
-        "title": "BoardProxy",
-        "description": "A proxy (volmacht) granted by one board member to another for a single meeting. This is the row ProxyVoteService writes through /api/proxies and the row the per-holder proxy cap counts; the signed-document side of a volmacht lives on ProxyAuthorization.",
+        "title": "Board proxy",
+        "description": "A proxy (volmacht) granted by one board member to another for a single meeting. Retired: proxy rows now live on ProxyAuthorization (fragment 67), and a proxy granted in a voting round is stored on that round, where the per-holder proxy cap counts it.",
         "type": "object",
         "x-openregister": {
           "schemaType": "custom:BoardProxy",
@@ -587,7 +588,7 @@
         "slug": "budget-proposal",
         "icon": "LightbulbOnOutline",
         "version": "0.1.0",
-        "title": "BudgetProposal",
+        "title": "Budget proposal",
         "description": "A project proposed for funding under a ParticipatoryBudget (p3-citizen-participation).",
         "type": "object",
         "x-openregister": {
@@ -672,7 +673,7 @@
         "slug": "citizen-panel",
         "icon": "AccountGroupOutline",
         "version": "0.1.0",
-        "title": "CitizenPanel",
+        "title": "Citizen panel",
         "description": "A structured citizen advisory group with defined membership, term, and scope (p3-citizen-participation). Modelled as schema:Organization with classification 'citizen-panel' per Popolo.",
         "type": "object",
         "x-schema-org": "schema:Organization",
@@ -756,7 +757,7 @@
         "slug": "citizen-vote",
         "icon": "AccountVoice",
         "version": "0.2.0",
-        "title": "CitizenVote",
+        "title": "Citizen vote",
         "description": "A vote cast by a citizen, either on a motion (citizenVotingAllowed) or: in citizen-participation advisory mode, on a validated BudgetProposal. Distinct from staff Vote entities tied to a VotingRound; advisory citizen tallies are kept strictly separate from statutory VotingRound tallies. Version 0.2.0 added the proposalId field + proposal relation and relaxed motionId from required (a vote targets EITHER a motion OR a proposal).",
         "type": "object",
         "x-openregister": {
@@ -848,7 +849,7 @@
         "slug": "conflict-of-interest",
         "icon": "AlertOctagonOutline",
         "version": "0.2.0",
-        "title": "ConflictOfInterest",
+        "title": "Conflict of interest",
         "description": "A declared or detected conflict-of-interest disclosure per MCCG / governance code",
         "type": "object",
         "x-openregister": {
@@ -962,7 +963,7 @@
         "slug": "consultation-reaction",
         "icon": "CommentTextOutline",
         "version": "0.1.0",
-        "title": "ConsultationReaction",
+        "title": "Consultation reaction",
         "description": "A citizen reaction (idea, feedback) submitted on an open PublicConsultation (citizen-participation). Carries NO contact details or PII: the submitter is identified only by a Nextcloud UID (authenticated) or a pseudonymous token (anonymous). Soft-delete only so rejected reactions remain auditable.",
         "type": "object",
         "x-openregister": {
@@ -981,7 +982,8 @@
                   "$lte": "$now"
                 },
                 "moderationStatus": "approved"
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ]
@@ -1068,7 +1070,7 @@
         "slug": "contact-detail",
         "icon": "CardAccountDetailsOutline",
         "version": "0.1.0",
-        "title": "ContactDetail",
+        "title": "Contact detail",
         "description": "A means of contacting a person or organization. Popolo: ContactDetail. Replaces the single email field on Participant with typed, multi-value contacts.",
         "type": "object",
         "x-openregister": {
@@ -1101,7 +1103,7 @@
             "title": "Value",
             "type": "string",
             "description": "Contact value e.g. email address (Popolo: value)",
-            "example": "f.halsema@amsterdam.nl"
+            "example": "w.doornbos@gemeente.example"
           },
           "label": {
             "title": "Label",
@@ -1257,18 +1259,62 @@
               "en": "Decision repeals an earlier decision: {{title}}"
             }
           },
-          "outcomeEmitted": {
-            "_note": "`in` is not implemented for updated triggers. fieldChangeConditionMatches supports only `changed` and `equals`, and an unknown operator falls through to false — so this rule has never fired. Left declared rather than split into three near-identical rules: the scheduled path gained `in` in ConductionNL/openregister#2794, and bringing the same vocabulary to the updated path is the natural next step (the created-vs-updated-vs-scheduled convergence deferred there). Splitting now would only have to be undone then.",
+          "outcomeDecided": {
+            "_note": "One rule per terminal lifecycle value (decided, enacted, withdrawn): OpenRegister supports only `changed` and `equals` on updated triggers, so the former single `in` rule (outcomeEmitted) never fired (decision-outcome-reaches-the-subscriber, REQ-DCDH-010).",
             "trigger": {
               "type": "updated",
               "condition": {
                 "field": "lifecycle",
-                "operator": "in",
-                "value": [
-                  "decided",
-                  "enacted",
-                  "withdrawn"
-                ]
+                "operator": "equals",
+                "value": "decided"
+              }
+            },
+            "enabled": true,
+            "channels": [
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "object-acl",
+                "permission": "read"
+              }
+            ],
+            "subject": {
+              "nl": "Besluit uitkomst beschikbaar: {{title}}",
+              "en": "Decision outcome available: {{title}}"
+            }
+          },
+          "outcomeEnacted": {
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "lifecycle",
+                "operator": "equals",
+                "value": "enacted"
+              }
+            },
+            "enabled": true,
+            "channels": [
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "object-acl",
+                "permission": "read"
+              }
+            ],
+            "subject": {
+              "nl": "Besluit uitkomst beschikbaar: {{title}}",
+              "en": "Decision outcome available: {{title}}"
+            }
+          },
+          "outcomeWithdrawn": {
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "lifecycle",
+                "operator": "equals",
+                "value": "withdrawn"
               }
             },
             "enabled": true,
@@ -1371,7 +1417,8 @@
               "group": "public",
               "match": {
                 "isPublished": "public"
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ],
@@ -2105,7 +2152,7 @@
         "slug": "decision-stage",
         "icon": "TransitConnectionVariant",
         "version": "0.2.0",
-        "title": "DecisionStage",
+        "title": "Decision stage",
         "description": "One step in a Decision's route: an ordered stage owned by a named decision-maker (Person or GovernanceBody) with its own status lifecycle, outcome, and method. Implements the ambtelijk → politiek bridge described in ADR-005/ADR-006/ADR-031 (design D1). C5 (decision-methods) expands the method enum; C6 builds the route UI.",
         "type": "object",
         "x-openregister": {
@@ -2235,10 +2282,9 @@
           },
           "assignedPerson": {
             "type": "string",
-            "format": "uuid",
-            "$ref": "Person",
             "title": "Assigned person",
-            "description": "Individual decision-maker for this stage. Populate when decisionMakerType=person; leave null when decisionMakerType=body. Exactly one of assignedPerson/assignedBody must be populated, consistent with the decisionMakerType discriminator (design D2)."
+            "description": "The Nextcloud user id of the individual decision-maker for this stage, the id the approval runtime writes and compares (route actors, the manager resolver, the stage guard and its task). Populate when decisionMakerType=person; leave null when decisionMakerType=body. Exactly one of assignedPerson/assignedBody must be populated, consistent with the decisionMakerType discriminator (design D2).",
+            "example": "anouk.bakker"
           },
           "assignedBody": {
             "type": "string",
@@ -2385,7 +2431,7 @@
         "slug": "digital-document",
         "icon": "FileDocumentOutline",
         "version": "0.1.0",
-        "title": "DigitalDocument",
+        "title": "Document",
         "description": "Schema.org DigitalDocument for document metadata",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",
@@ -2436,7 +2482,7 @@
         "slug": "engagement-record",
         "icon": "CommentAccountOutline",
         "version": "0.1.0",
-        "title": "EngagementRecord",
+        "title": "Engagement record",
         "description": "A record of participant engagement during a meeting: speeches, questions raised, and topics suggested",
         "type": "object",
         "x-openregister": {
@@ -2506,7 +2552,7 @@
         "slug": "evaluation-response",
         "icon": "CheckboxMarkedOutline",
         "version": "0.2.0",
-        "title": "EvaluationResponse",
+        "title": "Evaluation response",
         "_authorizationNote": "evaluation-response declared no schema-level authorization block, so it fell back to the decidesk register baseline and every raw board self-evaluation answer was readable by ANY authenticated user through OpenRegister's generic object API. That does not de-anonymise anyone — this schema carries no member relation and its responseToken is a server-secret HMAC — but it defeats the DELIBERATE anonymity threshold on the aggregate: BoardEvaluation suppresses dimensionScores and themes (suppressed=true) when too few members responded, precisely so a small board cannot be read individually, while the underlying answers stayed open to the whole instance. You could not learn WHO said it; you could read WHAT was said in a cycle whose summary was withheld for exactly that reason. Declaring a block with 'read' OMITTED closes it to everyone except the response's own author and admins. BoardEvaluationScoreService::closeCycle() therefore reads the set with `_rbac: false` — the caller is already authorised by BoardEvaluationAccessGuard::requireChairOrSecretary(), and a chair does not own the other members' responses, so under caller RBAC the query would return nothing and the cycle would close with a vacuous score summary on a healthy 200. NOTE: only CRUD actions (create/read/update/delete) are valid here — 'list' is NOT an action and makes validateAuthorization() reject the schema, after which the importer silently SKIPS it on an HTTP 200 'imported successfully'.",
         "authorization": {
           "create": [
@@ -2581,7 +2627,7 @@
         "slug": "evaluation-template",
         "icon": "FormatListChecks",
         "version": "0.1.0",
-        "title": "EvaluationTemplate",
+        "title": "Evaluation template",
         "description": "A reusable, dimension-organised question set for a board self-evaluation (board-self-evaluation). Templates are editable and reusable across GovernanceBody objects and evaluation cycles.",
         "type": "object",
         "x-schema-org": "schema:CreativeWork",
@@ -2699,7 +2745,7 @@
         "slug": "governance-body",
         "icon": "AccountGroupOutline",
         "version": "0.3.0",
-        "title": "GovernanceBody",
+        "title": "Governance body",
         "description": "A governance body (council, board, committee, assembly)",
         "type": "object",
         "x-openregister": {
@@ -2855,7 +2901,7 @@
         "slug": "governance-report",
         "icon": "ChartBoxOutline",
         "version": "0.1.0",
-        "title": "GovernanceReport",
+        "title": "Governance report",
         "description": "A generated annual governance report for one board and year (meeting/resolution counts, vote tally, independence ratio, attendance rate, conflict count and the compliance flags derived from them). This is the row GovernanceReportingService persists so /api/governance-reports/{id} and /{id}/export/{format} have something to address.",
         "type": "object",
         "x-openregister": {
@@ -3784,7 +3830,7 @@
         "slug": "monetary-amount",
         "icon": "CurrencyEur",
         "version": "0.1.0",
-        "title": "MonetaryAmount",
+        "title": "Monetary amount",
         "description": "Schema.org MonetaryAmount for monetary values",
         "type": "object",
         "x-schema-org": "schema:MonetaryAmount",
@@ -3911,7 +3957,7 @@
         "slug": "notification-preference",
         "icon": "BellCogOutline",
         "version": "0.2.0",
-        "title": "NotificationPreference",
+        "title": "Notification preferences",
         "description": "Per-user personal preferences for Decidiq (user-settings spec): notification event toggles + delivery channels, meeting-reminder timing, absence delegation (delegate + period, automatic expiry by date comparison), and governance communication preferences. One object per person; reads/writes are scoped to the session user by NotificationPreferenceController.",
         "type": "object",
         "x-openregister": {
@@ -4275,7 +4321,7 @@
         "slug": "participatory-budget",
         "icon": "CurrencyEur",
         "version": "0.1.0",
-        "title": "ParticipatoryBudget",
+        "title": "Participatory budget",
         "description": "A participatory budgeting round in which citizens propose projects and allocate funds (p3-citizen-participation). Modelled as schema:Grant for compatibility with funding-transparency vocabularies.",
         "type": "object",
         "x-schema-org": "schema:Grant",
@@ -4294,7 +4340,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ],
@@ -4425,13 +4472,13 @@
             "title": "Full name",
             "type": "string",
             "description": "Full name (Popolo: name)",
-            "example": "Femke Halsema"
+            "example": "Wieteke Doornbos"
           },
           "familyName": {
             "title": "Family name",
             "type": "string",
             "description": "Family name (Popolo: family_name)",
-            "example": "Halsema"
+            "example": "Doornbos"
           },
           "givenName": {
             "title": "Given name",
@@ -4595,7 +4642,7 @@
         "slug": "public-consultation",
         "icon": "ForumOutline",
         "version": "0.3.1",
-        "title": "PublicConsultation",
+        "title": "Public consultation",
         "description": "Supertype for every public-engagement round, distinguished by consultationType (citizen-participation | market-consultation | tender | idea-box | participatory-budget). One list + detail surface filtered by type, mirroring the Decision/decisionType supertype (ADR-005). ADR-006 addendum (consultation-discriminator, 2026-08-19): PublicConsultation remains the sole discriminated concept for the public/market-consultation family; MemberConsultation and ConsultationRequest are each independently exempted from folding into this schema as genuinely distinct concepts (measured field overlap 13%/10%, no shared public-authorization block, distinct x-schema-org types), see openspec/architecture/adr-006-mode-adaptation-over-parallel-entities.md. Version 0.3.0 (consultations-engagement-hub): added consultationType + additive optional type fields (tender, market, idea-box, participatory-budget) and broadened the status enum to the per-type union; states are declared in x-openregister-lifecycle. Version 0.2.0: renamed status value 'summarised' to 'results-published' and added anonymousReactionsAllowed + moderationPolicy. Legacy 'summarised' objects are normalised to 'results-published' on read by ParticipationLifecycleService; rows with no consultationType are treated as citizen-participation.",
         "type": "object",
         "x-openregister": {
@@ -4613,7 +4660,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ],
@@ -4837,52 +4885,79 @@
         },
         "x-openregister-lifecycle": {
           "field": "status",
-          "transitions": {
-            "draft": [
-              "open",
-              "published",
-              "proposals-open",
-              "closed"
-            ],
-            "open": [
-              "closed"
-            ],
-            "proposals-open": [
-              "voting",
-              "closed"
-            ],
-            "voting": [
-              "closed"
-            ],
-            "published": [
-              "questions",
-              "submission",
-              "evaluation"
-            ],
-            "questions": [
-              "submission"
-            ],
-            "submission": [
-              "evaluation"
-            ],
-            "evaluation": [
-              "awarded"
-            ],
-            "closed": [
-              "results-published",
-              "report-published"
-            ],
-            "results-published": [],
-            "report-published": [],
-            "awarded": []
-          }
+          "transitions": [
+            {
+              "from": "draft",
+              "to": "open"
+            },
+            {
+              "from": "draft",
+              "to": "published"
+            },
+            {
+              "from": "draft",
+              "to": "proposals-open"
+            },
+            {
+              "from": "draft",
+              "to": "closed"
+            },
+            {
+              "from": "open",
+              "to": "closed"
+            },
+            {
+              "from": "proposals-open",
+              "to": "voting"
+            },
+            {
+              "from": "proposals-open",
+              "to": "closed"
+            },
+            {
+              "from": "voting",
+              "to": "closed"
+            },
+            {
+              "from": "published",
+              "to": "questions"
+            },
+            {
+              "from": "published",
+              "to": "submission"
+            },
+            {
+              "from": "published",
+              "to": "evaluation"
+            },
+            {
+              "from": "questions",
+              "to": "submission"
+            },
+            {
+              "from": "submission",
+              "to": "evaluation"
+            },
+            {
+              "from": "evaluation",
+              "to": "awarded"
+            },
+            {
+              "from": "closed",
+              "to": "results-published"
+            },
+            {
+              "from": "closed",
+              "to": "report-published"
+            }
+          ]
         }
       },
       "PublicationPayload": {
         "slug": "publication-payload",
         "icon": "FileDocumentOutline",
         "version": "0.1.0",
-        "title": "PublicationPayload",
+        "title": "Publication payload",
         "description": "Derived, immutable public payload (publish-decisions-via-opencatalogi). Constructed ALLOW-LIST style by PublicationPayloadService: one polymorphic shape discriminated by oriType (Besluit / Vergadering / Verslag). Carries OpenRaadsinformatie-mapped fields alongside schema.org annotations so OpenCatalogi/OR public-API consumers receive ORI-compatible data without a bespoke harvester. By construction this schema contains NO UID fields, NO contact details, NO individual vote records, and NO voter identities: decision payloads carry vote TOTALS only, agenda payloads omit confidential items, minutes payloads render attendance per the body's policy. Anonymous visibility is governed by the OpenRegister RBAC published-predicate: the authorization.read rule grants the public group read access when publicationDate <= $now; publishing sets publicationDate on the payload instance, withdraw sets depublicationDate. The live source object is never published.",
         "type": "object",
         "x-openregister": {
@@ -4900,7 +4975,8 @@
                 "publicationDate": {
                   "$lte": "$now"
                 }
-              }
+              },
+              "crossOrganisation": true
             },
             "authenticated"
           ]
@@ -5141,7 +5217,7 @@
         "slug": "publication-record",
         "icon": "BullhornOutline",
         "version": "0.1.0",
-        "title": "PublicationRecord",
+        "title": "Publication record",
         "description": "Bookkeeping record for a single public-publication action (publish-decisions-via-opencatalogi). Tracks which source governance object was published, the derived immutable payload object that received publicationDate, the OpenCatalogi catalog publication reference, and the withdraw/rectify lifecycle. Anonymous read of published data happens exclusively through OR's RBAC published-predicate (public-group authorization.read matching publicationDate <= $now) / OpenCatalogi. NOT through any app-local route. Maps schema:PublicationEvent.",
         "type": "object",
         "x-schema-org": "schema:PublicationEvent",
@@ -5666,7 +5742,7 @@
         "slug": "voting-round",
         "icon": "VoteOutline",
         "version": "0.2.0",
-        "title": "VotingRound",
+        "title": "Voting round",
         "description": "A voting session on a motion or amendment",
         "type": "object",
         "x-openregister": {
@@ -6090,6 +6166,52 @@
         "votesFor": 0,
         "votesAgainst": 0,
         "participatoryBudget": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ChangeRecommendation",
+          "slug": "change-recommendation-voorbeeld-1"
+        },
+        "motion": "00000000-0000-4000-8000-000000000001",
+        "lineFrom": 4,
+        "lineTo": 5,
+        "targetPassage": "Een krediet van 640.000 euro beschikbaar stellen",
+        "proposedText": "Een krediet van 645.000 euro beschikbaar stellen",
+        "reason": "Bedrag uit de begrotingswijziging",
+        "status": "pending"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ChangeRecommendation",
+          "slug": "change-recommendation-voorbeeld-2"
+        },
+        "motion": "00000000-0000-4000-8000-000000000002",
+        "lineFrom": 2,
+        "lineTo": 2,
+        "targetPassage": "artikel 12",
+        "proposedText": "artikel 14",
+        "reason": "Verkeerd artikelnummer",
+        "status": "accepted",
+        "decidedBy": "griffier",
+        "decidedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ChangeRecommendation",
+          "slug": "change-recommendation-voorbeeld-3"
+        },
+        "motion": "00000000-0000-4000-8000-000000000003",
+        "lineFrom": 9,
+        "lineTo": 9,
+        "targetPassage": "zo spoedig mogelijk",
+        "proposedText": "voor 1 juli",
+        "reason": "Duidelijker formulering",
+        "status": "rejected",
+        "decidedBy": "griffier",
+        "decidedAt": "2026-03-03T09:00:00+00:00"
       },
       {
         "@self": {
@@ -8212,6 +8334,1491 @@
         "revoteOfRound": "Voorbeeld Revoteofround 3",
         "voteBase": 3,
         "decisionStage": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MotionTheme",
+          "slug": "motiontheme-wonen-1"
+        },
+        "name": "Wonen",
+        "description": "Woningbouw, huur en de woningmarkt."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MotionTheme",
+          "slug": "motiontheme-klimaat-2"
+        },
+        "name": "Klimaat",
+        "description": "Energie, duurzaamheid en klimaatadaptatie."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MotionTheme",
+          "slug": "motiontheme-mobiliteit-3"
+        },
+        "name": "Mobiliteit",
+        "description": "Verkeer, openbaar vervoer en fietsbeleid."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingAttendance",
+          "slug": "meetingattendance-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "participant": "00000000-0000-4000-8000-000000000000",
+        "status": "present",
+        "arrivedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingAttendance",
+          "slug": "meetingattendance-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "participant": "00000000-0000-4000-8000-000000000001",
+        "status": "excused"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingAttendance",
+          "slug": "meetingattendance-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "participant": "00000000-0000-4000-8000-000000000002",
+        "status": "absent"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AgendaTemplate",
+          "slug": "agendatemplate-raadsvergadering-1"
+        },
+        "name": "Raadsvergadering",
+        "description": "De vaste opbouw van een gewone raadsvergadering.",
+        "items": [
+          { "title": "Opening en mededelingen", "itemType": "informational", "isFormality": true },
+          { "title": "Vaststellen van de agenda", "itemType": "decision", "isFormality": true },
+          { "title": "Vragenhalfuur", "itemType": "discussion", "estimatedDuration": 30 },
+          { "title": "Hamerstukken", "itemType": "decision", "isFormality": true },
+          { "title": "Bespreekstukken", "itemType": "decision", "estimatedDuration": 90 },
+          { "title": "Sluiting", "itemType": "informational" }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AgendaTemplate",
+          "slug": "agendatemplate-commissievergadering-2"
+        },
+        "name": "Commissievergadering",
+        "description": "De vaste opbouw van een commissievergadering.",
+        "items": [
+          { "title": "Opening", "itemType": "informational" },
+          { "title": "Inspreken", "itemType": "discussion" },
+          { "title": "Bespreekpunten", "itemType": "discussion" },
+          { "title": "Sluiting", "itemType": "informational" }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AgendaTemplate",
+          "slug": "agendatemplate-bestuursvergadering-3"
+        },
+        "name": "Bestuursvergadering",
+        "description": "De vaste opbouw van een bestuursvergadering.",
+        "items": [
+          { "title": "Opening", "itemType": "informational" },
+          { "title": "Notulen vorige vergadering", "itemType": "decision" },
+          { "title": "Besluiten", "itemType": "decision" },
+          { "title": "Rondvraag", "itemType": "informational" }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingType",
+          "slug": "meetingtype-raadsvergadering-1"
+        },
+        "name": "Raadsvergadering",
+        "description": "Een gewone vergadering van de raad.",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "defaultDurationMinutes": 120
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingType",
+          "slug": "meetingtype-commissievergadering-2"
+        },
+        "name": "Commissievergadering",
+        "description": "Een vergadering van een raadscommissie.",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "defaultDurationMinutes": 120
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingType",
+          "slug": "meetingtype-bestuursvergadering-3"
+        },
+        "name": "Bestuursvergadering",
+        "description": "Een vergadering van het bestuur.",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "defaultDurationMinutes": 120
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "DocumentType",
+          "slug": "documenttype-raadsvoorstel-1"
+        },
+        "name": "Raadsvoorstel",
+        "description": "Een voorstel van het college aan de raad.",
+        "appliesTo": [
+          "meeting",
+          "agenda-item"
+        ],
+        "active": true,
+        "fields": [
+          {
+            "key": "zaaknummer",
+            "label": "Zaaknummer",
+            "fieldType": "string",
+            "required": true
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "fieldType": "enum",
+            "required": false,
+            "enumValues": [
+              "concept",
+              "definitief"
+            ]
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "DocumentType",
+          "slug": "documenttype-ingekomen-stuk-2"
+        },
+        "name": "Ingekomen stuk",
+        "description": "Een brief of stuk dat de raad ontvangt.",
+        "appliesTo": [
+          "agenda-item"
+        ],
+        "active": true,
+        "fields": [
+          {
+            "key": "afzender",
+            "label": "Afzender",
+            "fieldType": "string",
+            "required": true
+          },
+          {
+            "key": "ontvangen",
+            "label": "Ontvangen op",
+            "fieldType": "date",
+            "required": false
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "DocumentType",
+          "slug": "documenttype-notulen-3"
+        },
+        "name": "Notulen",
+        "description": "Het verslag van een vergadering.",
+        "appliesTo": [
+          "meeting"
+        ],
+        "active": true,
+        "fields": [
+          {
+            "key": "vastgesteld",
+            "label": "Vastgesteld",
+            "fieldType": "boolean",
+            "required": false
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "CaseExchangeRecord",
+          "slug": "case-exchange-fetch-omgevingsvisie-1"
+        },
+        "direction": "fetch",
+        "target": "https://zaken.example.org/api/v1/zaken/00000000-0000-0000-0000-000000000000",
+        "targetLabel": "Z-2026-00412",
+        "requestedBy": "griffier",
+        "requestedAt": "2025-01-08T10:00:00+01:00",
+        "lines": [
+          {
+            "name": "Raadsvoorstel omgevingsvisie.pdf",
+            "kind": "item-document",
+            "source": "https://documenten.example.org/raadsvoorstel-omgevingsvisie",
+            "remoteUrl": "https://documenten.example.org/raadsvoorstel-omgevingsvisie",
+            "status": "sent"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "CaseExchangeRecord",
+          "slug": "case-exchange-send-omgevingsvisie-2"
+        },
+        "direction": "send",
+        "target": "https://zaken.example.org/api/v1/zaken/00000000-0000-0000-0000-000000000000",
+        "targetLabel": "Z-2026-00412",
+        "requestedBy": "griffier",
+        "requestedAt": "2025-02-13T09:00:00+01:00",
+        "lines": [
+          {
+            "name": "Besluit Omgevingsvisie 2040 vastgesteld.pdf",
+            "kind": "decision",
+            "source": "decision:omgevingsvisie",
+            "remoteUrl": "https://documenten.example.org/besluit-omgevingsvisie",
+            "status": "sent"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "CaseExchangeRecord",
+          "slug": "case-exchange-send-raadsvergadering-3"
+        },
+        "direction": "send",
+        "target": "https://zaken.example.org/api/v1/zaken/00000000-0000-0000-0000-000000000500",
+        "targetLabel": "Z-2026-00500",
+        "requestedBy": "griffier",
+        "requestedAt": "2025-02-13T09:00:00+01:00",
+        "lines": [
+          {
+            "name": "Agenda.pdf",
+            "kind": "agenda",
+            "source": "agenda",
+            "remoteUrl": "https://documenten.example.org/agenda",
+            "status": "sent"
+          },
+          {
+            "name": "Raadsvoorstel omgevingsvisie.pdf",
+            "kind": "item-document",
+            "source": "file:501",
+            "remoteUrl": "https://documenten.example.org/raadsvoorstel",
+            "status": "sent"
+          },
+          {
+            "name": "Besluitenlijst.pdf",
+            "kind": "decision-list",
+            "source": "decision-list",
+            "remoteUrl": "https://documenten.example.org/besluitenlijst",
+            "status": "sent"
+          },
+          {
+            "name": "Notulen.pdf",
+            "kind": "minutes",
+            "source": "minutes",
+            "remoteUrl": "https://documenten.example.org/notulen",
+            "status": "sent"
+          },
+          {
+            "name": "Bewijspakket.json",
+            "kind": "proof-package",
+            "source": "proof-package",
+            "remoteUrl": "https://documenten.example.org/bewijspakket",
+            "status": "sent"
+          },
+          {
+            "name": "Bijlage geheime grondaankoop.pdf",
+            "kind": "item-document",
+            "source": "file:502",
+            "status": "failed",
+            "error": "The case system refused the document: informatieobjecttype not configured",
+            "confidential": true,
+            "ground": "Gemeentewet artikel 25"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationSubscription",
+          "slug": "publication-subscription-member-immediate"
+        },
+        "subscriberUserId": "admin",
+        "governanceBodies": [],
+        "kinds": [
+          "agenda",
+          "paper"
+        ],
+        "frequency": "immediate",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationSubscription",
+          "slug": "publication-subscription-member-weekly"
+        },
+        "subscriberUserId": "griffier",
+        "governanceBodies": [],
+        "kinds": [
+          "decision",
+          "minutes"
+        ],
+        "frequency": "weekly",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationSubscription",
+          "slug": "publication-subscription-resident-daily"
+        },
+        "subscriberRef": "example-resident",
+        "governanceBodies": [],
+        "kinds": [
+          "agenda",
+          "decision"
+        ],
+        "frequency": "daily",
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationEvent",
+          "slug": "publication-event-agenda-published"
+        },
+        "kind": "agenda",
+        "objectType": "meeting",
+        "objectId": "meeting-1",
+        "title": "Council meeting",
+        "summary": "Agenda published",
+        "isPublished": true,
+        "occurredAt": "2025-01-08T09:00:00+01:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationEvent",
+          "slug": "publication-event-paper-added"
+        },
+        "kind": "paper",
+        "objectType": "agenda-item",
+        "objectId": "agenda-item-1",
+        "title": "Budget 2026",
+        "summary": "Paper added: Budget 2026.pdf",
+        "isPublished": false,
+        "occurredAt": "2025-01-09T10:00:00+01:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PublicationEvent",
+          "slug": "publication-event-decision-published"
+        },
+        "kind": "decision",
+        "objectType": "decision",
+        "objectId": "decision-1",
+        "title": "Budget 2026 adopted",
+        "summary": "Decision published",
+        "isPublished": true,
+        "occurredAt": "2025-01-16T22:00:00+01:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ArchivalDossier",
+          "slug": "archival-dossier-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "lifecycle": "forming",
+        "minutes": [],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "votingRounds": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "documents": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "gaps": [
+          "minutes-not-approved"
+        ],
+        "assembledAt": "2026-03-01T09:00:00+00:00",
+        "securityClassification": "openbaar"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ArchivalDossier",
+          "slug": "archival-dossier-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "lifecycle": "closed",
+        "minutes": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "votingRounds": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "documents": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "gaps": [],
+        "assembledAt": "2026-03-02T09:00:00+00:00",
+        "closedAt": "2026-03-02T10:00:00+00:00",
+        "closedBy": "Voorbeeld Closedby 2",
+        "securityClassification": "openbaar"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ArchivalDossier",
+          "slug": "archival-dossier-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "lifecycle": "closed",
+        "minutes": [],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "votingRounds": [],
+        "documents": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "gaps": [
+          "minutes-missing"
+        ],
+        "assembledAt": "2026-03-03T09:00:00+00:00",
+        "closedAt": "2026-03-03T10:00:00+00:00",
+        "closedBy": "Voorbeeld Closedby 3",
+        "closeOverrideReason": "Voorbeeld Closeoverridereason 3",
+        "securityClassification": "intern"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "BoardCompetence",
+          "slug": "board-competence-voorbeeld-1"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "name": "Finance and audit",
+        "description": "Voorbeeld competentie 1",
+        "requiredHolders": 1,
+        "order": 1,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "BoardCompetence",
+          "slug": "board-competence-voorbeeld-2"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "name": "Legal",
+        "description": "Voorbeeld competentie 2",
+        "requiredHolders": 1,
+        "order": 2,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "BoardCompetence",
+          "slug": "board-competence-voorbeeld-3"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000003",
+        "name": "IT and cybersecurity",
+        "description": "Voorbeeld competentie 3",
+        "requiredHolders": 1,
+        "order": 3,
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MemberCompetence",
+          "slug": "member-competence-voorbeeld-1"
+        },
+        "membership": "00000000-0000-4000-8000-000000000001",
+        "competence": "00000000-0000-4000-8000-000000000001",
+        "level": "basic",
+        "note": "Voorbeeld 1"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MemberCompetence",
+          "slug": "member-competence-voorbeeld-2"
+        },
+        "membership": "00000000-0000-4000-8000-000000000002",
+        "competence": "00000000-0000-4000-8000-000000000002",
+        "level": "experienced",
+        "note": "Voorbeeld 2",
+        "confirmedBy": "admin",
+        "confirmedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MemberCompetence",
+          "slug": "member-competence-voorbeeld-3"
+        },
+        "membership": "00000000-0000-4000-8000-000000000003",
+        "competence": "00000000-0000-4000-8000-000000000003",
+        "level": "expert",
+        "note": "Voorbeeld 3",
+        "confirmedBy": "admin",
+        "confirmedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateRemuneration",
+          "slug": "mandate-remuneration-voorbeeld-1"
+        },
+        "positionHold": "00000000-0000-4000-8000-000000000001",
+        "person": "00000000-0000-4000-8000-000000000001",
+        "governanceBody": "00000000-0000-4000-8000-000000000003",
+        "year": 2026,
+        "fixedFee": 32000,
+        "meetingFee": 0,
+        "expenseAllowance": 500,
+        "currency": "EUR",
+        "disclosed": true,
+        "publicationDate": "2026-04-30"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateRemuneration",
+          "slug": "mandate-remuneration-voorbeeld-2"
+        },
+        "positionHold": "00000000-0000-4000-8000-000000000002",
+        "person": "00000000-0000-4000-8000-000000000002",
+        "governanceBody": "00000000-0000-4000-8000-000000000003",
+        "year": 2026,
+        "fixedFee": 24000,
+        "meetingFee": 0,
+        "expenseAllowance": 1000,
+        "currency": "EUR",
+        "disclosed": true,
+        "publicationDate": "2026-04-30"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateRemuneration",
+          "slug": "mandate-remuneration-voorbeeld-3"
+        },
+        "positionHold": "00000000-0000-4000-8000-000000000003",
+        "person": "00000000-0000-4000-8000-000000000003",
+        "governanceBody": "00000000-0000-4000-8000-000000000003",
+        "year": 2026,
+        "fixedFee": 0,
+        "meetingFee": 0,
+        "expenseAllowance": 1500,
+        "currency": "EUR",
+        "disclosed": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateSubstitution",
+          "slug": "mandate-substitution-voorbeeld-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "outgoingParticipant": "00000000-0000-4000-8000-000000000001",
+        "incomingParticipant": "00000000-0000-4000-8000-000000000002",
+        "seatNumber": 3,
+        "party": "VVD",
+        "role": "member",
+        "votingWeight": 1,
+        "startedAt": "2026-03-04T20:15:00+01:00",
+        "recordedBy": "admin",
+        "reason": "Voorbeeld 1",
+        "endedAt": "2026-03-04T21:40:00+01:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateSubstitution",
+          "slug": "mandate-substitution-voorbeeld-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "outgoingParticipant": "00000000-0000-4000-8000-000000000001",
+        "incomingParticipant": "00000000-0000-4000-8000-000000000002",
+        "seatNumber": 4,
+        "party": "VVD",
+        "role": "member",
+        "votingWeight": 1,
+        "startedAt": "2026-04-08T19:45:00+02:00",
+        "recordedBy": "admin",
+        "reason": "Voorbeeld 2"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MandateSubstitution",
+          "slug": "mandate-substitution-voorbeeld-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000003",
+        "outgoingParticipant": "00000000-0000-4000-8000-000000000001",
+        "incomingParticipant": "00000000-0000-4000-8000-000000000002",
+        "seatNumber": 5,
+        "party": "VVD",
+        "role": "member",
+        "votingWeight": 1,
+        "startedAt": "2026-05-13T20:05:00+02:00",
+        "recordedBy": "admin",
+        "reason": "Voorbeeld 3",
+        "endedAt": "2026-05-13T22:10:00+02:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PaperSummary",
+          "slug": "paper-summary-voorbeeld-1"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000001",
+        "paperFileId": 900411,
+        "paperTitle": "Raadsvoorstel voorbeeld 1.pdf",
+        "provider": "llm2",
+        "taskId": 41,
+        "chunked": false,
+        "kind": "summary",
+        "status": "shown",
+        "text": "Het college vraagt de raad de kaders voor de begroting vast te stellen.",
+        "reviewedBy": "Jan de Vries",
+        "reviewedAt": "2026-09-30T10:15:00+02:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PaperSummary",
+          "slug": "paper-summary-voorbeeld-2"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000002",
+        "paperFileId": 900412,
+        "paperTitle": "Raadsvoorstel voorbeeld 2.pdf",
+        "provider": "llm2",
+        "taskId": 42,
+        "chunked": false,
+        "kind": "comparison",
+        "status": "draft",
+        "comparedFileId": 910001,
+        "comparedTitle": "Kadernota 2026.docx",
+        "text": "Het raadsvoorstel volgt de kadernota op hoofdlijnen."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "PaperSummary",
+          "slug": "paper-summary-voorbeeld-3"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000003",
+        "paperFileId": 900413,
+        "paperTitle": "Raadsvoorstel voorbeeld 3.pdf",
+        "provider": "llm2",
+        "taskId": 43,
+        "chunked": false,
+        "kind": "summary",
+        "status": "failed",
+        "failure": "The provider timed out."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingBroadcast",
+          "slug": "meeting-broadcast-voorbeeld-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "title": "Raadsvergadering voorbeeld 1",
+        "bodyName": "Gemeenteraad",
+        "scheduledDate": "2026-03-10T19:30:00+01:00",
+        "lifecycle": "ended",
+        "playerUrl": "https://stream.example.org/player/voorbeeld-1",
+        "recordingUrl": "https://stream.example.org/recording/voorbeeld-1",
+        "publicWindows": [
+          {
+            "start": 0,
+            "end": 5400,
+            "recordingStart": 0
+          }
+        ],
+        "publicationDate": "2026-03-01T09:00:00+01:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingBroadcast",
+          "slug": "meeting-broadcast-voorbeeld-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "title": "Raadsvergadering voorbeeld 2",
+        "bodyName": "Gemeenteraad",
+        "scheduledDate": "2026-04-10T19:30:00+01:00",
+        "lifecycle": "planned",
+        "testedAt": "2026-04-07T15:00:00+02:00",
+        "testedBy": "admin",
+        "testResult": "problems",
+        "testNote": "Microfoon 4 gaf geen geluid.",
+        "publicationDate": "2026-04-01T09:00:00+02:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingBroadcast",
+          "slug": "meeting-broadcast-voorbeeld-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000003",
+        "title": "Raadsvergadering voorbeeld 3",
+        "bodyName": "Gemeenteraad",
+        "scheduledDate": "2026-05-10T19:30:00+01:00",
+        "lifecycle": "planned",
+        "liveCaptions": "off"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "VotingGroup",
+          "slug": "voting-group-voorbeeld-1"
+        },
+        "name": "Stemgroep voorbeeld 1",
+        "description": "Voorbeeld van een vaste stemgroep 1",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "members": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "VotingGroup",
+          "slug": "voting-group-voorbeeld-2"
+        },
+        "name": "Stemgroep voorbeeld 2",
+        "description": "Voorbeeld van een vaste stemgroep 2",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "members": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "VotingGroup",
+          "slug": "voting-group-voorbeeld-3"
+        },
+        "name": "Stemgroep voorbeeld 3",
+        "description": "Voorbeeld van een vaste stemgroep 3",
+        "governanceBody": "00000000-0000-4000-8000-000000000003",
+        "members": [
+          "00000000-0000-4000-8000-000000000003"
+        ],
+        "active": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingPolicy",
+          "slug": "speakingpolicy-voorbeeld-1"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "enabled": false,
+        "registrationDeadlineHours": 24,
+        "defaultSpeakingMinutes": 5,
+        "level": "agenda-item",
+        "publicDisplay": "count"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingPolicy",
+          "slug": "speakingpolicy-voorbeeld-2"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "enabled": false,
+        "registrationDeadlineHours": 24,
+        "defaultSpeakingMinutes": 5,
+        "level": "meeting",
+        "publicDisplay": "first-name"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingPolicy",
+          "slug": "speakingpolicy-voorbeeld-3"
+        },
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "enabled": false,
+        "registrationDeadlineHours": 24,
+        "defaultSpeakingMinutes": 5,
+        "level": "agenda-item",
+        "publicDisplay": "speaker-name"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingRequest",
+          "slug": "speakingrequest-voorbeeld-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "topic": {
+          "speakerName": "Voorbeeld Speakername 1",
+          "topicText": "Voorbeeld Topictext 1",
+          "organisation": "Voorbeeld Organisation 1",
+          "requestedMinutes": 1
+        },
+        "lifecycle": "registered",
+        "contactDetails": {
+          "name": "Voorbeeld Name 1",
+          "email": "voorbeeld0@example.invalid",
+          "phone": "Voorbeeld Phone 1",
+          "address": "Voorbeeld Address 1"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000000",
+        "rejectionReason": "Voorbeeld Rejectionreason 1",
+        "allottedMinutes": 1,
+        "position": 1,
+        "contribution": "Voorbeeld Contribution 1",
+        "transcriptSegment": "Voorbeeld Transcriptsegment 1",
+        "registeredAfterDeadline": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingRequest",
+          "slug": "speakingrequest-voorbeeld-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "topic": {
+          "speakerName": "Voorbeeld Speakername 2",
+          "topicText": "Voorbeeld Topictext 2",
+          "organisation": "Voorbeeld Organisation 2",
+          "requestedMinutes": 2
+        },
+        "lifecycle": "approved",
+        "contactDetails": {
+          "name": "Voorbeeld Name 2",
+          "email": "voorbeeld1@example.invalid",
+          "phone": "Voorbeeld Phone 2",
+          "address": "Voorbeeld Address 2"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000001",
+        "rejectionReason": "Voorbeeld Rejectionreason 2",
+        "allottedMinutes": 2,
+        "position": 2,
+        "contribution": "Voorbeeld Contribution 2",
+        "transcriptSegment": "Voorbeeld Transcriptsegment 2",
+        "registeredAfterDeadline": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SpeakingRequest",
+          "slug": "speakingrequest-voorbeeld-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "topic": {
+          "speakerName": "Voorbeeld Speakername 3",
+          "topicText": "Voorbeeld Topictext 3",
+          "organisation": "Voorbeeld Organisation 3",
+          "requestedMinutes": 3
+        },
+        "lifecycle": "rejected",
+        "contactDetails": {
+          "name": "Voorbeeld Name 3",
+          "email": "voorbeeld2@example.invalid",
+          "phone": "Voorbeeld Phone 3",
+          "address": "Voorbeeld Address 3"
+        },
+        "agendaItem": "00000000-0000-4000-8000-000000000002",
+        "rejectionReason": "Voorbeeld Rejectionreason 3",
+        "allottedMinutes": 3,
+        "position": 3,
+        "contribution": "Voorbeeld Contribution 3",
+        "transcriptSegment": "Voorbeeld Transcriptsegment 3",
+        "registeredAfterDeadline": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "Annotation",
+          "slug": "annotation-highlight-1"
+        },
+        "annotationType": "highlight",
+        "fileId": 0,
+        "page": 1,
+        "visibility": "private",
+        "quads": [
+          [
+            0.1,
+            0.2,
+            0.6,
+            0.2,
+            0.1,
+            0.23,
+            0.6,
+            0.23
+          ]
+        ],
+        "quote": "De reserve wordt met 2 miljoen verlaagd",
+        "color": "yellow",
+        "createdAt": "2026-03-01T09:00:00+00:00",
+        "versionLabel": "Versie 1",
+        "documentName": "Raadsvoorstel begroting 2027.pdf",
+        "fileVersion": "1767258000",
+        "author": "00000000-0000-0000-0000-000000000000",
+        "document": "00000000-0000-4000-8000-000000000000",
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "agendaItem": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "Annotation",
+          "slug": "annotation-sticky-note-2"
+        },
+        "annotationType": "sticky-note",
+        "fileId": 0,
+        "page": 2,
+        "visibility": "faction",
+        "point": {
+          "x": 0.8,
+          "y": 0.35
+        },
+        "bodyText": "Vragen in de fractie: waarom nu?",
+        "color": "blue",
+        "createdAt": "2026-03-02T09:00:00+00:00",
+        "versionLabel": "Versie 1",
+        "documentName": "Raadsvoorstel begroting 2027.pdf",
+        "fileVersion": "1767258000",
+        "author": "00000000-0000-0000-0000-000000000000",
+        "document": "00000000-0000-4000-8000-000000000000",
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "agendaItem": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "Annotation",
+          "slug": "annotation-drawing-3"
+        },
+        "annotationType": "drawing",
+        "fileId": 0,
+        "page": 3,
+        "visibility": "body",
+        "path": [
+          [
+            0.2,
+            0.5
+          ],
+          [
+            0.3,
+            0.52
+          ],
+          [
+            0.4,
+            0.5
+          ]
+        ],
+        "color": "red",
+        "createdAt": "2026-03-03T09:00:00+00:00",
+        "versionLabel": "Versie 1",
+        "documentName": "Raadsvoorstel begroting 2027.pdf",
+        "fileVersion": "1767258000",
+        "author": "00000000-0000-0000-0000-000000000000",
+        "document": "00000000-0000-4000-8000-000000000000",
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "agendaItem": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-1"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000000",
+        "version": 1,
+        "generatedAt": "2026-03-01T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-1",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "changeNote": "",
+        "generatedBy": "Voorbeeld secretaris 1",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v1.pdf",
+        "pageCount": 11,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-2"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000001",
+        "version": 2,
+        "generatedAt": "2026-03-02T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-2",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "changeNote": "Voorbeeld wijziging in versie 2",
+        "generatedBy": "Voorbeeld secretaris 2",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v2.pdf",
+        "pageCount": 12,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "MeetingPack",
+          "slug": "meetingpack-versie-3"
+        },
+        "meeting": "00000000-0000-4000-8000-000000000002",
+        "version": 3,
+        "generatedAt": "2026-03-03T09:00:00+00:00",
+        "fingerprint": "sha256:voorbeeld-3",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "changeNote": "Voorbeeld wijziging in versie 3",
+        "generatedBy": "Voorbeeld secretaris 3",
+        "filePath": "Vergaderingen/Voorbeeld/Vergaderbundel/Vergaderbundel Voorbeeld v3.pdf",
+        "pageCount": 13,
+        "skipped": [],
+        "deliveryFailures": []
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-1-1"
+        },
+        "reason": "Voorbeeld Reason 1",
+        "overriddenAt": "2026-03-01T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 1",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "sourceObject": "00000000-0000-4000-8000-000000000000",
+        "sourceSchema": "Voorbeeld Sourceschema 1",
+        "reports": [],
+        "documentCount": 0
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-2-2"
+        },
+        "reason": "Voorbeeld Reason 2",
+        "overriddenAt": "2026-03-02T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 2",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "sourceObject": "00000000-0000-4000-8000-000000000001",
+        "sourceSchema": "Voorbeeld Sourceschema 2",
+        "reports": [],
+        "documentCount": 1
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityOverride",
+          "slug": "accessibility-override-accessibilityoverride-3-3"
+        },
+        "reason": "Voorbeeld Reason 3",
+        "overriddenAt": "2026-03-03T09:00:00+00:00",
+        "actor": "Voorbeeld Actor 3",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "sourceObject": "00000000-0000-4000-8000-000000000002",
+        "sourceSchema": "Voorbeeld Sourceschema 3",
+        "reports": [],
+        "documentCount": 2
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-1-1"
+        },
+        "fileId": 1,
+        "status": "pass",
+        "scannedAt": "2026-03-01T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 1",
+        "sourceObject": "00000000-0000-4000-8000-000000000000",
+        "sourceSchema": "meeting",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "findings": [],
+        "checks": [],
+        "pageCount": 1,
+        "fileSize": 1,
+        "mimeType": "Voorbeeld Mimetype 1",
+        "scannerVersion": "Voorbeeld Scannerversion 1",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-2-2"
+        },
+        "fileId": 2,
+        "status": "warnings",
+        "scannedAt": "2026-03-02T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 2",
+        "sourceObject": "00000000-0000-4000-8000-000000000001",
+        "sourceSchema": "agenda-item",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "findings": [],
+        "checks": [],
+        "pageCount": 2,
+        "fileSize": 2,
+        "mimeType": "Voorbeeld Mimetype 2",
+        "scannerVersion": "Voorbeeld Scannerversion 2",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AccessibilityScanReport",
+          "slug": "accessibility-scan-report-accessibilityscanreport-3-3"
+        },
+        "fileId": 3,
+        "status": "fail",
+        "scannedAt": "2026-03-03T09:00:00+00:00",
+        "fileName": "Voorbeeld Filename 3",
+        "sourceObject": "00000000-0000-4000-8000-000000000002",
+        "sourceSchema": "meeting",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "findings": [],
+        "checks": [],
+        "pageCount": 3,
+        "fileSize": 3,
+        "mimeType": "Voorbeeld Mimetype 3",
+        "scannerVersion": "Voorbeeld Scannerversion 3",
+        "heuristic": true
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-1-1"
+        },
+        "title": "Voorbeeld Title 1",
+        "introduction": "Voorbeeld markdown 0",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 1",
+            "body": "Voorbeeld markdown 0"
+          }
+        ],
+        "status": "active",
+        "governanceBody": "00000000-0000-4000-8000-000000000000",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000000",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000000"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-2-2"
+        },
+        "title": "Voorbeeld Title 2",
+        "introduction": "Voorbeeld markdown 1",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 2",
+            "body": "Voorbeeld markdown 1"
+          }
+        ],
+        "status": "concluded",
+        "governanceBody": "00000000-0000-4000-8000-000000000001",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000001",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "GovernanceTheme",
+          "slug": "governance-theme-voorbeeld-title-3-3"
+        },
+        "title": "Voorbeeld Title 3",
+        "introduction": "Voorbeeld markdown 2",
+        "blocks": [
+          {
+            "heading": "Voorbeeld Heading 3",
+            "body": "Voorbeeld markdown 2"
+          }
+        ],
+        "status": "active",
+        "governanceBody": "00000000-0000-4000-8000-000000000002",
+        "portfolioHolder": "00000000-0000-4000-8000-000000000002",
+        "meetings": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "agendaItems": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "decisions": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "commitments": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "plannedAgendaItems": [
+          "00000000-0000-4000-8000-000000000002"
+        ],
+        "isPublic": false
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-1-1"
+        },
+        "decision": "00000000-0000-4000-8000-000000000000",
+        "reportedOn": "2026-03-01",
+        "status": "not-started",
+        "text": "Voorbeeld Text 1",
+        "percentComplete": 0,
+        "reportedBy": "Voorbeeld Reportedby 1"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-2-2"
+        },
+        "decision": "00000000-0000-4000-8000-000000000001",
+        "reportedOn": "2026-03-02",
+        "status": "on-track",
+        "text": "Voorbeeld Text 2",
+        "percentComplete": 1,
+        "reportedBy": "Voorbeeld Reportedby 2"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ImplementationUpdate",
+          "slug": "implementation-update-implementationupdate-3-3"
+        },
+        "decision": "00000000-0000-4000-8000-000000000002",
+        "reportedOn": "2026-03-03",
+        "status": "delayed",
+        "text": "Voorbeeld Text 3",
+        "percentComplete": 2,
+        "reportedBy": "Voorbeeld Reportedby 3"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-1"
+        },
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "externalId": "nb-4411",
+        "externalUrl": "https://gemeente.notubiz.nl/vergadering/4411",
+        "lastSyncedAt": "2026-11-01T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-01T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-01T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-2"
+        },
+        "localObjectType": "agenda-item",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "externalId": "nb-ap-90213",
+        "externalUrl": "https://gemeente.notubiz.nl/agendapunt/90213",
+        "lastSyncedAt": "2026-11-02T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-02T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-02T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "ExternalIdentifier",
+          "slug": "external-identifier-3"
+        },
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "ibabs",
+        "externalId": "ib-2026-118",
+        "externalUrl": "https://gemeente.ibabs.eu/Agenda/Index/118",
+        "lastSyncedAt": "2026-11-03T10:00:00+00:00",
+        "lastModifiedLocal": "2026-11-03T10:35:00+00:00",
+        "lastModifiedExternal": "2026-11-03T10:30:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-1"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "field": "location",
+        "localValue": "Raadszaal",
+        "externalValue": "Burgerzaal",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-01T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-01T10:30:00+00:00",
+        "detectedAt": "2026-11-01T10:45:00+00:00",
+        "status": "open"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-2"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "agenda-item",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "notubiz",
+        "field": "title",
+        "localValue": "Kadernota begroting 2026",
+        "externalValue": "Kadernota 2026",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-02T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-02T10:30:00+00:00",
+        "detectedAt": "2026-11-02T10:45:00+00:00",
+        "status": "resolved-local",
+        "resolvedBy": "griffier",
+        "resolvedAt": "2026-11-02T12:00:00+00:00",
+        "resolution": "De titel uit de kadernota blijft leidend."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "SyncConflict",
+          "slug": "sync-conflict-3"
+        },
+        "externalIdentifier": "00000000-0000-4000-8000-000000000000",
+        "localObjectType": "meeting",
+        "localObjectId": "00000000-0000-4000-8000-000000000000",
+        "provider": "ibabs",
+        "field": "location",
+        "localValue": "Commissiekamer 2",
+        "externalValue": "Commissiekamer 3",
+        "localChangedBy": "Jan de Vries",
+        "localChangedAt": "2026-11-03T10:35:00+00:00",
+        "externalChangedBy": "Griffie",
+        "externalChangedAt": "2026-11-03T10:30:00+00:00",
+        "detectedAt": "2026-11-03T10:45:00+00:00",
+        "status": "resolved-external",
+        "resolvedBy": "griffier",
+        "resolvedAt": "2026-11-03T12:00:00+00:00",
+        "resolution": "De griffie had de zaal al omgeboekt."
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-1"
+        },
+        "actor": "alice",
+        "act": "sign-fixture-letter",
+        "subject": "00000000-0000-4000-8000-000000000001",
+        "subjectApp": "dossiq",
+        "amount": 1250.0,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-02T09:15:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-2"
+        },
+        "actor": "bob",
+        "act": "subsidy-decision",
+        "subject": "00000000-0000-4000-8000-000000000002",
+        "subjectApp": "dossiq",
+        "amount": 18000.0,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-03T14:40:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "decidiq",
+          "schema": "AuthorityUse",
+          "slug": "authority-use-3"
+        },
+        "actor": "alice",
+        "act": "sign-fixture-letter",
+        "subject": "00000000-0000-4000-8000-000000000003",
+        "subjectApp": "decidiq",
+        "amount": null,
+        "allocation": "00000000-0000-4000-8000-000000000000",
+        "usedAt": "2026-11-04T11:05:00+00:00"
       }
     ]
   }

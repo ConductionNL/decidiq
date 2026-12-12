@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-4.4
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for AuditLogController.
  *
- * @spec openspec/changes/board-meeting-resolutions/tasks.md#task-4.4
+ * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-4.4
  */
 class AuditLogControllerTest extends TestCase {
 
@@ -203,4 +203,20 @@ class AuditLogControllerTest extends TestCase {
 
 	}//end testExportRejectsBadFormat()
 
+
+	/**
+	 * A query the audit log cannot answer is reported as unavailable.
+	 *
+	 * @return void
+	 */
+	public function testIndexReportsAFailedQuery(): void {
+		$service = $this->createMock(AuditLogService::class);
+		$service->method('query')->willReturn(['success' => false, 'entries' => [], 'count' => 0]);
+
+		$response = $this->makeController($service)->index();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['message' => 'Failed to query audit log.'], $response->getData());
+
+	}//end testIndexReportsAFailedQuery()
 }//end class

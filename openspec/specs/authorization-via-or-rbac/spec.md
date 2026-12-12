@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change consume-or-rbac-authorization. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: REQ-RBAC-001 Governance-body roles project into OpenRegister RBAC scopes
 decidiq SHALL maintain, per GovernanceBody, two OpenRegister RBAC scopes derived from the body's
 member roles: a **chair scope** (`decidesk:body:{bodyId}:chair`) containing members whose role is
@@ -49,7 +51,6 @@ decidiq OpenRegister objects SHALL remain.
 - **WHEN** the user initiates QES signing
 - **THEN** OpenRegister authorizes the signing-request write and the signing flow starts.
 
-@e2e exclude needs a second account acting through a CSRF-bearing session plus a governance body whose role scopes the projector has populated, and tests/e2e/workflows/rbac-authorization-workflow.spec.ts skips it for that reason rather than pretending to cover it. Unit-proven in EIDASSignatureControllerTest (signatory allowed) and GovernanceScopeGuardTest.
 
 #### Scenario: A non-signatory is denied by OpenRegister
 - **GIVEN** a Minutes record on a body and a user NOT in that body's `signatory` scope
@@ -57,7 +58,6 @@ decidiq OpenRegister objects SHALL remain.
 - **THEN** OpenRegister denies the signing-request write (403)
 - **AND** no app-local authorization service is consulted.
 
-@e2e exclude needs a second account acting through a CSRF-bearing session plus a governance body whose role scopes the projector has populated, and tests/e2e/workflows/rbac-authorization-workflow.spec.ts skips it for that reason rather than pretending to cover it. Unit-proven in EIDASSignatureControllerTest (non-signatory denied) and GovernanceScopeGuardTest.
 
 #### Scenario: The anti-pattern gate is clean
 - **GIVEN** the decidiq worktree after this change
@@ -83,7 +83,6 @@ data state, not actor authorization.
 - **AND WHEN** the body's chair attempts the same transition
 - **THEN** OpenRegister authorizes it and the lifecycle advances.
 
-@e2e exclude needs a second account acting through a CSRF-bearing session plus a governance body whose role scopes the projector has populated, and tests/e2e/workflows/rbac-authorization-workflow.spec.ts skips it for that reason rather than pretending to cover it. Unit-proven in MeetingServiceTest (chair allowed, non-chair denied, fail-closed on an unresolvable body).
 
 #### Scenario: Domain policy still forbids a disallowed transition regardless of actor
 - **GIVEN** a domain whose workflow sets `allowPause: false`
@@ -91,7 +90,6 @@ data state, not actor authorization.
 - **THEN** the transition is refused by the workflow policy (not permitted in this domain)
 - **AND** the refusal is independent of the actor's scope membership.
 
-@e2e exclude needs a second account acting through a CSRF-bearing session plus a governance body whose role scopes the projector has populated, and tests/e2e/workflows/rbac-authorization-workflow.spec.ts skips it for that reason rather than pretending to cover it. Unit-proven in MeetingServiceTest testDomainDisallowedTransitionReturnsFailure.
 
 ### Requirement: REQ-RBAC-004 The duplicated admin guards consume OpenRegister's admin determination
 decidiq SHALL replace the four per-controller `requireAdmin()` copies
@@ -125,7 +123,6 @@ caller as "check skipped".
 - **AND** the attempt is never treated as authorized.
 
 @e2e exclude fail-closed edge (unresolvable body scope) with no distinct UI flow; unit-proven in GovernanceScopeGuardTest (fails closed when the body is unresolvable / on OR error) and MeetingServiceTest (chair-only transition denied when the governanceBody cannot be resolved).
-
 
 ### Requirement: REQ-RBAC-006 The register declares an authorization baseline so an absent block cannot grant writes
 The `decidesk` register row SHALL declare an `authorization` block naming EVERY canonical
@@ -246,4 +243,34 @@ enforce its own access server-side, and nothing SHALL depend on the guard for au
 - **WHEN** the frontend builds the permission list
 - **THEN** the list is `["user", "admin"]` for boolean `true` and `["user"]` for every other value, never empty
 
-@e2e exclude The server only ever publishes a real boolean (see the scenario above, which a Playwright test covers), so the absent and string values this scenario guards against cannot be produced by a page load, and the list itself is a module-local value no browser test can read. Pinned by `tests/vitest/navPermissions.spec.js` ("never returns an empty list" and "grants admin only for a real boolean true").
+
+### Requirement: REQ-PRR-001 Administrators see and map rights per record type
+
+The admin settings SHALL list, per record type, which roles may read, create, change and delete it, and SHALL let the administrator map each role to Nextcloud groups.
+
+#### Scenario: The administrator checks who can edit minutes
+- GIVEN the administrator opens Rights per record type
+- WHEN she reads the row for Minutes and maps role griffie to group Griffie
+- THEN the page shows who may change minutes, and members of Griffie can now edit them
+
+### Requirement: A body scope group exists only while it has members (REQ-RBAC-009)
+
+The projector SHALL NOT keep a `decidesk:body:{bodyId}:chair` or `decidesk:body:{bodyId}:signatory` group whose scope nobody holds: reconcile SHALL delete such a group and SHALL create one only when it gets a member. Deleting a governance body SHALL delete both of its scope groups. A missing scope group SHALL deny exactly as an empty one did.
+
+#### Scenario: Removing an example set leaves no body groups
+- **GIVEN** an example set whose two governance bodies have a chair and a secretary each, so four scope groups exist
+- **WHEN** `occ openregister:example-set:remove` deletes the set's bodies, participants and memberships
+- **THEN** none of the four `decidesk:body:*` groups SHALL remain
+- @e2e exclude {group lifecycle on object deletion; covered by GovernanceRoleScopeProjectorTest and GovernanceRoleProjectionListenerTest}
+
+#### Scenario: A body without a chair has no chair group
+- **GIVEN** a body whose only signatory role is a secretary
+- **WHEN** its scopes are reconciled
+- **THEN** its signatory group SHALL hold the secretary and its chair group SHALL NOT exist
+- @e2e exclude {covered by GovernanceRoleScopeProjectorTest}
+
+#### Scenario: Deleting one body leaves another body's groups
+- **GIVEN** scope groups for two bodies
+- **WHEN** one body is deleted
+- **THEN** only that body's groups SHALL be deleted
+- @e2e exclude {covered by GovernanceRoleScopeProjectorTest}

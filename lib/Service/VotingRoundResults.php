@@ -8,6 +8,11 @@
  * The applied rules and the computed base are persisted on the round alongside
  * the counts so the decision stays auditable.
  *
+ * The round saves skip RBAC (`_rbac: false`): they run only on the close and
+ * tally-entry paths, behind VotingRoundGuard (the meeting's chair or
+ * secretary), and those people hold no OpenRegister update right on a round
+ * they did not open; a secretary's tally entry was a 500.
+ *
  * @category Service
  * @package  OCA\Decidiq\Service
  *
@@ -29,6 +34,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\IL10N;
 use RuntimeException;
 
 /**
@@ -72,6 +81,7 @@ class VotingRoundResults {
 	 * @param MotionService $motionService The motion service (subject chain resolution)
 	 * @param ParticipantResolver $participantResolver Meeting-attendance resolver
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object contract (ADR-084)
+	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -81,6 +91,7 @@ class VotingRoundResults {
 		MotionService $motionService,
 		private readonly ParticipantResolver $participantResolver,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IL10N $l10n=null,
 	) {
 		$this->calculator = new VotingResultCalculator();
 		$this->relationFilter = new ObjectRelationFilter();
@@ -95,6 +106,18 @@ class VotingRoundResults {
 		$this->normaliser = new SavedObjectNormaliser();
 
 	}//end __construct()
+
+	/**
+	 * Translate a refusal, falling back to the English source.
+	 *
+	 * @param string            $text       The English source string.
+	 * @param array<int, mixed> $parameters Values for its placeholders.
+	 *
+	 * @return string The refusal in the reader's language.
+	 */
+	private function translate(string $text, array $parameters=[]): string {
+		return ($this->l10n?->t($text, $parameters) ?? vsprintf($text, $parameters));
+	}//end translate()
 
 	/**
 	 * Compute the rule-aware voting result for a set of counts.
@@ -120,11 +143,22 @@ class VotingRoundResults {
 	 * @return array<string,mixed> Tally with votesFor, votesAgainst, votesAbstain, total, base, result and applied rules
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
 	 */
 	public function tally(string $votingRoundId): array {
 		// Load the round first — the configured rules drive the result computation.
 		$round = $this->loadRound(votingRoundId: $votingRoundId);
+		if ($round !== null && (new RankedBallotRules())->isRanked(round: $round) === true) {
+			return $this->rankedTally(round: $round, votingRoundId: $votingRoundId);
+		}
+
 		$counts = $this->countVotes(voteEntities: $this->ballotsInRound(votingRoundId: $votingRoundId));
+		if ($round !== null && ($round['votingMethod'] ?? '') === 'show-of-hands') {
+			// A show-of-hands round has no vote objects: the chair's saved totals
+			// are the count, so closing computes the result from them instead of
+			// recounting to zero (voting-named-paper-vote-entry D4, REQ-NPV-005).
+			$counts = self::storedTotals(round: $round);
+		}
 
 		$computed = $this->compute(
 			for: $counts['votesFor'],
@@ -151,6 +185,119 @@ class VotingRoundResults {
 	}//end tally()
 
 	/**
+	 * The running counts of an open round, read from its ballots, without
+	 * persisting anything (vot-14, #1375).
+	 *
+	 * The round's own votesFor / votesAgainst / votesAbstain are written only
+	 * when the round is closed (or a show-of-hands tally is entered), so a
+	 * panel that polls the round object reads zero for the whole vote. This
+	 * counts the ballots cast so far instead. A show-of-hands round has no
+	 * ballots: the chair-entered counts on the round are returned.
+	 *
+	 * @param string $votingRoundId The voting round UUID
+	 *
+	 * @return array{votesFor: int, votesAgainst: int, votesAbstain: int, cast: int}|null The counts, or null when the round cannot be read
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	public function liveCounts(string $votingRoundId): ?array {
+		$round = $this->loadRound(votingRoundId: $votingRoundId);
+		if ($round === null) {
+			return null;
+		}
+
+		if (($round['votingMethod'] ?? '') === 'show-of-hands') {
+			$counts = [
+				'votesFor' => (int)($round['votesFor'] ?? 0),
+				'votesAgainst' => (int)($round['votesAgainst'] ?? 0),
+				'votesAbstain' => (int)($round['votesAbstain'] ?? 0),
+			];
+			return $counts + ['cast' => array_sum($counts)];
+		}
+
+		$ballots = $this->ballotsInRound(votingRoundId: $votingRoundId);
+		$counts = $this->countVotes(voteEntities: $ballots);
+
+		// A ranked ballot is none of for / against / abstain: count it as cast.
+		return $counts + ['cast' => (array_sum($counts) + self::rankedCount(ballots: $ballots))];
+
+	}//end liveCounts()
+
+	/**
+	 * How many of the ballots are ranked ballots.
+	 *
+	 * @param array<int, mixed> $ballots The vote entities of a round
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 *
+	 * @return int
+	 */
+	private static function rankedCount(array $ballots): int {
+		$ranked = 0;
+		foreach ($ballots as $voteEntity) {
+			if (($voteEntity->jsonSerialize()['value'] ?? '') === RankedBallotRules::VALUE) {
+				$ranked++;
+			}
+		}
+
+		return $ranked;
+	}//end rankedCount()
+
+	/**
+	 * Count a ranked-choice round with a Borda count and store the ranking.
+	 *
+	 * The for, against and abstain counts stay at zero: a ranked ballot is
+	 * none of those. `result` is adopted with one winner, tied when two or
+	 * more options share the top score, and invalid with no ballots, so the
+	 * closer moves the motion exactly as it does for any other round.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 * @param string $votingRoundId The round's UUID.
+	 *
+	 * @return array<string,mixed> The tally, with rankingResult and winningOption.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
+	 */
+	private function rankedTally(array $round, string $votingRoundId): array {
+		$ballots = [];
+		foreach ($this->ballotsInRound(votingRoundId: $votingRoundId) as $voteEntity) {
+			$vote = $voteEntity->jsonSerialize();
+			if (($vote['value'] ?? '') === RankedBallotRules::VALUE && is_array($vote['ranking'] ?? null) === true) {
+				$ballots[] = $vote['ranking'];
+			}
+		}
+
+		$outcome = (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+
+		$round['votesFor'] = 0;
+		$round['votesAgainst'] = 0;
+		$round['votesAbstain'] = 0;
+		$round['result'] = $outcome['result'];
+		$round['rankingResult'] = $outcome['rankingResult'];
+		$round['winningOption'] = $outcome['winningOption'];
+		$this->objectService()->saveObject(
+			object: $round,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
+		);
+
+		return [
+			'votesFor' => 0,
+			'votesAgainst' => 0,
+			'votesAbstain' => 0,
+			'total' => $outcome['counted'],
+			'base' => $outcome['counted'],
+			'voteThreshold' => ($round['voteThreshold'] ?? null),
+			'abstentionHandling' => ($round['abstentionHandling'] ?? null),
+			'tieBreakRule' => ($round['tieBreakRule'] ?? null),
+			'result' => $outcome['result'],
+			'rankingResult' => $outcome['rankingResult'],
+			'winningOption' => $outcome['winningOption'],
+			'tiedOptions' => $outcome['tiedOptions'],
+		];
+	}//end rankedTally()
+
+	/**
 	 * Record a show-of-hands tally for an open VotingRound.
 	 *
 	 * Only valid for rounds with votingMethod == 'show-of-hands'. Saves the
@@ -173,7 +320,7 @@ class VotingRoundResults {
 	public function saveShowOfHands(string $votingRoundId, int $votesFor, int $votesAgainst, int $votesAbstain): array {
 		$round = $this->loadRound(votingRoundId: $votingRoundId);
 		if ($round === null) {
-			throw new RuntimeException("VotingRound $votingRoundId not found");
+			throw new RuntimeException('Voting round not found.');
 		}
 
 		if (($round['votingMethod'] ?? '') !== 'show-of-hands') {
@@ -187,7 +334,11 @@ class VotingRoundResults {
 		$computed = $this->compute(for: $votesFor, against: $votesAgainst, abstain: $votesAbstain, round: $round);
 		$round = $this->withOutcome(round: $round, counts: $counts, computed: $computed);
 
-		$saved = $this->objectService()->saveObject(register: 'decidiq', schema: 'voting-round', object: $round);
+		$saved = $this->objectService()->saveObject(
+			object: $round,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
+		);
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
 		return $this->normaliser->toArray(saved: $saved, fallback: $round);
@@ -223,6 +374,23 @@ class VotingRoundResults {
 		);
 
 	}//end ballotsInRound()
+
+	/**
+	 * The totals a show-of-hands round holds, as saved by the chair.
+	 *
+	 * @param array<string, mixed> $round The voting round.
+	 *
+	 * @return array{votesFor: int, votesAgainst: int, votesAbstain: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-named-paper-vote-entry/specs/vote-casting/spec.md#requirement-req-npv-005-closing-a-show-of-hands-round-keeps-the-totals-the-chair-entered
+	 */
+	private static function storedTotals(array $round): array {
+		return [
+			'votesFor' => (int)($round['votesFor'] ?? 0),
+			'votesAgainst' => (int)($round['votesAgainst'] ?? 0),
+			'votesAbstain' => (int)($round['votesAbstain'] ?? 0),
+		];
+	}//end storedTotals()
 
 	/**
 	 * Sum the weighted for / against / abstain counts of a ballot set.
@@ -271,9 +439,9 @@ class VotingRoundResults {
 		}
 
 		$this->objectService()->saveObject(
-			register: 'decidiq',
-			schema: 'voting-round',
-			object: $this->withOutcome(round: $round, counts: $counts, computed: $computed)
+			object: $this->withOutcome(round: $round, counts: $counts, computed: $computed),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
 		);
 
 	}//end persistOutcome()
@@ -330,7 +498,10 @@ class VotingRoundResults {
 
 		if ($activeCount > 0 && $submittedTotal > $activeCount) {
 			throw new RuntimeException(
-				"Ingevoerde tellingen ({$submittedTotal}) overschrijden het aantal actieve deelnemers ({$activeCount})"
+				$this->translate(
+					text: 'The entered counts (%1$d) exceed the number of active participants (%2$d)',
+					parameters: [$submittedTotal, $activeCount]
+				)
 			);
 		}
 
@@ -366,7 +537,7 @@ class VotingRoundResults {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function loadRound(string $votingRoundId): ?array {
-		$entity = $this->objectService()->find(id: $votingRoundId, register: 'decidiq', schema: 'voting-round');
+		$entity = $this->objectService()->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		if ($entity === null) {
 			return null;
 		}

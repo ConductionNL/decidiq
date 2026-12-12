@@ -13,7 +13,7 @@
  @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('decidiq', 'Board self-evaluation')"
 		size="large"
 		data-testid="evaluation-respond-modal"
@@ -71,11 +71,12 @@
 				{{ t('decidiq', 'Cancel') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcTextArea } from '@nextcloud/vue'
 
 /**
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
@@ -83,7 +84,7 @@ import { NcButton, NcDialog, NcTextArea } from '@nextcloud/vue'
 export default {
 	name: 'EvaluationRespondModal',
 
-	components: { NcButton, NcDialog, NcTextArea },
+	components: { NcButton, CnDialog, NcTextArea },
 
 	props: {
 		/** EvaluationTemplate.questions[] for the evaluation being responded to. */

@@ -19,6 +19,12 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader and register OCP namespace for standalone test runs.
 $autoloader = require __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced function shadows (tests/Support/FunctionShadow.php), declared
+// before any lib code runs so a test can reach a lib class's file-read
+// failure arms; each shadow calls the real function unless a test overrides it.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\Decidiq\Tests\Support\FunctionShadow::loadShadows();
+
 // Register the OpenRegister test-stub namespace at test time ONLY. These stubs are
 // Doctrine placeholders, loaded BEFORE anything can mock an OCP DB interface.
 // IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
@@ -29,6 +35,13 @@ $autoloader = require __DIR__ . '/../vendor/autoload.php';
 // Only the two CONSTANT HOLDERS are stubbed: stubbing Doctrine\DBAL\Connection
 // as well fatals a full-server run, because OC\DB\Connection extends it.
 require_once __DIR__ . '/stubs/DoctrineStubs.php';
+
+// OCP\Files\IRootFolder extends the server-private OC\Hooks\Emitter, which
+// nextcloud/ocp does not ship, so no test could double the root folder. Loaded
+// only when absent: a full-server run has the real one.
+if (interface_exists('OC\\Hooks\\Emitter') === false) {
+	require_once __DIR__ . '/stubs/OcHooksEmitter.php';
+}
 
 // deliberately NOT registered via composer autoload-dev: a dev-built vendor bakes
 // autoload-dev into the runtime classmap, and OCA\OpenRegister\* stubs then shadow
@@ -228,6 +241,44 @@ if (class_exists(\OCA\OpenRegister\Event\ObjectCreatingEvent::class) === false) 
 
 if (class_exists(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class) === false) {
 	require_once __DIR__ . '/Stubs/Event/ObjectUpdatedEvent.php';
+}
+
+// Integriq's connection-registry events (adopt-connection-registry).
+// ConnectionReportService sends them by string class name behind class_exists
+// (ADR-041), so decidiq stays installable without integriq. The stubs mirror
+// hydra connection-registry design D6 verbatim and load only when integriq's
+// real classes are absent.
+foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent'] as $integriqStubEvent) {
+	if (class_exists('\\OCA\\Integriq\\Event\\' . $integriqStubEvent) === false) {
+		require_once __DIR__ . '/Stubs/Integriq/Event/' . $integriqStubEvent . '.php';
+	}
+}
+
+// portaliq's account events (portal-voting-record-and-confidential-papers).
+// ConfidentialReaders sends them by string class name behind class_exists, so
+// decidiq stays installable without portaliq; the stubs mirror portaliq's
+// classes and load only when its real classes are absent.
+foreach (['PortalAccountProvisionRequestedEvent', 'PortalAccountClaimRequestedEvent'] as $portaliqStubEvent) {
+	if (class_exists('\\OCA\\Portaliq\\Event\\' . $portaliqStubEvent) === false) {
+		require_once __DIR__ . '/Stubs/Portaliq/Event/' . $portaliqStubEvent . '.php';
+	}
+}
+
+// filinq's ConversionFailedException (agenda-office-files-to-pdf). decidiq
+// recognises it by string class name through FleetAppId, so it stays
+// installable without filinq; the stub loads only when filinq is absent.
+if (class_exists('\\OCA\\Filinq\\Exception\\ConversionFailedException') === false) {
+	require_once __DIR__ . '/Stubs/Filinq/Exception/ConversionFailedException.php';
+}
+
+// The filinq signing events (sign-through-the-filinq-rail). EIDASSignatureService
+// and SigningConcludedListener reach them by string class name through
+// FleetAppId, so decidiq stays installable without filinq; the stubs mirror
+// filinq's classes and load only when its real classes are absent.
+foreach (['SigningProvenance', 'DocumentSigningRequestedEvent', 'SigningConcludedEvent'] as $filinqStubEvent) {
+	if (class_exists('\\OCA\\Filinq\\Event\\' . $filinqStubEvent) === false) {
+		require_once __DIR__ . '/Stubs/Filinq/Event/' . $filinqStubEvent . '.php';
+	}
 }
 
 // ObjectService, ObjectEntity, Register and Schema need no require_once: the

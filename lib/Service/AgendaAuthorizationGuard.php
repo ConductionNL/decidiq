@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
@@ -33,10 +33,13 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUserSession;
 
 /**
@@ -46,9 +49,18 @@ use OCP\IUserSession;
  * JSONResponse when it is not, so callers can `if ($denied !== null) return
  * $denied;` — fail-closed by construction.
  *
- * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
+ *
+ * Declarative expression tried (object-access-contract): `{"governanceBody": {"$memberOf": {"schema":
+ * "participant", "property": "governanceBody", "match": "nextcloudUserId", "where": {"role": {"$in":
+ * ["chair", "secretary"]}}}}}` on the meeting.
+ * Why it fails:
+ * - the guarded actions write agenda items, and an agenda item carries only its meeting: the rule needs two
+ *   hops (agenda item -> meeting -> body) where `$memberOf` compares one property of the object itself.
+ * - a participant without `nextcloudUserId` is matched on its owner, a fallback one `match` field cannot
+ *   express.
  */
-class AgendaAuthorizationGuard {
+class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	/**
 	 * Construct the AgendaAuthorizationGuard.
 	 *
@@ -56,23 +68,36 @@ class AgendaAuthorizationGuard {
 	 * @param IUserSession $userSession The current user session
 	 * @param IGroupManager $groupManager Group manager for admin checks
 	 * @param ParticipantResolver $participantResolver Participant resolver for meeting-based access checks
+	 * @param IL10N|null $l10n Translates the messages; null keeps the English source
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly ParticipantResolver $participantResolver,
+		private readonly ?IL10N $l10n=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A message in the reader's language.
+	 *
+	 * @param string $text The English source.
+	 *
+	 * @return string The translated text, or the source without a translator.
+	 */
+	private function translate(string $text): string {
+		return ($this->l10n?->t($text) ?? $text);
+	}//end translate()
 
 	/**
 	 * Verify a user is authenticated.
 	 *
 	 * @return JSONResponse|null Null if authenticated, 401 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -89,7 +114,7 @@ class AgendaAuthorizationGuard {
 	 *
 	 * @return JSONResponse|null Null if authorised, 401/403 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireChairOrAdmin(string $meetingId): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -113,7 +138,7 @@ class AgendaAuthorizationGuard {
 		}
 
 		return new JSONResponse(
-			['message' => 'Chair or secretary role required for this meeting'],
+			['message' => $this->translate(text: 'Chair or secretary role required for this meeting')],
 			Http::STATUS_FORBIDDEN
 		);
 
@@ -130,25 +155,49 @@ class AgendaAuthorizationGuard {
 	 *
 	 * @return JSONResponse|null Null if authorised, 401/403/404 JSONResponse if not.
 	 *
-	 * @spec openspec/changes/p2-agenda-management/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
 	public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {
 		// Resolve the meeting for authorization; 404 if item does not exist.
 		$item = $this->objectService->find($agendaItemId);
 		if ($item === null) {
-			return new JSONResponse(['message' => 'Agenda item not found.'], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found.')], Http::STATUS_NOT_FOUND);
 		}
 
-		$itemData = (array)$item;
-		$meetingId = $itemData['@self']['relations']['meeting'] ?? null;
+		$meetingId = $this->meetingOf(item: $item);
 
-		if ($meetingId === null) {
+		if ($meetingId === '') {
 			return new JSONResponse(
 				['message' => 'Could not resolve meeting for authorization.'],
 				Http::STATUS_FORBIDDEN
 			);
 		}
 
-		return $this->requireChairOrAdmin(meetingId: (string)$meetingId);
+		return $this->requireChairOrAdmin(meetingId: $meetingId);
 	}//end requireChairOrAdminForAgendaItem()
+
+	/**
+	 * The meeting an agenda item belongs to: its `meeting` property, or the
+	 * `meeting` relation OpenRegister records for it; '' when neither is set.
+	 *
+	 * @param ObjectEntityInterface $item The agenda item.
+	 *
+	 * @return string
+	 */
+	private function meetingOf(ObjectEntityInterface $item): string {
+		$ref = ($item->getObject()['meeting'] ?? null);
+		if (($ref === null || $ref === '') && $item instanceof \JsonSerializable) {
+			$ref = ($item->jsonSerialize()['@self']['relations']['meeting'] ?? null);
+		}
+
+		if (is_array($ref) === true) {
+			$ref = ($ref['id'] ?? ($ref['uuid'] ?? null));
+		}
+
+		if (is_scalar($ref) === false) {
+			return '';
+		}
+
+		return trim((string)$ref);
+	}//end meetingOf()
 }//end class

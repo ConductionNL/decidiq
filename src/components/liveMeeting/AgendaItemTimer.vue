@@ -48,7 +48,7 @@
 			{{
 				t(
 					'decidiq',
-					'No time allocated — elapsed time is tracked for analytics.',
+					'No time allocated. Elapsed time is tracked for analytics.',
 				)
 			}}
 			<span class="agenda-timer__elapsed">{{ elapsedText }}</span>
@@ -130,6 +130,7 @@ import {
 	resumeTimer,
 	startTimer,
 } from '../../utils/meetingTimer.js'
+import { saveOrThrow } from '../../utils/saveOrThrow.js'
 
 /**
  * @spec openspec/specs/meeting-efficiency/spec.md
@@ -275,7 +276,7 @@ export default {
 			)
 			this.closing = true
 			try {
-				await this.objectStore.saveObject('agenda-item', {
+				await saveOrThrow(this.objectStore, 'agenda-item', {
 					...this.item,
 					actualDuration,
 					pausedDuration,
