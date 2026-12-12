@@ -692,7 +692,8 @@
         "Governance body not found.": "Organas nerastas.",
         "Give the dates as YYYY-MM-DD.": "Nurodykite datas formatu MMMM-MM-DD.",
         "The depublication date %1$s lies before the publication date %2$s.": "Paskelbimo atšaukimo data %1$s yra ankstesnė už paskelbimo datą %2$s.",
-        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportui reikia programėlės filinq, kuri čia nepasiekiama."
+        "Exporting a PDF needs the filinq app, which is not available here.": "PDF eksportui reikia programėlės filinq, kuri čia nepasiekiama.",
+        "Expected type": "Laukiamas tipas"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
