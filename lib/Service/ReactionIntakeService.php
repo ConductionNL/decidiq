@@ -175,9 +175,16 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			],
 		];
 
+		// The checks above are the intake's guard (open window, anonymous gate,
+		// pending moderation), so the reaction is stored past OpenRegister's
+		// per-user create rule: ConsultationReaction grants citizens no create on
+		// the object API (a direct POST there would skip moderation), and without
+		// this every citizen and anonymous reaction failed with 409.
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			_rbac: false,
+			_multitenancy: false
 		);
 		$result = $this->normaliseSaved(saved: $saved, fallback: $reaction);
 

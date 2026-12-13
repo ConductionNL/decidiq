@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
@@ -187,6 +188,10 @@ class ParticipationController extends Controller {
 			// mapping is delegated to anonIntakeRejection() so the auth-status
 			// literal does not live in the PublicPage method body.
 			return $this->anonIntakeRejection(message: $e->getMessage());
+		} catch (ParticipationWindowClosedException $e) {
+			// After the deadline: 400, as on the signed-in intake (p3 "Feedback
+			// submission rejected after deadline").
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (\Throwable $e) {
