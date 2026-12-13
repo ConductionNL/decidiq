@@ -3,7 +3,7 @@
   "info": {
     "title": "Decidiq Register",
     "description": "Universal decision-making platform for governance bodies, associations, corporate boards, and operational meetings. v0.15.2 sends each decision outcome to the subscriber's own `outcomeCallbackUrl` as well, through the webhook channel with `webhook.urlField` (decision-outcome-reaches-the-subscriber); a decision without a callback gets no outbound call. v0.15.1 splits the Decision outcome notification into one rule per terminal lifecycle value (decided, enacted, withdrawn), because OpenRegister does not support `in` on updated triggers and the single rule never fired. v0.11.0 retires the `product` schema and the `Decision.product` relation that reached it. Pipelinq owns `product` for the fleet; decidiq, filinq and pipelinq all claimed the slug, and slugs are global on a shared OpenRegister. Nothing in decidiq read this copy. v0.12.0 adds `advice` and `bezwaar-decision` to Decision.decisionType. Dossiq delegates advice and objection decisions under those types, and the integration hub refuses any type outside this enum. v0.13.0 removes the Decision.decisionType enum entirely (decision-types-as-configuration): the vocabulary is now the decidiq decision_types app setting, seeded on install and enforced referentially by DecisionTypeRegistry, so adding a type is an admin action rather than a release. v0.16.0 adds the `accessibility-scan-report` schema and PublicationRecord.accessibilityOverride (document-accessibility-check). v0.16.2 gives the schemas an index page or form shows a plain, translated title (Governance body, Agenda item, Action item, Engagement record, Voting round, Document, Conflict of interest) instead of the class name, so the create dialog no longer reads \"Create GovernanceBody\". v0.16.3 gives the remaining schemas a plain title too (Contact detail, Participatory budget, Budget proposal, Public consultation, Consultation reaction, Board evaluation, Notification preferences, ...); the first six and the last are catalogue keys. v0.16.4 gives the last eight class-name schemas a plain, translated title (Approval action, Approval route, Body configuration, Body participation, Consultation request, Cycle template, Cycle step, Decision template). v0.16.5 marks Decision.isPublished facetable, so the decisions list can filter on the publication state (p2-minutes-and-decisions REQ-DA-002); an enum with a property authorization block is not made a facet on its own. v0.16.6 marks Minutes.lifecycle facetable, so the minutes list can filter on its status (p2-minutes-and-decisions REQ-ML-001). v0.16.7 gives the last three class-name schemas a page shows a plain, translated title (Proxy authorization, Governing document, Governing document version). v0.16.8 gives the remaining class-name schemas a plain, translated title (Incoming document, Oral question, Technical question, Planning and control cycle, Regulation version, Audit committee statement, Onboarding, Offboarding, Process template, ...).",
-    "version": "0.16.8"
+    "version": "0.16.9"
   },
   "x-openregister": {
     "type": "application",
@@ -528,7 +528,7 @@
       "GovernanceBody": {
         "slug": "governance-body",
         "icon": "AccountGroupOutline",
-        "version": "0.4.1",
+        "version": "0.5.0",
         "title": "Governance body",
         "description": "A governance body (council, board, committee, assembly)",
         "type": "object",
@@ -593,6 +593,13 @@
             "type": "integer",
             "minimum": 2,
             "description": "How MANY members are required for a valid sitting. Not how a quorum is calculated: that is `quorumRule`. Deliberately has NO default: an unset value means 'not specified', and a default of 0 would assert that no members are needed. Awb 7:13 objection advisory committees state this as a number."
+          },
+          "publishingPolicy": {
+            "title": "Publishing policy",
+            "type": "string",
+            "enum": ["public", "staff"],
+            "description": "Default for the public flag of NEW meetings of this body (p3-citizen-participation, 'Governance body sets default publication policy'): 'public' makes a meeting created without an isPublic value public, 'staff' or absent leaves it staff-only. A value staff enter on the meeting always wins; existing meetings are not changed.",
+            "example": "public"
           },
           "active": {
             "title": "Active",
@@ -776,7 +783,7 @@
         },
         "slug": "meeting",
         "icon": "CalendarAccountOutline",
-        "version": "0.8.0",
+        "version": "0.9.0",
         "title": "Meeting",
         "description": "A scheduled governance meeting with agenda, participants, and lifecycle",
         "type": "object",
@@ -976,7 +983,6 @@
             "title": "Public",
             "type": "boolean",
             "description": "Staff INTENT flag (publish-decisions-via-opencatalogi): marks that this meeting is intended for public visibility. It is a precondition for AGENDA publication eligibility (true + convocation sent), NOT itself a publication action: anonymous visibility happens only when staff explicitly publish the derived agenda payload via the public-publication flow. When true, the agenda (if published), recordings, and approved minutes become eligible for citizen visibility.",
-            "default": false,
             "example": false
           },
           "submissionDeadline": {
