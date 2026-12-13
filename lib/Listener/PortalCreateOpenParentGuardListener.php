@@ -81,6 +81,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -240,7 +242,18 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		$refusal = $this->motionAdvice->refusal(row: $row, objectService: $this->container->get(self::OBJECT_SERVICE));
+		$actingUid = null;
+		if ($this->container->has(IUserSession::class) === true) {
+			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
+		}
+
+		$actingIsAdmin = ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true);
+		$refusal = $this->motionAdvice->refusal(
+			row: $row,
+			objectService: $this->container->get(self::OBJECT_SERVICE),
+			actingUid: $actingUid,
+			actingIsAdmin: $actingIsAdmin
+		);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();

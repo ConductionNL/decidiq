@@ -72,6 +72,26 @@ class MotionAdviceGuardTest extends TestCase {
 		);
 	}
 
+	public function testRefusesAResidentVotingUnderAnotherVoterId(): void {
+		self::assertSame(
+			'You can only give your advice on a motion as yourself',
+			(new MotionAdviceGuard())->refusal(
+				['motionId' => 'm', 'voterId' => 'someone-else', 'voteValue' => 'voor'],
+				$this->objectService([]),
+				actingUid: 'alice',
+				actingIsAdmin: false
+			)
+		);
+	}
+
+	public function testAcceptsTheResidentAsHerselfAnAdminPaperVoteAndAWriteWithoutSession(): void {
+		$guard = new MotionAdviceGuard();
+		$row = ['motionId' => 'm', 'voterId' => 'alice', 'voteValue' => 'voor'];
+		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'alice', actingIsAdmin: false));
+		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'admin', actingIsAdmin: true));
+		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: null, actingIsAdmin: false));
+	}
+
 	public function testAcceptsAFirstVoteAndSearchesWithoutAccessFilters(): void {
 		$calls = [];
 
