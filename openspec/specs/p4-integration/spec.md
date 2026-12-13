@@ -105,64 +105,58 @@ The system MUST provide the icalendar-sync capability as specified by the REQ-IC
 ---
 
 ### Requirement: REQ-ICAL-001 — Per-governance-body CalDAV calendar
-The system SHALL create one Nextcloud Calendar per GovernanceBody during the repair step, named `{GovernanceBody.name} — Decidiq`. Calendar creation SHALL be idempotent — re-running the repair step SHALL NOT create duplicate calendars. Calendars SHALL be scoped to the Nextcloud user account associated with the governance body's owning organization.
+Meetings SHALL reach Nextcloud Calendar through OpenRegister's calendar provider (openregister calendar-integration), not through calendars decidiq creates with `CalDavBackend`. The Meeting schema declares its dates (`configuration.calendarProvider`, register fragment 92-meeting-calendar-feed), so every user who may read meetings sees a read-only "Meeting" calendar holding the meetings that user may see. A calendar for one governance body is an OpenRegister saved view of meetings filtered on that body and presented as a calendar; decidiq SHALL NOT create calendars in a repair step.
 
-**OCP interfaces used:** `\OCA\DAV\CalDAV\CalDavBackend`, `OCP\BackgroundJob\IJobList`
+**OCP interfaces used:** none in decidiq; OpenRegister registers the calendars (`OCP\Calendar\ICalendarProvider`).
 
 #### Scenario: Calendar created on repair
-- **WHEN** the Decidiq repair step runs after installation
-- **THEN** one Nextcloud Calendar SHALL exist for each GovernanceBody with the name `{name} — Decidiq`
+- **WHEN** decidiq is installed and its register is imported
+- **THEN** every user who may read meetings has a read-only "Meeting" calendar in Nextcloud Calendar, and nothing is written to `CalDavBackend`
 
 #### Scenario: Idempotent calendar creation
-- **WHEN** the repair step runs a second time
-- **THEN** no duplicate calendars SHALL be created
+- **WHEN** the register import or repair step runs a second time
+- **THEN** there is still exactly one "Meeting" calendar per user (it is derived from the schema, not stored)
 
 ---
 
 ### Requirement: REQ-ICAL-002 — Meeting synchronization to VEVENT
-The system SHALL synchronize each Meeting object to a CalDAV VEVENT. The VEVENT SHALL include all standard RFC 5545 fields and the following extended properties:
+Each Meeting with a `scheduledDate` SHALL appear as a VEVENT on that calendar and in OpenRegister's subscribable calendar feed, read from the meeting itself on every request, so a created, moved or cancelled meeting shows at the client's next refresh. The VEVENT carries:
 
 | iCal property | Source field | Notes |
 |---|---|---|
 | `SUMMARY` | `Meeting.title` | |
 | `DTSTART` | `Meeting.scheduledDate` | With timezone |
-| `DTEND` | `Meeting.endDate` | |
-| `LOCATION` | `Meeting.location` | |
-| `X-DECIDESK-LIFECYCLE` | `Meeting.lifecycle` | |
-| `X-DECIDESK-MEETING-TYPE` | `Meeting.meetingType` | |
-| `X-DECIDESK-MEETING-MODE` | `Meeting.meetingMode` | |
-| `X-DECIDESK-BODY-UID` | GovernanceBody UUID | |
-| `X-DECIDESK-QUORUM` | `Meeting.quorumRequired` | |
-| `ATTENDEE` | Person/Membership | `CN=displayName;MAILTO=email` |
-| `UID` | Meeting UUID | Stable identifier for sync |
+| `DTEND` | `Meeting.endDate` | 120 minutes after the start when empty |
+| `LOCATION` | `Meeting.location` | Only when set |
+| `URL` | the meeting in OpenRegister | Absolute, on the instance's public address |
+| `UID` | Meeting UUID | Stable identifier for sync (`openregister-<schema>-<uuid>-scheduledDate@...`) |
 
-VEVENT creation SHALL be triggered when a Meeting is created or its lifecycle changes. The `X-DECIDESK-*` properties SHALL be read-only — changes to these properties from CalDAV clients SHALL be ignored on inbound sync.
+The calendar is read-only: a CalDAV client cannot change a meeting through it. Meetings are rescheduled in decidiq, where the change lands in the meeting's audit trail.
 
 #### Scenario: Meeting creation creates VEVENT
-- **WHEN** a new Meeting is created in Decidiq
-- **THEN** a corresponding VEVENT SHALL appear in the GovernanceBody's Nextcloud Calendar within 5 seconds
+- **WHEN** a new Meeting with a `scheduledDate` is created in Decidiq
+- **THEN** its VEVENT is on the "Meeting" calendar and in the feed at the next read
 
 #### Scenario: Meeting reschedule updates VEVENT
 - **WHEN** `Meeting.scheduledDate` is updated
 - **THEN** the VEVENT `DTSTART` SHALL be updated to match
 
 #### Scenario: External VEVENT edit updates meeting scheduling fields
-- **WHEN** an external CalDAV client updates `DTSTART`, `DTEND`, `LOCATION`, or `SUMMARY` on a Decidiq VEVENT
-- **THEN** the corresponding Meeting object SHALL be updated with the new values
-- **THEN** the change SHALL appear in the Meeting's OpenRegister audit trail
+- **WHEN** an external CalDAV client tries to change `DTSTART`, `DTEND`, `LOCATION` or `SUMMARY` of a meeting's VEVENT
+- **THEN** the write is refused (HTTP 403) and the Meeting is unchanged; the change is made in decidiq instead
 
 #### Scenario: External edit to X-DECIDESK-* fields is ignored
-- **WHEN** an external CalDAV client attempts to modify `X-DECIDESK-LIFECYCLE`
+- **WHEN** an external CalDAV client attempts to modify any property of a meeting's VEVENT, `X-DECIDESK-*` included
 - **THEN** the Meeting lifecycle SHALL NOT change
 
 ---
 
 ### Requirement: REQ-ICAL-003 — ActionItem synchronization to VTODO
-The system SHALL synchronize each ActionItem object to a CalDAV VTODO. The VTODO SHALL include `SUMMARY` (ActionItem.title), `DESCRIPTION`, `DUE` (dueDate), `STATUS` (taskStatus mapped to RFC 5545 STATUS values), `ASSIGNEE` (X-DECIDESK-ASSIGNEE), and `UID` (ActionItem UUID). Status mapping: `open` → `NEEDS-ACTION`, `in-progress` → `IN-PROCESS`, `completed` → `COMPLETED`.
+An ActionItem SHALL be a CalDAV VTODO, the authoritative record (action-item-board-via-deck-leaf REQ-AI-DECK-001 and -004), written through OpenRegister's task service in the acting user's task calendar. The VTODO holds `SUMMARY` (title), `DESCRIPTION`, `DUE` (dueDate), the assignee and `STATUS` mapped from taskStatus: `open` → `NEEDS-ACTION`, `in-progress` → `IN-PROCESS`, `completed` → `COMPLETED` (`ActionItemWriter`).
 
 #### Scenario: ActionItem creates VTODO
 - **WHEN** an ActionItem is created
-- **THEN** a corresponding VTODO SHALL appear in the GovernanceBody's Nextcloud Calendar
+- **THEN** a corresponding VTODO SHALL appear in the acting user's task calendar
 
 #### Scenario: ActionItem completion syncs VTODO status
 - **WHEN** `ActionItem.taskStatus` changes to `completed`
@@ -171,12 +165,12 @@ The system SHALL synchronize each ActionItem object to a CalDAV VTODO. The VTODO
 ---
 
 ### Requirement: REQ-ICAL-004 — CalDAV backfill background job
-The system SHALL provide a background job (`CalDavSyncJob`) that backfills VEVENT/VTODO entries for all existing Meeting and ActionItem objects that do not yet have a corresponding CalDAV entry. The job SHALL run once on initial deployment and SHALL be idempotent (matched by `UID` = object UUID).
+No backfill job SHALL be needed: the "Meeting" calendar and the feed read the meetings themselves, so meetings that existed before deployment appear like new ones, each once (one `UID` per meeting). Action items have no pre-VTODO store to backfill after the legacy migration (REQ-AI-DECK-003 and -010).
 
 #### Scenario: Backfill creates missing VEVENT entries
-- **WHEN** `CalDavSyncJob` runs after deployment on an instance with existing Meeting objects
-- **THEN** all Meetings without an existing VEVENT SHALL have one created
-- **THEN** Meetings that already have a VEVENT SHALL NOT be duplicated
+- **WHEN** decidiq is deployed on an instance with existing Meeting objects
+- **THEN** every existing Meeting with a `scheduledDate` is on the "Meeting" calendar without a job having run
+- **THEN** no Meeting appears twice
 
 ---
 
@@ -466,7 +460,7 @@ The system MUST provide the reverse-proxy-support capability as specified by the
 ---
 
 ### Requirement: REQ-PROXY-001 — Reverse proxy base URL configuration
-The system SHALL support deployment behind HTTP reverse proxies by respecting Nextcloud's `overwrite.cli.url`, `overwrite.protocol`, and `overwrite.webroot` configuration keys. All API URLs, CalDAV calendar URLs, and Talk deep-links generated by Decidiq SHALL use the configured base URL rather than auto-detected server hostname. An admin settings field SHALL allow overriding the effective base URL from the Decidiq admin panel.
+The system SHALL support deployment behind HTTP reverse proxies by respecting Nextcloud's `overwrite.cli.url`, `overwrite.protocol`, and `overwrite.webroot` configuration keys. All API URLs, CalDAV calendar URLs, and Talk deep-links generated by Decidiq SHALL use the configured base URL rather than auto-detected server hostname. An admin settings field (Public base URL, app config `public_base_url`) SHALL allow overriding the effective base URL from the Decidiq admin panel; it wins over `overwrite.cli.url` for the health check's `baseUrl` and the CORS origin.
 
 #### Scenario: API URLs use configured base URL
 - **GIVEN** Nextcloud is configured with `overwrite.cli.url = "https://gemeente.amsterdam.nl/intranet"`
@@ -474,8 +468,8 @@ The system SHALL support deployment behind HTTP reverse proxies by respecting Ne
 - **THEN** the `baseUrl` field SHALL return `"https://gemeente.amsterdam.nl/intranet"`
 
 #### Scenario: CalDAV URLs use overridden base URL
-- **WHEN** CalDAV VEVENT entries are created for a meeting
-- **THEN** any URL references within the VEVENT SHALL use the configured `overwrite.cli.url`
+- **WHEN** a meeting's VEVENT is read from the calendar or the feed
+- **THEN** its `URL` SHALL be absolute and use the instance's public address (Nextcloud's `overwritehost`, `overwriteprotocol` and `overwrite.cli.url`)
 
 #### Scenario: Reverse proxy with HTTPS terminates correctly
 - **GIVEN** Nextcloud configured with `overwrite.protocol = "https"` and `overwrite.cli.url = "https://raad.gemeente.nl"`
