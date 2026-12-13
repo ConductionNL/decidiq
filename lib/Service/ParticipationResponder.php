@@ -43,6 +43,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -178,6 +179,10 @@ class ParticipationResponder implements ParticipationResponderInterface {
 			}
 
 			return new JSONResponse($payload, $status);
+		} catch (DoesNotExistException $e) {
+			// OpenRegister throws for an unknown id: the caller named a record
+			// that does not exist, which is a 404, not a failed action.
+			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
 		} catch (\RuntimeException | \InvalidArgumentException $e) {
 			// A refusal the service worded for the reader: relay it.
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $this->statusForException(e: $e));
