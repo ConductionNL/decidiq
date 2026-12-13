@@ -39,8 +39,8 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Controller\CorsJsonController
  * @covers \OCA\Decidiq\Controller\HealthController
  *
- * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
- * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002-cors-allowed-origins-include-reverse-proxy-domain
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
  */
 class PublicBaseUrlTest extends TestCase {
 

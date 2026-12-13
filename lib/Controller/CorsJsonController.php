@@ -99,7 +99,7 @@ abstract class CorsJsonController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-10.4
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002-cors-allowed-origins-include-reverse-proxy-domain
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
 	 */
 	protected function applyCorsHeaders(JSONResponse $response): void {
 		$allowedOrigin = PublicBaseUrl::originOf(url: $this->publicBaseUrl());
@@ -119,7 +119,7 @@ abstract class CorsJsonController extends Controller {
 	 *
 	 * @return string The base URL without a trailing slash, or ''
 	 *
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
 	 */
 	protected function publicBaseUrl(): string {
 		$override = '';

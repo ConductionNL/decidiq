@@ -465,7 +465,7 @@ export default {
 						),
 					},
 					// REQ-PROXY-001: the address API and CORS answers use behind a reverse proxy.
-					// @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
+					// @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
 					{
 						key: 'public_base_url',
 						label: this.t('decidiq', 'Public base URL'),

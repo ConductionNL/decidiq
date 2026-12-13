@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
  */
 
 declare(strict_types=1);
@@ -33,8 +33,8 @@ namespace OCA\Decidiq\Service;
  * keep their own default. A value that is not an absolute http(s) URL with a
  * host is ignored rather than published.
  *
- * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
- * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002-cors-allowed-origins-include-reverse-proxy-domain
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
  */
 final class PublicBaseUrl {
 
@@ -59,7 +59,7 @@ final class PublicBaseUrl {
 	 *
 	 * @return string The base URL, or '' when none is configured
 	 *
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
 	 */
 	public static function resolve(string $override, string $cliUrl): string {
 		foreach ([$override, $cliUrl] as $candidate) {
@@ -83,7 +83,7 @@ final class PublicBaseUrl {
 	 *
 	 * @return string The origin, or '' when the URL is not absolute http(s)
 	 *
-	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002-cors-allowed-origins-include-reverse-proxy-domain
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
 	 */
 	public static function originOf(string $url): string {
 		$parts = parse_url($url);
