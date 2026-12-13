@@ -40,6 +40,7 @@ use OCA\Decidiq\Service\NextcloudTranslationAdapter;
 use OCA\Integriq\Event\ConnectionRefreshRequestedEvent;
 use OCA\Integriq\Event\ConnectionStatusReportedEvent;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\TaskProcessing\IManager;
@@ -138,8 +139,23 @@ class ConnectionReportServiceTest extends TestCase {
 				container: $this->container(bindings: []),
 				logger: $logger,
 			),
+			IAppManager::class => $this->appManager(talk: false),
 		];
 	}//end fallbackBindings()
+
+	/**
+	 * An app manager that answers whether Talk is enabled.
+	 *
+	 * @param bool $talk Whether spreed is enabled
+	 *
+	 * @return IAppManager
+	 */
+	private function appManager(bool $talk): IAppManager {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => ($app === 'spreed' && $talk === true));
+
+		return $appManager;
+	}//end appManager()
 
 	/**
 	 * The delegating signing service, as the registrar binds it when filinq is present.
@@ -179,9 +195,9 @@ class ConnectionReportServiceTest extends TestCase {
 	public function testTheLogFallbacksAreReportedSimulated(): void {
 		$this->service(bindings: $this->fallbackBindings())->reportBindings();
 
-		$this->assertCount(expectedCount: 2, haystack: $this->sent);
+		$this->assertCount(expectedCount: 3, haystack: $this->sent);
 
-		[$eidas, $translation] = $this->sent;
+		[$eidas, $translation, $talk] = $this->sent;
 		$this->assertInstanceOf(expected: ConnectionStatusReportedEvent::class, actual: $eidas);
 		$this->assertSame(expected: 'decidiq', actual: $eidas->app);
 		$this->assertSame(expected: 'eidas', actual: $eidas->key);
@@ -192,7 +208,27 @@ class ConnectionReportServiceTest extends TestCase {
 		$this->assertSame(expected: 'translation', actual: $translation->key);
 		$this->assertSame(expected: 'unconfigured', actual: $translation->status);
 		$this->assertStringContainsString(needle: 'No Nextcloud translation provider', haystack: $translation->message);
+
+		$this->assertSame(expected: 'talk', actual: $talk->key);
+		$this->assertSame(expected: 'unconfigured', actual: $talk->status);
+		$this->assertStringContainsString(needle: 'Nextcloud Talk is not enabled', haystack: $talk->message);
 	}//end testTheLogFallbacksAreReportedSimulated()
+
+	/**
+	 * With Talk enabled the talk row is configured; without an app manager it is an error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-001
+	 */
+	public function testTalkIsReportedByWhetherSpreedIsEnabled(): void {
+		[$status] = $this->service(bindings: [IAppManager::class => $this->appManager(talk: true)])->observeTalk();
+		$this->assertSame(expected: 'configured', actual: $status);
+
+		[$status, $message] = $this->service(bindings: [])->observeTalk();
+		$this->assertSame(expected: 'error', actual: $status);
+		$this->assertStringContainsString(needle: 'could not check the Talk app', haystack: $message);
+	}//end testTalkIsReportedByWhetherSpreedIsEnabled()
 
 	/**
 	 * The delegating signer hands every request to filinq, so it is configured
@@ -272,7 +308,7 @@ class ConnectionReportServiceTest extends TestCase {
 
 		$this->service(bindings: $bindings)->reportBindings();
 
-		$this->assertSame(expected: ['error', 'unconfigured'], actual: array_map(static fn ($event): string => $event->status, $this->sent));
+		$this->assertSame(expected: ['error', 'unconfigured', 'unconfigured'], actual: array_map(static fn ($event): string => $event->status, $this->sent));
 		$this->assertStringContainsString(
 			needle: 'could not load the signing service: No binding for ' . IEIDASSignatureService::class,
 			haystack: $this->sent[0]->message
@@ -369,7 +405,7 @@ class ConnectionReportServiceTest extends TestCase {
 	public function testAThrowingListenerNeverEscapes(): void {
 		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
-		$this->logger->expects($this->exactly(count: 3))->method('warning')
+		$this->logger->expects($this->exactly(count: 4))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
 
 		$service = new ConnectionReportService(
