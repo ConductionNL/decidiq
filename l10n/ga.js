@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "Cineál ORI",
         "Unit": "Aonad",
         "Public base URL": "Bun-URL poiblí",
-        "Leave empty to use the address set in Nextcloud.": "Fág folamh é chun an seoladh atá socraithe in Nextcloud a úsáid."
+        "Leave empty to use the address set in Nextcloud.": "Fág folamh é chun an seoladh atá socraithe in Nextcloud a úsáid.",
+        "Video call: %s": "Glao físe: %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

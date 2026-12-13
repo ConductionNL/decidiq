@@ -5538,7 +5538,8 @@
         "ORI type": "Тип ORI",
         "Unit": "Одиниця",
         "Public base URL": "Публічна базова URL-адреса",
-        "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud.",
+        "Video call: %s": "Відеодзвінок: %s"
     },
     "plurals": null
 }

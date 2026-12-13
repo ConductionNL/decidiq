@@ -688,7 +688,8 @@
         "Report": "Rapport",
         "Transcript": "Transcripziun",
         "Oral question": "Dumonda a bucca",
-        "Technical question": "Dumonda tecnica"
+        "Technical question": "Dumonda tecnica",
+        "Video call: %s": "Clom video: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"

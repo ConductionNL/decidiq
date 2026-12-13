@@ -695,7 +695,8 @@
         "Report": "Rapport",
         "Transcript": "Traskrizzjoni",
         "Oral question": "Mistoqsija orali",
-        "Technical question": "Mistoqsija teknika"
+        "Technical question": "Mistoqsija teknika",
+        "Video call: %s": "Sejħa bil-vidjo: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

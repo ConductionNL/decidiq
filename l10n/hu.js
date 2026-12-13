@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "ORI-típus",
         "Unit": "Mértékegység",
         "Public base URL": "Nyilvános alap-URL",
-        "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához."
+        "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához.",
+        "Video call: %s": "Videohívás: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "ORI türü",
         "Unit": "Birim",
         "Public base URL": "Genel temel URL",
-        "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın."
+        "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın.",
+        "Video call: %s": "Görüntülü görüşme: %s"
     },
     "nplurals=1; plural=0;"
 )

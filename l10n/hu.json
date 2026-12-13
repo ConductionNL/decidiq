@@ -697,7 +697,8 @@
         "Report": "Jelentés",
         "Transcript": "Átirat",
         "Oral question": "Szóbeli kérdés",
-        "Technical question": "Technikai kérdés"
+        "Technical question": "Technikai kérdés",
+        "Video call: %s": "Videohívás: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

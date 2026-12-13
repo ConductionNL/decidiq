@@ -696,7 +696,8 @@
         "Report": "Raportti",
         "Transcript": "Litterointi",
         "Oral question": "Suullinen kysymys",
-        "Technical question": "Tekninen kysymys"
+        "Technical question": "Tekninen kysymys",
+        "Video call: %s": "Videopuhelu: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "ORI veids",
         "Unit": "Mērvienība",
         "Public base URL": "Publiskais bāzes URL",
-        "Leave empty to use the address set in Nextcloud.": "Atstājiet tukšu, lai izmantotu Nextcloud iestatīto adresi."
+        "Leave empty to use the address set in Nextcloud.": "Atstājiet tukšu, lai izmantotu Nextcloud iestatīto adresi.",
+        "Video call: %s": "Videozvans: %s"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

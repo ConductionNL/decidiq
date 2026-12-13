@@ -694,7 +694,8 @@
         "Report": "Aruanne",
         "Transcript": "Transkriptsioon",
         "Oral question": "Suuline küsimus",
-        "Technical question": "Tehniline küsimus"
+        "Technical question": "Tehniline küsimus",
+        "Video call: %s": "Videokõne: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

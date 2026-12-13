@@ -5411,7 +5411,8 @@ OC.L10N.register(
         "ORI type": "Tip ORI",
         "Unit": "Unitad",
         "Public base URL": "URL da basa publica",
-        "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud.",
+        "Video call: %s": "Clom video: %s"
     },
     "nplurals=1; plural=0;"
 )

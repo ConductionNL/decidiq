@@ -691,7 +691,8 @@
         "Report": "Informe",
         "Transcript": "Transcripción",
         "Oral question": "Pregunta oral",
-        "Technical question": "Pregunta técnica"
+        "Technical question": "Pregunta técnica",
+        "Video call: %s": "Videollamada: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

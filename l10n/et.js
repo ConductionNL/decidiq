@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "ORI tüüp",
         "Unit": "Ühik",
         "Public base URL": "Avalik baas-URL",
-        "Leave empty to use the address set in Nextcloud.": "Jäta tühjaks, et kasutada Nextcloudis määratud aadressi."
+        "Leave empty to use the address set in Nextcloud.": "Jäta tühjaks, et kasutada Nextcloudis määratud aadressi.",
+        "Video call: %s": "Videokõne: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

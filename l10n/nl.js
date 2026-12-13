@@ -5755,7 +5755,8 @@ OC.L10N.register(
         "ORI type": "ORI-type",
         "Unit": "Eenheid",
         "Public base URL": "Openbare basis-URL",
-        "Leave empty to use the address set in Nextcloud.": "Laat leeg om het adres te gebruiken dat in Nextcloud is ingesteld."
+        "Leave empty to use the address set in Nextcloud.": "Laat leeg om het adres te gebruiken dat in Nextcloud is ingesteld.",
+        "Video call: %s": "Videogesprek: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )
