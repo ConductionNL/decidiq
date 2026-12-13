@@ -286,7 +286,8 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md
 	 */
 	private function refuseUncleanProposal(ObjectCreatingEvent $event, array $row): void {
-		$clean = ((string)($row['status'] ?? '') === 'submitted');
+		// A missing status is left to the schema, which requires one.
+		$clean = (array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted');
 		foreach (['votesFor', 'votesAgainst'] as $field) {
 			$value = ($row[$field] ?? null);
 			if ($value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0)) {
