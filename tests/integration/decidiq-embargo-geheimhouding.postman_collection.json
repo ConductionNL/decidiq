@@ -703,7 +703,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Impose: 401 without a session', () => pm.response.to.have.status(401));"
+                  "pm.test('Impose: 401 without a session', () => pm.response.to.have.status(401));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"Current user is not logged in\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -742,7 +743,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Impose: 400 without a ground', () => pm.response.to.have.status(400));"
+                  "pm.test('Impose: 400 without a ground', () => pm.response.to.have.status(400));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"A restriction needs a scope, a target, a ground, the imposing organ and its body.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -793,7 +795,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Impose: 422 on a ground that does not exist', () => pm.response.to.have.status(422));"
+                  "pm.test('Impose: 422 on a ground that does not exist', () => pm.response.to.have.status(422));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"No such ground. A restriction needs one of the configured legal grounds.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -905,7 +908,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Ratify: 400 without a decision', () => pm.response.to.have.status(400));"
+                  "pm.test('Ratify: 400 without a decision', () => pm.response.to.have.status(400));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"A ratification is recorded on the ratifying decision. Name the decision.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -956,7 +960,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Ratify: 422 on a decision that does not exist', () => pm.response.to.have.status(422));"
+                  "pm.test('Ratify: 422 on a decision that does not exist', () => pm.response.to.have.status(422));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"The ratifying decision was not found.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -1007,7 +1012,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Lift: 409 while a ground that needs ratification is not ratified', () => pm.response.to.have.status(409));"
+                  "pm.test('Lift: 409 while a ground that needs ratification is not ratified', () => pm.response.to.have.status(409));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"This ground needs ratification by the body before the restriction can be lifted.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
@@ -1058,7 +1064,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Lift: 404 for a restriction that does not exist', () => pm.response.to.have.status(404));"
+                  "pm.test('Lift: 404 for a restriction that does not exist', () => pm.response.to.have.status(404));",
+                  "pm.test('the body says why, and nothing else', () => { const b = pm.response.json(); pm.expect(b.message).to.eql(\"The restriction was not found.\"); pm.expect(Object.keys(b)).to.eql(['message']); });"
                 ]
               }
             }
