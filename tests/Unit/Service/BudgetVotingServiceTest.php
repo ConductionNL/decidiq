@@ -179,9 +179,18 @@ class BudgetVotingServiceTest extends TestCase {
 	 */
 	public function testValidateProposal(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'p1', 'status' => 'submitted']));
-		$this->objectService->method('saveObject')->willReturnCallback(fn (...$a) => $this->entity($a[0] ?? []));
+		$inScope = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (...$a) use (&$inScope) {
+				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				return $this->entity($a[0] ?? []);
+			}
+		);
 		$result = $this->service->validateProposal(proposalId: 'p1', approve: true);
 		self::assertSame('validated', $result['status']);
+		// The review is a trusted write for BudgetProposalTallyGuardListener.
+		self::assertSame([true], $inScope);
+		self::assertFalse(\OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen());
 
 	}//end testValidateProposal()
 
@@ -202,9 +211,18 @@ class BudgetVotingServiceTest extends TestCase {
 
 		$this->objectService->method('find')->willReturn($this->entity($round));
 		$this->objectService->method('findAll')->willReturn($proposals);
-		$this->objectService->method('saveObject')->willReturnCallback(fn (...$a) => $this->entity($a[0] ?? []));
+		$inScope = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (...$a) use (&$inScope) {
+				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				return $this->entity($a[0] ?? []);
+			}
+		);
 
 		$result = $this->service->calculateAllocation(budgetId: 'b1');
+		// Every award is a trusted write for BudgetProposalTallyGuardListener.
+		self::assertNotSame([], $inScope);
+		self::assertNotContains(false, $inScope);
 		// Ranked: p2 (10) first funded (15000), then p1 (5) funded (20000 -> total 35000 > 30000 NOT funded),
 		// then p3 (3) funded (15000 + 12000 = 27000 <= 30000 funded).
 		$ranked = $result['proposals'];

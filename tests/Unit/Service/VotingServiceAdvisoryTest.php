@@ -150,11 +150,19 @@ class VotingServiceAdvisoryTest extends TestCase {
 		];
 		$this->objectService->method('findAll')->willReturn($votes);
 		$this->objectService->method('find')->willReturn($this->entity(['id' => 'p1']));
-		$this->objectService->method('saveObject')->willReturnCallback(fn (...$a) => $this->entity($a[0] ?? []));
+		$inScope = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (...$a) use (&$inScope) {
+				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				return $this->entity($a[0] ?? []);
+			}
+		);
 
 		$tally = $this->service->tallyAdvisoryProposal(proposalId: 'p1');
 		self::assertSame(2, $tally['votesFor']);
 		self::assertSame(1, $tally['votesAgainst']);
+		// The recount is a trusted write for BudgetProposalTallyGuardListener.
+		self::assertSame([true], $inScope);
 
 	}//end testAdvisoryRecount()
 

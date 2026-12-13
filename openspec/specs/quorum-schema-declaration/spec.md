@@ -29,12 +29,12 @@ The Meeting schema MUST declare an `x-openregister-aggregations.presentParticipa
 
 ### Requirement: REQ-QSC-3 — Meeting schema declares quorumPercentage calculation
 
-The Meeting schema MUST declare an `x-openregister-calculations.quorumPercentage` entry of type number that evaluates to `(presentParticipantCount / totalParticipantCount) * 100` when `totalParticipantCount > 0`, and `0` otherwise.
+The Meeting schema MUST declare an `x-openregister-calculations.quorumPercentage` entry of type number that evaluates to `(presentParticipantCount / totalParticipantCount) * 100` when `totalParticipantCount > 0`, and `null` otherwise (the declared property is `nullable`): a meeting nobody was registered for has no quorum percentage, so the governance-health chart leaves it out instead of plotting 0 (dashboard, Scenario: Insufficient data state; changed 13 Dec 2026 from `0`).
 
 #### Scenario: quorumPercentage calculation present and guarded
 - **GIVEN** the imported Meeting schema
 - **WHEN** inspecting `Meeting.configuration.x-openregister-calculations.quorumPercentage`
-- **THEN** the calculation MUST declare `type: "number"` and guard against zero-division by emitting `0` when `totalParticipantCount` is `0`
+- **THEN** the calculation MUST declare `type: "number"` and guard against zero-division by emitting `null` when `totalParticipantCount` is `0`
 
 ### Requirement: REQ-QSC-4 — Meeting schema declares quorumMet calculation
 
