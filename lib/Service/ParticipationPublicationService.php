@@ -444,7 +444,9 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		try {
 			$saved = $objectService->saveObject(
 				object: $sourceObject,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema))
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema)),
+				_rbac: false,
+				_multitenancy: false
 			);
 			$summary = array_merge($summary, ['sourceObject' => $this->normaliseSaved(saved: $saved, fallback: $sourceObject)]);
 			$predicateSet = true;
@@ -569,7 +571,9 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		$reaction['depublicationDate'] = null;
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);
