@@ -22,6 +22,7 @@
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import { useObjectStore } from '../store/store.js'
 import {
+	isOpenVotingRound,
 	pendingVotingRounds,
 	resolveParticipantId,
 } from '../views/dashboard/widgets/widgetLogic.js'
@@ -205,12 +206,14 @@ export function getPendingVotingRounds(uid) {
  * @return {Promise<Array<object>>} The open rounds awaiting the user's vote.
  */
 async function readPendingVotingRounds(uid) {
-	const [participants, openRounds] = await Promise.all([
+	const [participants, rounds] = await Promise.all([
 		getParticipants({ nextcloudUserId: uid }),
-		getVotingRounds({ lifecycle: 'open' }),
+		getVotingRounds(),
 	])
 	const participantId = resolveParticipantId(participants, uid)
-	if (participantId === null || participantId === undefined || !openRounds?.length) {
+	// A round has no lifecycle to filter on: it is open from openedAt to closedAt.
+	const openRounds = (rounds ?? []).filter(isOpenVotingRound)
+	if (participantId === null || participantId === undefined || !openRounds.length) {
 		return []
 	}
 	const votes = await getVotes({ participant: participantId })

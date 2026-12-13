@@ -70,6 +70,25 @@ export function resolveParticipantId(participants, uid) {
 }
 
 /**
+ * Whether a voting round is open for votes. A VotingRound has no lifecycle
+ * property: it is open once `openedAt` is set and until `closedAt` is. A
+ * round that does carry a lifecycle (older data) is open when it says so.
+ *
+ * @param {object} round A voting-round object.
+ *
+ * @return {boolean} True when votes can still be cast.
+ */
+export function isOpenVotingRound(round) {
+	if (!round) {
+		return false
+	}
+	if (round.lifecycle) {
+		return round.lifecycle === 'open'
+	}
+	return Boolean(round.openedAt) && !round.closedAt
+}
+
+/**
  * Set-difference: open voting rounds the participant has NOT yet voted in.
  *
  * No participant record (id null) ⇒ empty (the user is not a voting member,

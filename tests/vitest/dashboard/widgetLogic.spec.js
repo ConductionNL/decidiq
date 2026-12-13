@@ -23,6 +23,7 @@ import {
 	healthDataPoints,
 	healthSeries,
 	isActiveDecision,
+	isOpenVotingRound,
 	isOverdue,
 	isUpcoming,
 	isUrgent,
@@ -74,6 +75,20 @@ describe('resolveParticipantId (REQ-009 / REQ-012 no-participant rule)', () => {
 	it('returns null for a missing uid or non-array input', () => {
 		expect(resolveParticipantId(participants, undefined)).toBe(null)
 		expect(resolveParticipantId(null, 'avries')).toBe(null)
+	})
+})
+
+describe('isOpenVotingRound (a round has no lifecycle property)', () => {
+	it('is open from openedAt until closedAt', () => {
+		expect(isOpenVotingRound({ openedAt: '2026-12-01T10:00:00Z' })).toBe(true)
+		expect(isOpenVotingRound({ openedAt: '2026-12-01T10:00:00Z', closedAt: '2026-12-02T10:00:00Z' })).toBe(false)
+		expect(isOpenVotingRound({})).toBe(false)
+		expect(isOpenVotingRound(null)).toBe(false)
+	})
+
+	it('follows a lifecycle when a round carries one', () => {
+		expect(isOpenVotingRound({ lifecycle: 'open' })).toBe(true)
+		expect(isOpenVotingRound({ lifecycle: 'closed', openedAt: '2026-12-01T10:00:00Z' })).toBe(false)
 	})
 })
 
