@@ -5564,7 +5564,8 @@
         "ORI type": "Vrsta ORI",
         "Unit": "Enota",
         "Public base URL": "Javni osnovni URL",
-        "Leave empty to use the address set in Nextcloud.": "Pustite prazno, da uporabite naslov, nastavljen v Nextcloudu."
+        "Leave empty to use the address set in Nextcloud.": "Pustite prazno, da uporabite naslov, nastavljen v Nextcloudu.",
+        "Video call: %s": "Videoklic: %s"
     },
     "plurals": null
 }

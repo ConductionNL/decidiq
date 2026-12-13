@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "ORI-tegund",
         "Unit": "Eining",
         "Public base URL": "Opinber grunnslóð",
-        "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Skildu eftir autt til að nota vistfangið sem er stillt í Nextcloud.",
+        "Video call: %s": "Myndsímtal: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

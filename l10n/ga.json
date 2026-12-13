@@ -698,7 +698,8 @@
         "Report": "Tuarascáil",
         "Transcript": "Tras-scríbhinn",
         "Oral question": "Ceist ó bhéal",
-        "Technical question": "Ceist theicniúil"
+        "Technical question": "Ceist theicniúil",
+        "Video call: %s": "Glao físe: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

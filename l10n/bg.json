@@ -697,7 +697,8 @@
         "Report": "Доклад",
         "Transcript": "Препис",
         "Oral question": "Устен въпрос",
-        "Technical question": "Технически въпрос"
+        "Technical question": "Технически въпрос",
+        "Video call: %s": "Видеообаждане: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

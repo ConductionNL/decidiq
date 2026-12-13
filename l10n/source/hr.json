@@ -5544,7 +5544,8 @@
         "ORI type": "Vrsta ORI",
         "Unit": "Jedinica",
         "Public base URL": "Javni osnovni URL",
-        "Leave empty to use the address set in Nextcloud.": "Ostavite prazno za korištenje adrese postavljene u Nextcloudu."
+        "Leave empty to use the address set in Nextcloud.": "Ostavite prazno za korištenje adrese postavljene u Nextcloudu.",
+        "Video call: %s": "Videopoziv: %s"
     },
     "plurals": null
 }

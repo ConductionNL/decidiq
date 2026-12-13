@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "Lloji ORI",
         "Unit": "Njësia",
         "Public base URL": "URL bazë publike",
-        "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud.",
+        "Video call: %s": "Thirrje video: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

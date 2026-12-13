@@ -693,7 +693,8 @@
         "Report": "Raport",
         "Transcript": "Transcriere",
         "Oral question": "Întrebare orală",
-        "Technical question": "Întrebare tehnică"
+        "Technical question": "Întrebare tehnică",
+        "Video call: %s": "Apel video: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"

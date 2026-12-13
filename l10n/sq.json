@@ -694,7 +694,8 @@
         "Report": "Raport",
         "Transcript": "Transkriptim",
         "Oral question": "Pyetje me gojë",
-        "Technical question": "Pyetje teknike"
+        "Technical question": "Pyetje teknike",
+        "Video call: %s": "Thirrje video: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

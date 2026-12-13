@@ -696,7 +696,8 @@
         "Report": "Skýrsla",
         "Transcript": "Afrit",
         "Oral question": "Munnleg fyrirspurn",
-        "Technical question": "Tæknileg fyrirspurn"
+        "Technical question": "Tæknileg fyrirspurn",
+        "Video call: %s": "Myndsímtal: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "Тип ORI",
         "Unit": "Единица",
         "Public base URL": "Публичен базов URL адрес",
-        "Leave empty to use the address set in Nextcloud.": "Оставете празно, за да се използва адресът, зададен в Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Оставете празно, за да се използва адресът, зададен в Nextcloud.",
+        "Video call: %s": "Видеообаждане: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -696,7 +696,8 @@
         "Report": "Správa",
         "Transcript": "Prepis",
         "Oral question": "Ústna otázka",
-        "Technical question": "Technická otázka"
+        "Technical question": "Technická otázka",
+        "Video call: %s": "Videohovor: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"

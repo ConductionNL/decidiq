@@ -690,7 +690,8 @@
         "Report": "Rapport",
         "Transcript": "Transkription",
         "Oral question": "Muntlig fråga",
-        "Technical question": "Teknisk fråga"
+        "Technical question": "Teknisk fråga",
+        "Video call: %s": "Videosamtal: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

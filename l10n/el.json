@@ -696,7 +696,8 @@
         "Report": "Έκθεση",
         "Transcript": "Απομαγνητοφώνηση",
         "Oral question": "Προφορική ερώτηση",
-        "Technical question": "Τεχνική ερώτηση"
+        "Technical question": "Τεχνική ερώτηση",
+        "Video call: %s": "Βιντεοκλήση: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

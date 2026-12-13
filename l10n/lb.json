@@ -692,7 +692,8 @@
         "Report": "Rapport",
         "Transcript": "Transkriptioun",
         "Oral question": "Mëndlech Fro",
-        "Technical question": "Technesch Fro"
+        "Technical question": "Technesch Fro",
+        "Video call: %s": "Videoappell: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

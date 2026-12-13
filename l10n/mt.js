@@ -5441,7 +5441,8 @@ OC.L10N.register(
         "ORI type": "Tip ORI",
         "Unit": "Unità",
         "Public base URL": "URL bażi pubbliku",
-        "Leave empty to use the address set in Nextcloud.": "Ħallih vojt biex tuża l-indirizz issettjat f’Nextcloud."
+        "Leave empty to use the address set in Nextcloud.": "Ħallih vojt biex tuża l-indirizz issettjat f’Nextcloud.",
+        "Video call: %s": "Sejħa bil-vidjo: %s"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

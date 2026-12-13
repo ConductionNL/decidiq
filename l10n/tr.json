@@ -695,7 +695,8 @@
         "Report": "Rapor",
         "Transcript": "Döküm",
         "Oral question": "Sözlü soru",
-        "Technical question": "Teknik soru"
+        "Technical question": "Teknik soru",
+        "Video call: %s": "Görüntülü görüşme: %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=1; plural=0;"
