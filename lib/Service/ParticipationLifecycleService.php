@@ -194,7 +194,9 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		$consultation['status'] = $newStatus;
 		$saved = $objectService->saveObject(
 			object: $consultation,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $consultation);
@@ -233,7 +235,9 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		$round['status'] = $newStatus;
 		$saved = $objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participatory-budget'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participatory-budget')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $round);

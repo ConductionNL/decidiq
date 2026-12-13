@@ -137,6 +137,32 @@ class ReactionIntakeServiceTest extends TestCase {
 	}//end testAuthenticatedPreModerationPending()
 
 	/**
+	 * The intake stores the reaction past OpenRegister's per-user create rule:
+	 * ConsultationReaction grants citizens no create, so a save under the
+	 * caller's rights refused every citizen and anonymous reaction. The
+	 * window, anonymous gate and moderation above are the guard.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p3-citizen-participation/spec.md
+	 */
+	public function testIntakeSavesPastThePerUserCreateRule(): void {
+		$this->objectService->method('find')->willReturn($this->entity($this->openConsultation()));
+		$named = null;
+		$this->objectService->expects(self::once())->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$named) {
+				$named = $args;
+				return $this->entity($args['object'] ?? ($args[0] ?? []));
+			}
+		);
+
+		$this->service->submitReaction(consultationId: 'c1', body: 'My idea', ncUid: 'alice');
+		self::assertFalse($named['_rbac'] ?? ($named[2] ?? true), 'the reaction is saved with _rbac false');
+		self::assertFalse($named['_multitenancy'] ?? ($named[3] ?? true), 'the reaction is saved with _multitenancy false');
+
+	}//end testIntakeSavesPastThePerUserCreateRule()
+
+	/**
 	 * Authenticated + post-moderation -> auto-approved.
 	 *
 	 * @return void
