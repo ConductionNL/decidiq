@@ -371,6 +371,30 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	}//end testBudgetProposalCreatedWithVotesOrStatusRejected()
 
 	/**
+	 * A budget proposal without the optional `submitter` is still recognised,
+	 * so it cannot skip the open-parent and clean-start checks.
+	 *
+	 * @return void
+	 */
+	public function testBudgetProposalWithoutSubmitterIsStillGuarded(): void {
+		$listener = $this->buildListener(['b-1' => ['id' => 'b-1', 'status' => 'draft']]);
+
+		$event = $this->eventFor(
+			[
+				'participatoryBudget' => 'b-1',
+				'title' => 'No submitter',
+				'requestedAmount' => 1000,
+				'status' => 'validated',
+				'votesFor' => 900,
+			]
+		);
+		$listener->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+
+	}//end testBudgetProposalWithoutSubmitterIsStillGuarded()
+
+	/**
 	 * A create whose parent id does not resolve to any stored object fails
 	 * closed (no existence oracle; same posture as a status mismatch).
 	 *

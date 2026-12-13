@@ -32,8 +32,8 @@
  * (2) a fallback on the two owned schemas' REQUIRED, jointly-distinctive
  * field signature (verified against `decidesk_register.json`):
  * `consultation-reaction` rows always carry `moderationStatus` +
- * `submitterId` + `body`; `budget-proposal` rows always carry `submitter` +
- * `requestedAmount` + `status`. Both signatures hold on EVERY existing write
+ * `submitterId` + `body`; `budget-proposal` rows always carry `title` +
+ * `requestedAmount` + `status` (its required fields). Both signatures hold on EVERY existing write
  * path for these schemas — the new portaliq create actions AND Decidiq's own
  * `ReactionIntakeService::submitReaction()` / `BudgetVotingService::submitProposal()`
  * — so tier (2) is what actually makes this guard fire in practice today (no
@@ -133,7 +133,9 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 */
 	private const SIGNATURES = [
 		self::SCHEMA_CONSULTATION_REACTION => ['moderationStatus', 'submitterId', 'body'],
-		self::SCHEMA_BUDGET_PROPOSAL => ['submitter', 'requestedAmount', 'status'],
+		// The schema's own required fields: `submitter` is optional, so a
+		// signature naming it let a create without one skip every check here.
+		self::SCHEMA_BUDGET_PROPOSAL => ['title', 'requestedAmount', 'status'],
 		self::SCHEMA_CITIZEN_VOTE => ['voterId', 'voteValue', 'motionId'],
 	];
 
