@@ -106,7 +106,13 @@ class HealthControllerEngineTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturn('https://raad.example.nl');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->expects(self::never())->method('getValueString');
+		// Only the base URL override is read; the version comes from the engine.
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = ''): string {
+				self::assertSame('public_base_url', $key);
+				return '';
+			}
+		);
 
 		return new HealthController($this->createMock(IRequest::class), $config, $container, $appConfig);
 	}//end controller()
