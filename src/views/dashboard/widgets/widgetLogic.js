@@ -240,6 +240,31 @@ export function overdueActions(items, now) {
 	return (Array.isArray(items) ? items : []).filter((i) => isOverdue(i, now))
 }
 
+/** Action-item statuses that count as the user's open work. */
+export const OPEN_TASK_STATUSES = ['open', 'in-progress']
+
+/**
+ * The action items assigned to one user that are still open work.
+ *
+ * The action-item schema is a projection over CalDAV VTODOs, and that object
+ * source returns every task in the user's calendars whatever filter the
+ * request names (assignee, taskStatus). So the widget keeps only the user's
+ * open and in-progress items itself.
+ *
+ * @param {Array<object>} items Action items.
+ * @param {string} uid The Nextcloud uid of the user.
+ *
+ * @return {Array<object>} The user's open and in-progress items.
+ */
+export function openActionItemsOf(items, uid) {
+	if (!uid) {
+		return []
+	}
+	return (Array.isArray(items) ? items : []).filter((i) => i
+		&& i.assignee === uid
+		&& OPEN_TASK_STATUSES.includes(i.taskStatus))
+}
+
 /**
  * Action items sorted by dueDate ascending (undated items last).
  *

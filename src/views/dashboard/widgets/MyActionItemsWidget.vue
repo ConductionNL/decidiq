@@ -64,7 +64,7 @@ import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import { getActionItems } from '../../../services/dashboardData.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import { isOverdue, sortByDueDate } from './widgetLogic.js'
+import { isOverdue, OPEN_TASK_STATUSES, openActionItemsOf, sortByDueDate } from './widgetLogic.js'
 
 export default {
 	name: 'MyActionItemsWidget',
@@ -114,10 +114,12 @@ export default {
 					this.items = []
 					return
 				}
-				this.items = await getActionItems({
+				const fetched = await getActionItems({
 					assignee: uid,
-					taskStatus: ['open', 'in-progress'],
+					taskStatus: OPEN_TASK_STATUSES,
 				})
+				// The VTODO projection ignores these filters: keep the user's open work here.
+				this.items = openActionItemsOf(fetched, uid)
 			} catch (e) {
 				console.error('[decidiq] MyActionItemsWidget load failed', e)
 				this.error = e

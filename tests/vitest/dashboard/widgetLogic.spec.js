@@ -26,6 +26,7 @@ import {
 	isOverdue,
 	isUpcoming,
 	isUrgent,
+	openActionItemsOf,
 	outcomeBadge,
 	overdueActions,
 	pendingInRange,
@@ -179,6 +180,27 @@ describe('upcoming meetings (REQ-008 / REQ-011)', () => {
 
 	it('returns empty for non-array input', () => {
 		expect(upcomingMeetings(null, NOW)).toEqual([])
+	})
+})
+
+describe('openActionItemsOf (REQ-002: the VTODO projection ignores filters)', () => {
+	const items = [
+		{ id: 1, assignee: 'anna', taskStatus: 'open' },
+		{ id: 2, assignee: 'anna', taskStatus: 'in-progress' },
+		{ id: 3, assignee: 'anna', taskStatus: 'completed' },
+		{ id: 4, assignee: 'anna', taskStatus: 'overdue' },
+		{ id: 5, assignee: 'bram', taskStatus: 'open' },
+		{ id: 6, taskStatus: 'open' },
+		null,
+	]
+
+	it('keeps only the user\'s open and in-progress items', () => {
+		expect(openActionItemsOf(items, 'anna').map((i) => i.id)).toEqual([1, 2])
+	})
+
+	it('keeps nothing without a user or a list', () => {
+		expect(openActionItemsOf(items, '')).toEqual([])
+		expect(openActionItemsOf(null, 'anna')).toEqual([])
 	})
 })
 
