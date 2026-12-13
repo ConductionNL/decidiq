@@ -85,6 +85,7 @@ import {
 	joinPath,
 	memberUids,
 	roomToken,
+	talkInstalled,
 	talkLinksPath,
 	tokenFromInput,
 } from '../../utils/videoCall.js'
@@ -146,9 +147,13 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/specs/digital-meetings-and-recurrence/spec.md#requirement-req-mvc-001-a-digital-or-hybrid-meeting-has-its-video-call */
+		/**
+		 * @spec openspec/specs/digital-meetings-and-recurrence/spec.md#requirement-req-mvc-001-a-digital-or-hybrid-meeting-has-its-video-call
+		 * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-001
+		 */
 		shown() {
-			return hasVideoCall(this.meeting)
+			// No Talk, no video call (p4-integration REQ-TALK-001).
+			return hasVideoCall(this.meeting) && talkInstalled()
 		},
 
 		/** @spec openspec/specs/digital-meetings-and-recurrence/spec.md#requirement-req-mvc-001-a-digital-or-hybrid-meeting-has-its-video-call */
