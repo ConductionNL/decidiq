@@ -153,6 +153,7 @@ class MeetingDefaultsListenerTest extends TestCase {
 			'quorumRequired' => 3,
 			'lifecycle' => 'scheduled',
 			'governanceBody' => 'another-body',
+			'isPublic' => false,
 		]);
 
 		$this->listener([self::TYPE => self::COMMISSIE])->handle($event);

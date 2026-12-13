@@ -468,7 +468,7 @@ The system SHALL include a one-click unsubscribe link in all email notifications
 ### Requirement: Meeting public visibility flag
 The `Meeting` entity (stored as CalDAV VEVENT per ADR-002) SHALL support an `isPublic` boolean property stored as `X-DECIDESK-PUBLIC` X-property. When `isPublic: true`, the meeting's agenda (if published), minutes (if published), and recording URL (if available) SHALL be visible in the public transparency portal without authentication. When `isPublic: false` (default), the meeting remains staff-only. Governance bodies MAY configure a default publication policy.
 
-The `Meeting` schema definition in `decidesk_register.json` SHALL be updated to include `isPublic` as an optional boolean field with `default: false`. The CalDAV wrapper object in OpenRegister SHALL store `isPublic` for relational query purposes.
+The `Meeting` schema definition in `decidesk_register.json` SHALL include `isPublic` as an optional boolean field without a schema default, so that a meeting created without a value can take its governance body's policy; an absent value reads as `false` everywhere. The `GovernanceBody` schema SHALL include an optional `publishingPolicy` (`public` | `staff`). The CalDAV wrapper object in OpenRegister SHALL store `isPublic` for relational query purposes.
 
 #### Scenario: Public meeting appears in citizen calendar
 - **WHEN** a meeting has `isPublic: true` and its `scheduledDate` is in the future
@@ -485,6 +485,10 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL be updated to 
 #### Scenario: Governance body sets default publication policy
 - **WHEN** a governance body configures `publishingPolicy: "public"` in GovernanceBody settings
 - **THEN** new meetings created for that body default to `isPublic: true`
+
+#### Scenario: An entered public flag wins over the body's policy
+- **WHEN** staff create a meeting for a body with `publishingPolicy: "public"` and enter `isPublic: false`
+- **THEN** the meeting is saved with `isPublic: false`
 
 ---
 
