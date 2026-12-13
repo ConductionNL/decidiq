@@ -47,7 +47,7 @@
 						<span class="dashboard-list-widget__date">{{
 							formatDate(meeting.scheduledDate)
 						}}</span>
-						<span class="dashboard-list-widget__meta">
+						<span v-if="agendaCount(meeting) !== null" class="dashboard-list-widget__meta">
 							{{
 								t('decidiq', '{n} agenda items', {
 									n: agendaCount(meeting),
@@ -69,10 +69,11 @@
 <script>
 import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline.vue'
+import { ensureRelationType } from '../../../components/tabs/useRelationStore.js'
 import { getMeetings } from '../../../services/dashboardData.js'
 import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import { countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
+import { countdownBucket, isUrgent, meetingId, upcomingMeetings } from './widgetLogic.js'
 
 export default {
 	name: 'UpcomingMeetingsListWidget',
@@ -87,6 +88,8 @@ export default {
 			meetings: [],
 			/** Governance-body names by id, for meetings that hold a bare reference. */
 			bodyNames: {},
+			/** Agenda-item counts by meeting id; a meeting is absent until its count arrived. */
+			agendaCounts: {},
 		}
 	},
 
@@ -119,7 +122,7 @@ export default {
 			this.error = null
 			try {
 				this.meetings = await getMeetings({ lifecycle: 'scheduled' })
-				await this.loadBodyNames()
+				await Promise.all([this.loadBodyNames(), this.loadAgendaCounts()])
 			} catch (e) {
 				console.error('[decidiq] UpcomingMeetingsListWidget load failed', e)
 				this.error = e
@@ -174,10 +177,40 @@ export default {
 		 * @param {object} meeting The meeting object.
 		 * @return {number} Agenda-item count.
 		 */
+		/**
+		 * Count the agenda items of each upcoming meeting. An AgendaItem points
+		 * at its meeting and the Meeting schema has no list of them, so
+		 * a list on the meeting never existed and every row read 0.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadAgendaCounts() {
+			const ids = [...new Set(this.rows.map(meetingId).filter((id) => id !== ''))]
+			if (ids.length === 0) {
+				return
+			}
+			const store = ensureRelationType('agenda-item')
+			const lists = await Promise.all(ids.map((id) => store
+				.fetchCollection('agenda-item', { meeting: id, _limit: 200 })
+				.catch(() => null)))
+			const counts = {}
+			ids.forEach((id, index) => {
+				if (Array.isArray(lists[index])) {
+					counts[id] = lists[index].length
+				}
+			})
+			this.agendaCounts = { ...this.agendaCounts, ...counts }
+		},
+
+		/**
+		 * Number of agenda items of a meeting row.
+		 *
+		 * @param {object} meeting The meeting row.
+		 * @return {number|null} The count, or null while it is unknown.
+		 */
 		agendaCount(meeting) {
-			return Array.isArray(meeting.agendaItems)
-				? meeting.agendaItems.length
-				: 0
+			const id = meetingId(meeting)
+			return id in this.agendaCounts ? this.agendaCounts[id] : null
 		},
 
 		/**

@@ -229,6 +229,34 @@ export function upcomingMeetings(meetings, now) {
 		.sort((a, b) => toTime(a.scheduledDate) - toTime(b.scheduledDate))
 }
 
+/**
+ * The id a row or a reference carries: a bare string, or an object's `id`/`uuid`/`@self.id`.
+ *
+ * @param {string|object|null} ref The row or reference.
+ *
+ * @return {string} The id, or '' when there is none.
+ */
+function refId(ref) {
+	if (typeof ref === 'string') {
+		return ref
+	}
+	if (ref && typeof ref === 'object') {
+		return String(ref.id || ref.uuid || ref['@self']?.id || '')
+	}
+	return ''
+}
+
+/**
+ * The id of a meeting row: its `id`, `uuid` or `@self.id`.
+ *
+ * @param {object} meeting A meeting object.
+ *
+ * @return {string} The id, or ''.
+ */
+export function meetingId(meeting) {
+	return refId(meeting)
+}
+
 // --- Action items (REQ-002 / REQ-010) ----------------------------------------
 
 /**
