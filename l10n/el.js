@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Πρόγραμμα",
         "Horizon": "Ορίζοντας προγραμματισμού",
         "ORI type": "Τύπος ORI",
-        "Unit": "Μονάδα"
+        "Unit": "Μονάδα",
+        "Public base URL": "Δημόσια βασική διεύθυνση URL",
+        "Leave empty to use the address set in Nextcloud.": "Αφήστε το κενό για να χρησιμοποιηθεί η διεύθυνση που έχει οριστεί στο Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -5409,7 +5409,9 @@ OC.L10N.register(
         "Rooster": "Plan",
         "Horizon": "Orizont da planisaziun",
         "ORI type": "Tip ORI",
-        "Unit": "Unitad"
+        "Unit": "Unitad",
+        "Public base URL": "URL da basa publica",
+        "Leave empty to use the address set in Nextcloud.": "Laschar vid per utilisar l’adressa definida en Nextcloud."
     },
     "nplurals=1; plural=0;"
 )

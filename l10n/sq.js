@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Orari",
         "Horizon": "Horizonti i planifikimit",
         "ORI type": "Lloji ORI",
-        "Unit": "Njësia"
+        "Unit": "Njësia",
+        "Public base URL": "URL bazë publike",
+        "Leave empty to use the address set in Nextcloud.": "Lëreni bosh për të përdorur adresën e caktuar në Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )

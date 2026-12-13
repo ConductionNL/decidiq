@@ -5542,7 +5542,9 @@
         "Rooster": "График",
         "Horizon": "Горизонт планирования",
         "ORI type": "Тип ORI",
-        "Unit": "Единица"
+        "Unit": "Единица",
+        "Public base URL": "Публичный базовый URL-адрес",
+        "Leave empty to use the address set in Nextcloud.": "Оставьте пустым, чтобы использовать адрес, заданный в Nextcloud."
     },
     "plurals": null
 }

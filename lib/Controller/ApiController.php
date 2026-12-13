@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -174,6 +175,7 @@ class ApiController extends CorsJsonController {
 	 * @param IConfig $config The Nextcloud config service
 	 * @param ContainerInterface $container The DI container (for ObjectService lookup)
 	 * @param LoggerInterface $logger PSR-3 logger
+	 * @param IAppConfig|null $baseUrlConfig The app config holding the admin base URL override
 	 *
 	 * @return void
 	 */
@@ -183,8 +185,9 @@ class ApiController extends CorsJsonController {
 		IConfig $config,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		?IAppConfig $baseUrlConfig=null,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(request: $request, config: $config, baseUrlConfig: $baseUrlConfig);
 
 	}//end __construct()
 

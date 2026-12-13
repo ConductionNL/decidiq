@@ -5536,7 +5536,9 @@
         "Rooster": "Графік",
         "Horizon": "Гарызонт планавання",
         "ORI type": "Тып ORI",
-        "Unit": "Адзінка"
+        "Unit": "Адзінка",
+        "Public base URL": "Публічны базавы URL-адрас",
+        "Leave empty to use the address set in Nextcloud.": "Пакіньце пустым, каб выкарыстоўваць адрас, зададзены ў Nextcloud."
     },
     "plurals": null
 }

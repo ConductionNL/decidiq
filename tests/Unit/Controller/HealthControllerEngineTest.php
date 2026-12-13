@@ -33,6 +33,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Decidiq\Controller\HealthController
  * @uses \OCA\Decidiq\Controller\CorsJsonController
+ * @uses \OCA\Decidiq\Service\PublicBaseUrl
  *
  * @spec openspec/changes/adopt-apphost/tasks.md#task-2.5
  */

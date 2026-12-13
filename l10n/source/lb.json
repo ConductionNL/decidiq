@@ -5510,7 +5510,9 @@
         "Rooster": "Plang",
         "Horizon": "Planungshorizont",
         "ORI type": "ORI-Typ",
-        "Unit": "Eenheet"
+        "Unit": "Eenheet",
+        "Public base URL": "Ëffentlech Basis-URL",
+        "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass."
     },
     "plurals": null
 }

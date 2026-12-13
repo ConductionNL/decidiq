@@ -25,9 +25,11 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Service\PublicBaseUrl;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 
@@ -43,13 +45,15 @@ abstract class CorsJsonController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object
-	 * @param IConfig $config The Nextcloud config service (overwrite.cli.url is the allowed origin)
+	 * @param IConfig $config The Nextcloud config service (overwrite.cli.url)
+	 * @param IAppConfig|null $baseUrlConfig The app config holding the admin base URL override
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		protected readonly IConfig $config,
+		private readonly ?IAppConfig $baseUrlConfig=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -95,13 +99,12 @@ abstract class CorsJsonController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1.4
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-10.4
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002-cors-allowed-origins-include-reverse-proxy-domain
 	 */
 	protected function applyCorsHeaders(JSONResponse $response): void {
-		$origin = $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '*');
-
-		$allowedOrigin = '*';
-		if ($origin !== '') {
-			$allowedOrigin = $origin;
+		$allowedOrigin = PublicBaseUrl::originOf(url: $this->publicBaseUrl());
+		if ($allowedOrigin === '') {
+			$allowedOrigin = '*';
 		}
 
 		$response->addHeader(name: 'Access-Control-Allow-Origin', value: $allowedOrigin);
@@ -109,4 +112,24 @@ abstract class CorsJsonController extends Controller {
 		$response->addHeader(name: 'Access-Control-Allow-Headers', value: 'Authorization, Content-Type, X-Requested-With');
 
 	}//end applyCorsHeaders()
+
+	/**
+	 * The configured public base URL: the admin override, else
+	 * overwrite.cli.url, else '' (REQ-PROXY-001).
+	 *
+	 * @return string The base URL without a trailing slash, or ''
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001-reverse-proxy-base-url-configuration
+	 */
+	protected function publicBaseUrl(): string {
+		$override = '';
+		if ($this->baseUrlConfig !== null) {
+			$override = $this->baseUrlConfig->getValueString(AppIdentity::APP_ID, PublicBaseUrl::OVERRIDE_KEY, '');
+		}
+
+		return PublicBaseUrl::resolve(
+			override: $override,
+			cliUrl: $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '')
+		);
+	}//end publicBaseUrl()
 }//end class

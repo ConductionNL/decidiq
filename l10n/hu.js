@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Ütemterv",
         "Horizon": "Tervezési időtáv",
         "ORI type": "ORI-típus",
-        "Unit": "Mértékegység"
+        "Unit": "Mértékegység",
+        "Public base URL": "Nyilvános alap-URL",
+        "Leave empty to use the address set in Nextcloud.": "Hagyja üresen a Nextcloudban beállított cím használatához."
     },
     "nplurals=2; plural=(n != 1);"
 )

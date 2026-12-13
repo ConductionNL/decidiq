@@ -5433,7 +5433,9 @@ OC.L10N.register(
         "Rooster": "Calendari",
         "Horizon": "Horitzó de planificació",
         "ORI type": "Tipus ORI",
-        "Unit": "Unitat"
+        "Unit": "Unitat",
+        "Public base URL": "URL base pública",
+        "Leave empty to use the address set in Nextcloud.": "Deixeu-ho buit per utilitzar l’adreça definida al Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )
