@@ -76,6 +76,18 @@ export function getMeetings(params = {}) {
 }
 
 /**
+ * Fetch agenda items, e.g. those of a set of meetings ({ meeting: [ids] }).
+ * The Meeting schema holds no list of its items; an item points at its meeting.
+ *
+ * @param {object} [params] Extra OR filter params.
+ *
+ * @return {Promise<Array<object>>} Agenda-item objects.
+ */
+export function getAgendaItems(params = {}) {
+	return fetchShared('agenda-item', params)
+}
+
+/**
  * Fetch voting rounds, optionally narrowed by lifecycle (e.g. "open").
  *
  * @param {object} [params] Extra OR filter params.

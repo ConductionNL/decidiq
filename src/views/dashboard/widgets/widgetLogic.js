@@ -474,3 +474,24 @@ export function healthSeries(points) {
 		categories: rows.map((m) => m.scheduledDate),
 	}
 }
+
+/**
+ * Count agenda items per meeting id. An item's `meeting` is a bare id or an
+ * object carrying `id`/`uuid`; items without a meeting are skipped.
+ *
+ * @param {Array<object>} items Agenda-item objects.
+ * @return {Object<string, number>} Count by meeting id.
+ *
+ * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-widget
+ */
+export function agendaCountsByMeeting(items) {
+	const counts = {}
+	for (const item of Array.isArray(items) ? items : []) {
+		const ref = item?.meeting
+		const id = ref !== null && typeof ref === 'object' ? (ref.id || ref.uuid) : ref
+		if (typeof id === 'string' && id !== '') {
+			counts[id] = (counts[id] || 0) + 1
+		}
+	}
+	return counts
+}

@@ -16,6 +16,7 @@
 import { describe, expect, it } from 'vitest'
 import {
 	activeDecisionCount,
+	agendaCountsByMeeting,
 	countdownBucket,
 	DAY_MS,
 	groupMotionsByLifecycle,
@@ -476,5 +477,22 @@ describe('pendingInRange / withinDeadlineRange (date-range pills)', () => {
 				(r) => r.id,
 			),
 		).toEqual(['r2'])
+	})
+})
+
+describe('agendaCountsByMeeting (REQ-011 agenda-item count)', () => {
+	it('counts items per meeting, by bare id or object reference', () => {
+		expect(agendaCountsByMeeting([
+			{ meeting: 'm-1' },
+			{ meeting: 'm-1' },
+			{ meeting: { id: 'm-2' } },
+			{ meeting: { uuid: 'm-3' } },
+			{ meeting: null },
+			{},
+		])).toEqual({ 'm-1': 2, 'm-2': 1, 'm-3': 1 })
+	})
+
+	it('reads a non-array as no items', () => {
+		expect(agendaCountsByMeeting(undefined)).toEqual({})
 	})
 })
