@@ -238,6 +238,11 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
+		if ($schema === self::SCHEMA_BUDGET_PROPOSAL) {
+			$this->refuseUncleanProposal(event: $event, row: $row);
+			return;
+		}
+
 		if ($schema !== self::SCHEMA_CITIZEN_VOTE) {
 			return;
 		}
@@ -260,6 +265,43 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		}
 
 	}//end evaluate()
+
+	/**
+	 * A new budget proposal starts clean: status `submitted` and no votes.
+	 *
+	 * Create on `budget-proposal` is open to every authenticated account
+	 * through OpenRegister's object API (register baseline), and the tally
+	 * fields are only ever written by AdvisoryVoteService and the staff
+	 * validation, so a create that arrives already `validated`/`awarded` or
+	 * carrying `votesFor`/`votesAgainst` skipped both and is refused. Every
+	 * real create path sends exactly this: BudgetVotingService::submitProposal()
+	 * (status submitted, votes 0) and portaliq's createBudgetProposal action
+	 * (defaults status submitted, no vote fields).
+	 *
+	 * @param ObjectCreatingEvent  $event The event to stop.
+	 * @param array<string, mixed> $row   The raw object data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md
+	 */
+	private function refuseUncleanProposal(ObjectCreatingEvent $event, array $row): void {
+		$clean = ((string)($row['status'] ?? '') === 'submitted');
+		foreach (['votesFor', 'votesAgainst'] as $field) {
+			$value = ($row[$field] ?? null);
+			if ($value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0)) {
+				$clean = false;
+			}
+		}
+
+		if ($clean === true) {
+			return;
+		}
+
+		$event->setErrors(['message' => 'A new budget proposal must have status submitted and no votes']);
+		$event->stopPropagation();
+
+	}//end refuseUncleanProposal()
 
 	/**
 	 * Which guarded schema a row belongs to, or '' when none: the row's own

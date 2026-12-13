@@ -342,6 +342,35 @@ class PortalCreateOpenParentGuardListenerTest extends TestCase {
 	}//end testBudgetProposalOnDraftRoundRejected()
 
 	/**
+	 * A budget proposal created already validated, or with votes, skipped the
+	 * staff validation and the advisory tally, and is refused even in an open
+	 * submission round.
+	 *
+	 * @return void
+	 */
+	public function testBudgetProposalCreatedWithVotesOrStatusRejected(): void {
+		$listener = $this->buildListener(['b-1' => ['id' => 'b-1', 'status' => 'submission']]);
+		$base = [
+			'participatoryBudget' => 'b-1',
+			'title' => 'Preloaded',
+			'requestedAmount' => 1000,
+			'submitter' => 'citizen-1',
+			'status' => 'submitted',
+		];
+
+		foreach ([['votesFor' => 500], ['votesAgainst' => 3], ['status' => 'validated'], ['status' => 'awarded'], ['votesFor' => 'many']] as $tamper) {
+			$event = $this->eventFor(array_merge($base, $tamper));
+			$listener->handle($event);
+			self::assertTrue($event->isPropagationStopped(), 'refused: '.json_encode($tamper));
+		}
+
+		$event = $this->eventFor(array_merge($base, ['votesFor' => 0, 'votesAgainst' => 0]));
+		$listener->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+
+	}//end testBudgetProposalCreatedWithVotesOrStatusRejected()
+
+	/**
 	 * A create whose parent id does not resolve to any stored object fails
 	 * closed (no existence oracle; same posture as a status mismatch).
 	 *
