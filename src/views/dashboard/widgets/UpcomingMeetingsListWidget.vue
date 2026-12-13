@@ -69,10 +69,10 @@
 <script>
 import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline.vue'
-import { getMeetings } from '../../../services/dashboardData.js'
+import { getAgendaItems, getMeetings } from '../../../services/dashboardData.js'
 import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import { countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
+import { agendaCountsByMeeting, countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
 
 export default {
 	name: 'UpcomingMeetingsListWidget',
@@ -87,6 +87,8 @@ export default {
 			meetings: [],
 			/** Governance-body names by id, for meetings that hold a bare reference. */
 			bodyNames: {},
+			/** Agenda-item count by meeting id (an item points at its meeting). */
+			agendaCounts: {},
 		}
 	},
 
@@ -119,7 +121,7 @@ export default {
 			this.error = null
 			try {
 				this.meetings = await getMeetings({ lifecycle: 'scheduled' })
-				await this.loadBodyNames()
+				await Promise.all([this.loadBodyNames(), this.loadAgendaCounts()])
 			} catch (e) {
 				console.error('[decidiq] UpcomingMeetingsListWidget load failed', e)
 				this.error = e
@@ -151,6 +153,28 @@ export default {
 		},
 
 		/**
+		 * Count the agenda items of the upcoming meetings in one read: the
+		 * Meeting schema has no agendaItems property, each item names its
+		 * meeting. A failed read leaves the counts empty.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-widget
+		 */
+		async loadAgendaCounts() {
+			const ids = this.rows.map((m) => m.id).filter((id) => typeof id === 'string' && id !== '')
+			if (ids.length === 0) {
+				this.agendaCounts = {}
+				return
+			}
+			try {
+				this.agendaCounts = agendaCountsByMeeting(await getAgendaItems({ meeting: ids, _limit: 1000 }))
+			} catch {
+				this.agendaCounts = {}
+			}
+		},
+
+		/**
 		 * Resolve the governance-body display name for a meeting row. Never
 		 * shows a bare id: an unresolved reference renders empty (ADR-062).
 		 *
@@ -175,9 +199,10 @@ export default {
 		 * @return {number} Agenda-item count.
 		 */
 		agendaCount(meeting) {
-			return Array.isArray(meeting.agendaItems)
-				? meeting.agendaItems.length
-				: 0
+			if (Array.isArray(meeting.agendaItems)) {
+				return meeting.agendaItems.length
+			}
+			return this.agendaCounts[String(meeting.id)] || 0
 		},
 
 		/**

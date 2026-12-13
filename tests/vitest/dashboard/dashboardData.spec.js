@@ -19,6 +19,7 @@ vi.mock('../../../src/store/store.js', () => ({
 
 import {
 	getActionItems,
+	getAgendaItems,
 	getDecisions,
 	getGovernanceBodies,
 	getMeetings,
@@ -36,6 +37,14 @@ beforeEach(() => {
 })
 
 describe('dashboardData fetch helpers', () => {
+	it('getAgendaItems fetches the agenda-item type with the given params', async () => {
+		await getAgendaItems({ meeting: ['m-1', 'm-2'], _limit: 1000 })
+		expect(fetchCollection).toHaveBeenCalledWith('agenda-item', {
+			meeting: ['m-1', 'm-2'],
+			_limit: 1000,
+		})
+	})
+
 	it('getMeetings fetches the meeting type with the given params', async () => {
 		await getMeetings({ lifecycle: 'scheduled' })
 		expect(fetchCollection).toHaveBeenCalledWith('meeting', {
