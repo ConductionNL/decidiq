@@ -312,7 +312,7 @@ The system SHALL support filtering ActionItems by `taskStatus` and `assignee` vi
 ### Requirement: REQ-DASH-001 Dashboard KPI: minutes awaiting approval
 The Dashboard SHALL display a "Notulen ter goedkeuring" KPI card (`CnStatsBlock`) showing the count of Minutes with `lifecycle: review`.
 
-#### Scenario: KPI shows correct count
+#### Scenario: KPI shows the minutes awaiting approval
 - **GIVEN** the Dashboard is open
 - **WHEN** the KPI widgets load
 - **THEN** "Notulen ter goedkeuring" shows the count of Minutes with `lifecycle: review`
@@ -320,7 +320,7 @@ The Dashboard SHALL display a "Notulen ter goedkeuring" KPI card (`CnStatsBlock`
 ### Requirement: REQ-DASH-002 Dashboard KPI: published decisions
 The Dashboard SHALL display a "Gepubliceerde besluiten" KPI card (`CnStatsBlock`) showing the count of Decisions with `isPublished: true`.
 
-#### Scenario: KPI shows correct count
+#### Scenario: KPI shows the published decisions
 - **GIVEN** the Dashboard is open
 - **WHEN** the KPI widgets load
 - **THEN** "Gepubliceerde besluiten" shows the count of Decisions with `isPublished: true`
@@ -328,7 +328,7 @@ The Dashboard SHALL display a "Gepubliceerde besluiten" KPI card (`CnStatsBlock`
 ### Requirement: REQ-DASH-003 Dashboard KPI: open action items
 The Dashboard SHALL display an "Open actiepunten" KPI card (`CnStatsBlock`) showing the count of ActionItems with `taskStatus: open` or `taskStatus: in-progress`.
 
-#### Scenario: KPI shows correct count
+#### Scenario: KPI shows the open action items
 - **GIVEN** the Dashboard is open
 - **WHEN** the KPI widgets load
 - **THEN** "Open actiepunten" shows the count of ActionItems with `taskStatus: open` or `in-progress`

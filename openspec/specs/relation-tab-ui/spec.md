@@ -22,7 +22,7 @@ The system SHALL present full-CRUD sidebar tabs for child objects that a parent 
 - **WHEN** the user confirms deletion of a row
 - **THEN** the system SHALL delete that object and re-fetch the relation-scoped collection
 
-#### Scenario: Empty parent issues no fetch
+#### Scenario: Empty parent issues no fetch on a CRUD list tab
 - **GIVEN** a tab whose `objectId` prop is empty
 - **WHEN** the tab initialises
 - **THEN** `refresh()` SHALL return without issuing a fetch
@@ -113,7 +113,7 @@ The system SHALL provide a peer-relation sidebar tab pattern for typed links bet
 - **WHEN** the user confirms
 - **THEN** the dialog stays open and shows the server's cycle error naming the conflicting decision, and no relation is added
 
-#### Scenario: Empty parent issues no fetch
+#### Scenario: Empty parent issues no fetch on a peer-relation tab
 
 @e2e exclude component guard — covered by vitest on the tab component
 - **GIVEN** a peer-relation tab whose `objectId` prop is empty

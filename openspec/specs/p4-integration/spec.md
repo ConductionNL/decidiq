@@ -98,7 +98,7 @@ The system SHALL expose `GET /api/v1/health` as a public endpoint (no authentica
 
 The system MUST provide the icalendar-sync capability as specified by the REQ-ICAL requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: icalendar-sync requirements apply
 - **WHEN** the icalendar-sync capability is exercised
 - **THEN** the system MUST satisfy the REQ-ICAL requirements defined in this group
 
@@ -178,7 +178,7 @@ No backfill job SHALL be needed: the "Meeting" calendar and the feed read the me
 
 The system MUST provide the nextcloud-files-integration capability as specified by the REQ-FILES requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: nextcloud-files-integration requirements apply
 - **WHEN** the nextcloud-files-integration capability is exercised
 - **THEN** the system MUST satisfy the REQ-FILES requirements defined in this group
 
@@ -229,7 +229,7 @@ The system SHALL allow users with edit permission on a governance object to manu
 
 The system MUST provide the nextcloud-talk-integration capability as specified by the REQ-TALK requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: nextcloud-talk-integration requirements apply
 - **WHEN** the nextcloud-talk-integration capability is exercised
 - **THEN** the system MUST satisfy the REQ-TALK requirements defined in this group
 
@@ -283,7 +283,7 @@ The system SHALL include the Talk room deep-link URL in meeting participation no
 
 The system MUST provide the n8n-webhook-events capability as specified by the REQ-N8N requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: n8n-webhook-events requirements apply
 - **WHEN** the n8n-webhook-events capability is exercised
 - **THEN** the system MUST satisfy the REQ-N8N requirements defined in this group
 
@@ -336,7 +336,7 @@ When an HMAC signing secret is configured for a webhook endpoint, the system SHA
 
 The system MUST provide the openconnector-webhooks capability as specified by the REQ-CONN requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: openconnector-webhooks requirements apply
 - **WHEN** the openconnector-webhooks capability is exercised
 - **THEN** the system MUST satisfy the REQ-CONN requirements defined in this group
 
@@ -370,7 +370,7 @@ OpenRegister's webhooks log SHALL show, per delivery, the event, the attempt num
 
 The system MUST provide the oauth-applications capability as specified by the REQ-OAUTH requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: oauth-applications requirements apply
 - **WHEN** the oauth-applications capability is exercised
 - **THEN** the system MUST satisfy the REQ-OAUTH requirements defined in this group
 
@@ -440,7 +440,7 @@ The system SHALL include `docs/api.md` documenting all available OAuth scopes, t
 
 The system MUST provide the reverse-proxy-support capability as specified by the REQ-PROXY requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: reverse-proxy-support requirements apply
 - **WHEN** the reverse-proxy-support capability is exercised
 - **THEN** the system MUST satisfy the REQ-PROXY requirements defined in this group
 
@@ -479,7 +479,7 @@ The system SHALL configure CORS `Access-Control-Allow-Origin` to include the dom
 
 The system MUST provide the ori-compatibility capability as specified by the REQ-ORI requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: ori-compatibility requirements apply
 - **WHEN** the ori-compatibility capability is exercised
 - **THEN** the system MUST satisfy the REQ-ORI requirements defined in this group
 
