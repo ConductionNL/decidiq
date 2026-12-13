@@ -94,7 +94,7 @@ class MeetingDefaultsListenerTest extends TestCase {
 
 	/**
 	 * A meeting create event as OpenRegister dispatches it: the schema
-	 * defaults (lifecycle draft, isPublic false) are already applied.
+	 * default (lifecycle draft) is already applied; isPublic has none.
 	 *
 	 * @param array<string, mixed> $row The meeting
 	 *
@@ -102,7 +102,7 @@ class MeetingDefaultsListenerTest extends TestCase {
 	 */
 	private function creating(array $row): ObjectCreatingEvent {
 		return new ObjectCreatingEvent(
-			$this->entity(array_merge(['_schemaSlug' => 'meeting', 'lifecycle' => 'draft', 'isPublic' => false], $row))
+			$this->entity(array_merge(['_schemaSlug' => 'meeting', 'lifecycle' => 'draft'], $row))
 		);
 
 	}//end creating()
@@ -153,6 +153,7 @@ class MeetingDefaultsListenerTest extends TestCase {
 			'quorumRequired' => 3,
 			'lifecycle' => 'scheduled',
 			'governanceBody' => 'another-body',
+			'isPublic' => false,
 		]);
 
 		$this->listener([self::TYPE => self::COMMISSIE])->handle($event);
@@ -199,6 +200,54 @@ class MeetingDefaultsListenerTest extends TestCase {
 		self::assertSame([], $unknown->getModifiedData());
 
 	}//end testAMeetingWithoutATypeIsLeftAlone()
+
+	/**
+	 * Scenario: a body whose publishingPolicy is public makes a new meeting
+	 * public, with or without a meeting type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p3-citizen-participation/spec.md#requirement-meeting-public-visibility-flag
+	 */
+	public function testAPublicBodyMakesANewMeetingPublic(): void {
+		$body = ['name' => 'Gemeenteraad', 'publishingPolicy' => 'public'];
+		$this->assertValid(schema: 'GovernanceBody', data: $body);
+
+		$direct = $this->creating(['title' => 'Raadsvergadering', 'governanceBody' => self::BODY]);
+		$viaType = $this->creating(['type' => self::TYPE]);
+
+		$listener = $this->listener([
+			self::BODY => $body,
+			self::TYPE => ['name' => 'Raad', 'governanceBody' => self::BODY],
+		]);
+		$listener->handle($direct);
+		$listener->handle($viaType);
+
+		self::assertSame(['isPublic' => true], $direct->getModifiedData());
+		self::assertSame(['governanceBody' => self::BODY, 'isPublic' => true], $viaType->getModifiedData());
+
+	}//end testAPublicBodyMakesANewMeetingPublic()
+
+	/**
+	 * An entered public flag wins over the body's policy, and a body without
+	 * a public policy leaves the meeting staff-only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/p3-citizen-participation/spec.md#requirement-meeting-public-visibility-flag
+	 */
+	public function testAnEnteredFlagOrAStaffBodyKeepsTheMeetingAsIs(): void {
+		$entered = $this->creating(['governanceBody' => self::BODY, 'isPublic' => false]);
+		$this->listener([self::BODY => ['name' => 'Raad', 'publishingPolicy' => 'public']])->handle($entered);
+		self::assertSame([], $entered->getModifiedData());
+
+		foreach ([['name' => 'Raad', 'publishingPolicy' => 'staff'], ['name' => 'Raad']] as $body) {
+			$event = $this->creating(['governanceBody' => self::BODY]);
+			$this->listener([self::BODY => $body])->handle($event);
+			self::assertSame([], $event->getModifiedData());
+		}
+
+	}//end testAnEnteredFlagOrAStaffBodyKeepsTheMeetingAsIs()
 
 	/**
 	 * The listener is subscribed to meeting creates.
