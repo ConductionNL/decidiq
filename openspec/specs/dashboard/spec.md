@@ -106,7 +106,7 @@ The dashboard MUST include a widget showing decisions awaiting the current user'
 - AND decisions with less than 24 hours remaining MUST show a red urgency indicator
 - AND clicking a decision MUST navigate to the voting interface
 
-#### Scenario: No pending votes
+#### Scenario: No pending votes in the My pending votes widget
 
 - GIVEN the user has no decisions pending their vote
 - WHEN the dashboard loads
@@ -328,7 +328,7 @@ The dashboard MUST include a `PendingVotesKpiWidget` component showing the count
 - THEN it SHALL display count 1
 - AND the `CnStatsBlock` SHALL use variant="warning"
 
-#### Scenario: No pending votes
+#### Scenario: No pending votes in the KPI widget
 
 - GIVEN the current user has voted in all open voting-rounds (or none exist)
 - WHEN the widget loads
