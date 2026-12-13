@@ -290,57 +290,45 @@ The system MUST provide the n8n-webhook-events capability as specified by the RE
 ---
 
 ### Requirement: REQ-N8N-001 — Governance event publication via CloudEvents
-The system SHALL publish the following governance domain events using OpenRegister's `WebhookService` in CloudEvents RFC 9547 format. Each event SHALL include `source` (`/decidesk/{governanceBodyUuid}`), `type` (`nl.decidesk.{eventName}`), `specversion: "1.0"`, `id` (UUID), `time` (ISO 8601), and `data` containing the serialized entity.
-
-**Governance events:**
-- `nl.decidesk.meeting.scheduled` — Meeting created or `scheduledDate` changed
-- `nl.decidesk.meeting.lifecycle-changed` — Meeting lifecycle state transition
-- `nl.decidesk.motion.submitted` — Motion created
-- `nl.decidesk.votinground.opened` — VotingRound `openedAt` set
-- `nl.decidesk.votinground.closed` — VotingRound `closedAt` set
-- `nl.decidesk.motion.adopted` — Decision outcome `adopted`
-- `nl.decidesk.motion.rejected` — Decision outcome `rejected`
-- `nl.decidesk.actionitem.created` — ActionItem created
-- `nl.decidesk.actionitem.completed` — ActionItem `taskStatus` changed to `completed`
+Decidiq's governance objects SHALL reach n8n and other receivers through OpenRegister's webhooks (`WebhookService`), not through a decidiq-owned dispatcher. A webhook with `configuration.useCloudEvents: true` delivers each OpenRegister object event as a CloudEvents 1.0 envelope: `specversion: "1.0"`, `id` (UUID), `source` (the webhook's `cloudEventSource`, e.g. `/decidiq`), `type` (the OpenRegister event, e.g. `OCA\OpenRegister\Event\ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`), `time` (ISO 8601), `datacontenttype: application/json` and `data` holding `register`, `schema`, `objectUuid`, `action` and the serialized object. A receiver tells a meeting from a motion or a decision by `data.schema`, and a lifecycle step by the object's `lifecycle` in an update.
 
 #### Scenario: Motion adopted event dispatched
 - **WHEN** a Motion's lifecycle changes to `adopted`
-- **THEN** a CloudEvent with `type = "nl.decidesk.motion.adopted"` SHALL be dispatched to all subscribed webhook endpoints
-- **THEN** the event `data` SHALL include the Motion UUID, title, votingRound result, and adopting GovernanceBody UUID
+- **THEN** every enabled webhook subscribed to object updates SHALL receive a CloudEvent whose `data` holds the Motion UUID, its schema and the updated object (title, lifecycle `adopted`, governing body)
 
 #### Scenario: CloudEvents envelope structure
-- **WHEN** any governance event is dispatched
-- **THEN** the HTTP POST body SHALL include `specversion`, `id`, `source`, `type`, `time`, and `data` fields per RFC 9547
+- **WHEN** any governance event is dispatched to a webhook with `useCloudEvents`
+- **THEN** the HTTP POST body SHALL include `specversion`, `id`, `source`, `type`, `time`, and `data` fields
 
 ---
 
 ### Requirement: REQ-N8N-002 — n8n webhook endpoint configuration
-The system SHALL provide an admin UI at Settings → Decidiq → Webhooks to configure n8n webhook trigger endpoints. Administrators SHALL be able to add, test, and remove n8n endpoint URLs. Each endpoint configuration SHALL specify: URL, event type filter (all events or specific types), and an optional HMAC signing secret.
+Administrators SHALL configure n8n (and any other) endpoints on OpenRegister's Webhooks page (`/apps/openregister/webhooks`, API `/api/webhooks`), where each endpoint holds a URL, the events it listens to, optional filters, an optional HMAC signing secret, a retry policy (exponential, 3 attempts by default) and its delivery log (`/apps/openregister/webhooks/logs`). Decidiq SHALL NOT keep a second webhook store. A loopback or private target needs the admin-only `configuration.allowPrivateTargets`.
 
 #### Scenario: Admin adds n8n webhook endpoint
-- **GIVEN** the Decidiq webhooks admin page
-- **WHEN** the admin enters an n8n webhook URL and clicks "Save"
-- **THEN** the endpoint SHALL be stored as a webhook subscription in OpenRegister
-- **THEN** governance events SHALL be dispatched to the configured n8n URL
+- **GIVEN** OpenRegister's Webhooks page
+- **WHEN** the admin enters an n8n webhook URL, picks the object events and saves
+- **THEN** the endpoint SHALL be stored as a webhook in OpenRegister
+- **THEN** decidiq's object events SHALL be delivered to the configured n8n URL
 
 #### Scenario: Test delivery from admin UI
-- **WHEN** the admin clicks "Test" on a configured n8n endpoint
-- **THEN** a test CloudEvent SHALL be sent to the endpoint
-- **THEN** the UI SHALL display "Delivery successful" (HTTP 2xx) or the error status code
+- **WHEN** the admin clicks "Test" on a configured endpoint (`POST /api/webhooks/{id}/test`)
+- **THEN** a test event SHALL be sent to the endpoint
+- **THEN** the answer SHALL say whether delivery succeeded, and the attempt SHALL appear in the log with its HTTP status
 
 #### Scenario: Failed delivery logged
-- **WHEN** an n8n endpoint returns HTTP 5xx or is unreachable
+- **WHEN** an endpoint returns HTTP 5xx, is unreachable or is refused by the outbound URL guard
 - **THEN** the `WebhookService` SHALL retry with exponential backoff (3 attempts)
-- **THEN** delivery failures SHALL be visible in the webhooks admin log
+- **THEN** delivery failures SHALL be visible in the webhooks log
 
 ---
 
 ### Requirement: REQ-N8N-003 — Webhook HMAC signing
-When an HMAC signing secret is configured for a webhook endpoint, the system SHALL include an `X-Decidesk-Signature-256` header with the HMAC-SHA256 signature of the request body. This allows the receiving system (n8n) to verify event authenticity.
+When an HMAC signing secret is configured for a webhook endpoint, the system SHALL include an `X-Webhook-Signature` header holding the hex HMAC-SHA256 of the request body under that secret, so the receiver (n8n) can verify the event.
 
 #### Scenario: HMAC signature header present
 - **WHEN** a governance event is dispatched to an endpoint with a configured HMAC secret
-- **THEN** the HTTP request SHALL include `X-Decidesk-Signature-256: sha256={hex-digest}`
+- **THEN** the HTTP request SHALL include `X-Webhook-Signature: {hex-digest}` and the digest SHALL match the body
 
 ---
 
@@ -355,24 +343,23 @@ The system MUST provide the openconnector-webhooks capability as specified by th
 ---
 
 ### Requirement: REQ-CONN-001 — OpenConnector webhook subscriptions
-The system SHALL support webhook subscriptions via the OpenConnector protocol for integration with third-party systems (ERP, CRM, case management). OpenConnector subscriptions SHALL use the same CloudEvents event types defined in REQ-N8N-001. Subscriptions SHALL be manageable from the same Webhooks admin UI as n8n endpoints, distinguished by type: `n8n` or `openconnector`.
+Third-party systems (ERP, CRM, case management, OpenConnector/integriq) SHALL subscribe the same way as n8n: an OpenRegister webhook with the same event types and envelope (REQ-N8N-001). There is one kind of endpoint; any number may subscribe to the same events.
 
 #### Scenario: OpenConnector endpoint receives governance event
 - **WHEN** a governance event is triggered (e.g., decision adopted)
-- **THEN** all subscribed OpenConnector endpoints SHALL receive the CloudEvent via HTTP POST
-- **THEN** the request SHALL include the `Content-Type: application/cloudevents+json` header
+- **THEN** all subscribed endpoints SHALL receive the CloudEvent via HTTP POST with a JSON body
 
 #### Scenario: OpenConnector and n8n endpoints coexist
-- **WHEN** both an n8n and an OpenConnector endpoint are subscribed to `nl.decidesk.motion.adopted`
+- **WHEN** two webhooks, one for n8n and one for OpenConnector, listen to the same object event
 - **THEN** both endpoints SHALL receive the event independently
 
 ---
 
 ### Requirement: REQ-CONN-002 — OpenConnector delivery status monitoring
-The system SHALL display webhook delivery status (last attempt timestamp, HTTP status, retry count) for each OpenConnector subscription in the admin Webhooks log. Administrators SHALL be able to manually re-trigger failed deliveries.
+OpenRegister's webhooks log SHALL show, per delivery, the event, the attempt number, the HTTP status and whether it succeeded, and each webhook SHALL carry its last triggered, last success and last failure times and delivery counts. Administrators SHALL be able to re-trigger a failed delivery (`POST /api/webhooks/logs/{logId}/retry`).
 
 #### Scenario: Admin retries failed delivery
-- **GIVEN** a webhook delivery that failed with HTTP 503
+- **GIVEN** a webhook delivery that failed
 - **WHEN** the admin clicks "Retry" in the webhooks log
 - **THEN** the event SHALL be re-dispatched to the endpoint
 - **THEN** the log SHALL be updated with the new attempt result
