@@ -147,4 +147,33 @@ class ParticipationResponderTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		self::assertSame(expected: ['message' => 'NL:The action could not be completed.'], actual: $response->getData());
 	}//end testAnUnexpectedFailureRelaysNoInternals()
+
+	/**
+	 * OpenRegister throws DoesNotExistException for an unknown id: the
+	 * action answers 404 with a translated sentence, not the 409 of a
+	 * failed action, and relays none of the exception's own text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	public function testAnUnknownRecordIsNotFound(): void {
+		$guard = $this->createMock(originalClassName: ParticipationStaffGuard::class);
+		$guard->method('currentUid')->willReturn('alice');
+		$guard->method('isStaff')->willReturn(true);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
+		$responder = new ParticipationResponder(staffGuard: $guard, l10n: $l10n);
+		$operation = static function (): array {
+			throw new \OCP\AppFramework\Db\DoesNotExistException('Object not found in magic table');
+		};
+
+		$staff = $responder->staffAction(operation: $operation, key: 'consultation');
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $staff->getStatus());
+		self::assertSame(expected: ['message' => 'NL:Not found.'], actual: $staff->getData());
+
+		$citizen = $responder->citizenAction(operation: $operation, uid: 'bob');
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $citizen->getStatus());
+		self::assertSame(expected: ['message' => 'NL:Not found.'], actual: $citizen->getData());
+	}//end testAnUnknownRecordIsNotFound()
 }//end class

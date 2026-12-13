@@ -1193,7 +1193,7 @@
 					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
 					"    const admin = pm.variables.get('adminUser') || 'admin';",
 					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
-					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    if ((!auth || auth.type === 'inherit') && !true) { return; }",
 					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
 					"    pm.cookies.jar().clear(url, function () {});",
 					"})();"

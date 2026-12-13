@@ -32891,7 +32891,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"status\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -32900,12 +32900,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/consultations/{consultationId}/transition (user) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/consultations/{consultationId}/transition (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Governance-body authority required\");",
 									"});"
 								]
 							}
@@ -32966,7 +32970,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"status\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -32975,15 +32979,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/consultations/{consultationId}/transition (admin) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/consultations/{consultationId}/transition (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -33638,16 +33643,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/consultations/{consultationId}/publish (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/consultations/{consultationId}/publish (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -33862,16 +33867,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/reactions/{reactionId}/approve (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/reactions/{reactionId}/approve (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -34310,16 +34315,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/reactions/{reactionId}/publish (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/reactions/{reactionId}/publish (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -34454,7 +34459,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"status\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -34463,12 +34468,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/budgets/{budgetId}/transition (user) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/budgets/{budgetId}/transition (user) answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Governance-body authority required\");",
 									"});"
 								]
 							}
@@ -34529,7 +34538,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"status\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -34538,15 +34547,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/budgets/{budgetId}/transition (admin) answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/budgets/{budgetId}/transition (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
-									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -34985,16 +34995,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/budgets/{budgetId}/publish (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/budgets/{budgetId}/publish (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -35209,16 +35219,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/proposals/{proposalId}/validate (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/proposals/{proposalId}/validate (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -35357,13 +35367,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/proposals/{proposalId}/vote (user) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/proposals/{proposalId}/vote (user) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
@@ -35433,16 +35446,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/participation/proposals/{proposalId}/vote (admin) answers 409\", function () {",
-									"    pm.response.to.have.status(409);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/participation/proposals/{proposalId}/vote (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with the expected keys', function () {",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"message\");",
-									"});",
-									"pm.test('a made-up id or empty body takes the error path, not a server error', function () {",
-									"    pm.expect(pm.response.code).to.be.below(500);",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Not found.\");",
 									"});"
 								]
 							}
