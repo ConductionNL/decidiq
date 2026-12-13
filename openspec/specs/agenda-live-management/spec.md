@@ -36,8 +36,6 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 ### Requirement: REQ-LIV-002 BOB phase is tracked per agenda item during the meeting
 For `discussion` and `decision` type AgendaItems, the chair SHALL be able to advance the BOB phase through the `status` values `beeldvorming` → `oordeelsvorming` → `besluitvorming` → `completed`. The final value was stored as `afgerond` until `lib/Repair/RenameDutchDecidiqValues.php` renamed it. The current phase SHALL be visible as a `CnTimelineStages` component on the agenda item detail and in the live agenda panel.
 
-@e2e exclude the phase cycle is covered by AgendaServiceTest::testAdvanceBobPhaseCyclesThroughPhases, ::testAdvanceBobPhaseThrowsForInformationalItem and ::testAdvanceBobPhaseThrowsAtFinalPhase. No test clicks the next-phase control or checks the `CnTimelineStages` rendering: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Chair advances BOB phase
 - **GIVEN** an AgendaItem with `itemType: "discussion"` and `status: "beeldvorming"`
 - **WHEN** the chair clicks "Volgende fase" in the live meeting view
