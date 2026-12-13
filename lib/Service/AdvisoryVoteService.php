@@ -208,9 +208,12 @@ class AdvisoryVoteService {
 			$proposal = $proposalEntity->jsonSerialize();
 			$proposal['votesFor'] = $for;
 			$proposal['votesAgainst'] = $against;
-			$objectService->saveObject(
-				object: $proposal,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+			// The recount is a trusted write (BudgetProposalTallyGuardListener).
+			ProposalTallyWriteScope::run(
+				write: fn (): mixed => $objectService->saveObject(
+					object: $proposal,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+				)
 			);
 		}
 
