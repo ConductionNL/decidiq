@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Ajakava",
         "Horizon": "Planeerimisperiood",
         "ORI type": "ORI tüüp",
-        "Unit": "Ühik"
+        "Unit": "Ühik",
+        "Public base URL": "Avalik baas-URL",
+        "Leave empty to use the address set in Nextcloud.": "Jäta tühjaks, et kasutada Nextcloudis määratud aadressi."
     },
     "nplurals=2; plural=(n != 1);"
 )

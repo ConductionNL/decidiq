@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Grafikas",
         "Horizon": "Planavimo laikotarpis",
         "ORI type": "ORI tipas",
-        "Unit": "Vienetas"
+        "Unit": "Vienetas",
+        "Public base URL": "Viešasis bazinis URL",
+        "Leave empty to use the address set in Nextcloud.": "Palikite tuščią, kad būtų naudojamas „Nextcloud“ nustatytas adresas."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

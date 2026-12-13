@@ -5433,7 +5433,9 @@ OC.L10N.register(
         "Rooster": "Schema",
         "Horizon": "Planeringshorisont",
         "ORI type": "ORI-typ",
-        "Unit": "Enhet"
+        "Unit": "Enhet",
+        "Public base URL": "Offentlig bas-URL",
+        "Leave empty to use the address set in Nextcloud.": "Lämna tomt för att använda adressen som är inställd i Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )

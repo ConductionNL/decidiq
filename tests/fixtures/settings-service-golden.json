@@ -26,6 +26,7 @@
             "member_provisioning_groups": "",
             "portal_confidential_min_trust": "substantial",
             "menu_structure": "",
+            "public_base_url": "",
             "openregisters": false,
             "filinq": false,
             "isAdmin": false
@@ -207,6 +208,13 @@
                 ]
             },
             {
+                "getValueString": [
+                    "decidiq",
+                    "public_base_url",
+                    ""
+                ]
+            },
+            {
                 "isEnabledForAnyone": "openregister"
             },
             {
@@ -244,6 +252,7 @@
             "member_provisioning_groups": "",
             "portal_confidential_min_trust": "substantial",
             "menu_structure": "",
+            "public_base_url": "",
             "openregisters": true,
             "filinq": true,
             "isAdmin": true
@@ -425,6 +434,13 @@
                 ]
             },
             {
+                "getValueString": [
+                    "decidiq",
+                    "public_base_url",
+                    ""
+                ]
+            },
+            {
                 "isAdmin": "admin"
             },
             {
@@ -462,6 +478,7 @@
             "member_provisioning_groups": "",
             "portal_confidential_min_trust": "substantial",
             "menu_structure": "",
+            "public_base_url": "",
             "openregisters": false,
             "filinq": true,
             "isAdmin": false
@@ -643,6 +660,13 @@
                 ]
             },
             {
+                "getValueString": [
+                    "decidiq",
+                    "public_base_url",
+                    ""
+                ]
+            },
+            {
                 "isAdmin": "anna"
             },
             {
@@ -683,6 +707,7 @@
             "member_provisioning_groups": "",
             "portal_confidential_min_trust": "substantial",
             "menu_structure": "",
+            "public_base_url": "",
             "openregisters": false,
             "filinq": false,
             "isAdmin": false
@@ -899,6 +924,13 @@
                 ]
             },
             {
+                "getValueString": [
+                    "decidiq",
+                    "public_base_url",
+                    ""
+                ]
+            },
+            {
                 "isEnabledForAnyone": "openregister"
             },
             {
@@ -936,6 +968,7 @@
             "member_provisioning_groups": "",
             "portal_confidential_min_trust": "substantial",
             "menu_structure": "",
+            "public_base_url": "",
             "openregisters": false,
             "filinq": false,
             "isAdmin": false
@@ -1113,6 +1146,13 @@
                 "getValueString": [
                     "decidiq",
                     "menu_structure",
+                    ""
+                ]
+            },
+            {
+                "getValueString": [
+                    "decidiq",
+                    "public_base_url",
                     ""
                 ]
             },

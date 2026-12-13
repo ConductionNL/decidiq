@@ -5753,7 +5753,9 @@ OC.L10N.register(
         "Verwerking": "Verwerking",
         "Rooster": "Rooster",
         "ORI type": "ORI-type",
-        "Unit": "Eenheid"
+        "Unit": "Eenheid",
+        "Public base URL": "Openbare basis-URL",
+        "Leave empty to use the address set in Nextcloud.": "Laat leeg om het adres te gebruiken dat in Nextcloud is ingesteld."
     },
     "nplurals=2; plural=(n != 1);"
 )

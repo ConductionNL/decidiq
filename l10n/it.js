@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Calendario",
         "Horizon": "Orizzonte di pianificazione",
         "ORI type": "Tipo ORI",
-        "Unit": "Unità"
+        "Unit": "Unità",
+        "Public base URL": "URL di base pubblico",
+        "Leave empty to use the address set in Nextcloud.": "Lascia vuoto per usare l’indirizzo impostato in Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )

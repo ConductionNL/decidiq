@@ -5542,7 +5542,9 @@
         "Rooster": "Harmonogram",
         "Horizon": "Horyzont planowania",
         "ORI type": "Typ ORI",
-        "Unit": "Jednostka"
+        "Unit": "Jednostka",
+        "Public base URL": "Publiczny bazowy adres URL",
+        "Leave empty to use the address set in Nextcloud.": "Pozostaw puste, aby użyć adresu ustawionego w Nextcloud."
     },
     "plurals": null
 }

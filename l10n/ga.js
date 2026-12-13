@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Sceideal",
         "Horizon": "Léaslíne pleanála",
         "ORI type": "Cineál ORI",
-        "Unit": "Aonad"
+        "Unit": "Aonad",
+        "Public base URL": "Bun-URL poiblí",
+        "Leave empty to use the address set in Nextcloud.": "Fág folamh é chun an seoladh atá socraithe in Nextcloud a úsáid."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

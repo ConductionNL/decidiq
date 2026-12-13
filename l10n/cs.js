@@ -5433,7 +5433,9 @@ OC.L10N.register(
         "Rooster": "Rozpis",
         "Horizon": "Plánovací horizont",
         "ORI type": "Typ ORI",
-        "Unit": "Jednotka"
+        "Unit": "Jednotka",
+        "Public base URL": "Veřejná základní adresa URL",
+        "Leave empty to use the address set in Nextcloud.": "Ponechte prázdné, chcete-li použít adresu nastavenou v Nextcloudu."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

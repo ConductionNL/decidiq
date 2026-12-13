@@ -5433,7 +5433,9 @@ OC.L10N.register(
         "Rooster": "Графік",
         "Horizon": "Горизонт планування",
         "ORI type": "Тип ORI",
-        "Unit": "Одиниця"
+        "Unit": "Одиниця",
+        "Public base URL": "Публічна базова URL-адреса",
+        "Leave empty to use the address set in Nextcloud.": "Залиште порожнім, щоб використовувати адресу, задану в Nextcloud."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

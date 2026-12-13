@@ -464,6 +464,18 @@ export default {
 							'Reading it in again after an update is under Advanced.',
 						),
 					},
+					// REQ-PROXY-001: the address API and CORS answers use behind a reverse proxy.
+					// @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
+					{
+						key: 'public_base_url',
+						label: this.t('decidiq', 'Public base URL'),
+						type: 'text',
+						placeholder: 'https://raad.gemeente.nl',
+						hint: this.t(
+							'decidiq',
+							'Leave empty to use the address set in Nextcloud.',
+						),
+					},
 				],
 			}
 		},

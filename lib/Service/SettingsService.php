@@ -111,6 +111,10 @@ class SettingsService implements SettingsServiceInterface {
 		// is not on this list is dropped by updateSettings() while the write
 		// still answers success.
 		MenuStructure::KEY,
+		// @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
+		// The public base URL behind a reverse proxy (PublicBaseUrl); empty
+		// falls back to overwrite.cli.url. Not a secret.
+		PublicBaseUrl::OVERRIDE_KEY,
 	];
 
 	/**

@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Aikataulu",
         "Horizon": "Suunnitteluhorisontti",
         "ORI type": "ORI-tyyppi",
-        "Unit": "Yksikkö"
+        "Unit": "Yksikkö",
+        "Public base URL": "Julkinen perus-URL",
+        "Leave empty to use the address set in Nextcloud.": "Jätä tyhjäksi, niin käytetään Nextcloudissa asetettua osoitetta."
     },
     "nplurals=2; plural=(n != 1);"
 )

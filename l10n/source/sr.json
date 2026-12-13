@@ -5536,7 +5536,9 @@
         "Rooster": "Распоред",
         "Horizon": "Плански хоризонт",
         "ORI type": "Врста ORI",
-        "Unit": "Јединица"
+        "Unit": "Јединица",
+        "Public base URL": "Јавни основни URL",
+        "Leave empty to use the address set in Nextcloud.": "Оставите празно да бисте користили адресу подешену у Nextcloud-у."
     },
     "plurals": null
 }

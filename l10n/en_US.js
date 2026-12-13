@@ -5315,7 +5315,9 @@ OC.L10N.register(
         "Rooster": "Rooster",
         "Horizon": "Horizon",
         "ORI type": "ORI type",
-        "Unit": "Unit"
+        "Unit": "Unit",
+        "Public base URL": "Public base URL",
+        "Leave empty to use the address set in Nextcloud.": "Leave empty to use the address set in Nextcloud."
     },
     "nplurals=2; plural=(n != 1);"
 )

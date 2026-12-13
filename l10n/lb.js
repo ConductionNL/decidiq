@@ -5433,7 +5433,9 @@ OC.L10N.register(
         "Rooster": "Plang",
         "Horizon": "Planungshorizont",
         "ORI type": "ORI-Typ",
-        "Unit": "Eenheet"
+        "Unit": "Eenheet",
+        "Public base URL": "Ëffentlech Basis-URL",
+        "Leave empty to use the address set in Nextcloud.": "Eidel loossen, fir d’Adress ze benotzen, déi am Nextcloud agestallt ass."
     },
     "nplurals=2; plural=(n != 1);"
 )

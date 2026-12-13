@@ -5439,7 +5439,9 @@ OC.L10N.register(
         "Rooster": "Çizelge",
         "Horizon": "Planlama ufku",
         "ORI type": "ORI türü",
-        "Unit": "Birim"
+        "Unit": "Birim",
+        "Public base URL": "Genel temel URL",
+        "Leave empty to use the address set in Nextcloud.": "Nextcloud’da ayarlanan adresi kullanmak için boş bırakın."
     },
     "nplurals=1; plural=0;"
 )
