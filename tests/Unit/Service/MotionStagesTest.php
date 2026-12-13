@@ -207,7 +207,7 @@ class MotionStagesTest extends TestCase {
 		$method = new \ReflectionMethod(MotionController::class, 'transitions');
 		$this->assertNotEmpty($method->getAttributes(NoAdminRequired::class));
 
-		$routes = (require __DIR__ . '/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php')['routes'];
 		$this->assertContains(
 			['name' => 'motion#transitions', 'url' => '/api/motions/{id}/transitions', 'verb' => 'GET'],
 			$routes

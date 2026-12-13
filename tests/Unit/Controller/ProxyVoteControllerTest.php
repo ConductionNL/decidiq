@@ -276,7 +276,7 @@ class ProxyVoteControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRouteRegistersAProxy(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		foreach ($routes['routes'] as $route) {
 			$isPostOnProxies = ($route['url'] === '/api/proxies' && ($route['verb'] ?? 'GET') === 'POST');
 			$this->assertFalse(condition: $isPostOnProxies, message: 'POST /api/proxies must not be routed');

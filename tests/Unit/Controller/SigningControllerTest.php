@@ -185,7 +185,7 @@ class SigningControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutesReachTheController(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$names = array_column($routes['routes'], 'name');
 
 		self::assertContains('signing#send', $names);

@@ -80,6 +80,24 @@ final class ApiPathAliases {
 	private const VERSIONED = '#^/api/(?:[a-z0-9-]+/)*v[0-9]{1,3}(?:/|$)#i';
 
 	/**
+	 * The route variable a folded route carries its version in: empty or `/v1`.
+	 *
+	 * Nextcloud's router drops `action` from the parameters before the
+	 * controller runs, so controllers receive the same parameters as before.
+	 *
+	 * @var string
+	 */
+	public const VERSION_VARIABLE = 'action';
+
+	/**
+	 * The start of a folded route's url, which answers `/api/...` and `/api/v1/...`.
+	 *
+	 * @var string
+	 */
+	public const FOLDED_PREFIX = '/api{action}';
+
+
+	/**
 	 * Whether a path is a versioned API path, such as `/api/v1/things`.
 	 *
 	 * @param string $path The request path, with or without the app prefix.
@@ -159,39 +177,164 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public function withVersionedAliases(array $routes): array {
-		$declared = [];
-		$insertAt = 0;
-		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
-			$declared[$this->key(route: $route)] = true;
-			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
-				$insertAt = ($index + 1);
-			}
-		}
-
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
-			if ($this->isDeprecated(path: $url) === false || $this->isApiFallback(route: $route) === true) {
-				continue;
-			}
-
-			$alias = array_merge(
-				$route,
-				[
-					'url'     => $this->versioned(path: $this->renamed(path: $url)),
-					'postfix' => ($route['postfix'] ?? '').'v1',
-				]
-			);
-			if (isset($declared[$this->key(route: $alias)]) === false) {
-				$aliases[] = $alias;
-			}
-		}
+		$declared = $this->declaredKeys(routes: $routes);
+		$insertAt = $this->insertionPoint(routes: $routes);
+		$aliases  = $this->aliasesOf(routes: $routes, declared: $declared);
 
 		$original         = array_values($routes['routes'] ?? []);
 		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
 
 		return $routes;
 	}//end withVersionedAliases()
+
+	/**
+	 * The same declaration as withVersionedAliases(), with fewer routes.
+	 *
+	 * Nextcloud unserializes the compiled route table of every enabled app on
+	 * every request, so each route costs every request. Here an unversioned
+	 * route and its `/api/v1/` alias become one route, `/api{action}/<path>`,
+	 * whose `action` matches nothing or `/v1`, wherever that answers exactly
+	 * the requests the pair answered:
+	 *
+	 * - a route declared before the last `/api/v1/` route keeps its alias at
+	 *   the insertion point, so the declared versioned routes keep answering;
+	 * - a route at or after the first route that could match a `/api/v1/`
+	 *   path (a placeholder as its first segment, or right after `/api/`, such
+	 *   as the SPA catch-all) keeps its alias, placed right before that route;
+	 * - every route between them is folded: only routes that cannot match a
+	 *   `/api/v1/` path sit between the insertion point and the folded route,
+	 *   so its versioned form is answered in the same order as its alias was;
+	 * - a route before the insertion point is folded too when no route between
+	 *   it and the insertion point, and no alias kept before its own, could
+	 *   answer a request its alias answers (see foldsEarly()), so moving its
+	 *   versioned form up to the route itself changes no answer.
+	 *
+	 * Readers that list paths read the declaration through expanded().
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return array<string,array<array-key,mixed>> The declaration with folded routes and the remaining aliases.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function withVersionedPaths(array $routes): array {
+		return (new ApiRouteFolding(aliases: $this))->withVersionedPaths(routes: $routes);
+	}//end withVersionedPaths()
+
+	/**
+	 * The declaration withVersionedPaths() folded, as withVersionedAliases() gives it.
+	 *
+	 * For readers that list paths (tests, documentation): every folded route
+	 * is its unversioned route again, and its alias is back at the insertion point.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes A declaration from withVersionedPaths().
+	 *
+	 * @return array<string,array<array-key,mixed>> The declaration with one route per path.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function expanded(array $routes): array {
+		return (new ApiRouteFolding(aliases: $this))->expanded(routes: $routes);
+	}//end expanded()
+
+	/**
+	 * The key of every route the declaration already holds.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return array<string,bool> The keys, as a set.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function declaredKeys(array $routes): array {
+		$declared = [];
+		foreach (array_values($routes['routes'] ?? []) as $route) {
+			$declared[$this->key(route: $route)] = true;
+		}
+
+		return $declared;
+	}//end declaredKeys()
+
+	/**
+	 * The position right after the last route already declared under `/api/v1/`.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return int The position, 0 when there is none.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function insertionPoint(array $routes): int {
+		$insertAt = 0;
+		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
+			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
+				$insertAt = ($index + 1);
+			}
+		}
+
+		return $insertAt;
+	}//end insertionPoint()
+
+	/**
+	 * The `/api/v1/` alias of every unversioned API route that is not declared already.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 * @param array<string,bool> $declared The keys of the routes already declared.
+	 *
+	 * @return array<int,array<array-key,mixed>> The aliases, in the order of the routes they copy.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	private function aliasesOf(array $routes, array $declared): array {
+		$aliases = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && isset($declared[$this->key(route: $alias)]) === false) {
+				$aliases[] = $alias;
+			}
+		}
+
+		return $aliases;
+	}//end aliasesOf()
+
+	/**
+	 * The `/api/v1/` alias of one route, or null when the route needs none.
+	 *
+	 * @param array<array-key,mixed> $route The route.
+	 *
+	 * @return array<array-key,mixed>|null The alias.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function aliasOf(array $route): ?array {
+		$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
+		if ($this->isDeprecated(path: $url) === false || $this->isApiFallback(route: $route) === true) {
+			return null;
+		}
+
+		return array_merge(
+			$route,
+			[
+				'url'     => $this->versioned(path: $this->renamed(path: $url)),
+				'postfix' => ($route['postfix'] ?? '').'v1',
+			]
+		);
+	}//end aliasOf()
+
+	/**
+	 * Whether a route's versioned form has a new name (RENAMED), so it cannot be folded.
+	 *
+	 * @param array<array-key,mixed> $route The route.
+	 *
+	 * @return bool True when the versioned path is not the unversioned path under `/api/v1/`.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function isRenamed(array $route): bool {
+		$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
+
+		return $this->renamed(path: $url) !== $url;
+	}//end isRenamed()
 
 	/**
 	 * Whether a route is the API fallback, a single placeholder after `/api/` that spans segments.
@@ -259,8 +402,10 @@ final class ApiPathAliases {
 	 * @param array<array-key,mixed> $route The route.
 	 *
 	 * @return string The verb and the path with one leading slash.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	private function key(array $route): string {
+	public function key(array $route): string {
 		return strtoupper((string) ($route['verb'] ?? 'GET')).' /'.ltrim((string) ($route['url'] ?? ''), '/');
 	}//end key()
 
