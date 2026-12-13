@@ -58,7 +58,6 @@ mode. After retiring the board portal, a corporate board meeting is a universal
 `meeting` seed and `minutes` seed are provided so the corporate scenario is
 demonstrable on install.
 
-@e2e exclude no current e2e test creates a meeting from a corporate GovernanceBody, nor asserts the seeded `rvc-vergadering-2025-q2`/`notulen-rvc-2025-q2` objects exist; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277 (the schema-level "no board-meeting schema exists" half is covered by tests/Unit/RegisterJsonTest.php::testAllSchemasExist).
 
 #### Scenario: Pre-filled meeting from a corporate governance body
 - GIVEN a `governance-body` with `bodyType=supervisory-board`

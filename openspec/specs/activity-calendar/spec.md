@@ -52,7 +52,6 @@ page of all meetings.
 - GIVEN 600 meetings over three years, 12 of them in April
 - WHEN the clerk opens April
 - THEN all 12 are on the grid and the request asked for April only
-- @e2e exclude request shape; covered by a vitest on the load parameters
 
 ### Requirement: REQ-ACAL-004 Staff publish a public meeting to the residents' calendar
 

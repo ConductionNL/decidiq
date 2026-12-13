@@ -207,7 +207,6 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 
 `GeheimhoudingDetail` MUST resolve whichever of `targetDocument`, `targetAgendaItem`, or `targetDecision` is set on the record to a link to that object's own detail page, labelled with its object type, rather than showing a bare UUID.
 
-@e2e exclude no current e2e or unit test asserts the polymorphic target-reference resolution (`targetDocument`/`targetAgendaItem`/`targetDecision`) on GeheimhoudingDetail; the shared `resolveObjectLabel` mechanism this widget likely reuses is generically covered by tests/vitest/registerDetailWidgets.spec.js, but not this requirement's specific type-labelled-link behaviour — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Document-targeted geheimhouding links to the document
 - GIVEN a `geheimhouding` with `targetDocument` set and the other two target fields empty
