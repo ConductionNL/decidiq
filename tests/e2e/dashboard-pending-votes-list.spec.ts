@@ -6,7 +6,8 @@
  * Votes List Widget). It lists the open voting rounds the signed-in member has
  * not voted in yet, under their motion's title with the time remaining, marks
  * the one closing within 24 hours as urgent, and opens the motion on click. A
- * user who is no voting member sees "No pending votes".
+ * user who is no voting member, or a member who has voted in every open round,
+ * sees "No pending votes".
  *
  * A voting round has no lifecycle: it is open from openedAt until closedAt.
  * Every object and the extra user are created here and removed afterwards.
@@ -32,6 +33,7 @@ const APP = `${BASE}/index.php/apps/decidiq`
 const ADMIN_USER = process.env.NEXTCLOUD_USER || 'admin'
 const ADMIN_PASS = process.env.NEXTCLOUD_PASS || 'admin'
 const outsider = `e2e-${ledger.runId}-ruud`.slice(0, 60)
+const voter = `e2e-${ledger.runId}-ilse`.slice(0, 60)
 const password = `Dq-${randomBytes(12).toString('hex')}-Pw1!`
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
@@ -60,12 +62,14 @@ test.afterAll(async ({ browser, playwright }) => {
 	const admin = await playwright.request.newContext({
 		storageState: { cookies: [], origins: [] },
 	})
-	await admin
-		.delete(
-			`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(outsider)}?format=json`,
-			{ headers: basic(ADMIN_USER, ADMIN_PASS) },
-		)
-		.catch(() => undefined)
+	for (const user of [outsider, voter]) {
+		await admin
+			.delete(
+				`${BASE}/ocs/v2.php/cloud/users/${encodeURIComponent(user)}?format=json`,
+				{ headers: basic(ADMIN_USER, ADMIN_PASS) },
+			)
+			.catch(() => undefined)
+	}
 	await admin.dispose()
 })
 
@@ -236,4 +240,60 @@ test('pending votes shows "No pending votes" to a user who is no voting member',
 	await expect(widget.getByTestId('pending-votes-list-empty').locator('svg')).toBeVisible()
 	await expect(widget.locator('[data-testid^="pending-vote-row-"]')).toHaveCount(0)
 	await page.context().close()
+})
+
+// @e2e dashboard::no-pending-votes-in-the-my-pending-votes-widget
+test('pending votes shows "No pending votes" to a member who has voted in every open round', async ({
+	browser,
+	page,
+	playwright,
+}) => {
+	const admin = await playwright.request.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
+	const created = await admin.post(`${BASE}/ocs/v2.php/cloud/users?format=json`, {
+		headers: basic(ADMIN_USER, ADMIN_PASS),
+		data: { userid: voter, password },
+	})
+	expect(created.ok(), await created.text()).toBe(true)
+	await admin.dispose()
+
+	const participant = idOf(await createObject(page, ledger, 'participant', {
+		displayName: `${tag} Ilse`,
+		role: 'member',
+		nextcloudUserId: voter,
+	}))
+	const motion = await createObject(page, ledger, 'decision', {
+		title: `${tag}-Motie speeltuin Oost`,
+		decisionType: 'motion',
+	})
+	await createObject(page, ledger, 'voting-round', {
+		votingMethod: 'for-against-abstain',
+		isSecret: false,
+		decision: idOf(motion),
+		openedAt: at(-HOUR),
+		votingDeadline: at(2 * DAY),
+	})
+	// The member votes in every round that is open, this one and any already there.
+	const open = (await listObjects(page, 'voting-round', 500))
+		.filter((r: Record<string, any>) => r.openedAt && !r.closedAt)
+	expect(open.length).toBeGreaterThan(0)
+	for (const r of open) {
+		await createObject(page, ledger, 'vote', {
+			value: 'against',
+			castAt: at(-HOUR / 4),
+			participant,
+			votingRound: idOf(r),
+		})
+	}
+
+	const own = await signInAs(browser, voter, password)
+	const widget = await dashboardWidget(own, 'pending-votes-list')
+	await expect(widget.getByTestId('pending-votes-list-empty')).toContainText(
+		'No pending votes',
+		{ timeout: 30_000 },
+	)
+	await expect(widget.getByTestId('pending-votes-list-empty').locator('svg')).toBeVisible()
+	await expect(widget.locator('[data-testid^="pending-vote-row-"]')).toHaveCount(0)
+	await own.context().close()
 })
