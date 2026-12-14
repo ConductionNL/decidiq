@@ -147,40 +147,61 @@ describe('dashboardData shares reads in flight', () => {
 })
 
 describe('getPendingVotingRounds', () => {
-	it('reads only the user\'s participant and only their votes', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve({
-			participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
-			'voting-round': [
-				{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' },
-				{ id: 'r2', openedAt: '2026-12-01T10:00:00Z' },
-				{ id: 'r3', openedAt: '2026-11-01T10:00:00Z', closedAt: '2026-11-02T10:00:00Z' },
-				{ id: 'r4' },
-			],
-			vote: [{ participant: 'p1', votingRound: 'r1' }],
-		}[type]))
+	it("reads only the user's participant and only their votes", async () => {
+		fetchCollection.mockImplementation((type) =>
+			Promise.resolve(
+				{
+					participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
+					'voting-round': [
+						{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' },
+						{ id: 'r2', openedAt: '2026-12-01T10:00:00Z' },
+						{
+							id: 'r3',
+							openedAt: '2026-11-01T10:00:00Z',
+							closedAt: '2026-11-02T10:00:00Z',
+						},
+						{ id: 'r4' },
+					],
+					vote: [{ participant: 'p1', votingRound: 'r1' }],
+				}[type],
+			),
+		)
 		const pending = await getPendingVotingRounds('wouter')
 		// r1 voted in, r3 closed, r4 never opened.
 		expect(pending).toEqual([{ id: 'r2', openedAt: '2026-12-01T10:00:00Z' }])
-		expect(fetchCollection).toHaveBeenCalledWith('participant', { nextcloudUserId: 'wouter' })
+		expect(fetchCollection).toHaveBeenCalledWith('participant', {
+			nextcloudUserId: 'wouter',
+		})
 		expect(fetchCollection).toHaveBeenCalledWith('voting-round', {})
 		expect(fetchCollection).toHaveBeenCalledWith('vote', { participant: 'p1' })
 	})
 
 	it('a user who is no voting member costs no vote read', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve(
-			type === 'voting-round' ? [{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' }] : [],
-		))
+		fetchCollection.mockImplementation((type) =>
+			Promise.resolve(
+				type === 'voting-round'
+					? [{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' }]
+					: [],
+			),
+		)
 		expect(await getPendingVotingRounds('hans')).toEqual([])
 		expect(fetchCollection).not.toHaveBeenCalledWith('vote', expect.anything())
 	})
 
 	it('two widgets asking at once share every read', async () => {
-		fetchCollection.mockImplementation((type) => Promise.resolve({
-			participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
-			'voting-round': [{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' }],
-			vote: [],
-		}[type]))
-		await Promise.all([getPendingVotingRounds('wouter'), getPendingVotingRounds('wouter')])
+		fetchCollection.mockImplementation((type) =>
+			Promise.resolve(
+				{
+					participant: [{ id: 'p1', nextcloudUserId: 'wouter' }],
+					'voting-round': [{ id: 'r1', openedAt: '2026-12-01T10:00:00Z' }],
+					vote: [],
+				}[type],
+			),
+		)
+		await Promise.all([
+			getPendingVotingRounds('wouter'),
+			getPendingVotingRounds('wouter'),
+		])
 		expect(fetchCollection).toHaveBeenCalledTimes(3)
 	})
 

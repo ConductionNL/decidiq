@@ -20,7 +20,12 @@
  *
  * @e2e openspec/specs/dashboard/spec.md#two-columns-under-the-counters
  */
-import type { APIRequestContext, Locator, Page, PlaywrightWorkerArgs } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Locator,
+	Page,
+	PlaywrightWorkerArgs,
+} from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
@@ -39,7 +44,8 @@ async function adminApi(
 	return playwright.request.newContext({
 		extraHTTPHeaders: {
 			Authorization:
-				'Basic ' + Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64'),
+				'Basic '
+				+ Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64'),
 			'OCS-APIRequest': 'true',
 			Accept: 'application/json',
 			'Content-Type': 'application/json',
@@ -47,8 +53,13 @@ async function adminApi(
 	})
 }
 
-async function storeStructure(api: APIRequestContext, structure: string): Promise<string> {
-	const saved = await api.post(SETTINGS_API, { data: { menu_structure: structure } })
+async function storeStructure(
+	api: APIRequestContext,
+	structure: string,
+): Promise<string> {
+	const saved = await api.post(SETTINGS_API, {
+		data: { menu_structure: structure },
+	})
 	expect(saved.status(), `POST menu_structure=${structure}`).toBe(200)
 	return String((await saved.json()).config.menu_structure)
 }
@@ -63,7 +74,10 @@ async function openDashboard(page: Page): Promise<void> {
 
 /** The dashboard card whose text starts with the given title. */
 function card(page: Page, title: string): Locator {
-	return page.locator('.grid-stack-item').filter({ hasText: new RegExp(`^\\s*${title}`) }).first()
+	return page
+		.locator('.grid-stack-item')
+		.filter({ hasText: new RegExp(`^\\s*${title}`) })
+		.first()
 }
 
 async function box(locator: Locator) {
@@ -116,14 +130,21 @@ test.describe('The simple dashboard columns', () => {
 
 		// One left edge per column, the side column right of the main one.
 		for (const each of main) {
-			expect(each.x, 'main column shares one left edge').toBeCloseTo(main[0].x, 0)
+			expect(each.x, 'main column shares one left edge').toBeCloseTo(
+				main[0].x,
+				0,
+			)
 		}
 		for (const each of side) {
-			expect(each.x, 'side column shares one left edge').toBeCloseTo(side[0].x, 0)
+			expect(each.x, 'side column shares one left edge').toBeCloseTo(
+				side[0].x,
+				0,
+			)
 		}
-		expect(side[0].x, 'side column sits right of the main one').toBeGreaterThanOrEqual(
-			main[0].x + main[0].width - 1,
-		)
+		expect(
+			side[0].x,
+			'side column sits right of the main one',
+		).toBeGreaterThanOrEqual(main[0].x + main[0].width - 1)
 
 		// Eight of twelve against four of twelve: the main column is twice the side one.
 		expect(main[0].width / side[0].width).toBeGreaterThan(1.8)
@@ -138,8 +159,14 @@ test.describe('The simple dashboard columns', () => {
 					const rect = node.getBoundingClientRect()
 					return rect.width > 0 && rect.right > frame.right + 1
 				})
-				.map((node) => node.tagName + '.' + String(node.className).slice(0, 40))
+				.map(
+					(node) =>
+						node.tagName + '.' + String(node.className).slice(0, 40),
+				)
 		})
-		expect(outside, 'nothing in the commitments card runs past its right edge').toEqual([])
+		expect(
+			outside,
+			'nothing in the commitments card runs past its right edge',
+		).toEqual([])
 	})
 })

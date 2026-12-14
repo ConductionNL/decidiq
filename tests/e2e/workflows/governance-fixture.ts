@@ -81,7 +81,10 @@ const DATE_TIME_FIELDS: Record<string, string[]> = {
  * @param data   The seed.
  * @return The seed, with those days widened.
  */
-function widenDays(schema: string, data: Record<string, unknown>): Record<string, unknown> {
+function widenDays(
+	schema: string,
+	data: Record<string, unknown>,
+): Record<string, unknown> {
 	const out = { ...data }
 	for (const field of DATE_TIME_FIELDS[schema] ?? []) {
 		const value = out[field]

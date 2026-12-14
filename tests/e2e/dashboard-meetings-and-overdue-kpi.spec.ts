@@ -90,7 +90,10 @@ test.afterAll(async ({ browser, playwright }) => {
  * @param data The item's fields.
  * @return Nothing.
  */
-async function createActionItem(page: Page, data: Record<string, unknown>): Promise<void> {
+async function createActionItem(
+	page: Page,
+	data: Record<string, unknown>,
+): Promise<void> {
 	const resp = await page.request.post(`${APP}/api/action-items`, {
 		headers: await writeHeaders(page),
 		data,
@@ -210,7 +213,11 @@ test('the overdue actions counter counts the open items past their due date, in 
  * @param pass The password.
  * @return The page.
  */
-async function signInAs(browser: Browser, user: string, pass: string): Promise<Page> {
+async function signInAs(
+	browser: Browser,
+	user: string,
+	pass: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})

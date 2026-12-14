@@ -79,7 +79,11 @@ test.afterAll(async ({ browser, playwright }) => {
  * @param pass The password.
  * @return The page.
  */
-async function signInAs(browser: Browser, user: string, pass: string): Promise<Page> {
+async function signInAs(
+	browser: Browser,
+	user: string,
+	pass: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})
@@ -170,14 +174,17 @@ test('the pending votes counter counts the open rounds the member has not voted 
 	playwright,
 }) => {
 	await addUser(playwright, member)
-	const participant = idOf(await createObject(page, ledger, 'participant', {
-		displayName: `${tag} Fleur`,
-		role: 'member',
-		nextcloudUserId: member,
-	}))
+	const participant = idOf(
+		await createObject(page, ledger, 'participant', {
+			displayName: `${tag} Fleur`,
+			role: 'member',
+			nextcloudUserId: member,
+		}),
+	)
 	// Rounds already open on the instance: the member has voted in those.
-	const before = (await listObjects(page, 'voting-round', 500))
-		.filter((r: Record<string, any>) => r.openedAt && !r.closedAt)
+	const before = (await listObjects(page, 'voting-round', 500)).filter(
+		(r: Record<string, any>) => r.openedAt && !r.closedAt,
+	)
 	for (const r of before) {
 		await castVote(page, participant, idOf(r))
 	}
@@ -187,12 +194,16 @@ test('the pending votes counter counts the open rounds the member has not voted 
 
 	const own = await signInAs(browser, member, password)
 	let kpi = await pendingKpi(own)
-	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('1', { timeout: 30_000 })
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('1', {
+		timeout: 30_000,
+	})
 	await expect(kpi).toHaveClass(/cn-stats-block--warning/)
 
 	await castVote(page, participant, idOf(second))
 	kpi = await pendingKpi(own)
-	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('0', { timeout: 30_000 })
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('0', {
+		timeout: 30_000,
+	})
 	await expect(kpi).not.toHaveClass(/cn-stats-block--warning/)
 	await own.context().close()
 })
@@ -205,12 +216,17 @@ test('the pending votes counter reads 0 in the default colour for a user who is 
 }) => {
 	await addUser(playwright, outsider)
 	await openRound(page, 'Motie ijsbaan')
-	expect((await listObjects(page, 'participant', 500))
-		.some((p: Record<string, any>) => p.nextcloudUserId === outsider)).toBe(false)
+	expect(
+		(await listObjects(page, 'participant', 500)).some(
+			(p: Record<string, any>) => p.nextcloudUserId === outsider,
+		),
+	).toBe(false)
 
 	const own = await signInAs(browser, outsider, password)
 	const kpi = await pendingKpi(own)
-	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('0', { timeout: 30_000 })
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText('0', {
+		timeout: 30_000,
+	})
 	await expect(kpi).not.toHaveClass(/cn-stats-block--warning/)
 	await own.context().close()
 })

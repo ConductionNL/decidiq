@@ -298,8 +298,8 @@ describe('the goal page in the full structure', () => {
 		).content
 		expect(list.filter).toEqual({ parentGoal: '@objectId' })
 		expect(list.allowCreate).not.toBe(false)
-		expect(readJson('l10n', 'source', 'nl.json').translations[list.addLabel]).toBe(
-			'Subdoel toevoegen',
-		)
+		expect(
+			readJson('l10n', 'source', 'nl.json').translations[list.addLabel],
+		).toBe('Subdoel toevoegen')
 	})
 })

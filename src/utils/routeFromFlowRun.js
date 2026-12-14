@@ -252,9 +252,13 @@ export function withMakerNames(stages, names) {
  * @return {Array<string>} The distinct user ids.
  */
 export function makerIds(stages) {
-	return [...new Set((Array.isArray(stages) ? stages : [])
-		.filter((row) => row.decisionMakerType === 'person' && row.actor)
-		.map((row) => String(row.actor)))]
+	return [
+		...new Set(
+			(Array.isArray(stages) ? stages : [])
+				.filter((row) => row.decisionMakerType === 'person' && row.actor)
+				.map((row) => String(row.actor)),
+		),
+	]
 }
 
 /**
@@ -270,7 +274,9 @@ export function makerIds(stages) {
  */
 export function tasksFromSteps(steps, runId) {
 	return (Array.isArray(steps) ? steps : [])
-		.filter((step) => step && (!runId || String(step.run || '') === String(runId)))
+		.filter(
+			(step) => step && (!runId || String(step.run || '') === String(runId)),
+		)
 		.map((step) => {
 			const status = String(step.status || '')
 			let state = 'completed'

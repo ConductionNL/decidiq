@@ -18,8 +18,15 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const register = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../lib/Settings/decidesk_register.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
+const register = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../lib/Settings/decidesk_register.json'),
+		'utf8',
+	),
+)
 const meetingProperties = register.components.schemas.Meeting.properties
 
 const page = (id) => manifest.pages.find((entry) => entry.id === id)
@@ -28,7 +35,12 @@ describe('meeting cards', () => {
 	const config = page('Meetings').config
 
 	it('names the date, body, location and lifecycle as the card facts', () => {
-		expect(config.cardFields).toEqual(['scheduledDate', 'governanceBody', 'location', 'lifecycle'])
+		expect(config.cardFields).toEqual([
+			'scheduledDate',
+			'governanceBody',
+			'location',
+			'lifecycle',
+		])
 	})
 
 	it('names only properties the meeting schema has, since a card drops any other key', () => {
@@ -40,24 +52,37 @@ describe('meeting cards', () => {
 	it('draws the lifecycle through the Status column, a colour-coded badge', () => {
 		const status = config.columns.find((column) => column.key === 'lifecycle')
 		expect(status.widget).toBe('badge')
-		expect(Object.keys(status.colorMap)).toEqual(expect.arrayContaining(['draft', 'scheduled', 'opened', 'closed']))
+		expect(Object.keys(status.colorMap)).toEqual(
+			expect.arrayContaining(['draft', 'scheduled', 'opened', 'closed']),
+		)
 	})
 })
 
 describe('meeting Planning widget', () => {
-	const planning = page('MeetingDetail').config.widgets.find((widget) => widget.id === 'meeting-planning')
+	const planning = page('MeetingDetail').config.widgets.find(
+		(widget) => widget.id === 'meeting-planning',
+	)
 	const rule = planning.content.overrides.meetingType.visibleWhen
 
 	it('still includes both meeting type fields', () => {
-		expect(planning.content.include).toEqual(expect.arrayContaining(['type', 'meetingType']))
+		expect(planning.content.include).toEqual(
+			expect.arrayContaining(['type', 'meetingType']),
+		)
 	})
 
 	it('hides the deprecated meeting type list once a configured type is set', () => {
-		expect(evaluateVisibleWhenLocal(rule, { type: '0b9f5c1e-4c1a-4d3e-9a51-6f2f3b8a1c22', meetingType: 'regular' })).toBe(false)
+		expect(
+			evaluateVisibleWhenLocal(rule, {
+				type: '0b9f5c1e-4c1a-4d3e-9a51-6f2f3b8a1c22',
+				meetingType: 'regular',
+			}),
+		).toBe(false)
 	})
 
 	it('shows the deprecated meeting type list while no configured type is set', () => {
-		expect(evaluateVisibleWhenLocal(rule, { type: null, meetingType: 'regular' })).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(rule, { type: null, meetingType: 'regular' }),
+		).toBe(true)
 		expect(evaluateVisibleWhenLocal(rule, { meetingType: 'regular' })).toBe(true)
 	})
 })

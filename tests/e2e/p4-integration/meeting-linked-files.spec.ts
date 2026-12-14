@@ -45,9 +45,9 @@ test.afterAll(async ({ browser }) => {
 /** A one-page PDF, under 1 KB. */
 const PDF = Buffer.from(
 	'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
-	+ '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
-	+ '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n'
-	+ 'trailer<</Root 1 0 R>>\n%%EOF\n',
+		+ '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+		+ '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n'
+		+ 'trailer<</Root 1 0 R>>\n%%EOF\n',
 )
 
 /** A plain text note of exactly 3 KB. */
@@ -65,7 +65,9 @@ async function documents(page: Page, id: string): Promise<Locator> {
 	const block = page.getByRole('group', { name: 'meeting-files' })
 	await expect(block).toBeAttached({ timeout: 60_000 })
 	await block.scrollIntoViewIfNeeded()
-	await expect(block.getByText('Documents').first()).toBeVisible({ timeout: 30_000 })
+	await expect(block.getByText('Documents').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return block
 }
 
@@ -77,7 +79,9 @@ async function documents(page: Page, id: string): Promise<Locator> {
  * @return The row
  */
 function row(block: Locator, name: string): Locator {
-	return block.locator('li').filter({ has: block.page().getByRole('button', { name, exact: true }) })
+	return block
+		.locator('li')
+		.filter({ has: block.page().getByRole('button', { name, exact: true }) })
 }
 
 // @e2e p4-integration::linked-files-displayed-on-detail-page
@@ -101,8 +105,12 @@ test('every file of a meeting is listed with its name and size, and its name ope
 		{ name: pdfName, mimeType: 'application/pdf', buffer: PDF },
 		{ name: noteName, mimeType: 'text/plain', buffer: NOTE },
 	])
-	await expect(block.getByRole('button', { name: pdfName, exact: true })).toBeVisible({ timeout: 60_000 })
-	await expect(block.getByRole('button', { name: noteName, exact: true })).toBeVisible({ timeout: 60_000 })
+	await expect(
+		block.getByRole('button', { name: pdfName, exact: true }),
+	).toBeVisible({ timeout: 60_000 })
+	await expect(
+		block.getByRole('button', { name: noteName, exact: true }),
+	).toBeVisible({ timeout: 60_000 })
 
 	// Read from storage, not from the upload's own echo.
 	block = await documents(page, id)
@@ -115,16 +123,23 @@ test('every file of a meeting is listed with its name and size, and its name ope
 	// Headless Chromium downloads a PDF instead of drawing a tab, so the
 	// target the name opens is recorded and then fetched.
 	await page.evaluate(() => {
-		(window as any).__opened = []
+		;(window as any).__opened = []
 		window.open = ((url: string) => {
-			(window as any).__opened.push(String(url))
+			;(window as any).__opened.push(String(url))
 			return null
 		}) as typeof window.open
 	})
 	await block.getByRole('button', { name: pdfName, exact: true }).click()
-	await expect.poll(() => page.evaluate(() => (window as any).__opened.length)).toBe(1)
-	const href = new URL(await page.evaluate(() => (window as any).__opened[0]), BASE).toString()
-	expect(href).toMatch(new RegExp(`/apps/decidiq/api/papers/meeting/${id}/\\d+/view$`))
+	await expect
+		.poll(() => page.evaluate(() => (window as any).__opened.length))
+		.toBe(1)
+	const href = new URL(
+		await page.evaluate(() => (window as any).__opened[0]),
+		BASE,
+	).toString()
+	expect(href).toMatch(
+		new RegExp(`/apps/decidiq/api/papers/meeting/${id}/\\d+/view$`),
+	)
 	const served = await page.request.get(href)
 	expect(served.status()).toBe(200)
 	expect(Buffer.compare(await served.body(), PDF)).toBe(0)

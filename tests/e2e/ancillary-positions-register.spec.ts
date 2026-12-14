@@ -93,8 +93,8 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async ({ browser }) => {
 	const page = await browser.newPage()
 	// A position made through the form is not in the ledger: find it by name.
-	const made = (await listObjects(page, 'ancillary-position', 500)).filter(
-		(p) => String(p.organisation ?? '').startsWith(tag),
+	const made = (await listObjects(page, 'ancillary-position', 500)).filter((p) =>
+		String(p.organisation ?? '').startsWith(tag),
 	)
 	const headers = await writeHeaders(page)
 	for (const p of made) {
@@ -111,7 +111,10 @@ test('the register marks a position held ex officio and leaves a personal one un
 	page,
 }) => {
 	await page.goto(`${APP}/ancillary-positions`)
-	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await page
+		.getByPlaceholder(/Search/)
+		.first()
+		.fill(tag)
 
 	const exOfficio = row(page, EX_OFFICIO)
 	const personal = row(page, PERSONAL)
@@ -142,7 +145,10 @@ test('the register marks a position held ex officio and leaves a personal one un
 async function choose(page: Page, box: ReturnType<Page['getByRole']>, text: string) {
 	await box.click()
 	await page.keyboard.type(text)
-	await page.getByRole('option', { name: new RegExp(text) }).first().click()
+	await page
+		.getByRole('option', { name: new RegExp(text) })
+		.first()
+		.click()
 }
 
 // @e2e interests-and-integrity::raadslid-declares-a-paid-nevenfunctie
@@ -153,7 +159,9 @@ test('a member declares a paid position through the register form and it is stor
 	await page.goto(`${APP}/ancillary-positions`)
 	// The organisation column is the outside organisation's name: no
 	// organisation mode rewords it into Bodies, Board or Teams.
-	await expect(page.locator('thead th', { hasText: /^Organisation$/ })).toHaveCount(1)
+	await expect(
+		page.locator('thead th', { hasText: /^Organisation$/ }),
+	).toHaveCount(1)
 
 	await page.getByRole('button', { name: 'Add Ancillary position' }).click()
 	const dialog = page.getByRole('dialog', { name: 'Create Ancillary position' })
@@ -175,19 +183,30 @@ test('a member declares a paid position through the register form and it is stor
 		.fill('4 uur/week')
 	await dialog.getByRole('textbox', { name: 'Start date' }).fill('2026-11-01')
 	await dialog.getByRole('textbox', { name: 'Declared at' }).fill('2026-11-02')
-	await choose(page, dialog.getByRole('combobox', { name: 'Person' }), `${tag} Wethouder`)
+	await choose(
+		page,
+		dialog.getByRole('combobox', { name: 'Person' }),
+		`${tag} Wethouder`,
+	)
 	await choose(
 		page,
 		dialog.getByRole('combobox', { name: 'Governance body' }),
 		`${tag} Gemeenteraad`,
 	)
-	await choose(page, dialog.getByRole('combobox', { name: 'Lifecycle' }), 'reported')
+	await choose(
+		page,
+		dialog.getByRole('combobox', { name: 'Lifecycle' }),
+		'reported',
+	)
 	await expect(create).toBeEnabled()
 	await create.click()
 	await expect(dialog).toBeHidden()
 
 	// The register lists it, and it is stored reported, for that member and body.
-	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await page
+		.getByPlaceholder(/Search/)
+		.first()
+		.fill(tag)
 	await expect(row(page, DECLARED)).toHaveCount(1)
 	const stored = (await listObjects(page, 'ancillary-position', 500)).find(
 		(p) => p.organisation === DECLARED,
@@ -205,16 +224,24 @@ test('a public position the holder leaves is ended with its end date and the reg
 }) => {
 	test.setTimeout(90_000)
 	await page.goto(`${APP}/ancillary-positions/${ids.ending}`)
-	await page.getByRole('button', { name: /^Edit$/ }).first().click()
+	await page
+		.getByRole('button', { name: /^Edit$/ })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog').last()
-	await dialog.getByRole('textbox', { name: 'End date (optional)' }).fill('2026-11-30')
+	await dialog
+		.getByRole('textbox', { name: 'End date (optional)' })
+		.fill('2026-11-30')
 	await choose(page, dialog.getByRole('combobox', { name: 'Lifecycle' }), 'ended')
 	await dialog.getByRole('button', { name: /^Save$/ }).click()
 	await expect(dialog).toBeHidden()
 
 	// The register's Ended lens lists it; the Public lens no longer does.
 	await page.goto(`${APP}/ancillary-positions`)
-	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await page
+		.getByPlaceholder(/Search/)
+		.first()
+		.fill(tag)
 	await chooseLens(page, 'Ended')
 	await expect(row(page, ENDING)).toHaveCount(1)
 	await expect(row(page, PERSONAL)).toHaveCount(0)
@@ -238,9 +265,16 @@ test('a public position the holder leaves is ended with its end date and the reg
  */
 async function saveLifecycle(page: Page, id: string, lifecycle: string) {
 	await page.goto(`${APP}/ancillary-positions/${id}`)
-	await page.getByRole('button', { name: /^Edit$/ }).first().click()
+	await page
+		.getByRole('button', { name: /^Edit$/ })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog').last()
-	await choose(page, dialog.getByRole('combobox', { name: 'Lifecycle' }), lifecycle)
+	await choose(
+		page,
+		dialog.getByRole('combobox', { name: 'Lifecycle' }),
+		lifecycle,
+	)
 	await dialog.getByRole('button', { name: /^Save$/ }).click()
 	return dialog
 }
@@ -255,7 +289,8 @@ test('an ended position cannot be set back to reported: the save is refused and 
 	await expect(dialog).toBeVisible()
 	await expect(
 		dialog.locator('.notecard').filter({
-			hasText: 'No transition allows moving "lifecycle" from "ended" to "reported"',
+			hasText:
+				'No transition allows moving "lifecycle" from "ended" to "reported"',
 		}),
 	).toBeVisible()
 
@@ -274,7 +309,10 @@ test('the clerk discloses a reported position and the public register lens lists
 	await expect(dialog).toBeHidden()
 
 	await page.goto(`${APP}/ancillary-positions`)
-	await page.getByPlaceholder(/Search/).first().fill(tag)
+	await page
+		.getByPlaceholder(/Search/)
+		.first()
+		.fill(tag)
 	await chooseLens(page, 'Public')
 	await expect(row(page, PERSONAL)).toHaveCount(1)
 	await chooseLens(page, 'Declared')

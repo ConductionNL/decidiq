@@ -93,10 +93,16 @@
 					</span>
 					<span class="decidiq-route__progress-label">
 						{{
-							n('decidiq', '{decided} of {total} stage decided', '{decided} of {total} stages decided', stages.length, {
-								decided: decidedCount,
-								total: stages.length,
-							})
+							n(
+								'decidiq',
+								'{decided} of {total} stage decided',
+								'{decided} of {total} stages decided',
+								stages.length,
+								{
+									decided: decidedCount,
+									total: stages.length,
+								},
+							)
 						}}
 					</span>
 				</div>
@@ -214,7 +220,12 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import { userDisplayNames } from '../../integrations/decisionCard.js'
-import { makerIds, routeFromFlowRun, tasksFromSteps, withMakerNames } from '../../utils/routeFromFlowRun.js'
+import {
+	makerIds,
+	routeFromFlowRun,
+	tasksFromSteps,
+	withMakerNames,
+} from '../../utils/routeFromFlowRun.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -265,9 +276,12 @@ function fetchDecisionStages(decisionId) {
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
 async function fetchRunTasks(decisionId, runId) {
-	const res = await axios.get(generateUrl('/apps/decidiq/api/approval-routes/steps'), {
-		params: { subject: decisionId, subjectSchema: 'decision' },
-	})
+	const res = await axios.get(
+		generateUrl('/apps/decidiq/api/approval-routes/steps'),
+		{
+			params: { subject: decisionId, subjectSchema: 'decision' },
+		},
+	)
 	return tasksFromSteps(res?.data?.steps, runId)
 }
 
@@ -591,7 +605,10 @@ export default {
 					fetchRunTasks(this.objectId, decision.approvalRun),
 				])
 				const read = routeFromFlowRun(route, tasks)
-				this.stages = withMakerNames(read.stages, await userDisplayNames(makerIds(read.stages)))
+				this.stages = withMakerNames(
+					read.stages,
+					await userDisplayNames(makerIds(read.stages)),
+				)
 				this.currentStage = read.current || ''
 				return decision
 			}

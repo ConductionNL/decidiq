@@ -129,7 +129,11 @@ export async function listStages(subjectId, limit = 100) {
  * @return {Promise<object[]>} The steps, or `[]`.
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
-export async function listRouteSteps(subjectId, subjectSchema, subjectRegister = '') {
+export async function listRouteSteps(
+	subjectId,
+	subjectSchema,
+	subjectRegister = '',
+) {
 	if (!subjectId) return []
 	const params = { subject: subjectId, subjectSchema: subjectSchema || 'decision' }
 	if (subjectRegister) params.subjectRegister = subjectRegister

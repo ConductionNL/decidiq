@@ -29,7 +29,11 @@ const tag = `e2e-${ledger.runId}`
 const basisWord = `Wegenwet${ledger.runId.replace(/[^a-z0-9]/gi, '')}`
 
 const APP_BASE = '/apps/decidiq'
-const NAMES = ['Kade adopted public', 'Brug adopted internal', 'Plein rejected internal']
+const NAMES = [
+	'Kade adopted public',
+	'Brug adopted internal',
+	'Plein rejected internal',
+]
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(240_000)
@@ -75,7 +79,9 @@ test.afterAll(async ({ browser }) => {
  */
 async function openDecisions(page: Page, search: string = tag): Promise<void> {
 	await page.goto(`${APP_BASE}/decisions`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Decisions' }).first()).toBeVisible({
+	await expect(
+		page.getByRole('heading', { name: 'Decisions' }).first(),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 	await page.getByPlaceholder('Search in this list').fill(search)
@@ -97,7 +103,10 @@ function rows(page: Page): Locator {
  */
 async function shown(page: Page): Promise<string[]> {
 	return (await rows(page).allTextContents())
-		.map((text) => NAMES.find((name) => text.includes(`${tag} ${name}`)) ?? text.trim())
+		.map(
+			(text) =>
+				NAMES.find((name) => text.includes(`${tag} ${name}`)) ?? text.trim(),
+		)
 		.sort()
 }
 
@@ -122,17 +131,25 @@ async function tick(page: Page, facet: string, value: string): Promise<void> {
 }
 
 // @e2e p2-minutes-and-decisions::full-text-search
-test('the search box finds decisions by title and by legal basis', async ({ page }) => {
+test('the search box finds decisions by title and by legal basis', async ({
+	page,
+}) => {
 	await openDecisions(page)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual([...NAMES].sort())
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual([...NAMES].sort())
 
 	// A title word keeps only that decision.
 	await page.getByPlaceholder('Search in this list').fill(`${tag} Plein`)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual(['Plein rejected internal'])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Plein rejected internal'])
 
 	// A word only the legal basis carries still finds its decision.
 	await page.getByPlaceholder('Search in this list').fill(basisWord)
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual(['Brug adopted internal'])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Brug adopted internal'])
 })
 
 // @e2e p2-minutes-and-decisions::filter-by-outcome
@@ -140,10 +157,9 @@ test('the outcome filter keeps only adopted decisions', async ({ page }) => {
 	await openDecisions(page)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 	await tick(page, 'outcome', 'adopted')
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual([
-		'Brug adopted internal',
-		'Kade adopted public',
-	])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Brug adopted internal', 'Kade adopted public'])
 })
 
 // @e2e p2-minutes-and-decisions::filter-by-publication-status
@@ -151,5 +167,7 @@ test('the publication filter keeps only published decisions', async ({ page }) =
 	await openDecisions(page)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 	await tick(page, 'isPublished', 'public')
-	await expect.poll(() => shown(page), { timeout: 60_000 }).toEqual(['Kade adopted public'])
+	await expect
+		.poll(() => shown(page), { timeout: 60_000 })
+		.toEqual(['Kade adopted public'])
 })
