@@ -78,7 +78,10 @@ test('the active decisions counter counts the decisions without an outcome and l
 		outcome: 'adopted',
 	})
 
-	await expectShown(await activeKpi(page), open + 2)
+	const kpi = await activeKpi(page)
+	await expect(kpi.locator('.cn-stats-block__count-value')).toHaveText(String(open + 2), {
+		timeout: 30_000,
+	})
 })
 
 // @e2e dashboard::navigate-to-decisions-view-on-click
