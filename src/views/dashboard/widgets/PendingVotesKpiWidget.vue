@@ -32,9 +32,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import VoteOutline from 'vue-material-design-icons/VoteOutline.vue'
 import { getPendingVotingRounds } from '../../../services/dashboardData.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import {
-	pendingInRange,
-} from './widgetLogic.js'
+import { pendingInRange } from './widgetLogic.js'
 
 export default {
 	name: 'PendingVotesKpiWidget',

@@ -355,9 +355,15 @@ export default {
 				const parts = []
 				if (result.created)
 					parts.push(
-						this.n('decidiq', '{n} card created', '{n} cards created', result.created, {
-							n: result.created,
-						}),
+						this.n(
+							'decidiq',
+							'{n} card created',
+							'{n} cards created',
+							result.created,
+							{
+								n: result.created,
+							},
+						),
 					)
 				if (result.skipped)
 					parts.push(

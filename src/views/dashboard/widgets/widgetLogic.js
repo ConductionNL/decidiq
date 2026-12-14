@@ -279,9 +279,9 @@ export function openActionItemsOf(items, uid) {
 	if (!uid) {
 		return []
 	}
-	return (Array.isArray(items) ? items : []).filter((i) => i
-		&& i.assignee === uid
-		&& OPEN_TASK_STATUSES.includes(i.taskStatus))
+	return (Array.isArray(items) ? items : []).filter(
+		(i) => i && i.assignee === uid && OPEN_TASK_STATUSES.includes(i.taskStatus),
+	)
 }
 
 /**
@@ -488,7 +488,7 @@ export function agendaCountsByMeeting(items) {
 	const counts = {}
 	for (const item of Array.isArray(items) ? items : []) {
 		const ref = item?.meeting
-		const id = ref !== null && typeof ref === 'object' ? (ref.id || ref.uuid) : ref
+		const id = ref !== null && typeof ref === 'object' ? ref.id || ref.uuid : ref
 		if (typeof id === 'string' && id !== '') {
 			counts[id] = (counts[id] || 0) + 1
 		}

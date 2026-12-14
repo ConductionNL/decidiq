@@ -107,7 +107,11 @@ async function dashboardWidget(page: Page, testId: string): Promise<Locator> {
  * @param pass The password.
  * @return The page.
  */
-async function signInAs(browser: Browser, user: string, pass: string): Promise<Page> {
+async function signInAs(
+	browser: Browser,
+	user: string,
+	pass: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		storageState: { cookies: [], origins: [] },
 	})
@@ -129,15 +133,19 @@ async function signInAs(browser: Browser, user: string, pass: string): Promise<P
  */
 async function adminParticipant(page: Page): Promise<string> {
 	const all = await listObjects(page, 'participant', 500)
-	const own = all.find((p: Record<string, any>) => p.nextcloudUserId === ADMIN_USER)
+	const own = all.find(
+		(p: Record<string, any>) => p.nextcloudUserId === ADMIN_USER,
+	)
 	if (own) {
 		return idOf(own)
 	}
-	return idOf(await createObject(page, ledger, 'participant', {
-		displayName: `${tag} Admin`,
-		role: 'member',
-		nextcloudUserId: ADMIN_USER,
-	}))
+	return idOf(
+		await createObject(page, ledger, 'participant', {
+			displayName: `${tag} Admin`,
+			role: 'member',
+			nextcloudUserId: ADMIN_USER,
+		}),
+	)
 }
 
 // @e2e dashboard::list-decisions-pending-the-users-vote-with-urgency
@@ -201,18 +209,27 @@ test('pending votes lists the open rounds the member has not voted in, marks the
 		(d) => new Date(d).toLocaleDateString(),
 		at(3 * DAY),
 	)
-	await expect(row(later).locator('.dashboard-list-widget__meta')).toHaveText(laterDate)
+	await expect(row(later).locator('.dashboard-list-widget__meta')).toHaveText(
+		laterDate,
+	)
 
 	// Only the round closing within 24 hours carries the red urgency mark.
 	await expect(row(urgent)).toHaveClass(/dashboard-list-widget__row--urgent/)
-	await expect(row(urgent).locator('.dashboard-list-widget__badge--urgent')).toHaveText('Urgent')
+	await expect(
+		row(urgent).locator('.dashboard-list-widget__badge--urgent'),
+	).toHaveText('Urgent')
 	await expect(row(later)).not.toHaveClass(/dashboard-list-widget__row--urgent/)
-	await expect(row(later).locator('.dashboard-list-widget__badge--urgent')).toHaveCount(0)
+	await expect(
+		row(later).locator('.dashboard-list-widget__badge--urgent'),
+	).toHaveCount(0)
 
 	await row(later).getByRole('button', { name: 'Vote now' }).click()
 	await expect(page).toHaveURL(new RegExp(`/${idOf(laterMotion)}$`))
 	await expect(
-		page.getByRole('heading', { name: `${tag}-Motie bomenplan Noord`, level: 1 }),
+		page.getByRole('heading', {
+			name: `${tag}-Motie bomenplan Noord`,
+			level: 1,
+		}),
 	).toBeVisible({ timeout: 30_000 })
 })
 
@@ -237,7 +254,9 @@ test('pending votes shows "No pending votes" to a user who is no voting member',
 		'No pending votes',
 		{ timeout: 30_000 },
 	)
-	await expect(widget.getByTestId('pending-votes-list-empty').locator('svg')).toBeVisible()
+	await expect(
+		widget.getByTestId('pending-votes-list-empty').locator('svg'),
+	).toBeVisible()
 	await expect(widget.locator('[data-testid^="pending-vote-row-"]')).toHaveCount(0)
 	await page.context().close()
 })
@@ -258,11 +277,13 @@ test('pending votes shows "No pending votes" to a member who has voted in every 
 	expect(created.ok(), await created.text()).toBe(true)
 	await admin.dispose()
 
-	const participant = idOf(await createObject(page, ledger, 'participant', {
-		displayName: `${tag} Ilse`,
-		role: 'member',
-		nextcloudUserId: voter,
-	}))
+	const participant = idOf(
+		await createObject(page, ledger, 'participant', {
+			displayName: `${tag} Ilse`,
+			role: 'member',
+			nextcloudUserId: voter,
+		}),
+	)
 	const motion = await createObject(page, ledger, 'decision', {
 		title: `${tag}-Motie speeltuin Oost`,
 		decisionType: 'motion',
@@ -275,8 +296,9 @@ test('pending votes shows "No pending votes" to a member who has voted in every 
 		votingDeadline: at(2 * DAY),
 	})
 	// The member votes in every round that is open, this one and any already there.
-	const open = (await listObjects(page, 'voting-round', 500))
-		.filter((r: Record<string, any>) => r.openedAt && !r.closedAt)
+	const open = (await listObjects(page, 'voting-round', 500)).filter(
+		(r: Record<string, any>) => r.openedAt && !r.closedAt,
+	)
 	expect(open.length).toBeGreaterThan(0)
 	for (const r of open) {
 		await createObject(page, ledger, 'vote', {
@@ -293,7 +315,9 @@ test('pending votes shows "No pending votes" to a member who has voted in every 
 		'No pending votes',
 		{ timeout: 30_000 },
 	)
-	await expect(widget.getByTestId('pending-votes-list-empty').locator('svg')).toBeVisible()
+	await expect(
+		widget.getByTestId('pending-votes-list-empty').locator('svg'),
+	).toBeVisible()
 	await expect(widget.locator('[data-testid^="pending-vote-row-"]')).toHaveCount(0)
 	await own.context().close()
 })

@@ -86,8 +86,12 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e decision-management::superseded-banner-with-chain-navigation
-test('a superseded decision names its successor with the date and opens it', async ({ page }) => {
-	await page.goto(`/index.php/apps/decidiq/decisions/${oldId}`, { waitUntil: 'domcontentloaded' })
+test('a superseded decision names its successor with the date and opens it', async ({
+	page,
+}) => {
+	await page.goto(`/index.php/apps/decidiq/decisions/${oldId}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	await expect(page.getByText(oldTitle).first()).toBeVisible({ timeout: 60_000 })
 	const route = page.getByTestId('decision-route-tab')
 	await scrollUntil(page, route)
@@ -98,7 +102,10 @@ test('a superseded decision names its successor with the date and opens it', asy
 	await expect(banner).toHaveAttribute('title', 'Superseded')
 	await expect(banner).toContainText('This decision was superseded on')
 	const date = new Date('2026-11-12T10:00:00Z')
-	const shown = await page.evaluate((iso) => new Date(iso).toLocaleDateString(), date.toISOString())
+	const shown = await page.evaluate(
+		(iso) => new Date(iso).toLocaleDateString(),
+		date.toISOString(),
+	)
 	await expect(banner).toContainText(shown)
 	// The decision's own stage stays on the badge next to the banner.
 	await expect(route.getByTestId('route-lifecycle-badge')).toBeVisible()
@@ -106,11 +113,15 @@ test('a superseded decision names its successor with the date and opens it', asy
 	const go = banner.getByTestId('effective-status-navigate')
 	await expect(go).toHaveText(newTitle)
 	await go.click()
-	await expect(page).toHaveURL(new RegExp(`/decisions/${newId}`), { timeout: 30_000 })
+	await expect(page).toHaveURL(new RegExp(`/decisions/${newId}`), {
+		timeout: 30_000,
+	})
 	await expect(page.getByText(newTitle).first()).toBeVisible({ timeout: 60_000 })
 	// The successor itself is not superseded.
 	const nextRoute = page.getByTestId('decision-route-tab')
 	await scrollUntil(page, nextRoute)
-	await expect(nextRoute.getByTestId('route-lifecycle-badge')).toBeVisible({ timeout: 60_000 })
+	await expect(nextRoute.getByTestId('route-lifecycle-badge')).toBeVisible({
+		timeout: 60_000,
+	})
 	await expect(nextRoute.getByTestId('effective-status-banner')).toHaveCount(0)
 })

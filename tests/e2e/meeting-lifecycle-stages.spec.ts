@@ -39,7 +39,11 @@ test.afterAll(async ({ browser }) => {
  * @param lifecycle The stage the meeting starts in
  * @return The meeting's id
  */
-async function meetingIn(page: Page, name: string, lifecycle: string): Promise<string> {
+async function meetingIn(
+	page: Page,
+	name: string,
+	lifecycle: string,
+): Promise<string> {
 	const meeting = await createObject(page, ledger, 'meeting', {
 		title: `${tag}-${name}`,
 		meetingType: 'regular',
@@ -63,7 +67,9 @@ async function showStage(page: Page): Promise<void> {
 	const block = page.getByRole('group', { name: 'meeting-stage' })
 	await expect(block).toBeAttached({ timeout: 30_000 })
 	await block.scrollIntoViewIfNeeded()
-	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', { timeout: 30_000 })
+	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', {
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -104,13 +110,17 @@ test('a convened meeting is opened by the chair', async ({ page }) => {
 
 // @e2e p2-meeting-management::close-a-meeting-from-multiple-valid-states
 // @e2e p2-meeting-management::reject-invalid-transition
-test('a meeting closes from each valid stage, and a closed meeting goes nowhere', async ({ page }) => {
+test('a meeting closes from each valid stage, and a closed meeting goes nowhere', async ({
+	page,
+}) => {
 	let lastId = ''
 	for (const from of ['scheduled', 'opened', 'paused', 'adjourned']) {
 		lastId = await meetingIn(page, `sluiten-${from}`, from)
 		await step(page, 'close', /closed/i)
 		// Terminal: no step is offered on a closed meeting.
-		await expect(page.getByTestId('meeting-stage-tab').getByRole('button')).toHaveCount(0)
+		await expect(
+			page.getByTestId('meeting-stage-tab').getByRole('button'),
+		).toHaveCount(0)
 	}
 
 	// Asking the server to open the closed meeting anyway is refused with 422
@@ -119,7 +129,10 @@ test('a meeting closes from each valid stage, and a closed meeting goes nowhere'
 		`${BASE}/index.php/apps/decidiq/api/meetings/${lastId}/lifecycle`,
 		{ headers: await writeHeaders(page), data: { action: 'open' } },
 	)
-	const answer = { status: refused.status(), body: await refused.json().catch(() => ({})) }
+	const answer = {
+		status: refused.status(),
+		body: await refused.json().catch(() => ({})),
+	}
 	expect(answer.status).toBe(422)
 	expect(String(answer.body.message ?? '')).not.toBe('')
 	await page.reload()

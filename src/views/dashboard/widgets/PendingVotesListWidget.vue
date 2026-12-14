@@ -152,18 +152,34 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadDecisionTitles() {
-			const ids = [...new Set(this.pending
-				.map((r) => r.motion ?? r.decision)
-				.filter((d) => typeof d === 'string' && d !== '' && !(d in this.decisionTitles)))]
+			const ids = [
+				...new Set(
+					this.pending
+						.map((r) => r.motion ?? r.decision)
+						.filter(
+							(d) =>
+								typeof d === 'string'
+								&& d !== ''
+								&& !(d in this.decisionTitles),
+						),
+				),
+			]
 			if (ids.length === 0) {
 				return
 			}
 			const store = useObjectStore()
-			const found = await Promise.all(ids.map((id) => store
-				.fetchObject('decision', id)
-				.then((decision) => [id, decision?.title || ''])
-				.catch(() => [id, ''])))
-			this.decisionTitles = { ...this.decisionTitles, ...Object.fromEntries(found) }
+			const found = await Promise.all(
+				ids.map((id) =>
+					store
+						.fetchObject('decision', id)
+						.then((decision) => [id, decision?.title || ''])
+						.catch(() => [id, '']),
+				),
+			)
+			this.decisionTitles = {
+				...this.decisionTitles,
+				...Object.fromEntries(found),
+			}
 		},
 
 		/**

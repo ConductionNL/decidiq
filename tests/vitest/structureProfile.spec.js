@@ -549,7 +549,10 @@ describe('the organisation mode', () => {
 
 	it('calls the full menu bodies entry Bodies, Board, Teams or Organisation per mode', () => {
 		const full = JSON.parse(
-			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
 		)
 		const bodies = full.menu.find((entry) => entry.id === 'GovernanceBodies')
 		expect(labelIn('gov', bodies.label)).toBe('Bodies')

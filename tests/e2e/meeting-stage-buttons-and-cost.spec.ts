@@ -32,7 +32,9 @@ async function showStage(page: Page): Promise<void> {
 	const block = page.getByRole('group', { name: 'meeting-stage' })
 	await expect(block).toBeAttached({ timeout: 30_000 })
 	await block.scrollIntoViewIfNeeded()
-	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', { timeout: 30_000 })
+	await expect(page.getByTestId('meeting-stage')).not.toHaveText('-', {
+		timeout: 30_000,
+	})
 }
 
 test.afterAll(async ({ browser }) => {

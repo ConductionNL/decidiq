@@ -127,7 +127,9 @@ test.describe('The simple structure', () => {
 	})
 
 	// @e2e app-navigation::somebody-opens-decidiq-on-a-new-instance
-	test('the menu shows eight entries, the last six under two captions', async ({ page }) => {
+	test('the menu shows eight entries, the last six under two captions', async ({
+		page,
+	}) => {
 		await page.goto(`${APP_BASE}/`, { waitUntil: 'domcontentloaded' })
 		const nav = page.locator('[data-testid="cn-nav"]')
 		await expect(nav).toBeVisible({ timeout: 60_000 })

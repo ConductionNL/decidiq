@@ -180,16 +180,21 @@ test.describe('The meeting page in the simple structure', () => {
 			await expect(dialog).toBeVisible(SLOW)
 			await dialog.getByRole('button', { name: /Cancel/ }).click()
 			await expect(dialog).toBeHidden(SLOW)
-			const stored = await (await api.get(`${OR}/meeting/${meeting.id}`)).json()
+			const stored = await (
+				await api.get(`${OR}/meeting/${meeting.id}`)
+			).json()
 			expect(stored.lifecycle).toBe('scheduled')
 
 			// Close is not a header button but an entry under More.
 			await expect(
-				page.getByTestId('cn-detail-page-header')
+				page
+					.getByTestId('cn-detail-page-header')
 					.getByRole('button', { name: 'Close meeting', exact: true }),
 			).toHaveCount(0)
-			await page.getByTestId('cn-detail-page-actions')
-				.getByRole('button', { name: 'More' }).click()
+			await page
+				.getByTestId('cn-detail-page-actions')
+				.getByRole('button', { name: 'More' })
+				.click()
 			await expect(
 				page.getByRole('menuitem', { name: 'Close meeting' }),
 			).toBeVisible(SLOW)
@@ -214,7 +219,9 @@ test.describe('The meeting page in the simple structure', () => {
 			await expect(header).toContainText('Closed')
 			await expect(step(bar, 'closed')).toContainText('Now')
 
-			await expect(page.getByTestId('cn-detail-page-primary-action')).toHaveCount(0)
+			await expect(
+				page.getByTestId('cn-detail-page-primary-action'),
+			).toHaveCount(0)
 			await expect(page.getByTestId('cn-detail-page-next-step')).toHaveCount(0)
 		} finally {
 			await cleanUp(api, created)
@@ -242,7 +249,11 @@ test.describe('The meeting page in the simple structure', () => {
 			await expect(card).toContainText('What now? Get ready to open')
 			const items = card.getByTestId('cn-next-step-item')
 			await expect(items).toHaveCount(3)
-			for (const label of ['Publish the agenda', 'Send the convocation', 'Reach the quorum']) {
+			for (const label of [
+				'Publish the agenda',
+				'Send the convocation',
+				'Reach the quorum',
+			]) {
 				const item = items.filter({ hasText: label })
 				await expect(item).toHaveClass(/cn-next-step-card__item--done/)
 				await expect(item).toContainText('Done')
@@ -296,10 +307,13 @@ test.describe('The meeting page in the simple structure', () => {
 
 			const { bar } = await openMeeting(page, meeting)
 			// Wait for the bar's own answer: the request it makes, answered.
-			await page.waitForResponse(
-				(r) => r.url().includes(`/api/meetings/${meeting.id}/transitions`),
-				SLOW,
-			).catch(() => null)
+			await page
+				.waitForResponse(
+					(r) =>
+						r.url().includes(`/api/meetings/${meeting.id}/transitions`),
+					SLOW,
+				)
+				.catch(() => null)
 			await expect(step(bar, 'scheduled')).toContainText('Now')
 			await expect(bar.getByTestId('meeting-step-who')).toHaveCount(0)
 		} finally {
@@ -354,18 +368,26 @@ test.describe('The meeting page in the simple structure', () => {
 			const dialog = page.getByRole('dialog')
 			await expect(dialog).toBeVisible(SLOW)
 			const answer = page.waitForResponse(
-				(r) => r.url().includes(`/api/meetings/${meeting.id}/lifecycle`)
+				(r) =>
+					r.url().includes(`/api/meetings/${meeting.id}/lifecycle`)
 					&& r.request().method() === 'POST',
 				SLOW,
 			)
-			await dialog.getByRole('button', { name: /Open meeting|Confirm|OK/ }).last().click()
+			await dialog
+				.getByRole('button', { name: /Open meeting|Confirm|OK/ })
+				.last()
+				.click()
 			const refused = await answer
 			expect(refused.status()).toBeGreaterThanOrEqual(400)
 			// The server's own refusal reaches the reader.
 			await expect(
-				page.getByText('Only the chair or secretary of the meeting may change its stage.'),
+				page.getByText(
+					'Only the chair or secretary of the meeting may change its stage.',
+				),
 			).toBeVisible(SLOW)
-			const stored = await (await api.get(`${OR}/meeting/${meeting.id}`)).json()
+			const stored = await (
+				await api.get(`${OR}/meeting/${meeting.id}`)
+			).json()
 			expect(stored.lifecycle).toBe('scheduled')
 		} finally {
 			await member?.close()

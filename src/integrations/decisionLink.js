@@ -350,7 +350,11 @@ function offeredDecisionTypes(types) {
  *
  * @type {Object<string, string>}
  */
-const KIND_BUCKETS = { proposal: 'proposals', advice: 'advice', decision: 'decisions' }
+const KIND_BUCKETS = {
+	proposal: 'proposals',
+	advice: 'advice',
+	decision: 'decisions',
+}
 
 /**
  * The template uuid a decision references (`Decision.type`, ADR-037), or ''.
@@ -405,11 +409,14 @@ export async function listTemplateKinds(decisions) {
 		ids.map((id) =>
 			axios
 				.get(
-					generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', {
-						register: 'decidiq',
-						schema: 'decision-template',
-						id,
-					}),
+					generateUrl(
+						'/apps/openregister/api/objects/{register}/{schema}/{id}',
+						{
+							register: 'decidiq',
+							schema: 'decision-template',
+							id,
+						},
+					),
 				)
 				.then((res) => res?.data?.kind)
 				.catch(() => undefined),
