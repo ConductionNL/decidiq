@@ -128,6 +128,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[\Override]
 	public function queue(string $minutesId, string $sourceLocale, array $targetLocales): array {
 		$request = ['minutesId' => $minutesId, 'sourceLocale' => strtolower($sourceLocale), 'targetLocales' => $targetLocales];
 		$plan = $this->queueTargets(request: $request);
@@ -308,6 +309,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, summary: array<string, int>, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[\Override]
 	public function status(int $limit = 50): array {
 		if ($limit <= 0) {
 			$limit = 50;
@@ -359,6 +361,7 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 	 *
 	 * @return array{success: bool, processed: int, completed: int, failed: int, message: string}
 	 */
+	#[\Override]
 	public function processQueue(int $maxEntries = 10): array {
 		if ($maxEntries <= 0) {
 			$maxEntries = 10;

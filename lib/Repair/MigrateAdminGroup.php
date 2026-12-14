@@ -125,6 +125,7 @@ class MigrateAdminGroup implements IRepairStep {
 	 *       mirrors group memberships between the old-id and new-id
 	 *       administrators groups and adds no behaviour of its own.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy the Decidiq administrators group from the decidesk group id';
 	}//end getName()
@@ -143,6 +144,7 @@ class MigrateAdminGroup implements IRepairStep {
 	 *       authorization the groups feed is specified in
 	 *       lib/Settings/decidesk_register.json's register-level baseline.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$oldGroup = $this->oldAdministratorsGroup();

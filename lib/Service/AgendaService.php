@@ -165,6 +165,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
 	 */
+	#[\Override]
 	public function publishAgenda(string $meetingId, ?string $noticeReason=null, array $accessibility=[]): void {
 		$items = $this->publishableItems(meetingId: $meetingId);
 
@@ -270,6 +271,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/changes/archive/2026-11-20-agenda-item-phase-is-declared/specs/agenda-live-management/spec.md#requirement-req-liv-010-the-agenda-item-declares-its-phase
 	 */
+	#[\Override]
 	public function advanceBobPhase(string $agendaItemId): void {
 		$item = $this->objectService->find($agendaItemId);
 		if ($item === null) {
@@ -326,6 +328,7 @@ class AgendaService implements AgendaServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-afh-001-formalities-are-marked-and-adopted-together
 	 */
+	#[\Override]
 	public function processHamerstukken(string $meetingId): int {
 		$processedCount = $this->adoptFormalities(items: $this->meetingItems(meetingId: $meetingId));
 
@@ -376,6 +379,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-afh-001-formalities-are-marked-and-adopted-together
 	 */
+	#[\Override]
 	public function setFormality(string $meetingId, string $itemId, bool $isFormality): void {
 		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		$item = [];
@@ -427,6 +431,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function reviseAgenda(string $meetingId): void {
 		// #315: Read the full meeting object before saving to avoid wiping required fields.
 		$meetingData = $this->readMeeting(meetingId: $meetingId);
@@ -459,6 +464,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function reorderItems(string $meetingId, array $orderedIds): void {
 		$this->writeOrder(meetingId: $meetingId, orderedIds: $orderedIds);
 		$this->notifyAgendaChanged(meetingId: $meetingId);
@@ -534,6 +540,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function notifyAgendaChanged(string $meetingId): void {
 		$meetingData = $this->liveAgendaMeeting(meetingId: $meetingId);
 		if ($meetingData === null) {
@@ -609,6 +616,7 @@ class AgendaService implements AgendaServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function isSuppressingItemNotices(): bool {
 		return $this->suppressItemNotices;
 	}//end isSuppressingItemNotices()

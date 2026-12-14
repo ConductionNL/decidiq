@@ -97,6 +97,7 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || ProposalTallyWriteScope::isOpen() === true) {
 			return;

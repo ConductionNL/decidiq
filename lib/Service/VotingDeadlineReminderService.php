@@ -289,6 +289,7 @@ class VotingDeadlineReminderService implements VotingDeadlineReminderServiceInte
 	 *
 	 * @return int Total notifications sent across all due rounds
 	 */
+	#[\Override]
 	public function run(int $now): int {
 		$total = 0;
 		foreach ($this->findRoundsNeedingReminder(now: $now) as $round) {

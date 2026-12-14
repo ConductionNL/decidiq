@@ -77,6 +77,7 @@ class DecisionAgendaClearanceGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-routes-send-proposal-along-route/specs/approval-routes/spec.md#scenario-not-on-the-agenda-before-approval
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

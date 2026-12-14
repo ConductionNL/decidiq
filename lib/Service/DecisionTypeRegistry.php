@@ -92,6 +92,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[\Override]
 	public function getTypes(): array {
 		$stored = $this->appConfig->getValueArray(AppIdentity::APP_ID, self::CONFIG_KEY, []);
 
@@ -126,6 +127,7 @@ class DecisionTypeRegistry implements DecisionTypeRegistryInterface {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[\Override]
 	public function setTypes(array $types): array {
 		$clean = [];
 		foreach ($types as $type) {

@@ -116,6 +116,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantToPersonMember
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
 	 */
+	#[\Override]
 	public function resolve(string $participantId): ?array {
 		$participant = $this->loadParticipant(participantId: $participantId);
 		if ($participant === null) {

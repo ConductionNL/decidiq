@@ -138,6 +138,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
+	#[\Override]
 	public function resolveMeetingId(string $motionId): ?string {
 		return $this->getLinkResolver()->resolveMeetingId(motionId: $motionId);
 	}//end resolveMeetingId()
@@ -176,6 +177,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function transitionLifecycle(
 		string $objectId,
 		string $objectType,
@@ -206,6 +208,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function requestCoSignature(string $motionId, array $participantIds): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -315,6 +318,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function addCoSigner(string $motionId, string $coSignerName): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -348,6 +352,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return bool True when the user was invited
 	 */
+	#[\Override]
 	public function isPendingCoSigner(string $motionId, string $nextcloudUid): bool {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -382,6 +387,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function saveBudgetImpact(string $motionId, string $budgetLine, float $amountDelta, string $rationale): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -495,6 +501,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
+	#[\Override]
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
 		return $this->amendments->setAmendmentVotingOrder(
 			motionId: $motionId,
@@ -553,6 +560,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
 	 */
+	#[\Override]
 	public function forwardMotion(string $motionId, string $targetBodyId, string $actorId, string $justification): array {
 		return $this->forwarding->forward(
 			motionId: $motionId,

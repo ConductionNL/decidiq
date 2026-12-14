@@ -231,6 +231,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return array{from: string[], to: string}|null
 	 */
+	#[\Override]
 	public function resolveTransition(string $action): ?array {
 		return self::TRANSITIONS[$action] ?? null;
 	}//end resolveTransition()
@@ -242,6 +243,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return string[]
 	 */
+	#[\Override]
 	public function getKnownActions(): array {
 		return array_keys(self::TRANSITIONS);
 	}//end getKnownActions()
@@ -261,6 +263,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return string[] Action names the caller may attempt from this state
 	 */
+	#[\Override]
 	public function getAvailableActions(string $currentLifecycle, string $domain = 'operations', ?array $policyOverride = null): array {
 		$available = [];
 		foreach (self::TRANSITIONS as $action => $transition) {
@@ -303,6 +306,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when the edge is permitted by domain policy
 	 */
+	#[\Override]
 	public function isTransitionAllowed(string $domain, string $fromState, string $toState, ?array $policyOverride = null): bool {
 		$policy = $this->getDomainPolicy(domain: $domain, policyOverride: $policyOverride);
 
@@ -331,6 +335,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when only the chair may perform this transition
 	 */
+	#[\Override]
 	public function requiresChairAuthorization(string $domain, string $from, string $to, ?array $policyOverride = null): bool {
 		$policy = $this->getDomainPolicy(domain: $domain, policyOverride: $policyOverride);
 		return in_array(needle: "$from:$to", haystack: ($policy['chairOnlyTransitions'] ?? []), strict: true);
@@ -348,6 +353,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when quorum must be met before openVoting
 	 */
+	#[\Override]
 	public function isQuorumRequired(string $domain, ?array $policyOverride = null): bool {
 		$policy = $this->getDomainPolicy(domain: $domain, policyOverride: $policyOverride);
 		return ($policy['quorumEnforced'] ?? true) === true;
@@ -366,6 +372,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when the meeting's quorum is met
 	 */
+	#[\Override]
 	public function isVotingOpenAllowed(array $meeting): bool {
 		return ($meeting['quorumWith'] ?? false) === true;
 	}//end isVotingOpenAllowed()
@@ -379,6 +386,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when the `lifecycle → withdrawn` edge is declared
 	 */
+	#[\Override]
 	public function isWithdrawable(string $lifecycle): bool {
 		return in_array(needle: $lifecycle, haystack: self::WITHDRAWABLE_STATES, strict: true);
 	}//end isWithdrawable()
@@ -393,6 +401,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when the decision outcome permits enactment
 	 */
+	#[\Override]
 	public function isEnactAllowed(array $decision): bool {
 		return ($decision['outcome'] ?? '') === 'adopted';
 	}//end isEnactAllowed()
@@ -406,6 +415,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return bool True when the state is a terminal outcome state
 	 */
+	#[\Override]
 	public function isTerminalOutcomeState(string $lifecycle): bool {
 		return in_array(needle: $lifecycle, haystack: self::TERMINAL_OUTCOME_STATES, strict: true);
 	}//end isTerminalOutcomeState()
@@ -428,6 +438,7 @@ class DecisionTransitionGuard implements DecisionTransitionGuardInterface {
 	 *
 	 * @return string[] The names of the absent (or unusable) terminal fields
 	 */
+	#[\Override]
 	public function getMissingTerminalFields(array $decision): array {
 		$missing = [];
 		foreach (self::TERMINAL_REQUIRED_FIELDS as $field) {

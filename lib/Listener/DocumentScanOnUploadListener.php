@@ -76,6 +76,7 @@ class DocumentScanOnUploadListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$node = $this->scannablePdf(event: $event);
 		if ($node === null) {

@@ -80,6 +80,7 @@ class DecisionAuthority implements DecisionAuthorityInterface {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-the-decisions-leaf-says-whether-the-drafter-may-take-the-decision
 	 */
+	#[\Override]
 	public function forDecision(string $decisionId): ?array {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);

@@ -81,6 +81,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return string The widget id
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'decidesk';
 	}//end getId()
@@ -92,6 +93,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return string The translated title
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Decidiq');
 	}//end getTitle()
@@ -103,6 +105,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return int The order weight
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 20;
 	}//end getOrder()
@@ -114,6 +117,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return string The icon class
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return 'icon-decidiq';
 	}//end getIconClass()
@@ -125,6 +129,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return string The icon url
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath('decidiq', 'app-dark.svg')
@@ -139,6 +144,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return string|null The Decidiq app url
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->appUrl();
 	}//end getUrl()
@@ -150,6 +156,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function load(): void {
 		// The IAPIWidgetV2 path renders items server-side; no JS/CSS to load.
 	}//end load()
@@ -165,6 +172,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return list<WidgetButton> The widget buttons
 	 */
+	#[\Override]
 	public function getWidgetButtons(string $userId): array {
 		return [
 			new WidgetButton(
@@ -192,6 +200,7 @@ class DecidiqDashboardWidget implements IAPIWidgetV2, IIconWidget, IButtonWidget
 	 *
 	 * @return WidgetItems The widget items
 	 */
+	#[\Override]
 	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {
 		$summary = $this->widgetService->getUserSummary(
 			userId: $userId,

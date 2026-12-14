@@ -130,6 +130,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function publish(string $votingRoundId): void {
 		if ($this->passesDenyList() === false) {
 			return;
@@ -328,6 +329,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @return string 'not_configured' | 'published' | 'pending'
 	 */
+	#[\Override]
 	public function getPublicationStatus(string $votingRoundId): string {
 		if ($this->getEndpoint() === null) {
 			return 'not_configured';

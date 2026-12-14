@@ -105,6 +105,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function requireChairOrSecretary(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -130,6 +131,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function requireChair(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -218,6 +220,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
+	#[\Override]
 	public function resolveMeetingIdFromVotingRound(string $votingRoundId): ?string {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -270,6 +273,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
+	#[\Override]
 	public function requireSubjectInMeeting(array $params): ?JSONResponse {
 		if (($params['meetingId'] ?? '') === ''
 			|| ($params['motionId'] ?? '') === ''

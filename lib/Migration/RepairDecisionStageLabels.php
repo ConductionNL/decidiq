@@ -79,6 +79,7 @@ class RepairDecisionStageLabels implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Backfill labels onto Decidiq decision stages stored without one';
 	}//end getName()
@@ -98,6 +99,7 @@ class RepairDecisionStageLabels implements IRepairStep {
 	 *
 	 * @spec openspec/specs/parafering-route-runtime/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — no stages to repair.');

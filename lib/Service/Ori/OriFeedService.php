@@ -71,6 +71,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[\Override]
 	public function meetings(): string {
 		$items = [];
 		foreach ($this->publicMeetings() as $meeting) {
@@ -94,6 +95,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[\Override]
 	public function agendaItems(): string {
 		$items = [];
 		foreach ($this->publicAgendaItems() as $item) {
@@ -114,6 +116,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
+	#[\Override]
 	public function documents(): string {
 		$attached = [];
 		foreach ($this->publicAgendaItems() as $item) {

@@ -80,6 +80,7 @@ class MeetingFolderService implements MeetingFolderServiceInterface {
 	 *
 	 * @return string|null The created meeting folder path, or null on failure
 	 */
+	#[\Override]
 	public function ensureMeetingFolders(array $meeting): ?string {
 		$title = (string)($meeting['title'] ?? ($meeting['name'] ?? ''));
 		$uuid = (string)($meeting['id'] ?? ($meeting['@self']['id'] ?? ''));

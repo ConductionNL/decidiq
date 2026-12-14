@@ -140,6 +140,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
+	#[\Override]
 	public function declare(ConflictDeclaration $declaration, ?string $callerUid = null): array {
 		$validationFailure = $this->validateDeclarationInput(type: $declaration->type, severity: $declaration->severity());
 		if ($validationFailure !== null) {
@@ -173,6 +174,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
 	 */
+	#[\Override]
 	public function membershipForUser(string $uid): ?string {
 		return $this->authorizationGuard->membershipForUser(uid: $uid);
 	}//end membershipForUser()
@@ -310,6 +312,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
+	#[\Override]
 	public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {
 		if (in_array($actionTaken, self::ACTIONS, true) === false) {
 			return [
@@ -414,6 +417,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @throws RuntimeException When the declarations cannot be read (fail closed).
 	 */
+	#[\Override]
 	public function getActiveConflicts(string $membershipId, string $agendaItemId): ?array {
 		$matches = $this->findDeclarations(membershipId: $membershipId, agendaItemId: $agendaItemId);
 		if ($matches === []) {
@@ -515,6 +519,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAuthorizedForMember(string $membershipId, string $agendaItemId, string $callerUid): bool {
 		return $this->authorizationGuard->isAuthorizedForMember(
 			membershipId: $membershipId,

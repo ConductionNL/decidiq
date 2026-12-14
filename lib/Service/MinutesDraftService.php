@@ -76,6 +76,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\TaskProcessing\IManager::class);
@@ -116,6 +117,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function generate(string $transcriptId): array {
 		if ($this->isProviderAvailable() === false) {
 			throw new DomainException('No TaskProcessing/AI provider is available on this instance.', 503);

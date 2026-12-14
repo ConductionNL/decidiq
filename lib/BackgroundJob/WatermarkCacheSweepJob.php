@@ -73,6 +73,7 @@ class WatermarkCacheSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$today = $this->time->now()->setTimezone($this->timeZone->getTimeZone())->format('Y-m-d');
 		$this->cache->sweep(today: $today);

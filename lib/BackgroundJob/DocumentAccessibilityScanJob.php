@@ -68,6 +68,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;

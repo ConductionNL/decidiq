@@ -57,6 +57,7 @@ class ConfidentialityTermGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);
 		if ($entity === null) {

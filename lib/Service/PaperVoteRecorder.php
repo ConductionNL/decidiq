@@ -65,6 +65,7 @@ class PaperVoteRecorder implements PaperVoteRecorderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function recordVotes(string $votingRoundId, array $votes, string $callerUid): array {
 		$recorded = 0;
 		$refused = [];

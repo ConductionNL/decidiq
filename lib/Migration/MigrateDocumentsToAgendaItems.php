@@ -165,6 +165,7 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[\Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -177,6 +178,7 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Decidiq routed documents onto agenda items';
 
@@ -193,6 +195,7 @@ class MigrateDocumentsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec openspec/specs/documents-as-agenda-items/spec.md#requirement-existing-documents-are-carried-across
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

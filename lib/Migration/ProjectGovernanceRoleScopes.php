@@ -59,6 +59,7 @@ class ProjectGovernanceRoleScopes implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Project Decidiq governance-body roles into OpenRegister RBAC scopes';
 	}//end getName()
@@ -72,6 +73,7 @@ class ProjectGovernanceRoleScopes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-001-governance-body-roles-project-into-openregister-rbac-scopes
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$count = $this->projector->reconcileAll();

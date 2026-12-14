@@ -80,6 +80,7 @@ class DecidiqFlowNodeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterFlowNodesEvent) === false) {
 			return;

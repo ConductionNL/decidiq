@@ -102,6 +102,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
+	#[\Override]
 	public function formForMeeting(string $meetingId): array {
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
 		if ($meeting === null) {
@@ -151,6 +152,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
+	#[\Override]
 	public function assemble(string $dossierId): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 
@@ -172,6 +174,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
+	#[\Override]
 	public function close(string $dossierId, ?string $overrideReason): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 		$dossier = $this->gathered(dossier: $dossier, meeting: $meeting);
