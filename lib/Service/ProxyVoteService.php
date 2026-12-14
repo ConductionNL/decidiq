@@ -354,9 +354,10 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			$current = $entity->getObject();
 
 			if ($this->deniesCaller(proxy: $current, callerUid: $callerUid) === true) {
-				return $this->transitionForbidden(
-					message: $this->translate(text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.')
+				$forbidden = $this->translate(
+					text: 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.'
 				);
+				return $this->transitionForbidden(message: $forbidden);
 			}
 
 			$previousStatus = (string)($current['proxyStatus'] ?? '');

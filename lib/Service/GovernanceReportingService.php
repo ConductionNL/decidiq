@@ -332,7 +332,12 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 		}
 
 		if ($format === 'csv') {
-			return ['success' => true, 'body' => $this->reportCsv(report: $report), 'contentType' => 'text/csv', 'message' => $this->translate(text: 'Report exported.')];
+			return [
+				'success' => true,
+				'body' => $this->reportCsv(report: $report),
+				'contentType' => 'text/csv',
+				'message' => $this->translate(text: 'Report exported.'),
+			];
 		}
 
 		$body = (string)json_encode($report, (JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
