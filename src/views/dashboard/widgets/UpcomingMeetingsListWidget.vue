@@ -72,7 +72,12 @@ import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline
 import { getAgendaItems, getMeetings } from '../../../services/dashboardData.js'
 import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
-import { agendaCountsByMeeting, countdownBucket, isUrgent, upcomingMeetings } from './widgetLogic.js'
+import {
+	agendaCountsByMeeting,
+	countdownBucket,
+	isUrgent,
+	upcomingMeetings,
+} from './widgetLogic.js'
 
 export default {
 	name: 'UpcomingMeetingsListWidget',
@@ -138,17 +143,30 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadBodyNames() {
-			const ids = [...new Set(this.rows
-				.map((m) => m.governanceBody)
-				.filter((b) => typeof b === 'string' && b !== '' && !(b in this.bodyNames)))]
+			const ids = [
+				...new Set(
+					this.rows
+						.map((m) => m.governanceBody)
+						.filter(
+							(b) =>
+								typeof b === 'string'
+								&& b !== ''
+								&& !(b in this.bodyNames),
+						),
+				),
+			]
 			if (ids.length === 0) {
 				return
 			}
 			const store = useObjectStore()
-			const found = await Promise.all(ids.map((id) => store
-				.fetchObject('governance-body', id)
-				.then((body) => [id, body?.name || ''])
-				.catch(() => [id, ''])))
+			const found = await Promise.all(
+				ids.map((id) =>
+					store
+						.fetchObject('governance-body', id)
+						.then((body) => [id, body?.name || ''])
+						.catch(() => [id, '']),
+				),
+			)
 			this.bodyNames = { ...this.bodyNames, ...Object.fromEntries(found) }
 		},
 
@@ -162,13 +180,17 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-upcoming-meetings-widget
 		 */
 		async loadAgendaCounts() {
-			const ids = this.rows.map((m) => m.id).filter((id) => typeof id === 'string' && id !== '')
+			const ids = this.rows
+				.map((m) => m.id)
+				.filter((id) => typeof id === 'string' && id !== '')
 			if (ids.length === 0) {
 				this.agendaCounts = {}
 				return
 			}
 			try {
-				this.agendaCounts = agendaCountsByMeeting(await getAgendaItems({ meeting: ids, _limit: 1000 }))
+				this.agendaCounts = agendaCountsByMeeting(
+					await getAgendaItems({ meeting: ids, _limit: 1000 }),
+				)
 			} catch {
 				this.agendaCounts = {}
 			}

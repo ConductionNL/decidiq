@@ -126,7 +126,10 @@ async function pageAs(browser: Browser, uid: string): Promise<Page> {
 			window.localStorage.setItem('cn-walkthrough-seen:decidiq', '9999.0.0')
 			window.localStorage.setItem('cn-support-dialog-shown:decidiq', '1')
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:decidiq:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:decidiq:${v}`,
+					'1',
+				)
 			}
 		} catch {
 			// Non-fatal: no storage.

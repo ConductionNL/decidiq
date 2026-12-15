@@ -160,9 +160,9 @@ test('the timeline shows the day the restricted paper went to the council and wi
 	await expect(sent).toContainText('Sent to the body with the proposal')
 	await expect(sent).toContainText('September 24, 2026')
 	await expect(sent).not.toContainText('Pending')
-	await expect(
-		sent.getByTestId('confidentiality-sent-agenda-link'),
-	).toContainText(ITEM_TITLE)
+	await expect(sent.getByTestId('confidentiality-sent-agenda-link')).toContainText(
+		ITEM_TITLE,
+	)
 })
 
 // @e2e embargo-geheimhouding::an-end-date-before-the-start
@@ -175,7 +175,10 @@ test('a lift-by date before the imposition is refused with a message naming both
 	expect(before.ok()).toBe(true)
 
 	await page.goto(`${APP}/confidentiality-restrictions/${ids.restriction}`)
-	await page.getByRole('button', { name: /^Edit$/ }).first().click()
+	await page
+		.getByRole('button', { name: /^Edit$/ })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog')
 	const liftBy = dialog.getByLabel(/Lift by/i).first()
 	await liftBy.fill('2026-09-01')

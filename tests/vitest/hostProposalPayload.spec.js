@@ -24,7 +24,7 @@ const host = {
 }
 
 describe('hostProposalPayload', () => {
-	it('writes no outcome and starts in draft, the lifecycle\'s initial state', () => {
+	it("writes no outcome and starts in draft, the lifecycle's initial state", () => {
 		const payload = hostProposalPayload(
 			{ title: 'Motie', text: 'Toelichting' },
 			host,

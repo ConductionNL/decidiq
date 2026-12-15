@@ -50,7 +50,10 @@ test('a hybrid meeting gets a video call that members can join', async ({
 	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(inPerson)}`)
 	// The grid mounts a widget only once it scrolls into view, so the whole
 	// page is scrolled before the absence is read.
-	await page.getByRole('heading', { name: 'Planning' }).first().hover({ timeout: 60_000 })
+	await page
+		.getByRole('heading', { name: 'Planning' })
+		.first()
+		.hover({ timeout: 60_000 })
 	for (let i = 0; i < 15; i++) {
 		await page.mouse.wheel(0, 800)
 		await page.waitForTimeout(200)

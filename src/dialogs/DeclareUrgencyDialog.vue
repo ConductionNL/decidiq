@@ -59,12 +59,7 @@
 
 <script>
 import { CnDialog, CnNoteCard } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcSelect,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { canDeclare, declarationBody } from '../services/urgency.js'
 
 export default {

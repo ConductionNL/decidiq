@@ -35,9 +35,9 @@ test.afterAll(async ({ browser }) => {
 /** A one-page PDF, small enough to inline. */
 const PDF = Buffer.from(
 	'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
-	+ '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
-	+ '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n'
-	+ 'trailer<</Root 1 0 R>>\n%%EOF\n',
+		+ '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+		+ '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n'
+		+ 'trailer<</Root 1 0 R>>\n%%EOF\n',
 )
 
 /**
@@ -53,7 +53,9 @@ async function documents(page: Page, id: string): Promise<Locator> {
 	const block = page.getByRole('group', { name: 'meeting-files' })
 	await expect(block).toBeAttached({ timeout: 60_000 })
 	await block.scrollIntoViewIfNeeded()
-	await expect(block.getByText('Documents').first()).toBeVisible({ timeout: 30_000 })
+	await expect(block.getByText('Documents').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return block
 }
 
@@ -79,9 +81,13 @@ test('the agenda pack uploaded on a scheduled meeting is listed on it and stays 
 		mimeType: 'application/pdf',
 		buffer: PDF,
 	})
-	await expect(block.getByRole('button', { name })).toBeVisible({ timeout: 60_000 })
+	await expect(block.getByRole('button', { name })).toBeVisible({
+		timeout: 60_000,
+	})
 
 	// Stored, not only drawn: listed again after a fresh load.
 	block = await documents(page, id)
-	await expect(block.getByRole('button', { name })).toBeVisible({ timeout: 60_000 })
+	await expect(block.getByRole('button', { name })).toBeVisible({
+		timeout: 60_000,
+	})
 })

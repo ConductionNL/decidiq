@@ -79,8 +79,12 @@ async function stored(page: Page, id: string): Promise<Record<string, any>> {
 }
 
 // @e2e p2-minutes-and-decisions::successful-creation
-test('minutes added with a title and a meeting start in draft at version 1', async ({ page }) => {
-	await page.goto(`${BASE}/index.php/apps/decidiq/minutes`, { waitUntil: 'domcontentloaded' })
+test('minutes added with a title and a meeting start in draft at version 1', async ({
+	page,
+}) => {
+	await page.goto(`${BASE}/index.php/apps/decidiq/minutes`, {
+		waitUntil: 'domcontentloaded',
+	})
 	await page.getByRole('button', { name: 'Add Minutes' }).click()
 	const dialog = page.getByRole('dialog', { name: 'Create Minutes' })
 	await expect(dialog).toBeVisible({ timeout: 60_000 })
@@ -89,14 +93,20 @@ test('minutes added with a title and a meeting start in draft at version 1', asy
 	await meeting.click()
 	await meeting.fill(tag)
 	const listbox = page.locator(`#${await meeting.getAttribute('aria-controls')}`)
-	await listbox.getByRole('option').filter({ hasText: meetingTitle }).first().click()
+	await listbox
+		.getByRole('option')
+		.filter({ hasText: meetingTitle })
+		.first()
+		.click()
 	await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 
 	// It opens on its own page.
 	await expect(page).toHaveURL(/\/minutes\/[0-9a-f-]{36}$/, { timeout: 60_000 })
 	const id = page.url().split('/').pop() as string
 	made.push(id)
-	await expect(page.getByText(`${tag} Notulen 12 maart`).first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByText(`${tag} Notulen 12 maart`).first()).toBeVisible({
+		timeout: 60_000,
+	})
 
 	const record = await stored(page, id)
 	expect(record.title).toBe(`${tag} Notulen 12 maart`)
@@ -106,29 +116,47 @@ test('minutes added with a title and a meeting start in draft at version 1', asy
 })
 
 // @e2e p2-minutes-and-decisions::edit-content-field
-test('editing the content of draft minutes keeps the version and is audited', async ({ page }) => {
+test('editing the content of draft minutes keeps the version and is audited', async ({
+	page,
+}) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/minutes/${draftId}`, {
 		waitUntil: 'domcontentloaded',
 	})
-	await expect(page.getByText(`${tag} Notulen concept`).first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByText(`${tag} Notulen concept`).first()).toBeVisible({
+		timeout: 60_000,
+	})
 	await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('#cn-form-content') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('#cn-form-content') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
-	await dialog.locator('#cn-form-content').fill('Opening om 19.30 uur. De voorzitter heet iedereen welkom.')
+	await dialog
+		.locator('#cn-form-content')
+		.fill('Opening om 19.30 uur. De voorzitter heet iedereen welkom.')
 	await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 
 	const record = await stored(page, draftId)
-	expect(record.content).toBe('Opening om 19.30 uur. De voorzitter heet iedereen welkom.')
+	expect(record.content).toBe(
+		'Opening om 19.30 uur. De voorzitter heet iedereen welkom.',
+	)
 	expect(Number(record.version)).toBe(1)
 	expect(record.lifecycle).toBe('draft')
 
 	// The edit is in the record's audit trail, naming the content field.
 	const trail = await page.request.get(`${OBJECTS}/${draftId}/audit-trails`)
 	expect(trail.status(), await trail.text()).toBe(200)
-	const entries = ((await trail.json()).results ?? []) as Array<Record<string, any>>
+	const entries = ((await trail.json()).results ?? []) as Array<
+		Record<string, any>
+	>
 	expect(
-		entries.some((entry) => entry.action === 'update' && JSON.stringify(entry.changed ?? {}).includes('content')),
-		JSON.stringify(entries.map((entry) => [entry.action, Object.keys(entry.changed ?? {})])),
+		entries.some(
+			(entry) =>
+				entry.action === 'update'
+				&& JSON.stringify(entry.changed ?? {}).includes('content'),
+		),
+		JSON.stringify(
+			entries.map((entry) => [entry.action, Object.keys(entry.changed ?? {})]),
+		),
 	).toBe(true)
 })
