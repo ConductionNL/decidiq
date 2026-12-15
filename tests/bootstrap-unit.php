@@ -25,16 +25,8 @@ $autoloader = require __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/Support/FunctionShadow.php';
 \OCA\Decidiq\Tests\Support\FunctionShadow::loadShadows();
 
-// Register the OpenRegister test-stub namespace at test time ONLY. These stubs are
-// Doctrine placeholders, loaded BEFORE anything can mock an OCP DB interface.
-// IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
-// at parse time, and IDBConnection::getQueryBuilder() returns IQueryBuilder — so
-// without these, createMock(IDBConnection::class) dies with
-// `Class "Doctrine\DBAL\ParameterType" not found`, raised from inside
-// createMock(), which reads as a broken test rather than a missing dependency.
-// Only the two CONSTANT HOLDERS are stubbed: stubbing Doctrine\DBAL\Connection
-// as well fatals a full-server run, because OC\DB\Connection extends it.
-require_once __DIR__ . '/stubs/DoctrineStubs.php';
+// The Doctrine placeholders (tests/stubs/DoctrineStubs.php) are loaded further
+// down, AFTER the Nextcloud boot attempt; see the note there for why.
 
 // OCP\Files\IRootFolder extends the server-private OC\Hooks\Emitter, which
 // nextcloud/ocp does not ship, so no test could double the root folder. Loaded
@@ -214,6 +206,24 @@ if ($decidiqNcRoot !== null) {
 		);
 	}
 }
+
+// Doctrine placeholders, loaded BEFORE any test can mock an OCP DB interface.
+// IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
+// at parse time, and IDBConnection::getQueryBuilder() returns IQueryBuilder — so
+// without these, createMock(IDBConnection::class) dies with
+// `Class "Doctrine\DBAL\ParameterType" not found`, raised from inside
+// createMock(), which reads as a broken test rather than a missing dependency.
+// Only the two CONSTANT HOLDERS are stubbed: stubbing Doctrine\DBAL\Connection
+// as well fatals a full-server run, because OC\DB\Connection extends it.
+//
+// They MUST be loaded AFTER lib/base.php. Loaded before it, the server's
+// 3rdparty autoloader is not registered yet, so the class_exists() guards pass
+// and the stubs take the Doctrine names for the whole process; booting the
+// server then died on `Undefined constant Doctrine\DBAL\ArrayParameterType::BINARY`
+// in every PHPUnit leg (main run 49453470897), leaving a half-built container.
+// After the boot attempt the guards find the real classes when a server is
+// present, and the stubs only fill in for a pure-unit run.
+require_once __DIR__ . '/stubs/DoctrineStubs.php';
 
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';
