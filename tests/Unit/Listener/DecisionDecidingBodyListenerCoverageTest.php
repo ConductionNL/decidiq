@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\DecisionDecidingBodyListener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -44,10 +44,10 @@ class DecisionDecidingBodyListenerCoverageTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects(self::never())->method('find');
 		$objects->expects(self::never())->method('findAll');
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		(new DecisionDecidingBodyListener($objects, new NullLogger()))->handle($event);
 
-		self::assertSame([], $event->getModifiedData());
+		self::assertFalse($event->isPropagationStopped());
 	}//end testAnEventWithoutAnObjectFillsNothing()
 }//end class

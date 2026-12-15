@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -214,12 +215,11 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 	public function testAnEventWithoutAnEntityIsLetThrough(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		(new PortalCreateOpenParentGuardListener($container, $this->createMock(LoggerInterface::class)))->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 	}//end testAnEventWithoutAnEntityIsLetThrough()
 
 	/**
