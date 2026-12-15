@@ -44,7 +44,9 @@ test.beforeAll(async ({ browser }) => {
 		title: `${tag} Raadsvergadering`,
 	})
 	// Created out of order, so the list's order cannot come from creation.
-	await seedItem(page, 'Besluit begroting', 'decision', 2, { estimatedDuration: 30 })
+	await seedItem(page, 'Besluit begroting', 'decision', 2, {
+		estimatedDuration: 30,
+	})
 	await seedItem(page, 'Rondvraag', 'discussion', 3)
 	await seedItem(page, 'Opening', 'informational', 1)
 	await page.close()
@@ -110,7 +112,9 @@ function rows(page: Page): Locator {
  */
 async function titles(page: Page): Promise<string[]> {
 	return (await rows(page).allTextContents()).map((text) => {
-		const m = text.match(new RegExp(`${tag} ([A-Za-z ]+?)(informational|discussion|decision)`))
+		const m = text.match(
+			new RegExp(`${tag} ([A-Za-z ]+?)(informational|discussion|decision)`),
+		)
 		return m ? m[1].trim() : text
 	})
 }
@@ -121,16 +125,24 @@ test('the list shows the agenda columns, in agenda order', async ({ page }) => {
 	await openList(page)
 	await expect(rows(page)).toHaveCount(3, { timeout: 60_000 })
 
-	const headers = (await page.locator('thead th').allTextContents()).map((h) => h.trim())
-	for (const name of ['Order', 'Title', 'Item type', 'Estimated duration', 'Recurring']) {
-		expect(headers.some((h) => h.replace(/\s+/g, ' ').startsWith(name))).toBe(true)
+	const headers = (await page.locator('thead th').allTextContents()).map((h) =>
+		h.trim(),
+	)
+	for (const name of [
+		'Order',
+		'Title',
+		'Item type',
+		'Estimated duration',
+		'Recurring',
+	]) {
+		expect(headers.some((h) => h.replace(/\s+/g, ' ').startsWith(name))).toBe(
+			true,
+		)
 	}
 	// Seeded 2, 3, 1; shown 1, 2, 3 without touching a header.
-	await expect.poll(() => titles(page), { timeout: 30_000 }).toEqual([
-		'Opening',
-		'Besluit begroting',
-		'Rondvraag',
-	])
+	await expect
+		.poll(() => titles(page), { timeout: 30_000 })
+		.toEqual(['Opening', 'Besluit begroting', 'Rondvraag'])
 	await expect(page.getByRole('columnheader', { name: /^Order/ })).toHaveAttribute(
 		'aria-sort',
 		'ascending',
@@ -171,7 +183,15 @@ test('the create dialog names what is missing and creates nothing until it is fi
 	const dialog = page.getByRole('dialog', { name: /Create Agenda ?Item/i })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 
-	for (const label of ['Title', 'Item type', 'Order', 'Estimated duration', 'Actual duration', 'Description', 'Recurring']) {
+	for (const label of [
+		'Title',
+		'Item type',
+		'Order',
+		'Estimated duration',
+		'Actual duration',
+		'Description',
+		'Recurring',
+	]) {
 		// Optional fields carry their own marker after the label.
 		await expect(
 			dialog.getByText(new RegExp(`^${label}( \\(optional\\))?$`)).first(),
@@ -180,9 +200,14 @@ test('the create dialog names what is missing and creates nothing until it is fi
 
 	const create = dialog.getByRole('button', { name: 'Create' })
 	await expect(create).toBeDisabled()
-	await expect(dialog.getByText(/Fill in: .*Item type.*Order.*Title/)).toBeVisible()
+	await expect(
+		dialog.getByText(/Fill in: .*Item type.*Order.*Title/),
+	).toBeVisible()
 
-	await pickFirstOptionByKeyboard(page, dialog.getByLabel('Item type', { exact: true }))
+	await pickFirstOptionByKeyboard(
+		page,
+		dialog.getByLabel('Item type', { exact: true }),
+	)
 	await dialog.getByLabel('Order', { exact: true }).fill('4')
 	// Title still empty: still refused, and the hint now names only the title.
 	await expect(create).toBeDisabled()
@@ -195,9 +220,12 @@ test('the create dialog names what is missing and creates nothing until it is fi
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 
 	await openList(page)
-	await expect(rows(page).filter({ hasText: 'Nieuw via dialoog' })).toHaveCount(1, {
-		timeout: 60_000,
-	})
+	await expect(rows(page).filter({ hasText: 'Nieuw via dialoog' })).toHaveCount(
+		1,
+		{
+			timeout: 60_000,
+		},
+	)
 
 	// Persisted: the register has it. Its id goes into the ledger for teardown.
 	const found = await page.request.get(
@@ -205,11 +233,15 @@ test('the create dialog names what is missing and creates nothing until it is fi
 		{ headers: { 'OCS-APIRequest': 'true' } },
 	)
 	expect(found.status()).toBe(200)
-	const match = ((await found.json()).results as Array<Record<string, any>>)
-		.filter((row) => row.title === title)
+	const match = (
+		(await found.json()).results as Array<Record<string, any>>
+	).filter((row) => row.title === title)
 	expect(match).toHaveLength(1)
 	expect(match[0].orderNumber).toBe(4)
-	ledger.created['agenda-item'] = [...(ledger.created['agenda-item'] ?? []), idOf(match[0])]
+	ledger.created['agenda-item'] = [
+		...(ledger.created['agenda-item'] ?? []),
+		idOf(match[0]),
+	]
 })
 
 // @e2e agenda-item-crud::user-opens-an-agenda-item-detail-page
@@ -219,14 +251,20 @@ test('a row opens the item, with its meeting and its history', async ({ page }) 
 	await openList(page, `${tag} Besluit`)
 	await expect(rows(page)).toHaveCount(1, { timeout: 60_000 })
 	await rows(page).first().getByTestId('cn-row-link').first().click()
-	await expect(page).toHaveURL(/\/agenda-items\/[0-9a-f-]{36}(\?|$)/, { timeout: 30_000 })
-	await expect(page.getByRole('heading', { name: `${tag} Besluit begroting` })).toBeVisible({
+	await expect(page).toHaveURL(/\/agenda-items\/[0-9a-f-]{36}(\?|$)/, {
+		timeout: 30_000,
+	})
+	await expect(
+		page.getByRole('heading', { name: `${tag} Besluit begroting` }),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 
 	// The item's own fields, and the meeting it belongs to by its title.
 	const card = page.getByRole('region', { name: 'Agenda item' })
-	await expect(card.getByRole('button', { name: /^decision Edit Item type/ })).toBeVisible({
+	await expect(
+		card.getByRole('button', { name: /^decision Edit Item type/ }),
+	).toBeVisible({
 		timeout: 30_000,
 	})
 	await expect(
@@ -238,15 +276,21 @@ test('a row opens the item, with its meeting and its history', async ({ page }) 
 	await page.getByRole('menuitem', { name: 'Open sidebar' }).click()
 	const sidebar = page.locator('aside').filter({ hasText: 'History' }).last()
 	await expect(sidebar).toBeVisible({ timeout: 30_000 })
-	await expect(sidebar.getByText('create').first()).toBeVisible({ timeout: 30_000 })
+	await expect(sidebar.getByText('create').first()).toBeVisible({
+		timeout: 30_000,
+	})
 })
 
 // @e2e agenda-item-crud::user-edits-an-agenda-item
 // @e2e agenda-item-crud::changes-are-persisted
-test('editing an item saves the new title and the page shows it', async ({ page }) => {
+test('editing an item saves the new title and the page shows it', async ({
+	page,
+}) => {
 	const item = await seedItem(page, 'Te bewerken', 'discussion', 5)
 	await page.goto(`${APP_BASE}/agenda-items/${idOf(item)}`)
-	await expect(page.getByRole('heading', { name: `${tag} Te bewerken` })).toBeVisible({
+	await expect(
+		page.getByRole('heading', { name: `${tag} Te bewerken` }),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 	await page.getByRole('button', { name: 'Edit' }).first().click()
@@ -270,7 +314,9 @@ test('editing an item saves the new title and the page shows it', async ({ page 
 
 // @e2e agenda-item-crud::delete-is-cancelled
 // @e2e agenda-item-crud::user-deletes-an-agenda-item
-test('a cancelled delete keeps the item, a confirmed one removes it', async ({ page }) => {
+test('a cancelled delete keeps the item, a confirmed one removes it', async ({
+	page,
+}) => {
 	const item = await seedItem(page, 'Te verwijderen', 'informational', 6)
 	const name = `${tag} Te verwijderen`
 	await openList(page, name)

@@ -98,9 +98,15 @@
 							</template>
 							<template v-else>
 								{{
-									n('decidiq', '{filled} seat filled', '{filled} seats filled', row.filled, {
-										filled: row.filled,
-									})
+									n(
+										'decidiq',
+										'{filled} seat filled',
+										'{filled} seats filled',
+										row.filled,
+										{
+											filled: row.filled,
+										},
+									)
 								}}
 							</template>
 						</td>

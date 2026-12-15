@@ -318,7 +318,11 @@ test('choosing a day lists exactly the delegations in force on it', async ({
 			`${subject} is in force on ${day}`,
 		).toBeVisible({ timeout: 20_000 })
 	}
-	for (const subject of ['ended grants', 'withdrawn grants', 'unpublished draft']) {
+	for (const subject of [
+		'ended grants',
+		'withdrawn grants',
+		'unpublished draft',
+	]) {
 		await expect(
 			page.getByText(`${tag} ${subject}`, { exact: true }),
 			`${subject} is not in force on ${day}`,
@@ -343,9 +347,12 @@ test('a sub-mandate shows depth 1 and the chain up to its mandate', async ({
 
 	// The parent crumb opens the mandate it hangs under.
 	await parent.click()
-	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.inForce}`), {
-		timeout: 20_000,
-	})
+	await expect(page).toHaveURL(
+		new RegExp(`/authority-delegations/${ids.inForce}`),
+		{
+			timeout: 20_000,
+		},
+	)
 	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b0\b/, {
 		timeout: 20_000,
 	})
@@ -424,13 +431,20 @@ test('a decision taken under the mandate links to it and saves without any check
 	// The decision's detail names the mandate under "Taken under", and the
 	// name opens the mandate's own page.
 	await page.goto(`${APP}/decisions/${id}`)
-	const takenUnder = page.getByText(`${tag} subsidy applications`, { exact: true }).first()
+	const takenUnder = page
+		.getByText(`${tag} subsidy applications`, { exact: true })
+		.first()
 	await expect(takenUnder).toBeVisible({ timeout: 20_000 })
-	await expect(page.getByText('Taken under', { exact: true }).first()).toBeVisible()
+	await expect(
+		page.getByText('Taken under', { exact: true }).first(),
+	).toBeVisible()
 	await takenUnder.click()
-	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.inForce}`), {
-		timeout: 20_000,
-	})
+	await expect(page).toHaveURL(
+		new RegExp(`/authority-delegations/${ids.inForce}`),
+		{
+			timeout: 20_000,
+		},
+	)
 
 	await page.goto(`${APP}/authority-delegations/${ids.inForce}`)
 	await expect(

@@ -754,7 +754,8 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 			},
 		)
 		const caps = await capsResponse.json()
-		const integrations = caps?.ocs?.data?.capabilities?.openregister?.integrations ?? {}
+		const integrations =
+			caps?.ocs?.data?.capabilities?.openregister?.integrations ?? {}
 
 		// Compare against `leaves` (ADR-066), not `providers`. `providers` also
 		// lists headless catalogue providers (kvk, opencorporates, integriq's
@@ -765,12 +766,18 @@ test.describe('Integration registry — OCS / JS agreement', () => {
 		// LeafScriptListener loads its providing app's leaves bundle on this
 		// page. So every USABLE one (its app installed and enabled) must be in
 		// the JS registry, or its surface renders nothing.
-		const leafIds = ((integrations.leaves ?? []) as Array<{
-			id: string
-			kinds?: string[]
-			usable?: boolean
-		}>)
-			.filter((leaf) => (leaf.kinds ?? []).includes('render-surface') && leaf.usable !== false)
+		const leafIds = (
+			(integrations.leaves ?? []) as Array<{
+				id: string
+				kinds?: string[]
+				usable?: boolean
+			}>
+		)
+			.filter(
+				(leaf) =>
+					(leaf.kinds ?? []).includes('render-surface')
+					&& leaf.usable !== false,
+			)
 			.map((leaf) => leaf.id)
 			.sort()
 

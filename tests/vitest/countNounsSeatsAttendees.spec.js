@@ -15,10 +15,29 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
-const { browserKnows, pluralFormFor, pluralKey } = require('../../scripts/l10n-plural-rules.js')
+const {
+	browserKnows,
+	pluralFormFor,
+	pluralKey,
+} = require('../../scripts/l10n-plural-rules.js')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
+/**
+ * A source file with its layout folded away: runs of whitespace become one
+ * space, and a call's opening and closing brackets lose the line breaks and
+ * trailing comma a formatter puts around wrapped arguments. What a test reads
+ * is then the call, however the file is wrapped.
+ *
+ * @param {string} path - The file, relative to the app root
+ * @return {string}
+ */
+function code(path) {
+	return read(path)
+		.replace(/\s+/g, ' ')
+		.replace(/\(\s+/g, '(')
+		.replace(/,?\s+\)/g, ')')
+}
 const locales = readdirSync(resolve(root, 'l10n/source'))
 	.filter((f) => f.endsWith('.json') && !f.startsWith('.'))
 	.map((f) => f.slice(0, -5))
@@ -47,18 +66,25 @@ const PAIRS = [
 	['{count} attendee × {rate}/h', '{count} attendees × {rate}/h'],
 	['{filled} seat filled', '{filled} seats filled'],
 	['{filled} of {seats} seat filled', '{filled} of {seats} seats filled'],
-	['Create {count} onboarding or offboarding', 'Create {count} onboardings and offboardings'],
+	[
+		'Create {count} onboarding or offboarding',
+		'Create {count} onboardings and offboardings',
+	],
 ]
 
 describe('count nouns: attendees, seats and turnover', () => {
 	it('the four labels go through n() with both forms', () => {
-		expect(read('src/components/liveMeeting/MeetingCostPanel.vue')).toContain(
+		expect(code('src/components/liveMeeting/MeetingCostPanel.vue')).toContain(
 			"n('decidiq', '{count} attendee × {rate}/h', '{count} attendees × {rate}/h', attendeeCount",
 		)
-		const tab = read('src/components/tabs/BodyParticipationsTab.vue')
-		expect(tab).toContain("n('decidiq', '{filled} seat filled', '{filled} seats filled', row.filled")
-		expect(tab).toMatch(/n\(\s*'decidiq',\s*'\{filled\} of \{seats\} seat filled',\s*'\{filled\} of \{seats\} seats filled',\s*row\.seats,/)
-		expect(read('src/dialogs/MemberTurnoverDialog.vue')).toContain(
+		const tab = code('src/components/tabs/BodyParticipationsTab.vue')
+		expect(tab).toContain(
+			"n('decidiq', '{filled} seat filled', '{filled} seats filled', row.filled",
+		)
+		expect(tab).toMatch(
+			/n\(\s*'decidiq',\s*'\{filled\} of \{seats\} seat filled',\s*'\{filled\} of \{seats\} seats filled',\s*row\.seats,/,
+		)
+		expect(code('src/dialogs/MemberTurnoverDialog.vue')).toContain(
 			"n('decidiq', 'Create {count} onboarding or offboarding', 'Create {count} onboardings and offboardings', selectedCount",
 		)
 	})
@@ -81,7 +107,9 @@ describe('count nouns: attendees, seats and turnover', () => {
 		expect(render('en', ...PAIRS[0], 2)).toBe('{count} attendees × {rate}/h')
 		expect(render('en', ...PAIRS[1], 1)).toBe('{filled} seat filled')
 		expect(render('en', ...PAIRS[2], 1)).toBe('{filled} of {seats} seat filled')
-		expect(render('en', ...PAIRS[3], 1)).toBe('Create {count} onboarding or offboarding')
+		expect(render('en', ...PAIRS[3], 1)).toBe(
+			'Create {count} onboarding or offboarding',
+		)
 		expect(render('nl', ...PAIRS[1], 1)).toBe('{filled} zetel bezet')
 		expect(render('nl', ...PAIRS[1], 3)).toBe('{filled} zetels bezet')
 		expect(render('ru', ...PAIRS[0], 1)).toBe('{count} участник × {rate}/ч')

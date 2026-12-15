@@ -82,14 +82,24 @@ describe('resolveParticipantId (REQ-009 / REQ-012 no-participant rule)', () => {
 describe('isOpenVotingRound (a round has no lifecycle property)', () => {
 	it('is open from openedAt until closedAt', () => {
 		expect(isOpenVotingRound({ openedAt: '2026-12-01T10:00:00Z' })).toBe(true)
-		expect(isOpenVotingRound({ openedAt: '2026-12-01T10:00:00Z', closedAt: '2026-12-02T10:00:00Z' })).toBe(false)
+		expect(
+			isOpenVotingRound({
+				openedAt: '2026-12-01T10:00:00Z',
+				closedAt: '2026-12-02T10:00:00Z',
+			}),
+		).toBe(false)
 		expect(isOpenVotingRound({})).toBe(false)
 		expect(isOpenVotingRound(null)).toBe(false)
 	})
 
 	it('follows a lifecycle when a round carries one', () => {
 		expect(isOpenVotingRound({ lifecycle: 'open' })).toBe(true)
-		expect(isOpenVotingRound({ lifecycle: 'closed', openedAt: '2026-12-01T10:00:00Z' })).toBe(false)
+		expect(
+			isOpenVotingRound({
+				lifecycle: 'closed',
+				openedAt: '2026-12-01T10:00:00Z',
+			}),
+		).toBe(false)
 	})
 })
 
@@ -210,7 +220,7 @@ describe('openActionItemsOf (REQ-002: the VTODO projection ignores filters)', ()
 		null,
 	]
 
-	it('keeps only the user\'s open and in-progress items', () => {
+	it("keeps only the user's open and in-progress items", () => {
 		expect(openActionItemsOf(items, 'anna').map((i) => i.id)).toEqual([1, 2])
 	})
 
@@ -482,14 +492,16 @@ describe('pendingInRange / withinDeadlineRange (date-range pills)', () => {
 
 describe('agendaCountsByMeeting (REQ-011 agenda-item count)', () => {
 	it('counts items per meeting, by bare id or object reference', () => {
-		expect(agendaCountsByMeeting([
-			{ meeting: 'm-1' },
-			{ meeting: 'm-1' },
-			{ meeting: { id: 'm-2' } },
-			{ meeting: { uuid: 'm-3' } },
-			{ meeting: null },
-			{},
-		])).toEqual({ 'm-1': 2, 'm-2': 1, 'm-3': 1 })
+		expect(
+			agendaCountsByMeeting([
+				{ meeting: 'm-1' },
+				{ meeting: 'm-1' },
+				{ meeting: { id: 'm-2' } },
+				{ meeting: { uuid: 'm-3' } },
+				{ meeting: null },
+				{},
+			]),
+		).toEqual({ 'm-1': 2, 'm-2': 1, 'm-3': 1 })
 	})
 
 	it('reads a non-array as no items', () => {

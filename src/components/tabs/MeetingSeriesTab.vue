@@ -72,9 +72,15 @@
 				data-testid="series-preview"
 				aria-live="polite">
 				{{
-					n('decidiq', 'This pattern creates {n} meeting.', 'This pattern creates {n} meetings.', preview.dates.length, {
-						n: preview.dates.length,
-					})
+					n(
+						'decidiq',
+						'This pattern creates {n} meeting.',
+						'This pattern creates {n} meetings.',
+						preview.dates.length,
+						{
+							n: preview.dates.length,
+						},
+					)
 				}}
 				<span v-if="preview.truncated">
 					{{ t('decidiq', 'The series is capped at 52 instances.') }}

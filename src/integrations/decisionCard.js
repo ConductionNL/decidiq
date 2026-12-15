@@ -301,7 +301,9 @@ export async function autocompleteName(uid) {
 			params: { search: uid, shareTypes: [0], limit: 10, format: 'json' },
 		})
 		const rows = res?.data?.ocs?.data
-		const hit = Array.isArray(rows) ? rows.find((row) => row && String(row.id) === uid) : null
+		const hit = Array.isArray(rows)
+			? rows.find((row) => row && String(row.id) === uid)
+			: null
 		return hit && typeof hit.label === 'string' ? hit.label : ''
 	} catch {
 		return ''

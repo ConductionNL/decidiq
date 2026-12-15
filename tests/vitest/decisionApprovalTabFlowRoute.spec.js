@@ -11,7 +11,10 @@ import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
-const FILE = path.resolve(__dirname, '../../src/components/tabs/DecisionApprovalTab.vue')
+const FILE = path.resolve(
+	__dirname,
+	'../../src/components/tabs/DecisionApprovalTab.vue',
+)
 
 function tab(decision) {
 	const component = loadSfcScript(FILE, {
@@ -39,7 +42,11 @@ describe('DecisionApprovalTab on a flow route', () => {
 	})
 
 	it('keeps the chain for a decision without a flow run', async () => {
-		for (const decision of [{ id: 'd-1' }, { id: 'd-1', approvalEngine: 'flow' }, new Error('404')]) {
+		for (const decision of [
+			{ id: 'd-1' },
+			{ id: 'd-1', approvalEngine: 'flow' },
+			new Error('404'),
+		]) {
 			const vm = tab(decision)
 			await vm.loadRisk()
 			expect(vm.onFlowRoute).toBe(false)

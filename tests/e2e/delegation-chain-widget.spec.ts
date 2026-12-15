@@ -51,7 +51,11 @@ let admin: Actor
  * @param subject Its subject (prefixed with the run tag).
  * @param parent The key of its parent, if any.
  */
-async function effective(key: string, subject: string, parent?: string): Promise<void> {
+async function effective(
+	key: string,
+	subject: string,
+	parent?: string,
+): Promise<void> {
 	const created = await createObject(admin, ledger, SCHEMA, {
 		type: 'mandate',
 		delegatingBody: ids.council,
@@ -66,7 +70,10 @@ async function effective(key: string, subject: string, parent?: string): Promise
 	ids[key] = uuidOf(created)
 	const read = await readObject(admin, SCHEMA, ids[key])
 	const { '@self': _self, ...data } = await read.json()
-	const resp = await replaceObject(admin, SCHEMA, ids[key], { ...data, status: 'effective' })
+	const resp = await replaceObject(admin, SCHEMA, ids[key], {
+		...data,
+		status: 'effective',
+	})
 	expect(resp.status(), await describe(resp)).toBeLessThan(300)
 }
 
@@ -88,7 +95,9 @@ async function openChain(page: Page, id: string): Promise<void> {
  * @param page The page.
  */
 async function scrollToChain(page: Page): Promise<void> {
-	await expect(page.getByRole('heading', { name: 'Delegation / mandate' }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name: 'Delegation / mandate' }).first(),
+	).toBeVisible({ timeout: 30_000 })
 	const depth = page.getByTestId('delegation-chain-depth')
 	for (let i = 0; i < 30 && (await depth.count()) === 0; i++) {
 		await page.mouse.move(700, 400)
@@ -127,23 +136,35 @@ test.afterAll(async () => {
 })
 
 // @e2e delegatie-mandaatregister::third-level-ondermandaat-shows-its-full-ancestor-breadcrumb
-test('a third-level sub-mandate shows the breadcrumb A, B, C in that order', async ({ page }) => {
+test('a third-level sub-mandate shows the breadcrumb A, B, C in that order', async ({
+	page,
+}) => {
 	await openChain(page, ids.c)
-	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b2\b/, { timeout: 30_000 })
+	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b2\b/, {
+		timeout: 30_000,
+	})
 	const breadcrumb = page.getByTestId('delegation-chain-breadcrumb')
 	const ancestors = breadcrumb.getByTestId('delegation-chain-ancestor')
 	await expect(ancestors).toHaveCount(2)
 	await expect(ancestors.nth(0)).toHaveText(`${tag} A subsidies`)
 	await expect(ancestors.nth(1)).toHaveText(`${tag} B small subsidies`)
-	await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(`${tag} C micro subsidies`)
+	await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+		`${tag} C micro subsidies`,
+	)
 	// The order on screen is A → B → C.
 	const text = (await breadcrumb.innerText()).replace(/\s+/g, ' ')
-	expect(text.indexOf('A subsidies')).toBeLessThan(text.indexOf('B small subsidies'))
-	expect(text.indexOf('B small subsidies')).toBeLessThan(text.indexOf('C micro subsidies'))
+	expect(text.indexOf('A subsidies')).toBeLessThan(
+		text.indexOf('B small subsidies'),
+	)
+	expect(text.indexOf('B small subsidies')).toBeLessThan(
+		text.indexOf('C micro subsidies'),
+	)
 })
 
 // @e2e delegatie-mandaatregister::a-toedeling-with-sub-mandates-lists-them
-test('a mandate with two sub-mandates lists both, and each opens its own page', async ({ page }) => {
+test('a mandate with two sub-mandates lists both, and each opens its own page', async ({
+	page,
+}) => {
 	await openChain(page, ids.a)
 	const children = page.getByTestId('delegation-chain-children')
 	await expect(children).toBeVisible({ timeout: 30_000 })
@@ -154,15 +175,23 @@ test('a mandate with two sub-mandates lists both, and each opens its own page', 
 	// C is B's child, not A's.
 	await expect(children).not.toContainText(`${tag} C micro subsidies`)
 	await child.filter({ hasText: 'D sports subsidies' }).click()
-	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.d}`), { timeout: 30_000 })
+	await expect(page).toHaveURL(new RegExp(`/authority-delegations/${ids.d}`), {
+		timeout: 30_000,
+	})
 	await scrollToChain(page)
-	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b1\b/, { timeout: 30_000 })
+	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b1\b/, {
+		timeout: 30_000,
+	})
 })
 
 // @e2e delegatie-mandaatregister::a-root-toedeling-with-no-parent-and-no-children-renders-a-minimal-chain
-test('a mandate with no parent and no sub-mandates shows only itself', async ({ page }) => {
+test('a mandate with no parent and no sub-mandates shows only itself', async ({
+	page,
+}) => {
 	await openChain(page, ids.e)
-	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b0\b/, { timeout: 30_000 })
+	await expect(page.getByTestId('delegation-chain-depth')).toHaveText(/\b0\b/, {
+		timeout: 30_000,
+	})
 	await expect(page.getByTestId('delegation-chain-standalone')).toBeVisible()
 	await expect(page.getByTestId('delegation-chain-breadcrumb')).toHaveCount(0)
 	await expect(page.getByTestId('delegation-chain-children')).toHaveCount(0)
