@@ -33,6 +33,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\AddFileArgs;
 
 /**
  * The document is written only for an adopted response, stored on the traject,
@@ -270,7 +271,8 @@ final class ConsultationResponseDocumentServiceTest extends TestCase {
 
 		$files = $this->createMock(FileService::class);
 		$files->method('addFile')->willReturnCallback(
-			function ($objectEntity, string $fileName, mixed $content): File {
+			function (mixed ...$args): File {
+				['objectEntity' => $objectEntity, 'fileName' => $fileName, 'content' => $content] = AddFileArgs::of(args: $args);
 				if ($this->filesDown === true) {
 					throw new RuntimeException('no storage');
 				}
