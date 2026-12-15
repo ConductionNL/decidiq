@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Only adopted decisions take updates, and the newest one sets the status.
@@ -330,6 +331,7 @@ final class ImplementationUpdateListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, ImplementationUpdateListener::class], $subscribed);
 		self::assertContains([ObjectCreatingEvent::class, ImplementationUpdateListener::class], $subscribed);

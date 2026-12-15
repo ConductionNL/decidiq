@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the listener and the real resolver: a taken decision of a type
@@ -216,6 +217,7 @@ class DecisionRemedyStampListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, DecisionRemedyStampListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, DecisionRemedyStampListener::class], $subscribed);

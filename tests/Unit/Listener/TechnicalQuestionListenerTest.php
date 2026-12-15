@@ -38,6 +38,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Covers assignment and answer notices, the registrar wiring and the schema.
@@ -200,6 +201,7 @@ final class TechnicalQuestionListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, TechnicalQuestionListener::class], $subscribed);
 		self::assertContains([ObjectUpdatedEvent::class, TechnicalQuestionListener::class], $subscribed);

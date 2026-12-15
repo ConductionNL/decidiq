@@ -33,6 +33,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A lifted restriction stops awaiting publication once its agenda item or decision is public.
@@ -299,6 +300,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 		self::assertContains(needle: [ObjectUpdatedEvent::class, ConfidentialityPublishedListener::class], haystack: $subscribed);
 
 		$restriction = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction');
