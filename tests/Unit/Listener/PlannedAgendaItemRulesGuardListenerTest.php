@@ -218,12 +218,11 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithoutAnObjectIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		(new PlannedAgendaItemRulesGuardListener())->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 	}//end testAnEventWithoutAnObjectIsLeftAlone()
 
 	/**

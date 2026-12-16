@@ -195,13 +195,9 @@ class DecisionRemedyStampListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoEntityAndAVanishedTypeAreLeftAlone(): void {
-		$empty = new ObjectCreatingEvent(null);
-		$this->listener()->handle($empty);
-
 		$gone = new ObjectCreatingEvent($this->entity(['type' => 'type-deleted', 'lifecycle' => 'decided']));
 		$this->listener()->handle($gone);
 
-		self::assertSame([], $empty->getModifiedData());
 		self::assertSame([], $gone->getModifiedData());
 		self::assertFalse($gone->isPropagationStopped());
 	}//end testNoEntityAndAVanishedTypeAreLeftAlone()

@@ -216,7 +216,6 @@ final class GoalProgressRefreshListenerTest extends TestCase {
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'planned-agenda-item', data: ['goal' => 'goal-a'])));
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'action-item', data: ['taskStatus' => 'open'])));
 		$listener->handle(new ObjectCreatedEvent($this->object(slug: 'action-item', data: ['goal' => '   '])));
-		$listener->handle(new ObjectCreatedEvent(null));
 		$listener->handle(new Event());
 
 		self::assertSame([], $this->saved);

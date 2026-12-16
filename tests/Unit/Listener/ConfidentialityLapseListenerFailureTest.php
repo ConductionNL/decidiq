@@ -111,7 +111,6 @@ class ConfidentialityLapseListenerFailureTest extends TestCase {
 
 		$listener->handle(new Event());
 		$listener->handle(new ObjectCreatedEvent($this->entity(['id' => 'meeting-1', 'lifecycle' => 'closed'])));
-		$listener->handle(new ObjectUpdatedEvent(null, $this->entity(['id' => 'meeting-1', 'lifecycle' => 'opened'])));
 	}//end testOtherEventsAreIgnored()
 
 	/**

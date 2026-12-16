@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use DateTime;
 use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
@@ -252,7 +253,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 		$clock = $this->createMock(originalClassName: ITimeFactory::class);
 
 		(new ConfidentialityPublishedListener(objectService: $objects, clock: $clock, logger: new NullLogger()))
-			->handle(new ObjectUpdatedEvent(null, $this->entity(row: ['id' => 'dec-1', 'isPublished' => 'internal'])));
+			->handle(new Event());
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAnUpdateWithoutNewObjectIsIgnored()

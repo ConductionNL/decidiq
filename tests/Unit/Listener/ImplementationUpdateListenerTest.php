@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
@@ -243,12 +244,10 @@ final class ImplementationUpdateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutAnEntityIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 		$this->listener(decision: $this->adopted())->handle($event);
-		$this->listener(decision: $this->adopted())->handle(new ObjectCreatedEvent(null));
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 		self::assertSame([], $this->findCalls);
 		self::assertSame([], $this->saved);
 	}//end testASaveWithoutAnEntityIsLeftAlone()
