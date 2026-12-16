@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -58,7 +58,7 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 
 	public function testAnUpdatedVersionIsHandedOnWithItsNewState(): void {
 		$version = ['document' => 'doc', 'versionNumber' => 2, 'effectiveDate' => '2022-01-01', 'status' => 'in-effect'];
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::once())->method('recordCurrentEffectiveDate')
 			->with(self::callback(static fn (array $row): bool => ($row['status'] ?? null) === 'in-effect' && ($row['effectiveDate'] ?? null) === '2022-01-01'))
 			->willReturn(true);
@@ -68,7 +68,7 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 	}//end testAnUpdatedVersionIsHandedOnWithItsNewState()
 
 	public function testACreatedVersionIsHandedOn(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::once())->method('recordCurrentEffectiveDate')->willReturn(false);
 
 		(new GoverningDocumentCurrentDateListener($consolidation, new NullLogger()))
@@ -76,7 +76,7 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 	}//end testACreatedVersionIsHandedOn()
 
 	public function testAnotherSchemaIsLeftAlone(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::never())->method('recordCurrentEffectiveDate');
 
 		(new GoverningDocumentCurrentDateListener($consolidation, new NullLogger()))
@@ -84,7 +84,7 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 	}//end testAnotherSchemaIsLeftAlone()
 
 	public function testAFailureIsLoggedAndNotThrown(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->method('recordCurrentEffectiveDate')->willThrowException(new RuntimeException('database gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')

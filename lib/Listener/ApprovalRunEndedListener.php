@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener;
 
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -41,10 +41,10 @@ class ApprovalRunEndedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ApprovalRouteConclusionAnnouncerInterface $announcer The one door a conclusion leaves by.
+	 * @param ApprovalConclusionAnnouncerInterface $announcer The one door a conclusion leaves by.
 	 */
 	public function __construct(
-		private readonly ApprovalRouteConclusionAnnouncerInterface $announcer,
+		private readonly ApprovalConclusionAnnouncerInterface $announcer,
 	) {
 	}//end __construct()
 

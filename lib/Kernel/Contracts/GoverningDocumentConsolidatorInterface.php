@@ -34,7 +34,7 @@ use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface GoverningDocumentConsolidationServiceInterface {
+interface GoverningDocumentConsolidatorInterface {
 
 	/**
 	 * The governing document, read with the caller's own rights.

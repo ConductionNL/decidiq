@@ -46,7 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipantMembershipResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -59,7 +59,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
  */
-class ParticipantToPersonMembershipResolver implements ParticipantToPersonMembershipResolverInterface {
+class ParticipantToPersonMembershipResolver implements ParticipantMembershipResolverInterface {
 
 	/**
 	 * The decidesk register slug.

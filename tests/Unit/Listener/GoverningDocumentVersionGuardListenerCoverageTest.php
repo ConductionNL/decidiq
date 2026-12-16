@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
 use OCP\EventDispatcher\Event;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -46,7 +46,7 @@ class GoverningDocumentVersionGuardListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithoutAnObjectIsNotChecked(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::never())->method('assertAcceptable');
 		$listener = new GoverningDocumentVersionGuardListener($consolidation, $this->createMock(LoggerInterface::class));
 
@@ -62,7 +62,7 @@ class GoverningDocumentVersionGuardListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureRefusesTheSave(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::once())->method('assertAcceptable')
 			->with(['document' => 'doc', 'versionNumber' => 2, 'id' => 'v2'])
 			->willThrowException(new RuntimeException('database gone'));
