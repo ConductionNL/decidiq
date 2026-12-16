@@ -65,7 +65,7 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: decidiq
-      php-version: "8.3"
+      php-version: "8.4"
       php-test-versions: '["8.3", "8.4"]'
       # NO `nextcloud-test-refs` HERE, DELIBERATELY. The shared workflow derives
       # the server matrix from appinfo/info.xml (<nextcloud min-version="32"
