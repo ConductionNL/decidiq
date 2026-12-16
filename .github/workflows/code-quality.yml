@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -54,7 +55,7 @@ jobs:
     # Every PR into main and stable* runs. The ADR-122 migration had made this
     # `github.event_name != 'pull_request'`, which skipped every PR; only a PR
     # headed by a leftover development branch is skipped.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     permissions:
       contents: write
       actions: write
@@ -64,7 +65,7 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: decidiq
-      php-version: "8.3"
+      php-version: "8.4"
       php-test-versions: '["8.3", "8.4"]'
       # NO `nextcloud-test-refs` HERE, DELIBERATELY. The shared workflow derives
       # the server matrix from appinfo/info.xml (<nextcloud min-version="32"
