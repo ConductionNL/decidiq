@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/changes/live-public-livestream/specs/meeting-broadcast/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import { openRow } from './support/open-row.ts'

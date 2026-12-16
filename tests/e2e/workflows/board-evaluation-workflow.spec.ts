@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,6 +34,7 @@
  * @e2e board-self-evaluation::publishing-exposes-only-the-aggregate
  * @e2e board-self-evaluation::lifecycle-gating-is-or-rbac-not-app-local
  */
+
 import type { SeedLedger } from './governance-fixture.ts'
 
 import { expect, test } from '@playwright/test'

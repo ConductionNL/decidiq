@@ -247,6 +247,7 @@ export default {
 
 	methods: {
 		/**
+		 * @param type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		outgoingLabel(type) {
@@ -261,6 +262,7 @@ export default {
 		},
 
 		/**
+		 * @param type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		incomingLabel(type) {

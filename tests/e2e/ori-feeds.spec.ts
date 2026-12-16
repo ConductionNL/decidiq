@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md#requirement-req-oria-004-ori-wire-format-interop-shall-live-in-an-adapter-only
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

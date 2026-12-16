@@ -256,7 +256,10 @@ export default {
 				return this.audienceOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('audience', option ? option.id : '')
 			},
@@ -274,7 +277,10 @@ export default {
 				return this.bodyOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('body', option ? option.id : '')
 			},

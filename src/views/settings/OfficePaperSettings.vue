@@ -95,7 +95,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off */
+		/**
+		 * @param settings
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off
+		 */
 		apply(settings) {
 			const state = conversionSetting(settings)
 			this.on = state.on
@@ -103,7 +106,10 @@ export default {
 			this.loaded = true
 		},
 
-		/** @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off */
+		/**
+		 * @param on
+		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off
+		 */
 		async save(on) {
 			this.saving = true
 			this.error = ''

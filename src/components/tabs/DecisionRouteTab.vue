@@ -440,6 +440,7 @@ export default {
 		},
 
 		/**
+		 * @param state
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		stateLabel(state) {
@@ -456,6 +457,7 @@ export default {
 		},
 
 		/**
+		 * @param type
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		stageTypeLabel(type) {
@@ -469,6 +471,7 @@ export default {
 		},
 
 		/**
+		 * @param method
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		methodLabel(method) {
@@ -483,6 +486,7 @@ export default {
 		},
 
 		/**
+		 * @param status
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		statusLabel(status) {
@@ -496,6 +500,7 @@ export default {
 		},
 
 		/**
+		 * @param outcome
 		 * @spec openspec/specs/decision-route/spec.md#requirement-declarative-route-progress-and-currentstage
 		 */
 		outcomeLabel(outcome) {

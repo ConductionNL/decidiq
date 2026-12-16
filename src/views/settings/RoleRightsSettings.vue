@@ -147,7 +147,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type */
+		/**
+		 * @param body
+		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
+		 */
 		apply(body) {
 			this.roles = (body.roles || []).map((row) => ({
 				...row,
@@ -190,7 +193,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type */
+		/**
+		 * @param row
+		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
+		 */
 		roleLabel(row) {
 			const names = {
 				administrators: t('decidiq', 'Record administrators'),
@@ -203,7 +209,10 @@ export default {
 			})
 		},
 
-		/** @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type */
+		/**
+		 * @param rules
+		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
+		 */
 		summary(rules) {
 			return ruleSummary(rules, {
 				everyone: t('decidiq', 'Everyone'),
