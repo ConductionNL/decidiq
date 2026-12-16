@@ -43,7 +43,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Event\ApprovalRouteConcludedEvent;
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -54,7 +54,7 @@ use Throwable;
  *
  * @spec openspec/specs/parafering-route-runtime/spec.md
  */
-class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnouncerInterface {
+class ApprovalRouteConclusionAnnouncer implements ApprovalConclusionAnnouncerInterface {
 
 	/**
 	 * Constructor.

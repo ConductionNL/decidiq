@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
@@ -43,11 +43,11 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param GoverningDocumentConsolidationServiceInterface $consolidation The version rules.
+	 * @param GoverningDocumentConsolidatorInterface $consolidation The version rules.
 	 * @param LoggerInterface                                $logger        The log.
 	 */
 	public function __construct(
-		private readonly GoverningDocumentConsolidationServiceInterface $consolidation,
+		private readonly GoverningDocumentConsolidatorInterface $consolidation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

@@ -41,7 +41,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationAuthorizationGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  *   declaring this rule on the schema would narrow every read of the object.
  * - the event path needs a third answer (could not tell) that a schema block folds into a refusal.
  */
-class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationAuthorizationGuardInterface {
+class DecisionIntegrationAuthorizationGuard implements DecisionIntegrationGuardInterface {
 
 	/**
 	 * The caller may NOT read this Decision's outcome envelope.

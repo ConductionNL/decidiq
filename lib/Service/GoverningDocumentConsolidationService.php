@@ -24,7 +24,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -44,7 +44,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
-class GoverningDocumentConsolidationService implements GoverningDocumentConsolidationServiceInterface {
+class GoverningDocumentConsolidationService implements GoverningDocumentConsolidatorInterface {
 
 	/**
 	 * The document schema.

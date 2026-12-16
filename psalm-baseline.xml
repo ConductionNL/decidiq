@@ -270,7 +270,7 @@
       <code><![CDATA[array<string, mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Kernel/Contracts/GoverningDocumentConsolidationServiceInterface.php">
+  <file src="lib/Kernel/Contracts/GoverningDocumentConsolidatorInterface.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[bool]]></code>
     </PossiblyUnusedReturnValue>

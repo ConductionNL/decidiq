@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -43,7 +43,7 @@ class GoverningDocumentCurrentDateListenerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectOrAnotherEventRecordsNothing(): void {
-		$consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 		$consolidation->expects(self::never())->method('recordCurrentEffectiveDate');
 		$listener = new GoverningDocumentCurrentDateListener($consolidation, new NullLogger());
 

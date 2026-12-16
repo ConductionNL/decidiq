@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of NotificationPreferenceRequestValidator
+ * Contract of ParticipantToPersonMembershipResolver
  *
- * The public surface of NotificationPreferenceRequestValidator that other components call, so they depend
+ * The public surface of ParticipantToPersonMembershipResolver that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Kernel\Contracts;
 
 /**
- * Contract of NotificationPreferenceRequestValidator.
+ * Contract of ParticipantToPersonMembershipResolver.
  *
  * @category Kernel
  * @package  OCA\Decidiq\Kernel\Contracts
@@ -35,16 +35,22 @@ namespace OCA\Decidiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface NotificationPreferenceRequestValidatorInterface {
+interface ParticipantMembershipResolverInterface {
 
 	/**
-	 * Collect every accepted field into $changes, stopping at the first error.
+	 * Resolve a Participant UUID to its Person+Membership pair, matching or
+	 * creating as needed (Decision 1, steps 1-3).
 	 *
-	 * @param array<string, mixed> $changes Accumulated validated changes (by reference)
+	 * Returns null only when the Participant itself cannot be loaded (unknown
+	 * id, or OpenRegister unavailable) — every other outcome (matched or
+	 * newly created) succeeds by design, since the resolver never merges two
+	 * different people and always has a safe "create" fallback.
 	 *
-	 * @return string|null The first error message, or null when the payload is valid
+	 * @param string $participantId UUID of the Participant to resolve
 	 *
-	 * @spec openspec/specs/user-settings/spec.md
+	 * @return array{person: string, membership: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
 	 */
-	public function collect(array &$changes): ?string;
+	public function resolve(string $participantId): ?array;
 }//end interface

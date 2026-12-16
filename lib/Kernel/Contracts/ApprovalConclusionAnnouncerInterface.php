@@ -35,7 +35,7 @@ namespace OCA\Decidiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface ApprovalRouteConclusionAnnouncerInterface {
+interface ApprovalConclusionAnnouncerInterface {
 
 	/**
 	 * Announce the conclusion of an approval route that ran as a flow, when its run ended.
