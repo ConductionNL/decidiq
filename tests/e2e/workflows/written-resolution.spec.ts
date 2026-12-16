@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  * @e2e voting-written-resolution/requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure/the-auditor-reads-the-record
  * @e2e voting-written-resolution/requirement-req-wrs-006-entitled-members-are-told-when-a-written-round-opens/the-notification-reaches-the-board
  */
+
 import type { Browser, Page } from '@playwright/test'
 import type { Actor } from '../support/api-actors.ts'
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * @e2e openspec/specs/citizen-participation/spec.md#opencatalogi-absent-degrades-gracefully
  * @e2e openspec/specs/citizen-participation/spec.md#admin-sets-instance-defaults
  */
+
 import type { Page } from '@playwright/test'
 import type { SeedLedger } from './governance-fixture.ts'
 

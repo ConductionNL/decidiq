@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * @spec openspec/changes/model-debt-cleanup-code/specs/admin-settings/spec.md
  */
+
 import { describe, expect, it, vi } from 'vitest'
 
 // useRelationStore.js's module-level import of src/store/store.js pulls in

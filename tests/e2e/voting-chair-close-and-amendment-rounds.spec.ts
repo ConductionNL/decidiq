@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * @spec openspec/specs/voting-round-management/spec.md
  */
+
 import type { APIRequestContext, Browser, Playwright } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

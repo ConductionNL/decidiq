@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * @e2e openspec/specs/meeting-detail-view/spec.md#a-member-opens-a-convened-meeting
  * @e2e openspec/specs/meeting-detail-view/spec.md#the-chair-opens-a-convened-meeting
  */
+
 import type {
 	APIRequestContext,
 	Browser,

@@ -1,4 +1,4 @@
-/**
+/*!
  * dashboardData — centralised OpenRegister fetch helpers for the v2
  * dashboard widgets (Decision 3).
  *

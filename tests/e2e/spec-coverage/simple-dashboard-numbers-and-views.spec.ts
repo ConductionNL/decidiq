@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  * @e2e openspec/specs/dashboard/spec.md#open-commitments
  * @e2e openspec/specs/dashboard/spec.md#the-views-of-the-proposals-list
  */
+
 import type { APIRequestContext, Page, PlaywrightWorkerArgs } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
