@@ -130,6 +130,7 @@ class MeetingCommandService implements MeetingCommandServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-requested-event/spec.md
 	 */
+	#[\Override]
 	public function upsert(array $subject, array $meeting): array {
 		$subject = self::subjectOf(subject: $subject);
 		$fields = self::fieldsOf(meeting: $meeting);

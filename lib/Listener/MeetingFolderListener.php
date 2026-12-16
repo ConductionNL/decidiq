@@ -72,6 +72,7 @@ class MeetingFolderListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
 			return;

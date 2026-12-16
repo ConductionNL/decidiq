@@ -84,6 +84,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
+	#[\Override]
 	public function forCaller(string $motionId, string $uid): ?array {
 		$motion = $this->load(motionId: $motionId);
 		if ($motion === null) {
@@ -112,6 +113,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
+	#[\Override]
 	public function mayWithdraw(string $motionId, string $uid): bool {
 		$stages = $this->forCaller(motionId: $motionId, uid: $uid);
 		if ($stages === null) {

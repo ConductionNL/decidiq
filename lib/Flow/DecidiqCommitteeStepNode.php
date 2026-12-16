@@ -104,6 +104,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -115,6 +116,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Committee step');
 	}//end getDisplayName()
@@ -126,6 +128,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Put the item on the committee\'s next meeting, and pause the flow until the committee has decided.');
 	}//end getDescription()
@@ -137,6 +140,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'account-group';
 	}//end getIcon()
@@ -150,6 +154,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -161,6 +166,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 	}//end configKeys()
@@ -176,6 +182,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (CommitteeMeetingAgenda::refOf(value: ($config['committeeBody'] ?? null)) === '') {
 			throw new UnexpectedValueException($this->l10n->t('Name the committee whose meeting decides this step.'));
@@ -198,6 +205,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$this->validateConfig(config: $config);

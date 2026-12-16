@@ -129,6 +129,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
+	#[\Override]
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
 			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
@@ -337,6 +338,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
 		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));

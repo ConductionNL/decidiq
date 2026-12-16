@@ -261,6 +261,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[\Override]
 	public function addCoauthor(
 		string $motionId,
 		string $personId,
@@ -302,6 +303,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[\Override]
 	public function removeCoauthor(
 		string $motionId,
 		string $personId,
@@ -345,6 +347,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[\Override]
 	public function updateMotionText(
 		string $motionId,
 		string $newText,
@@ -557,6 +560,7 @@ class MotionCoauthorService implements MotionCoauthorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-9.2
 	 */
+	#[\Override]
 	public function getHistory(string $motionId, ?string $callerUid = null): array {
 		$motion = $this->accessibleMotion(motionId: $motionId, callerUid: $callerUid);
 		return ($motion['versionHistory'] ?? []);

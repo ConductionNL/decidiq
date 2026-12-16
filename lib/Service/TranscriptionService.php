@@ -116,6 +116,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
@@ -152,6 +153,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function listSources(string $meetingId): array {
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 		return $this->sourceResolver->listSources(meeting: $meeting);
@@ -178,6 +180,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function attach(
 		string $meetingId,
 		string $sourceType,
@@ -235,6 +238,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function submit(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
@@ -269,6 +273,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
@@ -357,6 +362,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function align(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 		$meetingId = $this->repository->resolveMeetingId(transcript: $transcript);
@@ -408,6 +414,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function setRetentionPolicy(string $bodyId, string $policy, int $days): void {
 		$this->repository->saveRetentionPolicy(bodyId: $bodyId, policy: $policy, days: $days);
 

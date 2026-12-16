@@ -77,6 +77,7 @@ class PublicationDigestJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->digest->run(now: $this->time->getTime());

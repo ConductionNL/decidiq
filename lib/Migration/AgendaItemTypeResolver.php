@@ -80,6 +80,7 @@ class AgendaItemTypeResolver {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[\Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 

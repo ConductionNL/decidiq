@@ -95,6 +95,7 @@ class DecisionStateRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionStateRequestedEvent === false) {
 			return;

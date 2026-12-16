@@ -76,6 +76,7 @@ class DecisionListService implements DecisionListServiceInterface {
 	 *
 	 * @return array{name:string,path:string,format:string,content:string,note?:string}
 	 */
+	#[\Override]
 	public function render(string $meetingId, array $minutes): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$html    = $this->html(meeting: $meeting, decisions: $this->decisions(meetingId: $meetingId), minutes: $minutes);

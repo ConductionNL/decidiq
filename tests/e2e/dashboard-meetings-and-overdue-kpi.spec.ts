@@ -126,7 +126,7 @@ async function kpi(page: Page, testId: string): Promise<Locator> {
 async function shown(block: Locator): Promise<number> {
 	const value = block.locator('.cn-stats-block__count-value')
 	await expect(value).toBeVisible({ timeout: 30_000 })
-	await block.page().waitForLoadState('networkidle')
+	await block.page().waitForLoadState('domcontentloaded')
 	return Number((await value.textContent())?.trim())
 }
 

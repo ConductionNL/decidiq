@@ -103,6 +103,7 @@ class CaseExchangeRecords implements CaseExchangeRecordsInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[\Override]
 	public function find(string $recordId): array {
 		$entity = $this->objectService->find(
 			id: $recordId,

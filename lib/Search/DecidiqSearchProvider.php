@@ -103,6 +103,7 @@ class DecidiqSearchProvider implements IProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return AppIdentity::APP_ID;
 	}//end getId()
@@ -114,6 +115,7 @@ class DecidiqSearchProvider implements IProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Decidiq governance');
 	}//end getName()
@@ -132,6 +134,7 @@ class DecidiqSearchProvider implements IProvider {
 	 * the OCP\Search\IProvider::getOrder() signature; ordering depends only on the
 	 * route name, so the parameter cannot be removed.
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		if (str_starts_with($route, AppIdentity::APP_ID . '.') === true) {
 			return -1;
@@ -166,6 +169,7 @@ class DecidiqSearchProvider implements IProvider {
 	 * breaking the interface contract — it is not hidden coupling that a seam
 	 * could remove. Verified against nextcloud lib/public/Search/SearchResult.php.
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
 		if ($term === '') {

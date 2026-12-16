@@ -156,6 +156,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
+	#[\Override]
 	public function availableActionsFor(string $meetingId, string $userId): ?array {
 		$context = $this->stageContext(meetingId: $meetingId, userId: $userId);
 		if ($context === null) {
@@ -266,6 +267,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @return array{success: bool, meeting: array|null, message: string}
 	 */
+	#[\Override]
 	public function transition(string $meetingId, string $action, ?string $currentUserId = null): array {
 		if (isset(self::TRANSITIONS[$action]) === false) {
 			return $this->refusal(message: 'Unknown action. Valid actions: ' . implode(', ', array_keys(self::TRANSITIONS)) . '.');

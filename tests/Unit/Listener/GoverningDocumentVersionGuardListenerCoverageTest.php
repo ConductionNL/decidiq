@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Listener\GoverningDocumentVersionGuardListener;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -49,7 +50,7 @@ class GoverningDocumentVersionGuardListenerCoverageTest extends TestCase {
 		$consolidation->expects(self::never())->method('assertAcceptable');
 		$listener = new GoverningDocumentVersionGuardListener($consolidation, $this->createMock(LoggerInterface::class));
 
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 		$listener->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());

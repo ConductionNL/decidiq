@@ -100,7 +100,6 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 		$store = $this->createMock(originalClassName: RegisterObjectStore::class);
 		$store->method('findSubject')->willReturnCallback(static fn (string $uuid): array => ['id' => $uuid]);
 		$store->expects($this->never())->method('save');
-		$store->expects($this->never())->method('createInState');
 		$store->expects($this->once())->method('patch')->with('decision', $this->anything(), 'd-1')->willReturn([]);
 
 		$starter    = $this->starter(store: $store);

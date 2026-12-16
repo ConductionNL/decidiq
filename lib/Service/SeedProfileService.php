@@ -154,6 +154,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -178,6 +179,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
+	#[\Override]
 	public function isKnown(string $profileId): bool {
 		if ($profileId === self::GENERATED_PROFILE) {
 			return $this->demoData->isAvailable();
@@ -212,6 +214,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
+	#[\Override]
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
 			$imported = $this->demoData->install();

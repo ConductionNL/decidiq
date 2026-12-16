@@ -48,25 +48,27 @@
 declare(strict_types=1);
 
 namespace Doctrine\DBAL {
+	// Values as in doctrine/dbal 3.x, the line Nextcloud ships.
 	if (class_exists(\Doctrine\DBAL\ParameterType::class) === false) {
 		class ParameterType {
 			public const NULL = 0;
 			public const INTEGER = 1;
 			public const STRING = 2;
-			public const BINARY = 3;
+			public const LARGE_OBJECT = 3;
 			public const BOOLEAN = 5;
-			public const LARGE_OBJECT = 6;
+			public const BINARY = 16;
+			public const ASCII = 17;
 		}
 	}
 
 	if (class_exists(\Doctrine\DBAL\ArrayParameterType::class) === false) {
 		class ArrayParameterType {
-			public const STRING = 101;
-			public const INTEGER = 102;
-			public const ASCII = 103;
+			public const INTEGER = 101;
+			public const STRING = 102;
+			public const ASCII = 117;
+			public const BINARY = 116;
 		}
 	}
-
 }
 
 // NOTHING ELSE IS STUBBED, AND THAT IS THE POINT — see the note above.

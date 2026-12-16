@@ -100,6 +100,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-003-a-paper-of-a-non-public-item-is-not-public
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-004-an-imposed-confidentiality-restriction-closes-the-item
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);

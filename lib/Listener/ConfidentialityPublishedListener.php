@@ -96,6 +96,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->onUpdate(event: $event);

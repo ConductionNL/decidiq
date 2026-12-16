@@ -67,6 +67,7 @@ class MeetingRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/meeting-requested-event/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof MeetingRequestedEvent === false) {
 			return;

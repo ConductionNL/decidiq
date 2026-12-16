@@ -155,6 +155,7 @@ class VotingBehaviourService implements VotingBehaviourServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getStats(string $participantId, string $governanceBodyId): array {
 		$closedRounds = $this->closedRoundsForBody(governanceBodyId: $governanceBodyId);
 		$totalRounds = count($closedRounds);

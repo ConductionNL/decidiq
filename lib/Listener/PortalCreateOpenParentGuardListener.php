@@ -177,6 +177,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;

@@ -13,7 +13,7 @@
  * own add form, and it is stored as reported (gemeld) for that member and
  * body.
  *
- * @spec openspec/specs/interests-and-integrity/spec.md#requirement-req-int-001-nevenfunctie-and-geschenk-schemas
+ * @spec openspec/specs/interests-and-integrity/spec.md#requirement-req-int-001-nevenfunctie-schema-on-openregister
  */
 
 import type { Page } from '@playwright/test'

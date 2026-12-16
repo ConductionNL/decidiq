@@ -128,6 +128,7 @@ class MultilingualReconciliationService implements MultilingualReconcilerInterfa
 	 *
 	 * @return array{success: bool, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[\Override]
 	public function queue(string $minutesId, string $sourceLocale, array $targetLocales): array {
 		$request = ['minutesId' => $minutesId, 'sourceLocale' => strtolower($sourceLocale), 'targetLocales' => $targetLocales];
 		$plan = $this->queueTargets(request: $request);
@@ -308,6 +309,7 @@ class MultilingualReconciliationService implements MultilingualReconcilerInterfa
 	 *
 	 * @return array{success: bool, summary: array<string, int>, entries: array<int, array<string, mixed>>, message: string}
 	 */
+	#[\Override]
 	public function status(int $limit = 50): array {
 		if ($limit <= 0) {
 			$limit = 50;
@@ -321,7 +323,12 @@ class MultilingualReconciliationService implements MultilingualReconcilerInterfa
 			return ['success' => false, 'summary' => [], 'entries' => [], 'message' => $this->translate(text: 'The translation queue could not be loaded.')];
 		}
 
-		return ['success' => true, 'summary' => $this->statusSummary(rows: $rows), 'entries' => $rows, 'message' => $this->translate(text: 'Translation queue loaded.')];
+		return [
+			'success' => true,
+			'summary' => $this->statusSummary(rows: $rows),
+			'entries' => $rows,
+			'message' => $this->translate(text: 'Translation queue loaded.'),
+		];
 
 	}//end status()
 
@@ -359,6 +366,7 @@ class MultilingualReconciliationService implements MultilingualReconcilerInterfa
 	 *
 	 * @return array{success: bool, processed: int, completed: int, failed: int, message: string}
 	 */
+	#[\Override]
 	public function processQueue(int $maxEntries = 10): array {
 		if ($maxEntries <= 0) {
 			$maxEntries = 10;

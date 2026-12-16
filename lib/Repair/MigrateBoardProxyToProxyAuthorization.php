@@ -120,6 +120,7 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate board-proxy rows into proxy-authorization objects';
 	}//end getName()
@@ -133,6 +134,7 @@ class MigrateBoardProxyToProxyAuthorization implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairmigrateboardproxytoproxyauthorization
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$sourceRows = $this->objectService->findAll(

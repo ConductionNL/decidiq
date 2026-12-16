@@ -149,6 +149,7 @@ class RegisterDecisionsLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-008-the-decidesk-decisions-leaf-is-declared-on-both-layers
 	 */
+	#[\Override]
 	protected function descriptor(array $optional): LeafDescriptor {
 		// The optional half is UNPACKED FIRST into the rendering value object,
 		// and every agreed field stays a written-out named argument, for two

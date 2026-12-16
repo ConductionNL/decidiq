@@ -75,6 +75,7 @@ class DecisionDecidingBodyListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->fillOn(event: $event, entity: $event->getObject());

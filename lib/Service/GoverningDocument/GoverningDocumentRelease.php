@@ -128,6 +128,7 @@ class GoverningDocumentRelease implements GoverningDocumentReleaseInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md#requirement-req-dwp-006-a-document-takes-effect-on-a-date-it-was-given
 	 */
+	#[\Override]
 	public function sweep(?DateTimeImmutable $now=null): array {
 		$today  = ($now ?? $this->time->getDateTime())->format('Y-m-d');
 		$result = ['released' => [], 'overdue' => [], 'failed' => []];

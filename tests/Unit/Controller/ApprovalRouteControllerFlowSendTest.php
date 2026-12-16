@@ -65,8 +65,12 @@ class ApprovalRouteControllerFlowSendTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
+		// The server's IUser::getUID() declares no return type, so an unconfigured
+		// mock answers null there and requester() throws a TypeError; name the user.
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session->method('getUser')->willReturn($user);
 
 		$this->engine = $this->createMock(ApprovalRouteServiceInterface::class);
 		$this->flows  = $this->createMock(ApprovalRouteFlowStarter::class);

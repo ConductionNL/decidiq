@@ -186,6 +186,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isOpenRegisterAvailable(): bool {
 		return $this->appManager->isEnabledForAnyone('openregister');
 	}//end isOpenRegisterAvailable()
@@ -207,6 +208,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[\Override]
 	public function getSettings(): array {
 		$settings = $this->storedSettings();
 		$user = $this->userSession->getUser();
@@ -261,6 +263,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated settings
 	 */
+	#[\Override]
 	public function updateSettings(array $data): array {
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
@@ -284,6 +287,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
+	#[\Override]
 	public function loadConfiguration(): array {
 		return $this->importConfiguration(force: false);
 	}//end loadConfiguration()
@@ -301,6 +305,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed> Result with success flag, message, and version.
 	 */
+	#[\Override]
 	public function reloadConfiguration(): array {
 		return $this->importConfiguration(force: true);
 	}//end reloadConfiguration()
@@ -362,6 +367,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string, list<string>> Role => group ids, every role present.
 	 */
+	#[\Override]
 	public function roleGroupMapping(): array {
 		return $this->roleMapping->decode(
 			json: $this->appConfig->getValueString(AppIdentity::APP_ID, RoleGroupMapping::CONFIG_KEY, '')
@@ -376,6 +382,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[\Override]
 	public function mergedRegisterConfig(): array {
 		[$configData, $failure] = $this->readBaseRegisterConfig();
 		if ($failure !== null) {

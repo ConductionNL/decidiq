@@ -139,6 +139,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
 		$body = $this->validBody(body: $body);
 
@@ -364,6 +365,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function approveReaction(string $reactionId, ?string $reason = null): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
@@ -464,6 +466,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {

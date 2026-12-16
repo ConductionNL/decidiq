@@ -60,6 +60,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
+	#[\Override]
 	public function shardTables(): array {
 		try {
 			$stmt = $this->db->prepare(
@@ -87,6 +88,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
+	#[\Override]
 	public function columnsOf(string $table): array {
 		try {
 			$stmt = $this->db->prepare(
@@ -117,6 +119,7 @@ class DbValueMigrationGateway implements ValueMigrationGateway {
 	 * @spec exclude Database adapter for the Dutch-to-English vocabulary
 	 *  migration; no canonical spec covers it and it holds no business rule.
 	 */
+	#[\Override]
 	public function rewrite(string $table, string $column, string $old, string $new): int {
 		$provider = $this->db->getDatabaseProvider();
 		$quote = fn (string $identifier): string => $this->quoter->quote(provider: $provider, identifier: $identifier);

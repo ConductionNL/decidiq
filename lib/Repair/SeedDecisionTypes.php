@@ -63,6 +63,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the decidiq decision-type vocabulary into app config';
 	}//end getName()
@@ -76,6 +77,7 @@ class SeedDecisionTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$existing = $this->appConfig->getValueArray(
 			AppIdentity::APP_ID,

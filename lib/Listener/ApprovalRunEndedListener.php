@@ -61,6 +61,7 @@ class ApprovalRunEndedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getRunUuid') === false) {
 			return;

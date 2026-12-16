@@ -26,8 +26,6 @@ use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -65,48 +63,6 @@ class RegisterObjectStoreTest extends TestCase {
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
-
-	/**
-	 * An object starting in a later state is created in the initial state and
-	 * then patched along the edge.
-	 *
-	 * @return void
-	 */
-	public function testCreateInALaterStateSavesInitialThenPatches(): void {
-		$this->objects->expects($this->once())->method('saveObject')->with(
-			['title' => 'Route', 'status' => 'pending'],
-			$this->callback(static fn (ObjectSaveOptions $o): bool => $o->target->register === 'decidiq' && $o->target->schema === 'approval-route' && $o->uuid === null)
-		)->willReturn($this->entity(data: ['id' => 'r-1', 'status' => 'pending']));
-		$this->objects->expects($this->once())->method('patchObject')->with(
-			$this->callback(static fn (ObjectPatch $p): bool => $p->objectId === 'r-1' && $p->data === ['status' => 'active'] && $p->target->schema === 'approval-route')
-		)->willReturn($this->entity(data: ['id' => 'r-1', 'status' => 'active']));
-
-		self::assertSame(
-			expected: ['id' => 'r-1', 'status' => 'active'],
-			actual: $this->store->createInState(schema: 'approval-route', object: ['title' => 'Route', 'status' => 'active'], initial: 'pending')
-		);
-	}//end testCreateInALaterStateSavesInitialThenPatches()
-
-	/**
-	 * An object starting in the initial state, or naming none, is saved once.
-	 *
-	 * @return void
-	 */
-	public function testCreateInTheInitialStateSavesOnce(): void {
-		$this->objects->expects($this->exactly(2))->method('saveObject')->willReturnCallback(
-			fn (array $object): ObjectEntityInterface => $this->entity(data: ['id' => 'r-2'] + $object)
-		);
-		$this->objects->expects($this->never())->method('patchObject');
-
-		self::assertSame(
-			expected: ['id' => 'r-2', 'status' => 'pending'],
-			actual: $this->store->createInState(schema: 'approval-route', object: ['status' => 'pending'], initial: 'pending')
-		);
-		self::assertSame(
-			expected: ['id' => 'r-2', 'title' => 'x', 'status' => 'pending'],
-			actual: $this->store->createInState(schema: 'approval-route', object: ['title' => 'x'], initial: 'pending')
-		);
-	}//end testCreateInTheInitialStateSavesOnce()
 
 	/**
 	 * A blank uuid reads nothing.

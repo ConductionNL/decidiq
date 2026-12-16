@@ -125,6 +125,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
 	 */
+	#[\Override]
 	public function open(string $motionId): array {
 		$motion = $this->motion(motionId: $motionId);
 
@@ -164,6 +165,7 @@ class CitizenAdviceService implements CitizenAdviceServiceInterface {
 	 *
 	 * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-003-the-advisory-result-shows-apart-from-the-councils-vote
 	 */
+	#[\Override]
 	public function close(string $motionId): array {
 		$motion = $this->motion(motionId: $motionId);
 		if ($this->status(motion: $motion) !== self::STATUS_OPEN) {

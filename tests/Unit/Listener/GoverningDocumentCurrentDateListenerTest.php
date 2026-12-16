@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * @covers \OCA\Decidiq\Listener\GoverningDocumentCurrentDateListener
@@ -103,6 +104,7 @@ class GoverningDocumentCurrentDateListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, GoverningDocumentCurrentDateListener::class], $subscribed);
 		self::assertContains([ObjectUpdatedEvent::class, GoverningDocumentCurrentDateListener::class], $subscribed);

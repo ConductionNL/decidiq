@@ -1,180 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.15.0@2da2040e23d8b54e61be22618bd53517b6bd43df">
-  <file src="lib/Activity/DecidiqProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function parse($language, IEvent $event, ?IEvent $previousEvent = null) {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Activity/GovernanceFilter.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function allowedApps() {]]></code>
-      <code><![CDATA[public function filterTypes(array $types) {]]></code>
-      <code><![CDATA[public function getIcon() {]]></code>
-      <code><![CDATA[public function getIdentifier() {]]></code>
-      <code><![CDATA[public function getName() {]]></code>
-      <code><![CDATA[public function getPriority() {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Activity/GovernanceSetting.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getGroupIdentifier() {]]></code>
-      <code><![CDATA[public function getGroupName() {]]></code>
-      <code><![CDATA[public function getIdentifier() {]]></code>
-      <code><![CDATA[public function getName() {]]></code>
-      <code><![CDATA[public function getPriority() {]]></code>
-      <code><![CDATA[public function isDefaultEnabledNotification() {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/AppInfo/Application.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function boot(IBootContext $context): void {]]></code>
-      <code><![CDATA[public function register(IRegistrationContext $context): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ApprovalStageLapseJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/BoardBookCompileJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ConfidentialityLiftByJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ConnectionReportJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ConsultationAutoCloseJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ConvertPaperToPdfJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/BackgroundJob/DocumentAccessibilityScanJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </PossiblyUnusedReturnValue>
     <RedundantCast>
       <code><![CDATA[(array)($meeting?->getObject() ?? [])]]></code>
     </RedundantCast>
-  </file>
-  <file src="lib/BackgroundJob/DocumentEmbargoReleaseJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ExportBundleNoticeJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/FullExportJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/GoverningDocumentReleaseJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/MailReplyHandler.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/MeetingReminderJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/PublicationDigestJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/SendMeetingFileJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run($argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/SignedCopyCollectorJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/ThemeRefreshJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/TranscriptRetentionJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/TranscriptionJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/TranslationQueueJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/VotingDeadlineReminderJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/WatermarkCacheSweepJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BackgroundJob/WrittenResolutionDeadlineJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Command/ApprovalRoutesLegacyCommand.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function configure(): void {]]></code>
-      <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Command/ImportFormResponses.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function configure(): void {]]></code>
-      <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Command/ImportOriCommand.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function configure(): void {]]></code>
-      <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Command/MigrateActionItems.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function configure(): void {]]></code>
-      <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Controller/AccessibilityController.php">
     <RedundantCast>
@@ -215,45 +47,10 @@
       <code><![CDATA[$type]]></code>
     </PossiblyUnusedProperty>
   </file>
-  <file src="lib/Dashboard/DecidiqDashboardWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getIconClass(): string {]]></code>
-      <code><![CDATA[public function getIconUrl(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-      <code><![CDATA[public function getUrl(): ?string {]]></code>
-      <code><![CDATA[public function getWidgetButtons(string $userId): array {]]></code>
-      <code><![CDATA[public function load(): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Exception/PlannedAgendaReportException.php">
     <RedundantCast>
       <code><![CDATA[(int) $this->getCode()]]></code>
     </RedundantCast>
-  </file>
-  <file src="lib/Flow/DecidiqFlowNodeListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Flow/DecidiqRequestDecisionNode.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function configKeys(): array {]]></code>
-      <code><![CDATA[public function execute(FlowNodeCall $call): array {]]></code>
-      <code><![CDATA[public function getDescription(): string {]]></code>
-      <code><![CDATA[public function getDisplayName(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function isAvailableForScope(int $scope): bool {]]></code>
-      <code><![CDATA[public function validateConfig(array $config): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Kernel/Contracts/ApprovalRouteServiceInterface.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Kernel/Contracts/AuditLogServiceInterface.php">
     <PossiblyUnusedReturnValue>
@@ -290,332 +87,40 @@
       <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
   </file>
-  <file src="lib/Lifecycle/DecisionTransitionGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getAvailableActions(string $currentLifecycle, string $domain = 'operations', ?array $policyOverride = null): array {]]></code>
-      <code><![CDATA[public function getKnownActions(): array {]]></code>
-      <code><![CDATA[public function getMissingTerminalFields(array $decision): array {]]></code>
-      <code><![CDATA[public function isEnactAllowed(array $decision): bool {]]></code>
-      <code><![CDATA[public function isQuorumRequired(string $domain, ?array $policyOverride = null): bool {]]></code>
-      <code><![CDATA[public function isTerminalOutcomeState(string $lifecycle): bool {]]></code>
-      <code><![CDATA[public function isTransitionAllowed(string $domain, string $fromState, string $toState, ?array $policyOverride = null): bool {]]></code>
-      <code><![CDATA[public function isVotingOpenAllowed(array $meeting): bool {]]></code>
-      <code><![CDATA[public function isWithdrawable(string $lifecycle): bool {]]></code>
-      <code><![CDATA[public function requiresChairAuthorization(string $domain, string $from, string $to, ?array $policyOverride = null): bool {]]></code>
-      <code><![CDATA[public function resolveTransition(string $action): ?array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/MeetingTransitionGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isOpenAllowed(array $meeting): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/ProcessTemplatePolicyResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function resolve(?array $template): ?array {]]></code>
-      <code><![CDATA[public function resolveVotingRule(?array $template): ?array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Lifecycle/UrgencyTriggerGuard.php">
     <UnusedProperty>
       <code><![CDATA[$participants]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Listener/AbstractRenderLeafListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/AgendaItemChangeListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/AgendaItemConfidentialityListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ApprovalActionRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ApprovalBasisChangeListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ApprovalRouteRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ApprovalRouteSavedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ApprovalTaskDecisionListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ChecklistSaveListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/CommitteeStepAgendaListener.php">
-    <InvalidCast>
-      <code><![CDATA[$entity->getUuid()]]></code>
-    </InvalidCast>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-    <TypeDoesNotContainType>
-      <code><![CDATA[isset($row['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
-    </TypeDoesNotContainType>
-  </file>
-  <file src="lib/Listener/ConfidentialityLapseListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ConfidentialityPublishedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ConfidentialityTermGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DecisionAgendaClearanceGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DecisionCompetenceGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/DecisionDecidingBodyListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
     <RedundantCast>
       <code><![CDATA[(array)$meeting->getObject()]]></code>
     </RedundantCast>
   </file>
   <file src="lib/Listener/DecisionRemedyStampListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
     <RedundantCast>
       <code><![CDATA[(array)$found->getObject()]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Listener/DecisionRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DecisionRiskScoreListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DecisionStateRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DecisionTermListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DeclaredGiftThresholdListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DocumentScanOnUploadListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/DocumentTypeFieldsGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/FlowDecisionConcludedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/GoalProgressRefreshListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/GovernanceBodyRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/GovernanceBodyStateRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/GovernanceRoleProjectionListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/GoverningDocumentCurrentDateListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/GoverningDocumentVersionGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
     <RedundantCast>
       <code><![CDATA[(string) reset($slugs)]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Listener/ImplementationUpdateListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/LiftAfterRatificationGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/MeetingDefaultsListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/MeetingFolderListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/MeetingRequestedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/MinutesApprovedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/OfficePaperAddedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/OndermandaatGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/PaperSummaryTaskListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/ParallelSessionListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/PlannedAgendaItemRulesGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/PlannedAgendaTrackGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/PlanningCycleCreatedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/PortalCreateOpenParentGuardListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
     <TypeDoesNotContainType>
       <code><![CDATA[method_exists($entity, 'getObject') === true]]></code>
     </TypeDoesNotContainType>
   </file>
-  <file src="lib/Listener/RatificationPlacedReportListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/RatificationPlacementListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
     <TypeDoesNotContainType>
       <code><![CDATA[isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
     </TypeDoesNotContainType>
-  </file>
-  <file src="lib/Listener/RegisterApprovalChainLeafListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function descriptor(array $optional): LeafDescriptor {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/RegisterDecisionsLeafListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function descriptor(array $optional): LeafDescriptor {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Listener/Registrar/ObjectListenerRegistrar.php">
     <TypeDoesNotContainType>
       <code><![CDATA[class_exists($subscription) === true]]></code>
     </TypeDoesNotContainType>
-  </file>
-  <file src="lib/Listener/RoomSystemFeedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/RoomSystemMessageListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/StepThresholdChangeListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/SubmissionDeadlineListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Listener/TechnicalQuestionListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Listener/UrgencyFieldGuardListener.php">
     <InvalidReturnStatement>
@@ -624,9 +129,6 @@
     <InvalidReturnType>
       <code><![CDATA[array{0: object, 1: array<string, mixed>}]]></code>
     </InvalidReturnType>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Mcp/McpArgumentValidator.php">
     <UnusedMethod>
@@ -647,7 +149,6 @@
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$formatter]]></code>
-      <code><![CDATA[$groupManager]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$participantResolver]]></code>
@@ -668,187 +169,8 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Middleware/ApiContractMiddleware.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function afterController($controller, $methodName, Response $response): Response {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Middleware/Support/ApiPathAliases.php">
-    <UnusedMethod>
-      <code><![CDATA[key]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Migration/AgendaItemTypeResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MarkLegacyApprovalRoutes.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateActionItemsToDeckLeaf.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateCommentsToTalkLeaf.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateCommitments.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateConfidentialityRecords.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateConsultationsToOneSchema.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateDocumentsToAgendaItems.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateEmailLinksToRegistry.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateIntegrityDisclosures.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateKascommissieToAuditStatement.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateLegacyTemplatesToDecisionTemplate.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateMemberOnboarding.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateParticipationsToCompositions.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigratePlanningCycles.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigratePostsToPositions.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateQuestionsToAgendaItems.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateRegulationsToGoverningDocuments.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateTermRulesToPositionTypes.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateTheLastTwoDutchNames.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/MigrateVveToBodyConfiguration.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/ProjectGovernanceRoleScopes.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/RenameStepTypes.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function migrationLogger(): LoggerInterface {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/RepairApprovalActionStates.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Migration/RepairDecisionStageLabels.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Notification/Notifier.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getID(): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function prepare(INotification $notification, string $languageCode): INotification {]]></code>
-    </MissingOverrideAttribute>
+    <UnusedMethod/>
   </file>
   <file src="lib/Portal/PortalContributionProvider.php">
     <UnusedProperty>
@@ -856,127 +178,12 @@
       <code><![CDATA[$votingRecords]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Repair/DbValueMigrationGateway.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function columnsOf(string $table): array {]]></code>
-      <code><![CDATA[public function rewrite(string $table, string $column, string $old, string $new): int {]]></code>
-      <code><![CDATA[public function shardTables(): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Repair/FillDecisionDecidingBody.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
     <RedundantCast>
       <code><![CDATA[(array)$meeting->getObject()]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Repair/FillMeetingArchivalDossier.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/InitializeSettings.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateAdminGroup.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateAppConfigKeys.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateBoardProxyToProxyAuthorization.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateGovernanceGroupNames.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateRegisterSlug.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateSchemaApplicationId.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MigrateUserPreferences.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/MoveAgendaItemStatusToPhase.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/RenameDutchDecidiqValues.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/RenameDutchVocabularyColumns.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/RepointConflictOfInterestBoardMember.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Repair/SeedDecisionTypes.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function run(IOutput $output): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Search/DecidiqSearchProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function getOrder(string $route, array $routeParameters): ?int {]]></code>
-      <code><![CDATA[public function search(IUser $user, ISearchQuery $query): SearchResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Sections/SettingsSection.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getID(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function getPriority(): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/ALVMinutesService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function distribute(string $minutesId): int {]]></code>
-      <code><![CDATA[public function generateALVDraft(string $minutesId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[agendaText]]></code>
       <code><![CDATA[alvReplacements]]></code>
@@ -999,9 +206,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ActionItemAnalyticsService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getMyItems(string $nextcloudUid): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[emptyGroups]]></code>
       <code><![CDATA[groupedItemsOf]]></code>
@@ -1024,20 +228,6 @@
       <code><![CDATA[$container]]></code>
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/ActionItemMigrationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function migrateUser(string $userId): array {]]></code>
-      <code><![CDATA[public function pendingOwners(): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ActionItemWriter.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function create(array $item): ?array {]]></code>
-      <code><![CDATA[public function delete(string $uid): bool {]]></code>
-      <code><![CDATA[public function findByField(string $field, string $value): ?array {]]></code>
-      <code><![CDATA[public function update(string $uid, array $changes): ?array {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/AdmissibilityTrail.php">
     <UnusedProperty>
@@ -1067,11 +257,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/AgendaAuthorizationGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function requireChairOrAdmin(string $meetingId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireUser(): ?JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$groupManager]]></code>
       <code><![CDATA[$objectService]]></code>
@@ -1080,16 +265,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/AgendaService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function advanceBobPhase(string $agendaItemId): void {]]></code>
-      <code><![CDATA[public function isSuppressingItemNotices(): bool {]]></code>
-      <code><![CDATA[public function notifyAgendaChanged(string $meetingId): void {]]></code>
-      <code><![CDATA[public function processHamerstukken(string $meetingId): int {]]></code>
-      <code><![CDATA[public function publishAgenda(string $meetingId, ?string $noticeReason=null, array $accessibility=[]): void {]]></code>
-      <code><![CDATA[public function reorderItems(string $meetingId, array $orderedIds): void {]]></code>
-      <code><![CDATA[public function reviseAgenda(string $meetingId): void {]]></code>
-      <code><![CDATA[public function setFormality(string $meetingId, string $itemId, bool $isFormality): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[adoptFormalities]]></code>
       <code><![CDATA[announcePublication]]></code>
@@ -1164,72 +339,12 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ApprovalActionStateRepair.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function repair(): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ApprovalRouteAdvancer.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<int, string>]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/ApprovalRouteCommandService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function holdRoute(]]></code>
-      <code><![CDATA[public function recordAction(array $action): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ApprovalRouteConclusionAnnouncer.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function announceIfConcluded(string $subject, string $correlationId = ''): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/ApprovalRouteFlowCompiler.php">
     <RedundantFunctionCall>
       <code><![CDATA[array_values]]></code>
     </RedundantFunctionCall>
   </file>
-  <file src="lib/Service/ApprovalRouteService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void {]]></code>
-      <code><![CDATA[public function heldRouteFrom(array $route, string $subject, string $subjectSchema): HeldRouteRequest {]]></code>
-      <code><![CDATA[public function holdFor(HeldRouteRequest $request): array {]]></code>
-      <code><![CDATA[public function instantiate(]]></code>
-      <code><![CDATA[public function record(array $action): array {]]></code>
-      <code><![CDATA[public function routesWithStagesFor(string $subject): array {]]></code>
-      <code><![CDATA[public function stagesFor(string $subject): array {]]></code>
-    </MissingOverrideAttribute>
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/ApprovalStageLapseService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function sweep(?DateTimeImmutable $now = null): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ApprovalStalenessService.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[array<int, array<string, mixed>>]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
-  <file src="lib/Service/ApprovalThresholdCalculator.php">
-    <InvalidOperand>
-      <code><![CDATA[$share * $approverCount]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ApprovalWithdrawalNotifier.php">
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[int]]></code>
-    </PossiblyUnusedReturnValue>
-  </file>
   <file src="lib/Service/ArchivalDossierService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assemble(string $dossierId): array {]]></code>
-      <code><![CDATA[public function close(string $dossierId, ?string $overrideReason): array {]]></code>
-      <code><![CDATA[public function formForMeeting(string $meetingId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[formingDossier]]></code>
       <code><![CDATA[gapList]]></code>
@@ -1250,12 +365,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/AuditLogService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function append(string $actor, string $action, array $objectUids, array $payload = []): array {]]></code>
-      <code><![CDATA[public function export(string $startDate, string $endDate, string $format = 'json'): array {]]></code>
-      <code><![CDATA[public function query(array $filters = []): array {]]></code>
-      <code><![CDATA[public function verify(?string $entryUuid = null): array {]]></code>
-    </MissingOverrideAttribute>
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array{success: bool, entry: array|null, message: string}]]></code>
     </PossiblyUnusedReturnValue>
@@ -1292,18 +401,7 @@
       <code><![CDATA[is_object($entity) === true && method_exists($entity, 'getObject') === true]]></code>
     </RedundantCondition>
   </file>
-  <file src="lib/Service/BoardBookService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function compile(string $meetingId, string $userId, string $changeNote=''): array {]]></code>
-      <code><![CDATA[public function freshness(string $meetingId): ?array {]]></code>
-      <code><![CDATA[public function precheck(string $meetingId, string $changeNote): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/BoardEvaluationAccessGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function requireBodyMember(string $evaluationId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireChairOrSecretary(string $evaluationId): ?JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[currentUid]]></code>
       <code><![CDATA[findEvaluation]]></code>
@@ -1318,9 +416,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/BoardEvaluationReportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function generate(string $evaluationId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[decodeSummary]]></code>
       <code><![CDATA[markdownLineToHtml]]></code>
@@ -1341,10 +436,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/BoardEvaluationResponseService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function resolveResponder(string $evaluationId, string $nextcloudUid): ?string {]]></code>
-      <code><![CDATA[public function submitResponse(string $evaluationId, string $participantId, array $answers): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[evaluationRefusal]]></code>
       <code><![CDATA[missingInput]]></code>
@@ -1367,9 +458,6 @@
       <code><![CDATA[$sum / $counts[$dimension]]]></code>
       <code><![CDATA[array_sum($dimensionScores) / count($dimensionScores)]]></code>
     </InvalidOperand>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function closeCycle(string $evaluationId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[collectThemeWords]]></code>
       <code><![CDATA[computeDimensionScores]]></code>
@@ -1395,10 +483,6 @@
     <InvalidOperand>
       <code><![CDATA[max(0.0, $seconds) * 1000]]></code>
     </InvalidOperand>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function derive(string $broadcastId, string $language): array {]]></code>
-      <code><![CDATA[public function release(string $broadcastId, string $language): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[attach]]></code>
       <code><![CDATA[clock]]></code>
@@ -1421,11 +505,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/BudgetVotingService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function castAdvisoryVote(string $proposalId, string $voterId, string $value): array {]]></code>
-      <code><![CDATA[public function submitProposal(]]></code>
-      <code><![CDATA[public function validateProposal(string $proposalId, bool $approve): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[budgetIdFromRelations]]></code>
       <code><![CDATA[compareProposals]]></code>
@@ -1443,11 +522,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/CaseDocumentService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function fetch(string $itemId, array $urls, string $userId): array {]]></code>
-      <code><![CDATA[public function link(string $itemId, string $reference): array {]]></code>
-      <code><![CDATA[public function listDocuments(string $itemId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[caseOf]]></code>
       <code><![CDATA[fetchOne]]></code>
@@ -1462,35 +536,16 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/CaseExchangeRecords.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function find(string $recordId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[findBy]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/CaseSystemClient.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isConnected(): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/CaseSystemExchangeService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function requestResend(string $recordId, string $userId): array {]]></code>
-      <code><![CDATA[public function requestSend(string $meetingId, string $userId): array {]]></code>
-      <code><![CDATA[public function resend(string $recordId): array {]]></code>
-      <code><![CDATA[public function send(string $meetingId, string $userId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[failedLines]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/ChangeRecommendationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function accept(string $recommendationId, string $deciderUid): array {]]></code>
-      <code><![CDATA[public function motionIdOf(string $recommendationId): ?string {]]></code>
-      <code><![CDATA[public function reject(string $recommendationId, string $deciderUid): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[data]]></code>
       <code><![CDATA[decidable]]></code>
@@ -1503,10 +558,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/CitizenAdviceService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function close(string $motionId): array {]]></code>
-      <code><![CDATA[public function open(string $motionId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[motion]]></code>
       <code><![CDATA[normalise]]></code>
@@ -1546,10 +597,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/CommitmentProgressService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function addEntry(string $commitmentId, string $note): array {]]></code>
-      <code><![CDATA[public function canAddProgress(string $commitmentId, string $uid): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[load]]></code>
     </UnusedMethod>
@@ -1569,11 +616,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ConfidentialPapers.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function minTrust(): string {]]></code>
-      <code><![CDATA[public function opened(string $itemId, string $documentId, array $subject): bool {]]></code>
-      <code><![CDATA[public function papers(string $itemId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[confidentialItem]]></code>
       <code><![CDATA[entry]]></code>
@@ -1693,13 +735,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ConflictOfInterestService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function declare(ConflictDeclaration $declaration, ?string $callerUid = null): array {]]></code>
-      <code><![CDATA[public function getActiveConflicts(string $membershipId, string $agendaItemId): ?array {]]></code>
-      <code><![CDATA[public function isAuthorizedForMember(string $membershipId, string $agendaItemId, string $callerUid): bool {]]></code>
-      <code><![CDATA[public function membershipForUser(string $uid): ?string {]]></code>
-      <code><![CDATA[public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[deniesCaller]]></code>
       <code><![CDATA[persistDeclaration]]></code>
@@ -1709,12 +744,6 @@
       <code><![CDATA[$auditLogService]]></code>
       <code><![CDATA[$authorizationGuard]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/ConnectionReportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function refreshFromSave(array $saved): void {]]></code>
-      <code><![CDATA[public function reportBindings(): void {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ConsultationResponseDocumentService.php">
     <InvalidArgument>
@@ -1743,22 +772,11 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/CurrentAgendaItemService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function setCurrentItem(string $meetingId, string $itemId): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DashboardWidgetService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getUserSummary(string $userId, int $now): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/DecisionAuthority.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function forDecision(string $decisionId): ?array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[allocation]]></code>
       <code><![CDATA[text]]></code>
@@ -1771,11 +789,6 @@
       <code><![CDATA[$store]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionCompetenceGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assertCompetent(array $decision): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/DecisionContextResolver.php">
     <UnusedMethod>
       <code><![CDATA[firstNonEmptyString]]></code>
@@ -1784,29 +797,13 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionIntegrationAuthorizationGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isAuthorizedToReadOutcome(string $decisionId, string $callerUid): bool {]]></code>
-      <code><![CDATA[public function isAuthorizedToSubscribe(string $decisionId, string $callerUid): bool {]]></code>
-      <code><![CDATA[public function resolveOutcomeReadAccess(string $decisionId, string $callerUid): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/DecisionIntegrationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function createDecision(array $decisionData, string $actorId): array {]]></code>
-      <code><![CDATA[public function getOutcomeEnvelope(string $decisionId): ?array {]]></code>
-      <code><![CDATA[public function registerOutcomeCallback(string $decisionId, string $callbackUrl, string $actorId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[isPrivateHost]]></code>
       <code><![CDATA[isRegistryConsumer]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/DecisionLifecycleService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getAvailableTransitions(string $decisionId): array {]]></code>
-      <code><![CDATA[public function transition(string $decisionId, string $action, ?string $currentUserId = null, string $comment = ''): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[attemptTransition]]></code>
       <code><![CDATA[emitConclusionIfDelegated]]></code>
@@ -1833,11 +830,6 @@
       <code><![CDATA[$transitionGuard]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionListService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function render(string $meetingId, array $minutes): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/DecisionTransitionRun.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$action]]></code>
@@ -1854,12 +846,6 @@
       <code><![CDATA[$policyOverride]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/DecisionTypeRegistry.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getTypes(): array {]]></code>
-      <code><![CDATA[public function setTypes(array $types): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/DelegatedAuthorityCheck.php">
     <UnusedMethod>
       <code><![CDATA[answer]]></code>
@@ -1867,16 +853,8 @@
       <code><![CDATA[answerRequest]]></code>
       <code><![CDATA[covers]]></code>
       <code><![CDATA[grant]]></code>
-      <code><![CDATA[inForce]]></code>
       <code><![CDATA[incompleteRequestReason]]></code>
-      <code><![CDATA[namesActor]]></code>
-      <code><![CDATA[permittingParent]]></code>
-      <code><![CDATA[rowInForce]]></code>
-      <code><![CDATA[runsUntil]]></code>
-      <code><![CDATA[startedBy]]></code>
       <code><![CDATA[verdictFor]]></code>
-      <code><![CDATA[withinCeiling]]></code>
-      <code><![CDATA[withinWindow]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$groups]]></code>
@@ -1940,13 +918,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/EIDASSignatureService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function fetchSigningResult(string $requestId): array {]]></code>
-      <code><![CDATA[public function finalizeMinutes(string $minutesId, array $signatureList): array {]]></code>
-      <code><![CDATA[public function initializeSigningRequest(string $minutesId, array $signatories, string $subjectType = 'minutes'): array {]]></code>
-      <code><![CDATA[public function validateCertificateChain(string $certThumbprint): array {]]></code>
-      <code><![CDATA[public function verifySignature(string $requestId, string $signature): array {]]></code>
-    </MissingOverrideAttribute>
     <PossiblyUnusedReturnValue>
       <code><![CDATA[int]]></code>
     </PossiblyUnusedReturnValue>
@@ -1964,10 +935,6 @@
       <code><![CDATA[$speakingMinutes * 2]]></code>
       <code><![CDATA[($speakingMinutes * 2) + ($speeches * 5)]]></code>
     </InvalidOperand>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function captureEngagement(]]></code>
-      <code><![CDATA[public function findEngagementForMeeting(string $meetingId): array {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ExpeditedRoundService.php">
     <UnusedMethod>
@@ -1994,10 +961,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ExportBundleService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function export(ExportRequest $request): array {]]></code>
-      <code><![CDATA[public function pdfAvailable(): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[assertFormat]]></code>
       <code><![CDATA[decisions]]></code>
@@ -2023,9 +986,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ExportBundleWriter.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function removePages(string $uid, array $pages): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[addDecision]]></code>
       <code><![CDATA[addTextPage]]></code>
@@ -2067,42 +1027,7 @@
       <code><![CDATA[text]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/FlowDecisionService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function parseRunReference(string $reference): ?array {]]></code>
-      <code><![CDATA[public function raise(]]></code>
-      <code><![CDATA[public function readState(string $decisionId, string $actorId): array {]]></code>
-      <code><![CDATA[public function runReference(string $runUuid, string $nodeId): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/Forms/FormResponseImportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function import(string $consultationId): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/FullExportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function build(): string {]]></code>
-      <code><![CDATA[public function latest(): ?array {]]></code>
-      <code><![CDATA[public function open(string $name): ISimpleFile {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/GovernanceBodyCommandService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function upsert(]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/GovernanceBodyQueryService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function lookup(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/GovernanceReportingService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function exportReport(string $reportId, string $format = 'json'): array {]]></code>
-      <code><![CDATA[public function generateAnnualReport(string $boardId, int $year): array {]]></code>
-      <code><![CDATA[public function listReports(string $boardId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[annualReport]]></code>
       <code><![CDATA[breaches]]></code>
@@ -2126,20 +1051,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/GovernanceRoleScopeProjector.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function reconcileAll(): int {]]></code>
-      <code><![CDATA[public function reconcileFromMemberRow(array $row): void {]]></code>
-      <code><![CDATA[public function removeBody(string $bodyId): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/GovernanceScopeGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function canInitiateSigning(string $userId, string $minutesId): bool {]]></code>
-      <code><![CDATA[public function isInBodyScope(string $userId, string $bodyId, string $scope): bool {]]></code>
-      <code><![CDATA[public function isSignatoryForMinutes(string $userId, string $minutesId): bool {]]></code>
-      <code><![CDATA[public function isSignatoryForSubject(string $userId, string $schema, string $subjectId): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[extractRelation]]></code>
       <code><![CDATA[meetingOf]]></code>
@@ -2151,21 +1063,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/GoverningDocument/GoverningDocumentRelease.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function sweep(?DateTimeImmutable $now=null): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/GoverningDocumentConsolidationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assertAcceptable(array $version): void {]]></code>
-      <code><![CDATA[public function assertEditable(array $before, array $after): void {]]></code>
-      <code><![CDATA[public function citingDecisions(string $documentId): array {]]></code>
-      <code><![CDATA[public function inForceOn(string $documentId, DateTimeImmutable $date): ?array {]]></code>
-      <code><![CDATA[public function publicView(string $documentId, DateTimeImmutable $today): ?array {]]></code>
-      <code><![CDATA[public function readableDocument(string $documentId): ?array {]]></code>
-      <code><![CDATA[public function recordCurrentEffectiveDate(array $version): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[dateOrNull]]></code>
       <code><![CDATA[endedBy]]></code>
@@ -2174,10 +1072,6 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/GuestInvitationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function invite(string $meetingId, string $name, string $email, string $userId): array {]]></code>
-      <code><![CDATA[public function requireOrganiserOf(string $meetingId, string $userId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[agendaTitles]]></code>
       <code><![CDATA[formatDate]]></code>
@@ -2225,23 +1119,7 @@
       <code><![CDATA[$userManager]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/LegalRemedyResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assertPublishable(array $type): void {]]></code>
-      <code><![CDATA[public function stamp(array $decision, array $type): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ListenerSchemaResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function matchesSchema(?object $entity, string $expectedSlug, array $row = []): bool {]]></code>
-      <code><![CDATA[public function readValue(?object $entity, string $getter): string {]]></code>
-      <code><![CDATA[public function schemaSlug(?object $entity, array $row = []): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/LiveDecisionService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function recordDecision(string $meetingId, array $decisionData): string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[createDraftMinutes]]></code>
       <code><![CDATA[decisionFor]]></code>
@@ -2255,33 +1133,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/LogEIDASSignatureService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function fetchSigningResult(string $requestId): array {]]></code>
-      <code><![CDATA[public function finalizeMinutes(string $minutesId, array $signatureList): array {]]></code>
-      <code><![CDATA[public function initializeSigningRequest(string $minutesId, array $signatories, string $subjectType = 'minutes'): array {]]></code>
-      <code><![CDATA[public function validateCertificateChain(string $certThumbprint): array {]]></code>
-      <code><![CDATA[public function verifySignature(string $requestId, string $signature): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/MailVoteReplyProcessor.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function parseVoteKeyword(string $body): ?string {]]></code>
-      <code><![CDATA[public function processRound(object $objectService, array $round, string $roundId): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/MailVoteSigner.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function compute(string $participantId, string $roundId, string $timestamp): string {]]></code>
-      <code><![CDATA[public function sign(array $entry, string $roundId): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/MandateSubstitutionService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function end(string $meetingId, string $substitutionId, string $userId): array {]]></code>
-      <code><![CDATA[public function seats(string $meetingId, string $userId): array {]]></code>
-      <code><![CDATA[public function start(string $meetingId, string $outgoingId, string $incomingId, string $reason, string $userId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[assertNoOpenRound]]></code>
       <code><![CDATA[assertPresiding]]></code>
@@ -2299,16 +1151,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MeetingBroadcastService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function meetingOf(string $broadcastId): string {]]></code>
-      <code><![CDATA[public function pause(string $broadcastId): array {]]></code>
-      <code><![CDATA[public function recordTestResult(string $broadcastId, string $result, string $note): array {]]></code>
-      <code><![CDATA[public function resume(string $broadcastId): array {]]></code>
-      <code><![CDATA[public function start(string $broadcastId): array {]]></code>
-      <code><![CDATA[public function startTest(string $meetingId): array {]]></code>
-      <code><![CDATA[public function status(string $meetingId): array {]]></code>
-      <code><![CDATA[public function stop(string $broadcastId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[broadcastOfMeeting]]></code>
       <code><![CDATA[load]]></code>
@@ -2327,11 +1169,6 @@
       <code><![CDATA[$userSession]]></code>
       <code><![CDATA[$windows]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/MeetingCommandService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function upsert(array $subject, array $meeting): array {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/MeetingCostService.php">
     <InvalidOperand>
@@ -2360,26 +1197,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MeetingFolderService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function ensureMeetingFolders(array $meeting): ?string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/MeetingPackageService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assemble(string $meetingId, string $userId): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/MeetingReminderService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function run(int $now): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/MeetingRoleGate.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isChairOrSecretary(string $meetingId, string $userId): bool {]]></code>
-      <code><![CDATA[public function rolesOf(string $meetingId, string $userId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$groupManager]]></code>
       <code><![CDATA[$participantResolver]]></code>
@@ -2395,9 +1213,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MeetingSeriesService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function generateSeries(string $meetingId, array $pattern, string $actor): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[assertPatternValid]]></code>
       <code><![CDATA[capOccurrences]]></code>
@@ -2424,10 +1239,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MeetingService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function availableActionsFor(string $meetingId, string $userId): ?array {]]></code>
-      <code><![CDATA[public function transition(string $meetingId, string $action, ?string $currentUserId = null): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[applyTransition]]></code>
       <code><![CDATA[buildEfficiencyPatch]]></code>
@@ -2455,11 +1266,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MemberCompetenceService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function confirm(string $id): array {]]></code>
-      <code><![CDATA[public function record(array $data, ?string $id): array {]]></code>
-      <code><![CDATA[public function saveCompetence(array $data, ?string $id): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[checkedCompetence]]></code>
       <code><![CDATA[existing]]></code>
@@ -2475,21 +1281,12 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MemberImportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getGroupMembers(string $groupId): ?array {]]></code>
-      <code><![CDATA[public function listGroups(): array {]]></code>
-      <code><![CDATA[public function matchEmails(array $emails): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$groupManager]]></code>
       <code><![CDATA[$userManager]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesAccessGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function requireChairOrAdmin(string $minutesId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireParticipant(string $minutesId): ?JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[currentUid]]></code>
       <code><![CDATA[meetingIdFrom]]></code>
@@ -2511,11 +1308,6 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/MinutesDocumentService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function generate(string $minutesId, string $format, string $displayName): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/MinutesDraftComposer.php">
     <UnusedMethod>
       <code><![CDATA[buildItemSection]]></code>
@@ -2534,10 +1326,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesDraftService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function generate(string $transcriptId): array {]]></code>
-      <code><![CDATA[public function isProviderAvailable(): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[fetchObject]]></code>
       <code><![CDATA[fetchRelated]]></code>
@@ -2553,11 +1341,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesGenerationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function generateDraft(string $minutesId): string {]]></code>
-      <code><![CDATA[public function reject(string $minutesId, string $comment, string $userId): array {]]></code>
-      <code><![CDATA[public function transition(string $minutesId, string $newLifecycle, string $displayName): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[getObjectService]]></code>
       <code><![CDATA[normaliseSaved]]></code>
@@ -2586,11 +1369,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MinutesWorkflowService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function extractActionItems(string $minutesId): array {]]></code>
-      <code><![CDATA[public function saveExtractedActionItems(string $minutesId, array $confirmed): int {]]></code>
-      <code><![CDATA[public function submitForApproval(string $minutesId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[requireMinutes]]></code>
     </UnusedMethod>
@@ -2615,12 +1393,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MotionCoauthorService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function addCoauthor(]]></code>
-      <code><![CDATA[public function getHistory(string $motionId, ?string $callerUid = null): array {]]></code>
-      <code><![CDATA[public function removeCoauthor(]]></code>
-      <code><![CDATA[public function updateMotionText(]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[accessibleMotion]]></code>
       <code><![CDATA[checkMotionAccess]]></code>
@@ -2663,16 +1435,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MotionService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function addCoSigner(string $motionId, string $coSignerName): void {]]></code>
-      <code><![CDATA[public function forwardMotion(string $motionId, string $targetBodyId, string $actorId, string $justification): array {]]></code>
-      <code><![CDATA[public function isPendingCoSigner(string $motionId, string $nextcloudUid): bool {]]></code>
-      <code><![CDATA[public function requestCoSignature(string $motionId, array $participantIds): void {]]></code>
-      <code><![CDATA[public function resolveMeetingId(string $motionId): ?string {]]></code>
-      <code><![CDATA[public function saveBudgetImpact(string $motionId, string $budgetLine, float $amountDelta, string $rationale): void {]]></code>
-      <code><![CDATA[public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {]]></code>
-      <code><![CDATA[public function transitionLifecycle(]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[coSignerUid]]></code>
       <code><![CDATA[findMotionData]]></code>
@@ -2690,10 +1452,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MotionStages.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function forCaller(string $motionId, string $uid): ?array {]]></code>
-      <code><![CDATA[public function mayWithdraw(string $motionId, string $uid): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[canManage]]></code>
       <code><![CDATA[load]]></code>
@@ -2708,11 +1466,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/MultilingualReconciliationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function processQueue(int $maxEntries = 10): array {]]></code>
-      <code><![CDATA[public function queue(string $minutesId, string $sourceLocale, array $targetLocales): array {]]></code>
-      <code><![CDATA[public function status(int $limit = 50): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[collectTargetLocales]]></code>
       <code><![CDATA[queueEntry]]></code>
@@ -2722,15 +1475,7 @@
       <code><![CDATA[statusSummary]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/NextcloudTranslationAdapter.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function translate(string $text, string $sourceLocale, string $targetLocale): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/NotificationPreferenceRequestValidator.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function collect(array &$changes): ?string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[allKnownReminderTimes]]></code>
       <code><![CDATA[clearDelegation]]></code>
@@ -2760,12 +1505,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/NotificationPreferenceService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function dispatch(]]></code>
-      <code><![CDATA[public function getPreferenceWithDefaults(string $personId): array {]]></code>
-      <code><![CDATA[public function hasActiveDelegationTo(string $delegatorId, string $delegateId, ?DateTimeImmutable $today = null): bool {]]></code>
-      <code><![CDATA[public function updatePreference(string $personId, array $preferences): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$openRegisterSync]]></code>
     </UnusedProperty>
@@ -2840,11 +1579,6 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/Ori/OriFeedService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function agendaItems(): string {]]></code>
-      <code><![CDATA[public function documents(): string {]]></code>
-      <code><![CDATA[public function meetings(): string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[isWithheld]]></code>
       <code><![CDATA[json]]></code>
@@ -2859,19 +1593,7 @@
       <code><![CDATA[$rss]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/Ori/OriImportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function import(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {]]></code>
-      <code><![CDATA[public function preview(string $sourceRegister='ori', string $cutoverDate=''): OriImportReport {]]></code>
-      <code><![CDATA[public function previewRollback(): OriImportReport {]]></code>
-      <code><![CDATA[public function rollback(): OriImportReport {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/OriPersonPublicationRule.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function person(string $personId): ?array {]]></code>
-      <code><![CDATA[public function persons(): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[all]]></code>
       <code><![CDATA[fields]]></code>
@@ -2882,20 +1604,7 @@
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/OriPublicationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getPublicationStatus(string $votingRoundId): string {]]></code>
-      <code><![CDATA[public function publish(string $votingRoundId): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/OriSerializer.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isPayloadLive(array $object): bool {]]></code>
-      <code><![CDATA[public function serialize(string $type, array $object): array {]]></code>
-      <code><![CDATA[public function serializeAllowed(string $type, array $fields): array {]]></code>
-      <code><![CDATA[public function serializeCollection(string $resource, string $type, iterable $objects): array {]]></code>
-      <code><![CDATA[public function serializePayload(array $object, string $fallbackType): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[applyRules]]></code>
       <code><![CDATA[commitmentFields]]></code>
@@ -2904,12 +1613,6 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/OriVotePublicationRule.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function vote(string $voteId): ?array {]]></code>
-      <code><![CDATA[public function voteEvent(string $roundId): ?array {]]></code>
-      <code><![CDATA[public function voteEvents(): array {]]></code>
-      <code><![CDATA[public function votes(?string $voter): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[all]]></code>
       <code><![CDATA[ballots]]></code>
@@ -2966,11 +1669,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/PaperSummaryService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function availability(): array {]]></code>
-      <code><![CDATA[public function canRequest(): bool {]]></code>
-      <code><![CDATA[public function request(string $agendaItemId, int $fileId, string $kind, ?int $comparedFileId=null): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[condensed]]></code>
       <code><![CDATA[papersOf]]></code>
@@ -2995,23 +1693,9 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/PaperVoteRecorder.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function recordVotes(string $votingRoundId, array $votes, string $callerUid): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$caster]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/ParticipantResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function hasRole(string $meetingId, string $nextcloudUid, array $roles): bool {]]></code>
-      <code><![CDATA[public function isParticipant(string $meetingId, string $nextcloudUid): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/ParticipantToPersonMembershipResolver.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function resolve(string $participantId): ?array {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ParticipantUuidLookup.php">
     <UnusedMethod>
@@ -3022,21 +1706,11 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ParticipationLifecycleService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function transitionBudgetRound(string $budgetId, string $newStatus): array {]]></code>
-      <code><![CDATA[public function transitionConsultation(string $consultationId, string $newStatus): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[deadlineInFuture]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/ParticipationPublicationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function publishBudgetResults(string $budgetId): array {]]></code>
-      <code><![CDATA[public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {]]></code>
-      <code><![CDATA[public function publishEvaluationResults(string $evaluationId): array {]]></code>
-      <code><![CDATA[public function publishReaction(string $reactionId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[loadSource]]></code>
       <code><![CDATA[normaliseSaved]]></code>
@@ -3056,11 +1730,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ParticipationResponder.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function citizenAction(callable $operation, ?string $uid, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {]]></code>
-      <code><![CDATA[public function currentUid(): ?string {]]></code>
-      <code><![CDATA[public function staffAction(callable $operation, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[requireStaff]]></code>
       <code><![CDATA[respond]]></code>
@@ -3182,22 +1851,7 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/PlanningCycleGenerator.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function stepsFor(string $cycleId, int $year, array $template): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/ProcessTemplateService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function create(array $template): array {]]></code>
-      <code><![CDATA[public function delete(string $templateId): void {]]></code>
-      <code><![CDATA[public function duplicate(string $templateId, ?string $newName = null): array {]]></code>
-      <code><![CDATA[public function get(string $templateId): ?array {]]></code>
-      <code><![CDATA[public function list(): array {]]></code>
-      <code><![CDATA[public function resolveUrgencyPolicyForBody(?string $governanceBodyId): ?array {]]></code>
-      <code><![CDATA[public function update(string $templateId, array $template): array {]]></code>
-      <code><![CDATA[public function validateStateMachine(array $template): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[assertValidStateMachine]]></code>
       <code><![CDATA[assertValidUrgencyPolicy]]></code>
@@ -3213,16 +1867,7 @@
       <code><![CDATA[$resolver]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ProofPackageService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function assemble(string $meetingId, string $generatedBy): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/ProxyDelegationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {]]></code>
-      <code><![CDATA[public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[assertBelowProxyCap]]></code>
       <code><![CDATA[eligibleDelegate]]></code>
@@ -3251,12 +1896,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/ProxyVoteService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function forMeeting(string $meetingId, ?string $status = null): array {]]></code>
-      <code><![CDATA[public function isAuthorizedToList(string $meetingId, string $callerUid): bool {]]></code>
-      <code><![CDATA[public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array {]]></code>
-      <code><![CDATA[public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[asRow]]></code>
       <code><![CDATA[auditIfRevoked]]></code>
@@ -3276,12 +1915,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/PublicMeetingRecords.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function decision(string $id): ?array {]]></code>
-      <code><![CDATA[public function decisions(): array {]]></code>
-      <code><![CDATA[public function meeting(string $id): ?array {]]></code>
-      <code><![CDATA[public function meetings(): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[date]]></code>
       <code><![CDATA[join]]></code>
@@ -3293,10 +1926,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/PublicVotingRecords.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function members(): array {]]></code>
-      <code><![CDATA[public function record(string $personId): ?array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[activeOn]]></code>
       <code><![CDATA[date]]></code>
@@ -3319,35 +1948,7 @@
       <code><![CDATA[$voters]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/PublicationConfigService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getAll(): array {]]></code>
-      <code><![CDATA[public function save(array $config): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/PublicationDigestService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function run(int $now): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/PublicationEventRecorder.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function paperAdded(string $schema, string $objectId, string $fileName): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/PublicationService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function publish(string $sourceType, string $sourceId, string $actorId, array $accessibility=[]): array {]]></code>
-      <code><![CDATA[public function rectify(string $recordId, string $actorId, string $reason): array {]]></code>
-      <code><![CDATA[public function withdraw(string $recordId, string $actorId, string $reason, array $keepPapers=[]): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/PublicationStaffGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function checkRecord(string $recordId): string {]]></code>
-      <code><![CDATA[public function checkSource(string $sourceType, string $sourceId): string {]]></code>
-      <code><![CDATA[public function currentUid(): ?string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[holdsStaffRole]]></code>
       <code><![CDATA[incomingDocumentMeetingId]]></code>
@@ -3371,11 +1972,6 @@
     </PossiblyUnusedReturnValue>
   </file>
   <file src="lib/Service/ReactionIntakeService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function approveReaction(string $reactionId, ?string $reason = null): array {]]></code>
-      <code><![CDATA[public function rejectReaction(string $reactionId, string $reason): array {]]></code>
-      <code><![CDATA[public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[anonymousAllowedOrRefused]]></code>
       <code><![CDATA[incrementConsultationSubmissionCount]]></code>
@@ -3404,11 +2000,6 @@
       <code><![CDATA[$relationFilter]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/RecordingRange.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function parse(?string $header, int $size): array|null|false {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/Records/ArchivistGuard.php">
     <UnusedProperty>
       <code><![CDATA[$groupManager]]></code>
@@ -3416,9 +2007,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/Records/DestructionCertificateRenderer.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function render(string $dossierId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[certificate]]></code>
       <code><![CDATA[file]]></code>
@@ -3437,9 +2025,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/Records/DossierCategory.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function set(string $dossierId, string $category): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[dossier]]></code>
     </UnusedMethod>
@@ -3451,11 +2036,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/Records/DossierDisposition.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function describe(string $dossierId): array {]]></code>
-      <code><![CDATA[public function propose(string $dossierId): array {]]></code>
-      <code><![CDATA[public function reflectOutcome(string $dossierId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[dossier]]></code>
       <code><![CDATA[listOutcome]]></code>
@@ -3510,11 +2090,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/RegulatorExportService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function download(string $exportId, string $actor): array {]]></code>
-      <code><![CDATA[public function generate(string $boardId, string $scope, string $format, string $actor): array {]]></code>
-      <code><![CDATA[public function listExports(string $boardId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[auditExport]]></code>
       <code><![CDATA[collect]]></code>
@@ -3560,10 +2135,6 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/RoleGroupMapping.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function normalise(array $mapping): array {]]></code>
-      <code><![CDATA[public function overview(array $config): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[baseline]]></code>
       <code><![CDATA[describe]]></code>
@@ -3608,11 +2179,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/SeedProfileService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function install(string $profileId): array {]]></code>
-      <code><![CDATA[public function isKnown(string $profileId): bool {]]></code>
-      <code><![CDATA[public function listChoices(): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[configurationService]]></code>
       <code><![CDATA[descriptorFiles]]></code>
@@ -3628,15 +2194,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/SettingsService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getSettings(): array {]]></code>
-      <code><![CDATA[public function isOpenRegisterAvailable(): bool {]]></code>
-      <code><![CDATA[public function loadConfiguration(): array {]]></code>
-      <code><![CDATA[public function mergedRegisterConfig(): array {]]></code>
-      <code><![CDATA[public function reloadConfiguration(): array {]]></code>
-      <code><![CDATA[public function roleGroupMapping(): array {]]></code>
-      <code><![CDATA[public function updateSettings(array $data): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[storedSettings]]></code>
     </UnusedMethod>
@@ -3656,25 +2213,7 @@
       <code><![CDATA[$timeFactory]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/SigningRoundService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function collect(string $subjectType, string $subjectId): array {]]></code>
-      <code><![CDATA[public function collectAllSent(): int {]]></code>
-      <code><![CDATA[public function send(string $subjectType, string $subjectId): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/SpeakingRequestService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function agenda(string $meetingId): array {]]></code>
-      <code><![CDATA[public function approve(string $requestId, ?int $minutes=null, ?int $position=null): array {]]></code>
-      <code><![CDATA[public function markOutcome(string $requestId, string $outcome): array {]]></code>
-      <code><![CDATA[public function meetingOf(string $requestId): string {]]></code>
-      <code><![CDATA[public function publicAgenda(string $meetingId): array {]]></code>
-      <code><![CDATA[public function queue(string $meetingId, string $agendaItemId): array {]]></code>
-      <code><![CDATA[public function refer(string $requestId, string $meetingId, ?string $agendaItemId=null): array {]]></code>
-      <code><![CDATA[public function register(array $input, bool $override=false): array {]]></code>
-      <code><![CDATA[public function reject(string $requestId, string $reason): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[bodyOf]]></code>
       <code><![CDATA[checkAgendaItem]]></code>
@@ -3706,17 +2245,7 @@
       <code><![CDATA[publicEntry]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/StageLapsePolicy.php">
-    <InvalidOperand>
-      <code><![CDATA[$window * $share]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SubjectClearanceService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function admissibilityOn(string $subject): ?array {]]></code>
-      <code><![CDATA[public function clearanceFor(array $routes): array {]]></code>
-      <code><![CDATA[public function describe(array $clearance): string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$admissibility]]></code>
     </UnusedProperty>
@@ -3727,16 +2256,7 @@
       <code><![CDATA[seatSides]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/SystemWhenNobodySignedIn.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function run(callable $operation): mixed {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/TeamsMeetingService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function create(string $meetingId): array {]]></code>
-      <code><![CDATA[public function status(string $meetingId): array {]]></code>
-    </MissingOverrideAttribute>
     <TypeDoesNotContainType>
       <code><![CDATA[$name === '']]></code>
     </TypeDoesNotContainType>
@@ -3758,40 +2278,17 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ThemeRefreshService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function refresh(): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/ThemeTimelineBuilder.php">
     <RedundantCast>
       <code><![CDATA[(string)(self::firstString(object: $object, keys: $link['title']) ?? '')]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Service/TranscriptRepository.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function fetchTranscript(string $transcriptId): array {]]></code>
-      <code><![CDATA[public function resolveSourceNode(string $path): \OCP\Files\File {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/TranscriptionQueue.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function enqueue(string $transcriptId): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$jobList]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/TranscriptionService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function align(string $transcriptId): array {]]></code>
-      <code><![CDATA[public function attach(]]></code>
-      <code><![CDATA[public function isProviderAvailable(): bool {]]></code>
-      <code><![CDATA[public function listSources(string $meetingId): array {]]></code>
-      <code><![CDATA[public function process(string $transcriptId): array {]]></code>
-      <code><![CDATA[public function setRetentionPolicy(string $bodyId, string $policy, int $days): void {]]></code>
-      <code><![CDATA[public function submit(string $transcriptId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$sourceResolver]]></code>
     </UnusedProperty>
@@ -3808,13 +2305,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/TranscriptionStaffGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function currentUserId(): string {]]></code>
-      <code><![CDATA[public function forBody(string $bodyId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function forMeeting(string $meetingId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function forTranscript(string $transcriptId): ?JSONResponse {]]></code>
-      <code><![CDATA[public function forTranscriptListener(string $transcriptId): ?JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[authorize]]></code>
       <code><![CDATA[isListener]]></code>
@@ -3871,10 +2361,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VoteBreakdownService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function canReadRound(string $roundId): bool {]]></code>
-      <code><![CDATA[public function forRound(string $roundId): ?array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[factionRows]]></code>
       <code><![CDATA[memberRow]]></code>
@@ -3903,9 +2389,6 @@
     <InvalidOperand>
       <code><![CDATA[($participated / $totalRounds) * 100]]></code>
     </InvalidOperand>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getStats(string $participantId, string $governanceBodyId): array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[accumulateRound]]></code>
       <code><![CDATA[accumulateVote]]></code>
@@ -3924,18 +2407,7 @@
       <code><![CDATA[$slugResolver]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/VotingDeadlineReminderService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function run(int $now): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/VotingErrorResponder.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function badRequest(callable $operation): JSONResponse {]]></code>
-      <code><![CDATA[public function badRequestOrNotFound(callable $operation): JSONResponse {]]></code>
-      <code><![CDATA[public function internalError(callable $operation, string $logMessage, array $context, string $response): JSONResponse {]]></code>
-      <code><![CDATA[public function invalidOrMissing(callable $operation): JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
@@ -3946,9 +2418,6 @@
     </RedundantCondition>
   </file>
   <file src="lib/Service/VotingOpenRequestHandler.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(array $params): JSONResponse {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$parser]]></code>
       <code><![CDATA[$votingService]]></code>
@@ -3983,10 +2452,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRecordService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function forPerson(string $personId): array {]]></code>
-      <code><![CDATA[public function requireReadablePerson(string $personId): void {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[activeOn]]></code>
       <code><![CDATA[row]]></code>
@@ -4041,12 +2506,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function requireChair(?string $meetingId = null): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireChairOrSecretary(?string $meetingId = null): ?JSONResponse {]]></code>
-      <code><![CDATA[public function requireSubjectInMeeting(array $params): ?JSONResponse {]]></code>
-      <code><![CDATA[public function resolveMeetingIdFromVotingRound(string $votingRoundId): ?string {]]></code>
-    </MissingOverrideAttribute>
     <UnusedMethod>
       <code><![CDATA[findData]]></code>
       <code><![CDATA[isGloballyAuthorized]]></code>
@@ -4160,14 +2619,6 @@
     </PossiblyUnusedProperty>
   </file>
   <file src="lib/Service/VotingService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function castVote(VoteCast $cast, ?string $callerUid = null): array {]]></code>
-      <code><![CDATA[public function closeVotingRound(string $votingRoundId, ?string $chairCasting = null): array {]]></code>
-      <code><![CDATA[public function closeVotingRoundAnonymised(string $votingRoundId, ?string $chairCasting = null): array {]]></code>
-      <code><![CDATA[public function getPublicState(string $votingRoundId): ?array {]]></code>
-      <code><![CDATA[public function resolveParticipantUuid(string $nextcloudUid): ?string {]]></code>
-      <code><![CDATA[public function saveShowOfHandsTally(string $votingRoundId, int $votesFor, int $votesAgainst, int $votesAbstain): array {]]></code>
-    </MissingOverrideAttribute>
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string,mixed>]]></code>
     </PossiblyUnusedReturnValue>
@@ -4198,9 +2649,6 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/WrittenRoundCloser.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function closeAtDeadline(array $round, DateTimeImmutable $now): bool {]]></code>
-    </MissingOverrideAttribute>
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>]]></code>
     </UnusedReturnValue>
@@ -4225,28 +2673,9 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/WrittenRoundService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function answer(string $roundId, string $userId, string $value): array {]]></code>
-      <code><![CDATA[public function open(array $params, string $userId): array {]]></code>
-      <code><![CDATA[public function writtenRound(string $roundId): ?array {]]></code>
-    </MissingOverrideAttribute>
     <UnusedProperty>
       <code><![CDATA[$answerer]]></code>
       <code><![CDATA[$opener]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/WrittenRoundStore.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function findAll(string $schema, array $filters): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Settings/AdminSettings.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getAuthorizedAppConfig(): array {]]></code>
-      <code><![CDATA[public function getForm(): TemplateResponse {]]></code>
-      <code><![CDATA[public function getName(): ?string {]]></code>
-      <code><![CDATA[public function getPriority(): int {]]></code>
-      <code><![CDATA[public function getSection(): string {]]></code>
-    </MissingOverrideAttribute>
   </file>
 </files>

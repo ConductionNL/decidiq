@@ -78,6 +78,7 @@ class RepairApprovalActionStates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Backfill the state of Decidiq approval actions recorded before the engine wrote it';
 	}//end getName()
@@ -91,6 +92,7 @@ class RepairApprovalActionStates implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-001)
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — no approval actions to repair.');

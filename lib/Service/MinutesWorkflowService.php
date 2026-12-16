@@ -89,6 +89,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 */
+	#[\Override]
 	public function extractActionItems(string $minutesId): array {
 		$minutes = $this->requireMinutes(minutesId: $minutesId);
 
@@ -108,6 +109,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-4.2
 	 */
+	#[\Override]
 	public function saveExtractedActionItems(string $minutesId, array $confirmed): int {
 		$minutes = $this->requireMinutes(minutesId: $minutesId);
 
@@ -134,6 +136,7 @@ class MinutesWorkflowService implements MinutesWorkflowServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-6.2
 	 */
+	#[\Override]
 	public function submitForApproval(string $minutesId): array {
 		$minutes = $this->requireMinutes(minutesId: $minutesId);
 

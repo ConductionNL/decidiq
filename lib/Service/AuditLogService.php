@@ -177,6 +177,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, entry: array|null, message: string}
 	 */
+	#[\Override]
 	public function append(string $actor, string $action, array $objectUids, array $payload = []): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return self::appendFailure(message: 'Unknown action: ' . $action);
@@ -302,6 +303,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{valid: bool, checked: int, tampered: array<int, string>}
 	 */
+	#[\Override]
 	public function verify(?string $entryUuid = null): array {
 		try {
 			$to = null;
@@ -353,6 +355,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, format: string, body: string, count: int}
 	 */
+	#[\Override]
 	public function export(string $startDate, string $endDate, string $format = 'json'): array {
 		$format = strtolower($format);
 		if (in_array($format, ['json', 'csv'], true) === false) {
@@ -380,6 +383,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, entries: array, count: int}
 	 */
+	#[\Override]
 	public function query(array $filters = []): array {
 		try {
 			$chain = $this->loadChain(action: self::actionFilter(filters: $filters));

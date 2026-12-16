@@ -130,6 +130,7 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		return $this->decorate(response: $response);
 	}//end afterController()
@@ -154,6 +155,7 @@ class ApiContractMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if ($exception instanceof DoesNotExistException === false || $this->isApiRequest() === false) {
 			throw $exception;

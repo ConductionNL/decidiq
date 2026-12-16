@@ -61,6 +61,7 @@ class GoverningDocumentVersionGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// The new object on an update, the object on a create, null on any other event.
 		$entity = (new SaveGuardEvent())->entityOf(event: $event);

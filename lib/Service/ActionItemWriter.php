@@ -124,6 +124,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function create(array $item): ?array {
 		try {
 			$ids = $this->resolveIds();
@@ -161,6 +162,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
+	#[\Override]
 	public function update(string $uid, array $changes): ?array {
 		try {
 			$located = $this->locate(uid: $uid);
@@ -200,6 +202,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-23-action-items-vtodo-deck-reconcile/tasks.md#task-3.4
 	 */
+	#[\Override]
 	public function delete(string $uid): bool {
 		try {
 			$located = $this->locate(uid: $uid);
@@ -227,6 +230,7 @@ class ActionItemWriter implements ActionItemWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-011-idempotent-archive-not-delete
 	 */
+	#[\Override]
 	public function findByField(string $field, string $value): ?array {
 		if ($value === '') {
 			return null;

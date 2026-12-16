@@ -95,6 +95,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-007-approved-insprekers-render-as-speaking-slots-on-the-agenda
 	 */
+	#[\Override]
 	public function agenda(string $meetingId): array {
 		$this->requireMeeting(meetingId: $meetingId);
 		return $this->slots()->internal(requests: $this->requestsOf(meetingId: $meetingId));
@@ -111,6 +112,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-008-anonymised-public-agenda-view-per-policy
 	 */
+	#[\Override]
 	public function publicAgenda(string $meetingId): array {
 		$meeting = $this->requireMeeting(meetingId: $meetingId);
 		$policy  = $this->findPolicy(bodyId: $this->bodyOf(meeting: $meeting, supplied: ''));
@@ -138,6 +140,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
 	 */
+	#[\Override]
 	public function queue(string $meetingId, string $agendaItemId): array {
 		$this->requireMeeting(meetingId: $meetingId);
 		return $this->slots()->queue(requests: $this->requestsOf(meetingId: $meetingId), agendaItemId: trim($agendaItemId));
@@ -159,6 +162,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-agenda-live/spec.md#requirement-req-ins-009-approved-insprekers-preload-the-speaker-queue-and-status-flows-back
 	 */
+	#[\Override]
 	public function markOutcome(string $requestId, string $outcome): array {
 		if (in_array($outcome, ['spoke', 'no-show'], true) === false) {
 			throw new SpeakingRequestRefusedException(message: 'The outcome is spoke or no-show.', status: 400);
@@ -227,6 +231,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
 	 */
+	#[\Override]
 	public function meetingOf(string $requestId): string {
 		return (string)($this->read(schema: self::SCHEMA, id: $requestId)['meeting'] ?? '');
 	}//end meetingOf()
@@ -243,6 +248,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-004-registration-api-enforces-policy-and-closes-at-the-deadline
 	 */
+	#[\Override]
 	public function register(array $input, bool $override=false): array {
 		$meetingId = trim((string)($input['meeting'] ?? ''));
 		$meeting   = $this->requireMeeting(meetingId: $meetingId);
@@ -299,6 +305,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
 	 */
+	#[\Override]
 	public function approve(string $requestId, ?int $minutes=null, ?int $position=null): array {
 		$request = $this->requireRegistered(requestId: $requestId);
 		if (($minutes !== null && $minutes < 1) || ($position !== null && $position < 1)) {
@@ -326,6 +333,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
 	 */
+	#[\Override]
 	public function reject(string $requestId, string $reason): array {
 		if (trim($reason) === '') {
 			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'A rejection needs a reason.'), status: 400);
@@ -351,6 +359,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-005-griffier-moderation-approve-reject-refer
 	 */
+	#[\Override]
 	public function refer(string $requestId, string $meetingId, ?string $agendaItemId=null): array {
 		$request   = $this->requireRegistered(requestId: $requestId);
 		$meetingId = trim($meetingId);

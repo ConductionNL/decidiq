@@ -99,6 +99,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Repoint ConflictOfInterest.boardMember from Participant to Membership';
 	}//end getName()
@@ -112,6 +113,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			// See ParticipantToPersonMembershipResolver::findOnePersonBy() for the
