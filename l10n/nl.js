@@ -5763,7 +5763,12 @@ OC.L10N.register(
         "Unit": "Eenheid",
         "Public base URL": "Openbare basis-URL",
         "Leave empty to use the address set in Nextcloud.": "Laat leeg om het adres te gebruiken dat in Nextcloud is ingesteld.",
-        "Video call: %s": "Videogesprek: %s"
+        "Video call: %s": "Videogesprek: %s",
+        "Identifier of the related object.": "Identificatie van het gerelateerde object.",
+        "Object id": "Object-id",
+        "Schema": "Schema",
+        "Slug of the register the related object lives in.": "Slug van het register waarin het gerelateerde object staat.",
+        "Slug of the schema the related object is stored under.": "Slug van het schema waaronder het gerelateerde object is opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
