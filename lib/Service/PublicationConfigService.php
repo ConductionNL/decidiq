@@ -63,6 +63,7 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	 *
 	 * @return array<string,mixed> Map of bodyId => body config.
 	 */
+	#[\Override]
 	public function getAll(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		if ($raw === '') {
@@ -140,6 +141,7 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	 *
 	 * @return array<string,mixed> The normalised, persisted config.
 	 */
+	#[\Override]
 	public function save(array $config): array {
 		$clean = [];
 		foreach ($config as $bodyId => $body) {

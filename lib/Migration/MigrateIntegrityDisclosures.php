@@ -110,6 +110,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[\Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -122,6 +123,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Decidiq integrity disclosures onto schemas named in plain words';
 
@@ -138,6 +140,7 @@ class MigrateIntegrityDisclosures implements IRepairStep {
 	 *
 	 * @spec openspec/changes/integrity-disclosures-in-plain-words/specs/integrity-disclosures-in-plain-words/spec.md#requirement-existing-disclosures-are-carried-across
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — nothing to migrate.');

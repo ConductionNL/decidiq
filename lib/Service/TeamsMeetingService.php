@@ -115,6 +115,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 	 *
 	 * @return array{connected: bool, teamsMeeting: array<string, mixed>|null}
 	 */
+	#[\Override]
 	public function status(string $meetingId): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$teams   = ($meeting['teamsMeeting'] ?? null);
@@ -139,6 +140,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored teamsMeeting.
 	 */
+	#[\Override]
 	public function create(string $meetingId): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$this->assertCanCarryTeams(meeting: $meeting);

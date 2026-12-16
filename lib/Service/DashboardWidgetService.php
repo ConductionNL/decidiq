@@ -72,6 +72,7 @@ class DashboardWidgetService implements DashboardWidgetServiceInterface {
 	 *
 	 * @return array{pendingVotes:int, nextMeeting:array<string,mixed>|null} Summary
 	 */
+	#[\Override]
 	public function getUserSummary(string $userId, int $now): array {
 		if ($userId === '') {
 			return ['pendingVotes' => 0, 'nextMeeting' => null];

@@ -151,6 +151,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
@@ -197,6 +198,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
@@ -253,6 +255,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
+	#[\Override]
 	public function publishEvaluationResults(string $evaluationId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
@@ -555,6 +558,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));

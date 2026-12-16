@@ -74,6 +74,7 @@ class ActionItemAnalyticsService implements ActionItemAnalyticsServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function getMyItems(string $nextcloudUid): array {
 		try {
 			return $this->groupedItemsOf(nextcloudUid: $nextcloudUid);

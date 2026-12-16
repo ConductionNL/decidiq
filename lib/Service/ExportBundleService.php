@@ -89,6 +89,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function pdfAvailable(): bool {
 		return FleetAppId::getService($this->container, 'filinq', 'Service\DocumentMergeService') !== null;
 	}//end pdfAvailable()
@@ -104,6 +105,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @return array{status:string,format:string,name:string,path:string,fileId:int|null}
 	 */
+	#[\Override]
 	public function export(ExportRequest $request): array {
 		self::assertFormat(format: $request->format);
 		$uid = $this->requester();

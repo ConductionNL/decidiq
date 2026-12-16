@@ -97,6 +97,7 @@ class NextcloudTranslationAdapter implements ITranslationAdapter {
 	 *
 	 * @return array{success: bool, text: string, provider: string, message: string}
 	 */
+	#[\Override]
 	public function translate(string $text, string $sourceLocale, string $targetLocale): array {
 		if ($sourceLocale === $targetLocale) {
 			return self::answer(success: true, text: $text, provider: 'noop', message: 'Source and target locales are equal.');

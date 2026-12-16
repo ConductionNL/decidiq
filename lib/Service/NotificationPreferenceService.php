@@ -207,6 +207,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
+	#[\Override]
 	public function updatePreference(string $personId, array $preferences): array {
 		$existing = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($existing ?? []), $preferences);
@@ -277,6 +278,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function getPreferenceWithDefaults(string $personId): array {
 		$pref = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($pref ?? []));
@@ -386,6 +388,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function hasActiveDelegationTo(string $delegatorId, string $delegateId, ?DateTimeImmutable $today = null): bool {
 		if ($delegateId === '') {
 			return false;
@@ -515,6 +518,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * @spec openspec/specs/user-settings/spec.md
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-002-preference-aware-in-app-notices-are-sent-as-decidiq
 	 */
+	#[\Override]
 	public function dispatch(
 		string $personId,
 		string $eventType,

@@ -190,6 +190,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
+	#[\Override]
 	public function closeCycle(string $evaluationId): array {
 		if ($evaluationId === '') {
 			return ['success' => false, 'message' => 'A BoardEvaluation id is required.'];

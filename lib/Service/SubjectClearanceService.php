@@ -77,6 +77,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 */
+	#[\Override]
 	public function clearanceFor(array $routes): array {
 		$waiting = [];
 
@@ -124,6 +125,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 */
+	#[\Override]
 	public function describe(array $clearance): string {
 		if (($clearance['cleared'] ?? false) === true) {
 			return 'Every required sign-off has been given.';
@@ -200,6 +202,7 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-004)
 	 */
+	#[\Override]
 	public function admissibilityOn(string $subject): ?array {
 		return $this->admissibility?->verdictOn(subject: $subject);
 	}//end admissibilityOn()

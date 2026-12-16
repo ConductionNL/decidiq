@@ -118,6 +118,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -129,6 +130,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Decidiq');
 	}//end getName()
@@ -145,6 +147,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-001-every-notice-decidiq-sends-can-be-shown
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException();

@@ -98,6 +98,7 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
+	#[\Override]
 	public function announceRunEnded(string $run): void {
 		try {
 			$this->announceRun(run: $run);

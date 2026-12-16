@@ -103,6 +103,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
+	#[\Override]
 	public function run(int $now): int {
 		$events = $this->purgeAndList(now: $now);
 		$sent   = 0;

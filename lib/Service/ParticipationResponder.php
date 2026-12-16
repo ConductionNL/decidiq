@@ -93,6 +93,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function staffAction(callable $operation, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {
 		return ($this->requireStaff() ?? $this->respond(operation: $operation, key: $key, status: $status));
 	}//end staffAction()
@@ -114,6 +115,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
+	#[\Override]
 	public function currentUid(): ?string {
 		return $this->staffGuard->currentUid();
 	}//end currentUid()
@@ -131,6 +133,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
+	#[\Override]
 	public function citizenAction(callable $operation, ?string $uid, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {
 		if ($uid === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);

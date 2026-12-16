@@ -112,12 +112,13 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 				/**
 				 * Constructor.
 				 *
-				 * @param array<string, mixed> $row  The payload.
-				 * @param string               $slug The schema slug.
+				 * @param array<string, mixed> $row             The payload.
+				 * @param string               $schemaSlugValue The schema slug; not `$slug`, which
+				 *                                               ObjectEntity declares protected.
 				 */
 				public function __construct(
 					private array $row,
-					private string $slug,
+					private string $schemaSlugValue,
 				) {
 				}//end __construct()
 
@@ -136,7 +137,7 @@ class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 				 * @return string
 				 */
 				public function getSchemaSlug(): string {
-					return $this->slug;
+					return $this->schemaSlugValue;
 				}//end getSchemaSlug()
 			};
 		}//end if

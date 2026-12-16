@@ -113,6 +113,7 @@ class RegisterApprovalChainLeafListener extends AbstractRenderLeafListener {
 	 *
 	 * @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010)
 	 */
+	#[\Override]
 	protected function descriptor(array $optional): LeafDescriptor {
 		// The optional half is UNPACKED FIRST into the rendering value object,
 		// and every agreed field stays a written-out named argument, for two

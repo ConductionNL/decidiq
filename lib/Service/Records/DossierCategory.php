@@ -85,6 +85,7 @@ class DossierCategory implements DossierCategoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
+	#[\Override]
 	public function set(string $dossierId, string $category): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);

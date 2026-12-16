@@ -61,6 +61,7 @@ class SystemWhenNobodySignedIn implements SystemWhenNobodySignedInInterface {
 	 *
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-a-notice-sent-with-nobody-signed-in-runs-as-the-system-req-mrd-010
 	 */
+	#[\Override]
 	public function run(callable $operation): mixed {
 		if ($this->userSession->getUser() !== null) {
 			return $operation();

@@ -351,6 +351,7 @@ class MeetingSeriesService implements MeetingSeriesServiceInterface {
 	 *
 	 * @return array{success: bool, series: string|null, instances: array<int, array<string, mixed>>, truncated: bool, message: string}
 	 */
+	#[\Override]
 	public function generateSeries(string $meetingId, array $pattern, string $actor): array {
 		$run = $this->loadTemplate(meetingId: $meetingId);
 		if (isset($run['failure']) === false) {

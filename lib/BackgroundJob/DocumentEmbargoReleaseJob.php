@@ -73,6 +73,7 @@ class DocumentEmbargoReleaseJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$result = $this->release->sweep(now: new DateTimeImmutable('@' . $this->time->getTime()));

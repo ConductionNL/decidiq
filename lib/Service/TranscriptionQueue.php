@@ -59,6 +59,7 @@ class TranscriptionQueue implements TranscriptionQueueInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function enqueue(string $transcriptId): void {
 		$this->jobList->add(TranscriptionJob::class, ['transcriptId' => $transcriptId]);
 

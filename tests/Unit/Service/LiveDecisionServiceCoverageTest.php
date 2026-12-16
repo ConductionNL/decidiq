@@ -5,7 +5,7 @@
  * meetings are not reused, an existing link is, and a meeting that vanishes
  * before its minutes are drafted fails the recording.
  *
- * @spec openspec/specs/live-meeting/spec.md
+ * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.1
  */
 
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>.
