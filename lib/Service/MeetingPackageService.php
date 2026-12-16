@@ -99,6 +99,7 @@ class MeetingPackageService implements MeetingPackageServiceInterface {
 	 *
 	 * @return array{success: bool, path: string|null, items: int, files: int, skipped: array<int, string>, message: string}
 	 */
+	#[\Override]
 	public function assemble(string $meetingId, string $userId): array {
 		$loaded = $this->loadMeeting(meetingId: $meetingId);
 		if (isset($loaded['failure']) === true) {

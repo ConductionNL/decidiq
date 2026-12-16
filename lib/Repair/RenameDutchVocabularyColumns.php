@@ -275,6 +275,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move decidesk data from the Dutch columns to the English ones';
 	}//end getName()
@@ -288,6 +289,7 @@ class RenameDutchVocabularyColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/agenda-publication/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$tables = $this->decideskShardTables();
 		if ($tables === []) {

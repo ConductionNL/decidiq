@@ -127,6 +127,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
 	 *     withdrawable: bool, states: string[], message: string}
 	 */
+	#[\Override]
 	public function getAvailableTransitions(string $decisionId): array {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
@@ -224,6 +225,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
+	#[\Override]
 	public function transition(string $decisionId, string $action, ?string $currentUserId = null, string $comment = ''): array {
 		$transition = $this->transitionGuard->resolveTransition(action: $action);
 		if ($transition === null) {

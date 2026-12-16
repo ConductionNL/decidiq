@@ -48,6 +48,7 @@ class RecordingRange implements RecordingRangeInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
 	 */
+	#[\Override]
 	public function parse(?string $header, int $size): array|null|false {
 		$matches = [];
 		if ($header === null || preg_match('/^bytes=(\d*)-(\d*)$/', trim($header), $matches) !== 1) {

@@ -84,6 +84,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
+	#[\Override]
 	public function holdRoute(
 		string $sourceApp,
 		string $externalReference,
@@ -148,6 +149,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
+	#[\Override]
 	public function recordAction(array $action): array {
 		// A subject on a flow: the action completes its open step task.
 		$open = $this->openRunStepsOf(subject: (string)($action['subject'] ?? ''));

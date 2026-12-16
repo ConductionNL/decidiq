@@ -94,6 +94,7 @@ class LiftAfterRatificationGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || $event->getOldObject() === null) {
 			return;

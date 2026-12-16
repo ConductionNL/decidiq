@@ -62,6 +62,7 @@ class SendMeetingFileJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$argument = (array)$argument;
 		try {

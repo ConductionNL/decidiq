@@ -119,6 +119,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
+	#[\Override]
 	public function assemble(string $meetingId, string $generatedBy): array {
 		$objectService = $this->getObjectService();
 

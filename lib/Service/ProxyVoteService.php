@@ -177,6 +177,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-member-proxy-authorization/specs/member-proxy-authorization/spec.md#requirement-req-mpa-008-per-meeting-proxy-register-attachable-to-the-minutes
 	 */
+	#[\Override]
 	public function isAuthorizedToList(string $meetingId, string $callerUid): bool {
 		if ($meetingId === '' || $callerUid === '') {
 			return false;
@@ -237,6 +238,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @return array{success: bool, proxies: array, count: int}
 	 */
+	#[\Override]
 	public function forMeeting(string $meetingId, ?string $status = null): array {
 		try {
 			// ObjectService::prepareFindAllConfig() only reads the register/schema
@@ -480,6 +482,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @return array{success: bool, proxy: array|null, message: string}
 	 */
+	#[\Override]
 	public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'suspended', actor: $actor, callerUid: $callerUid);
 	}//end suspend()
@@ -496,6 +499,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 *
 	 * @return array{success: bool, proxy: array|null, message: string}
 	 */
+	#[\Override]
 	public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array {
 		return $this->transition(proxyId: $proxyId, newStatus: 'revoked', actor: $actor, callerUid: $callerUid);
 	}//end revoke()

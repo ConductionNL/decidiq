@@ -54,6 +54,7 @@ class WrittenRoundService implements WrittenRoundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-001-the-chair-or-secretary-of-a-body-puts-a-decision-to-the-body-in-writing
 	 */
+	#[\Override]
 	public function open(array $params, string $userId): array {
 		return $this->opener->open(params: $params, userId: $userId);
 	}//end open()
@@ -67,6 +68,7 @@ class WrittenRoundService implements WrittenRoundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
+	#[\Override]
 	public function writtenRound(string $roundId): ?array {
 		return $this->answerer->writtenRound(roundId: $roundId);
 	}//end writtenRound()
@@ -82,6 +84,7 @@ class WrittenRoundService implements WrittenRoundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
+	#[\Override]
 	public function answer(string $roundId, string $userId, string $value): array {
 		return $this->answerer->answer(roundId: $roundId, userId: $userId, value: $value);
 	}//end answer()

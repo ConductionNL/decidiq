@@ -102,6 +102,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
 	 */
+	#[\Override]
 	public function raise(
 		string $decisionType,
 		string $externalReference,
@@ -172,6 +173,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
+	#[\Override]
 	public function readState(string $decisionId, string $actorId): array {
 		$decisionId = trim($decisionId);
 		$actorId = trim($actorId);
@@ -253,6 +255,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
+	#[\Override]
 	public function runReference(string $runUuid, string $nodeId): string {
 		return self::RUN_REFERENCE_PREFIX . trim($runUuid) . ':' . trim($nodeId);
 	}//end runReference()
@@ -269,6 +272,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
 	 */
+	#[\Override]
 	public function parseRunReference(string $reference): ?array {
 		$reference = trim($reference);
 		if (str_starts_with($reference, self::RUN_REFERENCE_PREFIX) === false) {

@@ -76,6 +76,7 @@ class ThemeRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$outcome = $this->system->run(fn (): array => $this->refresh->refresh());

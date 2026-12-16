@@ -133,6 +133,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, report: array|null, message: string}
 	 */
+	#[\Override]
 	public function generateAnnualReport(string $boardId, int $year): array {
 		if ($boardId === '' || $year < 1900 || $year > 9999) {
 			return ['success' => false, 'report' => null, 'message' => $this->translate(text: 'Choose a board and a valid year.')];
@@ -320,6 +321,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, body: string, contentType: string, message: string}
 	 */
+	#[\Override]
 	public function exportReport(string $reportId, string $format = 'json'): array {
 		$format = strtolower($format);
 		if (in_array($format, ['json', 'csv'], true) === false) {
@@ -457,6 +459,7 @@ class GovernanceReportingService implements GovernanceReportingServiceInterface 
 	 *
 	 * @return array{success: bool, reports: array, count: int}
 	 */
+	#[\Override]
 	public function listReports(string $boardId): array {
 		try {
 			$query = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'filters' => ['boardIntegration' => $boardId], 'limit' => 500];

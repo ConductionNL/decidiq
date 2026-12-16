@@ -118,6 +118,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function generateDraft(string $minutesId): string {
 		// The reader applies OpenRegister's ACL: a caller without read access gets null.
 		$minutes = $this->reader->find(minutesId: $minutesId);
@@ -297,6 +298,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function transition(string $minutesId, string $newLifecycle, string $displayName): array {
 		$objectService = $this->getObjectService();
 
@@ -405,6 +407,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
+	#[\Override]
 	public function reject(string $minutesId, string $comment, string $userId): array {
 		if (trim($comment) === '') {
 			throw new InvalidArgumentException('A rejection comment is required.', 422);

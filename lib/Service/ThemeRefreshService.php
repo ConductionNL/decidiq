@@ -80,6 +80,7 @@ class ThemeRefreshService implements ThemeRefreshServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-publication-theme-pages/specs/public-publication/spec.md#requirement-req-thp-004-an-active-published-theme-stays-current
 	 */
+	#[\Override]
 	public function refresh(): array {
 		$outcome = ['republished' => [], 'unchanged' => [], 'failed' => []];
 		foreach ($this->rows(schema: 'governance-theme', filters: ['status' => 'active']) as $theme) {

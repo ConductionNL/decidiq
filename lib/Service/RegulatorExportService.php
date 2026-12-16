@@ -135,6 +135,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, export: array|null, body: string, contentType: string, filename: string, message: string}
 	 */
+	#[\Override]
 	public function generate(string $boardId, string $scope, string $format, string $actor): array {
 		$format = strtolower($format);
 		$scope = strtolower($scope);
@@ -310,6 +311,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, body: string, contentType: string, filename: string, export: array|null, message: string}
 	 */
+	#[\Override]
 	public function download(string $exportId, string $actor): array {
 		if ($exportId === '') {
 			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
@@ -368,6 +370,7 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 *
 	 * @return array{success: bool, exports: array<int, array<string, mixed>>, count: int}
 	 */
+	#[\Override]
 	public function listExports(string $boardId): array {
 		if ($boardId === '') {
 			return [

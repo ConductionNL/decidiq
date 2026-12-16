@@ -107,6 +107,7 @@ class OfficePaperAddedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof NodeCreatedEvent === false && $event instanceof NodeWrittenEvent === false) {
 			return;

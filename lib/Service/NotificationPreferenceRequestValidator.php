@@ -95,6 +95,7 @@ class NotificationPreferenceRequestValidator implements NotificationPreferenceRe
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function collect(array &$changes): ?string {
 		$this->collectToggles(changes: $changes);
 

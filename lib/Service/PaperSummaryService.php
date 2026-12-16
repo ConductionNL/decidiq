@@ -98,6 +98,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
 	 */
+	#[\Override]
 	public function availability(): array {
 		try {
 			$types = $this->taskManager->getAvailableTaskTypeIds();
@@ -119,6 +120,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-005-members-see-a-summary-only-after-a-clerk-shows-it
 	 */
+	#[\Override]
 	public function canRequest(): bool {
 		return $this->access->currentUserIsClerk();
 	}//end canRequest()
@@ -137,6 +139,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-003-a-confidential-paper-is-not-summarised-outside-its-circle
 	 */
+	#[\Override]
 	public function request(string $agendaItemId, int $fileId, string $kind, ?int $comparedFileId=null): array {
 		$files = $this->papersOf(fileId: $fileId, kind: $kind, comparedFileId: $comparedFileId);
 		$uid = '';

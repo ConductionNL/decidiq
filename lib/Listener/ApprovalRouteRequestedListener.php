@@ -71,6 +71,7 @@ class ApprovalRouteRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ApprovalRouteRequestedEvent === false) {
 			return;

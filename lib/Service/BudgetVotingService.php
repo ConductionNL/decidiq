@@ -127,6 +127,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function submitProposal(
 		string $budgetId,
 		string $title,
@@ -207,6 +208,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function validateProposal(string $proposalId, bool $approve): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));
@@ -259,6 +261,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-102-the-advisory-voting-window-guard-fails-closed
 	 */
+	#[\Override]
 	public function castAdvisoryVote(string $proposalId, string $voterId, string $value): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $proposalId, options: new ObjectFindOptions(register: 'decidiq', schema: 'budget-proposal'));

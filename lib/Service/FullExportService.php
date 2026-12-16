@@ -105,6 +105,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return string The export's file name.
 	 */
+	#[\Override]
 	public function build(): string {
 		$now  = $this->timeFactory->getDateTime();
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
@@ -198,6 +199,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return array{name:string,size:int,createdAt:string}|null
 	 */
+	#[\Override]
 	public function latest(): ?array {
 		$newest = null;
 		foreach ($this->folder()->getDirectoryListing() as $file) {
@@ -232,6 +234,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return ISimpleFile
 	 */
+	#[\Override]
 	public function open(string $name): ISimpleFile {
 		if (preg_match(self::NAME_PATTERN, $name) !== 1) {
 			throw new NotFoundException('No such export.');

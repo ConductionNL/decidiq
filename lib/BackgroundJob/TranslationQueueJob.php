@@ -79,6 +79,7 @@ class TranslationQueueJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('Decidiq: TranslationQueueJob started');
 

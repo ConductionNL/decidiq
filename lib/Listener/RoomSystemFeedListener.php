@@ -78,6 +78,7 @@ class RoomSystemFeedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-007-the-room-system-receives-the-agenda-the-speakers-and-the-vote-results
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) {
 			try {

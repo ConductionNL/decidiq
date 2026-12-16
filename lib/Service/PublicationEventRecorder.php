@@ -197,6 +197,7 @@ class PublicationEventRecorder implements PublicationEventRecorderInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-002-agendas-papers-decisions-and-minutes-are-recorded-as-events
 	 */
+	#[\Override]
 	public function paperAdded(string $schema, string $objectId, string $fileName): void {
 		try {
 			$meetingId = $objectId;

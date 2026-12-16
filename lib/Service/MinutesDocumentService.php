@@ -137,6 +137,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
+	#[\Override]
 	public function generate(string $minutesId, string $format, string $displayName): array {
 		self::requireFormat(format: $format);
 

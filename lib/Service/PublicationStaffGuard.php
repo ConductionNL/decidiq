@@ -92,6 +92,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[\Override]
 	public function currentUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end currentUid()
@@ -109,6 +110,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[\Override]
 	public function checkSource(string $sourceType, string $sourceId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {
@@ -132,6 +134,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
+	#[\Override]
 	public function checkRecord(string $recordId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {

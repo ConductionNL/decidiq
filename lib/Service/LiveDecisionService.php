@@ -73,6 +73,7 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function recordDecision(string $meetingId, array $decisionData): string {
 		try {
 			// Fetch Meeting.

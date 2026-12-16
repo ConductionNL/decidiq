@@ -65,6 +65,7 @@ class FullExportJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uid = '';
 		if (is_array($argument) === true) {

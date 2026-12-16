@@ -84,6 +84,7 @@ class FlowDecisionConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DecisionConcludedEvent) === false) {
 			return;

@@ -77,6 +77,7 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$reader = new EntityPayloadReader();
 		$new    = null;
