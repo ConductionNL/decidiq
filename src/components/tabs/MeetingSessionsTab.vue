@@ -168,7 +168,7 @@ export default {
 		sessionLabel,
 
 		/**
-		 * @param id
+		 * @param {string} id
 		 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
 		 */
 		meetingRoute(id) {
@@ -176,7 +176,7 @@ export default {
 		},
 
 		/**
-		 * @param lifecycle
+		 * @param {string} lifecycle
 		 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
 		 */
 		liveLabel(lifecycle) {

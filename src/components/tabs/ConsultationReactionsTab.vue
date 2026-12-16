@@ -146,7 +146,7 @@ export default {
 		},
 
 		/**
-		 * @param note
+		 * @param {string} note
 		 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
 		 */
 		async confirmApprove(note) {
@@ -162,7 +162,7 @@ export default {
 		},
 
 		/**
-		 * @param reason
+		 * @param {string} reason
 		 * @spec openspec/specs/citizen-participation/spec.md#requirement-reaction-moderation-queue
 		 */
 		async confirmReject(reason) {

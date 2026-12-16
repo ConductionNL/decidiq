@@ -257,7 +257,7 @@ export default {
 			},
 
 			/**
-			 * @param option
+			 * @param {*} option
 			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
 			 */
 			set(option) {
@@ -278,7 +278,7 @@ export default {
 			},
 
 			/**
-			 * @param option
+			 * @param {*} option
 			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
 			 */
 			set(option) {

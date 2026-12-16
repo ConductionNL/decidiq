@@ -85,9 +85,6 @@
   "src/components/tabs/DecisionRouteTab.vue": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    },
-    "jsdoc/require-param-type": {
-      "count": 4
     }
   },
   "src/components/tabs/DecisionVotingTab.vue": {
@@ -134,11 +131,6 @@
   "src/components/tabs/MotionAmendmentOrderTab.vue": {
     "jsdoc/require-param-type": {
       "count": 3
-    }
-  },
-  "src/components/tabs/RelatedDecisionsTab.vue": {
-    "jsdoc/require-param-type": {
-      "count": 7
     }
   },
   "src/components/userSettings/CommunicationSection.vue": {

@@ -158,7 +158,7 @@ export default {
 		},
 
 		/**
-		 * @param meetingId
+		 * @param {string} meetingId
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf
 		 */
 		async fetchRoles(meetingId) {
@@ -173,7 +173,7 @@ export default {
 		},
 
 		/**
-		 * @param entry
+		 * @param {object} entry
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
 		 */
 		async retry(entry) {
@@ -196,7 +196,7 @@ export default {
 		},
 
 		/**
-		 * @param kind
+		 * @param {string} kind
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-003-members-read-and-download-the-pdf
 		 */
 		originalLabel(kind) {
@@ -205,7 +205,7 @@ export default {
 		},
 
 		/**
-		 * @param failure
+		 * @param {object} failure
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-002-a-failed-or-impossible-conversion-is-visible-and-the-original-stays
 		 */
 		reasonText(failure) {

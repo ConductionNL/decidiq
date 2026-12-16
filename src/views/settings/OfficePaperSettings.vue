@@ -96,7 +96,7 @@ export default {
 		},
 
 		/**
-		 * @param settings
+		 * @param {object} settings
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off
 		 */
 		apply(settings) {
@@ -107,7 +107,7 @@ export default {
 		},
 
 		/**
-		 * @param on
+		 * @param {boolean} on
 		 * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-004-an-administrator-can-switch-automatic-conversion-off
 		 */
 		async save(on) {

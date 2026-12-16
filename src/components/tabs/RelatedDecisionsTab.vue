@@ -247,7 +247,7 @@ export default {
 
 	methods: {
 		/**
-		 * @param type
+		 * @param {string} type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		outgoingLabel(type) {
@@ -262,7 +262,7 @@ export default {
 		},
 
 		/**
-		 * @param type
+		 * @param {string} type
 		 * @spec openspec/specs/decision-evolution-and-cascade/spec.md
 		 */
 		incomingLabel(type) {
@@ -344,7 +344,7 @@ export default {
 		},
 
 		/**
-		 * @param query
+		 * @param {string} query
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async searchDecisions(query) {
@@ -364,9 +364,9 @@ export default {
 		},
 
 		/**
-		 * @param root0
-		 * @param root0.type
-		 * @param root0.target
+		 * @param {object} root0
+		 * @param {string} root0.type
+		 * @param {*} root0.target
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		async onAddConfirm({ type, target }) {
@@ -408,8 +408,8 @@ export default {
 		},
 
 		/**
-		 * @param type
-		 * @param row
+		 * @param {string} type
+		 * @param {object} row
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		askRemove(type, row) {
@@ -442,7 +442,7 @@ export default {
 		},
 
 		/**
-		 * @param row
+		 * @param {object} row
 		 * @spec openspec/specs/relation-tab-ui/spec.md
 		 */
 		openDecision(row) {

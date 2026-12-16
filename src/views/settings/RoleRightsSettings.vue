@@ -148,7 +148,7 @@ export default {
 		},
 
 		/**
-		 * @param body
+		 * @param {object} body
 		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
 		 */
 		apply(body) {
@@ -194,7 +194,7 @@ export default {
 		},
 
 		/**
-		 * @param row
+		 * @param {object} row
 		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
 		 */
 		roleLabel(row) {
@@ -210,7 +210,7 @@ export default {
 		},
 
 		/**
-		 * @param rules
+		 * @param {object} rules
 		 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
 		 */
 		summary(rules) {
