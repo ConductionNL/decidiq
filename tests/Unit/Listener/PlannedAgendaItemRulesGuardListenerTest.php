@@ -32,6 +32,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the listener: both value-dependent rules refuse on create and on
@@ -207,6 +208,7 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
