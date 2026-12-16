@@ -321,7 +321,12 @@ class MultilingualReconciliationService implements MultilingualReconciliationSer
 			return ['success' => false, 'summary' => [], 'entries' => [], 'message' => $this->translate(text: 'The translation queue could not be loaded.')];
 		}
 
-		return ['success' => true, 'summary' => $this->statusSummary(rows: $rows), 'entries' => $rows, 'message' => $this->translate(text: 'Translation queue loaded.')];
+		return [
+			'success' => true,
+			'summary' => $this->statusSummary(rows: $rows),
+			'entries' => $rows,
+			'message' => $this->translate(text: 'Translation queue loaded.'),
+		];
 
 	}//end status()
 
