@@ -70,6 +70,36 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * The provider as the installed OpenRegister discovers it.
+	 *
+	 * An OpenRegister that has RegisterMcpToolProvidersEvent collects providers
+	 * by dispatching that event, and decidiq then registers McpProviderListener
+	 * instead of the service alias (DomainServiceRegistrar::registerMcpToolProvider()).
+	 * An older one looks the provider up under the alias
+	 * `OCA\OpenRegister\Mcp\IMcpToolProvider::decidiq`.
+	 *
+	 * @return mixed The provider decidiq contributed, or null when none was
+	 */
+	private function discoveredProvider(): mixed {
+		$eventClass = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
+		if (class_exists(class: $eventClass) === false) {
+			// @phpstan-ignore-next-line — OC is a Nextcloud runtime class, available when NC is installed.
+			return \OC::$server->query('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq');
+		}
+
+		$event = new $eventClass();
+		// @phpstan-ignore-next-line — OC is a Nextcloud runtime class, available when NC is installed.
+		\OC::$server->get(\OCP\EventDispatcher\IEventDispatcher::class)->dispatchTyped($event);
+		foreach ($event->getProviders() as $provider) {
+			if ($provider instanceof DecidiqToolProvider) {
+				return $provider;
+			}
+		}
+
+		return null;
+	}//end discoveredProvider()
+
+	/**
 	 * The DI container resolves the alias to a DecidiqToolProvider instance.
 	 *
 	 * @return void
@@ -78,7 +108,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	 */
 	public function testContainerResolvesAliasToDecidiqToolProvider(): void {
 		// @phpstan-ignore-next-line — OC is a Nextcloud runtime class, available when NC is installed.
-		$instance = \OC::$server->query('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq');
+		$instance = $this->discoveredProvider();
 
 		self::assertInstanceOf(
 			DecidiqToolProvider::class,
@@ -87,7 +117,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 			// OpenRegister builds this key over the enumerated installed apps. It is
 			// deliberately NOT the same string as DecidiqToolProvider::getAppId(),
 			// which stays `decidesk` so the published `decidesk.*` tool ids do not move.
-			'The service alias OCA\OpenRegister\Mcp\IMcpToolProvider::decidiq must resolve to DecidiqToolProvider'
+			'OpenRegister must discover DecidiqToolProvider (RegisterMcpToolProvidersEvent, or the IMcpToolProvider::decidiq alias on an older OpenRegister)'
 		);
 
 		$this->provider = $instance;
@@ -111,7 +141,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	public function testStartMeeting_roundTrip_mutatesStateAndReturnsSources(): void {
 		if ($this->provider === null) {
 			// @phpstan-ignore-next-line — OC runtime class.
-			$this->provider = \OC::$server->query('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq');
+			$this->provider = $this->discoveredProvider();
 		}
 
 		// This test will be skipped with a clear message in environments where the
@@ -147,10 +177,17 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	public function testListRecentMeetings_fixtureRoundTrip_returnsSourcesArray(): void {
 		if ($this->provider === null) {
 			// @phpstan-ignore-next-line — OC runtime class.
-			$this->provider = \OC::$server->query('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq');
+			$this->provider = $this->discoveredProvider();
 		}
 
 		$result = $this->provider->invokeTool('decidesk.listRecentMeetings', ['limit' => 5]);
+
+		// Without a signed-in user the tool refuses (McpMeetingGate), and says so.
+		// @phpstan-ignore-next-line — OC runtime class.
+		if (\OC::$server->get(\OCP\IUserSession::class)->getUser() === null) {
+			self::assertSame(['isError' => true, 'error' => 'forbidden'], ['isError' => ($result['isError'] ?? null), 'error' => ($result['error'] ?? null)]);
+			return;
+		}
 
 		// We can only assert the payload shape, not the count (no fixture seeding here).
 		self::assertArrayHasKey('success', $result);
@@ -177,7 +214,7 @@ class DecidiqToolProviderIntegrationTest extends TestCase {
 	public function testAddActionItem_persistenceVerification(): void {
 		if ($this->provider === null) {
 			// @phpstan-ignore-next-line — OC runtime class.
-			$this->provider = \OC::$server->query('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::decidiq');
+			$this->provider = $this->discoveredProvider();
 		}
 
 		// Provider DI resolution is sufficient to verify the integration wiring.

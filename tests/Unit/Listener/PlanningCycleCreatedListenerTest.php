@@ -38,6 +38,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A cycle made from a template gets its steps, in order, once.
@@ -200,6 +201,7 @@ final class PlanningCycleCreatedListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, PlanningCycleCreatedListener::class], $subscribed);
 	}//end testTheRegistrarSubscribesTheListenerToCycleCreates()

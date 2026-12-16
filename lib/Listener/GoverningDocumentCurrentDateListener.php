@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener;
 
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -45,11 +45,11 @@ class GoverningDocumentCurrentDateListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param GoverningDocumentConsolidationServiceInterface $consolidation Writes the date.
+	 * @param GoverningDocumentConsolidatorInterface $consolidation Writes the date.
 	 * @param LoggerInterface                                $logger        The log.
 	 */
 	public function __construct(
-		private readonly GoverningDocumentConsolidationServiceInterface $consolidation,
+		private readonly GoverningDocumentConsolidatorInterface $consolidation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

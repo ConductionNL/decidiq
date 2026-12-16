@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Repair;
 
-use OCA\Decidiq\Kernel\Contracts\ParticipantToPersonMembershipResolverInterface;
+use OCA\Decidiq\Kernel\Contracts\ParticipantMembershipResolverInterface;
 use OCA\Decidiq\Service\ObjectResultNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -82,12 +82,12 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service
-	 * @param ParticipantToPersonMembershipResolverInterface $resolver Shared crosswalk resolver
+	 * @param ParticipantMembershipResolverInterface $resolver Shared crosswalk resolver
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
-		private readonly ParticipantToPersonMembershipResolverInterface $resolver,
+		private readonly ParticipantMembershipResolverInterface $resolver,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

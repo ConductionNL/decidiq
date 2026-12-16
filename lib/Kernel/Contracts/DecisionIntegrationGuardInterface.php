@@ -35,7 +35,7 @@ namespace OCA\Decidiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DecisionIntegrationAuthorizationGuardInterface {
+interface DecisionIntegrationGuardInterface {
 
 	/**
 	 * The caller may read this Decision's outcome envelope.

@@ -124,6 +124,11 @@ class VotingRecordServiceTest extends TestCase {
 		$entity->setUuid($id);
 		$entity->setSchema($schema);
 		$entity->setObject($data);
+		// The real entity serialises its own relations, so hand them over too.
+		if (is_array($data['relations'] ?? null) === true) {
+			$entity->setRelations($data['relations']);
+		}
+
 		return $entity;
 	}//end entity()
 

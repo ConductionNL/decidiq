@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.3
  */
-class MultilingualReconciliationService implements MultilingualReconciliationServiceInterface {
+class MultilingualReconciliationService implements MultilingualReconcilerInterface {
 
 	/**
 	 * Schema storing queued translation requests.

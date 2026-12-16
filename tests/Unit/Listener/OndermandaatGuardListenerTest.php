@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the listener and the real guard; deleting the call site or the
@@ -287,6 +288,7 @@ class OndermandaatGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, OndermandaatGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, OndermandaatGuardListener::class], $subscribed);

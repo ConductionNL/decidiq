@@ -35,7 +35,7 @@ namespace OCA\Decidiq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface MultilingualReconciliationServiceInterface {
+interface MultilingualReconcilerInterface {
 
 	/**
 	 * Process up to $maxEntries queued items through the translation adapter.
