@@ -64,7 +64,9 @@ test.describe('Deep links to pages outside the primary menu', () => {
 		const leaf = nav.getByTestId('cn-nav-entry-GoverningDocuments')
 		await expect(leaf).toHaveCount(1)
 		const registers = nav.getByTestId('cn-nav-entry-Registers')
-		await expect(registers.getByTestId('cn-nav-entry-GoverningDocuments')).toHaveCount(1)
+		await expect(
+			registers.getByTestId('cn-nav-entry-GoverningDocuments'),
+		).toHaveCount(1)
 		await expect(page).toHaveURL(/\/governing-documents$/)
 		await expect(page.getByTestId('cn-page-title')).toHaveText(
 			'Governing documents',

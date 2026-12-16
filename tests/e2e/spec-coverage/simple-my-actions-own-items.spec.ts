@@ -12,15 +12,11 @@
  * @spec openspec/specs/app-navigation/spec.md
  */
 
-import type { Actor } from '../support/api-actors.ts'
 import type { Page } from '@playwright/test'
+import type { Actor } from '../support/api-actors.ts'
 
 import { expect, test } from '@playwright/test'
-import {
-	adminActor,
-	disposeActors,
-	newRunId,
-} from '../support/api-actors.ts'
+import { adminActor, disposeActors, newRunId } from '../support/api-actors.ts'
 import { writeHeaders } from '../workflows/governance-fixture.ts'
 
 const APP_BASE = '/apps/decidiq'
@@ -53,14 +49,15 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ playwright }) => {
 	admin = await adminActor(playwright)
 	const token = (await (await admin.ctx.get('/index.php/csrftoken')).json()).token
-	const current = await admin.ctx.get(SETTINGS_API, { headers: { requesttoken: token } })
+	const current = await admin.ctx.get(SETTINGS_API, {
+		headers: { requesttoken: token },
+	})
 	before = String((await current.json()).menu_structure ?? '')
 	const saved = await admin.ctx.post(SETTINGS_API, {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
 		data: { menu_structure: 'simple' },
 	})
 	expect(saved.status()).toBe(200)
-
 })
 
 /**
@@ -93,7 +90,9 @@ test.afterAll(async ({ browser }) => {
 	await cleaner.close()
 	if (admin) {
 		if (before !== '') {
-			const token = (await (await admin.ctx.get('/index.php/csrftoken')).json()).token
+			const token = (
+				await (await admin.ctx.get('/index.php/csrftoken')).json()
+			).token
 			await admin.ctx.post(SETTINGS_API, {
 				headers: { requesttoken: token, 'Content-Type': 'application/json' },
 				data: { menu_structure: before === 'full' ? 'full' : 'simple' },
@@ -104,7 +103,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e app-navigation::a-member-opens-my-actions
-test('the Action items card of My actions lists the reader\'s own items and links to the list', async ({
+test("the Action items card of My actions lists the reader's own items and links to the list", async ({
 	page,
 }) => {
 	test.setTimeout(240_000)
@@ -114,7 +113,9 @@ test('the Action items card of My actions lists the reader\'s own items and link
 	}
 	await seed(page, theirs, `somebody-else-${run}`)
 	await page.goto(`${APP_BASE}/my-actions`, { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({
+		timeout: 60_000,
+	})
 	await dismissSetupWizard(page)
 
 	for (const title of mine) {
@@ -124,6 +125,9 @@ test('the Action items card of My actions lists the reader\'s own items and link
 	}
 	await expect(page.getByText(theirs, { exact: false })).toHaveCount(0)
 
-	await page.getByRole('link', { name: /All action items/i }).first().click()
+	await page
+		.getByRole('link', { name: /All action items/i })
+		.first()
+		.click()
 	await expect(page).toHaveURL(/\/action-items$/, { timeout: 30_000 })
 })

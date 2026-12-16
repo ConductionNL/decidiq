@@ -14,8 +14,8 @@
  * @spec openspec/specs/app-navigation/spec.md
  */
 
-import type { Actor } from '../support/api-actors.ts'
 import type { Page } from '@playwright/test'
+import type { Actor } from '../support/api-actors.ts'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -32,15 +32,47 @@ const SETTINGS_API = '/index.php/apps/decidiq/api/settings'
 
 /** The eleven tiles: label, schema it counts, and the address of the list it opens. */
 const TILES: Array<{ label: string; schema: string; path: RegExp }> = [
-	{ label: 'Governing documents', schema: 'governing-document', path: /\/governing-documents$/ },
-	{ label: 'Delegations & mandates', schema: 'authority-delegation', path: /\/authority-delegations$/ },
-	{ label: 'Confidentiality register', schema: 'confidentiality-restriction', path: /\/confidentiality-restrictions$/ },
+	{
+		label: 'Governing documents',
+		schema: 'governing-document',
+		path: /\/governing-documents$/,
+	},
+	{
+		label: 'Delegations & mandates',
+		schema: 'authority-delegation',
+		path: /\/authority-delegations$/,
+	},
+	{
+		label: 'Confidentiality register',
+		schema: 'confidentiality-restriction',
+		path: /\/confidentiality-restrictions$/,
+	},
 	{ label: 'Gifts', schema: 'declared-gift', path: /\/declared-gifts$/ },
-	{ label: 'Other positions', schema: 'ancillary-position', path: /\/ancillary-positions$/ },
-	{ label: 'Proxy authorizations', schema: 'proxy-authorization', path: /\/proxy-authorizations$/ },
-	{ label: 'Onboarding', schema: 'member-onboarding', path: /\/member-onboarding$/ },
-	{ label: 'Offboarding', schema: 'member-offboarding', path: /\/member-offboarding$/ },
-	{ label: 'Audit statements', schema: 'audit-statement', path: /\/audit-statements$/ },
+	{
+		label: 'Other positions',
+		schema: 'ancillary-position',
+		path: /\/ancillary-positions$/,
+	},
+	{
+		label: 'Proxy authorizations',
+		schema: 'proxy-authorization',
+		path: /\/proxy-authorizations$/,
+	},
+	{
+		label: 'Onboarding',
+		schema: 'member-onboarding',
+		path: /\/member-onboarding$/,
+	},
+	{
+		label: 'Offboarding',
+		schema: 'member-offboarding',
+		path: /\/member-offboarding$/,
+	},
+	{
+		label: 'Audit statements',
+		schema: 'audit-statement',
+		path: /\/audit-statements$/,
+	},
 	{ label: 'Goals', schema: 'goal', path: /\/goals$/ },
 	{ label: 'Archive', schema: 'archival-dossier', path: /\/archive$/ },
 ]
@@ -80,7 +112,9 @@ test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ playwright }) => {
 	admin = await adminActor(playwright)
 	const token = (await (await admin.ctx.get('/index.php/csrftoken')).json()).token
-	const current = await admin.ctx.get(SETTINGS_API, { headers: { requesttoken: token } })
+	const current = await admin.ctx.get(SETTINGS_API, {
+		headers: { requesttoken: token },
+	})
 	before = String((await current.json()).menu_structure ?? '')
 	const saved = await admin.ctx.post(SETTINGS_API, {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
@@ -108,7 +142,9 @@ test.afterAll(async () => {
 	if (admin) {
 		await ledger.cleanup(admin)
 		if (before !== '') {
-			const token = (await (await admin.ctx.get('/index.php/csrftoken')).json()).token
+			const token = (
+				await (await admin.ctx.get('/index.php/csrftoken')).json()
+			).token
 			await admin.ctx.post(SETTINGS_API, {
 				headers: { requesttoken: token, 'Content-Type': 'application/json' },
 				data: { menu_structure: before === 'full' ? 'full' : 'simple' },
@@ -135,7 +171,9 @@ test('every tile of the Registers page shows the unfiltered total of the schema 
 	const tileOf = (label: string) =>
 		page
 			.locator('[data-testid="cn-dashboard-page"] a.cn-stat-widget')
-			.filter({ has: page.locator('.cn-stat-widget__label', { hasText: label }) })
+			.filter({
+				has: page.locator('.cn-stat-widget__label', { hasText: label }),
+			})
 			.first()
 	const read = async (label: string): Promise<number> => {
 		const text = (
@@ -166,7 +204,9 @@ test('a tile opens the list of the register it counts', async ({ page }) => {
 		await dismissSetupWizard(page)
 		await page
 			.locator('[data-testid="cn-dashboard-page"] a.cn-stat-widget')
-			.filter({ has: page.locator('.cn-stat-widget__label', { hasText: tile.label }) })
+			.filter({
+				has: page.locator('.cn-stat-widget__label', { hasText: tile.label }),
+			})
 			.first()
 			.click()
 		await expect(page).toHaveURL(tile.path, { timeout: 30_000 })

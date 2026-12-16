@@ -117,7 +117,9 @@ test.describe('The simple structure links what the full one nests', () => {
 		await expect(nav.getByTestId('cn-nav-entry-PlannedAgenda')).toHaveCount(0)
 		await expect(nav.getByTestId('cn-nav-entry-PlanningCycles')).toHaveCount(0)
 
-		await (await actionLink(page, /^(Long-term agenda|Langetermijnagenda)/i)).click()
+		await (
+			await actionLink(page, /^(Long-term agenda|Langetermijnagenda)/i)
+		).click()
 		await expect(page).toHaveURL(/\/planned-agenda/, { timeout: 30_000 })
 
 		await openList(page, 'meetings')

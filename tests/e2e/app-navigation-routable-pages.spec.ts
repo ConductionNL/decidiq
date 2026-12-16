@@ -16,6 +16,8 @@
  * title is on screen, not only that a menu exists.
  */
 
+import type { Page as BrowserPage } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -59,10 +61,7 @@ function pageOf(id: string): Page {
  * @param page The browser page.
  * @param target The manifest page.
  */
-async function expectRoutable(
-	page: import('@playwright/test').Page,
-	target: Page,
-): Promise<void> {
+async function expectRoutable(page: BrowserPage, target: Page): Promise<void> {
 	await page.goto(`${APP_BASE}${target.route}`, {
 		waitUntil: 'domcontentloaded',
 	})
