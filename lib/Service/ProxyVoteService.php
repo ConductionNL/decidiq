@@ -337,7 +337,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-3-proxyvoteservicecontroller-rewrite--property-mapping
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	public function transition(string $proxyId, string $newStatus, string $actor, ?string $callerUid = null): array {
 		if (in_array($newStatus, self::STATUSES, true) === false) {
@@ -482,7 +482,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	#[Override]
 	public function suspend(string $proxyId, string $actor, ?string $callerUid = null): array {
@@ -499,7 +499,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-5.1
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-3
 	 *
-	 * @return array{success: bool, proxy: array|null, message: string}
+	 * @return array{success: bool, proxy: array|null, message: string, forbidden?: true}
 	 */
 	#[Override]
 	public function revoke(string $proxyId, string $actor, ?string $callerUid = null): array {

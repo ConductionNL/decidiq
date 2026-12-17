@@ -147,6 +147,18 @@
         <file name="tests/Stubs/Db/FlowRun.php" preloadClasses="true" />
         <file name="tests/Stubs/Db/FlowRunMapper.php" preloadClasses="true" />
         <file name="tests/Stubs/Exception/FlowSignalRefused.php" preloadClasses="true" />
+        <!--
+            OpenRegister exceptions and the flow principal-resolver seam that lib/
+            throws, catches or implements. The stubs already existed for the unit
+            suite but were not listed here, so psalm reported UndefinedClass and
+            then read the classes that implement IPrincipalResolver as never
+            analysed (every private member "unused").
+        -->
+        <file name="tests/Stubs/Exception/NoVtodoCalendarException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Exception/NotAuthorizedException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Exception/ValidationException.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Flow/Principal/IPrincipalResolver.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Flow/Principal/RegisterPrincipalResolversEvent.php" preloadClasses="true" />
         <!-- OpenRegister's validator for a lifecycle kept as data (#4291); ProcessTemplateService resolves it from the container. -->
         <file name="tests/Stubs/Service/Lifecycle/LifecycleTransitionsValidator.php" preloadClasses="true" />
         <!-- Value objects of the openregister surface this branch follows (verbatim copies). -->

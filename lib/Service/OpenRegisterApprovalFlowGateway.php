@@ -195,7 +195,15 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$open = [];
 		foreach ($this->routeTasksOn(subject: $subject) as $task) {
 			if ($task['terminal'] === false) {
-				$open[] = $task;
+				// The contract's row shape only; the full row is routeTasksOn()'s.
+				$open[] = [
+					'run'      => (string)$task['run'],
+					'flow'     => (string)$task['flow'],
+					'node'     => (string)$task['node'],
+					'title'    => (string)$task['title'],
+					'assignee' => (string)$task['assignee'],
+					'dueAt'    => (string)$task['dueAt'],
+				];
 			}
 		}
 

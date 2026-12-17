@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use JsonSerializable;
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -191,7 +190,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 */
 	private function meetingOf(ObjectEntityInterface $item): string {
 		$ref = ($item->getObject()['meeting'] ?? null);
-		if (($ref === null || $ref === '') && $item instanceof JsonSerializable) {
+		if (($ref === null || $ref === '')) {
 			$ref = ($item->jsonSerialize()['@self']['relations']['meeting'] ?? null);
 		}
 
