@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -54,6 +54,7 @@
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#a-non-admin-is-denied-on-every-previously-admin-gated-surface
  * @e2e openspec/specs/authorization-via-or-rbac/spec.md#an-admin-is-allowed
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE } from './governance-fixture.ts'
 

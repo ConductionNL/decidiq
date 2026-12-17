@@ -5520,7 +5520,12 @@
         "Unit": "Unit",
         "Public base URL": "Public base URL",
         "Leave empty to use the address set in Nextcloud.": "Leave empty to use the address set in Nextcloud.",
-        "Video call: %s": "Video call: %s"
+        "Video call: %s": "Video call: %s",
+        "Identifier of the related object.": "Identifier of the related object.",
+        "Object id": "Object id",
+        "Schema": "Schema",
+        "Slug of the register the related object lives in.": "Slug of the register the related object lives in.",
+        "Slug of the schema the related object is stored under.": "Slug of the schema the related object is stored under."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

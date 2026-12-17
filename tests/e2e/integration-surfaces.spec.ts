@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,6 +32,7 @@
  * guaranteed to be there. When it is not, the resolver fails LOUDLY rather than
  * skipping: a surface that was never opened must not report as a pass.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

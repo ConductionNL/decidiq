@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Browser, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
