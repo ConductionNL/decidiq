@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec exclude golden test of the leaf registration, no behaviour of its own
  */
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
 	approvalChainLeafDescriptor,

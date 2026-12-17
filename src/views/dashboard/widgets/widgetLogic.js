@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure, DOM-free computed logic for the v2 dashboard widgets.
  *
  * Every governance-domain calculation a widget needs (set-difference for
