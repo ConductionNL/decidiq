@@ -285,12 +285,16 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
 		}
 
-		$actingIsAdmin = ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true);
+		// A resident votes as themself; an admin enters paper votes for anyone.
+		$boundVoter = $actingUid;
+		if ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true) {
+			$boundVoter = null;
+		}
+
 		$refusal = $this->motionAdvice->refusal(
 			row: $row,
 			objectService: $this->container->get(self::OBJECT_SERVICE),
-			actingUid: $actingUid,
-			actingIsAdmin: $actingIsAdmin
+			boundVoter: $boundVoter
 		);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
