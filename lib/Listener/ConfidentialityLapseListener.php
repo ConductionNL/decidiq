@@ -113,7 +113,9 @@ class ConfidentialityLapseListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/specs/embargo-geheimhouding/spec.md#requirement-req-emb-021-a-restriction-the-ratifying-body-did-not-ratify-lapses
-	 * @listener-placement inline correctness — a restriction the ratifying body did not ratify must lapse as the meeting closes or the item is not ratified, so the state the user sees after the save is already correct; bounded to the restrictions of that meeting or item.
+	 * @listener-placement inline correctness — a restriction the ratifying body did not ratify must lapse
+	 *   as the meeting closes or the item is not ratified, so the state the user sees after the save is
+	 *   already correct; bounded to the restrictions of that meeting or item.
 	 */
 	#[Override]
 	public function handle(Event $event): void {

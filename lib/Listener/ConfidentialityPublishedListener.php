@@ -97,7 +97,9 @@ class ConfidentialityPublishedListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
-	 * @listener-placement inline correctness — a lifted restriction stops waiting at the moment its target becomes public and the Dashboard tile reads that flag, so it must be set in the same request; bounded to the restrictions naming that one target.
+	 * @listener-placement inline correctness — a lifted restriction stops waiting at the moment its target
+	 *   becomes public and the Dashboard tile reads that flag, so it must be set in the same request;
+	 *   bounded to the restrictions naming that one target.
 	 */
 	#[Override]
 	public function handle(Event $event): void {

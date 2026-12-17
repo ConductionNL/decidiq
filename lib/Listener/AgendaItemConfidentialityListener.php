@@ -100,7 +100,9 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-003-a-paper-of-a-non-public-item-is-not-public
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-004-an-imposed-confidentiality-restriction-closes-the-item
-	 * @listener-placement inline correctness — the read rules rely on a non-public item's papers being non-public and on an imposed restriction closing the item, so a deferred write would leave a window where a paper is readable; bounded to the item's own papers.
+	 * @listener-placement inline correctness — the read rules rely on a non-public item's papers being
+	 *   non-public and on an imposed restriction closing the item, so a deferred write would leave a window
+	 *   where a paper is readable; bounded to the item's own papers.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
