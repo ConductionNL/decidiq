@@ -532,7 +532,12 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			return null;
 		}
 
-		$withFiles = $this->systemRead(id: self::idOf(row: $version), schema: self::VERSION_SCHEMA, files: true);
+		// The version's files come along: a version always carries an id, so no empty-id guard is needed.
+		$withFiles = $this->readObject(
+			id: self::idOf(row: $version),
+			options: new ObjectFindOptions(register: 'decidiq', schema: self::VERSION_SCHEMA, files: true),
+			rbac: false
+		);
 		$body = $this->systemRead(id: self::reference(value: ($document['governingBody'] ?? null)), schema: 'governance-body');
 
 		return self::publicPayload(
@@ -697,16 +702,15 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @param string $id     The uuid.
 	 * @param string $schema The schema slug.
-	 * @param bool   $files  Whether to read its files too.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function systemRead(string $id, string $schema, bool $files = false): ?array {
+	private function systemRead(string $id, string $schema): ?array {
 		if ($id === '') {
 			return null;
 		}
 
-		return $this->readObject(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema, files: $files), rbac: false);
+		return $this->readObject(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema), rbac: false);
 	}//end systemRead()
 
 	/**
