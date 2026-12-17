@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Decidiq\Controller\ApiController
  * @uses   \OCA\Decidiq\Controller\CorsJsonController
+ * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  */
 class ApiControllerReadTest extends TestCase {
 
