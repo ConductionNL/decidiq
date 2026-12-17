@@ -672,6 +672,7 @@ export default {
 					estimatedDuration: payload.estimatedDuration,
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.$emit('item-updated', null)
@@ -813,6 +814,7 @@ export default {
 						estimatedDuration: src.estimatedDuration,
 						isRecurring: true,
 						orderNumber: order,
+						meeting: this.meetingId,
 						relations: { meeting: [{ id: this.meetingId }] },
 					})
 					order++
@@ -880,6 +882,7 @@ export default {
 					status: 'voorstel',
 					itemType: 'discussion',
 					orderNumber: 999,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.showProposeDialog = false
