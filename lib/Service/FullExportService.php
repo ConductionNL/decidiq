@@ -83,6 +83,7 @@ class FullExportService implements FullExportServiceInterface {
 	 * @param ITempManager           $tempManager   Temporary files.
 	 * @param ITimeFactory           $timeFactory   Clock.
 	 * @param LoggerInterface        $logger        Logger.
+	 * @param SettingsService        $settings      The schemas this app ships.
 	 *
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
 	 */
@@ -93,6 +94,7 @@ class FullExportService implements FullExportServiceInterface {
 		private readonly ITempManager $tempManager,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
+		private readonly SettingsService $settings,
 	) {
 	}//end __construct()
 
@@ -103,8 +105,6 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SettingsService::shippedRegisterDescriptor() is a pure read of the schemas this app ships.
-	 *
 	 * @return string The export's file name.
 	 */
 	#[Override]
@@ -113,7 +113,7 @@ class FullExportService implements FullExportServiceInterface {
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
 		$path = (string)$this->tempManager->getTemporaryFile('.zip');
 		$run  = new FullExportRun(zip: $this->openArchive(path: $path), exportedAt: $now->format(DATE_ATOM));
-		foreach (SettingsService::shippedRegisterDescriptor()['components']['schemas'] as $schema) {
+		foreach ($this->settings->shippedSchemas() as $schema) {
 			$this->exportSchema(run: $run, schema: $schema);
 		}
 

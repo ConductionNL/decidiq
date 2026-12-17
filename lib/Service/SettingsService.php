@@ -535,6 +535,19 @@ class SettingsService implements SettingsServiceInterface {
 	}//end shippedRegisterDescriptor()
 
 	/**
+	 * The schemas this app ships, read from the merged register descriptor.
+	 *
+	 * @return array<string, array<string, mixed>> The schemas, keyed by slug.
+	 *
+	 * @throws JsonException When the base descriptor does not parse.
+	 *
+	 * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
+	 */
+	public function shippedSchemas(): array {
+		return self::shippedRegisterDescriptor()['components']['schemas'];
+	}//end shippedSchemas()
+
+	/**
 	 * The version handed to OpenRegister's version-gated importer.
 	 *
 	 * The fragment signature and the role mapping signature are folded into
