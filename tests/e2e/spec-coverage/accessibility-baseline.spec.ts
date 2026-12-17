@@ -11,6 +11,8 @@
  * @e2e openspec/specs/accessibility-baseline/spec.md#skip-link-receives-focus
  * @e2e openspec/specs/accessibility-baseline/spec.md#skip-link-activates
  * @e2e openspec/specs/accessibility-baseline/spec.md#landmark-roles-present
+ * @e2e openspec/specs/accessibility-baseline/spec.md#navigation-items-keyboard-accessible
+ * @e2e openspec/specs/accessibility-baseline/spec.md#dashboard-tiles-keyboard-accessible
  */
 
 import type { Page } from '@playwright/test'
@@ -79,4 +81,36 @@ test('navigation, main and banner landmarks are present', async ({ page }) => {
 	await expect(page.getByRole('navigation').first()).toBeAttached()
 	await expect(page.getByRole('main')).toHaveCount(1)
 	await expect(page.getByRole('banner').first()).toBeAttached()
+})
+
+// @e2e accessibility-baseline::navigation-items-keyboard-accessible
+test('a keyboard user reaches a menu item with a visible focus ring and opens it with Enter', async ({
+	page,
+}) => {
+	await openRoute(page, '/')
+	const link = page.getByTestId('cn-nav-entry-Meetings').getByRole('link')
+	await link.focus()
+	await page.keyboard.press('Shift+Tab')
+	await page.keyboard.press('Tab')
+	await expect(link).toBeFocused()
+	const ring = await link.evaluate((el) => {
+		const style = getComputedStyle(el)
+		const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+		return outline || style.boxShadow !== 'none'
+	})
+	expect(ring).toBe(true)
+	await page.keyboard.press('Enter')
+	await expect(page).toHaveURL(/\/apps\/decidiq\/meetings/)
+	await expect(page.locator('h1')).toHaveText('Meetings')
+})
+
+// @e2e accessibility-baseline::dashboard-tiles-keyboard-accessible
+test('Enter on a focused dashboard tile opens the list it links to', async ({ page }) => {
+	await openRoute(page, '/')
+	const tile = page.getByTestId('upcoming-meetings-kpi')
+	await tile.focus()
+	await expect(tile).toBeFocused()
+	await page.keyboard.press('Enter')
+	await expect(page).toHaveURL(/\/apps\/decidiq\/meetings/)
+	await expect(page.locator('h1')).toHaveText('Meetings')
 })
