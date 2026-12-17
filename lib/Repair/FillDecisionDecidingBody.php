@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Repair;
 
 use OCA\Decidiq\Listener\DecisionDecidingBodyListener;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -164,11 +165,11 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 * @return int
 	 */
 	private function fill(array $decision, array &$bodies): int {
-		if (DecisionDecidingBodyListener::referenceId(value: ($decision['decidingBody'] ?? null)) !== null) {
+		if ((new ObjectRef())->uuidOrNull(value: ($decision['decidingBody'] ?? null)) !== null) {
 			return 0;
 		}
 
-		$meetingId = DecisionDecidingBodyListener::referenceId(value: ($decision['meeting'] ?? null));
+		$meetingId = (new ObjectRef())->uuidOrNull(value: ($decision['meeting'] ?? null));
 		$id        = (string)($decision['id'] ?? ($decision['@self']['id'] ?? ''));
 		if ($meetingId === null || $id === '') {
 			return 0;
@@ -244,6 +245,6 @@ class FillDecisionDecidingBody implements IRepairStep {
 			return null;
 		}
 
-		return DecisionDecidingBodyListener::referenceId(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
+		return (new ObjectRef())->uuidOrNull(value: (((array)$meeting->getObject())['governanceBody'] ?? null));
 	}//end bodyOf()
 }//end class

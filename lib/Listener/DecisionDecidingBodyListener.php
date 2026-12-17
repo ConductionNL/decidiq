@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Listener;
 
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -173,14 +174,6 @@ class DecisionDecidingBodyListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
 	public static function referenceId(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? null));
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return $value;
+		return (new ObjectRef())->uuidOrNull(value: $value);
 	}//end referenceId()
 }//end class

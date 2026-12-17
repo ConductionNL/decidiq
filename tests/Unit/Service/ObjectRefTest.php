@@ -32,4 +32,14 @@ class ObjectRefTest extends TestCase {
 		self::assertSame('', $ref->idOf(value: []));
 		self::assertSame('', $ref->idOf(value: 1.5));
 	}
+
+	public function testUuidOrNullReadsIdOrUuidAndKeepsNoneAsNull(): void {
+		$ref = new ObjectRef();
+		self::assertSame('u-1', $ref->uuidOrNull(value: 'u-1'));
+		self::assertSame('u-2', $ref->uuidOrNull(value: ['id' => 'u-2']));
+		self::assertSame('u-3', $ref->uuidOrNull(value: ['uuid' => 'u-3']));
+		self::assertNull($ref->uuidOrNull(value: '  '));
+		self::assertNull($ref->uuidOrNull(value: 7));
+		self::assertNull($ref->uuidOrNull(value: ['@self' => ['id' => 'x']]));
+	}
 }

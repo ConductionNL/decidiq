@@ -51,4 +51,26 @@ final class ObjectRef {
 
 		return '';
 	}//end idOf()
+
+	/**
+	 * The id a reference holds, as a uuid string or an expanded object with
+	 * `id` or `uuid`, or null when it holds none. The value is not trimmed.
+	 *
+	 * @param mixed $value The stored reference.
+	 *
+	 * @return string|null The id, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
+	 */
+	public function uuidOrNull(mixed $value): ?string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value['uuid'] ?? null));
+		}
+
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end uuidOrNull()
 }//end class
