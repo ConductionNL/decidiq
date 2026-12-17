@@ -2007,11 +2007,6 @@
       <code><![CDATA[$participantResolver]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/PublicBaseUrl.php">
-    <UnusedConstructor>
-      <code><![CDATA[__construct]]></code>
-    </UnusedConstructor>
-  </file>
   <file src="lib/Service/PublicMeetingRecords.php">
     <UnusedMethod>
       <code><![CDATA[date]]></code>
