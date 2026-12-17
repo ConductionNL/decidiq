@@ -95,9 +95,8 @@ class SpeakingRequestController extends Controller {
 			'topic'          => $this->request->getParam('topic', []),
 			'contactDetails' => $this->request->getParam('contactDetails', []),
 		];
-		$override = filter_var($this->request->getParam('override', false), FILTER_VALIDATE_BOOLEAN);
 		$deadline = RegistrationDeadline::Enforced;
-		if ($override === true) {
+		if (filter_var($this->request->getParam('override', false), FILTER_VALIDATE_BOOLEAN) === true) {
 			$denied = $this->guard->forMeeting(meetingId: (string)$input['meeting']);
 			if ($denied !== null) {
 				return $denied;
