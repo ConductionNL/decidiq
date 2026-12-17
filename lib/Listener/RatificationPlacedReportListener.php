@@ -94,6 +94,7 @@ class RatificationPlacedReportListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md#requirement-req-021-the-report-to-the-ratifying-body-is-recorded-once
+	 * @listener-placement inline correctness — the report date is an invariant of the procedure and is read the moment the item is placed, so it is set in the same request; one bounded write per placed item.
 	 */
 	#[Override]
 	public function handle(Event $event): void {

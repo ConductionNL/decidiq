@@ -91,6 +91,7 @@ class GoalProgressRefreshListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-013-progress-stays-current-when-a-contribution-changes
+	 * @listener-placement inline correctness — a goal's progress rates are materialised only when the goal is saved, so a deferred re-save would show stale rates right after the user's change; the re-save is bounded to the goals the changed object pointed at.
 	 */
 	#[Override]
 	public function handle(Event $event): void {

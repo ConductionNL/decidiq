@@ -77,6 +77,7 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 * @param Event $event The object event.
 	 *
 	 * @return void
+	 * @listener-placement inline correctness — a topic's track counts are materialised only when the topic is saved, so a deferred re-save would show stale counts right after the track changes; bounded to the track's own topics.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
