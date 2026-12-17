@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Flow;
 use DateTime;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use OCA\Decidiq\Service\CommitteeMeetingAgenda;
+use OCA\Decidiq\Service\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
@@ -185,7 +186,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 */
 	#[Override]
 	public function validateConfig(array $config): void {
-		if (CommitteeMeetingAgenda::refOf(value: ($config['committeeBody'] ?? null)) === '') {
+		if ((new ObjectRef())->idOf(value: ($config['committeeBody'] ?? null)) === '') {
 			throw new UnexpectedValueException($this->l10n->t('Name the committee whose meeting decides this step.'));
 		}
 
@@ -258,12 +259,12 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 		}
 
 		$self    = (array)($json['@self'] ?? []);
-		$subject = CommitteeMeetingAgenda::refOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
+		$subject = (new ObjectRef())->idOf(value: ($self['id'] ?? ($json['id'] ?? ($json['uuid'] ?? null))));
 		if ($subject === '') {
 			throw new RuntimeException(self::NODE_ID.' had no subject to put on the agenda');
 		}
 
-		$body    = CommitteeMeetingAgenda::refOf(value: $config['committeeBody']);
+		$body    = (new ObjectRef())->idOf(value: $config['committeeBody']);
 		$meeting = $this->agenda->nextMeeting(bodyId: $body);
 		if ($meeting === null) {
 			$this->logger->info(
@@ -281,7 +282,7 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 		$placed = $this->agenda->placeOn(meeting: $meeting, title: $title, description: trim((string)($config['title'] ?? '')));
 		$resume->merge(
 			values: [
-				'agendaItem' => CommitteeMeetingAgenda::refOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
+				'agendaItem' => (new ObjectRef())->idOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
 				'meeting'    => (string)$meeting['id'],
 				'subject'    => $subject,
 				'placedAt'   => (new DateTime())->format('c'),
