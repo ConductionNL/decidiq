@@ -256,47 +256,17 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		$mandate    = trim((string)($action['mandate'] ?? ''));
 
-		$step = $open[0];
-		foreach ($open as $candidate) {
-			if (self::names(step: $candidate, actor: $actor) === true
-				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
-			) {
-				$step = $candidate;
-				break;
-			}
-		}
+		$step = $this->stepFor(open: $open, actor: $actor, onBehalfOf: $onBehalfOf);
 
 		if ($onBehalfOf !== '' || $mandate !== '') {
 			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
 			$step['assignedPerson'] = $actor;
 		}
 
-		// The seam's rule, as on the old engine: only the person a step names
-		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
-		// complete somebody else's task, which a producer must not be able to
-		// do in somebody's name. A step for a group or role names no person
-		// here; OpenRegister decides who of them may.
-		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
-		if ($named === true && self::names(step: $step, actor: $actor) === false) {
-			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
-		}
+		self::assertActsOn(step: $step, actor: $actor);
 
-		// REQ-PRR-001: the verb is one the step's stage type offers, and an
-		// advice carries its text. OpenRegister records the offered outcomes on
-		// the task for its inbox but does not refuse another one, so the seam
-		// refuses it here, before anything is written.
-		$verb    = (string)($action['action'] ?? '');
-		$offered = (array)($step['outcomes'] ?? []);
-		if ($offered !== [] && in_array($verb, $offered, true) === false) {
-			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
-		}
-
-		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
-			&& trim((string)($action['advice'] ?? '')) === ''
-			&& trim((string)($action['comment'] ?? '')) === ''
-		) {
-			throw new RuntimeException('An advice needs its text.');
-		}
+		$verb = (string)($action['action'] ?? '');
+		self::assertOutcome(step: $step, action: $action, verb: $verb);
 
 		$answers = [];
 		if ((int)($action['returnToStep'] ?? 0) > 0) {
@@ -323,6 +293,83 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return ['recorded' => true, 'completed' => ($stillOpen === [])];
 	}//end recordOnRun()
+
+	/**
+	 * The open step the action is for: the actor's own, or the one waiting on
+	 * the person they sign for; otherwise the first open step.
+	 *
+	 * @param list<array<string, mixed>> $open       The open steps that wait on a person (non-empty).
+	 * @param string                     $actor      The acting user.
+	 * @param string                     $onBehalfOf The person the actor signs for, or ''.
+	 *
+	 * @return array<string, mixed> The step.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private function stepFor(array $open, string $actor, string $onBehalfOf): array {
+		foreach ($open as $candidate) {
+			if (self::names(step: $candidate, actor: $actor) === true
+				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
+			) {
+				return $candidate;
+			}
+		}
+
+		return $open[0];
+	}//end stepFor()
+
+	/**
+	 * The seam's rule, as on the old engine: only the person a step names acts
+	 * on it (REQ-ARE-004). OpenRegister would also let an administrator
+	 * complete somebody else's task, which a producer must not be able to do
+	 * in somebody's name. A step for a group or role names no person here;
+	 * OpenRegister decides who of them may.
+	 *
+	 * @param array<string, mixed> $step  The step.
+	 * @param string               $actor The acting user.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the step names somebody else.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertActsOn(array $step, string $actor): void {
+		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
+		if ($named === true && self::names(step: $step, actor: $actor) === false) {
+			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
+		}
+	}//end assertActsOn()
+
+	/**
+	 * REQ-PRR-001: the verb is one the step's stage type offers, and an advice
+	 * carries its text. OpenRegister records the offered outcomes on the task
+	 * for its inbox but does not refuse another one, so the seam refuses it
+	 * here, before anything is written.
+	 *
+	 * @param array<string, mixed> $step   The step.
+	 * @param array<string, mixed> $action The action.
+	 * @param string               $verb   The outcome the action completes with.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the outcome is not offered or an advice has no text.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertOutcome(array $step, array $action, string $verb): void {
+		$offered = (array)($step['outcomes'] ?? []);
+		if ($offered !== [] && in_array($verb, $offered, true) === false) {
+			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
+		}
+
+		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
+			&& trim((string)($action['advice'] ?? '')) === ''
+			&& trim((string)($action['comment'] ?? '')) === ''
+		) {
+			throw new RuntimeException('An advice needs its text.');
+		}
+	}//end assertOutcome()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
