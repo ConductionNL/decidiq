@@ -182,7 +182,7 @@ class BudgetVotingServiceTest extends TestCase {
 		$inScope = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$a) use (&$inScope) {
-				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				$inScope[] = (new \OCA\Decidiq\Service\ProposalTallyWriteScope())->isOpen();
 				return $this->entity($a[0] ?? []);
 			}
 		);
@@ -190,7 +190,7 @@ class BudgetVotingServiceTest extends TestCase {
 		self::assertSame('validated', $result['status']);
 		// The review is a trusted write for BudgetProposalTallyGuardListener.
 		self::assertSame([true], $inScope);
-		self::assertFalse(\OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen());
+		self::assertFalse((new \OCA\Decidiq\Service\ProposalTallyWriteScope())->isOpen());
 
 	}//end testValidateProposal()
 
@@ -214,7 +214,7 @@ class BudgetVotingServiceTest extends TestCase {
 		$inScope = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (...$a) use (&$inScope) {
-				$inScope[] = \OCA\Decidiq\Service\ProposalTallyWriteScope::isOpen();
+				$inScope[] = (new \OCA\Decidiq\Service\ProposalTallyWriteScope())->isOpen();
 				return $this->entity($a[0] ?? []);
 			}
 		);

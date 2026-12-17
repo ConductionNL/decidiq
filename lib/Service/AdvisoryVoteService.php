@@ -209,7 +209,7 @@ class AdvisoryVoteService {
 			$proposal['votesFor'] = $for;
 			$proposal['votesAgainst'] = $against;
 			// The recount is a trusted write (BudgetProposalTallyGuardListener).
-			ProposalTallyWriteScope::run(
+			(new ProposalTallyWriteScope())->run(
 				write: fn (): mixed => $objectService->saveObject(
 					object: $proposal,
 					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))

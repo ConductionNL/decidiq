@@ -100,7 +100,7 @@ class BudgetProposalTallyGuardListener implements IEventListener {
 	 */
 	#[Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatingEvent === false || ProposalTallyWriteScope::isOpen() === true) {
+		if ($event instanceof ObjectUpdatingEvent === false || (new ProposalTallyWriteScope())->isOpen() === true) {
 			return;
 		}
 

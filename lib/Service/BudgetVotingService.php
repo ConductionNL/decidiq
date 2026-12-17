@@ -228,7 +228,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		// The review outcome is a trusted write (BudgetProposalTallyGuardListener).
-		$saved = ProposalTallyWriteScope::run(
+		$saved = (new ProposalTallyWriteScope())->run(
 			write: fn (): mixed => $objectService->saveObject(
 				object: $proposal,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
@@ -409,7 +409,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		$proposal['status'] = 'awarded';
-		ProposalTallyWriteScope::run(
+		(new ProposalTallyWriteScope())->run(
 			write: fn (): mixed => $objectService->saveObject(
 				object: $proposal,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
