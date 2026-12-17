@@ -221,11 +221,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		$row = [];
-		if (method_exists($entity, 'getObject') === true) {
-			$row = (array)$entity->getObject();
-		}
-
+		$row    = $this->rowOf(entity: $entity);
 		$schema = $this->identifySchema(entity: $entity, row: $row);
 		if ($schema === '') {
 			return;
@@ -248,10 +244,42 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		if ($schema !== self::SCHEMA_CITIZEN_VOTE) {
-			return;
+		if ($schema === self::SCHEMA_CITIZEN_VOTE) {
+			$this->refuseMotionAdvice(event: $event, row: $row);
 		}
 
+	}//end evaluate()
+
+	/**
+	 * Read the row's object data, or an empty array when the entity carries none.
+	 *
+	 * @param object $entity The entity being created.
+	 *
+	 * @return array<string, mixed> The raw object data.
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function rowOf(object $entity): array {
+		if (method_exists($entity, 'getObject') === false) {
+			return [];
+		}
+
+		return (array)$entity->getObject();
+
+	}//end rowOf()
+
+	/**
+	 * Refuse a citizen vote the motion-advice guard refuses (closed advice
+	 * window, a vote by someone who may not advise).
+	 *
+	 * @param ObjectCreatingEvent  $event The event to stop.
+	 * @param array<string, mixed> $row   The raw object data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function refuseMotionAdvice(ObjectCreatingEvent $event, array $row): void {
 		$actingUid = null;
 		if ($this->container->has(IUserSession::class) === true) {
 			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
@@ -269,7 +297,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$event->stopPropagation();
 		}
 
-	}//end evaluate()
+	}//end refuseMotionAdvice()
 
 	/**
 	 * A new budget proposal starts clean: status `submitted` and no votes.

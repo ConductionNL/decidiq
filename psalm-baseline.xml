@@ -114,11 +114,6 @@
       <code><![CDATA[(string) reset($slugs)]]></code>
     </RedundantCast>
   </file>
-  <file src="lib/Listener/PortalCreateOpenParentGuardListener.php">
-    <TypeDoesNotContainType>
-      <code><![CDATA[method_exists($entity, 'getObject') === true]]></code>
-    </TypeDoesNotContainType>
-  </file>
   <file src="lib/Listener/RatificationPlacementListener.php">
     <TypeDoesNotContainType>
       <code><![CDATA[isset($meeting['id']) === false && method_exists($entity, 'getUuid') === true]]></code>
