@@ -34,6 +34,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
  * @uses   \OCA\Decidiq\Service\ApprovalRouteStepMapper
  * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
+ * @uses   \OCA\Decidiq\Service\ObjectRef
  *
  * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
  */
