@@ -70,7 +70,7 @@ async function expectRoutable(page: BrowserPage, target: Page): Promise<void> {
 	})
 	// Not bounced to the dashboard, which is what an unknown address does.
 	await expect(page).toHaveURL(
-		new RegExp(`${target.route.replace(/\//g, '\\/')}$`),
+		new RegExp(`${target.route.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}$`),
 		{ timeout: 30_000 },
 	)
 	if (target.type === 'index') {
