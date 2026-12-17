@@ -9,6 +9,8 @@
  * @spec openspec/specs/agenda-builder/spec.md
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {
@@ -28,7 +30,7 @@ test.afterAll(async ({ browser }) => {
 })
 
 async function meetingWith(
-	page: import('@playwright/test').Page,
+	page: Page,
 	name: string,
 	items: Array<{ title: string; orderNumber: number; estimatedDuration?: number }>,
 	suffix = '',
@@ -45,33 +47,49 @@ async function meetingWith(
 			title: `${tag}-${item.title}`,
 		})
 	}
-	await page.goto(`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}${suffix}`)
+	await page.goto(
+		`${BASE}/index.php/apps/decidiq/meetings/${idOf(meeting)}${suffix}`,
+	)
 	return suffix ? page.locator('.agenda-builder') : page.getByTestId('agenda-tab')
 }
 
 // @e2e agenda-builder::user-views-meeting-agenda
 test('items created out of order are listed by order number', async ({ page }) => {
-	const tab = await meetingWith(page, 'order', [
-		{ title: 'Eerste', orderNumber: 1 },
-		{ title: 'Derde', orderNumber: 3 },
-		{ title: 'Tweede', orderNumber: 2 },
-	], '/live')
+	const tab = await meetingWith(
+		page,
+		'order',
+		[
+			{ title: 'Eerste', orderNumber: 1 },
+			{ title: 'Derde', orderNumber: 3 },
+			{ title: 'Tweede', orderNumber: 2 },
+		],
+		'/live',
+	)
 	await expect(tab.locator('.agenda-builder__item-title')).toHaveText([
 		`${tag}-Eerste`,
 		`${tag}-Tweede`,
 		`${tag}-Derde`,
 	])
-	await expect(tab.locator('.agenda-builder__item-order')).toHaveText(['1', '2', '3'])
+	await expect(tab.locator('.agenda-builder__item-order')).toHaveText([
+		'1',
+		'2',
+		'3',
+	])
 })
 
 // @e2e agenda-builder::duration-displayed-on-item
 test('an item with an estimated duration shows it in minutes on its row', async ({
 	page,
 }) => {
-	const tab = await meetingWith(page, 'duration', [
-		{ title: 'Begroting', orderNumber: 1, estimatedDuration: 45 },
-	], '/live')
-	await expect(tab.locator('.agenda-builder__item-duration')).toHaveText(/^\s*45 min\s*$/)
+	const tab = await meetingWith(
+		page,
+		'duration',
+		[{ title: 'Begroting', orderNumber: 1, estimatedDuration: 45 }],
+		'/live',
+	)
+	await expect(tab.locator('.agenda-builder__item-duration')).toHaveText(
+		/^\s*45 min\s*$/,
+	)
 })
 
 // @e2e agenda-builder::total-meeting-duration-shown
@@ -86,17 +104,26 @@ test('the builder header sums the durations of all items', async ({ page }) => {
 		})),
 		'/live',
 	)
-	await expect(tab.locator('.agenda-builder__duration')).toContainText('Total duration: 130 min')
+	await expect(tab.locator('.agenda-builder__duration')).toContainText(
+		'Total duration: 130 min',
+	)
 })
 
 // @e2e agenda-builder::item-without-duration
 test('an item without a duration shows none and adds nothing to the total', async ({
 	page,
 }) => {
-	const tab = await meetingWith(page, 'no-duration', [
-		{ title: 'Met', orderNumber: 1, estimatedDuration: 20 },
-		{ title: 'Zonder', orderNumber: 2 },
-	], '/live')
+	const tab = await meetingWith(
+		page,
+		'no-duration',
+		[
+			{ title: 'Met', orderNumber: 1, estimatedDuration: 20 },
+			{ title: 'Zonder', orderNumber: 2 },
+		],
+		'/live',
+	)
 	await expect(tab.locator('.agenda-builder__item-duration')).toHaveCount(1)
-	await expect(tab.locator('.agenda-builder__duration')).toContainText('Total duration: 20 min')
+	await expect(tab.locator('.agenda-builder__duration')).toContainText(
+		'Total duration: 20 min',
+	)
 })

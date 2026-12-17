@@ -8,14 +8,16 @@
  * @spec openspec/specs/agenda-builder/spec.md
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from './base-url.ts'
 import {
-	OR,
 	cleanupAll,
 	createObject,
 	getObject,
 	newLedger,
+	OR,
 	writeHeaders,
 } from './workflows/governance-fixture.ts'
 
@@ -29,10 +31,7 @@ test.afterAll(async ({ browser }) => {
 	await page.close()
 })
 
-async function liveMeetingWithRecurring(
-	page: import('@playwright/test').Page,
-	name: string,
-) {
+async function liveMeetingWithRecurring(page: Page, name: string) {
 	const template = await createObject(page, ledger, 'agenda-item', {
 		title: `${tag}-${name}`,
 		itemType: 'discussion',
@@ -78,7 +77,9 @@ test('a recurring item is copied onto the agenda and the template stays as it wa
 		.locator('.agenda-builder__item')
 		.filter({ hasText: `${tag}-Rondvraag` })
 	await expect(row).toHaveCount(1)
-	await expect(row.locator('.agenda-builder__item-duration')).toContainText('15 min')
+	await expect(row.locator('.agenda-builder__item-duration')).toContainText(
+		'15 min',
+	)
 
 	const after = await getObject(page, 'agenda-item', idOf(template))
 	expect(after.title).toBe(`${tag}-Rondvraag`)
