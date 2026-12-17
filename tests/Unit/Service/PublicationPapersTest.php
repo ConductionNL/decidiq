@@ -26,6 +26,7 @@ use OCA\Decidiq\Service\OpenCatalogiPublisher;
 use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -418,14 +419,13 @@ class PublicationPapersTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$this->createMock(LoggerInterface::class),
 			$this->createMock(IAppManager::class),
 			$eligibility,
 			$payload,
 			new PublicationConfigService($appConfig),
 			$this->createMock(OpenCatalogiPublisher::class),
 			$audit,
-			$this->objects,
+			new PublicationRepository($this->createMock(LoggerInterface::class), $this->objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end publicationService()
