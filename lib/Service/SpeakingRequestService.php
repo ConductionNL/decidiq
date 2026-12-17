@@ -241,7 +241,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 * Register a request to speak, checked against the body's speaking policy.
 	 *
 	 * @param array<string, mixed> $input    meeting, agendaItem, governanceBody, topic and contactDetails.
-	 * @param bool                 $override Whether the secretariat registers past the deadline.
+	 * @param RegistrationDeadline $deadline Enforced, or Waived when the secretariat registers past it.
 	 *
 	 * @return array<string, mixed> The stored request, with its id.
 	 *
@@ -250,7 +250,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-inspreekrecht-plenair/specs/inspraak-register/spec.md#requirement-req-ins-004-registration-api-enforces-policy-and-closes-at-the-deadline
 	 */
 	#[Override]
-	public function register(array $input, bool $override=false): array {
+	public function register(array $input, RegistrationDeadline $deadline=RegistrationDeadline::Enforced): array {
 		$meetingId = trim((string)($input['meeting'] ?? ''));
 		$meeting   = $this->requireMeeting(meetingId: $meetingId);
 		$bodyId    = $this->bodyOf(meeting: $meeting, supplied: trim((string)($input['governanceBody'] ?? '')));
@@ -268,7 +268,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->defaultMinutes(policy: $policy));
 
 		$late = $this->deadlinePassed(meeting: $meeting, policy: $policy);
-		if ($late === true && $override === false) {
+		if ($late === true && $deadline === RegistrationDeadline::Enforced) {
 			throw new SpeakingRequestRefusedException(
 				message: sprintf('Registration for this meeting closed %d hours before it starts.', $this->deadlineHours(policy: $policy)),
 				status: 409

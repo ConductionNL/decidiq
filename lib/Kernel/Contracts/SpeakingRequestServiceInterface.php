@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Kernel\Contracts;
 
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
+use OCA\Decidiq\Service\RegistrationDeadline;
 
 /**
  * Contract of SpeakingRequestService.
@@ -51,13 +52,13 @@ interface SpeakingRequestServiceInterface {
 	 * Register a request to speak, checked against the body's speaking policy.
 	 *
 	 * @param array<string, mixed> $input    meeting, agendaItem, governanceBody, topic and contactDetails.
-	 * @param bool                 $override Whether the secretariat registers past the deadline.
+	 * @param RegistrationDeadline $deadline Enforced, or Waived when the secretariat registers past it.
 	 *
 	 * @return array<string, mixed> The stored request, with its id.
 	 *
 	 * @throws SpeakingRequestRefusedException When the policy refuses it.
 	 */
-	public function register(array $input, bool $override=false): array;
+	public function register(array $input, RegistrationDeadline $deadline=RegistrationDeadline::Enforced): array;
 
 	/**
 	 * Approve a registered request.

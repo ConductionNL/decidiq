@@ -32,6 +32,7 @@ use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Service\RegistrationDeadline;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -95,14 +96,17 @@ class SpeakingRequestController extends Controller {
 			'contactDetails' => $this->request->getParam('contactDetails', []),
 		];
 		$override = filter_var($this->request->getParam('override', false), FILTER_VALIDATE_BOOLEAN);
+		$deadline = RegistrationDeadline::Enforced;
 		if ($override === true) {
 			$denied = $this->guard->forMeeting(meetingId: (string)$input['meeting']);
 			if ($denied !== null) {
 				return $denied;
 			}
+
+			$deadline = RegistrationDeadline::Waived;
 		}
 
-		return $this->answer(action: fn (): array => $this->requests->register(input: $input, override: $override), status: Http::STATUS_CREATED);
+		return $this->answer(action: fn (): array => $this->requests->register(input: $input, deadline: $deadline), status: Http::STATUS_CREATED);
 	}//end create()
 
 	/**
