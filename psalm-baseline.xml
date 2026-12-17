@@ -1146,6 +1146,7 @@
       <code><![CDATA[endedBy]]></code>
       <code><![CDATA[latestSealedOn]]></code>
       <code><![CDATA[sealedEffectiveDate]]></code>
+      <code><![CDATA[versionFiles]]></code>
     </UnusedMethod>
   </file>
   <file src="lib/Service/GuestInvitationService.php">
@@ -1641,6 +1642,9 @@
     </UnusedMethod>
   </file>
   <file src="lib/Service/OpenRegisterApprovalFlowGateway.php">
+    <UnusedMethod>
+      <code><![CDATA[openTaskRow]]></code>
+    </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
