@@ -189,16 +189,4 @@ class SettingsServiceConfigReadTest extends TestCase {
 			(new RegisterFragmentMerger())->mergeDirectory(configData: ['base' => 1], fragmentDir: sys_get_temp_dir())
 		);
 	}//end testAFragmentDirectoryThatCannotBeListedMergesNothing()
-
-	/**
-	 * The shipped schemas are the merged descriptor's schemas.
-	 *
-	 * @return void
-	 */
-	public function testShippedSchemasAreTheMergedDescriptorsSchemas(): void {
-		$schemas = $this->service()->shippedSchemas();
-
-		$this->assertSame(SettingsService::shippedRegisterDescriptor()['components']['schemas'], $schemas);
-		$this->assertArrayHasKey('Meeting', $schemas);
-	}//end testShippedSchemasAreTheMergedDescriptorsSchemas()
 }//end class

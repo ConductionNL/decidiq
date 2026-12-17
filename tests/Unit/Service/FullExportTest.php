@@ -23,7 +23,6 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 use OCA\Decidiq\BackgroundJob\FullExportJob;
 use OCA\Decidiq\Controller\FullExportController;
 use OCA\Decidiq\Service\FullExportService;
-use OCA\Decidiq\Service\SettingsService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
@@ -225,10 +224,7 @@ class FullExportTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-10-14 20:15:00'));
 
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('shippedSchemas')->willReturn(SettingsService::shippedRegisterDescriptor()['components']['schemas']);
-
-		return new FullExportService($objects, $container, $appData, $temp, $time, $this->createMock(LoggerInterface::class), $settings);
+		return new FullExportService($objects, $container, $appData, $temp, $time, $this->createMock(LoggerInterface::class));
 	}//end service()
 
 	/**
