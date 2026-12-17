@@ -37,9 +37,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Stateless service building + publishing participation result summaries.
@@ -151,7 +153,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
@@ -198,7 +200,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
@@ -255,7 +257,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
-	#[\Override]
+	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
@@ -453,7 +455,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			);
 			$summary = array_merge($summary, ['sourceObject' => $this->normaliseSaved(saved: $saved, fallback: $sourceObject)]);
 			$predicateSet = true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// This catch is deliberate — a catalog-routing flow should not 500 because
 			// the predicate write failed — but as a WARNING with no reader it made a
 			// total failure indistinguishable from success: the endpoint answered 200,
@@ -558,7 +560,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
@@ -593,7 +595,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	public function isOpenCatalogiInstalled(): bool {
 		try {
 			return $this->appManager->isEnabledForAnyone('opencatalogi');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq participation: OpenCatalogi presence check failed', ['error' => $e->getMessage()]);
 			return false;
 		}
@@ -645,7 +647,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'opencatalogi', schema: 'publication'))
 			);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq participation: OpenCatalogi routing failed',
 				['error' => $e->getMessage()]

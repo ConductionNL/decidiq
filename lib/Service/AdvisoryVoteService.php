@@ -91,8 +91,8 @@ class AdvisoryVoteService {
 	 *
 	 * @return array<string,mixed> ['vote' => <CitizenVote>, 'votesFor' => int, 'votesAgainst' => int].
 	 *
-	 * @throws \RuntimeException When the proposal is missing or a duplicate vote exists.
-	 * @throws \InvalidArgumentException When the value is not voor/tegen.
+	 * @throws RuntimeException When the proposal is missing or a duplicate vote exists.
+	 * @throws InvalidArgumentException When the value is not voor/tegen.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/citizen-participation/spec.md

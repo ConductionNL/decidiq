@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Streams a meeting recording with byte ranges.
@@ -124,7 +125,7 @@ class RecordingController extends Controller {
 			$body = fopen('php://temp', 'w+');
 			stream_copy_to_stream($stream, $body, $length);
 			rewind($body);
-		} catch (MissingObjectException | \RuntimeException | \OCP\Files\NotFoundException $e) {
+		} catch (MissingObjectException | RuntimeException | \OCP\Files\NotFoundException $e) {
 			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
 		}//end try
 

@@ -41,6 +41,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Open and close a residents' advisory vote on a motion.
@@ -199,7 +200,7 @@ class CitizenAdviceController extends Controller {
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}

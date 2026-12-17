@@ -39,7 +39,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Anonymous response collection + completion tracking for a BoardEvaluation.
@@ -109,7 +111,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveResponder(string $evaluationId, string $nextcloudUid): ?string {
 		if ($evaluationId === '' || $nextcloudUid === '') {
 			return null;
@@ -126,7 +128,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				$relations = (array)($evaluation['@self']['relations'] ?? []);
 				$governanceBodyId = (string)($evaluation['governanceBody'] ?? ($relations['governanceBody'] ?? ''));
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: resolving the evaluation governance body failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]
@@ -163,7 +165,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
-	#[\Override]
+	#[Override]
 	public function submitResponse(string $evaluationId, string $participantId, array $answers): array {
 		$missing = $this->missingInput(input: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
 		if ($missing !== null) {
@@ -213,7 +215,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 			$this->recordCompletion(evaluation: $evaluation, evaluationId: $evaluationId, participantId: $participantId);
 
 			return ['success' => true, 'response' => $this->normaliseSaved(saved: $saved, fallback: $response)];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: submitting board evaluation response failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]

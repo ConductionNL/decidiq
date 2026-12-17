@@ -27,13 +27,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A refused recommendation decision and its HTTP status.
  *
  * @spec openspec/changes/archive/2026-11-24-motion-change-recommendations/specs/motion-amendment/spec.md#requirement-req-mcr-005-a-recommendation-whose-passage-has-changed-cannot-be-accepted
  */
-class ChangeRecommendationRefusedException extends \RuntimeException {
+class ChangeRecommendationRefusedException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

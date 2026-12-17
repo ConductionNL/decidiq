@@ -70,6 +70,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -143,7 +144,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The lower-cased schema slug, or '' when unresolvable
 	 */
-	#[\Override]
+	#[Override]
 	public function schemaSlug(?object $entity, array $row = []): string {
 		$raw = $this->rawSchema(entity: $entity, row: $row);
 		if ($raw === '') {
@@ -173,7 +174,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return boolean True when the entity is an instance of that schema
 	 */
-	#[\Override]
+	#[Override]
 	public function matchesSchema(?object $entity, string $expectedSlug, array $row = []): bool {
 		if ($expectedSlug === '') {
 			return false;
@@ -201,7 +202,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The value as a string, or '' when unavailable
 	 */
-	#[\Override]
+	#[Override]
 	public function readValue(?object $entity, string $getter): string {
 		if ($entity === null || str_starts_with($getter, 'get') === false) {
 			return '';

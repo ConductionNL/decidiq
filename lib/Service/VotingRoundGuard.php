@@ -36,7 +36,9 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Authorisation guard for the voting-round endpoints.
@@ -105,7 +107,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.2
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrSecretary(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -131,7 +133,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChair(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -220,7 +222,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveMeetingIdFromVotingRound(string $votingRoundId): ?string {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -249,7 +251,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 			}
 
 			return null;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			// Silently fall through to global check.
 			return null;
 		}//end try
@@ -273,7 +275,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireSubjectInMeeting(array $params): ?JSONResponse {
 		if (($params['meetingId'] ?? '') === ''
 			|| ($params['motionId'] ?? '') === ''
@@ -285,7 +287,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			return $this->subjectRefusal(objectService: $objectService, params: $params);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return new JSONResponse(['message' => $this->translate(text: 'The motion does not belong to this meeting')], Http::STATUS_FORBIDDEN);
 		}
 

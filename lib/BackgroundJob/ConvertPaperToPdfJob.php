@@ -34,6 +34,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -93,7 +94,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;

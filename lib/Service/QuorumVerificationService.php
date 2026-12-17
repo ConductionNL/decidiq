@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless service that walks a meeting's attendance map and the active
@@ -173,7 +174,7 @@ class QuorumVerificationService {
 					]
 				),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to build attendance report',
 				['meetingId' => $meetingId, 'exception' => $e->getMessage()]

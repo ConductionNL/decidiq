@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -327,7 +328,7 @@ class VotingRoundOpener {
 	 *
 	 * @return array{participantIds: list<string>, excluded: list<array{id: string, name: string}>}|null
 	 *
-	 * @throws \InvalidArgumentException When the group cannot be used for this round.
+	 * @throws InvalidArgumentException When the group cannot be used for this round.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-groups-chosen-when-a-round-opens/specs/voting-group-presets/spec.md#requirement-req-vgp-002-chair-can-select-a-voting-group-preset-when-opening-a-votinground
 	 */

@@ -83,8 +83,10 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Rejects a citizen `createReaction` / `createBudgetProposal` /
@@ -177,7 +179,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;
@@ -185,7 +187,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 
 		try {
 			$this->evaluate(event: $event);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// A resolution error must never silently ALLOW a guarded write
 			// through: reject closed rather than fail open on the two schemas
 			// this listener owns. Unrelated schemas never reach this catch

@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless payload builder.
@@ -360,7 +361,7 @@ class PublicationPayloadService {
 				id: $typeId,
 				options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting-type')
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: the meeting type could not be read', ['type' => $typeId, 'error' => $e->getMessage()]);
 			return [];
 		}
@@ -544,7 +545,7 @@ class PublicationPayloadService {
 					],
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq publication: failed to resolve agenda items', ['exception' => $e->getMessage()]);
 			return [];
 		}

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
@@ -35,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -139,7 +141,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
 		$body = $this->validBody(body: $body);
 
@@ -170,7 +172,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			'body' => $body,
 			'moderationStatus' => $moderationStatus,
 			'submitterId' => $submitterId,
-			'submittedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+			'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
 			],
@@ -296,10 +298,10 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	private static function atomOf(int $epoch): string {
 		if ($epoch <= 0) {
-			return (new DateTimeImmutable())->format(\DateTimeInterface::ATOM);
+			return (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		}
 
-		return (new DateTimeImmutable('@' . $epoch))->format(\DateTimeInterface::ATOM);
+		return (new DateTimeImmutable('@' . $epoch))->format(DateTimeInterface::ATOM);
 	}//end atomOf()
 
 	/**
@@ -365,7 +367,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function approveReaction(string $reactionId, ?string $reason = null): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
@@ -466,7 +468,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {

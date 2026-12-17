@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\RoleGroupMappingInterface;
+use Override;
 
 /**
  * The register's read and write rules name decidiq's own groups
@@ -58,7 +59,7 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
 	 */
-	#[\Override]
+	#[Override]
 	public function normalise(array $mapping): array {
 		$clean = [];
 		foreach (array_keys(self::ROLES) as $role) {
@@ -166,7 +167,7 @@ class RoleGroupMapping implements RoleGroupMappingInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-prr-001-administrators-see-and-map-rights-per-record-type
 	 */
-	#[\Override]
+	#[Override]
 	public function overview(array $config): array {
 		$baseline = $this->baseline(config: $config);
 		$schemas = ($config['components']['schemas'] ?? []);

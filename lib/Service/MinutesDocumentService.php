@@ -39,8 +39,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Generates and persists minutes documents (markdown canonical, Docudesk PDF
@@ -137,7 +139,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(string $minutesId, string $format, string $displayName): array {
 		self::requireFormat(format: $format);
 
@@ -415,7 +417,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 
 		try {
 			return $this->lookupAgendaItemTitle(agendaItemId: $agendaItemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: agenda item title lookup failed for document generation',
 				['agendaItemId' => $agendaItemId, 'error' => $e->getMessage()]
@@ -575,7 +577,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 				object: $minutes,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The document itself was persisted; a failed bookkeeping write must
 			// not fail the request. Log and continue.
 			$this->logger->warning(

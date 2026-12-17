@@ -39,8 +39,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Computes and materialises the `scoreSummary` on a BoardEvaluation.
@@ -190,7 +192,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
-	#[\Override]
+	#[Override]
 	public function closeCycle(string $evaluationId): array {
 		if ($evaluationId === '') {
 			return ['success' => false, 'message' => 'A BoardEvaluation id is required.'];
@@ -270,7 +272,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 				'success' => true,
 				'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: closing board evaluation cycle failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]

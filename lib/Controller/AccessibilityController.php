@@ -37,6 +37,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * POST /api/accessibility/scan scans one paper of a meeting or agenda item now
@@ -125,7 +126,7 @@ class AccessibilityController extends Controller {
 				sourceSchema: $source['schema'],
 				governanceBody: $this->bodyOf(source: $source)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: an on-demand accessibility scan broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -146,7 +147,7 @@ class AccessibilityController extends Controller {
 	private function readableSource(string $objectId): ?array {
 		try {
 			$found = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq'), _rbac: true, _multitenancy: true);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -178,7 +179,7 @@ class AccessibilityController extends Controller {
 
 		try {
 			$nodes = (array)$this->files->fileService()->getFiles($objectId);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 
@@ -231,7 +232,7 @@ class AccessibilityController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return [];
 		}
 

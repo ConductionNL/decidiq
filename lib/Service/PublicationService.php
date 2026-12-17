@@ -32,6 +32,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -127,7 +128,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (the PublicationRecord) and `warnings` (string[]).
 	 */
-	#[\Override]
+	#[Override]
 	public function publish(string $sourceType, string $sourceId, string $actorId, array $accessibility=[]): array {
 		$run = new PublicationRun(sourceType: $sourceType, sourceId: $sourceId);
 		$run->actorId = $actorId;
@@ -389,7 +390,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (the PublicationRecord) and `warnings` (string[]).
 	 */
-	#[\Override]
+	#[Override]
 	public function withdraw(string $recordId, string $actorId, string $reason, array $keepPapers=[]): array {
 		if (trim($reason) === '') {
 			throw new InvalidArgumentException($this->translate(text: 'A withdrawal reason is required.'));
@@ -527,7 +528,7 @@ class PublicationService implements PublicationServiceInterface {
 	 *
 	 * @return array<string,mixed> Keys: `record` (new), `previous` (withdrawn) and `warnings` (string[]).
 	 */
-	#[\Override]
+	#[Override]
 	public function rectify(string $recordId, string $actorId, string $reason): array {
 		$prior = $this->repository->loadRecord(recordId: $recordId);
 		$run = new PublicationRun(sourceType: (string)$prior['sourceType'], sourceId: (string)$prior['sourceObject']);

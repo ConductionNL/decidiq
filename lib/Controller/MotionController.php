@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionStagesInterface;
@@ -38,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Thin controller for motion lifecycle and co-signature API endpoints.
@@ -284,9 +286,9 @@ class MotionController extends Controller {
 				outcome: $outcome
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
@@ -375,7 +377,7 @@ class MotionController extends Controller {
 		try {
 			$this->motionService->requestCoSignature(motionId: $id, participantIds: $participantIds);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
@@ -418,7 +420,7 @@ class MotionController extends Controller {
 		try {
 			$this->motionService->addCoSigner(motionId: $id, coSignerName: $displayName);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
@@ -458,7 +460,7 @@ class MotionController extends Controller {
 				rationale: $rationale
 			);
 			return new JSONResponse(['success' => true]);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
@@ -503,9 +505,9 @@ class MotionController extends Controller {
 				outcome: $outcome
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 
@@ -549,7 +551,7 @@ class MotionController extends Controller {
 				justification: $justification,
 			);
 			return new JSONResponse($forwardedMotion);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -598,9 +600,9 @@ class MotionController extends Controller {
 				actorId: $actorId
 			);
 			return new JSONResponse(['success' => true, 'amendments' => $updated]);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		}
 

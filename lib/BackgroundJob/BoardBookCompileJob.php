@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,7 +71,7 @@ class BoardBookCompileJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-meeting-pack-board-book/specs/meeting-pack-board-book/spec.md#requirement-req-001-one-click-compilation-of-a-complete-meeting-pack
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			$argument = [];

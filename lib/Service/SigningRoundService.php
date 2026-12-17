@@ -39,7 +39,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Send a record for signature in order and store the signed copy.
@@ -136,7 +138,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
-	#[\Override]
+	#[Override]
 	public function send(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
@@ -192,7 +194,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
-	#[\Override]
+	#[Override]
 	public function collect(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
@@ -303,7 +305,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
-	#[\Override]
+	#[Override]
 	public function collectAllSent(): int {
 		$stored = 0;
 		foreach (self::SUBJECTS as $subjectType => $schema) {
@@ -313,7 +315,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 					_rbac: false,
 					_multitenancy: false
 				);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: could not list records out for signature', ['schema' => $schema, 'exception' => $e->getMessage()]);
 				continue;
 			}
@@ -328,7 +330,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 					if ($this->collect(subjectType: $subjectType, subjectId: $uuid)['status'] === 'signed') {
 						$stored++;
 					}
-				} catch (\Throwable $e) {
+				} catch (Throwable $e) {
 					$this->logger->warning('Decidiq: collecting a signed copy failed', ['uuid' => $uuid, 'exception' => $e->getMessage()]);
 				}
 			}

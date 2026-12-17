@@ -28,10 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use DateTimeInterface;
 use OCP\IUserSession;
 use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Stores, publishes and runs compiled approval routes in OpenRegister.
@@ -172,7 +174,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			if (is_object($found) === true && method_exists($found, 'getProperties') === true) {
 				$properties = array_keys((array)$found->getProperties());
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$properties = [];
 		}
 
@@ -442,8 +444,8 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @return string The moment.
 	 */
 	private static function moment(mixed $value): string {
-		if ($value instanceof \DateTimeInterface) {
-			return $value->format(\DateTimeInterface::ATOM);
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
 		}
 
 		return '';

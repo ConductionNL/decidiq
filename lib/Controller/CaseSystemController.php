@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use Exception;
 use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\CaseDocumentServiceInterface;
@@ -206,7 +207,7 @@ class CaseSystemController extends Controller {
 	private function forItem(string $itemId, callable $action): JSONResponse {
 		try {
 			$item = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
-		} catch (\Exception $e) {
+		} catch (Exception $e) {
 			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 

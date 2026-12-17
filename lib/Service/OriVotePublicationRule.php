@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 
 /**
  * The publication rule for ORI `votes` and `voteevents`.
@@ -86,7 +87,7 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
 	 */
-	#[\Override]
+	#[Override]
 	public function votes(?string $voter): array {
 		if ($voter === '') {
 			$voter = null;
@@ -137,7 +138,7 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
 	 */
-	#[\Override]
+	#[Override]
 	public function vote(string $voteId): ?array {
 		$vote = $this->context->object(schema: 'vote', id: $voteId);
 		if ($vote === null) {
@@ -154,7 +155,7 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
 	 */
-	#[\Override]
+	#[Override]
 	public function voteEvents(): array {
 		$items = [];
 		foreach ($this->all(schema: 'voting-round') as $id => $round) {
@@ -176,7 +177,7 @@ class OriVotePublicationRule implements OriVotePublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
 	 */
-	#[\Override]
+	#[Override]
 	public function voteEvent(string $roundId): ?array {
 		$round = $this->context->object(schema: 'voting-round', id: $roundId);
 		if ($round === null) {

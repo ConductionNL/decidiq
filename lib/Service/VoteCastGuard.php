@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -114,7 +115,7 @@ class VoteCastGuard {
 	 *
 	 * @return string The value to store.
 	 *
-	 * @throws \InvalidArgumentException When the ballot does not fit the round.
+	 * @throws InvalidArgumentException When the ballot does not fit the round.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
 	 */

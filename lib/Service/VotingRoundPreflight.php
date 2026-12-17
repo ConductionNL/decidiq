@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Fail-closed preflight for opening a voting round.
@@ -179,7 +180,7 @@ class VotingRoundPreflight {
 
 		try {
 			$body = $this->objectService->find(id: $governanceBodyId, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body'));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new RuntimeException($this->translate(text: 'Cannot open voting round: the governance body could not be read'), 0, $e);
 		}
 
@@ -350,7 +351,7 @@ class VotingRoundPreflight {
 			);
 		} catch (InvalidArgumentException $e) {
 			throw new RuntimeException('Cannot open voting round: ' . $e->getMessage(), 0, $e);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: failed to transition motion lifecycle', ['error' => $e->getMessage()]);
 		}//end try
 

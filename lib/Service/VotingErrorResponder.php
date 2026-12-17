@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -82,7 +83,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function badRequest(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -106,7 +107,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function badRequestOrNotFound(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -129,7 +130,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function invalidOrMissing(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -156,7 +157,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function internalError(callable $operation, string $logMessage, array $context, string $response): JSONResponse {
 		try {
 			return $operation();

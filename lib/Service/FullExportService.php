@@ -30,9 +30,11 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\ITempManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -105,7 +107,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return string The export's file name.
 	 */
-	#[\Override]
+	#[Override]
 	public function build(): string {
 		$now  = $this->timeFactory->getDateTime();
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
@@ -160,7 +162,7 @@ class FullExportService implements FullExportServiceInterface {
 
 		try {
 			$objects = $this->readAll(slug: $slug);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$run->manifest['skipped'][] = ['schema' => $slug, 'reason' => $e->getMessage()];
 			return;
 		}
@@ -199,7 +201,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return array{name:string,size:int,createdAt:string}|null
 	 */
-	#[\Override]
+	#[Override]
 	public function latest(): ?array {
 		$newest = null;
 		foreach ($this->folder()->getDirectoryListing() as $file) {
@@ -234,7 +236,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @return ISimpleFile
 	 */
-	#[\Override]
+	#[Override]
 	public function open(string $name): ISimpleFile {
 		if (preg_match(self::NAME_PATTERN, $name) !== 1) {
 			throw new NotFoundException('No such export.');
@@ -330,7 +332,7 @@ class FullExportService implements FullExportServiceInterface {
 	private function addFiles(ZipArchive $zip, string $slug, array $objects, array &$manifest): void {
 		try {
 			$fileService = $this->container->get('OCA\OpenRegister\Service\FileService');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$manifest['missingFiles'][] = ['schema' => $slug, 'reason' => 'OpenRegister FileService unavailable'];
 			return;
 		}
@@ -347,7 +349,7 @@ class FullExportService implements FullExportServiceInterface {
 					$zip->addFromString($entry, (string)$node->getContent());
 					$manifest['files']++;
 				}
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq export: files of an object could not be read', ['object' => $objectId, 'exception' => $e->getMessage()]);
 				$manifest['missingFiles'][] = ['schema' => $slug, 'object' => $objectId, 'reason' => $e->getMessage()];
 			}

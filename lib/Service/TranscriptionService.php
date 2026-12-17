@@ -34,8 +34,10 @@ use OCA\Decidiq\Kernel\Contracts\TranscriptionServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless orchestration service for meeting transcription.
@@ -116,11 +118,11 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isProviderAvailable(): bool {
 		try {
 			$manager = $this->container->get(\OCP\SpeechToText\ISpeechToTextManager::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The SpeechToText manager itself is unavailable (very old NC / DI
 			// gap): treat as no provider rather than failing the panel.
 			$this->logger->debug(
@@ -132,7 +134,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			return $manager->hasProviders();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq TranscriptionService: hasProviders() check failed',
 				['error' => $e->getMessage()]
@@ -153,7 +155,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function listSources(string $meetingId): array {
 		$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
 		return $this->sourceResolver->listSources(meeting: $meeting);
@@ -180,7 +182,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function attach(
 		string $meetingId,
 		string $sourceType,
@@ -238,7 +240,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function submit(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
@@ -273,7 +275,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function process(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 
@@ -290,7 +292,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 			$file = $this->repository->resolveSourceNode(path: (string)($transcript['sourceFilePath'] ?? ''));
 			$rawText = $manager->transcribeFile($file, null, 'decidesk');
 			$segments = $this->aligner->parseSegments(raw: $rawText);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq TranscriptionService: transcription failed',
 				['transcriptId' => $transcriptId, 'error' => $e->getMessage()]
@@ -310,7 +312,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 					$providerId = (string)$first->getName();
 				}
 			}
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			$providerId = '';
 		}
 
@@ -362,7 +364,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function align(string $transcriptId): array {
 		$transcript = $this->repository->fetchTranscript(transcriptId: $transcriptId);
 		$meetingId = $this->repository->resolveMeetingId(transcript: $transcript);
@@ -414,7 +416,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function setRetentionPolicy(string $bodyId, string $policy, int $days): void {
 		$this->repository->saveRetentionPolicy(bodyId: $bodyId, policy: $policy, days: $days);
 
@@ -454,7 +456,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 
 		try {
 			$meeting = $this->repository->fetchMeeting(meetingId: $meetingId);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

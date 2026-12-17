@@ -44,10 +44,12 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Service for process-template management and template-driven policy resolution.
@@ -139,7 +141,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The template objects
 	 */
-	#[\Override]
+	#[Override]
 	public function list(): array {
 		// The register/schema context MUST be nested under `filters`.
 		// ObjectService::prepareFindAllConfig() reads ONLY
@@ -182,7 +184,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The template object, or null when not found
 	 */
-	#[\Override]
+	#[Override]
 	public function get(string $templateId): ?array {
 		try {
 			$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
@@ -209,7 +211,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The created template object
 	 */
-	#[\Override]
+	#[Override]
 	public function create(array $template): array {
 		$this->assertValidStateMachine(template: $template);
 		$this->assertValidUrgencyPolicy(template: $template);
@@ -239,7 +241,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The updated template object
 	 */
-	#[\Override]
+	#[Override]
 	public function update(string $templateId, array $template): array {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
@@ -279,7 +281,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed> The created copy
 	 */
-	#[\Override]
+	#[Override]
 	public function duplicate(string $templateId, ?string $newName = null): array {
 		$source = $this->get(templateId: $templateId);
 		if ($source === null) {
@@ -309,7 +311,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function delete(string $templateId): void {
 		$existing = $this->get(templateId: $templateId);
 		if ($existing === null) {
@@ -344,7 +346,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array{valid: bool, errors: string[]} Validation result with human-readable errors
 	 */
-	#[\Override]
+	#[Override]
 	public function validateStateMachine(array $template): array {
 		$stateMachine = ($template['stateMachine'] ?? null);
 		if (is_array($stateMachine) === false) {
@@ -479,7 +481,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	private function governanceBodyExists(string $ref): bool {
 		try {
 			return $this->objectService()->find(id: $ref, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body')) !== null;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: ratifying body lookup failed; the urgency policy is refused', ['ref' => $ref, 'error' => $e->getMessage()]);
 			return false;
 		}
@@ -499,7 +501,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The policy, or null when the procedure is unavailable
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveUrgencyPolicyForBody(?string $governanceBodyId): ?array {
 		$template = $this->loadBodyTemplate(governanceBodyId: $governanceBodyId);
 		$policy   = ($template['urgencyPolicy'] ?? null);
@@ -574,7 +576,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 			}
 
 			return $this->loadTemplateByRef(ref: $templateRef);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: body template resolution skipped', ['error' => $e->getMessage()]);
 			return null;
 		}

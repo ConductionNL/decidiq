@@ -30,6 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
+use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
@@ -38,8 +41,6 @@ use OCA\Decidiq\Kernel\Contracts\VotingOpenRequestHandlerInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingRoundGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\VotingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\WrittenRoundServiceInterface;
-use OCA\Decidiq\Exception\AccessDeniedException;
-use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Service\VoteCast;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,6 +49,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Thin controller for voting round API endpoints.
@@ -259,7 +261,7 @@ class VotingController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (\InvalidArgumentException | \RuntimeException $e) {
+		} catch (InvalidArgumentException | RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 	}//end writtenResponse()

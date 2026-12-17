@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Fail-soft announcements for a freshly opened voting round.
@@ -144,7 +145,7 @@ class VotingOpenedNotifier {
 					deepLink: $notice['deepLink']
 				);
 				$notified++;
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: written round notification to a member failed', ['uid' => $uid, 'error' => $e->getMessage()]);
 			}
 		}
@@ -160,7 +161,7 @@ class VotingOpenedNotifier {
 	private function preferenceService(): ?NotificationPreferenceService {
 		try {
 			$prefService = $this->container->get(NotificationPreferenceService::class);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: written round notification dispatch failed', ['error' => $e->getMessage()]);
 			return null;
 		}
@@ -211,7 +212,7 @@ class VotingOpenedNotifier {
 					'segment' => 'voting-rounds',
 				]
 			);
-		} catch (\Throwable $activityError) {
+		} catch (Throwable $activityError) {
 			$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
 		}
 
@@ -259,7 +260,7 @@ class VotingOpenedNotifier {
 					deepLink: '/motions/' . $motionId
 				);
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: votingOpened notification dispatch failed', ['error' => $e->getMessage()]);
 		}//end try
 
@@ -293,7 +294,7 @@ class VotingOpenedNotifier {
 			$motion = $motionEntity->jsonSerialize();
 
 			return (string)($motion['title'] ?? $fallback);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: motion lookup for vote notification failed', ['error' => $e->getMessage()]);
 			return $fallback;
 		}//end try

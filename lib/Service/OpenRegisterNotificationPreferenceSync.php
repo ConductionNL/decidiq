@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Mirrors decidiq notification switches onto OpenRegister's per-user overrides.
@@ -105,7 +106,7 @@ class OpenRegisterNotificationPreferenceSync {
 	public function sync(string $personId, array $merged): void {
 		try {
 			$overrides = $this->container->get(self::OPENREGISTER_PREFERENCES);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: OpenRegister notification preferences unavailable, switches not applied to declared notices',
 				['personId' => $personId, 'error' => $e->getMessage()]
@@ -146,7 +147,7 @@ class OpenRegisterNotificationPreferenceSync {
 				notificationKey: $notificationKey,
 				override: $override
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: could not apply a notification switch to OpenRegister',
 				['personId' => $personId, 'notice' => $schemaSlug . '/' . $notificationKey, 'error' => $e->getMessage()]

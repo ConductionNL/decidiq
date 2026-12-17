@@ -44,6 +44,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Opens a paper, stamped when the meeting asks for it.
@@ -134,7 +135,7 @@ class PaperController extends Controller {
 			// Under the caller's own rights: a reader who may not see the
 			// item or meeting gets the same 404 as a missing one.
 			$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: paper refused, object not readable', ['objectId' => $objectId, 'exception' => $e->getMessage()]);
 			return null;
 		}

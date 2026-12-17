@@ -36,7 +36,9 @@ use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * An Office file created or rewritten in the folder of a decidiq meeting or
@@ -107,7 +109,7 @@ class OfficePaperAddedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof NodeCreatedEvent === false && $event instanceof NodeWrittenEvent === false) {
 			return;
@@ -173,7 +175,7 @@ class OfficePaperAddedListener implements IEventListener {
 	private function paperOwner(File $node): ?array {
 		try {
 			$folderName = $node->getParent()->getName();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -231,7 +233,7 @@ class OfficePaperAddedListener implements IEventListener {
 	private function ownerSchema(string $uuid): ?string {
 		try {
 			$found = $this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: 'decidiq'), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: no decidiq object for a new paper folder', ['folder' => $uuid, 'error' => $e->getMessage()]);
 			return null;
 		}

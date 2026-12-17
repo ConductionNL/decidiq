@@ -24,21 +24,22 @@ declare(strict_types=1);
 namespace OCA\Decidiq\AppInfo;
 
 use OCA\Decidiq\AppInfo\Registrar\AppHostRegistrar;
-use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
-use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\OpenRegisterContractRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\PlatformIntegrationRegistrar;
 use OCA\Decidiq\Kernel\AppIdentity;
+use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
 use OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar;
 use OCA\Decidiq\Listener\Registrar\IntegrationLeafRegistrar;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Middleware\ApiContractMiddleware;
+use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Util;
+use Override;
 
 /**
  * Main application class for the Decidiq Nextcloud app.
@@ -89,7 +90,7 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function register(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,
 		// problem details). Registered first: Nextcloud runs afterController in
@@ -194,7 +195,7 @@ class Application extends App implements IBootstrap {
 	 * the rule cannot be satisfied without abandoning the framework's script API.
 	 * Verified against nextcloud lib/public/Util.php.
 	 */
-	#[\Override]
+	#[Override]
 	public function boot(IBootContext $context): void {
 		// C2: email-voting is disabled — MailReplyHandler is not registered.
 		// The background job remains in place for future re-enablement but must

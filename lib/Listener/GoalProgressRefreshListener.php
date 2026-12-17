@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -91,7 +92,7 @@ class GoalProgressRefreshListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-013-progress-stays-current-when-a-contribution-changes
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		[$new, $old] = $this->rowsOf(event: $event);
 		$entity      = $this->entityOf(event: $event);

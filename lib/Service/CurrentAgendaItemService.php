@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
+use Override;
 
 /**
  * The live meeting's current agenda item.
@@ -78,7 +79,7 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
 	 */
-	#[\Override]
+	#[Override]
 	public function setCurrentItem(string $meetingId, string $itemId): void {
 		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		$item = [];

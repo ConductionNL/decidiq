@@ -35,8 +35,10 @@ use OCA\Decidiq\Kernel\Contracts\ProofPackageServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Notarial proof package assembly (resolution-minutes spec, "Provide proof of
@@ -119,7 +121,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function assemble(string $meetingId, string $generatedBy): array {
 		$objectService = $this->getObjectService();
 
@@ -717,7 +719,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 						'offset' => $offset,
 					]
 				);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning(
 					'Decidiq: failed to fetch related objects for proof package',
 					['schema' => $schema, 'meetingId' => $meetingId, 'error' => $e->getMessage()]

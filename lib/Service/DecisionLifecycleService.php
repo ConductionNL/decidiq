@@ -36,7 +36,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for guarded decision lifecycle state transitions.
@@ -127,7 +129,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @return array{success: bool, lifecycle: ?string, domain: ?string, actions: array<int, array<string, mixed>>,
 	 *     withdrawable: bool, states: string[], message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function getAvailableTransitions(string $decisionId): array {
 		try {
 			$decision = $this->contextResolver->loadDecision(objectService: $this->objectService, decisionId: $decisionId);
@@ -174,7 +176,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				'states' => DecisionTransitionGuardInterface::STATES,
 				'message' => 'OK',
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to resolve available decision transitions',
 				['id' => $decisionId, 'exception' => $e->getMessage()]
@@ -225,7 +227,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 *
 	 * @return array{success: bool, decision: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function transition(string $decisionId, string $action, ?string $currentUserId = null, string $comment = ''): array {
 		$transition = $this->transitionGuard->resolveTransition(action: $action);
 		if ($transition === null) {
@@ -247,7 +249,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				'decision' => null,
 				'message' => "Decision '$decisionId' not found.",
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision lifecycle transition failed',
 				['id' => $decisionId, 'action' => $action, 'exception' => $e->getMessage()]
@@ -752,7 +754,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				'Decidiq: dispatched DecisionConcludedEvent',
 				['id' => $decisionId, 'sourceApp' => $sourceApp, 'state' => $newState]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// The transition has already persisted; a dispatch failure must not
 			// roll it back (matches generateResolutionRecord's fail-loud contract).
 			$this->logger->error(
@@ -801,7 +803,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 				object: $resolution,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: decision enacted but resolution record generation failed',
 				['id' => $decisionId, 'exception' => $e->getMessage()]

@@ -40,6 +40,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Integration surface controller for the decidesk contract-decision hub.
@@ -287,7 +288,7 @@ class IntegrationController extends Controller {
 				decisionData: $body,
 				actorId: $user->getUID()
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'IntegrationController: createDecision failed',
 				['exception' => $e->getMessage(), 'actor' => $user->getUID()]
@@ -354,7 +355,7 @@ class IntegrationController extends Controller {
 	private function outcomeResponse(string $id): JSONResponse {
 		try {
 			$result = $this->integrationService->getOutcomeEnvelope(decisionId: $id);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'IntegrationController: getOutcome failed',
 				['id' => $id, 'exception' => $e->getMessage()]
@@ -501,7 +502,7 @@ class IntegrationController extends Controller {
 				callbackUrl: $request->callbackUrl,
 				actorId: $request->actorId
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'IntegrationController: subscribe failed',
 				['id' => $request->decisionId, 'exception' => $e->getMessage()]

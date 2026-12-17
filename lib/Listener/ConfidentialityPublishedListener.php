@@ -29,7 +29,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * When an agenda item or decision becomes public, every lifted restriction on
@@ -96,7 +98,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->onUpdate(event: $event);
@@ -213,7 +215,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: lifted restrictions could not be read; none is marked published',
 				['target' => $targetId, 'error' => $e->getMessage()]
@@ -267,7 +269,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: a lifted restriction could not be marked published',
 				['restriction' => $uuid, 'error' => $e->getMessage()]

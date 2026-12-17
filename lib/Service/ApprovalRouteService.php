@@ -47,6 +47,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCP\IL10N;
+use Override;
 use RuntimeException;
 
 /**
@@ -128,7 +129,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-008)
 	 */
-	#[\Override]
+	#[Override]
 	public function assertSubjectAccessible(string $subject, string $subjectSchema, string $subjectRegister = ''): void {
 		if ($subject === '' || $subjectSchema === '') {
 			throw new RuntimeException('A subject and its schema are required.');
@@ -157,7 +158,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function stagesFor(string $subject): array {
 		$rows = $this->store->findAll(schema: 'decision-stage', filters: ['decision' => $subject]);
 		usort($rows, static fn (array $a, array $b): int => ((int)$a['sequence'] <=> (int)$b['sequence']));
@@ -183,7 +184,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function routesWithStagesFor(string $subject): array {
 		$tasks = [];
 		if ($this->flows !== null) {
@@ -227,7 +228,7 @@ class ApprovalRouteService implements ApprovalRouteServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function runStepsFor(string $subject): array {
 		if ($this->flows === null) {
 			return [];

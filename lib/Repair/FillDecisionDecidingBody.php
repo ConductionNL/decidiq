@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,7 +75,7 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Fill the deciding body of decisions from their meeting';
 	}//end getName()
@@ -88,7 +89,7 @@ class FillDecisionDecidingBody implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-insight-decisions-report-by-period-and-body/specs/dashboard/spec.md#requirement-req-drp-001-a-decision-names-the-body-that-took-it
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$filled  = 0;
 		$bodies  = [];

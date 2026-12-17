@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -156,7 +157,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
-	#[\Override]
+	#[Override]
 	public function availableActionsFor(string $meetingId, string $userId): ?array {
 		$context = $this->stageContext(meetingId: $meetingId, userId: $userId);
 		if ($context === null) {
@@ -267,7 +268,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @return array{success: bool, meeting: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function transition(string $meetingId, string $action, ?string $currentUserId = null): array {
 		if (isset(self::TRANSITIONS[$action]) === false) {
 			return $this->refusal(message: 'Unknown action. Valid actions: ' . implode(', ', array_keys(self::TRANSITIONS)) . '.');
@@ -643,7 +644,7 @@ class MeetingService implements MeetingServiceInterface {
 			if ($cost !== null) {
 				$patch['meetingCost'] = $cost;
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail-soft: cost errors must never block closing a meeting.
 			$this->logger->debug('Decidiq: meetingCost computation skipped on close', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
 		}

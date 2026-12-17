@@ -36,6 +36,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Both actions run only when the secretariat confirms the step, and both
@@ -419,7 +420,7 @@ class OnboardingProvisioningService {
 		try {
 			$this->store->patch(schema: 'membership', data: ['endDate' => $endDate], uuid: $membershipId);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: ending a membership on offboarding failed', ['exception' => $e]);
 			return false;
 		}

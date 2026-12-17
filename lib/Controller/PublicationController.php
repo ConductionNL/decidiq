@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\AccessibilityGateException;
 use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
@@ -40,6 +41,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * Controller for publish / withdraw / rectify actions.
@@ -62,7 +64,7 @@ class PublicationController extends Controller {
 	/**
 	 * Publish and rectify failures with a status of their own, checked in order.
 	 *
-	 * @var array<class-string<\Throwable>, int>
+	 * @var array<class-string<Throwable>, int>
 	 */
 	private const PUBLISH_FAILURE_STATUS = [
 		AccessDeniedException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
@@ -73,11 +75,11 @@ class PublicationController extends Controller {
 	/**
 	 * Withdraw failures with a status of their own, checked in order.
 	 *
-	 * @var array<class-string<\Throwable>, int>
+	 * @var array<class-string<Throwable>, int>
 	 */
 	private const WITHDRAW_FAILURE_STATUS = [
 		MissingObjectException::class => Http::STATUS_NOT_FOUND,
-		\InvalidArgumentException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
+		InvalidArgumentException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
 	];
 	/**
 	 * Constructor.
@@ -186,7 +188,7 @@ class PublicationController extends Controller {
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end publishResponse()
@@ -250,7 +252,7 @@ class PublicationController extends Controller {
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::WITHDRAW_FAILURE_STATUS);
 		}
 	}//end withdrawResponse()
@@ -300,7 +302,7 @@ class PublicationController extends Controller {
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end rectifyResponse()
@@ -309,14 +311,14 @@ class PublicationController extends Controller {
 	 * The answer for a failed service call: the first matching failure class's
 	 * status with the failure's message, else a 500 that leaks no detail.
 	 *
-	 * @param \Throwable                         $failure  The failure.
-	 * @param array<class-string<\Throwable>, int> $statuses Statuses by failure class, checked in order.
+	 * @param Throwable                         $failure  The failure.
+	 * @param array<class-string<Throwable>, int> $statuses Statuses by failure class, checked in order.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	private function failureResponse(\Throwable $failure, array $statuses): JSONResponse {
+	private function failureResponse(Throwable $failure, array $statuses): JSONResponse {
 		foreach ($statuses as $class => $status) {
 			if ($failure instanceof $class) {
 				$message = $failure->getMessage();

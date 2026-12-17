@@ -50,6 +50,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Public, declarative health endpoint — REQ-API-004 body shape.
@@ -196,7 +197,7 @@ class HealthController extends CorsJsonController {
 				'openregister' => $openregister,
 				'httpStatus' => (int)$result->httpStatusCode,
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			return null;
 		}//end try
 

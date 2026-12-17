@@ -37,6 +37,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\NotificationPrefsValidatorInterface;
 use OCP\IRequest;
+use Override;
 
 /**
  * Validates and collects the notification-preference update payload.
@@ -95,7 +96,7 @@ class NotificationPreferenceRequestValidator implements NotificationPrefsValidat
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function collect(array &$changes): ?string {
 		$this->collectToggles(changes: $changes);
 

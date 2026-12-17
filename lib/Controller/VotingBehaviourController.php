@@ -38,6 +38,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Thin controller for voting behaviour API endpoint.
@@ -111,7 +112,7 @@ class VotingBehaviourController extends Controller {
 	 *
 	 * @return JSONResponse The statistics array or error
 	 *
-	 * @throws \Throwable When OpenRegister fails for a reason other than an
+	 * @throws Throwable When OpenRegister fails for a reason other than an
 	 *                    unknown id (those are translated to 404/400 below)
 	 *
 	 * @NoAdminRequired

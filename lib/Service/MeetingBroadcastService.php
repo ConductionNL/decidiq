@@ -44,6 +44,7 @@ use OCA\Decidiq\Kernel\Contracts\MeetingBroadcastServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Test, start, pause, resume and stop a meeting's broadcast.
@@ -107,7 +108,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array{connected: bool, broadcast: array<string, mixed>|null}
 	 */
-	#[\Override]
+	#[Override]
 	public function status(string $meetingId): array {
 		return ['connected' => $this->isConnected(), 'broadcast' => $this->broadcastOfMeeting(meetingId: $meetingId)];
 	}//end status()
@@ -121,7 +122,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	public function meetingOf(string $broadcastId): string {
 		return (string)($this->read(schema: self::SCHEMA, id: $broadcastId)['meeting'] ?? '');
 	}//end meetingOf()
@@ -138,7 +139,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function startTest(string $meetingId): array {
 		$this->streaming->requireConnected();
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
@@ -176,7 +177,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function recordTestResult(string $broadcastId, string $result, string $note): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -209,7 +210,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function start(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -245,7 +246,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function pause(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -271,7 +272,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function resume(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();
@@ -298,7 +299,7 @@ class MeetingBroadcastService implements MeetingBroadcastServiceInterface {
 	 *
 	 * @return array<string, mixed> The broadcast, with its id
 	 */
-	#[\Override]
+	#[Override]
 	public function stop(string $broadcastId): array {
 		$broadcast = $this->load(broadcastId: $broadcastId);
 		$this->streaming->requireConnected();

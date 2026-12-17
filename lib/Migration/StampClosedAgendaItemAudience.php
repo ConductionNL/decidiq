@@ -25,10 +25,10 @@ namespace OCA\Decidiq\Migration;
 use OCA\Decidiq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Re-saves each non-public agenda item without a governance body, so the confidentiality

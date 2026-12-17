@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use Closure;
-use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Exception\TeamsMeetingRefusedException;
+use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\TeamsMeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCP\AppFramework\Controller;

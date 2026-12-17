@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,7 +78,7 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$reader = new EntityPayloadReader();
 		$new    = null;

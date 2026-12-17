@@ -33,6 +33,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicVotingRecordsInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Lists the public members and builds one member's public voting record.
@@ -127,7 +128,7 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
-	#[\Override]
+	#[Override]
 	public function members(): array {
 		$offices = $this->offices();
 		$entries = [];
@@ -161,7 +162,7 @@ class PublicVotingRecords implements PublicVotingRecordsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-001-decidiq-offers-each-public-members-voting-record-to-the-portal-without-a-session
 	 * @spec openspec/specs/voting-system/spec.md#requirement-req-vpb-001-a-body-declares-whether-its-chair-votes-and-staff-never-vote
 	 */
-	#[\Override]
+	#[Override]
 	public function record(string $personId): ?array {
 		$person = $this->personRule->person(personId: $personId);
 		$memberships = ($this->offices()[$personId] ?? []);

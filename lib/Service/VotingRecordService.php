@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use Override;
 
 /**
  * Reads a person's voting record.
@@ -104,7 +105,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
-	#[\Override]
+	#[Override]
 	public function requireReadablePerson(string $personId): void {
 		if ($this->findPerson(personId: $personId) === null) {
 			throw new DoesNotExistException($this->translate(text: 'Person not found.'));
@@ -120,7 +121,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
-	#[\Override]
+	#[Override]
 	public function forPerson(string $personId): array {
 		$person = $this->context->object(schema: 'person', id: $personId);
 		if ($person === null) {

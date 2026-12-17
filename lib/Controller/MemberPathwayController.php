@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\InductionPackService;
 use OCA\Decidiq\Service\OnboardingProvisioningService;
@@ -203,7 +204,7 @@ class MemberPathwayController extends Controller {
 					'endReason' => (string) $this->request->getParam('endReason', ''),
 				]
 			);
-		} catch (\InvalidArgumentException $e) {
+		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 

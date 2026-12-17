@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\GovernanceBodyQueryServiceInterface;
+use Override;
+use RuntimeException;
 
 /**
  * Keyed read of one governance body and its roster.
@@ -92,11 +94,11 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 	 *         `members`: list of {uid, name, role, external, label?, startDate?, endDate?}),
 	 *         or null when there is none for this consumer.
 	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
+	 * @throws RuntimeException When OpenRegister is unavailable.
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */
-	#[\Override]
+	#[Override]
 	public function lookup(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
 		if ($sourceApp === '') {
 			return null;

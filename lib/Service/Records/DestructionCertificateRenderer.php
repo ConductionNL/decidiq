@@ -37,12 +37,13 @@ use OCA\Decidiq\Exception\DossierRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Service\MeetingFolderService;
-use OCA\Decidiq\Support\FilinqPdf;
 use OCA\Decidiq\Service\SystemObjectStore;
+use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 
 /**
  * Render and file OpenRegister's destruction certificate for a dossier.
@@ -90,7 +91,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-006-vernietigingsverklaring-rendering
 	 */
-	#[\Override]
+	#[Override]
 	public function render(string $dossierId): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->read(schema: 'archival-dossier', id: $dossierId);

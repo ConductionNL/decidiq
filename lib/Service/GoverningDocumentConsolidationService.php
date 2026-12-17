@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Throwable;
 
 /**
@@ -126,7 +127,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function readableDocument(string $documentId): ?array {
 		return $this->readObject(id: $documentId, options: new ObjectFindOptions(register: 'decidiq', schema: self::DOCUMENT_SCHEMA), rbac: true);
 	}//end readableDocument()
@@ -141,7 +142,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function inForceOn(string $documentId, DateTimeImmutable $date): ?array {
 		$document = $this->readableDocument(documentId: $documentId);
 		if ($document === null || ($document['status'] ?? null) === 'lapsed') {
@@ -165,7 +166,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function assertAcceptable(array $version): void {
 		$documentId = self::reference(value: ($version['document'] ?? null));
 		if ($documentId === '') {
@@ -249,7 +250,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function assertEditable(array $before, array $after): void {
 		self::assertSealedUnchanged(before: $before, after: $after);
 	}//end assertEditable()
@@ -448,7 +449,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function citingDecisions(string $documentId): array {
 		$this->objectService->setRegister('decidiq');
 		$this->objectService->setSchema(self::DOCUMENT_SCHEMA);
@@ -519,7 +520,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function publicView(string $documentId, DateTimeImmutable $today): ?array {
 		$document = $this->systemRead(id: $documentId, schema: self::DOCUMENT_SCHEMA);
 		if ($document === null || ($document['isPublic'] ?? false) !== true || ($document['status'] ?? null) === 'lapsed') {
@@ -595,7 +596,7 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function recordCurrentEffectiveDate(array $version): bool {
 		$effective = self::date(value: ($version['effectiveDate'] ?? null));
 		$documentId = self::reference(value: ($version['document'] ?? null));

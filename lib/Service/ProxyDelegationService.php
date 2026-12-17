@@ -39,9 +39,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
-use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -123,13 +124,13 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
-	 * @throws \RuntimeException When the voting round does not exist
+	 * @throws InvalidArgumentException When the receiver cannot receive proxies or the cap is reached
+	 * @throws RuntimeException When the voting round does not exist
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
-	#[\Override]
+	#[Override]
 	public function grantProxy(string $votingRoundId, string $fromParticipantId, string $toParticipantId): void {
 		if ($fromParticipantId === $toParticipantId) {
 			throw new InvalidArgumentException($this->translate(text: 'A participant cannot grant a proxy to themselves.'));
@@ -225,7 +226,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the holder has reached the cap
+	 * @throws InvalidArgumentException When the holder has reached the cap
 	 *
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
@@ -334,11 +335,11 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \RuntimeException When the round is already open
+	 * @throws RuntimeException When the round is already open
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
 		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
