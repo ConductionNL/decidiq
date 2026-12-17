@@ -53,7 +53,7 @@ function bindImport(clause, spec) {
  */
 export function loadSfcScript(file, modules) {
 	const sfc = fs.readFileSync(file, 'utf8')
-	const script = /<script>([\s\S]*?)<\/script>/.exec(sfc)[1]
+	const script = /<script>([\s\S]*?)<\/script[^>]*>/i.exec(sfc)[1]
 	const body = script
 		.replace(
 			/^import\s+([\s\S]*?)\s+from\s+'([^']+)'\s*\n/gm,
