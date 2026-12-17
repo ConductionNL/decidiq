@@ -280,21 +280,10 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
 	private function refuseMotionAdvice(ObjectCreatingEvent $event, array $row): void {
-		$actingUid = null;
-		if ($this->container->has(IUserSession::class) === true) {
-			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
-		}
-
-		// A resident votes as themself; an admin enters paper votes for anyone.
-		$boundVoter = $actingUid;
-		if ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true) {
-			$boundVoter = null;
-		}
-
 		$refusal = $this->motionAdvice->refusal(
 			row: $row,
 			objectService: $this->container->get(self::OBJECT_SERVICE),
-			boundVoter: $boundVoter
+			boundVoter: $this->boundVoter()
 		);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
@@ -302,6 +291,27 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		}
 
 	}//end refuseMotionAdvice()
+
+	/**
+	 * The voter a citizen vote is bound to: a resident votes as themself, an
+	 * admin enters paper votes for anyone (null).
+	 *
+	 * @return string|null The acting user's uid, or null for an admin or nobody signed in.
+	 *
+	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
+	 */
+	private function boundVoter(): ?string {
+		if ($this->container->has(IUserSession::class) === false) {
+			return null;
+		}
+
+		$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
+		if ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true) {
+			return null;
+		}
+
+		return $actingUid;
+	}//end boundVoter()
 
 	/**
 	 * A new budget proposal starts clean: status `submitted` and no votes.

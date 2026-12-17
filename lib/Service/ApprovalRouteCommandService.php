@@ -256,7 +256,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		$mandate    = trim((string)($action['mandate'] ?? ''));
 
-		$step = $this->stepFor(open: $open, actor: $actor, onBehalfOf: $onBehalfOf);
+		$step = $this->stepFor(open: $open, action: $action);
 
 		if ($onBehalfOf !== '' || $mandate !== '') {
 			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
@@ -266,7 +266,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		self::assertActsOn(step: $step, actor: $actor);
 
 		$verb = (string)($action['action'] ?? '');
-		self::assertOutcome(step: $step, action: $action, verb: $verb);
+		self::assertOutcome(step: $step, action: $action);
 
 		$answers = [];
 		if ((int)($action['returnToStep'] ?? 0) > 0) {
@@ -298,15 +298,16 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * The open step the action is for: the actor's own, or the one waiting on
 	 * the person they sign for; otherwise the first open step.
 	 *
-	 * @param list<array<string, mixed>> $open       The open steps that wait on a person (non-empty).
-	 * @param string                     $actor      The acting user.
-	 * @param string                     $onBehalfOf The person the actor signs for, or ''.
+	 * @param list<array<string, mixed>> $open   The open steps that wait on a person (non-empty).
+	 * @param array<string, mixed>       $action The action, naming its actor and whom they sign for.
 	 *
 	 * @return array<string, mixed> The step.
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	private function stepFor(array $open, string $actor, string $onBehalfOf): array {
+	private function stepFor(array $open, array $action): array {
+		$actor      = (string)($action['actor'] ?? '');
+		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		foreach ($open as $candidate) {
 			if (self::names(step: $candidate, actor: $actor) === true
 				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
@@ -348,8 +349,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * here, before anything is written.
 	 *
 	 * @param array<string, mixed> $step   The step.
-	 * @param array<string, mixed> $action The action.
-	 * @param string               $verb   The outcome the action completes with.
+	 * @param array<string, mixed> $action The action; its `action` is the outcome it completes with.
 	 *
 	 * @return void
 	 *
@@ -357,19 +357,34 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	private static function assertOutcome(array $step, array $action, string $verb): void {
+	private static function assertOutcome(array $step, array $action): void {
+		$verb    = (string)($action['action'] ?? '');
 		$offered = (array)($step['outcomes'] ?? []);
 		if ($offered !== [] && in_array($verb, $offered, true) === false) {
 			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
 		}
 
-		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
-			&& trim((string)($action['advice'] ?? '')) === ''
-			&& trim((string)($action['comment'] ?? '')) === ''
-		) {
-			throw new RuntimeException('An advice needs its text.');
+		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED) {
+			self::assertAdviceHasText(action: $action);
 		}
 	}//end assertOutcome()
+
+	/**
+	 * An advice carries its text, as `advice` or as `comment` (REQ-PRR-001).
+	 *
+	 * @param array<string, mixed> $action The advising action.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the advice has no text.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private static function assertAdviceHasText(array $action): void {
+		if (trim((string)($action['advice'] ?? '')) === '' && trim((string)($action['comment'] ?? '')) === '') {
+			throw new RuntimeException('An advice needs its text.');
+		}
+	}//end assertAdviceHasText()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).

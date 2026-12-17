@@ -532,21 +532,36 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			return null;
 		}
 
-		// The version's files come along: a version always carries an id, so no empty-id guard is needed.
-		$withFiles = $this->readObject(
-			id: self::idOf(row: $version),
-			options: new ObjectFindOptions(register: 'decidiq', schema: self::VERSION_SCHEMA, files: true),
-			rbac: false
-		);
 		$body = $this->systemRead(id: self::reference(value: ($document['governingBody'] ?? null)), schema: 'governance-body');
 
 		return self::publicPayload(
 			document: $document,
 			version: $version,
 			bodyName: (string)($body['name'] ?? ($body['title'] ?? '')),
-			files: (array)($withFiles['@self']['files'] ?? [])
+			files: $this->versionFiles(version: $version)
 		);
 	}//end publicView()
+
+	/**
+	 * The files attached to a version, read without the reader's RBAC.
+	 *
+	 * A version always carries an id, so no empty-id guard is needed.
+	 *
+	 * @param array<string, mixed> $version The version.
+	 *
+	 * @return array<int|string, mixed> The version's files.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	private function versionFiles(array $version): array {
+		$withFiles = $this->readObject(
+			id: self::idOf(row: $version),
+			options: new ObjectFindOptions(register: 'decidiq', schema: self::VERSION_SCHEMA, files: true),
+			rbac: false
+		);
+
+		return (array)($withFiles['@self']['files'] ?? []);
+	}//end versionFiles()
 
 	/**
 	 * The public payload of a document and its version in force, built only

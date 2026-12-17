@@ -195,20 +195,32 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 		$open = [];
 		foreach ($this->routeTasksOn(subject: $subject) as $task) {
 			if ($task['terminal'] === false) {
-				// The contract's row shape only; the full row is routeTasksOn()'s.
-				$open[] = [
-					'run'      => (string)$task['run'],
-					'flow'     => (string)$task['flow'],
-					'node'     => (string)$task['node'],
-					'title'    => (string)$task['title'],
-					'assignee' => (string)$task['assignee'],
-					'dueAt'    => (string)$task['dueAt'],
-				];
+				$open[] = self::openTaskRow(task: $task);
 			}
 		}
 
 		return $open;
 	}//end openRouteTasksOn()
+
+	/**
+	 * The contract's row shape of an open task; the full row is routeTasksOn()'s.
+	 *
+	 * @param array<string, mixed> $task A task row from routeTasksOn().
+	 *
+	 * @return array{run: string, flow: string, node: string, title: string, assignee: string, dueAt: string}
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	private static function openTaskRow(array $task): array {
+		return [
+			'run'      => (string)$task['run'],
+			'flow'     => (string)$task['flow'],
+			'node'     => (string)$task['node'],
+			'title'    => (string)$task['title'],
+			'assignee' => (string)$task['assignee'],
+			'dueAt'    => (string)$task['dueAt'],
+		];
+	}//end openTaskRow()
 
 	/**
 	 * Every task approval-route runs raised on one subject, open and finished, oldest first.
