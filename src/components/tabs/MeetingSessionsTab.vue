@@ -167,12 +167,18 @@ export default {
 		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
 		sessionLabel,
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/**
+		 * @param {string} id
+		 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+		 */
 		meetingRoute(id) {
 			return { name: 'MeetingDetail', params: { id } }
 		},
 
-		/** @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side */
+		/**
+		 * @param {string} lifecycle
+		 * @spec openspec/changes/planning-parallel-sessions/specs/meeting-management/spec.md#requirement-req-pps-002-the-evenings-page-shows-its-sessions-side-by-side
+		 */
 		liveLabel(lifecycle) {
 			const labels = {
 				live: this.t('decidiq', 'Live now'),
