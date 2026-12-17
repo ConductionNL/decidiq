@@ -269,6 +269,40 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	}//end routeTasksOn()
 
 	/**
+	 * The `<run>|<node>` keys of the task rows that are still open.
+	 *
+	 * @param list<array<string, mixed>> $rows The task rows already read.
+	 *
+	 * @return array<string, true> The open node keys.
+	 */
+	private function openNodeKeys(array $rows): array {
+		$open = [];
+		foreach ($rows as $row) {
+			if ($row['terminal'] === false) {
+				$open[$row['run'].'|'.$row['node']] = true;
+			}
+		}
+
+		return $open;
+	}
+
+	/**
+	 * Node id to label for a flow's nodes.
+	 *
+	 * @param array<array-key, mixed> $nodes The flow's nodes.
+	 *
+	 * @return array<string, string> The labels by node id.
+	 */
+	private function nodeLabels(array $nodes): array {
+		$labels = [];
+		foreach ($nodes as $node) {
+			$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
+		}
+
+		return $labels;
+	}
+
+	/**
 	 * The steps an approval run waits on that have no task: a committee step waits on a meeting, not a person.
 	 *
 	 * Read from the subject's active approval runs: every step node holding a
@@ -287,14 +321,8 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 			return [];
 		}
 
-		$openNodes = [];
-		foreach ($rows as $row) {
-			if ($row['terminal'] === false) {
-				$openNodes[$row['run'].'|'.$row['node']] = true;
-			}
-		}
-
-		$waiting = [];
+		$openNodes = $this->openNodeKeys(rows: $rows);
+		$waiting   = [];
 		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
 			$runId = (string)$run->getUuid();
 			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
@@ -302,11 +330,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 				continue;
 			}
 
-			$labels = [];
-			foreach ((array)($flow->getNodes() ?? []) as $node) {
-				$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
-			}
-
+			$labels = $this->nodeLabels(nodes: (array)($flow->getNodes() ?? []));
 			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
 			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
 				$node = (string)$node;
