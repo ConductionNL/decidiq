@@ -25,11 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use InvalidArgumentException;
-use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\AccessibilityGateException;
-use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
-use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationStaffGuardInterface;
@@ -61,26 +57,6 @@ class PublicationController extends Controller {
 	 */
 	private const SOURCE_TYPES = ['decision', 'agenda', 'minutes', 'activity', 'incoming-document'];
 
-	/**
-	 * Publish and rectify failures with a status of their own, checked in order.
-	 *
-	 * @var array<class-string<Throwable>, int>
-	 */
-	private const PUBLISH_FAILURE_STATUS = [
-		AccessDeniedException::class => self::STATUS_UNPROCESSABLE_ENTITY,
-		MissingObjectException::class => self::STATUS_NOT_FOUND,
-		ConfidentialityUnreadableException::class => self::STATUS_SERVICE_UNAVAILABLE,
-	];
-
-	/**
-	 * Withdraw failures with a status of their own, checked in order.
-	 *
-	 * @var array<class-string<Throwable>, int>
-	 */
-	private const WITHDRAW_FAILURE_STATUS = [
-		MissingObjectException::class => self::STATUS_NOT_FOUND,
-		InvalidArgumentException::class => self::STATUS_UNPROCESSABLE_ENTITY,
-	];
 	/**
 	 * Constructor.
 	 *
@@ -187,7 +163,7 @@ class PublicationController extends Controller {
 			return new JSONResponse($e->payload(), self::STATUS_CONFLICT);
 		} catch (Throwable $e) {
 			$this->passMissingObject(e: $e);
-			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
+			return (new PublicationFailureResponder(l10n: $this->l10n))->respond(failure: $e, statuses: PublicationFailureResponder::PUBLISH);
 		}
 	}//end publishResponse()
 
@@ -249,7 +225,7 @@ class PublicationController extends Controller {
 			return new JSONResponse($result, self::STATUS_OK);
 		} catch (Throwable $e) {
 			$this->passMissingObject(e: $e);
-			return $this->failureResponse(failure: $e, statuses: self::WITHDRAW_FAILURE_STATUS);
+			return (new PublicationFailureResponder(l10n: $this->l10n))->respond(failure: $e, statuses: PublicationFailureResponder::WITHDRAW);
 		}
 	}//end withdrawResponse()
 
@@ -297,40 +273,9 @@ class PublicationController extends Controller {
 			return new JSONResponse($result, self::STATUS_CREATED);
 		} catch (Throwable $e) {
 			$this->passMissingObject(e: $e);
-			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
+			return (new PublicationFailureResponder(l10n: $this->l10n))->respond(failure: $e, statuses: PublicationFailureResponder::PUBLISH);
 		}
 	}//end rectifyResponse()
-
-	/**
-	 * The answer for a failed service call: the first matching failure class's
-	 * status with the failure's message, else a 500 that leaks no detail.
-	 *
-	 * @param Throwable                         $failure  The failure.
-	 * @param array<class-string<Throwable>, int> $statuses Statuses by failure class, checked in order.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 */
-	private function failureResponse(Throwable $failure, array $statuses): JSONResponse {
-		foreach ($statuses as $class => $status) {
-			if ($failure instanceof $class) {
-				$message = $failure->getMessage();
-				if ($failure instanceof ConfidentialityUnreadableException
-					|| $failure instanceof AccessDeniedException
-					|| $failure instanceof MissingObjectException
-				) {
-					// Literal sentences from AgendaPapers, ConfidentialityRestrictions and
-					// PublicationEligibilityService; a runtime-built one stays English.
-					$message = $this->translate(text: $message);
-				}
-
-				return new JSONResponse(['message' => $message], $status);
-			}
-		}
-
-		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], self::STATUS_INTERNAL_SERVER_ERROR);
-	}//end failureResponse()
 
 	/**
 	 * The 401 answer for a request without a session.
