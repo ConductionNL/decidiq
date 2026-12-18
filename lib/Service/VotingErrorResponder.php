@@ -201,6 +201,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[Override]
 	public function noParticipant(): JSONResponse {
 		$message = 'No participant profile was found for you.';
 		return new JSONResponse(['message' => ($this->l10n?->t($message) ?? $message)], Http::STATUS_FORBIDDEN);
