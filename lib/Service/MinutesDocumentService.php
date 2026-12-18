@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
@@ -212,7 +211,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		$markdown = $this->resolveContent(minutes: $minutes, minutesId: $minutesId);
 		$title = (string)($minutes['title'] ?? 'Minutes');
 		$version = (int)($minutes['version'] ?? 1);
-		$stamp = (new DateTimeImmutable())->format('Y-m-d Hi');
+		$stamp = date('Y-m-d Hi');
 
 		return ['markdown' => $markdown, 'title' => $title, 'baseName' => sprintf('%s v%d %s', $title, $version, $stamp)];
 	}//end documentRequest()
@@ -229,7 +228,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		return [
 			'path' => $document['path'],
 			'format' => $document['format'],
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 			'generatedBy' => $displayName,
 			'docudesk' => $document['docudesk'],
 		];

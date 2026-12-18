@@ -34,7 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -196,7 +195,7 @@ class VotingRoundCloser {
 		// not mean closed: closing early stamps the actual moment (#1379).
 		$closedAt = (string)($round['closedAt'] ?? '');
 		if ($closedAt === '' || strtotime($closedAt) > time()) {
-			$round['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+			$round['closedAt'] = date(DATE_ATOM);
 			$this->objectService()->saveObject(
 				object: $round,
 				options: (new RegisterOptions())->save(schema: 'voting-round'),
@@ -372,7 +371,7 @@ class VotingRoundCloser {
 
 			$stage['status'] = 'decided';
 			$stage['outcome'] = $outcome;
-			$stage['decidedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+			$stage['decidedAt'] = date(DATE_ATOM);
 			$this->objectService()->saveObject(
 				object: $stage,
 				options: (new RegisterOptions())->save(schema: 'decision-stage')

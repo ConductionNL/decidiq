@@ -21,7 +21,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesGenerationServiceInterface;
@@ -323,7 +322,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 		$updated = array_merge($minutes, ['lifecycle' => $newLifecycle]);
 
 		if ($newLifecycle === 'approved') {
-			$updated['approvedAt'] = (new DateTimeImmutable())->format(DateTimeImmutable::ATOM);
+			$updated['approvedAt'] = date(DATE_ATOM);
 			// Approval fixes a new revision of the minutes (REQ-ML-004).
 			$updated['version'] = (int)($minutes['version'] ?? 1) + 1;
 		}
@@ -435,7 +434,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 			'action' => 'rejected',
 			'comment' => trim($comment),
 			'author' => $userId,
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
+			'createdAt' => date(DATE_ATOM),
 		];
 
 		$updated = array_merge(
