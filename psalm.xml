@@ -171,6 +171,10 @@
         <file name="tests/Stubs/Db/AuditTrail/ObjectAuditEvent.php" preloadClasses="true" />
         <!-- OpenRegister's historic-import scope (lifecycle-guards-see-the-stored-object); the ORI importer writes in it. -->
         <file name="tests/Stubs/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php" preloadClasses="true" />
+        <!-- OpenRegister's per-user notification preference contract and its value objects (verbatim copies); the notification sync writes overrides through them. -->
+        <file name="tests/Stubs/Kernel/Contracts/PreferenceAddress.php" preloadClasses="true" />
+        <file name="tests/Stubs/Kernel/Contracts/PreferenceWrite.php" preloadClasses="true" />
+        <file name="tests/Stubs/Kernel/Contracts/NotificationPreferencesInterface.php" preloadClasses="true" />
     </stubs>
     <issueHandlers>
         <!--

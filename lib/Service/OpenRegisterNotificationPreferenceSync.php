@@ -27,6 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
+use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
+use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,9 +69,9 @@ class OpenRegisterNotificationPreferenceSync {
 	];
 
 	/**
-	 * OpenRegister's per-user notification preference service.
+	 * OpenRegister's per-user notification preference contract (a container id).
 	 */
-	private const OPENREGISTER_PREFERENCES = 'OCA\OpenRegister\Service\Notification\NotificationPreferenceService';
+	private const OPENREGISTER_PREFERENCES = NotificationPreferencesInterface::class;
 
 	/**
 	 * Construct the OpenRegisterNotificationPreferenceSync.
@@ -129,7 +132,7 @@ class OpenRegisterNotificationPreferenceSync {
 	/**
 	 * Apply one switch to one declared notice; a failure is logged, never thrown.
 	 *
-	 * @param object                    $overrides OpenRegister's notification preference service
+	 * @param NotificationPreferencesInterface $overrides OpenRegister's notification preference service
 	 * @param string                    $personId  Nextcloud UID of the member
 	 * @param array{0: string, 1: string} $notice  Schema slug and notification key
 	 * @param array<string, bool>|null  $override  The override, or null to clear it
@@ -138,14 +141,15 @@ class OpenRegisterNotificationPreferenceSync {
 	 *
 	 * @return void
 	 */
-	private function apply(object $overrides, string $personId, array $notice, ?array $override): void {
+	private function apply(NotificationPreferencesInterface $overrides, string $personId, array $notice, ?array $override): void {
 		[$schemaSlug, $notificationKey] = $notice;
 		try {
-			$overrides->setOverride(
-				userId: $personId,
-				schemaSlug: $schemaSlug,
-				notificationKey: $notificationKey,
-				override: $override
+			$overrides->storeOverride(
+				write: new PreferenceWrite(
+					party: $personId,
+					address: new PreferenceAddress(schemaSlug: $schemaSlug, notificationKey: $notificationKey),
+					value: $override
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
