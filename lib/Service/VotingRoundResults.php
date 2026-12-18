@@ -259,15 +259,12 @@ class VotingRoundResults {
 	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
 	 */
 	private function rankedTally(array $round, string $votingRoundId): array {
-		$ballots = [];
+		$votes = [];
 		foreach ($this->ballotsInRound(votingRoundId: $votingRoundId) as $voteEntity) {
-			$vote = $voteEntity->jsonSerialize();
-			if (($vote['value'] ?? '') === RankedBallotRules::VALUE && is_array($vote['ranking'] ?? null) === true) {
-				$ballots[] = $vote['ranking'];
-			}
+			$votes[] = $voteEntity->jsonSerialize();
 		}
 
-		$outcome = (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
 
 		$round['votesFor'] = 0;
 		$round['votesAgainst'] = 0;
