@@ -108,6 +108,13 @@ class MeetingService implements MeetingServiceInterface {
 	private readonly MeetingBodyResolver $bodies;
 
 	/**
+	 * Publishes lifecycle transitions to the activity feed.
+	 *
+	 * @var MeetingTransitionActivity
+	 */
+	private readonly MeetingTransitionActivity $activity;
+
+	/**
 	 * Constructor for MeetingService.
 	 *
 	 * @param ContainerInterface $container The DI container (used to retrieve ObjectService)
@@ -123,7 +130,7 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/specs/meeting-efficiency/spec.md
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly WorkflowService $workflowService,
 		private readonly MeetingTransitionGuardInterface $transitionGuard,
@@ -133,6 +140,7 @@ class MeetingService implements MeetingServiceInterface {
 	) {
 		$this->efficiency = new MeetingEfficiencyPatch(meetingCostService: $meetingCostService, logger: $logger);
 		$this->bodies     = new MeetingBodyResolver();
+		$this->activity   = new MeetingTransitionActivity(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -519,20 +527,11 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	private function publishTransitionActivity(string $meetingId, array $change): void {
-		try {
-			$this->container->get(\OCA\Decidiq\Service\ActivityPublisherService::class)->publishGovernanceEvent(
-				activity: [
-					'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_MEETING_TRANSITION,
-					'title' => (string)($change['meeting']['title'] ?? $meetingId),
-					'status' => self::TRANSITIONS[$change['action']]['to'],
-					'objectType' => 'meeting',
-					'objectUuid' => $meetingId,
-					'segment' => 'meetings',
-				]
-			);
-		} catch (Throwable $activityError) {
-			$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
-		}
+		$this->activity->publish(
+			meetingId: $meetingId,
+			title: (string)($change['meeting']['title'] ?? $meetingId),
+			status: self::TRANSITIONS[$change['action']]['to']
+		);
 
 	}//end publishTransitionActivity()
 
