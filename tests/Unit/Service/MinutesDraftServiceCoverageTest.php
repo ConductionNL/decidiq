@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Service\MinutesDraftService
@@ -35,6 +37,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\MinutesOutcomes
  * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
+#[UsesClass(RegisterOptions::class)]
 class MinutesDraftServiceCoverageTest extends TestCase {
 
 	/**

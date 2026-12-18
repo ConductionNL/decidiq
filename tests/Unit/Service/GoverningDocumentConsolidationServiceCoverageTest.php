@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Versions without a document, non-numeric numbers, odd files and integer ids.
@@ -34,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
  * @uses   \OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException
  */
+#[UsesClass(GoverningDocumentProjection::class)]
+#[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceCoverageTest extends TestCase {
 
 	/**

@@ -35,6 +35,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Controller\OriObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Commitments on the public ORI API: public fields only, and only once the
@@ -49,6 +51,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-001-the-public-sees-commitment-and-motion-progress
  */
+#[UsesClass(OriObjects::class)]
 class OriCommitmentsTest extends TestCase {
 
 	/**
