@@ -168,7 +168,7 @@ import {
 	participationRows,
 } from '../../utils/bodyParticipations.js'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

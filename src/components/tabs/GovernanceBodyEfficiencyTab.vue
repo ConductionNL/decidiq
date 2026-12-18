@@ -266,7 +266,7 @@ import {
 	timeAllocationAccuracy,
 } from '../../utils/meetingAnalytics.js'
 import { formatEur } from '../../utils/meetingCost.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**

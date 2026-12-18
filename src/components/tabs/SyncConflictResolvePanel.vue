@@ -88,7 +88,7 @@ import {
 	resolveUrl,
 	shownValue,
 } from '../../utils/syncConflictResolve.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 
 export default {
 	name: 'SyncConflictResolvePanel',

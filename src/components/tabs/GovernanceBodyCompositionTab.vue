@@ -275,7 +275,7 @@ import {
 	targetResults,
 } from '../../utils/boardComposition.js'
 import { competencePath, competenceRequest } from '../../utils/competenceApi.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

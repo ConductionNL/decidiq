@@ -230,7 +230,7 @@ class ConfidentialityImposer {
 	 */
 	private function requireSelectableGround(string $groundId): void {
 		try {
-			$ground = $this->loadObject(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+			$ground = $this->loadObject(id: $groundId, source: ['schema' => 'confidentiality-ground', 'asCaller' => false]);
 		} catch (DoesNotExistException) {
 			// OpenRegister's find() throws for an id it does not know: that is an unknown ground (422), not a 404.
 			$ground = null;
@@ -259,7 +259,7 @@ class ConfidentialityImposer {
 	 */
 	private function requireReadableTarget(string $scope, string $targetId): void {
 		try {
-			$target = $this->loadObject(id: $targetId, schema: self::TARGETS[$scope]['schema'], asCaller: true);
+			$target = $this->loadObject(id: $targetId, source: ['schema' => self::TARGETS[$scope]['schema'], 'asCaller' => true]);
 		} catch (Throwable) {
 			// OpenRegister answers an object the caller may not read with an exception or with null.
 			$target = null;
@@ -325,7 +325,7 @@ class ConfidentialityImposer {
 		[$field, $value] = self::CLASSIFIERS[$scope];
 		$schema          = self::TARGETS[$scope]['schema'];
 		try {
-			$target = $this->loadObject(id: $targetId, schema: $schema, asCaller: false);
+			$target = $this->loadObject(id: $targetId, source: ['schema' => $schema, 'asCaller' => false]);
 			if ($target === null) {
 				return 'not-updated';
 			}

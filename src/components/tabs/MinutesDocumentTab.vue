@@ -142,7 +142,7 @@ import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import CaseSystemSendButton from '../CaseSystemSendButton.vue'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

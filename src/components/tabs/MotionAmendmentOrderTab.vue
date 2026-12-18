@@ -144,7 +144,7 @@ import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import { DECISION_LIFECYCLE_COLORS } from '../../constants/decisionLifecycle.js'
 import { compareByVotingOrder } from '../../utils/amendmentVotingOrder.js'
 import { suggestVotingOrder } from '../../utils/textDiff.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

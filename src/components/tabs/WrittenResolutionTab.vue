@@ -139,7 +139,7 @@ import {
 	refusalOf,
 	waitsToClose,
 } from '../../utils/writtenRound.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

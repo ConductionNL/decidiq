@@ -305,6 +305,6 @@ class RoomSystemFeed {
 	 * @return list<array<string, mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		return $this->rowsLimited(schema: $schema, filters: $filters, limit: 500);
+		return $this->rowsLimited(filters: (['schema' => $schema] + $filters), limit: 500);
 	}//end rows()
 }//end class

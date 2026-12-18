@@ -357,6 +357,6 @@ class RoomSystemMessageService {
 	 * @return list<array<string, mixed>> The objects.
 	 */
 	private function rows(string $schema, array $filters): array {
-		return $this->rowsLimited(schema: $schema, filters: $filters, limit: 50);
+		return $this->rowsLimited(filters: (['schema' => $schema] + $filters), limit: 50);
 	}//end rows()
 }//end class

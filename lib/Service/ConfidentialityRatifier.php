@@ -374,7 +374,7 @@ class ConfidentialityRatifier {
 		}
 
 		try {
-			return $this->loadObject(id: $id, schema: $schema, asCaller: $asCaller);
+			return $this->loadObject(id: $id, source: ['schema' => $schema, 'asCaller' => $asCaller]);
 		} catch (Throwable) {
 			return null;
 		}

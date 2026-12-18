@@ -70,7 +70,7 @@
 <script>
 import { CnDetailCard, CnDetailGrid, CnNoteCard } from '@conduction/nextcloud-vue'
 import { NcButton } from '@nextcloud/vue'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

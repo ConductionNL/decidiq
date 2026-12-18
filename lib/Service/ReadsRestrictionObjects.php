@@ -36,20 +36,19 @@ trait ReadsRestrictionObjects {
 	/**
 	 * An object's data, or null when it does not exist (or, as the caller, cannot be read).
 	 *
-	 * @param string $id       The object id.
-	 * @param string $schema   The schema slug.
-	 * @param bool   $asCaller True to read with the caller's rights, false as the system.
+	 * @param string                                $id     The object id.
+	 * @param array{schema: string, asCaller: bool} $source The schema slug and whether to read as the caller (true) or the system.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-004-opheffing-workflow-routing-into-the-normal-publication-machinery
 	 */
-	private function loadObject(string $id, string $schema, bool $asCaller): ?array {
+	private function loadObject(string $id, array $source): ?array {
 		$entity = $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-			_rbac: $asCaller,
-			_multitenancy: $asCaller
+			options: new ObjectFindOptions(register: 'decidiq', schema: $source['schema']),
+			_rbac: $source['asCaller'],
+			_multitenancy: $source['asCaller']
 		);
 		if ($entity === null) {
 			return null;

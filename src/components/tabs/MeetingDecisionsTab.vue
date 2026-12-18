@@ -69,7 +69,7 @@ import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vu
 import { NcButton } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

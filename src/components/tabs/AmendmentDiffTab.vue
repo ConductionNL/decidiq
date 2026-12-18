@@ -67,7 +67,7 @@
 <script>
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import AmendmentDiffView from '../AmendmentDiffView.vue'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

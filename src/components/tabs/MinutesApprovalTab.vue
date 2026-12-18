@@ -154,7 +154,7 @@ import {
 	canSuggestCorrections,
 	LIFECYCLE_STAGES,
 } from '../minutesEditor/minutesEditor.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

@@ -82,7 +82,7 @@
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { getProcessTemplates } from './processTemplates.js'
 import { ensureRelationType } from './useRelationStore.js'
 

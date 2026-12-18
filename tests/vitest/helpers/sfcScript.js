@@ -66,7 +66,13 @@ export function loadSfcScript(file, modules) {
 			spec === './objectIdLoader.js'
 			&& Object.hasOwn(modules, spec) === false
 		) {
-			return { objectIdLoader: {}, objectIdRefresher: {} }
+			return { objectIdLoader: {} }
+		}
+		if (
+			spec === './objectIdRefresher.js'
+			&& Object.hasOwn(modules, spec) === false
+		) {
+			return { objectIdRefresher: {} }
 		}
 		if (Object.hasOwn(modules, spec) === false) {
 			throw new Error(`no test double for import "${spec}"`)

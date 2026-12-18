@@ -49,17 +49,7 @@ trait ReadsRoomSystemObjects {
 			return null;
 		}
 
-		try {
-			$entity = $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
+		$entity = $this->findEntity(id: $id, schema: $schema);
 		if ($entity === null) {
 			return null;
 		}
@@ -68,19 +58,41 @@ trait ReadsRoomSystemObjects {
 	}//end find()
 
 	/**
+	 * The stored object, or null when it does not exist or cannot be read.
+	 *
+	 * @param string $id     The object UUID.
+	 * @param string $schema The schema slug.
+	 *
+	 * @return object|null The object entity.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md
+	 */
+	private function findEntity(string $id, string $schema): ?object {
+		try {
+			return $this->objects->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findEntity()
+
+	/**
 	 * The objects of a schema matching the filters, as arrays with their `id`.
 	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string, mixed> $filters The filters.
+	 * @param array<string, mixed> $filters The register, schema and other filters.
 	 * @param int                  $limit   The most objects to read.
 	 *
 	 * @return list<array<string, mixed>> The objects.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md
 	 */
-	private function rowsLimited(string $schema, array $filters, int $limit): array {
+	private function rowsLimited(array $filters, int $limit): array {
 		$found = $this->objects->findAll(
-			config: ['filters' => (['register' => self::REGISTER, 'schema' => $schema] + $filters), 'limit' => $limit],
+			config: ['filters' => (['register' => self::REGISTER] + $filters), 'limit' => $limit],
 			_rbac: false,
 			_multitenancy: false
 		);

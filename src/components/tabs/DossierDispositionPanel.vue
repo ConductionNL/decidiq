@@ -102,7 +102,7 @@ import {
 	outcomeUrl,
 	panelState,
 } from '../../utils/dossierDisposition.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 
 export default {
 	name: 'DossierDispositionPanel',

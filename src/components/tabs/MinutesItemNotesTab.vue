@@ -48,7 +48,7 @@ import {
 	meetingParticipants,
 	regularAgendaItems,
 } from '../minutesEditor/minutesEditor.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {

@@ -364,6 +364,6 @@ class ConfidentialityLifter {
 			return null;
 		}
 
-		return $this->loadObject(id: $id, schema: $schema, asCaller: $asCaller);
+		return $this->loadObject(id: $id, source: ['schema' => $schema, 'asCaller' => $asCaller]);
 	}//end load()
 }//end class

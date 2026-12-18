@@ -55,7 +55,7 @@
 import { CnDataTable, CnNoteCard } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { recordRows, votingRecordUrl } from '../../utils/memberProfile.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 
 export default {
 	name: 'PersonVotingRecordTab',

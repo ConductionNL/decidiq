@@ -136,7 +136,7 @@
 <script>
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { initials, membershipSections } from '../../utils/memberProfile.js'
-import { objectIdRefresher } from './objectIdLoader.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
