@@ -1361,8 +1361,8 @@
       <code><![CDATA[transitionRefusal]]></code>
     </UnusedMethod>
     <UnusedProperty>
+      <code><![CDATA[$activity]]></code>
       <code><![CDATA[$bodies]]></code>
-      <code><![CDATA[$container]]></code>
       <code><![CDATA[$efficiency]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
