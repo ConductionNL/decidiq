@@ -35,6 +35,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Override;
@@ -70,6 +71,13 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	private readonly ProcessTemplateStore $store;
 
 	/**
+	 * Deletes a template once the service has checked it may go.
+	 *
+	 * @var ObjectServiceInterface
+	 */
+	private readonly ObjectServiceInterface $objects;
+
+	/**
 	 * Validates a template's state machine and urgency policy.
 	 *
 	 * @var ProcessTemplateChecks
@@ -94,7 +102,8 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
 	) {
-		$this->store  = new ProcessTemplateStore(objectService: $objectService, logger: $logger);
+		$this->objects = $objectService;
+		$this->store   = new ProcessTemplateStore(objectService: $objectService, logger: $logger);
 		$this->checks = new ProcessTemplateChecks(container: $container, objectService: $objectService, logger: $logger);
 	}//end __construct()
 
@@ -243,8 +252,9 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 			throw new RuntimeException($this->translate(text: 'A built-in template is read-only and cannot be deleted.'));
 		}
 
-		$this->store->delete(uuid: $templateId);
-
+		$this->objects->deleteObject(
+			(new RegisterOptions())->deletion(schema: 'process-template', uuid: $templateId)
+		);
 	}//end delete()
 
 	/**
