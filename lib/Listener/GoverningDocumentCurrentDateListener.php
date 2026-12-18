@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -67,7 +68,7 @@ class GoverningDocumentCurrentDateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = self::savedObject(event: $event);
 		if (is_object($entity) === false) {

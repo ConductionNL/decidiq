@@ -25,7 +25,9 @@ namespace OCA\Decidiq\BackgroundJob;
 use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs the lifting sweep once a day.
@@ -69,11 +71,11 @@ class ConfidentialityLiftByJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/tasks.md#task-3
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$result = $this->liftBy->sweep(today: new DateTimeImmutable('@' . $this->time->getTime()));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: the confidentiality lifting sweep failed', ['reason' => $e->getMessage()]);
 			return;
 		}

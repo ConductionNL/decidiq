@@ -26,13 +26,14 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
+use RuntimeException;
 
 /**
  * A checklist step refused, carrying the HTTP status to answer with.
  *
  * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
  */
-class OnboardingStepRefusedException extends \RuntimeException {
+class OnboardingStepRefusedException extends RuntimeException {
 
 	/**
 	 * Constructor.

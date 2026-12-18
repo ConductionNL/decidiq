@@ -30,13 +30,13 @@ use OCA\Decidiq\Support\OpenRegisterFiles;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * POST /api/accessibility/scan scans one paper of a meeting or agenda item now
@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-001-heuristic-accessibility-scan-of-uploaded-pdf-documents
  */
 class AccessibilityController extends Controller {
+	use HttpStatuses;
 
 	/**
 	 * Constructor.
@@ -100,22 +101,22 @@ class AccessibilityController extends Controller {
 	#[NoAdminRequired]
 	public function scan(): JSONResponse {
 		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$sourceObject = (string)$this->request->getParam('sourceObject', '');
 		$fileId       = (int)$this->request->getParam('fileId', 0);
 		if ($sourceObject === '' || $fileId <= 0) {
-			return new JSONResponse(['message' => 'sourceObject and fileId are required.'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'sourceObject and fileId are required.'], self::STATUS_BAD_REQUEST);
 		}
 
 		$source = $this->readableSource(objectId: $sourceObject);
 		if ($source === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'You may not scan the papers of this object.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'You may not scan the papers of this object.')], self::STATUS_FORBIDDEN);
 		}
 
 		if ($this->holdsPaper(objectId: $sourceObject, fileId: $fileId) === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this object.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'This file is not a paper of this object.')], self::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -125,9 +126,9 @@ class AccessibilityController extends Controller {
 				sourceSchema: $source['schema'],
 				governanceBody: $this->bodyOf(source: $source)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: an on-demand accessibility scan broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The paper could not be scanned.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse($report, $this->statusOf(report: $report));
@@ -146,7 +147,7 @@ class AccessibilityController extends Controller {
 	private function readableSource(string $objectId): ?array {
 		try {
 			$found = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq'), _rbac: true, _multitenancy: true);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 
@@ -178,7 +179,7 @@ class AccessibilityController extends Controller {
 
 		try {
 			$nodes = (array)$this->files->fileService()->getFiles($objectId);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return false;
 		}
 
@@ -231,7 +232,7 @@ class AccessibilityController extends Controller {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return [];
 		}
 
@@ -252,10 +253,10 @@ class AccessibilityController extends Controller {
 	private function statusOf(array $report): int {
 		foreach ((array)($report['findings'] ?? []) as $finding) {
 			if (is_array($finding) === true && ($finding['code'] ?? '') === 'too-large') {
-				return Http::STATUS_REQUEST_ENTITY_TOO_LARGE;
+				return self::STATUS_REQUEST_ENTITY_TOO_LARGE;
 			}
 		}
 
-		return Http::STATUS_OK;
+		return self::STATUS_OK;
 	}//end statusOf()
 }//end class

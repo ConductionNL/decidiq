@@ -3,7 +3,7 @@
 /**
  * Characterisation test for toArray() of the quorum, process-template and QES code.
  *
- * QuorumVerificationService, ProcessTemplateService and QesGuard each turn an
+ * QuorumVerificationService, ProcessTemplateStore and QesGuard each turn an
  * ObjectService row into an array through a private `toArray(mixed $row)`: a
  * serialisable object serialises, an array passes through, anything else is
  * empty. This pins those outcomes for each of them.
@@ -29,7 +29,7 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\Decidiq\Lifecycle\QesGuard;
-use OCA\Decidiq\Service\ProcessTemplateService;
+use OCA\Decidiq\Service\ProcessTemplateStore;
 use OCA\Decidiq\Service\QuorumVerificationService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,7 +50,7 @@ class RowArrayNormalisationTest extends TestCase {
 	public static function owners(): array {
 		return [
 			'quorum verification' => [QuorumVerificationService::class],
-			'process template' => [ProcessTemplateService::class],
+			'process template' => [ProcessTemplateStore::class],
 			'qes guard' => [QesGuard::class],
 		];
 

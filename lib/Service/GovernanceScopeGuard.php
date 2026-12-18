@@ -50,7 +50,9 @@ use OCA\Decidiq\Kernel\Contracts\GovernanceScopeGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IGroupManager;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Consumes the OR-projected per-body governance scopes to authorize signatory
@@ -124,7 +126,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-005-fail-closed-authorization-is-preserved-end-to-end
 	 */
-	#[\Override]
+	#[Override]
 	public function isInBodyScope(string $userId, string $bodyId, string $scope): bool {
 		if ($userId === '' || $bodyId === '') {
 			return false;
@@ -146,7 +148,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-002-signatory-authorization-is-an-openregister-rbac-rule-not-an-app-local-service
 	 */
-	#[\Override]
+	#[Override]
 	public function canInitiateSigning(string $userId, string $minutesId): bool {
 		return $this->isSignatoryForMinutes(userId: $userId, minutesId: $minutesId);
 	}//end canInitiateSigning()
@@ -172,7 +174,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-002-signatory-authorization-is-an-openregister-rbac-rule-not-an-app-local-service
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-sig-101-only-a-body-signatory-may-finalize-signed-minutes
 	 */
-	#[\Override]
+	#[Override]
 	public function isSignatoryForMinutes(string $userId, string $minutesId): bool {
 		if ($userId === '' || $minutesId === '') {
 			return false;
@@ -185,7 +187,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			}
 
 			return $this->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: self::SCOPE_SIGNATORY);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceScopeGuard::isSignatoryForMinutes failed; denying',
 				['exception' => $e->getMessage(), 'minutesId' => $minutesId, 'userId' => $userId]
@@ -209,7 +211,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
-	#[\Override]
+	#[Override]
 	public function isSignatoryForSubject(string $userId, string $schema, string $subjectId): bool {
 		if ($schema === 'minutes') {
 			return $this->isSignatoryForMinutes(userId: $userId, minutesId: $subjectId);
@@ -236,7 +238,7 @@ class GovernanceScopeGuard implements GovernanceScopeGuardInterface {
 			}
 
 			return $this->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: self::SCOPE_SIGNATORY);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'GovernanceScopeGuard::isSignatoryForSubject failed; denying',
 				['exception' => $e->getMessage(), 'schema' => $schema, 'subjectId' => $subjectId, 'userId' => $userId]

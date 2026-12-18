@@ -102,7 +102,7 @@ abstract class CorsJsonController extends Controller {
 	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
 	 */
 	protected function applyCorsHeaders(JSONResponse $response): void {
-		$allowedOrigin = PublicBaseUrl::originOf(url: $this->publicBaseUrl());
+		$allowedOrigin = (new PublicBaseUrl())->originOf(url: $this->publicBaseUrl());
 		if ($allowedOrigin === '') {
 			$allowedOrigin = '*';
 		}
@@ -127,7 +127,7 @@ abstract class CorsJsonController extends Controller {
 			$override = $this->baseUrlConfig->getValueString(AppIdentity::APP_ID, PublicBaseUrl::OVERRIDE_KEY, '');
 		}
 
-		return PublicBaseUrl::resolve(
+		return (new PublicBaseUrl())->resolve(
 			override: $override,
 			cliUrl: $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '')
 		);

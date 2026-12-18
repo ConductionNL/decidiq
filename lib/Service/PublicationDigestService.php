@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -103,7 +104,7 @@ class PublicationDigestService implements PublicationDigestServiceInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
-	#[\Override]
+	#[Override]
 	public function run(int $now): int {
 		$events = $this->purgeAndList(now: $now);
 		$sent   = 0;

@@ -51,6 +51,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -116,7 +117,7 @@ class ParticipantToPersonMembershipResolver implements ParticipantMembershipReso
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/design.md#decision-1-crosswalk-resolver--match-by-email-else-create
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $participantId): ?array {
 		$participant = $this->loadParticipant(participantId: $participantId);
 		if ($participant === null) {

@@ -27,8 +27,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use Throwable;
 
 /**
  * Turns a change of a meeting, a voting round or an engagement record into
@@ -40,6 +38,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-24-live-room-conference-system-link/specs/room-system-link/spec.md#requirement-req-rcsl-007-the-room-system-receives-the-agenda-the-speakers-and-the-vote-results
  */
 class RoomSystemFeed {
+	use ReadsRoomSystemObjects;
 
 	/**
 	 * The meeting fields the room's agenda display follows.
@@ -298,37 +297,6 @@ class RoomSystemFeed {
 	}//end nullable()
 
 	/**
-	 * One object as an array with its `id`, or null when it does not exist.
-	 *
-	 * @param string $id     The UUID.
-	 * @param string $schema The schema slug.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function find(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		try {
-			$entity = $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return ['id' => (string)$entity->getUuid()] + (array)$entity->getObject();
-	}//end find()
-
-	/**
 	 * The objects of a schema matching the filters, as arrays with their `id`.
 	 *
 	 * @param string               $schema  The schema slug.
@@ -337,12 +305,6 @@ class RoomSystemFeed {
 	 * @return list<array<string, mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objects->findAll(
-			config: ['filters' => (['register' => self::REGISTER, 'schema' => $schema] + $filters), 'limit' => 500],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		return (new ObjectRows())->rowsOf(found: $found);
+		return $this->rowsLimited(filters: (['schema' => $schema] + $filters), limit: 500);
 	}//end rows()
 }//end class

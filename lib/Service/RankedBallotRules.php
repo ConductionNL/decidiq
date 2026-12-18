@@ -172,6 +172,30 @@ class RankedBallotRules {
 	}//end isRanked()
 
 	/**
+	 * Count the ranked ballots of a round with the Borda count.
+	 *
+	 * Only votes cast as a ranking count; a for, against or abstain vote left
+	 * over from before the round had options is not a ranking and is skipped.
+	 *
+	 * @param array<string, mixed>       $round The round, with its options.
+	 * @param array<int, array<mixed>>   $votes The serialised votes of the round.
+	 *
+	 * @return array<string, mixed> The Borda outcome: result, rankingResult, winningOption, tiedOptions and counted.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-003-borda-count-tallying-determines-the-winner
+	 */
+	public function countRankings(array $round, array $votes): array {
+		$ballots = [];
+		foreach ($votes as $vote) {
+			if (($vote['value'] ?? '') === self::VALUE && is_array($vote['ranking'] ?? null) === true) {
+				$ballots[] = $vote['ranking'];
+			}
+		}
+
+		return (new BordaCount())->count(options: (array)($round['options'] ?? []), ballots: $ballots);
+	}//end countRankings()
+
+	/**
 	 * Clean one option.
 	 *
 	 * @param mixed $option The option as requested.

@@ -35,10 +35,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Service\OriPublicationService
  */
+#[UsesClass(RegisterOptions::class)]
 class OriPublicationServiceTest extends TestCase {
 
 	/**

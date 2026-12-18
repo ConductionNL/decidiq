@@ -29,6 +29,7 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\Decidiq\Service\PublicationEventRecorder;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -150,7 +151,7 @@ class PublicationServiceTest extends TestCase {
 		$audit = $this->createMock(AuditLogService::class);
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
-		return new PublicationService($logger, $appManager, $eligibility, $payload, $configService, $catalog, $audit, $objectService, ($this->recorder ?? $this->createMock(PublicationEventRecorder::class)));
+		return new PublicationService($appManager, $eligibility, $payload, $configService, $catalog, $audit, new PublicationRepository($logger, $objectService), ($this->recorder ?? $this->createMock(PublicationEventRecorder::class)));
 	}//end makeService()
 
 	/**

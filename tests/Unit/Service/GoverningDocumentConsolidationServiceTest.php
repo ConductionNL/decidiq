@@ -24,6 +24,8 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -33,12 +35,15 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Over the statuten chain of the design: v1 sealed 1990-05-01 and replaced, v2 in effect from 2022-01-01.
  *
  * @covers \OCA\Decidiq\Service\GoverningDocumentConsolidationService
  */
+#[UsesClass(GoverningDocumentProjection::class)]
+#[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentConsolidationServiceTest extends TestCase {
 
 	private const DOC = 'statuten-vng';
@@ -113,7 +118,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 * @return string|null
 	 */
 	private static function resolved(array $versions, string $date): ?string {
-		return (GoverningDocumentConsolidationService::resolveInForce($versions, $date)['id'] ?? null);
+		return ((new GoverningDocumentRules())->resolveInForce($versions, $date)['id'] ?? null);
 	}//end resolved()
 
 	public function testAHistoricalDateResolvesTheVersionThenInForce(): void {
@@ -528,9 +533,9 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	}//end testCitingDecisionsListsOnlyDecisionsCitingThisDocument()
 
 	public function testADecisionWithoutCitationsCitesNothing(): void {
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['id' => 'd'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['id' => 'd'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
 	}//end testADecisionWithoutCitationsCitesNothing()
 
 	public function testAVersionPutInEffectWritesItsDateOntoItsDocument(): void {

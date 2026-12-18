@@ -26,6 +26,7 @@ namespace OCA\Decidiq\Command;
 
 use OCA\Decidiq\Kernel\Contracts\OriImportServiceInterface;
 use OCA\Decidiq\Service\Ori\OriImportReport;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -61,7 +62,7 @@ class ImportOriCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'decidiq:import-ori')
 			->setDescription(description: 'Import council information from an ORI register into decidiq (the source register is only read)')
@@ -81,7 +82,7 @@ class ImportOriCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 

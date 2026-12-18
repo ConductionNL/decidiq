@@ -27,6 +27,7 @@ use OCA\Decidiq\Service\Records\MeetingDossierLink;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -67,7 +68,7 @@ class FillMeetingArchivalDossier implements IRepairStep {
 	 *
 	 * @return string
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Point meetings at their archival dossier';
 	}//end getName()
@@ -81,7 +82,7 @@ class FillMeetingArchivalDossier implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$linked = $this->backfill->fill();
 		$output->info(sprintf('FillMeetingArchivalDossier: %d meeting(s) now name their archival dossier.', $linked));

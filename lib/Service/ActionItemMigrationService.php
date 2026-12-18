@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -112,7 +113,7 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
 	 */
-	#[\Override]
+	#[Override]
 	public function pendingOwners(): array {
 		$owners = [];
 		foreach (array_merge(self::ITEM_SCHEMAS, [self::DELEGATION_SCHEMA]) as $schema) {
@@ -136,7 +137,7 @@ class ActionItemMigrationService implements ActionItemMigrationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-010-per-user-legacy-to-vtodo-migration
 	 * @spec openspec/changes/archive/2026-11-25-action-item-vtodo-migration/specs/action-item-board-via-deck-leaf/spec.md#requirement-req-ai-deck-012-delegation-folds-onto-the-vtodo-assignee
 	 */
-	#[\Override]
+	#[Override]
 	public function migrateUser(string $userId): array {
 		$counts = ['migrated' => 0, 'delegations' => 0, 'skipped' => 0, 'failed' => 0];
 		foreach (self::ITEM_SCHEMAS as $schema) {

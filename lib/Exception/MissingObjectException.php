@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use InvalidArgumentException;
+
 /**
  * Thrown when a requested object cannot be found in OpenRegister.
  *
@@ -27,5 +29,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
  */
-class MissingObjectException extends \InvalidArgumentException {
+class MissingObjectException extends InvalidArgumentException {
 }//end class

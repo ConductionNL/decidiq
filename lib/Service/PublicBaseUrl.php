@@ -44,13 +44,6 @@ final class PublicBaseUrl {
 	public const OVERRIDE_KEY = 'public_base_url';
 
 	/**
-	 * Not instantiable: pure functions only.
-	 */
-	private function __construct() {
-
-	}//end __construct()
-
-	/**
 	 * The effective base URL: the override when valid, else overwrite.cli.url
 	 * when valid, else an empty string. Never ends in a slash.
 	 *
@@ -61,10 +54,10 @@ final class PublicBaseUrl {
 	 *
 	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-001
 	 */
-	public static function resolve(string $override, string $cliUrl): string {
+	public function resolve(string $override, string $cliUrl): string {
 		foreach ([$override, $cliUrl] as $candidate) {
 			$candidate = rtrim(trim($candidate), '/');
-			if (self::originOf(url: $candidate) !== '') {
+			if ($this->originOf(url: $candidate) !== '') {
 				return $candidate;
 			}
 		}
@@ -85,7 +78,7 @@ final class PublicBaseUrl {
 	 *
 	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-proxy-002
 	 */
-	public static function originOf(string $url): string {
+	public function originOf(string $url): string {
 		$parts = parse_url($url);
 		if ($parts === false || isset($parts['scheme'], $parts['host']) === false) {
 			return '';

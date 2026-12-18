@@ -51,8 +51,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Service for managing conflict-of-interest declarations and their effect on
@@ -140,7 +142,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function declare(ConflictDeclaration $declaration, ?string $callerUid = null): array {
 		$validationFailure = $this->validateDeclarationInput(type: $declaration->type, severity: $declaration->severity());
 		if ($validationFailure !== null) {
@@ -174,7 +176,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @spec openspec/specs/conflict-of-interest/spec.md#requirement-req-coir-001-declare-a-conflict-of-interest-from-the-page
 	 */
-	#[\Override]
+	#[Override]
 	public function membershipForUser(string $uid): ?string {
 		return $this->authorizationGuard->membershipForUser(uid: $uid);
 	}//end membershipForUser()
@@ -281,7 +283,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				'declaration' => $serialized,
 				'message' => $this->translate(text: 'Declaration recorded.'),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to record conflict-of-interest declaration',
 				['exception' => $e->getMessage()]
@@ -312,7 +314,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @return array{success: bool, declaration: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function recordAction(string $declarationId, string $actionTaken, ?string $callerUid = null): array {
 		if (in_array($actionTaken, self::ACTIONS, true) === false) {
 			return [
@@ -371,7 +373,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 				'declaration' => $payload,
 				'message' => $this->translate(text: 'Action recorded.'),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to update conflict action',
 				['declarationId' => $declarationId, 'exception' => $e->getMessage()]
@@ -417,7 +419,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @throws RuntimeException When the declarations cannot be read (fail closed).
 	 */
-	#[\Override]
+	#[Override]
 	public function getActiveConflicts(string $membershipId, string $agendaItemId): ?array {
 		$matches = $this->findDeclarations(membershipId: $membershipId, agendaItemId: $agendaItemId);
 		if ($matches === []) {
@@ -470,7 +472,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 					'limit' => 100,
 				]
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Fail closed: an empty answer here would read as "no declaration"
 			// and let a recused member vote (RecusalGuard), so the failure
 			// travels to the caller instead.
@@ -519,7 +521,7 @@ class ConflictOfInterestService implements ConflictOfInterestServiceInterface {
 	 *
 	 * @return bool
 	 */
-	#[\Override]
+	#[Override]
 	public function isAuthorizedForMember(string $membershipId, string $agendaItemId, string $callerUid): bool {
 		return $this->authorizationGuard->isAuthorizedForMember(
 			membershipId: $membershipId,

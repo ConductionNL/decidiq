@@ -48,7 +48,7 @@ interface ApprovalFlowGateway {
 	 *
 	 * @param string              $flowId  The flow.
 	 * @param string              $subject The subject's uuid.
-	 * @param ApprovalFlowSubject $on      Where the subject lives; a decision by default.
+	 * @param ApprovalFlowSubject $home    Where the subject lives; a decision by default.
 	 *
 	 * @return string The run's uuid.
 	 *
@@ -57,7 +57,7 @@ interface ApprovalFlowGateway {
 	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string;
+	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $home=new ApprovalFlowSubject()): string;
 
 	/**
 	 * A subject's register and schema, with the route and send fields its schema declares.

@@ -28,8 +28,10 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Stateless service that records decisions during active meetings.
@@ -73,7 +75,7 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function recordDecision(string $meetingId, array $decisionData): string {
 		try {
 			// Fetch Meeting.
@@ -121,7 +123,7 @@ class LiveDecisionService implements LiveDecisionServiceInterface {
 						'segment' => 'decisions',
 					]
 				);
-			} catch (\Throwable $activityError) {
+			} catch (Throwable $activityError) {
 				$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
 			}
 

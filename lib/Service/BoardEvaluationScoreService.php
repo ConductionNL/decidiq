@@ -32,15 +32,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Computes and materialises the `scoreSummary` on a BoardEvaluation.
@@ -172,7 +171,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			'suppressed' => ($thresholdWith === false),
 			'dimensionScores' => $exposedScores,
 			'themes' => $exposedThemes,
-			'computedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'computedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		return $summary;
@@ -190,7 +189,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
 	 */
-	#[\Override]
+	#[Override]
 	public function closeCycle(string $evaluationId): array {
 		if ($evaluationId === '') {
 			return ['success' => false, 'message' => 'A BoardEvaluation id is required.'];
@@ -198,7 +197,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
@@ -258,19 +257,19 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 			$evaluation['scoreSummary'] = json_encode($summary);
 			$evaluation['lifecycle'] = 'closed';
-			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 			$evaluation['respondedCount'] = $summary['respondentCount'];
 
 			$saved = $objectService->saveObject(
 				object: $evaluation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+				options: (new RegisterOptions())->save(schema: 'board-evaluation')
 			);
 
 			return [
 				'success' => true,
 				'evaluation' => $this->normaliseSaved(saved: $saved, fallback: $evaluation),
 			];
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: closing board evaluation cycle failed',
 				['evaluationId' => $evaluationId, 'error' => $e->getMessage()]

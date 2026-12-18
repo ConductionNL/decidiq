@@ -121,7 +121,7 @@
 			}
 		},
 		{
-			"name": "Setup: seed a ParticipatoryBudget open for voting",
+			"name": "Setup: seed a ParticipatoryBudget in its submission window",
 			"event": [
 				{
 					"listen": "test",
@@ -170,7 +170,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"name\": \"Newman participation round\",\n  \"totalAmount\": 50000,\n  \"currency\": \"EUR\",\n  \"status\": \"voting\",\n  \"votingDeadline\": \"{{votingDeadline}}\"\n}"
+					"raw": "{\n  \"name\": \"Newman participation round\",\n  \"totalAmount\": 50000,\n  \"currency\": \"EUR\",\n  \"status\": \"submission\",\n  \"votingDeadline\": \"{{votingDeadline}}\"\n}"
 				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participatory-budget",
@@ -190,7 +190,7 @@
 			}
 		},
 		{
-			"name": "Setup: seed a validated BudgetProposal in that round",
+			"name": "Setup: submit a BudgetProposal in that round",
 			"event": [
 				{
 					"listen": "test",
@@ -201,11 +201,7 @@
 							"const b = pm.response.json();",
 							"const id = (b['@self'] && b['@self'].id) || b.id;",
 							"pm.expect(id, 'proposal id captured').to.be.a('string');",
-							"pm.collectionVariables.set('proposalId', id);",
-							"pm.test('Setup: proposal starts with an empty tally', () => {",
-							"  pm.expect(b.votesFor, 'votesFor').to.eql(0);",
-							"  pm.expect(b.votesAgainst, 'votesAgainst').to.eql(0);",
-							"});"
+							"pm.collectionVariables.set('proposalId', id);"
 						]
 					}
 				}
@@ -243,7 +239,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"title\": \"Newman advisory proposal\",\n  \"description\": \"Fixture for the advisory-vote contract.\",\n  \"requestedAmount\": 2000,\n  \"status\": \"validated\",\n  \"participatoryBudget\": \"{{budgetId}}\",\n  \"votesFor\": 0,\n  \"votesAgainst\": 0\n}"
+					"raw": "{\n  \"title\": \"Newman advisory proposal\",\n  \"description\": \"Fixture for the advisory-vote contract.\",\n  \"requestedAmount\": 2000,\n  \"status\": \"submitted\",\n  \"participatoryBudget\": \"{{budgetId}}\"\n}"
 				},
 				"url": {
 					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/budget-proposal",
@@ -258,6 +254,138 @@
 						"objects",
 						"{{register}}",
 						"budget-proposal"
+					]
+				}
+			}
+		},
+		{
+			"name": "Setup: validate the proposal",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Setup: validate the proposal (200)', () => pm.response.to.have.status(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"status\": \"validated\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/budget-proposal/{{proposalId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"budget-proposal",
+						"{{proposalId}}"
+					]
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Setup: open the round for voting",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Setup: open the round for voting (200)', () => pm.response.to.have.status(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"status\": \"voting\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/participatory-budget/{{budgetId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{register}}",
+						"participatory-budget",
+						"{{budgetId}}"
+					]
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{adminUser}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{adminPass}}",
+							"type": "string"
+						}
 					]
 				}
 			}

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -150,7 +151,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
-	#[\Override]
+	#[Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -163,7 +164,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy Decidiq oral questions and interpellations onto agenda items';
 
@@ -181,7 +182,7 @@ class MigrateQuestionsToAgendaItems implements IRepairStep {
 	 *
 	 * @spec openspec/specs/questions-as-agenda-items/spec.md#requirement-existing-questions-are-carried-across
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

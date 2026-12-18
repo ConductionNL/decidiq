@@ -226,6 +226,7 @@ import {
 	tasksFromSteps,
 	withMakerNames,
 } from '../../utils/routeFromFlowRun.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -341,9 +342,7 @@ function effectOn(candidates, selfId) {
 export default {
 	name: 'DecisionRouteTab',
 	components: { CnNoteCard, CnStatusBadge, NcButton },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -413,16 +412,6 @@ export default {
 			return this.effectiveStatus === 'repealed'
 				? this.t('decidiq', 'This decision was repealed{by}.', { by })
 				: this.t('decidiq', 'This decision was superseded{by}.', { by })
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/decision-route/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

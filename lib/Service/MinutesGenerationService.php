@@ -21,15 +21,15 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesGenerationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use stdClass;
 use Throwable;
 
 /**
@@ -118,7 +118,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function generateDraft(string $minutesId): string {
 		// The reader applies OpenRegister's ACL: a caller without read access gets null.
 		$minutes = $this->reader->find(minutesId: $minutesId);
@@ -298,7 +298,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function transition(string $minutesId, string $newLifecycle, string $displayName): array {
 		$objectService = $this->getObjectService();
 
@@ -322,7 +322,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 		$updated = array_merge($minutes, ['lifecycle' => $newLifecycle]);
 
 		if ($newLifecycle === 'approved') {
-			$updated['approvedAt'] = (new DateTimeImmutable())->format(DateTimeImmutable::ATOM);
+			$updated['approvedAt'] = date(DATE_ATOM);
 			// Approval fixes a new revision of the minutes (REQ-ML-004).
 			$updated['version'] = (int)($minutes['version'] ?? 1) + 1;
 		}
@@ -336,7 +336,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 		// parameter ($extend) — a latent pre-existing defect fixed here.
 		$saved = $objectService->saveObject(
 			object: $updated,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $updated);
@@ -376,7 +376,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
 	private function normaliseSaved(mixed $saved, array $fallback): array {
-		if ($saved instanceof \stdClass === true || is_array($saved) === true) {
+		if ($saved instanceof stdClass === true || is_array($saved) === true) {
 			return (array)$saved;
 		}
 
@@ -407,7 +407,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function reject(string $minutesId, string $comment, string $userId): array {
 		if (trim($comment) === '') {
 			throw new InvalidArgumentException('A rejection comment is required.', 422);
@@ -434,7 +434,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 			'action' => 'rejected',
 			'comment' => trim($comment),
 			'author' => $userId,
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeImmutable::ATOM),
+			'createdAt' => date(DATE_ATOM),
 		];
 
 		$updated = array_merge(
@@ -447,7 +447,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $updated,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $updated);

@@ -27,7 +27,9 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Runs DocumentAccessibilityScanService::scanFile() for the queued paper, so
@@ -68,7 +70,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#scenario-scan-on-upload-queues-a-background-scan
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;
@@ -101,7 +103,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 				sourceSchema: $schema,
 				governanceBody: $this->bodyOf(argument: $argument)
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: the accessibility scan of a paper broke off', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 			return null;
 		}
@@ -132,7 +134,7 @@ class DocumentAccessibilityScanJob extends QueuedJob {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

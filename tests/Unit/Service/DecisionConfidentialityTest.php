@@ -32,6 +32,7 @@ use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\PublicationEligibilityService;
 use OCA\Decidiq\Service\PublicationPayloadService;
 use OCA\Decidiq\Service\PublicationService;
+use OCA\Decidiq\Service\PublicationRepository;
 use OCA\Decidiq\Tests\Unit\Support\RegisterScopedObjectServiceFake;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -44,6 +45,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Confidentiality of a decision lives in confidentiality-restriction objects
@@ -68,6 +71,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
  */
+#[UsesClass(DecisionPublicationFacts::class)]
 class DecisionConfidentialityTest extends TestCase {
 
 	/**
@@ -199,14 +203,13 @@ class DecisionConfidentialityTest extends TestCase {
 		$audit->method('append')->willReturn(['success' => true, 'entry' => [], 'message' => '']);
 
 		return new PublicationService(
-			$logger,
 			$appManager,
 			new PublicationEligibilityService($logger, $objects),
 			new PublicationPayloadService($container, $logger, new PublicationConfigService($appConfig), new AgendaPapers($objects, $container, $logger)),
 			new PublicationConfigService($appConfig),
 			$publisher,
 			$audit,
-			$objects,
+			new PublicationRepository($logger, $objects),
 			eventRecorder: $this->createMock(\OCA\Decidiq\Service\PublicationEventRecorder::class),
 		);
 	}//end catalogue()

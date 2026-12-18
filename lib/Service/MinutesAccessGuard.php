@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object authorisation for the Minutes endpoints. Fail-closed.
@@ -92,7 +93,7 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireChairOrAdmin(string $minutesId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {
@@ -152,7 +153,7 @@ class MinutesAccessGuard implements MinutesAccessGuardInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function requireParticipant(string $minutesId): ?JSONResponse {
 		$userId = $this->currentUid();
 		if ($userId === null) {

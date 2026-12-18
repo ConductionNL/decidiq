@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MemberImportServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Service backing the admin member-import endpoints.
@@ -68,7 +69,7 @@ class MemberImportService implements MemberImportServiceInterface {
 	 *
 	 * @return array<int,array{id:string,displayName:string,userCount:int}>
 	 */
-	#[\Override]
+	#[Override]
 	public function listGroups(): array {
 		$groups = [];
 		foreach ($this->groupManager->search('') as $group) {
@@ -93,7 +94,7 @@ class MemberImportService implements MemberImportServiceInterface {
 	 * @return array<int,array{uid:string,displayName:string,email:string}>|null
 	 *                                                                           The member rows, or null when the group does not exist.
 	 */
-	#[\Override]
+	#[Override]
 	public function getGroupMembers(string $groupId): ?array {
 		$group = $this->groupManager->get($groupId);
 		if ($group === null) {
@@ -130,7 +131,7 @@ class MemberImportService implements MemberImportServiceInterface {
 	 *                                                                 Map of input email => matched account (null when unmatched or
 	 *                                                                 the email is malformed).
 	 */
-	#[\Override]
+	#[Override]
 	public function matchEmails(array $emails): array {
 		if (count($emails) > self::MAX_MATCH_ROWS) {
 			throw new InvalidArgumentException(

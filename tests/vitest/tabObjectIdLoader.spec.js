@@ -75,4 +75,19 @@ describe('objectIdLoader', async () => {
 		})
 		expect(calls).toBe(1)
 	})
+
+	it('has a refresher twin that calls refresh() immediately and on every change', async () => {
+		const { objectIdRefresher } =
+			await import('../../src/components/tabs/objectIdRefresher.js')
+		expect(objectIdRefresher.props).toEqual(objectIdLoader.props)
+		const watcher = objectIdRefresher.watch.objectId
+		expect(watcher.immediate).toBe(true)
+		let calls = 0
+		watcher.handler.call({
+			refresh: () => {
+				calls++
+			},
+		})
+		expect(calls).toBe(1)
+	})
 })

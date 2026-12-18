@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -45,6 +46,13 @@ use RuntimeException;
  * @spec openspec/specs/approval-route-events/spec.md
  */
 class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterface {
+
+	/**
+	 * Who may act on a step and with which outcome.
+	 *
+	 * @var RouteActionRules
+	 */
+	private readonly RouteActionRules $rules;
 
 	/**
 	 * Schema slug of the route template.
@@ -67,6 +75,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		private readonly ?ApprovalFlowGateway $gateway = null,
 		private readonly ?MandateDirectory $mandates = null,
 	) {
+		$this->rules = new RouteActionRules();
 	}//end __construct()
 
 	/**
@@ -84,7 +93,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function holdRoute(
 		string $sourceApp,
 		string $externalReference,
@@ -149,7 +158,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 *
 	 * @spec openspec/specs/approval-route-events/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function recordAction(array $action): array {
 		// A subject on a flow: the action completes its open step task.
 		$open = $this->openRunStepsOf(subject: (string)($action['subject'] ?? ''));
@@ -255,47 +264,17 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		$mandate    = trim((string)($action['mandate'] ?? ''));
 
-		$step = $open[0];
-		foreach ($open as $candidate) {
-			if (self::names(step: $candidate, actor: $actor) === true
-				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
-			) {
-				$step = $candidate;
-				break;
-			}
-		}
+		$step = $this->stepFor(open: $open, action: $action);
 
 		if ($onBehalfOf !== '' || $mandate !== '') {
 			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
 			$step['assignedPerson'] = $actor;
 		}
 
-		// The seam's rule, as on the old engine: only the person a step names
-		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
-		// complete somebody else's task, which a producer must not be able to
-		// do in somebody's name. A step for a group or role names no person
-		// here; OpenRegister decides who of them may.
-		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
-		if ($named === true && self::names(step: $step, actor: $actor) === false) {
-			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
-		}
+		$this->rules->assertActsOn(step: $step, actor: $actor);
 
-		// REQ-PRR-001: the verb is one the step's stage type offers, and an
-		// advice carries its text. OpenRegister records the offered outcomes on
-		// the task for its inbox but does not refuse another one, so the seam
-		// refuses it here, before anything is written.
-		$verb    = (string)($action['action'] ?? '');
-		$offered = (array)($step['outcomes'] ?? []);
-		if ($offered !== [] && in_array($verb, $offered, true) === false) {
-			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
-		}
-
-		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED
-			&& trim((string)($action['advice'] ?? '')) === ''
-			&& trim((string)($action['comment'] ?? '')) === ''
-		) {
-			throw new RuntimeException('An advice needs its text.');
-		}
+		$verb = (string)($action['action'] ?? '');
+		$this->rules->assertOutcome(step: $step, action: $action);
 
 		$answers = [];
 		if ((int)($action['returnToStep'] ?? 0) > 0) {
@@ -324,6 +303,31 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	}//end recordOnRun()
 
 	/**
+	 * The open step the action is for: the actor's own, or the one waiting on
+	 * the person they sign for; otherwise the first open step.
+	 *
+	 * @param list<array<string, mixed>> $open   The open steps that wait on a person (non-empty).
+	 * @param array<string, mixed>       $action The action, naming its actor and whom they sign for.
+	 *
+	 * @return array<string, mixed> The step.
+	 *
+	 * @spec openspec/specs/approval-route-events/spec.md
+	 */
+	private function stepFor(array $open, array $action): array {
+		$actor      = (string)($action['actor'] ?? '');
+		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
+		foreach ($open as $candidate) {
+			if ($this->rules->names(step: $candidate, actor: $actor) === true
+				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
+			) {
+				return $candidate;
+			}
+		}
+
+		return $open[0];
+	}//end stepFor()
+
+	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
 	 *
 	 * Accepted only when `onBehalfOf` names exactly the person the step waits
@@ -350,23 +354,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$this->mandates->assertMayActUnder(mandate: $mandate, actor: $actor);
 		$this->gateway?->delegateTask(task: (string)$step['task'], delegate: $actor, mandate: $mandate, assignee: $assignee);
 	}//end handToMandatedDelegate()
-
-	/**
-	 * Whether a step names this person: its assignee or one of its candidate users.
-	 *
-	 * @param array<string, mixed> $step  The open step.
-	 * @param string               $actor The acting user id.
-	 *
-	 * @return bool True when the step names them.
-	 */
-	private static function names(array $step, string $actor): bool {
-		if ($actor === '') {
-			return false;
-		}
-
-		return (string)($step['assignedPerson'] ?? '') === $actor
-			|| in_array($actor, (array)($step['candidates'] ?? []), true);
-	}//end names()
 
 	/**
 	 * The open steps of the subject's approval runs.

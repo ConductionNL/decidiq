@@ -37,7 +37,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Tells the official about an assigned question and the member about its answer.
@@ -84,7 +86,7 @@ class TechnicalQuestionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mtq-001-technical-questions-go-to-an-official-with-a-deadline
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false && ($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -108,7 +110,7 @@ class TechnicalQuestionListener implements IEventListener {
 
 			$this->tellAssignee(fields: $fields, oldFields: $oldFields, question: $question, link: $link);
 			$this->tellAsker(fields: $fields, oldFields: $oldFields, asker: (string)($entity->getOwner() ?? ''), question: $question, link: $link);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: technical question notice failed', ['exception' => $e->getMessage()]);
 		}//end try
 	}//end handle()

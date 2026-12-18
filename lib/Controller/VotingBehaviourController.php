@@ -31,13 +31,13 @@ use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Thin controller for voting behaviour API endpoint.
@@ -45,6 +45,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
  */
 class VotingBehaviourController extends Controller {
+	use HttpStatuses;
 
 	/**
 	 * The canonical slug of the register participants live in.
@@ -111,7 +112,7 @@ class VotingBehaviourController extends Controller {
 	 *
 	 * @return JSONResponse The statistics array or error
 	 *
-	 * @throws \Throwable When OpenRegister fails for a reason other than an
+	 * @throws Throwable When OpenRegister fails for a reason other than an
 	 *                    unknown id (those are translated to 404/400 below)
 	 *
 	 * @NoAdminRequired
@@ -122,7 +123,7 @@ class VotingBehaviourController extends Controller {
 	public function getStats(string $participantId, string $governanceBodyId = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$refusal = $this->accessRefusal(participantId: $participantId, uid: $user->getUID());
@@ -131,7 +132,7 @@ class VotingBehaviourController extends Controller {
 		}
 
 		if ($governanceBodyId === '') {
-			return new JSONResponse(['message' => 'governanceBodyId required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'governanceBodyId required'], self::STATUS_BAD_REQUEST);
 		}
 
 		return $this->statsResponse(participantId: $participantId, governanceBodyId: $governanceBodyId);
@@ -173,7 +174,7 @@ class VotingBehaviourController extends Controller {
 					'message' => 'The participant register is not available on this instance. '
 						. 'Run decidiq\'s register-slug repair step.',
 				],
-				Http::STATUS_SERVICE_UNAVAILABLE
+				self::STATUS_SERVICE_UNAVAILABLE
 			);
 		}
 
@@ -184,7 +185,7 @@ class VotingBehaviourController extends Controller {
 		) || $this->groupManager->isAdmin($uid);
 
 		if ($canViewOther === false) {
-			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
 		}
 
 		return null;
@@ -213,10 +214,10 @@ class VotingBehaviourController extends Controller {
 		} catch (DoesNotExistException) {
 			return new JSONResponse(
 				['message' => $this->translate(text: 'Governance body or participant not found.')],
-				Http::STATUS_NOT_FOUND
+				self::STATUS_NOT_FOUND
 			);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse($stats);

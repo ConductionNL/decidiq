@@ -26,10 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * A decision write refused for competence.
  *
  * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
  */
-class DecisionCompetenceRefusedException extends \RuntimeException {
+class DecisionCompetenceRefusedException extends RuntimeException {
 }//end class
