@@ -712,7 +712,6 @@
   <file src="lib/Service/ConfidentialityImposer.php">
     <UnusedMethod>
       <code><![CDATA[closeTarget]]></code>
-      <code><![CDATA[load]]></code>
       <code><![CDATA[record]]></code>
       <code><![CDATA[requireReadableTarget]]></code>
       <code><![CDATA[requireSelectableGround]]></code>
@@ -729,7 +728,6 @@
     <UnusedMethod>
       <code><![CDATA[load]]></code>
       <code><![CDATA[otherActive]]></code>
-      <code><![CDATA[readable]]></code>
       <code><![CDATA[reopenTarget]]></code>
       <code><![CDATA[requireDecision]]></code>
       <code><![CDATA[requireLiftable]]></code>
@@ -749,7 +747,6 @@
       <code><![CDATA[mayRatify]]></code>
       <code><![CDATA[needsRatification]]></code>
       <code><![CDATA[nextMeeting]]></code>
-      <code><![CDATA[readable]]></code>
       <code><![CDATA[rows]]></code>
       <code><![CDATA[save]]></code>
       <code><![CDATA[subjectOf]]></code>
@@ -2138,6 +2135,13 @@
       <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/ReadsRestrictionObjects.php">
+    <UnusedMethod>
+      <code><![CDATA[loadObject]]></code>
+      <code><![CDATA[loadObject]]></code>
+      <code><![CDATA[loadObject]]></code>
+    </UnusedMethod>
+  </file>
   <file src="lib/Service/RecordedVoteWriter.php">
     <UnusedMethod>
       <code><![CDATA[activeParticipantIds]]></code>
@@ -2264,6 +2268,12 @@
       <code><![CDATA[$renderer]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Service/RequiresReadableRestriction.php">
+    <UnusedMethod>
+      <code><![CDATA[readable]]></code>
+      <code><![CDATA[readable]]></code>
+    </UnusedMethod>
+  </file>
   <file src="lib/Service/RestrictedPaperViews.php">
     <UnusedMethod>
       <code><![CDATA[activeOn]]></code>
@@ -2297,17 +2307,11 @@
       <code><![CDATA[describe]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/RoomSystemFeed.php">
-    <RedundantCast>
-      <code><![CDATA[(array)$entity->getObject()]]></code>
-    </RedundantCast>
-  </file>
   <file src="lib/Service/RoomSystemMessageService.php">
     <PossiblyUnusedReturnValue>
       <code><![CDATA[array<string, mixed>]]></code>
     </PossiblyUnusedReturnValue>
     <RedundantCast>
-      <code><![CDATA[(array)$entity->getObject()]]></code>
       <code><![CDATA[(array)$saved->getObject()]]></code>
     </RedundantCast>
   </file>
