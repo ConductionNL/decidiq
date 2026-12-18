@@ -34,7 +34,6 @@ use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierDispositionInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -49,6 +48,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDispositionController extends Controller {
+	use MissingObjectPassThrough;
 	use HttpStatuses;
 	use GovernanceControllerTrait;
 
@@ -215,10 +215,8 @@ class DossierDispositionController extends Controller {
 			}
 
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
 		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
 			return new JSONResponse(
 				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],

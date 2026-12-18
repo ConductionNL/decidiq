@@ -35,7 +35,6 @@ use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationStaffGuardInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -52,6 +51,7 @@ use Throwable;
  * @spec openspec/specs/public-publication/spec.md
  */
 class PublicationController extends Controller {
+	use MissingObjectPassThrough;
 	use HttpStatuses;
 
 	/**
@@ -185,10 +185,8 @@ class PublicationController extends Controller {
 			return new JSONResponse($result, self::STATUS_CREATED);
 		} catch (AccessibilityGateException $e) {
 			return new JSONResponse($e->payload(), self::STATUS_CONFLICT);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
 		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end publishResponse()
@@ -249,10 +247,8 @@ class PublicationController extends Controller {
 		try {
 			$result = $this->publicationService->withdraw($change->recordId, $change->userId, $change->reason);
 			return new JSONResponse($result, self::STATUS_OK);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
 		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::WITHDRAW_FAILURE_STATUS);
 		}
 	}//end withdrawResponse()
@@ -299,10 +295,8 @@ class PublicationController extends Controller {
 		try {
 			$result = $this->publicationService->rectify($change->recordId, $change->userId, $change->reason);
 			return new JSONResponse($result, self::STATUS_CREATED);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
 		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end rectifyResponse()

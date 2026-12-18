@@ -32,7 +32,6 @@ use OCA\Decidiq\Kernel\Contracts\CitizenAdviceServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -52,6 +51,7 @@ use Throwable;
  * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  */
 class CitizenAdviceController extends Controller {
+	use MissingObjectPassThrough;
 	use HttpStatuses;
 
 	/**
@@ -197,10 +197,8 @@ class CitizenAdviceController extends Controller {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		} catch (ParticipationValidationException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_UNPROCESSABLE_ENTITY);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
 		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
