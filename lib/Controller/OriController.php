@@ -34,7 +34,6 @@ use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
 use OCA\Decidiq\Service\OriMeetingVisibility;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -56,6 +55,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-11
  */
 class OriController extends CorsJsonController {
+	use HttpStatuses;
 
 	/**
 	 * Map of ORI resource slug → register schema slug.
@@ -218,7 +218,7 @@ class OriController extends CorsJsonController {
 	public function index(string $resource): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
@@ -236,7 +236,7 @@ class OriController extends CorsJsonController {
 			$objects = $this->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$type = self::ORI_TYPE_MAP[$resource];
@@ -455,7 +455,7 @@ class OriController extends CorsJsonController {
 	public function show(string $resource, string $id): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if (in_array(needle: $resource, haystack: self::RULED_RESOURCES, strict: true) === true) {
@@ -480,14 +480,14 @@ class OriController extends CorsJsonController {
 			// is itself a disclosure (it separates "exists but hidden" from
 			// "unknown id"), which is exactly what this endpoint must not do.
 			// An id we cannot read is not-found, full stop.
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		if ($object === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		$type = self::ORI_TYPE_MAP[$resource];
@@ -498,7 +498,7 @@ class OriController extends CorsJsonController {
 			// depublished payload is not-found for anonymous callers — return 404
 			// (not 403) so the endpoint never confirms an unpublished payload exists.
 			if ($this->serializer->isPayloadLive(object: $object) === false) {
-				return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+				return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 			}
 
 			return $this->jsonLdResponse(
@@ -530,7 +530,7 @@ class OriController extends CorsJsonController {
 			$rows = $this->ruledRows(resource: $resource);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		$items = [];
@@ -586,14 +586,14 @@ class OriController extends CorsJsonController {
 				default => $this->voteRule->voteEvent(roundId: $id),
 			};
 		} catch (DoesNotExistException $e) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		if ($row === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		return $this->jsonLdResponse(payload: $this->serializer->serializeAllowed(type: self::ORI_TYPE_MAP[$resource], fields: $row));

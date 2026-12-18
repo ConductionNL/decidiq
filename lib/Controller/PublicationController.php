@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\AccessibilityGateException;
 use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
@@ -34,12 +35,11 @@ use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationStaffGuardInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * Controller for publish / withdraw / rectify actions.
@@ -51,6 +51,8 @@ use OCP\IRequest;
  * @spec openspec/specs/public-publication/spec.md
  */
 class PublicationController extends Controller {
+	use MissingObjectPassThrough;
+	use HttpStatuses;
 
 	/**
 	 * The source types a publish request may name.
@@ -62,22 +64,22 @@ class PublicationController extends Controller {
 	/**
 	 * Publish and rectify failures with a status of their own, checked in order.
 	 *
-	 * @var array<class-string<\Throwable>, int>
+	 * @var array<class-string<Throwable>, int>
 	 */
 	private const PUBLISH_FAILURE_STATUS = [
-		AccessDeniedException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
-		MissingObjectException::class => Http::STATUS_NOT_FOUND,
-		ConfidentialityUnreadableException::class => Http::STATUS_SERVICE_UNAVAILABLE,
+		AccessDeniedException::class => self::STATUS_UNPROCESSABLE_ENTITY,
+		MissingObjectException::class => self::STATUS_NOT_FOUND,
+		ConfidentialityUnreadableException::class => self::STATUS_SERVICE_UNAVAILABLE,
 	];
 
 	/**
 	 * Withdraw failures with a status of their own, checked in order.
 	 *
-	 * @var array<class-string<\Throwable>, int>
+	 * @var array<class-string<Throwable>, int>
 	 */
 	private const WITHDRAW_FAILURE_STATUS = [
-		MissingObjectException::class => Http::STATUS_NOT_FOUND,
-		\InvalidArgumentException::class => Http::STATUS_UNPROCESSABLE_ENTITY,
+		MissingObjectException::class => self::STATUS_NOT_FOUND,
+		InvalidArgumentException::class => self::STATUS_UNPROCESSABLE_ENTITY,
 	];
 	/**
 	 * Constructor.
@@ -133,7 +135,7 @@ class PublicationController extends Controller {
 		if ($source === null) {
 			return new JSONResponse(
 				['message' => 'sourceType (decision|agenda|minutes|activity|incoming-document) and sourceId are required.'],
-				Http::STATUS_BAD_REQUEST
+				self::STATUS_BAD_REQUEST
 			);
 		}
 
@@ -180,13 +182,11 @@ class PublicationController extends Controller {
 				$userId,
 				accessibility: $this->accessibilityConsent()
 			);
-			return new JSONResponse($result, Http::STATUS_CREATED);
+			return new JSONResponse($result, self::STATUS_CREATED);
 		} catch (AccessibilityGateException $e) {
-			return new JSONResponse($e->payload(), Http::STATUS_CONFLICT);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
-		} catch (\Throwable $e) {
+			return new JSONResponse($e->payload(), self::STATUS_CONFLICT);
+		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end publishResponse()
@@ -228,7 +228,7 @@ class PublicationController extends Controller {
 
 		$reason = (string)$this->request->getParam('reason', '');
 		if (trim($reason) === '') {
-			return new JSONResponse(['message' => $this->translate(text: 'A withdrawal reason is required.')], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: 'A withdrawal reason is required.')], self::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return $this->withdrawResponse(change: new PublicationRecordChange(recordId: $recordId, userId: $userId, reason: $reason));
@@ -246,11 +246,9 @@ class PublicationController extends Controller {
 	private function withdrawResponse(PublicationRecordChange $change): JSONResponse {
 		try {
 			$result = $this->publicationService->withdraw($change->recordId, $change->userId, $change->reason);
-			return new JSONResponse($result, Http::STATUS_OK);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
-		} catch (\Throwable $e) {
+			return new JSONResponse($result, self::STATUS_OK);
+		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::WITHDRAW_FAILURE_STATUS);
 		}
 	}//end withdrawResponse()
@@ -296,11 +294,9 @@ class PublicationController extends Controller {
 	private function rectifyResponse(PublicationRecordChange $change): JSONResponse {
 		try {
 			$result = $this->publicationService->rectify($change->recordId, $change->userId, $change->reason);
-			return new JSONResponse($result, Http::STATUS_CREATED);
-		} catch (DoesNotExistException $e) {
-			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
-			throw $e;
-		} catch (\Throwable $e) {
+			return new JSONResponse($result, self::STATUS_CREATED);
+		} catch (Throwable $e) {
+			$this->passMissingObject(e: $e);
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
 	}//end rectifyResponse()
@@ -309,14 +305,14 @@ class PublicationController extends Controller {
 	 * The answer for a failed service call: the first matching failure class's
 	 * status with the failure's message, else a 500 that leaks no detail.
 	 *
-	 * @param \Throwable                         $failure  The failure.
-	 * @param array<class-string<\Throwable>, int> $statuses Statuses by failure class, checked in order.
+	 * @param Throwable                         $failure  The failure.
+	 * @param array<class-string<Throwable>, int> $statuses Statuses by failure class, checked in order.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	private function failureResponse(\Throwable $failure, array $statuses): JSONResponse {
+	private function failureResponse(Throwable $failure, array $statuses): JSONResponse {
 		foreach ($statuses as $class => $status) {
 			if ($failure instanceof $class) {
 				$message = $failure->getMessage();
@@ -333,7 +329,7 @@ class PublicationController extends Controller {
 			}
 		}
 
-		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], self::STATUS_INTERNAL_SERVER_ERROR);
 	}//end failureResponse()
 
 	/**
@@ -344,7 +340,7 @@ class PublicationController extends Controller {
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
 	private function authenticationRequired(): JSONResponse {
-		return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+		return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 	}//end authenticationRequired()
 
 	/**
@@ -368,7 +364,7 @@ class PublicationController extends Controller {
 
 		return new JSONResponse(
 			['message' => 'Forbidden: governance-body authority (chair or secretary) required to publish.'],
-			Http::STATUS_FORBIDDEN
+			self::STATUS_FORBIDDEN
 		);
 
 	}//end requireStaffForSource()
@@ -389,12 +385,12 @@ class PublicationController extends Controller {
 		}
 
 		if ($outcome === PublicationStaffGuardInterface::RECORD_NOT_FOUND) {
-			return new JSONResponse(['message' => $this->translate(text: 'Publication record not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Publication record not found.')], self::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(
 			['message' => 'Forbidden: governance-body authority (chair or secretary) required.'],
-			Http::STATUS_FORBIDDEN
+			self::STATUS_FORBIDDEN
 		);
 
 	}//end requireStaffForRecord()

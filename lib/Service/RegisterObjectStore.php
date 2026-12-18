@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
+use Throwable;
 
 /**
  * Reads and writes decidiq's OpenRegister objects.
@@ -242,7 +243,7 @@ class RegisterObjectStore {
 
 		try {
 			return $this->find(schema: $schema, uuid: $uuid);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Decidiq's register does not carry this schema: the subject is
 			// another app's object, so read it by uuid wherever it lives.
 			return $this->findForeign(uuid: $uuid);

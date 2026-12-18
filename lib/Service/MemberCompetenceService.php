@@ -37,6 +37,7 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MemberCompetenceServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Competence writes behind the guard.
@@ -85,7 +86,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-001-a-body-lists-the-competences-it-needs
 	 */
-	#[\Override]
+	#[Override]
 	public function saveCompetence(array $data, ?string $id): array {
 		$competence = [];
 		if ($id !== null) {
@@ -122,7 +123,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function record(array $data, ?string $id): array {
 		$held = [];
 		if ($id !== null) {
@@ -162,7 +163,7 @@ class MemberCompetenceService implements MemberCompetenceServiceInterface {
 	 *
 	 * @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-002-a-members-competences-are-recorded-and-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function confirm(string $id): array {
 		$held = $this->existing(schema: 'member-competence', id: $id);
 		[$bodyId, $holderUser] = $this->seat(held: $held);

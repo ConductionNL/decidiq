@@ -34,14 +34,13 @@ namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -90,8 +89,11 @@ class GoalProgressRefreshListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-goals-linked-to-decisions/specs/organisation-goals/spec.md#requirement-req-013-progress-stays-current-when-a-contribution-changes
+	 * @listener-placement inline correctness — a goal's progress rates are materialised only when the goal
+	 *   is saved, so a deferred re-save would show stale rates right after the user's change; the re-save is
+	 *   bounded to the goals the changed object pointed at.
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		[$new, $old] = $this->rowsOf(event: $event);
 		$entity      = $this->entityOf(event: $event);
@@ -174,7 +176,7 @@ class GoalProgressRefreshListener implements IEventListener {
 		try {
 			$found = $this->objectService->find(
 				id: $goalId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA_GOAL),
+				options: (new RegisterOptions())->find(schema: self::SCHEMA_GOAL),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -188,10 +190,7 @@ class GoalProgressRefreshListener implements IEventListener {
 			unset($goal['@self']);
 			$this->objectService->saveObject(
 				object: $goal,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA_GOAL),
-					uuid: $goalId
-				),
+				options: (new RegisterOptions())->save(schema: self::SCHEMA_GOAL, uuid: $goalId),
 				_rbac: false,
 				_multitenancy: false
 			);

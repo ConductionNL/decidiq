@@ -1,0 +1,127 @@
+<?php
+
+/**
+ * The public shape of a governing document and the citations a decision carries.
+ *
+ * @category Service
+ * @package  OCA\Decidiq\Service\GoverningDocument
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Decidiq\Service\GoverningDocument;
+
+/**
+ * Builds the public payload of a document and its version in force, and reads a decision's citations.
+ *
+ * Reads no storage: it works on the rows it is handed.
+ *
+ * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ */
+class GoverningDocumentProjection {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param GoverningDocumentRules $rules The pure rules over a version chain.
+	 */
+	public function __construct(
+		private readonly GoverningDocumentRules $rules = new GoverningDocumentRules(),
+	) {
+	}//end __construct()
+
+	/**
+	 * The citations of one document a decision carries.
+	 *
+	 * @param array<string, mixed> $decision   The decision.
+	 * @param string               $documentId The document uuid.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	public function citationsOf(array $decision, string $documentId): array {
+		$cited = ($decision['citesGoverningDocuments'] ?? null);
+		if ($documentId === '' || is_array($cited) === false) {
+			return [];
+		}
+
+		$matching = [];
+		foreach ($cited as $citation) {
+			if (is_array($citation) === true && $this->rules->reference(value: ($citation['document'] ?? null)) === $documentId) {
+				$matching[] = $citation;
+			}
+		}
+
+		return $matching;
+	}//end citationsOf()
+
+	/**
+	 * The public payload of a document and its version in force, built only
+	 * from the fields that may be public.
+	 *
+	 * @param array<string, mixed>     $document The document.
+	 * @param array<string, mixed>     $version  The version in force.
+	 * @param string                   $bodyName The governing body's name.
+	 * @param array<int|string, mixed> $files    The version's files.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	public function publicPayload(array $document, array $version, string $bodyName, array $files): array {
+		$texts = [];
+		foreach ($files as $file) {
+			if (is_array($file) === false) {
+				continue;
+			}
+
+			$texts[] = [
+				'title' => (string)($file['title'] ?? ($file['name'] ?? ($file['filename'] ?? ''))),
+				'type' => ($file['type'] ?? ($file['mimeType'] ?? null)),
+				'accessUrl' => ($file['accessUrl'] ?? null),
+				'downloadUrl' => ($file['downloadUrl'] ?? null),
+			];
+		}
+
+		return [
+			'id' => $this->rules->idOf(row: $document),
+			'citationTitle' => (string)($document['citationTitle'] ?? ''),
+			'type' => ($document['type'] ?? null),
+			'governingBody' => $bodyName,
+			'currentVersion' => [
+				'versionNumber' => ($version['versionNumber'] ?? null),
+				'effectiveDate' => $this->rules->date(value: ($version['effectiveDate'] ?? null)),
+				'expiryDate' => $this->dateOrNull(value: ($version['expiryDate'] ?? null)),
+				'consolidatedText' => $texts,
+			],
+		];
+	}//end publicPayload()
+
+	/**
+	 * A stored date as Y-m-d, or null when there is none.
+	 *
+	 * @param mixed $value The stored date.
+	 *
+	 * @return string|null
+	 */
+	private function dateOrNull(mixed $value): ?string {
+		$date = $this->rules->date(value: $value);
+		if ($date === '') {
+			return null;
+		}
+
+		return $date;
+	}//end dateOrNull()
+}//end class

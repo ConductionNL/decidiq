@@ -46,6 +46,7 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -98,7 +99,7 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalConclusionAnnouncerInt
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function announceRunEnded(string $run): void {
 		try {
 			$this->announceRun(run: $run);

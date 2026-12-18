@@ -28,6 +28,7 @@ use OCA\Decidiq\Controller\SpeakingRequestController;
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
 use OCA\Decidiq\Kernel\Contracts\SpeakingRequestServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
+use OCA\Decidiq\Service\RegistrationDeadline;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -99,7 +100,7 @@ final class SpeakingRequestControllerTest extends TestCase {
 	public function testARegistrationAnswersCreatedWithoutTheGuard(): void {
 		$this->params = ['meeting' => 'm1', 'agendaItem' => 'i1', 'topic' => ['speakerName' => 'A', 'topicText' => 'T'], 'contactDetails' => ['name' => 'N']];
 		$this->service->expects($this->once())->method('register')
-			->with(['meeting' => 'm1', 'agendaItem' => 'i1', 'governanceBody' => '', 'topic' => ['speakerName' => 'A', 'topicText' => 'T'], 'contactDetails' => ['name' => 'N']], false)
+			->with(['meeting' => 'm1', 'agendaItem' => 'i1', 'governanceBody' => '', 'topic' => ['speakerName' => 'A', 'topicText' => 'T'], 'contactDetails' => ['name' => 'N']], RegistrationDeadline::Enforced)
 			->willReturn(['id' => 'r1']);
 
 		$response = $this->controller()->create();
@@ -124,7 +125,7 @@ final class SpeakingRequestControllerTest extends TestCase {
 
 		$this->notStaff = [];
 		$service = $this->createMock(SpeakingRequestServiceInterface::class);
-		$service->expects($this->once())->method('register')->with($this->anything(), true)->willReturn(['id' => 'r2']);
+		$service->expects($this->once())->method('register')->with($this->anything(), RegistrationDeadline::Waived)->willReturn(['id' => 'r2']);
 		$this->service = $service;
 		self::assertSame(201, $this->controller()->create()->getStatus());
 	}//end testTheOverrideIsForTheMeetingsStaff()

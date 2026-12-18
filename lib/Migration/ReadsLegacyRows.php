@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Migration;
 
+use JsonException;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -269,7 +270,7 @@ trait ReadsLegacyRows {
 
 		try {
 			$decoded = json_decode(json: $raw, associative: true, depth: 512, flags: JSON_THROW_ON_ERROR);
-		} catch (\JsonException $e) {
+		} catch (JsonException $e) {
 			$this->migrationLogger()->warning(
 				'Decidiq: could not read a register file while resolving a migration target',
 				['file' => basename($file), 'exception' => $e->getMessage()]

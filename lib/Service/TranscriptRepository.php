@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
+use Override;
 use RuntimeException;
 
 /**
@@ -91,7 +92,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function fetchTranscript(string $transcriptId): array {
 		return $this->fetchObject(
 			id: $transcriptId,
@@ -322,7 +323,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveSourceNode(string $path): \OCP\Files\File {
 		if ($path === '') {
 			throw new RuntimeException('Transcript has no source file path.');

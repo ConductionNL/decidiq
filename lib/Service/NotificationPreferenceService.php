@@ -31,12 +31,13 @@ use DateTime;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCP\IURLGenerator;
 use OCP\Notification\IManager as INotificationManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Service for reading, updating, and consulting NotificationPreference objects.
@@ -85,6 +86,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	];
 
 	/**
+	 * The delegation window rules.
+	 *
+	 * @var DelegationWindow
+	 */
+	private readonly DelegationWindow $window;
+
+	/**
 	 * Construct the NotificationPreferenceService.
 	 *
 	 * @param ContainerInterface                     $container        DI container (lazy-loads OR services)
@@ -98,6 +106,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterNotificationPreferenceSync $openRegisterSync,
 	) {
+		$this->window = new DelegationWindow();
 	}//end __construct()
 
 	/**
@@ -123,7 +132,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public function findPreference(string $personId): ?array {
 		try {
 			$results = $this->queryPreferenceRows(personId: $personId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: findPreference failed',
 				['personId' => $personId, 'error' => $e->getMessage()]
@@ -207,7 +216,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
-	#[\Override]
+	#[Override]
 	public function updatePreference(string $personId, array $preferences): array {
 		$existing = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($existing ?? []), $preferences);
@@ -216,7 +225,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		$objectService = $this->getObjectService();
 		$saved = $objectService->saveObject(
 			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'notification-preference'))
+			options: (new RegisterOptions())->save(schema: 'notification-preference')
 		);
 
 		$this->logger->info('Decidiq: NotificationPreference updated', ['personId' => $personId]);
@@ -278,7 +287,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getPreferenceWithDefaults(string $personId): array {
 		$pref = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($pref ?? []));
@@ -305,72 +314,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public function getActiveDelegate(string $personId, ?DateTimeImmutable $today = null): ?string {
 		$pref = $this->findPreference(personId: $personId);
 		$delegate = ($pref['delegate'] ?? null);
-		if ($this->isFilledString(value: $delegate) === false) {
+		if ($this->window->isFilledString(value: $delegate) === false) {
 			return null;
 		}
 
-		if ($this->delegationWindowCovers(pref: ($pref ?? []), today: $today) === false) {
+		if ($this->window->covers(pref: ($pref ?? []), today: $today) === false) {
 			return null;
 		}
 
 		return $delegate;
 	}//end getActiveDelegate()
-
-	/**
-	 * Whether the stored delegation window covers today (dates inclusive).
-	 *
-	 * @param array<string, mixed>   $pref  The stored preference
-	 * @param DateTimeImmutable|null $today Clock override for tests (defaults to today)
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function delegationWindowCovers(array $pref, ?DateTimeImmutable $today): bool {
-		$until = ($pref['delegationUntil'] ?? null);
-		if ($this->isFilledString(value: $until) === false) {
-			// No expiry configured — treat as not active (the spec requires
-			// delegation to expire automatically, so an unbounded delegation
-			// is never honoured).
-			return false;
-		}
-
-		$todayStr = ($today ?? new DateTimeImmutable())->format('Y-m-d');
-		if ($this->delegationStartsAfter(from: ($pref['delegationFrom'] ?? null), todayStr: $todayStr) === true) {
-			return false;
-		}
-
-		return (substr($until, 0, 10) < $todayStr) === false;
-	}//end delegationWindowCovers()
-
-	/**
-	 * Whether a stored delegation start date lies after today; a blank start means "already started".
-	 *
-	 * @param mixed  $from     The stored delegationFrom value
-	 * @param string $todayStr Today as Y-m-d
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function delegationStartsAfter(mixed $from, string $todayStr): bool {
-		return $this->isFilledString(value: $from) === true && substr($from, 0, 10) > $todayStr;
-	}//end delegationStartsAfter()
-
-	/**
-	 * Whether a stored value is a non-empty string.
-	 *
-	 * @param mixed $value The stored value
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true non-empty-string $value
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function isFilledString(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isFilledString()
 
 	/**
 	 * Check whether $delegatorId currently has an active absence delegation to $delegateId.
@@ -388,7 +341,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function hasActiveDelegationTo(string $delegatorId, string $delegateId, ?DateTimeImmutable $today = null): bool {
 		if ($delegateId === '') {
 			return false;
@@ -439,7 +392,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public function getGovernanceEmail(string $personId): ?string {
 		$pref = $this->findPreference(personId: $personId);
 		$override = ($pref['governanceEmail'] ?? null);
-		if ($this->isFilledString(value: $override) === true) {
+		if ($this->window->isFilledString(value: $override) === true) {
 			return $override;
 		}
 
@@ -458,7 +411,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	private function accountEmail(string $personId): ?string {
 		try {
 			$email = $this->lookupAccountEmail(personId: $personId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug(
 				'Decidiq: account email lookup failed',
 				['personId' => $personId, 'error' => $e->getMessage()]
@@ -466,7 +419,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			return null;
 		}
 
-		if ($this->isFilledString(value: $email) === false) {
+		if ($this->window->isFilledString(value: $email) === false) {
 			return null;
 		}
 
@@ -518,7 +471,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * @spec openspec/specs/user-settings/spec.md
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-002-preference-aware-in-app-notices-are-sent-as-decidiq
 	 */
-	#[\Override]
+	#[Override]
 	public function dispatch(
 		string $personId,
 		string $eventType,
@@ -597,7 +550,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 				->setSubject((string)($inApp['subject'] ?? 'decidiq_message'), (array)($inApp['parameters'] ?? []));
 			$manager->notify($notification);
 			return 1;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: in-app notification failed',
 				['recipientId' => $recipientId, 'error' => $e->getMessage()]
@@ -644,7 +597,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			}
 			$mailer->send($emailMessage);
 			return 1;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: notification email failed',
 				['recipientId' => $recipientId, 'error' => $e->getMessage()]

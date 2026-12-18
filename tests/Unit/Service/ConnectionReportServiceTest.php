@@ -60,6 +60,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\NextcloudTranslationAdapter
  * @uses   \OCA\Decidiq\Service\EIDASSignatureService
  * @uses   \OCA\Decidiq\Support\FleetAppId
+ * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
 class ConnectionReportServiceTest extends TestCase {
 

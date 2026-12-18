@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Closure;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Writes the files of one meeting package and keeps its tally.
@@ -106,7 +108,7 @@ final class MeetingPackageWriter {
 	 * Copy one agenda item's documents into its numbered folder.
 	 *
 	 * @param array<string, mixed> $item Agenda item payload
-	 * @param array{packagePath: string, number: int, stamp?: (\Closure(array<string, mixed>, object, string): string)|null} $place Where, and the stamp
+	 * @param array{packagePath: string, number: int, stamp?: (Closure(array<string, mixed>, object, string): string)|null} $place Where, and the stamp
 	 *
 	 * @spec openspec/specs/agenda-management/spec.md
 	 *
@@ -126,7 +128,7 @@ final class MeetingPackageWriter {
 
 				$file = ['name' => (string)$fileNode->getName(), 'content' => $content];
 				$this->files += (int)$this->writeFileDefensively(folder: $itemFolder, file: $file);
-			} catch (\Throwable $copyError) {
+			} catch (Throwable $copyError) {
 				$this->skipped[] = $itemFolderName . '/' . $fileNode->getName() . ' (' . $copyError->getMessage() . ')';
 			}
 		}
@@ -151,7 +153,7 @@ final class MeetingPackageWriter {
 
 		try {
 			$nodes = $this->fileService->getFiles($itemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: package file resolution skipped for agenda item', ['itemId' => $itemId, 'error' => $e->getMessage()]);
 			return [];
 		}
@@ -190,14 +192,14 @@ final class MeetingPackageWriter {
 		try {
 			$folder->newFile($file['name'], $file['content']);
 			return true;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			// Fall through: the file may already exist (idempotent re-assembly).
 		}
 
 		try {
 			$folder->get($file['name'])->putContent($file['content']);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->skipped[] = $file['name'] . ' (' . $e->getMessage() . ')';
 			return false;
 		}

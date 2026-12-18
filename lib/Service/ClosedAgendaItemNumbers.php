@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use JsonSerializable;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**

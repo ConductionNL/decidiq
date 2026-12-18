@@ -30,6 +30,7 @@ use OCA\Decidiq\Kernel\Contracts\AuditLogServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ConfidentialPapersInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -79,7 +80,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
-	#[\Override]
+	#[Override]
 	public function minTrust(): string {
 		return self::trustOf(value: $this->appConfig->getValueString(AppIdentity::APP_ID, self::MIN_TRUST_KEY, ''));
 	}//end minTrust()
@@ -111,7 +112,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-003-confidential-papers-reach-only-a-named-reader-at-the-declared-trust-level
 	 */
-	#[\Override]
+	#[Override]
 	public function papers(string $itemId): array {
 		$item = $this->confidentialItem(itemId: $itemId);
 		if ($item === null) {
@@ -140,7 +141,7 @@ class ConfidentialPapers implements ConfidentialPapersInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-portal-voting-record-and-confidential-papers/specs/portal-contribution/spec.md#requirement-req-psh-004-every-portal-opening-of-a-confidential-paper-is-in-decidiqs-audit-log-first
 	 */
-	#[\Override]
+	#[Override]
 	public function opened(string $itemId, string $documentId, array $subject): bool {
 		$item = $this->confidentialItem(itemId: $itemId);
 		if ($item === null || $documentId === '') {

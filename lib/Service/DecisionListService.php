@@ -28,6 +28,7 @@ use OCA\Decidiq\Support\FilinqPdf;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use Override;
 
 /**
  * Renders the decision list of a meeting: every decision taken under its
@@ -76,7 +77,7 @@ class DecisionListService implements DecisionListServiceInterface {
 	 *
 	 * @return array{name:string,path:string,format:string,content:string,note?:string}
 	 */
-	#[\Override]
+	#[Override]
 	public function render(string $meetingId, array $minutes): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$html    = $this->html(meeting: $meeting, decisions: $this->decisions(meetingId: $meetingId), minutes: $minutes);

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Per-object staff authority for the publication endpoints. Fail-closed.
@@ -92,7 +93,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function currentUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end currentUid()
@@ -110,7 +111,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkSource(string $sourceType, string $sourceId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {
@@ -134,7 +135,7 @@ class PublicationStaffGuard implements PublicationStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/public-publication/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkRecord(string $recordId): string {
 		$userId = $this->userSession->getUser()->getUID();
 		if ($this->groupManager->isAdmin($userId) === true) {

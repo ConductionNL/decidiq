@@ -26,13 +26,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
+use DomainException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -130,7 +131,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function publish(string $votingRoundId): void {
 		if ($this->passesDenyList() === false) {
 			return;
@@ -168,11 +169,8 @@ class OriPublicationService implements OriPublicationServiceInterface {
 
 			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
 			$this->objectService->saveObject(
-				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(\DateTimeInterface::ATOM)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-					uuid: $votingRoundId
-				)
+				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
+				options: (new RegisterOptions())->save(schema: 'voting-round', uuid: $votingRoundId)
 			);
 
 			$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");
@@ -205,7 +203,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 		try {
 			$eligibility = $this->container->get(\OCA\Decidiq\Service\PublicationEligibilityService::class);
 			$eligibility->assertPublishable(schemaSlug: 'voting-round');
-		} catch (\DomainException $e) {
+		} catch (DomainException $e) {
 			$this->logger->warning('Decidiq ORI: publication refused by deny-list — ' . $e->getMessage());
 			return false;
 		} catch (Throwable) {
@@ -329,7 +327,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 	 *
 	 * @return string 'not_configured' | 'published' | 'pending'
 	 */
-	#[\Override]
+	#[Override]
 	public function getPublicationStatus(string $votingRoundId): string {
 		if ($this->getEndpoint() === null) {
 			return 'not_configured';

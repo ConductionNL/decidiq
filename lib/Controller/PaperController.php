@@ -35,7 +35,6 @@ use OCA\Decidiq\Service\PaperDelivery;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
@@ -44,6 +43,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Opens a paper, stamped when the meeting asks for it.
@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-11-24-agenda-paper-watermark/specs/agenda-paper-watermark/spec.md#requirement-req-wmk-002-a-paper-opened-through-decidiq-carries-the-readers-name-and-the-date
  */
 class PaperController extends Controller {
+	use HttpStatuses;
 
 	/**
 	 * Constructor.
@@ -98,16 +99,16 @@ class PaperController extends Controller {
 
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return $this->message(text: 'Not logged in', status: Http::STATUS_UNAUTHORIZED);
+			return $this->message(text: 'Not logged in', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		if (in_array($schema, ['agenda-item', 'meeting'], true) === false) {
-			return $this->message(text: 'Papers are opened from meetings and agenda items only.', status: Http::STATUS_BAD_REQUEST);
+			return $this->message(text: 'Papers are opened from meetings and agenda items only.', status: self::STATUS_BAD_REQUEST);
 		}
 
 		$data = $this->readable(schema: $schema, objectId: $objectId);
 		if ($data === null) {
-			return $this->message(text: 'Not found.', status: Http::STATUS_NOT_FOUND);
+			return $this->message(text: 'Not found.', status: self::STATUS_NOT_FOUND);
 		}
 
 		$delivered = $this->delivery->deliver(
@@ -134,7 +135,7 @@ class PaperController extends Controller {
 			// Under the caller's own rights: a reader who may not see the
 			// item or meeting gets the same 404 as a missing one.
 			$object = $this->objectService->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: paper refused, object not readable', ['objectId' => $objectId, 'exception' => $e->getMessage()]);
 			return null;
 		}
@@ -159,7 +160,7 @@ class PaperController extends Controller {
 		$safe = str_replace(['"', '\\', "\r", "\n"], '', $name);
 		$response = new DataDisplayResponse(
 			$content,
-			Http::STATUS_OK,
+			self::STATUS_OK,
 			['Content-Type' => $mimeType, 'Cache-Control' => 'private, no-store']
 		);
 		// The constructor sets an empty file name; this one names the paper.

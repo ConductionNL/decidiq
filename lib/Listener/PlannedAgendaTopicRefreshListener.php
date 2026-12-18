@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -76,8 +77,13 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 * @param Event $event The object event.
 	 *
 	 * @return void
+	 * @listener-placement inline correctness — a topic's track counts are materialised only when the topic
+	 *   is saved, so a deferred re-save would show stale counts right after the track changes; bounded to
+	 *   the track's own topics.
+	 *
+	 * @spec openspec/specs/termijnagenda-register/spec.md#requirement-req-ltat-001-a-long-term-agenda-item-can-be-a-track-under-a-topic
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$reader = new EntityPayloadReader();
 		$new    = null;
@@ -112,6 +118,8 @@ class PlannedAgendaTopicRefreshListener implements IEventListener {
 	 * @param array<string, mixed>|null $old The track before the change, null on a create.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/specs/termijnagenda-register/spec.md#requirement-req-ltat-001-a-long-term-agenda-item-can-be-a-track-under-a-topic
 	 */
 	public function affectedTopics(?array $new, ?array $old): array {
 		if ($new !== null && $old !== null

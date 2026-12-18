@@ -29,6 +29,7 @@ namespace OCA\Decidiq\Listener;
 use OCA\Decidiq\Kernel\Contracts\ApprovalConclusionAnnouncerInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Hands an ended run to the conclusion announcer.
@@ -61,7 +62,7 @@ class ApprovalRunEndedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getRunUuid') === false) {
 			return;

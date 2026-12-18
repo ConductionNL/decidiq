@@ -21,6 +21,8 @@
 declare(strict_types=1);
 
 namespace OCA\Decidiq\AppInfo;
+use Closure;
+use Throwable;
 
 /**
  * Registers OpenRegister's autoload prefix before AppHost is referenced.
@@ -63,9 +65,9 @@ final class OpenRegisterAutoloader {
 	/**
 	 * The registered loader, or null when none is on the SPL chain.
 	 *
-	 * @var (\Closure(string): void)|null
+	 * @var (Closure(string): void)|null
 	 */
-	private static ?\Closure $loader = null;
+	private static ?Closure $loader = null;
 
 	/**
 	 * Register OpenRegister's PSR-4 prefix on the autoloader.
@@ -139,7 +141,7 @@ final class OpenRegisterAutoloader {
 			spl_autoload_register(self::$loader);
 
 			return true;
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			// OpenRegister absent, or the server container is not up (unit
 			// tests). The caller's class_exists() guard then skips the AppHost
 			// plumbing. Never rethrow: an exception escaping here would abort

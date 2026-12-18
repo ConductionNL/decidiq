@@ -65,4 +65,23 @@ class RankedBallotRulesTest extends TestCase {
 		}
 	}//end testAnOptionWithoutKeyOrLabelIsRefused()
 
+	/**
+	 * Only ranked votes are counted; a left-over for vote is skipped.
+	 *
+	 * @return void
+	 */
+	public function testCountRankingsCountsOnlyRankedVotes(): void {
+		$round = ['votingMethod' => RankedBallotRules::METHOD, 'options' => [['key' => 'a', 'label' => 'Anna'], ['key' => 'b', 'label' => 'Bas']]];
+		$votes = [
+			['value' => RankedBallotRules::VALUE, 'ranking' => ['a', 'b']],
+			['value' => RankedBallotRules::VALUE, 'ranking' => ['a', 'b']],
+			['value' => 'for'],
+		];
+
+		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
+
+		$this->assertSame(expected: 2, actual: $outcome['counted']);
+		$this->assertSame(expected: 'a', actual: $outcome['winningOption']);
+	}//end testCountRankingsCountsOnlyRankedVotes()
+
 }//end class

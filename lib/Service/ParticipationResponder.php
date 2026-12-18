@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use InvalidArgumentException;
 use OCA\Decidiq\Exception\ParticipationValidationException;
 use OCA\Decidiq\Exception\ParticipationWindowClosedException;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
@@ -47,6 +48,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use Override;
+use RuntimeException;
+use Throwable;
 
 /**
  * Guards and response-maps citizen-participation service calls.
@@ -93,7 +97,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function staffAction(callable $operation, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {
 		return ($this->requireStaff() ?? $this->respond(operation: $operation, key: $key, status: $status));
 	}//end staffAction()
@@ -115,7 +119,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
-	#[\Override]
+	#[Override]
 	public function currentUid(): ?string {
 		return $this->staffGuard->currentUid();
 	}//end currentUid()
@@ -133,7 +137,7 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md#requirement-req-part-101-participation-endpoints-record-the-session-identity-never-a-request-supplied-one
 	 */
-	#[\Override]
+	#[Override]
 	public function citizenAction(callable $operation, ?string $uid, ?string $key = null, int $status = Http::STATUS_OK): JSONResponse {
 		if ($uid === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
@@ -186,10 +190,10 @@ class ParticipationResponder implements ParticipationResponderInterface {
 			// OpenRegister throws for an unknown id: the caller named a record
 			// that does not exist, which is a 404, not a failed action.
 			return new JSONResponse(['message' => $this->translate(text: 'Not found.')], Http::STATUS_NOT_FOUND);
-		} catch (\RuntimeException | \InvalidArgumentException $e) {
+		} catch (RuntimeException | InvalidArgumentException $e) {
 			// A refusal the service worded for the reader: relay it.
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], $this->statusForException(e: $e));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// Anything else is a failure, not a refusal: never relay its own text.
 			return new JSONResponse(['message' => $this->translate(text: 'The action could not be completed.')], Http::STATUS_CONFLICT);
 		}
@@ -205,19 +209,19 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	 * scenarios state. Every other \InvalidArgumentException stays 400 and
 	 * everything else stays 409.
 	 *
-	 * @param \Throwable $e The thrown exception.
+	 * @param Throwable $e The thrown exception.
 	 *
 	 * @return int The HTTP status.
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
-	private function statusForException(\Throwable $e): int {
+	private function statusForException(Throwable $e): int {
 		if ($e instanceof ParticipationValidationException) {
 			return Http::STATUS_UNPROCESSABLE_ENTITY;
 		}
 
-		if ($e instanceof ParticipationWindowClosedException || $e instanceof \InvalidArgumentException) {
+		if ($e instanceof ParticipationWindowClosedException || $e instanceof InvalidArgumentException) {
 			return Http::STATUS_BAD_REQUEST;
 		}
 

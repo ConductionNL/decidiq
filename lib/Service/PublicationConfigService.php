@@ -28,6 +28,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\PublicationConfigServiceInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Stores publication configuration per governance body as app config — no
@@ -63,7 +64,7 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	 *
 	 * @return array<string,mixed> Map of bodyId => body config.
 	 */
-	#[\Override]
+	#[Override]
 	public function getAll(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		if ($raw === '') {
@@ -141,7 +142,7 @@ class PublicationConfigService implements PublicationConfigServiceInterface {
 	 *
 	 * @return array<string,mixed> The normalised, persisted config.
 	 */
-	#[\Override]
+	#[Override]
 	public function save(array $config): array {
 		$clean = [];
 		foreach ($config as $bodyId => $body) {

@@ -63,6 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  * @uses   \OCA\Decidiq\Service\RoleGroupMapping
  * @uses   \OCA\Decidiq\Service\OriObjectsById
+ * @uses   \OCA\Decidiq\Service\PublicBaseUrl
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
  */

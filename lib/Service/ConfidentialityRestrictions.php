@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Exception\ConfidentialityUnreadableException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Throwable;
 
 /**
  * Whether a decision is under an active confidentiality restriction.
@@ -82,7 +83,7 @@ class ConfidentialityRestrictions {
 				_rbac: false,
 				_multitenancy: false
 			);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			throw new ConfidentialityUnreadableException(
 				message: 'The decision was not published: its confidentiality could not be checked. Try again in a moment.',
 				previous: $e

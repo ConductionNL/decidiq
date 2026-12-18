@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Publishes the public papers of one agenda item.
@@ -78,7 +79,7 @@ final class ItemPaperPublisher {
 	private function listedNodes(): mixed {
 		try {
 			return $this->fileService->getFiles($this->itemId);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq publication: papers of an agenda item could not be listed',
 				['item' => $this->itemId, 'exception' => $e->getMessage()]
@@ -101,7 +102,7 @@ final class ItemPaperPublisher {
 
 		try {
 			$formatted = $this->fileService->formatFile($this->fileService->publishFile($this->itemId, $node->getId()));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq publication: a paper could not be made public',
 				['item' => $this->itemId, 'exception' => $e->getMessage()]

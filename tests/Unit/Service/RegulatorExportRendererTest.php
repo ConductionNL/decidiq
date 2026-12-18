@@ -34,6 +34,7 @@ if (class_exists('\\OCA\\Filinq\\Service\\PdfConversionService') === false) {
  * PDF rendering per scope and delegation to the document app.
  *
  * @covers \OCA\Decidiq\Service\RegulatorExportRenderer
+ * @uses \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
 class RegulatorExportRendererTest extends TestCase {
 

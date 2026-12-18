@@ -39,6 +39,7 @@ use OCA\Decidiq\Tests\Support\FlowDoubles;
 /**
  * @covers \OCA\Decidiq\Service\OpenRegisterApprovalFlowGateway
  * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
 class OpenRegisterApprovalFlowGatewayCoverageTest extends TestCase {
 

@@ -42,7 +42,9 @@ use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use OCP\TaskProcessing\TaskTypes\TextToTextSummary;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Requests AI summaries and comparisons of meeting papers.
@@ -98,11 +100,11 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-002-a-clerk-asks-for-a-summary-or-a-comparison-of-a-paper
 	 */
-	#[\Override]
+	#[Override]
 	public function availability(): array {
 		try {
 			$types = $this->taskManager->getAvailableTaskTypeIds();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq: the TaskProcessing task types could not be read', ['error' => $e->getMessage()]);
 			$types = [];
 		}
@@ -120,7 +122,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-005-members-see-a-summary-only-after-a-clerk-shows-it
 	 */
-	#[\Override]
+	#[Override]
 	public function canRequest(): bool {
 		return $this->access->currentUserIsClerk();
 	}//end canRequest()
@@ -139,7 +141,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-agenda-ai-paper-summaries/specs/agenda-ai-paper-summaries/spec.md#requirement-req-aps-003-a-confidential-paper-is-not-summarised-outside-its-circle
 	 */
-	#[\Override]
+	#[Override]
 	public function request(string $agendaItemId, int $fileId, string $kind, ?int $comparedFileId=null): array {
 		$files = $this->papersOf(fileId: $fileId, kind: $kind, comparedFileId: $comparedFileId);
 		$uid = '';
@@ -166,7 +168,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 		$task = new Task(self::TASK_TYPES[$kind], ['input' => $input], self::APP_ID, $uid, PaperSummaryTaskListenerInterface::CUSTOM_ID_PREFIX . $uuid);
 		try {
 			$this->taskManager->scheduleTask($task);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: a paper summary task could not be scheduled', ['error' => $e->getMessage()]);
 			throw new PaperSummaryRefusedException(message: 'The AI provider could not take the request. Try again later.', status: 503);
 		}
@@ -270,7 +272,7 @@ class PaperSummaryService implements PaperSummaryServiceInterface {
 		foreach ($parts as $part) {
 			try {
 				$done = $this->taskManager->runTask(new Task(TextToTextSummary::ID, ['input' => $part], self::APP_ID, $uid));
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning('Decidiq: a part of a long paper could not be summarised', ['fileId' => $fileId, 'error' => $e->getMessage()]);
 				throw new PaperSummaryRefusedException(message: 'The AI provider could not summarise this paper. Try again later.', status: 503);
 			}

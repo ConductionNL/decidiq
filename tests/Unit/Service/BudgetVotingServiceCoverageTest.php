@@ -38,6 +38,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Service\BudgetVotingService
  * @uses   \OCA\Decidiq\Service\SavedObjectNormaliser
  * @uses   \OCA\Decidiq\Exception\ParticipationValidationException
+ * @uses   \OCA\Decidiq\Service\ProposalTallyWriteScope
  */
 class BudgetVotingServiceCoverageTest extends TestCase {
 

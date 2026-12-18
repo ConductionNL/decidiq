@@ -63,6 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Exception\PaperSummaryRefusedException
  * @uses   \OCA\Decidiq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Decidiq\Middleware\Support\StandardProtocolPaths
+ * @uses   \OCA\Decidiq\Middleware\Support\ApiRouteFolding
  */
 class PaperSummaryServiceTest extends TestCase {
 

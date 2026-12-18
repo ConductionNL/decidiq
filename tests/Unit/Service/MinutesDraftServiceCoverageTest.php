@@ -33,6 +33,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\DraftProvenance
  * @uses   \OCA\Decidiq\Service\MinutesDraftRun
  * @uses   \OCA\Decidiq\Service\MinutesOutcomes
+ * @uses   \OCA\Decidiq\AppInfo\OpenRegisterAutoloader
  */
 class MinutesDraftServiceCoverageTest extends TestCase {
 

@@ -34,6 +34,7 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MailVoteSignerInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Derives, applies and verifies the HMAC on VotingRound `_mail` entries.
@@ -79,7 +80,7 @@ class MailVoteSigner implements MailVoteSignerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function compute(string $participantId, string $roundId, string $timestamp): string {
 		$payload = $participantId . ':' . $roundId . ':' . $timestamp;
 
@@ -96,7 +97,7 @@ class MailVoteSigner implements MailVoteSignerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function sign(array $entry, string $roundId): array {
 		$entry['hmac'] = $this->compute(
 			participantId: (string)($entry['participantId'] ?? ''),

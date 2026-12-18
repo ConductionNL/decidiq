@@ -26,6 +26,7 @@ use OCA\Decidiq\BackgroundJob\SendMeetingFileJob;
 use OCA\Decidiq\Exception\CaseSystemException;
 use OCA\Decidiq\Kernel\Contracts\CaseSystemExchangeServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use Override;
 use Throwable;
 
 /**
@@ -67,7 +68,7 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 	 *
 	 * @return array{queued:bool}
 	 */
-	#[\Override]
+	#[Override]
 	public function requestSend(string $meetingId, string $userId): array {
 		$this->requireConnection();
 		$this->meetingFile->approvedMinutes(meetingId: $meetingId);
@@ -87,7 +88,7 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 	 *
 	 * @return array{queued:bool}
 	 */
-	#[\Override]
+	#[Override]
 	public function requestResend(string $recordId, string $userId): array {
 		$this->requireConnection();
 		$record = $this->records->find(recordId: $recordId);
@@ -111,7 +112,7 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 	 *
 	 * @return list<array<string,mixed>> The records written.
 	 */
-	#[\Override]
+	#[Override]
 	public function send(string $meetingId, string $userId): array {
 		$file     = $this->meetingFile->assemble(meetingId: $meetingId);
 		$bySource = array_column($file['documents'], null, 'source');
@@ -162,7 +163,7 @@ class CaseSystemExchangeService implements CaseSystemExchangeServiceInterface {
 	 *
 	 * @return array<string,mixed> The record.
 	 */
-	#[\Override]
+	#[Override]
 	public function resend(string $recordId): array {
 		$record = $this->records->find(recordId: $recordId);
 		$file   = $this->meetingFile->assemble(meetingId: (string)($record['meeting'] ?? ''));

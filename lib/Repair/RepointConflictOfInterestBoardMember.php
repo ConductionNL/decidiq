@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -99,7 +100,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Repoint ConflictOfInterest.boardMember from Participant to Membership';
 	}//end getName()
@@ -113,7 +114,7 @@ class RepointConflictOfInterestBoardMember implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-08-19-model-debt-cleanup-code/migration.md#ocadecideskrepairrepointconflictofinterestboardmember
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			// See ParticipantToPersonMembershipResolver::findOnePersonBy() for the

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Throwable;
 
 /**
  * Register reads and writes of OnboardingChecklistService, and its membership effects.
@@ -179,7 +180,7 @@ class OnboardingStepEffects {
 				_rbac: false,
 				_multitenancy: false
 			)?->getObject();
-		} catch (\Throwable) {
+		} catch (Throwable) {
 			return null;
 		}
 

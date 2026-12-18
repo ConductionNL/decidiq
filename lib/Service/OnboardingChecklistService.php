@@ -101,7 +101,7 @@ class OnboardingChecklistService {
 	 *
 	 * @spec openspec/changes/bodies-onboarding-checklist-walkthrough/specs/member-onboarding/spec.md#requirement-req-mobw-001-the-secretary-walks-a-member-through-the-checklist
 	 */
-	public static function bodyOf(string $kind, array $record): string {
+	public function bodyOf(string $kind, array $record): string {
 		$body = $record['targetBody'] ?? null;
 		if ($kind === 'offboarding') {
 			$body = $record['body'] ?? null;

@@ -28,10 +28,10 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUserManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -138,7 +138,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveMeetingId(string $motionId): ?string {
 		return $this->getLinkResolver()->resolveMeetingId(motionId: $motionId);
 	}//end resolveMeetingId()
@@ -177,7 +177,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function transitionLifecycle(
 		string $objectId,
 		string $objectType,
@@ -208,7 +208,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function requestCoSignature(string $motionId, array $participantIds): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -256,10 +256,7 @@ class MotionService implements MotionServiceInterface {
 			$objectService->setSchema('decision');
 			$objectService->saveObject(
 				object: array_merge($motionData, ['pendingCoSignerUids' => array_values($existing)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $motionId
-				)
+				options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 			);
 		}
 
@@ -318,7 +315,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function addCoSigner(string $motionId, string $coSignerName): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -331,10 +328,7 @@ class MotionService implements MotionServiceInterface {
 			$coSigners[] = $coSignerName;
 			$objectService->saveObject(
 				object: array_merge($motionData, ['coSigners' => $coSigners]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $motionId
-				)
+				options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 			);
 		}
 
@@ -352,7 +346,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return bool True when the user was invited
 	 */
-	#[\Override]
+	#[Override]
 	public function isPendingCoSigner(string $motionId, string $nextcloudUid): bool {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -387,7 +381,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	public function saveBudgetImpact(string $motionId, string $budgetLine, float $amountDelta, string $rationale): void {
 		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
@@ -430,10 +424,7 @@ class MotionService implements MotionServiceInterface {
 
 		$objectService->saveObject(
 			object: array_merge($motionData, ['notes' => $notes]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $motionId
-			)
+			options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 		);
 
 	}//end saveBudgetImpact()
@@ -501,7 +492,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
 		return $this->amendments->setAmendmentVotingOrder(
 			motionId: $motionId,
@@ -560,7 +551,7 @@ class MotionService implements MotionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-3
 	 */
-	#[\Override]
+	#[Override]
 	public function forwardMotion(string $motionId, string $targetBodyId, string $actorId, string $justification): array {
 		return $this->forwarding->forward(
 			motionId: $motionId,

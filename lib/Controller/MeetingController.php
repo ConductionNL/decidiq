@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * Controller for meeting lifecycle transitions.
@@ -253,7 +254,7 @@ class MeetingController extends Controller {
 				['message' => $e->getMessage()],
 				Http::STATUS_NOT_FOUND
 			);
-		} catch (\RuntimeException $e) {
+		} catch (RuntimeException $e) {
 			return new JSONResponse(
 				['message' => $e->getMessage()],
 				Http::STATUS_SERVICE_UNAVAILABLE

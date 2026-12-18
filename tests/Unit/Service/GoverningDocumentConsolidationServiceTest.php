@@ -24,6 +24,8 @@ namespace OCA\Decidiq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
 use OCA\Decidiq\Service\GoverningDocumentConsolidationService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -113,7 +115,7 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	 * @return string|null
 	 */
 	private static function resolved(array $versions, string $date): ?string {
-		return (GoverningDocumentConsolidationService::resolveInForce($versions, $date)['id'] ?? null);
+		return ((new GoverningDocumentRules())->resolveInForce($versions, $date)['id'] ?? null);
 	}//end resolved()
 
 	public function testAHistoricalDateResolvesTheVersionThenInForce(): void {
@@ -528,9 +530,9 @@ class GoverningDocumentConsolidationServiceTest extends TestCase {
 	}//end testCitingDecisionsListsOnlyDecisionsCitingThisDocument()
 
 	public function testADecisionWithoutCitationsCitesNothing(): void {
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['id' => 'd'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
-		self::assertSame([], GoverningDocumentConsolidationService::citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['id' => 'd'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => 'statuten-vng'], self::DOC));
+		self::assertSame([], (new GoverningDocumentProjection())->citationsOf(['citesGoverningDocuments' => [['document' => self::DOC]]], ''));
 	}//end testADecisionWithoutCitationsCitesNothing()
 
 	public function testAVersionPutInEffectWritesItsDateOntoItsDocument(): void {

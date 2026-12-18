@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use Exception;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -142,7 +143,7 @@ class ActionItemExtractionService {
 					}
 
 					$savedCount++;
-				} catch (\Exception $e) {
+				} catch (Exception $e) {
 					$this->logger->warning('Failed to save ActionItem: ' . $e->getMessage());
 				}
 			}//end foreach
@@ -150,7 +151,7 @@ class ActionItemExtractionService {
 			$this->logger->info("Saved $savedCount extracted action items for minutes $minutesId");
 
 			return $savedCount;
-		} catch (\Exception $e) {
+		} catch (Exception $e) {
 			$this->logger->error('ActionItemExtractionService::saveExtracted failed: ' . $e->getMessage());
 			return 0;
 		}//end try

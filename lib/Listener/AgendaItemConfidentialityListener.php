@@ -30,16 +30,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -99,8 +98,11 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-003-a-paper-of-a-non-public-item-is-not-public
 	 * @spec openspec/changes/archive/2026-11-26-agenda-item-confidential-papers/specs/agenda-item-confidentiality/spec.md#requirement-req-acp-004-an-imposed-confidentiality-restriction-closes-the-item
+	 * @listener-placement inline correctness — the read rules rely on a non-public item's papers being
+	 *   non-public and on an imposed restriction closing the item, so a deferred write would leave a window
+	 *   where a paper is readable; bounded to the item's own papers.
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);
@@ -414,10 +416,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	private function save(array $object, string $schema, string $uuid): void {
 		$this->objectService->saveObject(
 			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $uuid
-			),
+			options: (new RegisterOptions())->save(schema: $schema, uuid: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -434,7 +433,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	private function load(string $id, string $schema): ?array {
 		$entity = $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
+			options: (new RegisterOptions())->find(schema: $schema),
 			_rbac: false,
 			_multitenancy: false
 		);

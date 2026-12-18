@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Service;
 
 use OCA\Decidiq\Exception\SpeakingRequestRefusedException;
+use OCA\Decidiq\Service\RegistrationDeadline;
 use OCA\Decidiq\Service\SpeakingRequestService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -263,13 +264,13 @@ final class SpeakingRequestServiceTest extends TestCase {
 	public function testTheOverrideRegistersLateAndRecordsIt(): void {
 		$this->now = strtotime('2026-11-13T16:30:00+00:00');
 
-		$stored = $this->service->register(input: $this->input(), override: true);
+		$stored = $this->service->register(input: $this->input(), deadline: RegistrationDeadline::Waived);
 
 		self::assertTrue($stored['registeredAfterDeadline']);
 		self::assertSame('registered', $stored['lifecycle']);
 
 		$this->now = strtotime('2026-11-10T16:30:00+00:00');
-		self::assertArrayNotHasKey('registeredAfterDeadline', $this->service->register(input: $this->input(), override: true), 'an override in time is not late');
+		self::assertArrayNotHasKey('registeredAfterDeadline', $this->service->register(input: $this->input(), deadline: RegistrationDeadline::Waived), 'an override in time is not late');
 	}//end testTheOverrideRegistersLateAndRecordsIt()
 
 	/**
