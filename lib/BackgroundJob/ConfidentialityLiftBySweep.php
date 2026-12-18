@@ -278,18 +278,29 @@ class ConfidentialityLiftBySweep {
 
 		$next = null;
 		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]) as $meeting) {
-			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
+			$date = $this->dayOf(meeting: $meeting);
 			if ($this->takesItems(meeting: $meeting, body: $body, date: $date, window: $window) === false) {
 				continue;
 			}
 
-			if ($next === null || $date < substr((string)$next['scheduledDate'], 0, 10)) {
+			if ($next === null || $date < $this->dayOf(meeting: $next)) {
 				$next = $meeting;
 			}
 		}
 
 		return $next;
 	}//end nextMeeting()
+
+	/**
+	 * The meeting's scheduled day, `Y-m-d`, or an empty string.
+	 *
+	 * @param array<string, mixed> $meeting The meeting.
+	 *
+	 * @return string
+	 */
+	private function dayOf(array $meeting): string {
+		return substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
+	}//end dayOf()
 
 	/**
 	 * Whether the meeting belongs to the body, is still open and falls inside the window.
