@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+ * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * Who the value belongs to, where it is stored, and the value itself (null clears it).
  *
- * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+ * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
  */
 final class PreferenceWrite {
 
