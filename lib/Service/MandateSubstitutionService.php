@@ -94,6 +94,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-001-the-chair-or-secretary-swaps-a-member-for-a-substitute-during-a-meeting
 	 */
+	#[\Override]
 	public function seats(string $meetingId, string $userId): array {
 		$resolver = $this->resolver();
 		$participants = [];
@@ -137,6 +138,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-003-a-swap-is-refused-when-it-would-change-a-vote-in-progress-or-break-the-seat-plan
 	 */
+	#[\Override]
 	public function start(string $meetingId, string $outgoingId, string $incomingId, string $reason, string $userId): array {
 		$this->assertPresiding(meetingId: $meetingId, userId: $userId);
 		$this->assertNoOpenRound(meetingId: $meetingId);
@@ -227,6 +229,7 @@ class MandateSubstitutionService implements MandateSubstitutionServiceInterface 
 	 *
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-004-ending-a-substitution-returns-the-seat-to-the-member
 	 */
+	#[\Override]
 	public function end(string $meetingId, string $substitutionId, string $userId): array {
 		$this->assertPresiding(meetingId: $meetingId, userId: $userId);
 		$this->assertNoOpenRound(meetingId: $meetingId);

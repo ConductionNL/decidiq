@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * chair-role resolution returns an empty member set. The workflow specs assert
  * the observable consequence of this rather than pretending it resolves.
  */
+
 import type { Page } from '@playwright/test'
 
 import { randomInt } from 'node:crypto'
@@ -51,6 +52,51 @@ export interface SeedLedger {
 export const MOTION_SCHEMA = 'decision'
 
 /**
+ * The decision lifecycle's main line, in the order its declared edges walk it
+ * (`x-openregister-lifecycle` on the Decision schema).
+ */
+const DECISION_PATH = ['draft', 'proposed', 'deliberating', 'voting', 'decided']
+
+/**
+ * Defaults for required properties older seeds leave out, per schema slug.
+ */
+const REQUIRED_DEFAULTS: Record<string, Record<string, unknown>> = {
+	'governance-body': { domain: 'municipality' },
+	meeting: { meetingMode: 'in-person', meetingType: 'regular' },
+	decision: { text: 'Seeded by an end-to-end test.' },
+	'agenda-item': { itemType: 'informational', orderNumber: 1 },
+}
+
+/**
+ * Properties the register declares as `date-time` that older seeds give as a
+ * bare day (`2026-01-29`), per schema slug.
+ */
+const DATE_TIME_FIELDS: Record<string, string[]> = {
+	decision: ['decisionDate'],
+}
+
+/**
+ * The seed with every bare day in a date-time property read as midnight UTC.
+ *
+ * @param schema The schema slug.
+ * @param data   The seed.
+ * @return The seed, with those days widened.
+ */
+function widenDays(
+	schema: string,
+	data: Record<string, unknown>,
+): Record<string, unknown> {
+	const out = { ...data }
+	for (const field of DATE_TIME_FIELDS[schema] ?? []) {
+		const value = out[field]
+		if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+			out[field] = `${value}T00:00:00Z`
+		}
+	}
+	return out
+}
+
+/**
  * Schema slugs in safe teardown order (children before parents).
  *
  * ⚠️ A SCHEMA MISSING FROM THIS LIST LEAKS SILENTLY. `cleanupAll()` iterates
@@ -69,12 +115,18 @@ export const MOTION_SCHEMA = 'decision'
  * respectively) so the child rows delete first.
  */
 const TEARDOWN_ORDER = [
+	// A restriction points at its document, ground, decision and agenda item,
+	// so it goes before all of them; embargo and confidentiality specs leaked
+	// restrictions, grounds and documents until these three were listed.
+	'confidentiality-restriction',
+	'confidentiality-ground',
 	'governance-commitment',
 	'vote',
 	'voting-round',
 	'decision',
 	'minutes',
 	'agenda-item',
+	'digital-document',
 	'board-evaluation',
 	'consultation-reaction',
 	'budget-proposal',
@@ -123,14 +175,39 @@ export async function createObject(
 	data: Record<string, unknown>,
 ): Promise<any> {
 	const headers = await writeHeaders(page)
-	const resp = await page.request.post(`${OR}/${schema}`, { headers, data })
+	// A decision is born in `draft`: OpenRegister refuses a create naming any
+	// later lifecycle (422 lifecycle-invalid-initial). One asked for further
+	// along is created in draft and walked there along the declared edges, the
+	// way a person moves it.
+	// Required properties added to the register after many specs were written
+	// (decidesk_register.json): a body's `domain`, a meeting's `meetingMode`, a
+	// decision's `text`, an agenda item's `itemType` and `orderNumber`, a
+	// meeting's `meetingType`. Default them here so one schema change does not break
+	// every seed that predates it; a spec that sets them keeps its own value.
+	data = widenDays(schema, { ...(REQUIRED_DEFAULTS[schema] ?? {}), ...data })
+	const target = schema === MOTION_SCHEMA ? String(data.lifecycle ?? '') : ''
+	const walk = DECISION_PATH.slice(1, DECISION_PATH.indexOf(target) + 1)
+	const body = walk.length > 0 ? { ...data, lifecycle: 'draft' } : data
+	const resp = await page.request.post(`${OR}/${schema}`, { headers, data: body })
 	if (resp.status() >= 300) {
 		throw new Error(
 			`createObject(${schema}) failed ${resp.status()}: ${await resp.text()}`,
 		)
 	}
-	const obj = await resp.json()
+	let obj = await resp.json()
 	track(ledger, schema, objId(obj))
+	for (const lifecycle of walk) {
+		const moved = await page.request.patch(`${OR}/${schema}/${objId(obj)}`, {
+			headers,
+			data: { lifecycle },
+		})
+		if (moved.status() >= 300) {
+			throw new Error(
+				`createObject(${schema}) could not move to ${lifecycle}: ${moved.status()} ${await moved.text()}`,
+			)
+		}
+		obj = await moved.json()
+	}
 	return obj
 }
 

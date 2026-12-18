@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-007-view-audit-trail-for-stukken-under-geheimhouding
  */
+
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'

@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceRequestValidatorInterface;
+use OCA\Decidiq\Kernel\Contracts\NotificationPrefsValidatorInterface;
 use OCP\IRequest;
 
 /**
@@ -43,7 +43,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/user-settings/spec.md
  */
-class NotificationPreferenceRequestValidator implements NotificationPreferenceRequestValidatorInterface {
+class NotificationPreferenceRequestValidator implements NotificationPrefsValidatorInterface {
 	/**
 	 * Boolean notification toggles accepted by the endpoint.
 	 *
@@ -95,6 +95,7 @@ class NotificationPreferenceRequestValidator implements NotificationPreferenceRe
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function collect(array &$changes): ?string {
 		$this->collectToggles(changes: $changes);
 

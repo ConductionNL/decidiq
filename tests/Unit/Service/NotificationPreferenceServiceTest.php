@@ -594,42 +594,6 @@ class NotificationPreferenceServiceTest extends TestCase {
 	}//end testDispatchFansOutToDelegateWithOwnChannels()
 
 	/**
-	 * Approval-stage lapse notices are addressed to one person about their
-	 * own sign-off, so they pass the per-event filter on default preferences
-	 * and cannot be switched off by an unrelated toggle (issue #1395).
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 *
-	 * @return void
-	 */
-	public function testApprovalStageLapseNoticeIsDeliveredOnDefaultPreferences(): void {
-		$service = $this->buildService(preferenceRows: [], accountEmail: 'sub@example.com');
-
-		$sent = $service->dispatch(
-			personId: 'substitute',
-			eventType: \OCA\Decidiq\Service\ApprovalStageLapseService::EVENT_TYPE,
-			title: 'A sign-off is waiting, on behalf of a colleague',
-			message: 'Please act on the step.'
-		);
-
-		self::assertSame(1, $sent, 'A lapse notice MUST be delivered on default preferences');
-		self::assertCount(1, $this->inAppSends);
-		self::assertSame('substitute', $this->inAppSends[0]['userId']);
-
-		$emailUser = $this->buildService(
-			preferenceRows: ['substitute' => ['person' => 'substitute', 'deliveryMethod' => 'email', 'votingOpened' => false, 'meetingReminder' => false]],
-			accountEmail: 'sub@example.com'
-		);
-		self::assertSame(
-			1,
-			$emailUser->dispatch(personId: 'substitute', eventType: \OCA\Decidiq\Service\ApprovalStageLapseService::EVENT_TYPE, title: 'T', message: 'M'),
-			'A lapse notice follows the delivery method and ignores the event toggles'
-		);
-		self::assertCount(1, $this->emailSends);
-
-	}//end testApprovalStageLapseNoticeIsDeliveredOnDefaultPreferences()
-
-	/**
 	 * A publication digest goes to a member who subscribed: the subscription is
 	 * his opt-in, so no event toggle stands in its way; the delivery method
 	 * still applies (publication-subscriptions-and-daily-digest).

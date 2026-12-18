@@ -82,6 +82,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return array{url:string,identification:string,title:string} The stored case reference.
 	 */
+	#[\Override]
 	public function link(string $itemId, string $reference): array {
 		$reference = trim($reference);
 		if ($reference === '') {
@@ -115,6 +116,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return list<array{url:string,name:string,fetched:bool}>
 	 */
+	#[\Override]
 	public function listDocuments(string $itemId): array {
 		$case    = $this->caseOf(item: $this->item(itemId: $itemId));
 		$fetched = $this->fetchedUrls(itemId: $itemId);
@@ -140,6 +142,7 @@ class CaseDocumentService implements CaseDocumentServiceInterface {
 	 *
 	 * @return array<string,mixed> The exchange record.
 	 */
+	#[\Override]
 	public function fetch(string $itemId, array $urls, string $userId): array {
 		$item    = $this->item(itemId: $itemId);
 		$case    = $this->caseOf(item: $item);

@@ -105,6 +105,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function requireChairOrSecretary(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -130,6 +131,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function requireChair(?string $meetingId = null): ?JSONResponse {
 		return $this->requireRoles(
 			meetingId: $meetingId,
@@ -218,6 +220,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 *
 	 * @return string|null The meeting UUID or null if not found
 	 */
+	#[\Override]
 	public function resolveMeetingIdFromVotingRound(string $votingRoundId): ?string {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -227,7 +230,25 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 				return null;
 			}
 
-			return $this->meetingIdOfRound(objectService: $objectService, round: $round);
+			$meetingId = $this->meetingIdOfRound(objectService: $objectService, round: $round);
+			if ($meetingId !== null) {
+				return $meetingId;
+			}
+
+			// A stored round keeps the meeting it was opened in (the opener
+			// checked the subject lies in that meeting), but OpenRegister does
+			// not keep its `relations` list, so the subject chain above finds
+			// nothing and the chair fell to the global check (403).
+			$ownMeeting = ($round['meeting'] ?? null);
+			if (is_array($ownMeeting) === true) {
+				$ownMeeting = ($ownMeeting['id'] ?? ($ownMeeting['uuid'] ?? null));
+			}
+
+			if (is_string($ownMeeting) === true && $ownMeeting !== '') {
+				return $ownMeeting;
+			}
+
+			return null;
 		} catch (\Throwable) {
 			// Silently fall through to global check.
 			return null;
@@ -252,6 +273,7 @@ class VotingRoundGuard implements VotingRoundGuardInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
+	#[\Override]
 	public function requireSubjectInMeeting(array $params): ?JSONResponse {
 		if (($params['meetingId'] ?? '') === ''
 			|| ($params['motionId'] ?? '') === ''

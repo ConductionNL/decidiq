@@ -181,4 +181,19 @@ class RiskScoreEvaluatorTest extends TestCase {
 		self::assertSame(expected: ['amount', 'category', 'urgent'], actual: (new RiskScoreEvaluator())->readProperties(expression: $expression));
 		self::assertSame(expected: [], actual: (new RiskScoreEvaluator())->readProperties(expression: null));
 	}//end testThePropertiesTheExpressionReads()
+
+	/**
+	 * Malformed rules are skipped when reading properties, and a malformed band is refused by its number.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRulesAndBands(): void {
+		$evaluator = new RiskScoreEvaluator();
+
+		self::assertSame(expected: ['amount'], actual: $evaluator->readProperties(expression: ['rules' => ['not a rule', ['property' => ' amount '], ['property' => 'amount']]]));
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Risk band 2 needs a name and a numeric minimum.');
+		$evaluator->bandFor(bands: [['band' => 'low', 'min' => 0], 'not a band'], score: 1);
+	}//end testMalformedRulesAndBands()
 }//end class

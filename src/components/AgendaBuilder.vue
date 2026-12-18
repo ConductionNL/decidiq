@@ -134,7 +134,7 @@
 					</span>
 
 					<CnStatusBadge
-						:status="node.item.itemType"
+						:label="itemTypeLabel(node.item.itemType)"
 						:aria-label="
 							t('decidiq', 'Type: {type}', {
 								type: node.item.itemType,
@@ -165,9 +165,15 @@
 						v-if="(node.item.files || []).length > 0"
 						class="agenda-builder__item-attachments"
 						:aria-label="
-							n('decidiq', '{n} attachment', '{n} attachments', (node.item.files || []).length, {
-								n: (node.item.files || []).length,
-							})
+							n(
+								'decidiq',
+								'{n} attachment',
+								'{n} attachments',
+								(node.item.files || []).length,
+								{
+									n: (node.item.files || []).length,
+								},
+							)
 						">
 						📎 {{ (node.item.files || []).length }}
 					</span>
@@ -177,9 +183,15 @@
 						v-if="coiCount(node.item) > 0"
 						class="agenda-builder__item-coi"
 						:aria-label="
-							n('decidiq', '{n} conflict of interest declaration', '{n} conflict of interest declarations', coiCount(node.item), {
-								n: coiCount(node.item),
-							})
+							n(
+								'decidiq',
+								'{n} conflict of interest declaration',
+								'{n} conflict of interest declarations',
+								coiCount(node.item),
+								{
+									n: coiCount(node.item),
+								},
+							)
 						">
 						{{ t('decidiq', 'COI ({n})', { n: coiCount(node.item) }) }}
 					</span>
@@ -272,7 +284,7 @@
 						>
 
 						<CnStatusBadge
-							:status="child.itemType"
+							:label="itemTypeLabel(child.itemType)"
 							:aria-label="
 								t('decidiq', 'Type: {type}', {
 									type: child.itemType,
@@ -390,6 +402,7 @@ import {
 import { fetchRecurringAgendaItems } from '../services/recurringAgendaItems.js'
 import { useObjectStore } from '../store/store.js'
 import { saveOrThrow } from '../utils/saveOrThrow.js'
+import { itemTypeLabel } from '../utils/statusLabels.js'
 
 /**
  * @spec openspec/specs/agenda-management/spec.md
@@ -502,6 +515,7 @@ export default {
 	},
 
 	methods: {
+		itemTypeLabel,
 		// -----------------------------------------------------------------------
 		// Drag-and-drop helpers (top-level nodes; children follow their parent)
 		// -----------------------------------------------------------------------
@@ -658,6 +672,7 @@ export default {
 					estimatedDuration: payload.estimatedDuration,
 					parentItem: parent.id,
 					orderNumber: maxOrder + 1,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.$emit('item-updated', null)
@@ -799,6 +814,7 @@ export default {
 						estimatedDuration: src.estimatedDuration,
 						isRecurring: true,
 						orderNumber: order,
+						meeting: this.meetingId,
 						relations: { meeting: [{ id: this.meetingId }] },
 					})
 					order++
@@ -866,6 +882,7 @@ export default {
 					status: 'voorstel',
 					itemType: 'discussion',
 					orderNumber: 999,
+					meeting: this.meetingId,
 					relations: { meeting: [{ id: this.meetingId }] },
 				})
 				this.showProposeDialog = false

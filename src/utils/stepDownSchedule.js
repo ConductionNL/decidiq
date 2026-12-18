@@ -285,3 +285,40 @@ export function shortDate(value) {
 	const time = value ? new Date(value).getTime() : NaN
 	return Number.isNaN(time) ? '' : new Date(time).toLocaleDateString()
 }
+
+/**
+ * A picked date as its local ISO day (YYYY-MM-DD), '' when there is none.
+ *
+ * @param {?Date} value The picked date.
+ * @return {string} The day.
+ *
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ */
+export function isoDay(value) {
+	if (!(value instanceof Date) || Number.isNaN(value.getTime())) return ''
+	const pad = (n) => String(n).padStart(2, '0')
+	return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+}
+
+/**
+ * The query of a step-down schedule export (REQ-TOS-006): the window and the
+ * two picked dates as ISO days. Not valid without a publication date or with
+ * a depublication date before it.
+ *
+ * @param {string} window One of STEP_DOWN_WINDOWS.
+ * @param {?Date} publication The picked publication date.
+ * @param {?Date} depublication The picked depublication date, or null.
+ * @return {{params: object, valid: boolean}} The query.
+ *
+ * @spec openspec/specs/governance-bodies/spec.md#requirement-req-tos-006-the-step-down-schedule-exports-as-a-dated-document
+ */
+export function exportQuery(window, publication, depublication) {
+	const publicationDate = isoDay(publication)
+	const depublicationDate = isoDay(depublication)
+	const params = { window, publicationDate }
+	if (depublicationDate) params.depublicationDate = depublicationDate
+	const valid =
+		publicationDate !== ''
+		&& (depublicationDate === '' || depublicationDate >= publicationDate)
+	return { params, valid }
+}

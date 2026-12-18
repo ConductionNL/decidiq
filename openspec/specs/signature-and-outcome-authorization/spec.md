@@ -106,7 +106,7 @@ assembler; the guard MUST NOT turn a miss into a `403`.
 - **WHEN** the admin calls `GET /api/v1/decisions/{id}/outcome` for any Decision
 - **THEN** the outcome envelope is returned (`200 OK`)
 
-#### Scenario: A missing decision is still not found, not forbidden
+#### Scenario: A missing decision is still not found when reading its outcome
 - **GIVEN** a Decision UUID that does not exist
 - **WHEN** an authenticated user calls `GET /api/v1/decisions/{id}/outcome`
 - **THEN** the response is `404 Not Found`
@@ -152,7 +152,7 @@ WHERE data may go and never WHO may redirect it.
 - **WHEN** the admin calls `POST /api/v1/decisions/{id}/subscriptions` for any Decision
 - **THEN** the outcome callback URL is persisted (`200 OK`)
 
-#### Scenario: A missing decision is still not found, not forbidden
+#### Scenario: A missing decision is still not found when subscribing
 - **GIVEN** a Decision UUID that does not exist
 - **WHEN** an authenticated user calls `POST /api/v1/decisions/{id}/subscriptions`
 - **THEN** the response is `404 Not Found`

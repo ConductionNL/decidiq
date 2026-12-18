@@ -99,11 +99,12 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	private const MIN_HEARTBEAT_MINUTES = 15;
 
 	/**
-	 * The config vocabulary, identical to `dossiq.requestDecision`'s.
+	 * The config vocabulary: `dossiq.requestDecision`'s, plus `governanceBody`,
+	 * the body that decides (REQ-FRD-007).
 	 *
 	 * @var array<int, string>
 	 */
-	private const CONFIG_KEYS = ['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes'];
+	private const CONFIG_KEYS = ['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes', 'governanceBody'];
 
 	/**
 	 * Constructor.
@@ -128,6 +129,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -139,6 +141,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Request a decision');
 	}//end getDisplayName()
@@ -150,6 +153,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Ask Decidiq to decide about this item, and pause the flow until it has.');
 	}//end getDescription()
@@ -161,6 +165,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'gavel';
 	}//end getIcon()
@@ -174,6 +179,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -185,6 +191,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 	}//end configKeys()
@@ -200,6 +207,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-001-decidiq-contributes-a-request-decision-node
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['question'] ?? '')) === '') {
 			throw new UnexpectedValueException(
@@ -222,6 +230,7 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
+	#[\Override]
 	public function execute(FlowNodeCall $call): array {
 		$items   = $call->items;
 		$config  = $call->config;
@@ -506,7 +515,8 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 					'question' => $question,
 					'advisor' => trim((string)($config['advisor'] ?? '')),
 				],
-				actorId: $raisedBy
+				actorId: $raisedBy,
+				governanceBody: $this->governanceBodyFor(items: $items, config: $config)
 			);
 		} catch (Throwable $e) {
 			// NOT swallowed: softening a failed raise would let the run proceed
@@ -538,6 +548,55 @@ class DecidiqRequestDecisionNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			['subject' => $subject['subjectId'], 'node' => $resume->nodeId()]
 		);
 	}//end raise()
+
+	/**
+	 * The governance body that decides: the step's, else the object's own.
+	 *
+	 * The step's `governanceBody` wins, so a flow author names the deciding
+	 * body where the step is configured (dossiq: the body its case type
+	 * declares, decision 30 Nov 2026). Without it, an object that carries its
+	 * own `governanceBody` (an id, or the body expanded) names it. With
+	 * neither, '' is returned and the decision stays in the fail-closed
+	 * restricted domain, whose refusal names the missing body: no access is
+	 * widened by default.
+	 *
+	 * @param array $items The input items; the first carries the object
+	 * @param array $config The step configuration
+	 *
+	 * @return string The governance body id, or ''
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
+	 */
+	private function governanceBodyFor(array $items, array $config): string {
+		$configured = $this->bodyIdOf(value: ($config['governanceBody'] ?? ''));
+		if ($configured !== '') {
+			return $configured;
+		}
+
+		$first = ($items[0] ?? null);
+		if (is_array($first) === false) {
+			return '';
+		}
+
+		return $this->bodyIdOf(value: (((array)($first['json'] ?? []))['governanceBody'] ?? ''));
+	}//end governanceBodyFor()
+
+	/**
+	 * A governance body reference as its id, expanded or not.
+	 *
+	 * @param mixed $value An id, or the body expanded
+	 *
+	 * @return string The id, or '' when there is none
+	 *
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
+	 */
+	private function bodyIdOf(mixed $value): string {
+		if (is_array($value) === true) {
+			return $this->firstString(candidates: [($value['id'] ?? null), ($value['uuid'] ?? null)]);
+		}
+
+		return $this->firstString(candidates: [$value]);
+	}//end bodyIdOf()
 
 	/**
 	 * The reference that makes this step's decision its own.

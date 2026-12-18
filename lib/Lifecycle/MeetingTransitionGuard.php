@@ -50,6 +50,7 @@ class MeetingTransitionGuard implements MeetingTransitionGuardInterface {
 	 *
 	 * @return bool True when quorum is met or no quorum is required, false otherwise
 	 */
+	#[\Override]
 	public function isOpenAllowed(array $meeting): bool {
 		return ($meeting['quorumWith'] ?? false) === true;
 	}//end isOpenAllowed()

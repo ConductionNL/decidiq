@@ -155,6 +155,47 @@ class BoardBookDeliveryTest extends TestCase {
 	}//end testSharesStayPendingWhereUsersAcceptThemselves()
 
 	/**
+	 * An attendee without a display name is named by account, or as an attendee
+	 * when there is none; an owner that cannot be read falls back to the compiler.
+	 *
+	 * @return void
+	 */
+	public function testNamesFallBackAndAnUnreadableOwnerFallsBackToTheCompiler(): void {
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'j.jansen');
+		$share = $this->createMock(originalClassName: IShare::class);
+		$share->method('setNode')->willReturnSelf();
+		$share->method('setShareType')->willReturnSelf();
+		$share->method('setSharedWith')->willReturnSelf();
+		$share->method('setPermissions')->willReturnSelf();
+		$share->expects($this->once())->method('setSharedBy')->with('griffier')->willReturnSelf();
+		$shares = $this->createMock(originalClassName: IManager::class);
+		$shares->method('newShare')->willReturn($share);
+		$shares->expects($this->once())->method('createShare')->willReturn($share);
+		$file = $this->createMock(originalClassName: File::class);
+		$file->method('getOwner')->willThrowException(new RuntimeException('storage gone'));
+
+		$delivery = new BoardBookDelivery(
+			shares: $shares,
+			users: $users,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->config(askUsers: true)
+		);
+		$failures = $delivery->deliver(
+			file: $file,
+			participants: [
+				['displayName' => '  ', 'nextcloudUserId' => 'ghost'],
+				['nextcloudUserId' => ''],
+				['nextcloudUserId' => 'j.jansen'],
+				['nextcloudUserId' => 'j.jansen'],
+			],
+			sharedBy: 'griffier'
+		);
+
+		$this->assertSame(expected: ['ghost (no Nextcloud account)', 'attendee (no Nextcloud account)'], actual: $failures);
+	}//end testNamesFallBackAndAnUnreadableOwnerFallsBackToTheCompiler()
+
+	/**
 	 * The system config, with or without users accepting shares themselves.
 	 *
 	 * @param bool $askUsers The value of sharing.enable_share_accept.

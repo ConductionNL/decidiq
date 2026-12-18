@@ -7,20 +7,20 @@
     "schemas": {
       "Meeting": {
         "slug": "meeting",
-        "version": "1.14.0",
+        "version": "1.14.1",
         "configuration": {
           "calendarProvider": {
             "enabled": true,
             "dtstart": "scheduledDate",
             "dtend": "endDate",
-            "titleTemplate": "{title}",
+            "titleTemplate": "{{ title }}",
             "locationField": "location",
             "dates": {
               "scheduledDate": {
                 "kind": "appointment",
                 "endProperty": "endDate",
                 "durationMinutes": 120,
-                "summaryTemplate": "{title}"
+                "summaryTemplate": "{{ title }}"
               }
             }
           }

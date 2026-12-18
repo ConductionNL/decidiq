@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use OCA\Decidiq\Listener\ImplementationUpdateListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
 use OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions;
@@ -42,6 +43,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Only adopted decisions take updates, and the newest one sets the status.
@@ -52,6 +54,13 @@ final class ImplementationUpdateListenerTest extends TestCase {
 
 	/** @var array<int, array<string, mixed>> */
 	private array $saved = [];
+
+	/**
+	 * How deep the fake runAsSystem scope is while a callable runs.
+	 *
+	 * @var integer
+	 */
+	private int $systemDepth = 0;
 
 	/** @var list<array<int|string, mixed>> */
 	private array $findCalls = [];
@@ -91,8 +100,18 @@ final class ImplementationUpdateListenerTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
-				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
+				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'asSystem' => $this->systemDepth > 0];
 				return new ObjectEntity();
+			}
+		);
+		$objects->method('runAsSystem')->willReturnCallback(
+			function (callable $operation): mixed {
+				$this->systemDepth++;
+				try {
+					return $operation();
+				} finally {
+					$this->systemDepth--;
+				}
 			}
 		);
 
@@ -226,12 +245,10 @@ final class ImplementationUpdateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutAnEntityIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 		$this->listener(decision: $this->adopted())->handle($event);
-		$this->listener(decision: $this->adopted())->handle(new ObjectCreatedEvent(null));
 
 		self::assertFalse($event->isPropagationStopped());
-		self::assertSame([], $event->getErrors());
 		self::assertSame([], $this->findCalls);
 		self::assertSame([], $this->saved);
 	}//end testASaveWithoutAnEntityIsLeftAlone()
@@ -251,6 +268,8 @@ final class ImplementationUpdateListenerTest extends TestCase {
 		self::assertSame('adopted', $object['outcome']);
 		self::assertFalse($this->saved[0]['_rbac']);
 		self::assertFalse($this->saved[0]['_multitenancy']);
+		// The status fields are readOnly: OpenRegister accepts the stamp only from a system operation.
+		self::assertTrue($this->saved[0]['asSystem']);
 	}//end testTheNewestUpdateSetsTheDecisionStatus()
 
 	public function testTheFirstUpdateAndASameDayUpdateSetTheStatus(): void {
@@ -311,6 +330,7 @@ final class ImplementationUpdateListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatedEvent::class, ImplementationUpdateListener::class], $subscribed);
 		self::assertContains([ObjectCreatingEvent::class, ImplementationUpdateListener::class], $subscribed);

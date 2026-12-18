@@ -69,6 +69,7 @@ class ConfidentialityLiftByJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-confidentiality-term-and-lapse/tasks.md#task-3
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$result = $this->liftBy->sweep(today: new DateTimeImmutable('@' . $this->time->getTime()));

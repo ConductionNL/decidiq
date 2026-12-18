@@ -1,4 +1,4 @@
-/**
+/*!
  * Speaking request ACTION API client (inspreekrecht-plenair).
  *
  * Thin wrappers over decidiq's /api/speaking-requests/* and

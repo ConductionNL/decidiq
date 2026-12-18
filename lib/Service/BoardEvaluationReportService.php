@@ -75,6 +75,7 @@ class BoardEvaluationReportService implements BoardEvaluationReportServiceInterf
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
+	#[\Override]
 	public function generate(string $evaluationId): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));

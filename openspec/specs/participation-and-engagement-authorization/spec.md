@@ -27,7 +27,7 @@ session MUST be refused with `401`.
   carries a `submitter` / `submitterId` / `voterId` field naming `bob`
 - **THEN** the stored object records `alice`, taken from the session
 
-#### Scenario: Anonymous caller refused
+#### Scenario: Anonymous caller refused at intake
 
 - **GIVEN** no signed-in session
 - **WHEN** any of the three intake endpoints is called
@@ -91,7 +91,7 @@ another participant's data or an error that discloses one.
 - **WHEN** they call `GET /api/engagement?meeting=M` for a meeting with records
 - **THEN** an empty record list is returned
 
-#### Scenario: Anonymous caller refused
+#### Scenario: Anonymous caller refused the engagement list
 
 - **GIVEN** no signed-in session
 - **WHEN** `GET /api/engagement?meeting=M` is called

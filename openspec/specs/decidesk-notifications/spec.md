@@ -44,7 +44,6 @@ With no named lifecycle transition actions on the schemas, status-change rules M
 - **WHEN** the motionSubmitted rule is declared
 - **THEN** it uses `trigger.type: "created"`
 - **AND** the proposal's Caveats note the lifecycle-entered form is deferred
-- @e2e exclude configuration-only scenario: it declares `x-openregister-notifications` rules on schemas in `lib/Settings/decidesk_register.json` and has no page of its own. RegisterJsonTest::testNotificationTriggersUseCanonicalVocabulary pins every trigger in that file to OpenRegister's vocabulary, and gate-18 (notification-dialect) rejects the legacy dialect. Whether a rule actually fires is up to OpenRegister's notification engine, which no test in this repo drives.
 
 ### Requirement: REQ-ACN-001 Every notice decidiq sends can be shown
 
@@ -69,7 +68,6 @@ The app SHALL register a Nextcloud notifier that prepares every notification sen
 - GIVEN council member Aisha chose delivery in the app
 - WHEN a voting round opens on a motion she can vote on
 - THEN her bell shows the vote-opened notice
-@e2e exclude the in-app channel every dispatch() caller shares is proven by tests/Unit/Service/NotificationPreferenceServiceTest.php testInAppIsSentAsADecidiqNotification; the bell rendering by tests/e2e/agenda-change-notices.spec.ts
 
 ### Requirement: REQ-ACN-003 Agenda notices follow the member's delivery choice
 

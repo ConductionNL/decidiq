@@ -185,7 +185,8 @@ class MotionControllerBehaviourTest extends TestCase {
 	}//end withParams()
 
 	/**
-	 * A chair of the motion's meeting transitions it; the trimmed outcome is passed through.
+	 * A chair of the motion's meeting transitions it; the trimmed outcome is passed through,
+	 * and the authorised move is saved as the system actor (no OpenRegister RBAC).
 	 *
 	 * @return void
 	 */
@@ -195,7 +196,7 @@ class MotionControllerBehaviourTest extends TestCase {
 		$this->withParams(['newState' => 'decided', 'outcome' => '  adopted ']);
 		$this->motionService->expects($this->once())
 			->method('transitionLifecycle')
-			->with(objectId: 'm-1', objectType: 'motion', newState: 'decided', actorId: 'chair1', outcome: 'adopted');
+			->with(objectId: 'm-1', objectType: 'motion', newState: 'decided', actorId: 'system', outcome: 'adopted');
 
 		$response = $this->controller->transition('m-1');
 
@@ -215,7 +216,7 @@ class MotionControllerBehaviourTest extends TestCase {
 		$this->withParams(['newState' => 'deliberating', 'outcome' => '   ']);
 		$this->motionService->expects($this->once())
 			->method('transitionLifecycle')
-			->with(objectId: 'm-1', objectType: 'motion', newState: 'deliberating', actorId: 'chair1', outcome: null);
+			->with(objectId: 'm-1', objectType: 'motion', newState: 'deliberating', actorId: 'system', outcome: null);
 
 		$response = $this->controller->transition('m-1');
 
@@ -260,7 +261,7 @@ class MotionControllerBehaviourTest extends TestCase {
 			->willReturn(true);
 		$this->motionService->expects($this->once())
 			->method('transitionLifecycle')
-			->with(objectId: 'm-1', objectType: 'motion', newState: 'withdrawn', actorId: 'member1', outcome: null);
+			->with(objectId: 'm-1', objectType: 'motion', newState: 'withdrawn', actorId: 'system', outcome: null);
 
 		$response = $this->controller->transition('m-1');
 

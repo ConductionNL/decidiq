@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,8 +15,9 @@
  * whole programme keeps meeting.
  *
  * @e2e openspec/changes/configuration-surface/specs/configuration-surface/spec.md#requirement-every-configurable-type-has-a-surface
- * @e2e openspec/changes/configuration-surface/specs/configuration-surface/spec.md#requirement-the-configuration-surfaces-sit-in-the-settings-foldout
+ * @e2e configuration-surface::the-primary-menu-does-not-grow
  */
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL as BASE } from '../base-url.ts'
 

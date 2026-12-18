@@ -1,104 +1,148 @@
-# Parafering en wat stilte betekent
+# Parafering langs een route
 
 Doelgroep: beheerders die paraferingsroutes inrichten, en medewerkers die een
 stap in zo'n route moeten zetten.
 
-Een paraferingsroute is een rij stappen langs een besluit, een document of een
-zaak. Elke stap wijst iemand aan, en pas als die stap gezet is gaat de route
-verder. Deze pagina beschrijft twee dingen die daar sinds kort bij horen: een
-stap kan een regel aanwijzen in plaats van een persoon, en een stap kan zelf
-vastleggen wat het betekent als er niets gebeurt.
+Een paraferingsroute is een rij stappen langs een besluit, een agendapunt, een
+document of een zaak. Elke stap wijst iemand aan, en pas als die stap gezet is
+gaat de route verder.
 
-## 1. Een stap kan een regel aanwijzen
+Een route loopt op de flow-engine van OpenRegister. Versturen start één run met
+het onderwerp als onderwerp van die run, en elke stap is een taak in die run.
+De taak staat in de takenlijst van OpenRegister en in de parafeerkaart bij het
+onderwerp, en wie de taak afrondt, zet de stap.
 
-Een stap draagt een persoon of een regel, nooit allebei. De regels zijn:
+## 1. Een route versturen
 
-- `manager-of-subject-owner`: de leidinggevende van degene die het onderwerp
-  bezit.
-- `manager-of-actor`: de leidinggevende van de persoon die de stap noemt.
-- `substitute-of-actor`: de vervanger van die persoon.
+Een route kan op twee manieren ontstaan:
 
-De regel wordt pas opgelost op het moment dat de stap aan de beurt is, niet bij
-het starten van de route. Een route die in maart begint en in september bij stap
-drie aankomt, vraagt dus de leidinggevende van september. Stappen die al getekend
-zijn blijven staan zoals ze getekend zijn.
+- uit een sjabloon (`origin: template`): de stappen staan vast, en waar een stap
+  een keuze laat, noemt degene die verstuurt de goedkeurder;
+- uit genoemde mensen (`origin: adhoc`): één paraafstap per persoon, in de
+  volgorde waarin ze genoemd zijn.
 
-De uitkomst wordt op de stap zelf vastgelegd, samen met welke regel hem opleverde
-en wanneer. De route kan daarna nog steeds vertellen waarom juist deze persoon
-gevraagd is.
+Een onderwerp heeft één route tegelijk. Wie opnieuw verstuurt terwijl er nog een
+stap open staat, krijgt een melding die die stap noemt. Na afloop kan het
+onderwerp opnieuw verstuurd worden; de eerdere run en zijn uitkomsten blijven
+leesbaar.
 
-### Als de regel niemand oplevert
+## 2. Wie een stap zet
 
-Dan gaat de stap niet live en krijgt degene die de route start een foutmelding
-die de regel en het onderwerp noemt. Dat geldt ook als de regel twee mensen
-oplevert, en als de gevonden persoon geen account heeft op deze installatie.
+- Een stap voor een persoon is een taak voor die persoon.
+- Een stap voor een orgaan of een rol is een taak voor iedereen die dat orgaan of
+  die rol nu vervult; de eerste die de taak afrondt, zet de stap.
+- Is de persoon afwezig en heeft hij een vervanger opgegeven, dan mogen beiden de
+  stap zetten. Wie het eerst afrondt, sluit hem.
+- Wie in mandaat tekent, noemt de persoon voor wie hij tekent en het mandaat. Een
+  mandaat uit het mandaatregister moet van kracht zijn, binnen de geldigheid
+  vallen en deze gemandateerde noemen. De taak gaat dan naar de gemandateerde en
+  houdt vast voor wie en onder welk mandaat er getekend is.
 
-Er is met opzet geen terugval op de eigenaar van de route of op een beheerder.
-Een handtekening van iemand die de route nooit gevraagd heeft, is achteraf niet
-te onderscheiden van een echte.
+Iemand die de stap niet aanwijst, kan hem niet zetten, ook een beheerder niet.
 
-## 2. Wat stilte betekent
+## 3. Wat een stap kan
 
-Elke stap draagt `onSilence`, met vier mogelijke waarden.
+| Soort stap | Akkoord | Verder |
+| --- | --- | --- |
+| Advies (`advisory`) | `advised` (geadviseerd) | `rejected`, `returned` |
+| Paraaf (`endorsement`) | `endorsed` (geparafeerd) | `rejected`, `returned` |
+| Beslissend (`decisive`) | `approved` (akkoord) | `rejected`, `returned` |
 
-| Waarde | Wat er gebeurt als de termijn verloopt |
-| --- | --- |
-| `hold` | Niets. De stap blijft open en iemand moet hem alsnog zetten. Dit is de standaard. |
-| `approve` | De stap wordt afgerond als akkoord en de route gaat verder. |
-| `refuse` | De stap wordt afgerond als afgewezen en de route sluit. |
-| `escalate` | De stap gaat naar de leidinggevende van de aangewezen persoon, met een nieuwe termijn, eenmalig. |
+- Akkoord brengt de route naar de volgende stap.
+- Afwijzen sluit de route als afgewezen; er opent geen latere stap.
+- Terugsturen gaat naar een eerdere stap als die genoemd wordt, en anders terug
+  naar degene die verstuurde. De eerdere uitkomst blijft staan.
 
-`hold` is de standaard, en dat is wat elke bestaande route betekent. Er verandert
-dus niets aan routes die al lopen.
+Afwijzen en terugsturen vragen altijd een reden. Een advies vraagt de tekst van
+het advies.
 
-`approve` mag alleen een beheerder instellen. Stilte die goedkeurt is een
-handtekening die niemand gezet heeft, en of dat acceptabel is, is een keuze van
-de organisatie en niet van degene die toevallig een route zit te bewerken.
+Stappen met dezelfde volgorde lopen naast elkaar. De route gaat pas verder als ze
+allemaal akkoord zijn.
 
-Een stap zonder termijn verloopt nooit, wat er ook in `onSilence` staat. Een
-ontbrekende einddatum is geen verstreken einddatum.
+Wie de stap zet, hoeft het onderwerp zelf niet te mogen wijzigen: de run schrijft
+de stand van de route op het onderwerp.
 
-## 3. Wie wordt er gewaarschuwd, en wanneer
+### Ontvankelijkheid
 
-Een stap kan `askSubstituteAfter` dragen: een breukdeel van de termijn, tussen 0
-en 1. Staat er 0.5 en duurt de termijn tien dagen, dan wordt na vijf dagen ook de
-vervanger gevraagd. Beiden krijgen bericht, beiden mogen tekenen, en wie het
-eerst tekent sluit de stap. De oorspronkelijke persoon wordt dus niet vervangen,
-er komt iemand bij.
+Een stap van het soort intake vraagt een oordeel: `ontvankelijk` of
+`niet-ontvankelijk`, met een grond. Niet-ontvankelijk beëindigt de route bij de
+intake, en het oordeel komt op het onderwerp te staan.
 
-Is er geen vervanger te vinden, dan wordt dat op de stap vastgelegd en krijgt de
-oorspronkelijke persoon daar bericht van. De termijn en de betekenis van stilte
-blijven ongewijzigd. Geen vervanger hebben is een normale situatie en mag de
-route niet ophouden.
+### Een stap voor een commissie
 
-Verloopt de termijn en treedt er een beleid in werking, dan krijgt degene die
-zweeg bericht van wat zijn stilte betekend heeft. Bij `escalate` krijgt ook de
-leidinggevende bericht dat de stap nu van hem is.
-
-Alles gebeurt via een achtergrondtaak die elk uur draait. Die taak legt elke
-verandering vast als een actie op naam van het systeem, met de gehanteerde regel
-erbij, zodat later te lezen is waarom een stap bewoog terwijl niemand tekende.
-De taak is veilig om twee keer te draaien: een stap die al verlopen is wordt
-overgeslagen.
+Een commissiestap (`stepKind: committee`, met `committeeBody`) wacht niet op een
+persoon maar op een vergadering. Het onderwerp komt als agendapunt op de eerstvolgende
+gewone vergadering van de commissie die nog punten aanneemt. Is er nog geen
+vergadering gepland, dan probeert de route het opnieuw tot er een is. Neemt de
+commissie op dat agendapunt een besluit, dan zet aangenomen de stap op akkoord en
+verworpen op afgewezen.
 
 ## 4. Is dit onderwerp rond
 
 Een andere app die een zaak of een dossier wil sluiten, stelt decidiq één vraag:
 is alles wat moest tekenen, getekend. Het antwoord is ja of nee, en bij nee noemt
-het de route, de stap en de persoon waarop gewacht wordt.
+het de route, de stap en de persoon of de commissie waarop gewacht wordt.
 
 ```
 GET /apps/decidiq/api/approval-routes/clearance?subject=<uuid>&subjectSchema=<slug>
 ```
 
-Een route draagt `required`, standaard `true`. Een route die op `false` staat
+Een route draagt `required`, standaard `true`. Een route die op `false` staat,
 blokkeert nooit. Een route waarvan niets bekend is, blokkeert wel: een route die
-iemand de moeite waard vond om te starten is een route waarop iemand wacht.
+iemand de moeite waard vond om te starten, is een route waarop iemand wacht.
 
 Een app die decidiq niet kan bereiken, behandelt het onderwerp als niet rond. Het
-ontbreken van een besluitmotor is geen goedkeuring.
+ontbreken van een antwoord is geen goedkeuring.
 
-Hetzelfde antwoord reist mee op `ApprovalRouteConcludedEvent`, zodat een app die
-de uitkomst overneemt er niet apart om hoeft te vragen. Een leeg antwoord op dat
-event betekent dat er geen antwoord meegereisd is, niet dat het onderwerp rond
-is.
+De stappen zelf, open en afgerond, met de taak die bij een open stap hoort:
+
+```
+GET /apps/decidiq/api/approval-routes/steps?subject=<uuid>&subjectSchema=<slug>
+```
+
+## 5. Het einde van een route
+
+Als de run eindigt, meldt decidiq dat één keer met `ApprovalRouteConcludedEvent`
+aan de app die de route aanvroeg, met de uitkomst (`approved`, `rejected`,
+`returned` of `ended-at-intake`), wie de laatste stap zette, het verloop van de
+stappen en het antwoord op de vraag of het onderwerp rond is. Dat gebeurt
+hetzelfde, of de laatste stap nu in de takenlijst, in de parafeerkaart of door de
+aanvragende app gezet is.
+
+## 6. Routes van voor de flow-engine
+
+Tot 7 december 2026 liepen routes op een eigen motor in decidiq, met stappen als
+`decision-stage`-rijen. Die motor bestaat niet meer. De rijen blijven leesbaar als
+geschiedenis. Een onderwerp dat halverwege zo'n route stond, beweegt niet meer
+vanzelf: verstuur het opnieuw, en de nieuwe run neemt het over. Tot dat gebeurt,
+houdt een open oude stap het onderwerp nog vast bij de vraag of het rond is.
+
+---
+
+# Approval routes (English)
+
+An approval route is a series of steps along a decision, an agenda item, a
+document or a case. It runs on OpenRegister's flow engine: sending it starts one
+run on the subject, and every step is a task of that run, shown in OpenRegister's
+task list and in the approval card on the subject.
+
+- **Sending**: from a template, or from named people (one endorsement step each).
+  One open route per subject; a subject can be sent again once its route ended.
+- **Who acts**: the person a step names; for a body or role, whoever holds it now;
+  an absent person's substitute; a delegate signing under an effective mandate
+  for the named person. Nobody else, an administrator included.
+- **Verbs**: an advisory step completes with `advised`, an endorsement with
+  `endorsed`, a decisive step with `approved`; every step can be `rejected` or
+  `returned` (to an earlier step, or to the sender), always with a reason. Steps
+  sharing an order run side by side and all must agree.
+- **Intake**: `ontvankelijk` or `niet-ontvankelijk` with a ground; the latter ends
+  the route at intake.
+- **Committee step**: the subject goes on the committee's next regular meeting;
+  the committee's decision there (adopted or rejected) settles the step.
+- **Clearance**: `GET /apps/decidiq/api/approval-routes/clearance` answers whether
+  every required route has concluded and, if not, what it waits on;
+  `GET /apps/decidiq/api/approval-routes/steps` lists the steps.
+- **Conclusion**: `ApprovalRouteConcludedEvent` is raised once when the run ends.
+- **Older routes**: the stage engine that ran routes before 7 December 2026 is
+  gone. Its `decision-stage` rows stay readable as history; a subject half-way on
+  it is sent again to continue.

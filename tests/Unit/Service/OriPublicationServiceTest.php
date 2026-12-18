@@ -115,6 +115,10 @@ class OriPublicationServiceTest extends TestCase {
 
 		$store = $this->createMock(ObjectServiceInterface::class);
 		$store->method('find')->willReturnCallback(function (string|int $id): ?ObjectEntity {
+			if ($id === 'unreadable') {
+				throw new RuntimeException('store down');
+			}
+
 			if (isset($this->rounds[$id]) === false) {
 				return null;
 			}
@@ -215,14 +219,15 @@ class OriPublicationServiceTest extends TestCase {
 		$this->rounds['r-3'] = [];
 
 		$this->service([])->publish('r-3');
-		foreach (['http://ori.example.org', 'https://', 'https://127.0.0.1/x', 'https://10.1.2.3/x'] as $endpoint) {
+		foreach (['http://ori.example.org', 'https://', 'https:?no-host', 'https://127.0.0.1/x', 'https://10.1.2.3/x'] as $endpoint) {
 			$this->service(['ori_endpoint' => $endpoint])->publish('r-3');
 		}
 
 		self::assertSame([], $this->posts);
 		self::assertSame([], $this->saved);
-		self::assertCount(4, $this->logged);
+		self::assertCount(5, $this->logged);
 		self::assertSame("warning Decidiq ORI: endpoint 'http://ori.example.org' failed safety validation — publication skipped", $this->logged[0]);
+		self::assertSame("warning Decidiq ORI: endpoint 'https:?no-host' failed safety validation — publication skipped", $this->logged[2]);
 	}//end testNothingIsSentToAMissingOrRefusedEndpoint()
 
 	/**
@@ -304,5 +309,25 @@ class OriPublicationServiceTest extends TestCase {
 		self::assertSame('published', $service->getPublicationStatus('done'));
 		self::assertSame('pending', $service->getPublicationStatus('waiting'));
 		self::assertSame('pending', $service->getPublicationStatus('gone'));
+		self::assertSame('pending', $service->getPublicationStatus('unreadable'));
 	}//end testThePublicationStatus()
+
+	/**
+	 * A round that cannot be encoded as JSON is logged, rethrown and not posted.
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodableRoundIsNotPosted(): void {
+		$this->rounds['r-bad'] = ['result' => "\xB1\x31"];
+
+		try {
+			$this->service(['ori_endpoint' => 'https://ori.example.org'])->publish('r-bad');
+			self::fail('An unencodable round was published.');
+		} catch (RuntimeException $e) {
+			self::assertStringStartsWith('JSON encoding of ORI payload failed: ', $e->getMessage());
+		}
+
+		self::assertSame([], $this->posts);
+		self::assertSame([], $this->saved);
+	}//end testAnUnencodableRoundIsNotPosted()
 }//end class

@@ -78,9 +78,11 @@
 				</fieldset>
 				<p v-if="suggestions.ignored.length" class="member-turnover__note">
 					{{
-						t(
+						n(
 							'decidiq',
+							'{count} row without an email was left out.',
 							'{count} rows without an email were left out.',
+							suggestions.ignored.length,
 							{ count: suggestions.ignored.length },
 						)
 					}}
@@ -119,9 +121,15 @@
 				data-testid="member-turnover-confirm"
 				@click="confirm">
 				{{
-					t('decidiq', 'Create {count} onboardings and offboardings', {
-						count: selectedCount,
-					})
+					n(
+						'decidiq',
+						'Create {count} onboarding or offboarding',
+						'Create {count} onboardings and offboardings',
+						selectedCount,
+						{
+							count: selectedCount,
+						},
+					)
 				}}
 			</NcButton>
 			<NcButton data-testid="member-turnover-cancel" @click="$emit('close')">
@@ -146,6 +154,7 @@ import {
 	postTurnover,
 	rosterRows,
 	selectAll,
+	turnoverSummary,
 } from '../utils/rosterTurnover.js'
 
 export default {
@@ -277,15 +286,11 @@ export default {
 						endDate: this.endDate,
 					}),
 				)
-				this.doneMessage = this.t(
-					'decidiq',
-					'{onboardings} onboardings and {offboardings} offboardings created; {rejected} no longer applied.',
-					{
-						onboardings: result.onboardings.length,
-						offboardings: result.offboardings.length,
-						rejected: result.rejected.length,
-					},
-				)
+				this.doneMessage = turnoverSummary({
+					onboardings: result.onboardings.length,
+					offboardings: result.offboardings.length,
+					rejected: result.rejected.length,
+				})
 				this.suggestions = null
 				this.selection = { joining: [], leaving: [] }
 				this.$emit('confirmed', result)

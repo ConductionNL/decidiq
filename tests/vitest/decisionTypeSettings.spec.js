@@ -1,10 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The decision type vocabulary as the admin settings page edits it.
  *
- * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ * @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
  */
 
 import axios from '@nextcloud/axios'

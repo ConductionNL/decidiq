@@ -109,6 +109,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
+	#[\Override]
 	public function resolveResponder(string $evaluationId, string $nextcloudUid): ?string {
 		if ($evaluationId === '' || $nextcloudUid === '') {
 			return null;
@@ -162,6 +163,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-003-responses-are-anonymous-and-untraceable-to-the-member
 	 */
+	#[\Override]
 	public function submitResponse(string $evaluationId, string $participantId, array $answers): array {
 		$missing = $this->missingInput(input: ['evaluationId' => $evaluationId, 'participantId' => $participantId, 'answers' => $answers]);
 		if ($missing !== null) {

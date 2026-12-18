@@ -368,9 +368,11 @@ export default {
 							language: 'nl',
 						},
 					)
-					this.message = this.t(
+					this.message = this.n(
 						'decidiq',
+						'Subtitles made with {count} line in {path}. Check them before you release them.',
 						'Subtitles made with {count} lines in {path}. Check them before you release them.',
+						response.data.cues,
 						{ count: response.data.cues, path: response.data.filePath },
 					)
 				} else {

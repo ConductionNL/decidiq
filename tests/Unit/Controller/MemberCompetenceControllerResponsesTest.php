@@ -196,4 +196,22 @@ class MemberCompetenceControllerResponsesTest extends TestCase {
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertSame(['message' => 'The competence could not be saved.'], $response->getData());
 	}//end testAnUnexpectedFailureIs500AndLogged()
+
+	/**
+	 * An unknown OpenRegister object is left to the middleware, not logged as a failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectIsLeftToTheMiddleware(): void {
+		$missing = new \OCP\AppFramework\Db\DoesNotExistException('no such object');
+		$this->competences->method('confirm')->willThrowException($missing);
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			$this->controller()->confirm('gone');
+			$this->fail('The controller answered instead of rethrowing');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			$this->assertSame($missing, $e);
+		}
+	}//end testAnUnknownObjectIsLeftToTheMiddleware()
 }//end class

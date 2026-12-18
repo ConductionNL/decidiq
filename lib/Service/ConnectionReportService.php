@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ConnectionReportServiceInterface;
+use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Container\ContainerInterface;
@@ -64,7 +65,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	public const REPORTED_KEYS = ['eidas', 'translation'];
+	public const REPORTED_KEYS = ['eidas', 'translation', 'talk'];
 
 	/**
 	 * App-config keys per connection whose save asks integriq to resolve that
@@ -102,6 +103,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-002-decidiq-reports-which-signing-and-translation-services-answer
 	 */
+	#[\Override]
 	public function reportBindings(): void {
 		$eventClass = $this->resolveEventClass(eventClass: self::STATUS_EVENT);
 		if ($eventClass === null) {
@@ -111,6 +113,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 		$observations = [
 			'eidas' => $this->observeSigning(),
 			'translation' => $this->observeTranslation(),
+			'talk' => $this->observeTalk(),
 		];
 
 		foreach ($observations as $key => [$status, $message]) {
@@ -139,6 +142,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-req-adm-conn-001-decidiq-declares-its-outside-connections-in-one-static-file
 	 */
+	#[\Override]
 	public function refreshFromSave(array $saved): void {
 		$eventClass = $this->resolveEventClass(eventClass: self::REFRESH_EVENT);
 		if ($eventClass === null) {
@@ -218,6 +222,29 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 			'No Nextcloud translation provider is installed, so queued translations fail. Install a translation provider app to translate minutes.',
 		];
 	}//end observeTranslation()
+
+	/**
+	 * Whether Nextcloud Talk is there for the video call of digital and
+	 * hybrid meetings, as a status and a message. Without it the meeting page
+	 * offers no video call (REQ-TALK-001), and this row tells the admin why.
+	 *
+	 * @return array{0: string, 1: string} The status and the message.
+	 *
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-001
+	 */
+	public function observeTalk(): array {
+		try {
+			$enabled = $this->container->get(IAppManager::class)->isEnabledForAnyone('spreed');
+		} catch (Throwable $e) {
+			return ['error', 'Decidiq could not check the Talk app: ' . $e->getMessage()];
+		}
+
+		if ($enabled === true) {
+			return ['configured', 'Nextcloud Talk is enabled: digital and hybrid meetings have a video call.'];
+		}
+
+		return ['unconfigured', 'Nextcloud Talk is not enabled, so digital and hybrid meetings have no video call. Enable the Talk app to offer one.'];
+	}//end observeTalk()
 
 	/**
 	 * The event class to instantiate, or null when integriq does not ship it.

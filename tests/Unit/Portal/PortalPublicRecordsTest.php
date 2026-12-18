@@ -571,4 +571,38 @@ final class PortalPublicRecordsTest extends TestCase {
 
 		return $entity;
 	}//end entity()
+
+	/**
+	 * A member whose office has ended keeps her record but loses the subtitle
+	 * that names a current office.
+	 *
+	 * @return void
+	 */
+	public function testAFormerMemberHasNoSubtitle(): void {
+		$this->store['membership']['m-marie']['endDate'] = '2024-01-01T00:00:00Z';
+		$this->store['membership']['m-marie']['startDate'] = '2022-03-16T00:00:00Z';
+		$provider = $this->provider();
+
+		$members = $provider->publicMembers();
+		$record  = $provider->publicVotingRecord('marie');
+
+		self::assertSame(expected: [['id' => 'marie', 'title' => 'Marie Janssen']], actual: $members);
+		self::assertIsArray(actual: $record);
+		self::assertArrayNotHasKey(key: 'subtitle', array: $record);
+		self::assertSame(expected: 'Marie Janssen', actual: $record['title']);
+	}//end testAFormerMemberHasNoSubtitle()
+
+	/**
+	 * A round closed at a moment that cannot be read shows the raw value as its date.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCloseDateIsShownRaw(): void {
+		$this->store['voting-round']['r-open']['closedAt'] = 'kort na sluiting';
+
+		$record = $this->provider()->publicVotingRecord('marie');
+
+		self::assertIsArray(actual: $record);
+		self::assertSame(expected: ['kort na sluiting'], actual: array_column($record['rows'], 'date'));
+	}//end testAnUnreadableCloseDateIsShownRaw()
 }//end class

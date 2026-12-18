@@ -381,6 +381,24 @@ class BoardEvaluationReportServiceTest extends TestCase {
 	}//end testMissingSummaryAndBodyUseFallbacks()
 
 	/**
+	 * An evaluation with no summary at all reads like one with an unreadable summary.
+	 *
+	 * @return void
+	 */
+	public function testAnEvaluationWithoutASummaryHasNoScores(): void {
+		$this->seed(['id' => 'eval-1', 'cycleLabel' => 'Q2/2026', 'respondedCount' => 0, 'invitedMemberCount' => 4]);
+		$this->filinqPdf->method('fromHtml')->willReturn(null);
+
+		$this->service()->generate('eval-1');
+
+		$this->assertSame(
+			"# Board evaluation report — Governance body (Q2/2026)\n\nRespondents: 0 of 4 invited.\n\n"
+			. '_No score summary has been materialised yet — close the cycle to generate scores._',
+			$this->written['Board evaluation Q2-2026.md']
+		);
+	}//end testAnEvaluationWithoutASummaryHasNoScores()
+
+	/**
 	 * The body id is read from the relations block and an array reference is unwrapped.
 	 *
 	 * @return void

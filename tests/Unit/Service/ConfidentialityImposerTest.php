@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +71,27 @@ class ConfidentialityImposerTest extends TestCase {
 	private array $hiddenFromCaller = [];
 
 	/**
+	 * Ids whose read as the caller throws.
+	 *
+	 * @var list<string>
+	 */
+	private array $throwingForCaller = [];
+
+	/**
+	 * Ids the system read reports as not existing by throwing DoesNotExistException.
+	 *
+	 * @var list<string>
+	 */
+	private array $unknownToSystem = [];
+
+	/**
+	 * Ids the system read no longer finds.
+	 *
+	 * @var list<string>
+	 */
+	private array $hiddenFromSystem = [];
+
+	/**
 	 * Schemas whose save throws.
 	 *
 	 * @var list<string>
@@ -110,6 +132,18 @@ class ConfidentialityImposerTest extends TestCase {
 				$this->reads[] = [$schema, (string)$id, $_rbac];
 				if ($_rbac === true && in_array((string)$id, $this->hiddenFromCaller, true) === true) {
 					return null;
+				}
+
+				if ($_rbac === true && in_array((string)$id, $this->throwingForCaller, true) === true) {
+					throw new RuntimeException('not allowed');
+				}
+
+				if ($_rbac === false && in_array((string)$id, $this->hiddenFromSystem, true) === true) {
+					return null;
+				}
+
+				if ($_rbac === false && in_array((string)$id, $this->unknownToSystem, true) === true) {
+					throw new DoesNotExistException('Object not found');
 				}
 
 				$row = ($this->objects[$schema][(string)$id] ?? null);
@@ -352,6 +386,22 @@ class ConfidentialityImposerTest extends TestCase {
 	}//end testAGroundIsRequiredAndMustBeInUse()
 
 	/**
+	 * A ground OpenRegister does not know (find() throws) is a 422, not a 404
+	 * (cov-newman-n1: 'Impose on an unknown ground' answered 404).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-002-configurable-ground-list-with-dual-gemeentewet-article-labels
+	 */
+	public function testAGroundOpenRegisterDoesNotKnowIs422(): void {
+		$this->unknownToSystem = ['00000000-0000-4000-8000-000000000000'];
+		$imposer = $this->imposer();
+
+		$this->assertSame(422, self::refusal(fn () => $imposer->impose(userId: 'griffier', params: self::params(['ground' => '00000000-0000-4000-8000-000000000000']))));
+		$this->assertSame([], $this->saves);
+	}//end testAGroundOpenRegisterDoesNotKnowIs422()
+
+	/**
 	 * A target the caller cannot read, or that does not exist, answers 404.
 	 *
 	 * @return void
@@ -381,4 +431,31 @@ class ConfidentialityImposerTest extends TestCase {
 		$this->assertSame(400, self::refusal(static fn () => ConfidentialityImposer::request(params: self::params(['imposedByBody' => ['x']]))));
 		$this->assertSame('doc-1', ConfidentialityImposer::request(params: self::params(['target' => ' doc-1 ']))['target']);
 	}//end testTheRequestIsValidated()
+
+	/**
+	 * A target whose read as the caller throws answers 404 too.
+	 *
+	 * @return void
+	 */
+	public function testATargetWhoseReadThrowsIsNotFound(): void {
+		$this->throwingForCaller = ['item-1'];
+
+		$this->assertSame(404, self::refusal(fn () => $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'item', 'target' => 'item-1']))));
+		$this->assertSame([], $this->saves);
+	}//end testATargetWhoseReadThrowsIsNotFound()
+
+	/**
+	 * A target gone by the time it is closed is reported as not updated; the restriction stays.
+	 *
+	 * @return void
+	 */
+	public function testATargetGoneBeforeClosingIsNotUpdated(): void {
+		$this->hiddenFromSystem = ['item-1'];
+
+		$result = $this->imposer()->impose(userId: 'griffier', params: self::params(['scope' => 'item', 'target' => 'item-1']));
+
+		$this->assertSame('not-updated', $result['classifier']);
+		$this->assertSame('imposed', $result['restriction']['lifecycle']);
+		$this->assertCount(1, $this->saves);
+	}//end testATargetGoneBeforeClosingIsNotUpdated()
 }//end class

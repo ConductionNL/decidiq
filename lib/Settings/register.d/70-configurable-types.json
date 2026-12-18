@@ -2,7 +2,7 @@
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V.",
-    "description": "Register fragment for the configurable-types-domain-model change (ADR-037). Introduces the TYPE layer: MeetingType, AgendaItemType, PositionType, PositionHold and GovernanceBodyComposition, plus additive `type` references on Meeting, AgendaItem and Decision and the competence fields on DecisionTemplate. See openspec/changes/configurable-types-domain-model/design.md for why an enum was the wrong escape hatch and what is retired as a consequence."
+    "description": "Register fragment for the configurable-types-domain-model change (ADR-037). Introduces the TYPE layer: MeetingType, AgendaItemType, PositionType, PositionHold and GovernanceBodyComposition, plus additive `type` references on Meeting, AgendaItem and Decision and the competence fields on DecisionTemplate. See openspec/changes/archive/2026-12-10-configurable-types-domain-model/design.md for why an enum was the wrong escape hatch and what is retired as a consequence."
   },
   "x-openregister": {
     "_seedDataNote": "Seed objects MOVED to lib/Settings/profiles/*.json (OpenSpec change seed-profiles). A register.d fragment declares SCHEMAS ONLY, so installing this app plants zero objects. The examples that used to live here are now part of an example set an operator picks in the first-time setup wizard, which is the only thing that imports them."

@@ -250,4 +250,119 @@ class WrittenRoundCloserTest extends TestCase {
 		$this->assertSame('rejected', $round['result']);
 		$this->assertSame('proposed', $world->rows['decision']['d-1']['lifecycle']);
 	}//end testADecisionWriteFailureIsLoggedNotThrown()
+
+	/**
+	 * Of two answers from one membership the later one counts, whatever order they are read in.
+	 *
+	 * @return void
+	 */
+	public function testAnOlderAnswerReadLaterDoesNotReplaceANewerOne(): void {
+		$this->world->put('vote', ['id' => 'v-m-1-older', 'votingRound' => 'r-1', 'membership' => 'm-1', 'value' => 'against', 'castAt' => '2026-03-08T09:00:00+00:00']);
+
+		$answers = $this->closer()->answersOf(roundId: 'r-1');
+
+		$this->assertSame(['value' => 'for', 'castAt' => '2026-03-09T11:30:00+00:00'], $answers['m-1']);
+	}//end testAnOlderAnswerReadLaterDoesNotReplaceANewerOne()
+
+	/**
+	 * At the deadline a round whose outcome was already settled closes with that reason.
+	 *
+	 * @return void
+	 */
+	public function testTheDeadlineKeepsTheComputedCloseReason(): void {
+		$this->vote(membership: 'm-3', value: 'for', at: '2026-03-11T10:12:00+00:00');
+
+		$this->assertTrue($this->closer()->closeAtDeadline(round: $this->round(), now: new DateTimeImmutable('2026-03-14T00:00:00Z')));
+
+		$this->assertSame('all-answered', $this->world->rows['voting-round']['r-1']['closedReason']);
+	}//end testTheDeadlineKeepsTheComputedCloseReason()
+
+	/**
+	 * A missing, empty or unreadable deadline never closes the round.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeadlineNeverCloses(): void {
+		$closer = $this->closer();
+		$now    = new DateTimeImmutable('2030-01-01T00:00:00Z');
+
+		foreach ([null, '', '   ', 'not a date', 20260313] as $deadline) {
+			$this->assertFalse($closer->closeAtDeadline(round: array_merge($this->round(), ['votingDeadline' => $deadline]), now: $now));
+		}
+
+		$this->assertSame([], $this->world->saves);
+	}//end testAnUnreadableDeadlineNeverCloses()
+
+	/**
+	 * A round without a decision or stage, or with ones that no longer exist,
+	 * closes and writes only itself, without logging a failure.
+	 *
+	 * @return void
+	 */
+	public function testARoundWithoutDecisionOrStageWritesOnlyItself(): void {
+		$this->vote(membership: 'm-3', value: 'for', at: '2026-03-11T10:12:00+00:00');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$round = array_merge($this->round(), ['decision' => null, 'decisionStage' => '']);
+		$this->assertSame('adopted', $this->closer(logger: $logger)->settle(round: $round)['result']);
+		$this->assertSame(['voting-round'], array_values(array_unique(array_column($this->world->saves, 0))));
+
+		$this->world->rows['voting-round']['r-1']['closedAt'] = null;
+		$round = array_merge($this->round(), ['decision' => 'd-gone', 'decisionStage' => 'stage-gone']);
+		$this->closer(logger: $logger)->settle(round: $round);
+		$this->assertSame(['voting-round'], array_values(array_unique(array_column($this->world->saves, 0))));
+		$this->assertSame('proposed', $this->world->rows['decision']['d-1']['lifecycle']);
+		$this->assertSame('active', $this->world->rows['decision-stage']['stage-1']['status']);
+	}//end testARoundWithoutDecisionOrStageWritesOnlyItself()
+
+	/**
+	 * Answers without a time adopt the decision without a decision date.
+	 *
+	 * @return void
+	 */
+	public function testAnswersWithoutTimeGiveNoDecisionDate(): void {
+		$this->world->rows['vote'] = [];
+		foreach (['m-1', 'm-2', 'm-3'] as $membership) {
+			$this->vote(membership: $membership, value: 'for', at: '');
+		}
+
+		$this->assertSame('adopted', $this->closer()->settle(round: $this->round())['result']);
+		$this->assertSame('adopted', $this->world->rows['decision']['d-1']['outcome']);
+		$this->assertArrayNotHasKey('decisionDate', $this->world->rows['decision']['d-1']);
+	}//end testAnswersWithoutTimeGiveNoDecisionDate()
+
+	/**
+	 * A stage that cannot be read leaves the round closed and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAStageReadFailureIsLoggedNotThrown(): void {
+		$this->vote(membership: 'm-3', value: 'for', at: '2026-03-11T10:12:00+00:00');
+		$objects = $this->world->objectService();
+		$failing = $this->getMockBuilder(\OCA\OpenRegister\Contract\ObjectServiceInterface::class)->getMock();
+		$failing->method('find')->willReturnCallback(
+			static function (int|string $id, ?ObjectFindOptions $options = null) use ($objects) {
+				if ($options?->schema === 'decision-stage') {
+					throw new \RuntimeException('register offline');
+				}
+
+				return $objects->find(id: $id, options: new ObjectFindOptions(register: $options?->register, schema: $options?->schema));
+			}
+		);
+		$failing->method('findAll')->willReturnCallback(static fn (array $config=[]): array => $objects->findAll(config: $config));
+		$failing->method('saveObject')->willReturnCallback(static fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $objects->saveObject(object: $object, options: new ObjectSaveOptions(target: new ObjectFindTarget(register: ($options->target->register), schema: ($options->target->schema)))));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Decidiq: written round closed but the decision stage could not be decided',
+			['votingRoundId' => 'r-1', 'stageId' => 'stage-1', 'error' => 'register offline']
+		);
+
+		$closer = new WrittenRoundCloser(store: new WrittenRoundStore(objectService: $failing), calculator: new VotingResultCalculator(), logger: $logger);
+		$round  = $closer->settle(round: $this->round());
+
+		$this->assertSame('adopted', $round['result']);
+		$this->assertSame('decided', $this->world->rows['decision']['d-1']['lifecycle']);
+		$this->assertSame('active', $this->world->rows['decision-stage']['stage-1']['status']);
+	}//end testAStageReadFailureIsLoggedNotThrown()
 }//end class

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * base; mounts once the stores are loaded, also when they fail; and sends
  * a user on `/` to the default view they chose.
  */
+
 import nodeModule from 'node:module'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

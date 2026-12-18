@@ -49,6 +49,7 @@ The system SHALL allow authorized users to remove an attendee from a meeting. Th
 - **WHEN** the user removes attendee "J. van den Berg"
 - **THEN** the VEVENT ATTENDEE list contains 38 entries
 - **AND** the audit trail records the removal
+- **AND** the meeting's participants list no longer shows them; Remove from meeting is offered for a person linked to the meeting from outside its body (a guest), not for a member of the body, whom the list always shows
 
 ### Requirement: REQ-MAT-004 — Track attendance status
 
@@ -66,11 +67,13 @@ The system SHALL allow tracking of attendance status for each meeting attendee. 
 - **GIVEN** a meeting is in "opened" state with attendee "M. Jansen"
 - **WHEN** the chair marks M. Jansen as present
 - **THEN** the ATTENDEE PARTSTAT is updated to ACCEPTED
+- **AND** the meeting's participants list shows M. Jansen as Present
 
 #### Scenario: REQ-MAT-004-S2 — Mark attendee with proxy
 - **GIVEN** attendee "K. Bakker" cannot attend but has delegated their vote
 - **WHEN** the chair marks K. Bakker as proxy
 - **THEN** the ATTENDEE PARTSTAT is updated to DELEGATED
+- **AND** the meeting's participants list shows K. Bakker as Represented by proxy
 
 ### Requirement: REQ-MAT-005 — Attendee roles
 

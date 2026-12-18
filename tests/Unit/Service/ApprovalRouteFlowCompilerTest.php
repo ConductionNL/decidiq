@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Service;
 
+use OCA\Decidiq\Service\ApprovalFlowSubject;
 use OCA\Decidiq\Service\ApprovalRouteFlowCapabilities;
 use OCA\Decidiq\Service\ApprovalRouteFlowCompiler;
 use PHPUnit\Framework\TestCase;
@@ -29,8 +30,13 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Service\ApprovalRouteFlowCompiler
  * @uses   \OCA\Decidiq\Service\ApprovalRouteFlowCapabilities
  * @uses   \OCA\Decidiq\Service\ApprovalFlowOrder
+ * @uses   \OCA\Decidiq\Service\ApprovalFlowSubject
+ * @uses   \OCA\Decidiq\Service\ApprovalIntakeStep
+ * @uses   \OCA\Decidiq\Service\ApprovalCommitteeStep
+ * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
+ * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md
  */
 class ApprovalRouteFlowCompilerTest extends TestCase {
 
@@ -153,13 +159,17 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testAFourStepRouteCompilesToFourUserTasksInOrder()
 
 	/**
-	 * Each node lists the outcomes its step allows; an advice step can also advise.
+	 * Each node lists the outcomes its step allows: its stage type's granting verb, a rejection and a return (REQ-PRR-001).
 	 */
 	public function testEachNodeListsTheOutcomesItsStepAllows(): void {
 		$flow = $this->compiler->compile(self::raadscyclus());
 
-		$this->assertSame(['advised', 'approved', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
+		$this->assertSame(['advised', 'rejected', 'returned'], self::node($flow, 'step-1-1')['config']['outcomes']);
 		$this->assertSame(['approved', 'rejected', 'returned'], self::node($flow, 'step-2-1')['config']['outcomes']);
+
+		$endorsement = self::raadscyclus();
+		$endorsement['steps'][1]['stageType'] = 'endorsement';
+		$this->assertSame(['endorsed', 'rejected', 'returned'], self::node($this->compiler->compile($endorsement), 'step-2-1')['config']['outcomes']);
 	}//end testEachNodeListsTheOutcomesItsStepAllows()
 
 	/**
@@ -215,13 +225,13 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testTwoStepsWithTheSameOrderRunSideBySideAndJoin()
 
 	/**
-	 * Approving or advising takes the approved exit; the exit reads this step's own outcome.
+	 * Approving, advising or endorsing takes the approved exit; the exit reads this step's own outcome.
 	 */
 	public function testApprovingAndAdvisingShareTheOnwardExit(): void {
 		$exits = self::node($this->compiler->compile(self::raadscyclus()), 'step-1-1')['exits'];
 
 		$this->assertSame('approved', $exits[0]['id']);
-		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised']]], $exits[0]['condition']);
+		$this->assertSame(['in' => [['var' => 'json.step_1_1.outcome'], ['approved', 'advised', 'endorsed']]], $exits[0]['condition']);
 	}//end testApprovingAndAdvisingShareTheOnwardExit()
 
 	/**
@@ -266,7 +276,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 		$config = self::node($flow, 'step-3-1')['config'];
 		$this->assertSame('fields', $config['formKind']);
 		$this->assertSame('decision', $config['formSchema']);
-		$this->assertSame([['field' => 'returnToStep', 'required' => false]], $config['formFields']);
+		$this->assertSame([['field' => 'returnToStep', 'required' => false, 'answer' => true]], $config['formFields']);
 		$this->assertArrayNotHasKey('formKind', self::node($flow, 'step-1-1')['config'], 'the first step can only return to the sender');
 	}//end testALaterStepsTaskAsksWhichStepToReturnTo()
 
@@ -338,10 +348,202 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testEnteringAnOrderWritesTheDecisionsRouteFields()
 
 	/**
+	 * An agenda item declares no route fields: the flow writes nothing onto it, and the graph keeps its shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectWithoutRouteFieldsGetsNoWrite(): void {
+		$subject  = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title', 'meeting', 'status']);
+		$flow     = $this->compiler->compile(route: self::raadscyclus(), subject: $subject);
+		$decision = $this->compiler->compile(route: self::raadscyclus());
+		$writes   = array_filter($flow['nodes'], static fn (array $n): bool => $n['type'] === ApprovalRouteFlowCompiler::TYPE_WRITE);
+
+		$this->assertSame(expected: [], actual: $writes);
+		foreach (['order-1', 'order-3', 'route-approved', 'route-rejected', 'route-returned'] as $id) {
+			$this->assertSame(
+				expected: ['id' => $id, 'type' => ApprovalRouteFlowCompiler::TYPE_MERGE, 'config' => []],
+				actual: self::node(flow: $flow, id: $id)
+			);
+		}
+
+		$this->assertSame(expected: array_column($decision['nodes'], 'id'), actual: array_column($flow['nodes'], 'id'));
+		$this->assertSame(expected: $decision['edges'], actual: $flow['edges']);
+	}//end testASubjectWithoutRouteFieldsGetsNoWrite()
+
+	/**
+	 * A subject that declares only the status gets only the status, written in its own register and schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares(): void {
+		$subject = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus', 'title']);
+		$flow    = $this->compiler->compile(route: self::raadscyclus(), subject: $subject);
+		$entry   = self::node(flow: $flow, id: 'order-2');
+
+		$this->assertSame(expected: ApprovalRouteFlowCompiler::TYPE_WRITE, actual: $entry['type']);
+		$this->assertSame(expected: 'dossiq', actual: $entry['config']['register']);
+		$this->assertSame(expected: 'case', actual: $entry['config']['schema']);
+		$this->assertSame(expected: ['approvalRouteStatus' => 'running'], actual: $entry['config']['fields']);
+		$this->assertSame(
+			expected: ['approvalRouteStatus' => 'approved'],
+			actual: self::node(flow: $flow, id: 'route-approved')['config']['fields']
+		);
+	}//end testASubjectGetsOnlyTheRouteFieldsItsSchemaDeclares()
+
+	/**
+	 * Another subject compiles to other writes, so it is another flow; a decision keeps the key it had.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey(): void {
+		$route  = self::raadscyclus();
+		$plain  = $this->compiler->flowName(route: $route);
+		$agenda = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: []);
+		$status = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ['approvalRouteStatus']);
+		$both   = new ApprovalFlowSubject(register: 'dossiq', schema: 'case', properties: ApprovalFlowSubject::ROUTE_FIELDS);
+
+		$this->assertSame(expected: $plain, actual: $this->compiler->flowName(route: $route, subject: new ApprovalFlowSubject()));
+		$this->assertSame(expected: $plain.':decidiq.agenda-item:', actual: $this->compiler->flowName(route: $route, subject: $agenda));
+		$this->assertSame(expected: $plain.':decidiq.agenda-item:', actual: $this->compiler->compile(route: $route, subject: $agenda)['name']);
+		$this->assertNotSame(
+			expected: $this->compiler->flowName(route: $route, subject: $status),
+			actual: $this->compiler->flowName(route: $route, subject: $both)
+		);
+	}//end testAnotherSubjectIsAnotherFlowAndADecisionKeepsItsKey()
+
+	/**
+	 * A route whose first step is an intake step, then the college.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withIntake(): array {
+		return [
+			'id'    => 'route-3',
+			'steps' => [
+				['order' => 1, 'stageType' => 'preparatory', 'stepKind' => 'intake', 'actorType' => 'role', 'actor' => 'intake', 'label' => 'Ontvankelijkheid'],
+				['order' => 2, 'stageType' => 'decisive', 'actorType' => 'body', 'actor' => 'college', 'label' => 'College'],
+			],
+		];
+	}//end withIntake()
+
+	/**
+	 * Scenario: an intake step is a verdict task that asks for its ground; it offers neither a return nor a rejection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnIntakeStepIsAVerdictTaskThatAsksForItsGround(): void {
+		$flow   = $this->compiler->compile(route: self::withIntake());
+		$intake = self::node(flow: $flow, id: 'step-1-1');
+
+		$this->assertSame(expected: ['ontvankelijk', 'niet-ontvankelijk'], actual: $intake['config']['outcomes']);
+		$this->assertSame(
+			expected: [['field' => 'ontvankelijkheidGround', 'required' => true, 'answer' => true]],
+			actual: $intake['config']['formFields']
+		);
+		$this->assertSame(expected: ['niet-ontvankelijk', 'ontvankelijk'], actual: array_column($intake['exits'], 'id'));
+		$this->assertSame(expected: [], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'rejected'));
+		$this->assertSame(expected: [], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'returned'));
+	}//end testAnIntakeStepIsAVerdictTaskThatAsksForItsGround()
+
+	/**
+	 * Scenario: an inadmissible request ends the route at intake, with the verdict written; no later step opens.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnInadmissibleRequestEndsTheRouteAtIntake(): void {
+		$flow = $this->compiler->compile(route: self::withIntake());
+
+		$this->assertSame(expected: ['step-1-1-niet-ontvankelijk'], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'niet-ontvankelijk'));
+		$verdict = self::node(flow: $flow, id: 'step-1-1-niet-ontvankelijk');
+		$this->assertSame(expected: 'openregister.object-write', actual: $verdict['type']);
+		$this->assertSame(
+			expected: [
+				'ontvankelijkheid'          => 'niet-ontvankelijk',
+				'ontvankelijkheidGround'    => '{{step_1_1.answers.ontvankelijkheidGround}}',
+				'ontvankelijkheidDecidedBy' => '{{step_1_1.completedBy}}',
+			],
+			actual: $verdict['config']['fields']
+		);
+		$this->assertSame(expected: 'omit', actual: $verdict['config']['onMissing']);
+		$this->assertSame(expected: ['route-ended-at-intake'], actual: self::targets(flow: $flow, from: 'step-1-1-niet-ontvankelijk'));
+		$this->assertSame(
+			expected: ['approvalRouteStatus' => 'ended-at-intake', 'approvalCurrentOrder' => null],
+			actual: self::node(flow: $flow, id: 'route-ended-at-intake')['config']['fields']
+		);
+		$this->assertSame(expected: ['end-ended-at-intake'], actual: self::targets(flow: $flow, from: 'route-ended-at-intake'));
+	}//end testAnInadmissibleRequestEndsTheRouteAtIntake()
+
+	/**
+	 * An admissible request has its verdict written and walks on to the next step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testAnAdmissibleRequestWalksOn(): void {
+		$flow = $this->compiler->compile(route: self::withIntake());
+
+		$this->assertSame(expected: ['step-1-1-ontvankelijk'], actual: self::targets(flow: $flow, from: 'step-1-1', exit: 'ontvankelijk'));
+		$this->assertSame(expected: 'ontvankelijk', actual: self::node(flow: $flow, id: 'step-1-1-ontvankelijk')['config']['fields']['ontvankelijkheid']);
+		$this->assertSame(expected: ['order-2'], actual: self::targets(flow: $flow, from: 'step-1-1-ontvankelijk'));
+	}//end testAnAdmissibleRequestWalksOn()
+
+	/**
+	 * A subject without the verdict fields gets the verdict on the task only; the run still ends at intake.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testASubjectWithoutVerdictFieldsKeepsTheVerdictOnTheTask(): void {
+		$subject = new ApprovalFlowSubject(register: 'decidiq', schema: 'agenda-item', properties: ['title']);
+		$flow    = $this->compiler->compile(route: self::withIntake(), subject: $subject);
+
+		$this->assertSame(expected: ApprovalRouteFlowCompiler::TYPE_MERGE, actual: self::node(flow: $flow, id: 'step-1-1-niet-ontvankelijk')['type']);
+		$this->assertSame(expected: ['end-ended-at-intake'], actual: self::targets(flow: $flow, from: 'route-ended-at-intake'));
+	}//end testASubjectWithoutVerdictFieldsKeepsTheVerdictOnTheTask()
+
+	/**
+	 * A route without an intake step compiles as before: no verdict nodes and no intake end.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	public function testARouteWithoutIntakeHasNoIntakeEnd(): void {
+		$ids = array_column($this->compiler->compile(route: self::raadscyclus())['nodes'], 'id');
+
+		$this->assertNotContains(needle: 'route-ended-at-intake', haystack: $ids);
+		$this->assertNotContains(needle: 'end-ended-at-intake', haystack: $ids);
+	}//end testARouteWithoutIntakeHasNoIntakeEnd()
+
+	/**
 	 * Every edge endpoint is a declared node, and every node except the ends has a way out.
 	 */
 	public function testTheDocumentIsClosed(): void {
-		$flow = $this->compiler->compile(self::parallel());
+		foreach ([self::parallel(), self::withIntake()] as $route) {
+			$this->assertClosed(flow: $this->compiler->compile(route: $route));
+		}
+	}//end testTheDocumentIsClosed()
+
+	/**
+	 * Assert every edge endpoint is a declared node, every node but the ends has a way out, and every exit an edge.
+	 *
+	 * @param array<string, mixed> $flow The flow.
+	 *
+	 * @return void
+	 */
+	private function assertClosed(array $flow): void {
 		$ids  = array_column($flow['nodes'], 'id');
 
 		$this->assertSame(count($ids), count(array_unique($ids)), 'node ids are unique');
@@ -368,7 +570,7 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 				$this->assertNotSame([], self::targets($flow, $node['id'], $exit['id']), $node['id'] . ' exit ' . $exit['id']);
 			}
 		}
-	}//end testTheDocumentIsClosed()
+	}//end assertClosed()
 
 	/**
 	 * The flow is keyed on the route and its version: a changed route is a new key.
@@ -456,6 +658,46 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 	}//end testEveryMissingFeatureIsNamedWithItsStep()
 
 	/**
+	 * Scenario: all of a parallel order is the join; a declared `all` threshold compiles like no threshold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 */
+	public function testAllOfAParallelOrderIsTheJoin(): void {
+		$route = self::parallel();
+		$route['steps'][1]['thresholdKind'] = 'all';
+		$route['steps'][2]['thresholdKind'] = 'all';
+
+		$this->assertSame(expected: [], actual: $this->compiler->refusals(route: $route));
+		$flow = $this->compiler->compile(route: $route);
+		$this->assertSame(expected: ['order-2-join'], actual: self::targets(flow: $flow, from: 'step-2-1', exit: 'approved'));
+		$this->assertSame(expected: ['order-2-join'], actual: self::targets(flow: $flow, from: 'step-2-2', exit: 'approved'));
+		$this->assertTrue(condition: self::node(flow: $flow, id: 'order-2-join')['join']);
+		$this->assertSame(expected: ['route-rejected'], actual: self::targets(flow: $flow, from: 'step-2-2', exit: 'rejected'));
+	}//end testAllOfAParallelOrderIsTheJoin()
+
+	/**
+	 * Scenario: a partial threshold, by share or by count, is refused at save naming the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/specs/decision-as-a-walked-process/spec.md
+	 */
+	public function testAPartialThresholdIsRefusedAtSave(): void {
+		foreach (['share' => 0.6, 'count' => 1] as $kind => $value) {
+			$route = self::parallel();
+			$route['steps'][1]['thresholdKind']  = $kind;
+			$route['steps'][1]['thresholdValue'] = $value;
+
+			$this->assertSame(
+				expected: ['Step 2 uses threshold of some of the parallel steps, which the installed OpenRegister does not offer, so the route cannot be saved.'],
+				actual: $this->compiler->refusals(route: $route)
+			);
+		}
+	}//end testAPartialThresholdIsRefusedAtSave()
+
+	/**
 	 * The same route passes once OpenRegister offers what it needs.
 	 */
 	public function testARouteIsAcceptedOnceOpenRegisterOffersTheFeature(): void {
@@ -482,4 +724,30 @@ class ApprovalRouteFlowCompilerTest extends TestCase {
 			$this->compiler->refusals(['id' => 'r', 'steps' => []])
 		);
 	}//end testAStepWithoutAPerformerAndAnEmptyRouteAreRefused()
+
+	/**
+	 * Steps without an order run in list order and, without a label, are
+	 * titled by their order; a route whose steps are not a list has none.
+	 *
+	 * @return void
+	 */
+	public function testUnorderedUnlabelledStepsAreNumberedInListOrder(): void {
+		$flow = $this->compiler->compile(
+			[
+				'id' => 'route-3',
+				'steps' => [
+					['stageType' => 'advisory', 'actorType' => 'role', 'actor' => 'team-a'],
+					['stageType' => 'decisive', 'actorType' => 'role', 'actor' => 'team-b', 'label' => '  '],
+				],
+			]
+		);
+
+		$this->assertSame(['step-1-1', 'step-2-1'], self::taskIds($flow));
+		$this->assertSame('Step 1', self::node($flow, 'step-1-1')['config']['title']);
+		$this->assertSame('Step 2', self::node($flow, 'step-2-1')['config']['title']);
+		$this->assertSame(
+			['This route declares no steps, so there is nothing to send it along.'],
+			$this->compiler->refusals(['id' => 'r', 'steps' => 'not a list'])
+		);
+	}//end testUnorderedUnlabelledStepsAreNumberedInListOrder()
 }//end class

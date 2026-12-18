@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
  * Tests for AgendaController behaviour once the caller is authorised.
  *
  * @covers \OCA\Decidiq\Controller\AgendaController
+ * @uses   \OCA\Decidiq\Service\AccessibilityConsent
+ * @uses   \OCA\Decidiq\Exception\AccessibilityGateException
  */
 class AgendaControllerErrorPathsTest extends TestCase {
 
@@ -444,4 +446,57 @@ class AgendaControllerErrorPathsTest extends TestCase {
 
 	}//end testCurrentItemMissingParamPassesEmptyId()
 
+	/**
+	 * Papers that fail the accessibility gate hold the publication back with a 409.
+	 *
+	 * @return void
+	 */
+	public function testPublishHeldBackByTheAccessibilityGateIs409(): void {
+		$refusal = new \OCA\Decidiq\Exception\AccessibilityGateException(mode: 'block', documents: [['fileId' => 11, 'status' => 'fail']]);
+		$this->agendaService->method('publishAgenda')->willThrowException($refusal);
+		$this->logger->expects($this->never())->method('error');
+
+		$result = $this->controller->publish('m-1');
+
+		self::assertSame(Http::STATUS_CONFLICT, $result->getStatus());
+		self::assertSame($refusal->payload(), $result->getData());
+	}//end testPublishHeldBackByTheAccessibilityGateIs409()
+
+	/**
+	 * Every action, the action's service method and its arguments.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: list<string>}>
+	 */
+	public static function unknownObjectActions(): array {
+		return [
+			'publish'            => ['agendaService', 'publishAgenda', 'publish', ['m-1']],
+			'advanceBobPhase'    => ['agendaService', 'advanceBobPhase', 'advanceBobPhase', ['i-1']],
+			'processHamerstukken' => ['agendaService', 'processHamerstukken', 'processHamerstukken', ['m-1']],
+			'revise'             => ['agendaService', 'reviseAgenda', 'revise', ['m-1']],
+			'reorder'            => ['agendaService', 'reorderItems', 'reorder', ['m-1']],
+			'formality'          => ['agendaService', 'setFormality', 'formality', ['m-1', 'i-1']],
+			'currentItem'        => ['currentItems', 'setCurrentItem', 'currentItem', ['m-1']],
+		];
+	}//end unknownObjectActions()
+
+	/**
+	 * An unknown OpenRegister object is rethrown for the middleware to answer 404, not logged.
+	 *
+	 * @param string       $mock    The mocked service property.
+	 * @param string       $method  The service method that throws.
+	 * @param string       $action  The controller action.
+	 * @param list<string> $args    The action arguments.
+	 *
+	 * @dataProvider unknownObjectActions
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectIsRethrown(string $mock, string $method, string $action, array $args): void {
+		$this->request->method('getParams')->willReturn(['ids' => ['i-1']]);
+		$this->{$mock}->method($method)->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no such object'));
+		$this->logger->expects($this->never())->method('error');
+
+		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		$this->controller->{$action}(...$args);
+	}//end testAnUnknownObjectIsRethrown()
 }//end class

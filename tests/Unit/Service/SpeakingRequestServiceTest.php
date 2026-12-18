@@ -489,4 +489,79 @@ final class SpeakingRequestServiceTest extends TestCase {
 
 		$this->assertSame([], $this->saves);
 	}//end testAnOutcomeNeedsAnApprovedRequestAndAKnownValue()
+
+	/**
+	 * An unknown display setting falls back to the count.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPublicDisplayFallsBackToTheCount(): void {
+		$this->objects['policy-council']['publicDisplay'] = 'everything';
+
+		self::assertSame('count', $this->service->publicAgenda(meetingId: 'meeting-1')['display']);
+	}//end testAnUnknownPublicDisplayFallsBackToTheCount()
+
+	/**
+	 * Rows a loose filter returns for another meeting are left out.
+	 *
+	 * @return void
+	 */
+	public function testRequestsOfAnotherMeetingAreLeftOut(): void {
+		$this->put('request-9', 'speaking-request', ['meeting' => 'meeting-2', 'agendaItem' => 'item-1', 'lifecycle' => 'approved', 'position' => 1, 'allottedMinutes' => 3, 'topic' => ['speakerName' => 'X', 'topicText' => 'Y']]);
+		$loose = $this->entity('request-9');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnCallback(
+			fn (int|string $id, mixed ...$rest): ?ObjectEntity => (isset($this->objects[(string)$id]) === true) ? $this->entity((string)$id) : null
+		);
+		$objects->method('findAll')->willReturn([$loose]);
+		$service = new SpeakingRequestService($objects, $this->createMock(ITimeFactory::class));
+
+		self::assertSame([], $service->queue(meetingId: 'meeting-1', agendaItemId: 'item-1'));
+	}//end testRequestsOfAnotherMeetingAreLeftOut()
+
+	/**
+	 * A meeting without a body, and no body supplied, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutABodyIsRefused(): void {
+		$this->put('meeting-3', 'meeting', ['scheduledDate' => '2026-11-13T19:30:00+00:00']);
+
+		$this->assertRefused(
+			fn () => $this->service->register(input: $this->input(['meeting' => 'meeting-3'])),
+			400,
+			'A speaking request needs the body whose meeting it is.'
+		);
+	}//end testAMeetingWithoutABodyIsRefused()
+
+	/**
+	 * A request without a body is approved with the default time.
+	 *
+	 * @return void
+	 */
+	public function testApprovalWithoutABodyUsesTheDefaultTime(): void {
+		$this->put('request-7', 'speaking-request', ['meeting' => 'meeting-1', 'lifecycle' => 'registered', 'topic' => ['speakerName' => 'X', 'topicText' => 'Y']]);
+
+		$approved = $this->service->approve(requestId: 'request-7');
+
+		self::assertSame('approved', $approved['lifecycle']);
+		self::assertSame(5, $approved['allottedMinutes']);
+	}//end testApprovalWithoutABodyUsesTheDefaultTime()
+
+	/**
+	 * A meeting without a start date, or with an unreadable one, has no deadline yet.
+	 *
+	 * @return void
+	 */
+	public function testNoDeadlineWithoutAReadableStart(): void {
+		$this->objects['meeting-1']['scheduledDate'] = '';
+		$this->now = 4102444800;
+		$first = $this->service->register(input: $this->input());
+		self::assertArrayNotHasKey('registeredAfterDeadline', $first);
+
+		$this->objects['meeting-1']['scheduledDate'] = 'next tuesday-ish at noon';
+		$second = $this->service->register(input: $this->input());
+		self::assertArrayNotHasKey('registeredAfterDeadline', $second);
+		self::assertSame('registered', $second['lifecycle']);
+	}//end testNoDeadlineWithoutAReadableStart()
 }//end class

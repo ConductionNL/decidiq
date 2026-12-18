@@ -78,6 +78,7 @@ class CaseSystemClient implements CaseSystemClientInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isConnected(): bool {
 		return $this->connection->isLinked(connectionKey: self::CONNECTION_KEY);
 	}//end isConnected()

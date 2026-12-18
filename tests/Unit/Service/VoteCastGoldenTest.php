@@ -148,6 +148,7 @@ class VoteCastGoldenTest extends TestCase {
 			'plain-against-no-caller'      => ['args' => ['value' => 'against', 'callerUid' => null] + $plain],
 			'plain-abstain-default-caller' => ['args' => ['votingRoundId' => 'round-open', 'participantId' => 'p-1', 'value' => 'abstain', 'isProxy' => false, 'delegatorId' => null]],
 			'recast-over-existing'         => ['args' => ['participantId' => 'p-3'] + $plain],
+			'own-beside-own-proxy'         => ['args' => ['participantId' => 'p-7'] + $plain],
 			'not-a-member'                 => ['args' => ['participantId' => 'p-9'] + $plain],
 			'non-voting-role'              => ['args' => ['participantId' => 'p-guest'] + $plain],
 			'substituted-out'              => ['args' => ['participantId' => 'p-out'] + $plain],
@@ -279,7 +280,7 @@ class VoteCastGoldenTest extends TestCase {
 			function (string $meetingId): array {
 				$this->log[] = ['participants' => $meetingId];
 				$rows = [];
-				foreach (['p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6', 'p-recused', 'p-out'] as $id) {
+				foreach (['p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6', 'p-7', 'p-recused', 'p-out'] as $id) {
 					$rows[] = ['id' => $id, 'role' => 'member'];
 				}
 

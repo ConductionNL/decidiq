@@ -66,6 +66,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import { getPendingVotingRounds } from '../../../services/dashboardData.js'
+import { useObjectStore } from '../../../store/store.js'
 import dashboardRefreshMixin from './dashboardRefreshMixin.js'
 import { countdownBucket, isUrgent } from './widgetLogic.js'
 
@@ -80,6 +81,8 @@ export default {
 		return {
 			/** Open voting-rounds awaiting this participant's vote. */
 			pending: [],
+			/** Decision titles by id, for rounds that point at their decision by id. */
+			decisionTitles: {},
 		}
 	},
 
@@ -93,7 +96,7 @@ export default {
 			const now = Date.now()
 			return this.pending.map((r) => ({
 				...r,
-				_urgent: isUrgent(r.deadline, now),
+				_urgent: isUrgent(this.deadlineOf(r), now),
 			}))
 		},
 	},
@@ -112,6 +115,7 @@ export default {
 			this.error = null
 			try {
 				this.pending = await getPendingVotingRounds(getCurrentUser()?.uid)
+				await this.loadDecisionTitles()
 			} catch (e) {
 				console.error('[decidiq] PendingVotesListWidget load failed', e)
 				this.error = e
@@ -131,11 +135,61 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-my-pending-votes-widget
 		 */
 		voteTitle(round) {
-			const motion = round.motion
+			const motion = round.motion ?? round.decision
 			if (motion && typeof motion === 'object' && motion.title) {
 				return motion.title
 			}
+			if (typeof motion === 'string' && this.decisionTitles[motion]) {
+				return this.decisionTitles[motion]
+			}
 			return round.title || round.name || t('decidiq', 'Voting round')
+		},
+
+		/**
+		 * Read the title of every decision the pending rounds point at by id,
+		 * one read per decision. A decision that cannot be read keeps no title.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async loadDecisionTitles() {
+			const ids = [
+				...new Set(
+					this.pending
+						.map((r) => r.motion ?? r.decision)
+						.filter(
+							(d) =>
+								typeof d === 'string'
+								&& d !== ''
+								&& !(d in this.decisionTitles),
+						),
+				),
+			]
+			if (ids.length === 0) {
+				return
+			}
+			const store = useObjectStore()
+			const found = await Promise.all(
+				ids.map((id) =>
+					store
+						.fetchObject('decision', id)
+						.then((decision) => [id, decision?.title || ''])
+						.catch(() => [id, '']),
+				),
+			)
+			this.decisionTitles = {
+				...this.decisionTitles,
+				...Object.fromEntries(found),
+			}
+		},
+
+		/**
+		 * A round's deadline: the VotingRound schema calls it votingDeadline.
+		 *
+		 * @param {object} round The voting round.
+		 * @return {string|undefined} The deadline.
+		 */
+		deadlineOf(round) {
+			return round.votingDeadline ?? round.deadline
 		},
 
 		/**
@@ -147,7 +201,8 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-my-pending-votes-widget
 		 */
 		countdownLabel(round) {
-			const { key } = countdownBucket(round.deadline, Date.now())
+			const deadline = this.deadlineOf(round)
+			const { key } = countdownBucket(deadline, Date.now())
 			if (key === 'overdue' || key === 'today') {
 				return t('decidiq', 'Less than 24 hours remaining')
 			}
@@ -157,7 +212,7 @@ export default {
 			if (key === 'unknown') {
 				return ''
 			}
-			return t('decidiq', 'today')
+			return new Date(deadline).toLocaleDateString()
 		},
 
 		/**
@@ -167,7 +222,7 @@ export default {
 		 * @return {void}
 		 */
 		openVote(round) {
-			const motion = round.motion
+			const motion = round.motion ?? round.decision
 			const motionId =
 				motion && typeof motion === 'object' ? motion.id : motion
 			if (motionId) {

@@ -119,13 +119,14 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
+	#[\Override]
 	public function assemble(string $meetingId, string $generatedBy): array {
 		$objectService = $this->getObjectService();
 
 		$meetingEntity = $objectService->find(id: $meetingId, options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting'));
 		if ($meetingEntity === null) {
 			throw new MissingObjectException(
-				message: sprintf('Meeting "%s" not found.', $meetingId)
+				message: 'Meeting not found.'
 			);
 		}
 

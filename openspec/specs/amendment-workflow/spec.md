@@ -76,7 +76,6 @@ The app SHALL allow the chair to open a VotingRound for an Amendment (not only f
 In the simple structure, the amendment page MUST show one primary button on a draft and on a proposed amendment: the step that leaves that state. The button MUST post to the guarded amendment transition endpoint with the new state and nothing else. The page MUST NOT decide who may take a step. The header MUST NOT offer the vote or its result. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A proposed amendment
-@e2e exclude Read from the built page in simpleAmendmentPage.spec.js with the library's own visibility evaluator; the suite has no fixture that holds an amendment in each state.
 - **GIVEN** the simple structure and an amendment whose lifecycle is `proposed`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Start the debate
@@ -106,7 +105,6 @@ In the simple structure, the amendment page MUST show one primary button on a dr
 A draft and a proposed amendment MUST each have a card with a checklist. Each item MUST read a field of the decision schema. A card MUST NOT show in a state without a primary button.
 
 #### Scenario: A draft that is ready
-@e2e exclude Resolved with the library's resolveNextStep in simpleAmendmentPage.spec.js.
 - **GIVEN** a draft amendment with a proposed text, a proposer and a motion
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -116,7 +114,6 @@ A draft and a proposed amendment MUST each have a card with a checklist. Each it
 The page MUST show the five states of an amendment as a bar, in the order the server moves through them, with the current one marked in a word and not by colour alone. The bar MUST NOT move an amendment.
 
 #### Scenario: An amendment in deliberation
-@e2e exclude The model is buildAmendmentSteps, asserted in simpleAmendmentPage.spec.js.
 - **GIVEN** an amendment whose lifecycle is `deliberating`
 - **WHEN** the bar is drawn
 - **THEN** Draft and Proposed MUST be done, Deliberating current, and the rest upcoming
@@ -126,14 +123,12 @@ The page MUST show the five states of an amendment as a bar, in the order the se
 Under the steps the bar MUST say, on a draft and on a proposed amendment, that only the chair or the secretary can take the next step. In deliberation and in voting it MUST say that the vote opens and closes under Voting round. On a decided amendment it MUST say whether the amendment was adopted or rejected.
 
 #### Scenario: A member opens a draft amendment
-@e2e exclude The sentence is chosen by amendmentNote, asserted in simpleAmendmentPage.spec.js; the refusal itself is MotionController's.
 - **GIVEN** a draft amendment and a member who is not in the chair group
 - **WHEN** they open it
 - **THEN** the bar MUST say that only the chair or the secretary can take the next step
 - **AND** pressing Submit amendment MUST show the server's refusal
 
 #### Scenario: An adopted amendment
-@e2e exclude The sentence is chosen by amendmentNote, asserted in simpleAmendmentPage.spec.js.
 - **GIVEN** a decided amendment whose outcome is `adopted`
 - **WHEN** the bar is drawn
 - **THEN** it MUST say the amendment was adopted

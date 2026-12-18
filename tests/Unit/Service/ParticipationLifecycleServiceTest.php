@@ -197,4 +197,54 @@ class ParticipationLifecycleServiceTest extends TestCase {
 
 	}//end testBudgetTransitionAndVoteWindow()
 
+	/**
+	 * An unknown consultation or budget round is refused with a translated message.
+	 *
+	 * @return void
+	 */
+	public function testUnknownObjectsAreRefused(): void {
+		$this->objectService->method('find')->willReturn(null);
+		$this->objectService->expects($this->never())->method('saveObject');
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:' . $text);
+		$service = new ParticipationLifecycleService(objectService: $this->objectService, l10n: $l10n);
+
+		$messages = [];
+		foreach ([fn () => $service->transitionConsultation('c-none', 'open'), fn () => $service->transitionBudgetRound('b-none', 'submission')] as $call) {
+			try {
+				$call();
+				self::fail('Expected a refusal');
+			} catch (\RuntimeException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		self::assertSame(['NL:The consultation was not found.', 'NL:The participatory budget was not found.'], $messages);
+	}//end testUnknownObjectsAreRefused()
+
+	/**
+	 * A stored status outside the lifecycle is refused as unknown.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStoredStatusIsRefused(): void {
+		$this->objectService->method('find')->willReturn($this->entity(['id' => 'b1', 'status' => 'archived']));
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage("Unknown budget round status 'archived'");
+		$this->service->transitionBudgetRound(budgetId: 'b1', newStatus: 'submission');
+	}//end testAnUnknownStoredStatusIsRefused()
+
+	/**
+	 * No deadline keeps the window open; an unreadable one closes it.
+	 *
+	 * @return void
+	 */
+	public function testDeadlineAbsentOrUnreadable(): void {
+		self::assertTrue($this->service->budgetAcceptsProposals(['status' => 'submission']));
+		self::assertTrue($this->service->budgetAcceptsProposals(['status' => 'submission', 'submissionDeadline' => '']));
+		self::assertFalse($this->service->budgetAcceptsProposals(['status' => 'submission', 'submissionDeadline' => 'not a date #']));
+	}//end testDeadlineAbsentOrUnreadable()
+
 }//end class

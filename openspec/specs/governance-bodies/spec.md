@@ -58,7 +58,6 @@ mode. After retiring the board portal, a corporate board meeting is a universal
 `meeting` seed and `minutes` seed are provided so the corporate scenario is
 demonstrable on install.
 
-@e2e exclude no current e2e test creates a meeting from a corporate GovernanceBody, nor asserts the seeded `rvc-vergadering-2025-q2`/`notulen-rvc-2025-q2` objects exist; genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277 (the schema-level "no board-meeting schema exists" half is covered by tests/Unit/RegisterJsonTest.php::testAllSchemasExist).
 
 #### Scenario: Pre-filled meeting from a corporate governance body
 - GIVEN a `governance-body` with `bodyType=supervisory-board`
@@ -261,6 +260,29 @@ A membership whose end date has passed MUST be listed under "Oud-leden" on the b
 - WHEN the griffier opens the body's page
 - THEN Sanne is listed under Oud-leden
 - AND her membership record is unchanged
+
+### Requirement: REQ-TOS-006 The step-down schedule exports as a dated document
+
+The griffier SHALL be able to export a body's step-down schedule for the chosen window as a PDF. The export MUST take a publication date and MAY take a depublication date, MUST refuse a depublication date before the publication date, and MUST print both dates in the document header. The exported lines MUST equal the lines the schedule shows for that window. The export MUST NOT store a schedule or an export object; the publication and depublication dates exist only on the exported document.
+
+#### Scenario: an export carries its publication dates
+
+- GIVEN the Commissie Ruimte has two terms ending in the next 12 months
+- WHEN the griffier exports the schedule with publication date 15 January 2027 and depublication date 31 December 2027
+- THEN the PDF header shows both dates
+- AND the PDF lists the same two lines in the same order as the schedule
+
+#### Scenario: a depublication date before the publication date is refused
+
+- GIVEN the griffier exports with publication date 15 January 2027
+- WHEN the depublication date is 1 January 2027
+- THEN the export is refused with a message naming both dates
+
+#### Scenario: an export stores nothing
+
+- GIVEN the griffier exported the schedule
+- WHEN the register is searched for a schedule or export object
+- THEN none exists
 
 ### Requirement: REQ-BCS-001 A body lists the competences it needs
 

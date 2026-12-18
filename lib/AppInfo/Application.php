@@ -89,6 +89,7 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,
 		// problem details). Registered first: Nextcloud runs afterController in
@@ -193,6 +194,7 @@ class Application extends App implements IBootstrap {
 	 * the rule cannot be satisfied without abandoning the framework's script API.
 	 * Verified against nextcloud lib/public/Util.php.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		// C2: email-voting is disabled — MailReplyHandler is not registered.
 		// The background job remains in place for future re-enablement but must

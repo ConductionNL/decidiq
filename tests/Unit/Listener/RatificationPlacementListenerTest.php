@@ -107,4 +107,19 @@ class RatificationPlacementListenerTest extends TestCase {
 		(new RatificationPlacementListener(container: $container, ratification: $ratification, logger: $logger))
 			->handle($this->event(['meetingType' => 'regular']));
 	}//end testAFailedPlacementIsLogged()
+
+	/**
+	 * An event other than a creation is ignored without reading anything.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAreIgnored(): void {
+		$ratification = $this->createMock(UrgentRatificationService::class);
+		$ratification->expects($this->never())->method('placePending');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		(new RatificationPlacementListener(container: $container, ratification: $ratification, logger: $this->createMock(LoggerInterface::class)))
+			->handle(new \OCP\EventDispatcher\Event());
+	}//end testOtherEventsAreIgnored()
 }//end class

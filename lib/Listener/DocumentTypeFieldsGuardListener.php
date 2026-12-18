@@ -84,6 +84,7 @@ class DocumentTypeFieldsGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;

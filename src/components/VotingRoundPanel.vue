@@ -265,6 +265,14 @@
 				<NcButton variant="primary" @click="saveShowOfHands">
 					{{ t('decidiq', 'Save result') }}
 				</NcButton>
+				<!-- The server's refusal (counts above the attendance, #302) is shown, never swallowed. -->
+				<p
+					v-if="showOfHandsError"
+					class="decidiq-error"
+					role="alert"
+					data-testid="show-of-hands-error">
+					{{ showOfHandsError }}
+				</p>
 			</div>
 
 			<!-- Vote casting buttons -->
@@ -312,7 +320,7 @@
 					&& currentRound.votingMethod !== 'show-of-hands'
 					&& !isRollCallRound
 					&& !isRankedRound
-					&& !targetVoted
+					&& (!targetVoted || !castingFor)
 				"
 				class="decidiq-vote-buttons">
 				<!-- Proxy notice -->
@@ -323,26 +331,24 @@
 						})
 					}}
 				</p>
+				<!-- The member's own vote stays open to change until the round closes (REQ-VCT-001); the chosen option is marked in text and aria-pressed, never by colour alone (REQ-VCT-005). -->
+				<!-- @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-005-wcag-aa-vote-casting-interface -->
 				<NcButton
-					variant="primary"
+					v-for="choice in voteChoices"
+					:key="choice.value"
+					:variant="choice.variant"
 					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Vote for')"
-					@click="castVote('for')">
-					{{ t('decidiq', 'For') }}
-				</NcButton>
-				<NcButton
-					variant="error"
-					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Vote against')"
-					@click="castVote('against')">
-					{{ t('decidiq', 'Against') }}
-				</NcButton>
-				<NcButton
-					variant="secondary"
-					class="decidiq-vote-btn"
-					:aria-label="t('decidiq', 'Abstain')"
-					@click="castVote('abstain')">
-					{{ t('decidiq', 'Abstain') }}
+					:aria-label="choice.ariaLabel"
+					:aria-pressed="
+						!castingFor && ownVote === choice.value ? 'true' : 'false'
+					"
+					:data-testid="`vote-${choice.value}`"
+					@click="castVote(choice.value)">
+					{{
+						!castingFor && ownVote === choice.value
+							? `✓ ${choice.label}`
+							: choice.label
+					}}
 				</NcButton>
 				<p v-if="castVoteError" class="decidiq-error" role="alert">
 					{{ castVoteError }}
@@ -380,6 +386,11 @@
 			<!-- Vote confirmation message -->
 			<p v-if="voteCast" class="decidiq-vote-confirmed" role="status">
 				{{ t('decidiq', 'Your vote has been recorded.') }}
+				<span v-if="ownVoteLabel" data-testid="own-vote">
+					{{
+						t('decidiq', 'Your vote: {choice}', { choice: ownVoteLabel })
+					}}
+				</span>
 			</p>
 			<p
 				v-for="name in proxyVotesCastNames"
@@ -500,9 +511,11 @@
 			<div v-if="confirmCloseRound" class="decidiq-dialog" role="dialog">
 				<p>
 					{{
-						t(
+						n(
 							'decidiq',
+							'Close voting round? {notVoted} of {total} members has not voted yet.',
 							'Close voting round? {notVoted} of {total} members have not voted yet.',
+							participantCount - tallyTotal,
 							{
 								notVoted: participantCount - tallyTotal,
 								total: participantCount,
@@ -525,7 +538,10 @@
 			<div v-if="!isRoundOpen && currentRound.result" class="decidiq-result">
 				<p>
 					<strong>{{ t('decidiq', 'Result:') }}</strong>
-					<CnStatusBadge :status="currentRound.result" />
+					<CnStatusBadge
+						:label="resultLabel"
+						:colorKey="currentRound.result"
+						:colorMap="{ adopted: 'success', rejected: 'error' }" />
 				</p>
 				<!-- @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-004-ranked-results-are-displayed-as-a-ranking-table -->
 				<RankedResultsCard v-if="isRankedRound" :round="currentRound" />
@@ -705,6 +721,23 @@ import {
 import { ensureRelationType } from './tabs/useRelationStore.js'
 
 /**
+ * The fetch options of a JSON read. A read carries the request token too:
+ * Nextcloud answers a cookie-signed request without it with 412 on every
+ * route that does not opt out of the CSRF check, which hid the chair's open
+ * control (the panel fails closed).
+ *
+ * @return {object} The fetch options.
+ */
+function readRequest() {
+	return {
+		headers: {
+			Accept: 'application/json',
+			requesttoken: OC.requestToken,
+		},
+	}
+}
+
+/**
  * The fetch options of a JSON write to the voting round API.
  *
  * @param {string} method POST or DELETE.
@@ -763,6 +796,9 @@ export default {
 			loading: false,
 			currentRound: null,
 			voteCast: false,
+			// The value of the member's own last cast in this round ('' until cast).
+			ownVote: '',
+			showOfHandsError: null,
 			castVoteError: null,
 			showOpenRoundDialog: false,
 			openingRound: false,
@@ -822,6 +858,63 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The closed round's result in words. CnStatusBadge shows its `label`;
+		 * the `status` it was given is no prop of it, so the result line read
+		 * "Result:" with nothing after it.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/voting-round-management/spec.md
+		 */
+		resultLabel() {
+			const labels = {
+				adopted: this.t('decidiq', 'Adopted'),
+				rejected: this.t('decidiq', 'Rejected'),
+				tied: this.t('decidiq', 'Tied'),
+				invalid: this.t('decidiq', 'Invalid'),
+			}
+			const result = this.currentRound?.result || ''
+			return labels[result] || result
+		},
+
+		/**
+		 * The three options of a for-against-abstain ballot.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-001-participant-casts-a-vote-in-an-open-votinground
+		 */
+		voteChoices() {
+			return [
+				{
+					value: 'for',
+					variant: 'primary',
+					label: this.t('decidiq', 'For'),
+					ariaLabel: this.t('decidiq', 'Vote for'),
+				},
+				{
+					value: 'against',
+					variant: 'error',
+					label: this.t('decidiq', 'Against'),
+					ariaLabel: this.t('decidiq', 'Vote against'),
+				},
+				{
+					value: 'abstain',
+					variant: 'secondary',
+					label: this.t('decidiq', 'Abstain'),
+					ariaLabel: this.t('decidiq', 'Abstain'),
+				},
+			]
+		},
+
+		/**
+		 * @return {string} The label of the member's own vote, '' before a cast.
+		 * @spec openspec/specs/vote-casting/spec.md#requirement-req-vct-005-wcag-aa-vote-casting-interface
+		 */
+		ownVoteLabel() {
+			const choice = this.voteChoices.find((c) => c.value === this.ownVote)
+			return choice ? choice.label : ''
+		},
+
 		/**
 		 * Whether the vote the user is about to cast was already cast.
 		 *
@@ -946,6 +1039,9 @@ export default {
 		 */
 		currentLiveTally() {
 			if (!this.isRoundOpen || !this.liveTally) return null
+			// A show-of-hands round has no vote objects to count: its split is the
+			// totals the chair saved on the round itself (REQ-VCT-003).
+			if (this.currentRound?.votingMethod === 'show-of-hands') return null
 			return this.liveTally.roundId === this.roundId ? this.liveTally : null
 		},
 
@@ -1169,7 +1265,7 @@ export default {
 			try {
 				const resp = await fetch(
 					OC.generateUrl(votingPermissionsPath(this.meetingId)),
-					{ headers: { Accept: 'application/json' } },
+					readRequest(),
 				)
 				this.permissions = resp.ok
 					? readVotingPermissions(await resp.json())
@@ -1198,7 +1294,7 @@ export default {
 					generateUrl(
 						`/apps/decidiq/api/voting-rounds/${roundId}/live-tally`,
 					),
-					{ headers: { Accept: 'application/json' } },
+					readRequest(),
 				)
 				if (resp.ok) {
 					this.liveTally = { ...(await resp.json()), roundId }
@@ -1244,7 +1340,7 @@ export default {
 				try {
 					const resp = await fetch(
 						generateUrl(proxiesPath(this.roundId)),
-						{ headers: { Accept: 'application/json' } },
+						readRequest(),
 					)
 					if (resp.ok) {
 						proxies = readProxies(await resp.json())
@@ -1368,6 +1464,7 @@ export default {
 		 */
 		async castVote(value) {
 			this.castVoteError = null
+			const own = !this.castingFor
 			try {
 				const resp = await fetch(
 					this.roundEndpoint('cast'),
@@ -1377,6 +1474,9 @@ export default {
 						...proxyCastFields(this.castingFor),
 					}),
 				)
+				if (own && resp.ok) {
+					this.ownVote = value
+				}
 				await this.afterCast(resp)
 			} catch {
 				this.castVoteError = this.t('decidiq', 'Failed to cast vote')
@@ -1422,7 +1522,7 @@ export default {
 				generateUrl('/apps/openregister/api/objects/decidiq/meeting/{id}', {
 					id: this.meetingId,
 				}),
-				{ headers: { Accept: 'application/json' } },
+				readRequest(),
 			)
 			const bodyId = meetingBodyId(resp.ok ? await resp.json() : null)
 			if (!bodyId) {
@@ -1456,9 +1556,7 @@ export default {
 			}
 			try {
 				const read = async (url) => {
-					const resp = await fetch(url, {
-						headers: { Accept: 'application/json' },
-					})
+					const resp = await fetch(url, readRequest())
 					return resp.ok ? resp.json() : null
 				}
 				const bodyId = meetingBodyId(
@@ -1514,6 +1612,7 @@ export default {
 					this.showOpenRoundDialog = false
 					this.revoteOfRoundId = null
 					this.voteCast = false
+					this.ownVote = ''
 					await this.fetchCurrentRound()
 				} else {
 					const data = await resp.json()
@@ -1634,10 +1733,15 @@ export default {
 					jsonRequest('POST'),
 				)
 				if (resp.ok) {
+					this.showOfHandsError = null
 					await this.fetchCurrentRound()
+					return
 				}
+				const data = await resp.json().catch(() => ({}))
+				this.showOfHandsError =
+					data.message || this.t('decidiq', 'Saving failed.')
 			} catch {
-				// ignore
+				this.showOfHandsError = this.t('decidiq', 'Saving failed.')
 			}
 		},
 
@@ -1712,10 +1816,15 @@ export default {
 					}),
 				)
 				if (resp.ok) {
+					this.showOfHandsError = null
 					await this.fetchCurrentRound()
+					return
 				}
+				const data = await resp.json().catch(() => ({}))
+				this.showOfHandsError =
+					data.message || this.t('decidiq', 'Saving failed.')
 			} catch {
-				// ignore
+				this.showOfHandsError = this.t('decidiq', 'Saving failed.')
 			}
 		},
 

@@ -158,6 +158,30 @@ class PublicationStaffGuardTest extends TestCase {
 	}//end testMinutesAndDecisionsResolveTheirMeeting()
 
 	/**
+	 * An incoming document resolves through its list agenda item to the meeting; no item or no meeting forbids.
+	 *
+	 * @return void
+	 */
+	public function testAnIncomingDocumentResolvesThroughItsAgendaItem(): void {
+		$guard = $this->guard(
+			admin: false,
+			objects: [
+				'decidiq:ingekomen-stuk/is-1' => $this->stored(['listAgendaItem' => 'ai-1']),
+				'decidiq:agenda-item/ai-1' => $this->stored(['meeting' => 'm-1']),
+				'decidiq:ingekomen-stuk/is-2' => $this->stored(['listAgendaItem' => 'ai-2']),
+				'decidiq:agenda-item/ai-2' => $this->stored(['title' => 'Lijst ingekomen stukken']),
+				'decidiq:ingekomen-stuk/is-3' => $this->stored(['title' => 'Niet geplaatst']),
+			],
+			staffOf: ['m-1']
+		);
+
+		self::assertSame(PublicationStaffGuard::ALLOWED, $guard->checkSource('incoming-document', 'is-1'));
+		self::assertSame(PublicationStaffGuard::FORBIDDEN, $guard->checkSource('incoming-document', 'is-2'));
+		self::assertSame(PublicationStaffGuard::FORBIDDEN, $guard->checkSource('incoming-document', 'is-3'));
+		self::assertSame(['m-1 piet chair,secretary'], $this->roleChecks, 'no meeting means no role is asked');
+	}//end testAnIncomingDocumentResolvesThroughItsAgendaItem()
+
+	/**
 	 * A record is checked through its source; a missing record says so.
 	 *
 	 * @return void

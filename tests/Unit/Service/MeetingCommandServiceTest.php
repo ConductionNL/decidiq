@@ -50,6 +50,13 @@ class MeetingCommandServiceTest extends TestCase {
 	private bool $dropFilters = false;
 
 	/**
+	 * Whether a save answers a row without an id.
+	 *
+	 * @var boolean
+	 */
+	private bool $withoutIds = false;
+
+	/**
 	 * The service under test, over an in-memory register.
 	 *
 	 * @return MeetingCommandService The service.
@@ -60,6 +67,9 @@ class MeetingCommandServiceTest extends TestCase {
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntityInterface {
 				$uuid = 'meeting-' . (count($this->rows) + 1);
 				$this->rows[$uuid] = ($object + ['id' => $uuid]);
+				if ($this->withoutIds === true) {
+					return $this->entity(row: $object + ['id' => '']);
+				}
 
 				return $this->entity(row: $this->rows[$uuid]);
 			}
@@ -148,6 +158,19 @@ class MeetingCommandServiceTest extends TestCase {
 		$this->assertSame(expected: 'scheduled', actual: $row['lifecycle']);
 
 	}//end testANewSubjectGetsAScheduledMeetingPointingBack()
+
+	/**
+	 * A store that answers a new meeting without an id is an error.
+	 *
+	 * @return void
+	 */
+	public function testAStoredMeetingWithoutAnIdIsRefused(): void {
+		$this->withoutIds = true;
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister returned a meeting with no id');
+		$this->service()->upsert(subject: $this->subject(), meeting: ['title' => 'Hoorzitting', 'scheduledDate' => '2026-12-10T10:00:00+01:00']);
+	}//end testAStoredMeetingWithoutAnIdIsRefused()
 
 	/**
 	 * A second command for the same subject moves the one meeting and keeps its lifecycle.

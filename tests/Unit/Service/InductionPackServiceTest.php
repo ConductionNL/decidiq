@@ -272,6 +272,109 @@ class InductionPackServiceTest extends TestCase {
 	}//end testRefusesACompletedStep()
 
 	/**
+	 * An onboarding that does not exist is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOnboardingIsNotFound(): void {
+		$result = $this->service()->deliver(onboardingId: 'nope', actor: 'griffier');
+
+		$this->assertSame(PathwayResult::NOT_FOUND, $result->outcome);
+		$this->assertSame('Onboarding not found.', $result->message);
+	}//end testAnUnknownOnboardingIsNotFound()
+
+	/**
+	 * An onboarding without an induction pack step is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnOnboardingWithoutThePackStepIsRefused(): void {
+		$this->records['member-onboarding']['onb-1']['steps'] = [['stepType' => 'assign-groups', 'status' => 'open']];
+		$this->root->expects($this->never())->method('getUserFolder');
+
+		$result = $this->service()->deliver(onboardingId: 'onb-1', actor: 'griffier');
+
+		$this->assertSame(PathwayResult::REFUSED, $result->outcome);
+		$this->assertSame('This onboarding has no induction pack step.', $result->message);
+	}//end testAnOnboardingWithoutThePackStepIsRefused()
+
+	/**
+	 * Induction documents that are not a list count as none.
+	 *
+	 * @return void
+	 */
+	public function testDocumentsThatAreNotAListCountAsNone(): void {
+		$this->records['governance-body']['body-1'] = ['name' => 'Council', 'inductionDocuments' => 'rules.pdf'];
+
+		$this->assertSame(
+			'No induction documents are configured for this body.',
+			$this->service()->deliver(onboardingId: 'onb-1', actor: 'griffier')->message
+		);
+	}//end testDocumentsThatAreNotAListCountAsNone()
+
+	/**
+	 * A body without a name gets a plain Welcome folder; when it cannot be
+	 * made the delivery fails and is logged. Entries that are not documents
+	 * are ignored.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeMadeFailsTheDelivery(): void {
+		$this->records['governance-body']['body-1'] = ['name' => ' ', 'inductionDocuments' => ['junk', ['title' => 'Rules', 'fileId' => 11]]];
+		$this->memberHome->method('nodeExists')->with('Welcome')->willReturn(false);
+		$this->memberHome->expects($this->once())->method('newFolder')->with('Welcome')->willThrowException(new \RuntimeException('quota'));
+		$this->store->expects($this->never())->method('patch');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Decidiq: could not create the induction folder', $this->arrayHasKey('exception'));
+
+		$result = $this->service(logger: $logger)->deliver(onboardingId: 'onb-1', actor: 'griffier');
+
+		$this->assertSame(PathwayResult::FAILED, $result->outcome);
+		$this->assertSame('The folder could not be created in the member\'s Files.', $result->message);
+	}//end testAFolderThatCannotBeMadeFailsTheDelivery()
+
+	/**
+	 * Every way a copy can fail is named: an unreadable source, a write that
+	 * fails, a node that is not a file, and the links file that cannot be
+	 * written. Untitled items are labelled by their file id or link.
+	 *
+	 * @return void
+	 */
+	public function testEveryFailedCopyIsNamed(): void {
+		$this->givenDocuments(
+			[
+				['title' => '', 'fileId' => 11],
+				['title' => 'Secret', 'fileId' => 12],
+				['title' => 'Folder only', 'fileId' => 13],
+				['title' => '', 'url' => 'https://example.org/rules'],
+			]
+		);
+		$pack = $this->createMock(Folder::class);
+		$pack->method('nodeExists')->willReturn(false);
+		$pack->method('newFile')->willThrowException(new \RuntimeException('read-only'));
+		$this->memberHome->method('newFolder')->willReturn($pack);
+		$this->actorHome->method('getById')->willReturnCallback(
+			function (int $id): array {
+				return match ($id) {
+					11 => [$this->createMock(Folder::class), $this->file(name: 'Rules.pdf', content: 'rules')],
+					12 => throw new \RuntimeException('no access'),
+					13 => [$this->createMock(Folder::class)],
+				};
+			}
+		);
+		$this->store->expects($this->never())->method('patch');
+
+		$result = $this->service()->deliver(onboardingId: 'onb-1', actor: 'griffier');
+
+		$this->assertSame(PathwayResult::FAILED, $result->outcome);
+		$this->assertSame(
+			'Nothing could be delivered. Skipped: 11 (read-only); Secret (not readable); Folder only (no longer exists); Links.md (read-only).',
+			$result->message
+		);
+	}//end testEveryFailedCopyIsNamed()
+
+	/**
 	 * Configure the body.
 	 *
 	 * @param list<array<string,mixed>> $documents The induction documents.
@@ -300,9 +403,11 @@ class InductionPackServiceTest extends TestCase {
 	/**
 	 * The service under test, with the member's account present.
 	 *
+	 * @param LoggerInterface|null $logger The logger, a mock when null.
+	 *
 	 * @return InductionPackService
 	 */
-	private function service(): InductionPackService {
+	private function service(?LoggerInterface $logger=null): InductionPackService {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($uid === 'sem') ? $this->createMock(IUser::class) : null);
 		$time = $this->createMock(ITimeFactory::class);
@@ -313,7 +418,7 @@ class InductionPackServiceTest extends TestCase {
 			rootFolder: $this->root,
 			userManager: $users,
 			time: $time,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end service()
 

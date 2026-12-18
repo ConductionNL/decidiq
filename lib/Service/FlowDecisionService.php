@@ -93,19 +93,23 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 * @param array<string, string> $subject subjectRegister, subjectSchema, subjectId, subjectLabel
 	 * @param array<string, mixed> $context The ask itself (question, advisor)
 	 * @param string $actorId The uid the raise is recorded as in the audit log
+	 * @param string $governanceBody The governance body that decides, or '' when the step names none
 	 *
 	 * @return string The decision id
 	 *
 	 * @throws RuntimeException When the decision could not be raised
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
 	 */
+	#[\Override]
 	public function raise(
 		string $decisionType,
 		string $externalReference,
 		array $subject,
 		array $context,
 		string $actorId,
+		string $governanceBody='',
 	): string {
 		// The object's label titles the decision, as it did for dossiq's
 		// delegation; an object with no label is titled by the question, which
@@ -116,20 +120,28 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 			$title = trim((string)($context['question'] ?? ''));
 		}
 
-		$result = $this->integrationService->createDecision(
-			[
-				'decisionType' => $decisionType,
-				'sourceApp' => self::SOURCE_APP,
-				'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
-				'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
-				'subjectId' => (string)($subject['subjectId'] ?? ''),
-				'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
-				'externalReference' => $externalReference,
-				'title' => $title,
-				'context' => $context,
-			],
-			$actorId
-		);
+		$decisionData = [
+			'decisionType' => $decisionType,
+			'sourceApp' => self::SOURCE_APP,
+			'subjectRegister' => (string)($subject['subjectRegister'] ?? ''),
+			'subjectSchema' => (string)($subject['subjectSchema'] ?? ''),
+			'subjectId' => (string)($subject['subjectId'] ?? ''),
+			'subjectLabel' => (string)($subject['subjectLabel'] ?? ''),
+			'externalReference' => $externalReference,
+			'title' => $title,
+			'context' => $context,
+		];
+
+		// The body's domain decides which transitions the decision may take.
+		// Without one the domain resolves to restricted and nothing can be
+		// decided, so a step that names none still fails closed, with the
+		// refusal naming the missing body (decision 30 Nov 2026).
+		$governanceBody = trim($governanceBody);
+		if ($governanceBody !== '') {
+			$decisionData['governanceBody'] = $governanceBody;
+		}
+
+		$result = $this->integrationService->createDecision($decisionData, $actorId);
 
 		$decisionId = trim((string)($result['decisionId'] ?? ''));
 		if ($result['success'] !== true || $decisionId === '') {
@@ -161,6 +173,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-004-the-step-advances-on-its-decision-not-on-a-signal
 	 */
+	#[\Override]
 	public function readState(string $decisionId, string $actorId): array {
 		$decisionId = trim($decisionId);
 		$actorId = trim($actorId);
@@ -242,6 +255,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-002-the-decision-is-about-the-object-the-flow-carries
 	 */
+	#[\Override]
 	public function runReference(string $runUuid, string $nodeId): string {
 		return self::RUN_REFERENCE_PREFIX . trim($runUuid) . ':' . trim($nodeId);
 	}//end runReference()
@@ -258,6 +272,7 @@ class FlowDecisionService implements FlowDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-006-a-concluded-decision-wakes-the-run-that-asked
 	 */
+	#[\Override]
 	public function parseRunReference(string $reference): ?array {
 		$reference = trim($reference);
 		if (str_starts_with($reference, self::RUN_REFERENCE_PREFIX) === false) {

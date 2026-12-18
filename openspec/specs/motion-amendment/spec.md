@@ -199,7 +199,6 @@ Built after the fact (spec written 2026-10-07, matrix row mot-20, #1394): `lib/S
 - THEN the motion text reads "Een krediet van 735.000 euro beschikbaar stellen."
 - AND `originalText` holds the first wording
 - AND `amendmentHistory` has one entry with mode `passage` and the text before and after
-- @e2e exclude proven by PHPUnit tests/Unit/Service/MotionServiceTest.php testApplyAmendmentReplacesTheTargetPassage; the merge runs server-side when a round closes
 
 #### Scenario: A second adopted amendment keeps the first wording
 

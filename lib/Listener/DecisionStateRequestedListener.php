@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Event\DecisionStateRequestedEvent;
-use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationAuthorizationGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -70,12 +70,12 @@ class DecisionStateRequestedListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param DecisionIntegrationServiceInterface $integrationService The reused envelope derivation
-	 * @param DecisionIntegrationAuthorizationGuardInterface $authorizationGuard The reused outcome-read rule (REQ-DCDH-101)
+	 * @param DecisionIntegrationGuardInterface $authorizationGuard The reused outcome-read rule (REQ-DCDH-101)
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		private readonly DecisionIntegrationServiceInterface $integrationService,
-		private readonly DecisionIntegrationAuthorizationGuardInterface $authorizationGuard,
+		private readonly DecisionIntegrationGuardInterface $authorizationGuard,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -95,6 +95,7 @@ class DecisionStateRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionStateRequestedEvent === false) {
 			return;
@@ -177,7 +178,7 @@ class DecisionStateRequestedListener implements IEventListener {
 			callerUid: trim($event->getActorId())
 		);
 
-		if ($access === DecisionIntegrationAuthorizationGuardInterface::READ_UNRESOLVED) {
+		if ($access === DecisionIntegrationGuardInterface::READ_UNRESOLVED) {
 			$this->logger->warning(
 				'Decidiq: could not resolve a Decision for a state read; leaving it unanswered',
 				$this->readContext(event: $event, decisionId: $decisionId)
@@ -185,7 +186,7 @@ class DecisionStateRequestedListener implements IEventListener {
 			return false;
 		}
 
-		if ($access !== DecisionIntegrationAuthorizationGuardInterface::READ_ALLOWED) {
+		if ($access !== DecisionIntegrationGuardInterface::READ_ALLOWED) {
 			$this->logger->warning('Decidiq: refused a decision-state read', $this->readContext(event: $event, decisionId: $decisionId));
 			$event->setHandled(true);
 			return false;

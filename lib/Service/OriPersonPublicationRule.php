@@ -78,6 +78,7 @@ class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
 	 */
+	#[\Override]
 	public function persons(): array {
 		$public = $this->publicPersonIds();
 		$items = [];
@@ -99,6 +100,7 @@ class OriPersonPublicationRule implements OriPersonPublicationRuleInterface {
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-007-the-public-ori-api-names-public-role-holders-only
 	 */
+	#[\Override]
 	public function person(string $personId): ?array {
 		$person = $this->context->object(schema: 'person', id: $personId);
 		if ($person === null || isset($this->publicPersonIds()[$personId]) === false) {

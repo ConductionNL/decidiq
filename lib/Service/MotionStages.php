@@ -43,6 +43,17 @@ use OCP\IGroupManager;
 class MotionStages implements MotionStagesInterface {
 
 	/**
+	 * The stages from which the member who submitted a motion may still
+	 * withdraw it: not once it is being voted on or later. The chair
+	 * or secretary keeps Withdraw for as long as the motion lifecycle allows it.
+	 *
+	 * @var list<string>
+	 *
+	 * @spec openspec/specs/motion-management/spec.md#requirement-req-mot-002-motion-lifecycle-transitions-are-controlled-by-role
+	 */
+	public const SUBMITTER_MAY_WITHDRAW_FROM = ['draft', 'proposed', 'deliberating'];
+
+	/**
 	 * Constructor for MotionStages.
 	 *
 	 * @param ObjectServiceInterface $objectService       The OpenRegister object service
@@ -73,6 +84,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
+	#[\Override]
 	public function forCaller(string $motionId, string $uid): ?array {
 		$motion = $this->load(motionId: $motionId);
 		if ($motion === null) {
@@ -101,6 +113,7 @@ class MotionStages implements MotionStagesInterface {
 	 *
 	 * @spec openspec/specs/motion-status-management/spec.md#requirement-req-mst-001-move-a-motion-through-its-stages-on-its-page
 	 */
+	#[\Override]
 	public function mayWithdraw(string $motionId, string $uid): bool {
 		$stages = $this->forCaller(motionId: $motionId, uid: $uid);
 		if ($stages === null) {
@@ -113,7 +126,9 @@ class MotionStages implements MotionStagesInterface {
 	/**
 	 * The steps from a stage. The chair or secretary gets every step the
 	 * motion lifecycle allows, with Decided split into adopted and rejected;
-	 * the submitter gets Withdraw only.
+	 * the submitter gets Withdraw only, and only until the vote starts
+	 * (motion-management REQ-MOT-002: a motion cannot be withdrawn by its
+	 * proposer while it is being voted on).
 	 *
 	 * @param string $lifecycle   The motion's stage
 	 * @param bool   $canManage   Whether the caller chairs or keeps the minutes
@@ -128,7 +143,10 @@ class MotionStages implements MotionStagesInterface {
 	public static function actionsFor(string $lifecycle, bool $canManage, bool $isSubmitter): array {
 		$next = (MotionLifecycleTransitioner::MOTION_TRANSITIONS[$lifecycle] ?? []);
 		if ($canManage === false) {
-			if ($isSubmitter === true && in_array('withdrawn', $next, true) === true) {
+			if ($isSubmitter === true
+				&& in_array($lifecycle, self::SUBMITTER_MAY_WITHDRAW_FROM, true) === true
+				&& in_array('withdrawn', $next, true) === true
+			) {
 				return [['to' => 'withdrawn']];
 			}
 

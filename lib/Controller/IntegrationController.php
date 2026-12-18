@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationAuthorizationGuardInterface;
+use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -93,7 +93,7 @@ class IntegrationController extends Controller {
 	 * @param DecisionIntegrationServiceInterface $integrationService Outcome assembler + callback dispatcher
 	 * @param LoggerInterface $logger PSR-3 logger
 	 * @param IGroupManager $groupManager Group manager (admin bypass on the outcome-read and subscribe guards)
-	 * @param DecisionIntegrationAuthorizationGuardInterface $authorizationGuard Per-object outcome-read / subscribe
+	 * @param DecisionIntegrationGuardInterface $authorizationGuard Per-object outcome-read / subscribe
 	 * @param IL10N|null $l10n Translates the refusals; null keeps the English source
 	 *                         authorization (REQ-DCDH-101 / REQ-DCDH-102)
 	 */
@@ -103,7 +103,7 @@ class IntegrationController extends Controller {
 		private readonly DecisionIntegrationServiceInterface $integrationService,
 		private readonly LoggerInterface $logger,
 		private readonly IGroupManager $groupManager,
-		private readonly DecisionIntegrationAuthorizationGuardInterface $authorizationGuard,
+		private readonly DecisionIntegrationGuardInterface $authorizationGuard,
 		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

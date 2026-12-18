@@ -15,7 +15,7 @@
  than silently dropped: a calendar that quietly omits rows is the same class of
  defect as a client-side filter over server-paged data.
 
- @spec openspec/changes/configurable-types-domain-model/design.md
+ @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/design.md
 -->
 <template>
 	<div class="meeting-calendar" data-testid="meeting-calendar">
@@ -256,7 +256,10 @@ export default {
 				return this.audienceOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param {*} option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('audience', option ? option.id : '')
 			},
@@ -274,7 +277,10 @@ export default {
 				return this.bodyOptions.find((o) => o.id === id) || null
 			},
 
-			/** @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body */
+			/**
+			 * @param {*} option
+			 * @spec openspec/specs/activity-calendar/spec.md#requirement-req-acal-002-the-calendar-filters-by-audience-and-by-body
+			 */
 			set(option) {
 				this.setQuery('body', option ? option.id : '')
 			},
@@ -285,7 +291,7 @@ export default {
 		 *
 		 * @return {Array<string>} Seven short weekday names.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		weekdayNames() {
 			const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
@@ -300,7 +306,7 @@ export default {
 		 *
 		 * @return {string} e.g. "September 2026".
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		monthLabel() {
 			return new Intl.DateTimeFormat(undefined, {
@@ -326,7 +332,7 @@ export default {
 		 *
 		 * @return {Object<string, Array<object>>} Date key → meetings.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		byDate() {
 			const map = {}
@@ -345,7 +351,7 @@ export default {
 		 *
 		 * @return {Array<object>} Undated meetings.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		undated() {
 			return this.events.filter((m) => this.dateKey(m.scheduledDate) === null)
@@ -369,7 +375,7 @@ export default {
 		 *
 		 * @return {Array<object>} Cell descriptors with their meetings.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		cells() {
 			const first = new Date(this.year, this.month, 1)
@@ -438,7 +444,7 @@ export default {
 		 * @param {string|Date} value The scheduled date.
 		 * @return {string|null} `YYYY-M-D`, or null when not parseable.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		dateKey(value) {
 			if (!value) {
@@ -490,7 +496,7 @@ export default {
 		 * @param {number} delta Months to add (negative goes back).
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		step(delta) {
 			const next = new Date(this.year, this.month + delta, 1)
@@ -523,7 +529,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		goToday() {
 			const now = new Date()
@@ -539,7 +545,7 @@ export default {
 		 * @param {object} meeting The clicked meeting.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		open(meeting) {
 			this.$router.push({

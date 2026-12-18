@@ -1,0 +1,56 @@
+{
+	"_comment": "Shared by tests/vitest/stepDownScheduleParity.spec.js and tests/Unit/Service/StepDown/StepDownScheduleTest.php (step-down-schedule-export, design D1). Change it only together with both implementations.",
+	"now": "2027-01-10T12:00:00Z",
+	"body": { "id": "body-1", "termStart": "2026-03-01", "termEnd": "2027-09-30" },
+	"memberships": [
+		{ "id": "m-anna", "person": "p-anna", "endDate": "2027-03-01" },
+		{ "id": "m-bram", "person": "p-bram", "endDate": "2027-03-01" },
+		{ "id": "m-cees", "person": "p-cees", "endDate": "2026-12-31" },
+		{ "id": "m-dewi", "person": "p-dewi", "endDate": "2028-06-30" },
+		{ "id": "m-eva", "person": "p-eva", "endDate": "" },
+		{ "id": "m-femke", "person": "p-femke", "endDate": "2027-11-15" }
+	],
+	"holds": [
+		{ "id": "h-chair", "membership": "m-bram", "position": "t-chair", "termNumber": 2, "endDate": "2027-02-01" },
+		{ "id": "h-sec", "membership": "m-dewi", "position": "t-sec", "termNumber": 1, "endDate": "2027-08-31" },
+		{ "id": "h-vice", "membership": "m-femke", "position": "t-vice", "endDate": "2027-05-01", "reappointable": false }
+	],
+	"personsById": {
+		"p-anna": { "id": "p-anna", "name": "Anna Jansen" },
+		"p-bram": { "id": "p-bram", "name": "Bram de Wit" },
+		"p-cees": { "id": "p-cees", "name": "Cees Bakker" },
+		"p-dewi": { "id": "p-dewi", "name": "Dewi Smit" },
+		"p-femke": { "id": "p-femke", "name": "Femke Visser" }
+	},
+	"positionTypesById": {
+		"t-chair": { "id": "t-chair", "name": "Chair", "reappointable": true, "maxConsecutiveTerms": 2 },
+		"t-sec": { "id": "t-sec", "name": "Secretary", "reappointable": false },
+		"t-vice": { "id": "t-vice", "name": "Vice chair", "reappointable": true, "maxConsecutiveTerms": 3 }
+	},
+	"expected": {
+		"next-12-months": [
+			{ "id": "position-hold:h-chair", "name": "Bram de Wit", "position": "Chair", "termNumber": 2, "reappointable": "last-term" },
+			{ "id": "membership:m-anna", "name": "Anna Jansen", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "membership:m-bram", "name": "Bram de Wit", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "position-hold:h-vice", "name": "Femke Visser", "position": "Vice chair", "termNumber": 1, "reappointable": "no" },
+			{ "id": "position-hold:h-sec", "name": "Dewi Smit", "position": "Secretary", "termNumber": 1, "reappointable": "no" },
+			{ "id": "membership:m-femke", "name": "Femke Visser", "position": "", "termNumber": null, "reappointable": "yes" }
+		],
+		"this-term": [
+			{ "id": "position-hold:h-chair", "name": "Bram de Wit", "position": "Chair", "termNumber": 2, "reappointable": "last-term" },
+			{ "id": "membership:m-anna", "name": "Anna Jansen", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "membership:m-bram", "name": "Bram de Wit", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "position-hold:h-vice", "name": "Femke Visser", "position": "Vice chair", "termNumber": 1, "reappointable": "no" },
+			{ "id": "position-hold:h-sec", "name": "Dewi Smit", "position": "Secretary", "termNumber": 1, "reappointable": "no" }
+		],
+		"all": [
+			{ "id": "position-hold:h-chair", "name": "Bram de Wit", "position": "Chair", "termNumber": 2, "reappointable": "last-term" },
+			{ "id": "membership:m-anna", "name": "Anna Jansen", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "membership:m-bram", "name": "Bram de Wit", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "position-hold:h-vice", "name": "Femke Visser", "position": "Vice chair", "termNumber": 1, "reappointable": "no" },
+			{ "id": "position-hold:h-sec", "name": "Dewi Smit", "position": "Secretary", "termNumber": 1, "reappointable": "no" },
+			{ "id": "membership:m-femke", "name": "Femke Visser", "position": "", "termNumber": null, "reappointable": "yes" },
+			{ "id": "membership:m-dewi", "name": "Dewi Smit", "position": "", "termNumber": null, "reappointable": "yes" }
+		]
+	}
+}

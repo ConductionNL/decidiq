@@ -234,6 +234,24 @@ class ProxyVoteControllerTest extends TestCase {
 	}//end testSuspendMapsForbiddenMessageTo403()
 
 	/**
+	 * A refusal the service marks forbidden is a 403 that keeps the service's
+	 * message (cov-newman-n1: an unrelated participant's revoke answered 422).
+	 *
+	 * @return void
+	 */
+	public function testRevokeByAnUnrelatedCallerIs403WithItsMessage(): void {
+		$message = 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.';
+		$service = $this->createMock(ProxyVoteService::class);
+		$service->method('revoke')->willReturn(['success' => false, 'proxy' => null, 'message' => $message, 'forbidden' => true]);
+
+		$response = $this->makeController($service)->revoke('p-1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['message' => $message], $response->getData());
+
+	}//end testRevokeByAnUnrelatedCallerIs403WithItsMessage()
+
+	/**
 	 * revoke delegates to the service and returns 200 on success.
 	 *
 	 * @return void
@@ -258,7 +276,7 @@ class ProxyVoteControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRouteRegistersAProxy(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		foreach ($routes['routes'] as $route) {
 			$isPostOnProxies = ($route['url'] === '/api/proxies' && ($route['verb'] ?? 'GET') === 'POST');
 			$this->assertFalse(condition: $isPostOnProxies, message: 'POST /api/proxies must not be routed');

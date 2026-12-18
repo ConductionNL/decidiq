@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -539,6 +539,27 @@ describe('the organisation mode', () => {
 		for (const mode of Object.keys(MODE_LABELS)) {
 			expect(dutch[labelIn(mode, bodies.label)], mode).toBeTruthy()
 		}
+	})
+
+	it('never rewords the word Organisation, which also titles an outside organisation', () => {
+		for (const mode of Object.keys(MODE_LABELS)) {
+			expect(labelIn(mode, 'Organisation'), mode).toBe('Organisation')
+		}
+	})
+
+	it('calls the full menu bodies entry Bodies, Board, Teams or Organisation per mode', () => {
+		const full = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
+		)
+		const bodies = full.menu.find((entry) => entry.id === 'GovernanceBodies')
+		expect(labelIn('gov', bodies.label)).toBe('Bodies')
+		expect(labelIn('assoc', bodies.label)).toBe('Bodies')
+		expect(labelIn('corp', bodies.label)).toBe('Board')
+		expect(labelIn('ops', bodies.label)).toBe('Teams')
+		expect(labelIn('citizen', bodies.label)).toBe('Organisation')
 	})
 
 	it('still calls decisions resolutions for a company', () => {

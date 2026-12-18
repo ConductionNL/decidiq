@@ -117,6 +117,137 @@ export async function listStages(subjectId, limit = 100) {
 }
 
 /**
+ * A subject's route steps, read from its approval runs by decidiq.
+ *
+ * One row per step task, open and finished, oldest run first (see
+ * ApprovalRouteController::steps). A subject whose routes ran on the old
+ * engine answers none.
+ *
+ * @param {string} subjectId The host object's UUID.
+ * @param {string} subjectSchema The host object's schema slug.
+ * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
+ * @return {Promise<object[]>} The steps, or `[]`.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export async function listRouteSteps(
+	subjectId,
+	subjectSchema,
+	subjectRegister = '',
+) {
+	if (!subjectId) return []
+	const params = { subject: subjectId, subjectSchema: subjectSchema || 'decision' }
+	if (subjectRegister) params.subjectRegister = subjectRegister
+	const res = await axios.get(
+		generateUrl('/apps/decidiq/api/approval-routes/steps'),
+		{ params },
+	)
+	const steps = res && res.data && res.data.steps
+	return Array.isArray(steps) ? steps : []
+}
+
+/** Step statuses that carry no outcome of their own. */
+const NO_OUTCOME = ['active', 'pending', 'cancelled']
+
+/**
+ * The route as the leaf renders it: the newest run's steps as stage rows, and
+ * every concluded step of every run as a recorded action, so an earlier
+ * attempt (a returned step, an earlier send) keeps its outcome.
+ *
+ * @param {object[]} steps The rows listRouteSteps() gives.
+ * @return {{stages: object[], actions: object[]}} Stage rows and actions.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export function routeFromSteps(steps) {
+	const all = Array.isArray(steps) ? steps : []
+	if (all.length === 0) return { stages: [], actions: [] }
+	const newest = String(all[all.length - 1].run || '')
+	const latestBySlot = {}
+	for (const step of all.filter((s) => String(s.run || '') === newest)) {
+		latestBySlot[`${step.sequence}-${step.slot}`] = step
+	}
+	const stages = Object.values(latestBySlot)
+		.map((step) => ({
+			...step,
+			id: step.task,
+			outcome: NO_OUTCOME.includes(step.status) ? '' : step.status,
+		}))
+		.sort(bySequence)
+	const actions = all
+		.filter((step) => !NO_OUTCOME.includes(step.status))
+		.map((step) => ({
+			step: step.sequence,
+			action: step.status,
+			actor: step.decidedBy || '',
+			recordedAt: step.decidedAt || '',
+		}))
+		.sort(byRecordedAt)
+	return { stages, actions }
+}
+
+/**
+ * The route travelling a host object, run first.
+ *
+ * A subject with an approval run reads the run only: its steps are the rows,
+ * and stage rows of an earlier route on the old engine are history, read only
+ * through their recorded actions. A subject without a run still reads its
+ * stage rows, which the old engine acts on until it is deleted.
+ *
+ * @param {string} subjectId The host object's UUID.
+ * @param {string} subjectSchema The host object's schema slug.
+ * @param {string} [subjectRegister] The host object's register, when it is not decidiq's.
+ * @return {Promise<{engine: string, stages: object[], actions: object[]}>} The route.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export async function readRoute(subjectId, subjectSchema, subjectRegister = '') {
+	const [steps, actions] = await Promise.all([
+		listRouteSteps(subjectId, subjectSchema, subjectRegister),
+		listActions(subjectId),
+	])
+	if (steps.length > 0) {
+		const fromRun = routeFromSteps(steps)
+		return {
+			engine: 'flow',
+			stages: fromRun.stages,
+			actions: [...actions, ...fromRun.actions].sort(byRecordedAt),
+		}
+	}
+	return { engine: 'stages', stages: await listStages(subjectId), actions }
+}
+
+/**
+ * The verb a step on a flow is granted with: its stage type's own (advised,
+ * endorsed or approved), as the task offers it (REQ-PRR-001).
+ *
+ * @param {object} stage The run step.
+ * @return {string} The granting outcome; `approved` when the task names none.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export function grantingOutcome(stage) {
+	const offered = Array.isArray(stage && stage.outcomes) ? stage.outcomes : []
+	return offered.find((o) => o !== 'rejected' && o !== 'returned') || 'approved'
+}
+
+/**
+ * Complete the task of a step that runs on a flow.
+ *
+ * OpenRegister decides whether the caller may: the task's assignee or a
+ * candidate completes it, anybody else is refused.
+ *
+ * @param {string} task The task's uuid.
+ * @param {string} outcome The verb, e.g. `approved` or `rejected`.
+ * @param {string} [comment] The reason.
+ * @return {Promise<object>} The completed task.
+ * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+ */
+export async function completeStepTask(task, outcome, comment) {
+	const res = await axios.post(
+		generateUrl('/apps/openregister/api/flow-tasks/{task}/complete', { task }),
+		{ outcome, comment: comment || '' },
+	)
+	return (res && res.data) || {}
+}
+
+/**
  * OpenRegister objects endpoint for decidiq `approval-action` objects.
  *
  * @return {string} The resolved objects URL.
@@ -478,6 +609,7 @@ export function mayActOnBehalf(stage, uid, mandates) {
  * @param {object} params The route.
  * @param {string} params.subject The host object's UUID.
  * @param {string} params.subjectSchema The host object's schema slug.
+ * @param {string} [params.subjectRegister] The host object's register.
  * @param {string[]} params.actors The people to ask, in order.
  * @param {string} [params.deadline] One deadline for the whole route.
  * @param {string} [params.name] What to call the route.
@@ -515,12 +647,22 @@ function isAskPoint(askSubstituteAfter) {
  * @return {object} The body.
  */
 function heldRouteBody(params) {
-	const { subject, subjectSchema, actors, deadline, name, askSubstituteAfter } =
-		params
+	const {
+		subject,
+		subjectSchema,
+		subjectRegister,
+		actors,
+		deadline,
+		name,
+		askSubstituteAfter,
+	} = params
 	const substitute = isAskPoint(askSubstituteAfter)
 	const body = {
 		subject,
 		subjectSchema,
+		// The register the subject lives in: a route sent as a flow runs on
+		// the subject where it is, which for a host app's object is not decidiq's.
+		...(subjectRegister ? { subjectRegister } : {}),
 		route: {
 			name: name || 'Review',
 			origin: 'adhoc',

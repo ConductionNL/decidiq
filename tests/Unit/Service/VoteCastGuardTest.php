@@ -163,6 +163,9 @@ class VoteCastGuardTest extends TestCase {
 			'open'     => ['id' => 'open', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => '2999-01-01T00:00:00+00:00'],
 			'closed'   => ['id' => 'closed', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => '2026-03-09T10:00:00+00:00'],
 			'unopened' => ['id' => 'unopened', 'openedAt' => null],
+			// Closed just now: closing stamps the current second, and a cast in
+			// that same second must already be refused.
+			'just'     => ['id' => 'just', 'openedAt' => '2026-03-09T09:00:00+00:00', 'closedAt' => date(DATE_ATOM)],
 		];
 		$this->objects->method('find')->willReturnCallback(
 			function (string $id, $options) use ($rounds) {
@@ -177,6 +180,7 @@ class VoteCastGuardTest extends TestCase {
 		$this->assertRefused('Voting round not found.', fn () => $guard->loadOpenRound(votingRoundId: 'nope'));
 		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'closed'));
 		$this->assertRefused('The voting round has not been opened yet.', fn () => $guard->loadOpenRound(votingRoundId: 'unopened'));
+		$this->assertRefused('The voting round is closed.', fn () => $guard->loadOpenRound(votingRoundId: 'just'));
 	}//end testLoadOpenRoundRefusesUnknownClosedAndUnopenedRounds()
 
 	/**
@@ -249,6 +253,24 @@ class VoteCastGuardTest extends TestCase {
 			fn () => $guard->assertGrant(round: $round, participantId: 'p-1', delegatorId: 'd-1', callerUid: '')
 		);
 	}//end testAnAbsenceDelegationIsNotAGrant()
+
+	/**
+	 * An absence delegation to the casting participant itself earns the explanation without asking about the caller.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsenceDelegationToTheParticipantIsNotAGrant(): void {
+		$prefs = $this->createMock(NotificationPreferenceService::class);
+		$prefs->expects(self::once())->method('hasActiveDelegationTo')->with('d-1', 'p-1')->willReturn(true);
+		$this->container->method('get')->with(NotificationPreferenceServiceInterface::class)->willReturn($prefs);
+
+		try {
+			$this->guard()->assertGrant(round: ['notes' => []], participantId: 'p-1', delegatorId: 'd-1', callerUid: 'caller');
+			self::fail('An absence delegation must not grant voting rights.');
+		} catch (RuntimeException $e) {
+			self::assertStringStartsWith('Delegation does not include voting rights.', $e->getMessage());
+		}
+	}//end testAnAbsenceDelegationToTheParticipantIsNotAGrant()
 
 	/**
 	 * A failing or unexpected preference service falls back to the plain refusal.

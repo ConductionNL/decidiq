@@ -195,4 +195,22 @@ class PreferencesControllerTest extends TestCase {
 
 	}//end testAKeyWithNoSafeCharactersIsRefused()
 
+	/**
+	 * Reading an unsafe key, or writing while anonymous, is refused before the store.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsafeReadAndAnAnonymousWriteAreRefused(): void {
+		$this->userSession->method('getUser')->willReturnOnConsecutiveCalls($this->createMock(IUser::class), null);
+		$this->userConfig->expects(self::never())->method('getValueString');
+		$this->userConfig->expects(self::never())->method('setValueString');
+
+		$read = $this->controller->getPreference('../');
+		self::assertSame(Http::STATUS_BAD_REQUEST, $read->getStatus());
+		self::assertSame(['message' => 'Invalid key'], $read->getData());
+
+		$write = $this->controller->setPreference('support-seen', '1');
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $write->getStatus());
+		self::assertSame(['message' => 'Not logged in'], $write->getData());
+	}//end testAnUnsafeReadAndAnAnonymousWriteAreRefused()
 }//end class

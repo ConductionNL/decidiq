@@ -130,7 +130,7 @@
         }
       },
       "Meeting": {
-        "version": "1.14.0",
+        "version": "1.14.1",
         "properties": {
           "externalReference": {
             "title": "External reference",

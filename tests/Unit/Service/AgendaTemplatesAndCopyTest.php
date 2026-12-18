@@ -179,6 +179,31 @@ class AgendaTemplatesAndCopyTest extends TestCase {
 	}//end testCopiedItemsKeepWhatTheyAreAndLandAfterTheLastItem()
 
 	/**
+	 * An entity is read through jsonSerialize; anything that is neither an
+	 * array nor serialisable is not an item and is not copied.
+	 *
+	 * @return void
+	 */
+	public function testOnlyArraysAndSerialisableEntitiesAreCopied(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The item.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['meeting' => 'm-07', 'title' => 'Vaststelling notulen', 'orderNumber' => 2];
+			}//end jsonSerialize()
+		};
+		$items = ['stray text', 42, $entity, ['meeting' => 'm-07', 'title' => 'Opening', 'orderNumber' => 1]];
+
+		$payloads = (new AgendaItemCopier())->payloads(items: $items, fromMeetingId: 'm-07', toMeetingId: self::NEW_MEETING);
+
+		$this->assertSame(['Opening', 'Vaststelling notulen'], array_column($payloads, 'title'));
+		$this->assertSame([1, 2], array_column($payloads, 'orderNumber'));
+	}//end testOnlyArraysAndSerialisableEntitiesAreCopied()
+
+	/**
 	 * Scenario: a series generated from a meeting gives each new meeting its agenda.
 	 *
 	 * @return void

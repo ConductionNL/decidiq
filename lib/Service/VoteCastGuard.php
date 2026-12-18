@@ -144,7 +144,9 @@ class VoteCastGuard {
 			throw new RuntimeException('Voting round not found.');
 		}
 
-		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) < time()) {
+		// Closing stamps closedAt with the current second, so a cast in that same
+		// second is already late: the round is closed from its closedAt on.
+		if (($round['closedAt'] ?? null) !== null && strtotime($round['closedAt']) <= time()) {
 			throw new RuntimeException($this->translate(text: 'The voting round is closed.'));
 		}
 

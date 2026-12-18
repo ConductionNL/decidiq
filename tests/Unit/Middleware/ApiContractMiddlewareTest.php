@@ -19,12 +19,14 @@ namespace OCA\Decidiq\Tests\Unit\Middleware;
 
 use OCA\Decidiq\Middleware\ApiContractMiddleware;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use RuntimeException;
 
 /**
  * Pins the `API-Version` header, the deprecation of unversioned paths and the
@@ -325,6 +327,78 @@ class ApiContractMiddlewareTest extends TestCase {
 		$this->assertSame(expected: ['error' => 'not an error'], actual: $response->getData());
 		$this->assertSame(expected: 'application/json; charset=utf-8', actual: $this->headersOf(response: $response)['Content-Type']);
 	}//end testAVersionedSuccessIsNotRewritten()
+
+	/**
+	 * Build the middleware for a request on the given path.
+	 *
+	 * @param string $path The request path info.
+	 *
+	 * @return ApiContractMiddleware The middleware.
+	 */
+	private function middlewareFor(string $path): ApiContractMiddleware {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willReturn($path);
+		$request->method('getRequestUri')->willReturn('/index.php'.$path);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('1.2.3');
+
+		return new ApiContractMiddleware(request: $request, appManager: $appManager);
+	}//end middlewareFor()
+
+	/**
+	 * An unknown object on a versioned API path answers a 404 problem, not a server error.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectOnTheApiAnswers404Problem(): void {
+		$response = $this->middlewareFor(path: '/apps/decidiq/api/v1/meetings/x')
+			->afterException(controller: null, methodName: 'show', exception: new DoesNotExistException('Object not found'));
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: 404, actual: $response->getData()['status']);
+		$this->assertSame(expected: 'The requested object does not exist.', actual: $response->getData()['detail']);
+		$this->assertSame(expected: '1.2.3', actual: $this->headersOf(response: $response)['API-Version']);
+	}//end testAnUnknownObjectOnTheApiAnswers404Problem()
+
+	/**
+	 * An unknown object on an unversioned API path keeps the plain message body.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectOnAnUnversionedPathAnswers404Message(): void {
+		$response = $this->middlewareFor(path: '/apps/decidiq/api/meetings/x')
+			->afterException(controller: null, methodName: 'show', exception: new DoesNotExistException('Object not found'));
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'The requested object does not exist.'], actual: $response->getData());
+	}//end testAnUnknownObjectOnAnUnversionedPathAnswers404Message()
+
+	/**
+	 * Another exception on the API is rethrown unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAnotherExceptionIsRethrown(): void {
+		$exception = new RuntimeException('boom');
+		$this->expectExceptionObject(exception: $exception);
+
+		$this->middlewareFor(path: '/apps/decidiq/api/meetings/x')
+			->afterException(controller: null, methodName: 'show', exception: $exception);
+	}//end testAnotherExceptionIsRethrown()
+
+	/**
+	 * An unknown object outside the API is rethrown, so page routes keep Nextcloud's handling.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectOutsideTheApiIsRethrown(): void {
+		$exception = new DoesNotExistException('Object not found');
+		$this->expectExceptionObject(exception: $exception);
+
+		$this->middlewareFor(path: '/apps/decidiq/meetings/x')
+			->afterException(controller: null, methodName: 'page', exception: $exception);
+	}//end testAnUnknownObjectOutsideTheApiIsRethrown()
 
 	/**
 	 * The headers a response set, read without the server container that

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -259,6 +260,7 @@ test('a user who may not read the agenda item cannot scan its papers', async ({
 
 // @e2e document-accessibility-check::req-002-each-attachment-shows-its-badge
 // @e2e document-accessibility-check::req-004-remediation-guidance-per-finding
+// @e2e document-accessibility-check::badge-shown-in-the-agenda-builder
 test('each paper shows its badge, and the failing one explains how to fix it', async ({
 	page,
 }) => {
@@ -276,6 +278,7 @@ test('each paper shows its badge, and the failing one explains how to fix it', a
 })
 
 // @e2e document-accessibility-check::req-002-an-unscanned-attachment-can-be-checked-now
+// @e2e document-accessibility-check::unscanned-attachment-is-visibly-unscanned
 test('a paper added while scan-on-upload is off shows Not checked, and Check now scans it', async ({
 	page,
 }) => {
@@ -294,6 +297,7 @@ test('a paper added while scan-on-upload is off shows Not checked, and Check now
 })
 
 // @e2e document-accessibility-check::req-003-block-mode-needs-a-reason
+// @e2e document-accessibility-check::block-mode-refuses-publication-of-a-failing-document
 test('publishing past a failing paper in block mode asks for a reason first', async ({
 	page,
 }) => {

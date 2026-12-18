@@ -28,16 +28,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use OCA\Decidiq\Kernel\AppIdentity;
-use OCA\Decidiq\Kernel\Contracts\ApprovalRouteConclusionAnnouncerInterface;
+use OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ApprovalRouteServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
-use OCA\Decidiq\Service\ApprovalPrincipal;
+use RuntimeException;
 use OCA\Decidiq\Service\ApprovalRouteFlowStarter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -53,26 +52,23 @@ class ApprovalRouteController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param ApprovalRouteServiceInterface $service The route engine.
-	 * @param ApprovalRouteConclusionAnnouncerInterface $announcer The one door a conclusion leaves by.
+	 * @param ApprovalRouteServiceInterface $service Reads a subject's routes and steps.
 	 * @param SubjectClearanceServiceInterface $clearanceService Answers whether a subject is cleared.
 	 * @param IUserSession $userSession The session.
-	 * @param IGroupManager $groupManager Group manager, used only to answer
-	 *        whether the caller may declare that a step's silence approves
-	 *        (REQ-AR-015).
 	 * @param LoggerInterface $logger Logger.
-	 * @param ApprovalRouteFlowStarter|null $flows Starts a template route as an OpenRegister flow run;
-	 *        null keeps every send on the old engine.
+	 * @param ApprovalRouteFlowStarter|null $flows Starts every route, template or ad-hoc, on any subject,
+	 *        as an OpenRegister flow run; null refuses every send.
+	 * @param ApprovalRouteCommandServiceInterface|null $runActions Records an action on a subject whose route
+	 *        runs as a flow by completing its step task; null refuses every action.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ApprovalRouteServiceInterface $service,
-		private readonly ApprovalRouteConclusionAnnouncerInterface $announcer,
 		private readonly SubjectClearanceServiceInterface $clearanceService,
 		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?ApprovalRouteFlowStarter $flows = null,
+		private readonly ?ApprovalRouteCommandServiceInterface $runActions = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -113,13 +109,29 @@ class ApprovalRouteController extends Controller {
 
 			// Held or instantiated, depending on the route's origin. See
 			// stagesFor() for why an adhoc route writes no template row.
-			if ($this->runsAsFlow(route: $route, subject: $subject, subjectSchema: $subjectSchema) === true) {
-				$started = $this->flows->start(route: $route, decision: $subject);
+			// A template route on a decision runs as a flow; the nominees and who
+			// named them come from the request and the session, never from the
+			// route body (REQ-DWP-009). Every send runs as a flow (sendsAsFlow()).
+			if ($this->sendsAsFlow() === true) {
+				$started = $this->flows->send(
+					route: $route,
+					request: [
+						'subject'         => $subject,
+						'subjectSchema'   => $subjectSchema,
+						'subjectRegister' => (string)$this->request->getParam('subjectRegister', ''),
+						'nominations'     => $this->nominations(),
+						'requester'       => $this->requester(),
+						'deadline'        => (string)$this->request->getParam('deadline', ''),
+						'stages'          => $this->service->stagesFor(subject: $subject),
+					]
+				);
 
 				return new JSONResponse(['stages' => [], 'run' => $started['run']], Http::STATUS_CREATED);
 			}
 
-			$stages = $this->stagesFor(route: $route, subject: $subject, subjectSchema: $subjectSchema);
+			// The stage engine that held routes without OpenRegister's flows was
+			// retired (retire-the-stage-approval-engine 9.1).
+			throw new RuntimeException('Approval routes run on OpenRegister flows, which this installation does not offer.');
 		} catch (Throwable $e) {
 			// The engine's refusals are the point of the engine, so the caller
 			// gets the reason rather than a generic failure.
@@ -130,78 +142,23 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(['stages' => $stages], Http::STATUS_CREATED);
 	}//end instantiate()
 
 	/**
-	 * Whether this send starts an OpenRegister flow run instead of the old engine.
+	 * Whether this send runs as a flow.
 	 *
-	 * A template route sent for a decision runs as a flow. An ad-hoc route, a
-	 * route on another kind of subject, and a decision whose route is already
-	 * under way on the old engine stay where they are: a half-way route is never
-	 * restarted from step one (REQ-ARF-008).
-	 *
-	 * @param array<string, mixed> $route         The route as the caller sent it.
-	 * @param string               $subject       The subject's UUID.
-	 * @param string               $subjectSchema The subject's schema slug.
+	 * Every send does, template or ad-hoc, on a decision or on any other
+	 * subject (retire-the-stage-approval-engine 1.1): the clearance answer
+	 * (5.2) and the route surfaces (7.1) read the run. Only an install without
+	 * the flow starter keeps the old engine.
 	 *
 	 * @return bool True when the send starts a flow run.
 	 *
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
-	 * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-008-routes-that-run-on-the-old-engine-finish-there
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
-	private function runsAsFlow(array $route, string $subject, string $subjectSchema): bool {
-		if ($this->flows === null || $subjectSchema !== 'decision' || (string)($route['origin'] ?? '') === 'adhoc') {
-			return false;
-		}
-
-		return $this->service->stagesFor(subject: $subject) === [];
-	}//end runsAsFlow()
-
-	/**
-	 * The stages this route produces, held or instantiated.
-	 *
-	 * A route the caller marked `adhoc` is held from the people its steps name,
-	 * with no template row written. A review of one document by three colleagues
-	 * is not a template anybody reuses, and storing one per review fills the
-	 * register with routes nobody will read again (REQ-AR-008).
-	 *
-	 * @param array<string, mixed> $route The route as the caller sent it.
-	 * @param string $subject The subject's UUID.
-	 * @param string $subjectSchema The subject's schema slug.
-	 *
-	 * @return array<int, array<string, mixed>> The stages.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-009)
-	 */
-	private function stagesFor(array $route, string $subject, string $subjectSchema): array {
-		if ((string)($route['origin'] ?? '') === 'adhoc') {
-			$held = $this->service->heldRouteFrom(route: $route, subject: $subject, subjectSchema: $subjectSchema);
-
-			return $this->service->holdFor(
-				request: $held->due(
-					deadline: (string)$this->request->getParam('deadline', ''),
-					askSubstituteAfter: $this->askSubstituteAfter()
-				)
-			);
-		}
-
-		// The approvers the requester named travel on the route, and who named
-		// them is the session's user, never what the body says (REQ-DWP-009).
-		unset($route['nominations'], $route['nominatedBy']);
-		$nominations = $this->nominations();
-		if ($nominations !== []) {
-			$route['nominations'] = $nominations;
-			$route['nominatedBy'] = $this->requester();
-		}
-
-		return $this->service->instantiate(
-			route: $route,
-			subject: $subject,
-			subjectSchema: $subjectSchema,
-			principal: $this->callerPrincipal(),
-		);
-	}//end stagesFor()
+	private function sendsAsFlow(): bool {
+		return $this->flows !== null;
+	}//end sendsAsFlow()
 
 	/**
 	 * The approvers the requester named, keyed by step order.
@@ -236,60 +193,18 @@ class ApprovalRouteController extends Controller {
 	}//end requester()
 
 	/**
-	 * When a held route asks each approver's substitute too, as a fraction of
-	 * the step's term, or null when the request asks none (#1397).
-	 *
-	 * @return float|null
-	 *
-	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-016)
-	 */
-	private function askSubstituteAfter(): ?float {
-		$value = $this->request->getParam('askSubstituteAfter');
-		if (is_numeric($value) === false) {
-			return null;
-		}
-
-		$fraction = (float)$value;
-		if ($fraction <= 0.0 || $fraction > 1.0) {
-			return null;
-		}
-
-		return $fraction;
-	}//end askSubstituteAfter()
-
-	/**
-	 * Who the signed-in caller is, as the route rules see them.
-	 *
-	 * Only used to answer REQ-AR-015: a step whose silence APPROVES is a
-	 * signature nobody gave, so only an administrator may declare one. Anybody
-	 * else, including an ordinary signed-in user, gets false and is refused by
-	 * the engine.
-	 *
-	 * @return ApprovalPrincipal The caller, as the route rules see them.
-	 *
-	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-015)
-	 */
-	private function callerPrincipal(): ApprovalPrincipal {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return ApprovalPrincipal::Ordinary;
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return ApprovalPrincipal::Administrator;
-		}
-
-		return ApprovalPrincipal::Ordinary;
-	}//end callerPrincipal()
-
-	/**
-	 * Record an action on a subject's active stage.
+	 * Record an action on the step of a subject's route that waits on the caller.
 	 *
 	 * The ACTOR IS TAKEN FROM THE SESSION, never from the body. Reading it from
 	 * the request would let any caller sign off as anyone, which is the one
 	 * thing a sign-off route exists to prevent.
 	 *
 	 * @return JSONResponse The recorded action, or an error.
+	 *
+	 * @no-admin-idor-exempt the subject is resolved through OpenRegister as the caller
+	 *   (ApprovalRouteService::assertSubjectAccessible) before anything is read or written,
+	 *   and the action then completes only a step task that names the caller (its assignee,
+	 *   a candidate, or a mandated delegate for the assignee; ApprovalRouteCommandService::recordOnRun).
 	 *
 	 * @spec openspec/specs/approval-routes/spec.md
 	 */
@@ -315,7 +230,21 @@ class ApprovalRouteController extends Controller {
 		];
 
 		try {
-			$recorded = $this->service->record(action: $action);
+			$this->service->assertSubjectAccessible(
+				subject: $action['subject'],
+				subjectSchema: $action['subjectSchema'],
+				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+			);
+
+			// A route on a flow: the action completes the step task, and the
+			// run's end announces the conclusion (retire-the-stage-approval-engine 3.2).
+			if ($this->runActions === null || $this->hasOpenRunStep(subject: $action['subject']) === false) {
+				// Stage rows of the retired stage engine are history: nothing
+				// acts on them any more (retire-the-stage-approval-engine 9.1).
+				throw new RuntimeException('This subject has no step waiting on a person; there is nothing to act on.');
+			}
+
+			$recorded = $this->runActions->recordAction(action: $action);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: an approval action was refused',
@@ -324,11 +253,7 @@ class ApprovalRouteController extends Controller {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		// A final signature given over THIS surface concludes the route just as
-		// surely as one arriving over the cross-app seam, and the producer that
-		// delegated its runtime here is waiting on the announcement.
-		$this->announcer->announceIfConcluded(subject: $action['subject']);
-
+		// The run's end announces the conclusion (retire-the-stage-approval-engine 2.2).
 		return new JSONResponse($recorded, Http::STATUS_CREATED);
 	}//end record()
 
@@ -394,4 +319,72 @@ class ApprovalRouteController extends Controller {
 
 		return new JSONResponse($clearance, Http::STATUS_OK);
 	}//end clearance()
+
+	/**
+	 * A subject's route steps, read from its approval runs.
+	 *
+	 * The route surfaces (the decision's route tab, the parafering leaf, the
+	 * decision card) read a route sent as a flow here: one row per step task,
+	 * open and finished, with the task to complete. A subject whose routes ran
+	 * on the old engine answers none; its stage rows are history, read where
+	 * they always were. Same authorisation as the clearance question: a user
+	 * who cannot reach the subject gets nothing about it.
+	 *
+	 * @return JSONResponse `{steps: [...]}`, or an error.
+	 *
+	 * @no-admin-idor-exempt the subject is resolved through OpenRegister as the caller
+	 *   (ApprovalRouteService::assertSubjectAccessible) before any task is read,
+	 *   so a caller who cannot reach the subject gets no steps for it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	#[NoAdminRequired]
+	public function steps(): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$subject = (string)$this->request->getParam('subject', '');
+		$subjectSchema = (string)$this->request->getParam('subjectSchema', '');
+		if ($subject === '' || $subjectSchema === '') {
+			return new JSONResponse(
+				['message' => 'subject and subjectSchema are required'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		try {
+			$this->service->assertSubjectAccessible(
+				subject: $subject,
+				subjectSchema: $subjectSchema,
+				subjectRegister: (string)$this->request->getParam('subjectRegister', '')
+			);
+			$steps = $this->service->runStepsFor(subject: $subject);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Decidiq: could not read the route steps of a subject',
+				['app' => AppIdentity::APP_ID, 'subject' => $subject, 'reason' => $e->getMessage()]
+			);
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['steps' => $steps], Http::STATUS_OK);
+	}//end steps()
+
+	/**
+	 * Whether a subject has a step open on an approval run.
+	 *
+	 * @param string $subject The subject uuid.
+	 *
+	 * @return bool True when a run step waits.
+	 */
+	private function hasOpenRunStep(string $subject): bool {
+		foreach ($this->service->runStepsFor(subject: $subject) as $step) {
+			if (($step['status'] ?? '') === 'active') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasOpenRunStep()
 }//end class

@@ -3626,6 +3626,7 @@
 			"key": "decision-woo-lindelaan-concept",
 			"register": "decidiq",
 			"schema": "decision",
+			"optional": true,
 			"owner": "{{cast:pieter.uid}}",
 			"lookups": {
 				"case": {
@@ -3655,6 +3656,16 @@
 			"key": "stage-woo-lindelaan-opgesteld",
 			"register": "decidiq",
 			"schema": "decision-stage",
+			"optional": true,
+			"lookups": {
+				"decision": {
+					"schema": "decision",
+					"where": {
+						"title": "Besluit op Woo-verzoek verlichting fietspad Lindelaan",
+						"decisionType": "woo-decision"
+					}
+				}
+			},
 			"data": {
 				"sequence": 1,
 				"stageType": "preparatory",
@@ -3664,7 +3675,7 @@
 				"method": "manual",
 				"decisionMakerType": "person",
 				"label": "Opgesteld door de behandelaar",
-				"decision": "{{object:decision-woo-lindelaan-concept.id}}",
+				"decision": "{{lookup:decision}}",
 				"registeredBy": "{{object:person-pieter-jansen.id}}"
 			}
 		},
@@ -3672,6 +3683,16 @@
 			"key": "stage-woo-lindelaan-paraaf",
 			"register": "decidiq",
 			"schema": "decision-stage",
+			"optional": true,
+			"lookups": {
+				"decision": {
+					"schema": "decision",
+					"where": {
+						"title": "Besluit op Woo-verzoek verlichting fietspad Lindelaan",
+						"decisionType": "woo-decision"
+					}
+				}
+			},
 			"data": {
 				"sequence": 2,
 				"stageType": "endorsement",
@@ -3679,7 +3700,7 @@
 				"method": "manual",
 				"decisionMakerType": "person",
 				"label": "Paraaf teamleider",
-				"decision": "{{object:decision-woo-lindelaan-concept.id}}",
+				"decision": "{{lookup:decision}}",
 				"assignedPerson": "{{cast:anouk.uid}}"
 			}
 		},
@@ -3687,6 +3708,16 @@
 			"key": "stage-woo-lindelaan-ondertekenen",
 			"register": "decidiq",
 			"schema": "decision-stage",
+			"optional": true,
+			"lookups": {
+				"decision": {
+					"schema": "decision",
+					"where": {
+						"title": "Besluit op Woo-verzoek verlichting fietspad Lindelaan",
+						"decisionType": "woo-decision"
+					}
+				}
+			},
 			"data": {
 				"sequence": 3,
 				"stageType": "decisive",
@@ -3694,7 +3725,7 @@
 				"method": "signature",
 				"decisionMakerType": "person",
 				"label": "Ondertekend onder mandaat Woo-besluiten",
-				"decision": "{{object:decision-woo-lindelaan-concept.id}}",
+				"decision": "{{lookup:decision}}",
 				"assignedPerson": "{{cast:pieter.uid}}"
 			}
 		},
@@ -3702,6 +3733,16 @@
 			"key": "stage-woo-lindelaan-bekendmaken",
 			"register": "decidiq",
 			"schema": "decision-stage",
+			"optional": true,
+			"lookups": {
+				"decision": {
+					"schema": "decision",
+					"where": {
+						"title": "Besluit op Woo-verzoek verlichting fietspad Lindelaan",
+						"decisionType": "woo-decision"
+					}
+				}
+			},
 			"data": {
 				"sequence": 4,
 				"stageType": "ratifying",
@@ -3709,7 +3750,7 @@
 				"method": "manual",
 				"decisionMakerType": "person",
 				"label": "Bekendgemaakt aan de verzoeker",
-				"decision": "{{object:decision-woo-lindelaan-concept.id}}"
+				"decision": "{{lookup:decision}}"
 			}
 		},
 		{

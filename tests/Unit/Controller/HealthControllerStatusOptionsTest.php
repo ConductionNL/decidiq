@@ -150,10 +150,11 @@ class HealthControllerStatusOptionsTest extends TestCase {
 	 */
 	public function testDegradedBodyReportsTheInstalledVersion(): void {
 		$this->config->method('getSystemValueString')->willReturn('');
-		$this->appConfig->expects(self::once())
-			->method('getValueString')
-			->with('decidiq', 'installed_version', '')
-			->willReturn('1.2.4');
+		$this->appConfig->method('getValueString')
+			->willReturnMap([
+				['decidiq', 'installed_version', '', false, '1.2.4'],
+				['decidiq', 'public_base_url', '', false, ''],
+			]);
 
 		$response = $this->controller->index();
 

@@ -35,6 +35,7 @@ use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -146,6 +147,9 @@ class AgendaController extends Controller {
 			return new JSONResponse($e->payload(), Http::STATUS_CONFLICT);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'publishAgenda failed for meeting {id}: {error}',
@@ -197,6 +201,9 @@ class AgendaController extends Controller {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'advanceBobPhase failed for item {id}: {error}',
@@ -231,6 +238,9 @@ class AgendaController extends Controller {
 		try {
 			$adopted = $this->agendaService->processHamerstukken($meetingId);
 			return new JSONResponse(['success' => true, 'adopted' => $adopted]);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'processHamerstukken failed for meeting {meetingId}: {error}',
@@ -266,6 +276,9 @@ class AgendaController extends Controller {
 		try {
 			$this->agendaService->reviseAgenda($meetingId);
 			return new JSONResponse(['success' => true]);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'reviseAgenda failed for meeting {meetingId}: {error}',
@@ -307,6 +320,9 @@ class AgendaController extends Controller {
 		try {
 			$this->agendaService->reorderItems($meetingId, $ids);
 			return new JSONResponse(['success' => true]);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'reorderItems failed for meeting {meetingId}: {error}',
@@ -346,6 +362,9 @@ class AgendaController extends Controller {
 			return new JSONResponse(['success' => true, 'isFormality' => $isFormality]);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'setFormality failed for meeting {meetingId}: {error}',
@@ -383,6 +402,9 @@ class AgendaController extends Controller {
 			return new JSONResponse(['success' => true, 'currentAgendaItem' => $itemId]);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'setCurrentItem failed for meeting {meetingId}: {error}',

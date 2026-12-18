@@ -238,7 +238,7 @@ class AgendaControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormalityRouteReachesTheController(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		// The declared routes; their /api/v1/ aliases are pinned by ApiPathAliasesTest.
 		$routes['routes'] = array_values(
 			array_filter(
@@ -387,7 +387,7 @@ class AgendaControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCurrentItemRouteReachesTheController(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		// The declared routes; their /api/v1/ aliases are pinned by ApiPathAliasesTest.
 		$routes['routes'] = array_values(
 			array_filter(

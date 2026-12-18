@@ -7,8 +7,8 @@
       "BodyGovernanceConfiguration": {
         "slug": "body-governance-configuration",
         "icon": "OfficeBuildingOutline",
-        "version": "0.1.0",
-        "title": "BodyGovernanceConfiguration",
+        "version": "0.1.1",
+        "title": "Body configuration",
         "description": "Per-body governance context, for ANY kind of organisation. Binds a governance body to the document that constitutes it, the version of the model regulation it follows, the denominator its weighted votes are expressed over, and any majority overrides. Generalises VveConfiguration, which named the same four facts in VvE terms only (splitsingsakte, modelreglement, breukdelen) and so could not describe a company's articles and share capital or an association's statutes. Contains no financial ledger properties by construction.",
         "type": "object",
         "x-openregister": {

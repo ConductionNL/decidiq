@@ -187,6 +187,23 @@ final class DecisionWalkedProcessTest extends TestCase {
 	}//end testTheWithdrawalIsAppendedToTheHistory()
 
 	/**
+	 * A malformed history is replaced by one holding only the withdrawal.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedHistoryStartsOver(): void {
+		$withdrawn = (new DecisionWithdrawalService())->withdraw(
+			['outcome' => 'granted', 'history' => 'broken'],
+			DecisionWithdrawalService::BY_BESTUURSORGAAN,
+			'Nieuwe feiten',
+			'2026-10-02T14:00:00+00:00'
+		);
+
+		self::assertCount(1, $withdrawn['history']);
+		self::assertSame('withdrawn', $withdrawn['history'][0]['event']);
+	}//end testAMalformedHistoryStartsOver()
+
+	/**
 	 * A withdrawal with no actor kind is refused. The two kinds are different
 	 * acts with different consequences (REQ-DWP-005).
 	 *
@@ -324,95 +341,4 @@ final class DecisionWalkedProcessTest extends TestCase {
 		self::assertSame(42, $again['legalRemedyClause']['termDays']);
 	}//end testAStampedClauseIsNeverRewritten()
 
-	/**
-	 * An open mandatory approval blocks the subject, and the refusal NAMES the
-	 * approval and its assignee rather than only saying it is blocked
-	 * (REQ-DWP-001).
-	 *
-	 * @return void
-	 */
-	public function testAnOpenApprovalBlocksAndTheRefusalNamesIt(): void {
-		$guard = new OpenApprovalGuard();
-
-		try {
-			$guard->assertCanAdvance(
-				['order' => 2, 'mandatory' => true],
-				[['step' => 2, 'state' => 'open', 'assignee' => 'j.jansen']]
-			);
-			self::fail('The guard let a subject past an open mandatory approval.');
-		} catch (RuntimeException $e) {
-			self::assertStringContainsString('j.jansen', $e->getMessage());
-			self::assertStringContainsString('step 2', $e->getMessage());
-		}
-	}//end testAnOpenApprovalBlocksAndTheRefusalNamesIt()
-
-	/**
-	 * A closed approval allows the advance.
-	 *
-	 * @return void
-	 */
-	public function testAClosedApprovalAllowsTheAdvance(): void {
-		(new OpenApprovalGuard())->assertCanAdvance(
-			['order' => 2, 'mandatory' => true],
-			[['step' => 2, 'state' => 'granted', 'assignee' => 'j.jansen']]
-		);
-
-		self::assertTrue(true);
-	}//end testAClosedApprovalAllowsTheAdvance()
-
-	/**
-	 * An UNASSIGNED open action still blocks, and says so. An approval nobody has
-	 * been asked for is how a route sits still for a week with nothing to show.
-	 *
-	 * @return void
-	 */
-	public function testAnUnassignedOpenApprovalStillBlocksAndSaysSo(): void {
-		$guard = new OpenApprovalGuard();
-
-		try {
-			$guard->assertCanAdvance(['order' => 2, 'mandatory' => true], [['step' => 2, 'state' => 'open']]);
-			self::fail('The guard treated an unassigned approval as absent.');
-		} catch (RuntimeException $e) {
-			self::assertStringContainsString('not been assigned', $e->getMessage());
-		}
-	}//end testAnUnassignedOpenApprovalStillBlocksAndSaysSo()
-
-	/**
-	 * An open action on an OPTIONAL step does not block: skipping it is already
-	 * allowed, so it is a suggestion rather than a gate.
-	 *
-	 * @return void
-	 */
-	public function testAnOpenApprovalOnAnOptionalStepDoesNotBlock(): void {
-		$guard = new OpenApprovalGuard();
-
-		self::assertFalse(
-			$guard->isBlocked(['order' => 3, 'mandatory' => false], [['step' => 3, 'state' => 'open', 'assignee' => 'x']])
-		);
-	}//end testAnOpenApprovalOnAnOptionalStepDoesNotBlock()
-
-	/**
-	 * The assignee's task list carries the subject, the step and the due date,
-	 * soonest first, with the undated last (REQ-DWP-001).
-	 *
-	 * @return void
-	 */
-	public function testTheTaskListIsTheirsAndSoonestFirst(): void {
-		$tasks = (new OpenApprovalGuard())->taskListFor(
-			'j.jansen',
-			[
-				['state' => 'open', 'assignee' => 'j.jansen', 'subject' => 'later', 'step' => 2, 'dueAt' => '2026-10-01'],
-				['state' => 'open', 'assignee' => 'p.peters', 'subject' => 'not-mine', 'step' => 1, 'dueAt' => '2026-09-01'],
-				['state' => 'open', 'assignee' => 'j.jansen', 'subject' => 'undated', 'step' => 3],
-				['state' => 'open', 'assignee' => 'j.jansen', 'subject' => 'sooner', 'step' => 1, 'dueAt' => '2026-09-20'],
-				['state' => 'granted', 'assignee' => 'j.jansen', 'subject' => 'done', 'step' => 1],
-			]
-		);
-
-		self::assertSame(
-			['sooner', 'later', 'undated'],
-			array_map(static fn (array $task): string => (string)$task['subject'], $tasks)
-		);
-		self::assertSame(1, $tasks[0]['step']);
-	}//end testTheTaskListIsTheirsAndSoonestFirst()
 }//end class

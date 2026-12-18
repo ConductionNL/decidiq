@@ -92,6 +92,7 @@ class ImplementationUpdateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-followup-implementation-progress/specs/decision-management/spec.md#requirement-req-fup-002-the-decision-shows-its-current-implementation-status
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->guard(event: $event);
@@ -172,14 +173,19 @@ class ImplementationUpdateListener implements IEventListener {
 
 			$decision['implementationStatus']     = $status;
 			$decision['implementationStatusDate'] = $reportedOn;
-			$this->objectService->saveObject(
-				object: $decision,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $decisionId
-				),
-				_rbac: false,
-				_multitenancy: false
+			// The two status fields are readOnly to clients; OpenRegister lets a trusted
+			// system operation stamp them, and refuses this save otherwise
+			// ("Cannot modify readOnly properties").
+			$this->objectService->runAsSystem(
+				fn () => $this->objectService->saveObject(
+					object: $decision,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+						uuid: $decisionId
+					),
+					_rbac: false,
+					_multitenancy: false
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Decidiq: the implementation status of a decision could not be updated', ['exception' => $e->getMessage()]);

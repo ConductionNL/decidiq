@@ -264,6 +264,22 @@ final class TeamsMeetingControllerTest extends TestCase {
 	}//end testAFixedRefusalIsInTheReadersLanguage()
 
 	/**
+	 * A meeting without a start date is refused in the reader's language, and nothing is asked of Microsoft 365.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutAStartIsRefusedInTheReadersLanguage(): void {
+		unset($this->world->objects[$this->meeting]['data']['scheduledDate']);
+		$dutch = ['The meeting has no start date' => 'De vergadering heeft geen begindatum'];
+
+		$response = $this->controller(uid: 'griffier', catalogue: $dutch)->create(meetingId: $this->meeting);
+
+		$this->assertSame(expected: 409, actual: $response->getStatus());
+		$this->assertSame(expected: 'De vergadering heeft geen begindatum', actual: $response->getData()['message']);
+		$this->assertArrayNotHasKey('teamsMeeting', $this->world->objects[$this->meeting]['data']);
+	}//end testAMeetingWithoutAStartIsRefusedInTheReadersLanguage()
+
+	/**
 	 * Microsoft 365's own answer is passed on unchanged, not looked up as a key.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/tasks.md#task-6-strings-and-docs

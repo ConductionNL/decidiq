@@ -16,6 +16,7 @@ import {
 	joinPath,
 	memberUids,
 	roomToken,
+	talkInstalled,
 	talkLinksPath,
 	tokenFromInput,
 } from '../../src/utils/videoCall.js'
@@ -86,5 +87,20 @@ describe('the meeting page', () => {
 		expect(tab).toContain('meeting-video-call-join')
 		expect(tab).toContain('meeting-video-call-create')
 		expect(tab).toContain('hasVideoCall')
+	})
+})
+
+describe('talkInstalled (p4-integration REQ-TALK-001)', () => {
+	it('is true when Talk publishes its spreed capability', () => {
+		expect(talkInstalled({ core: {}, spreed: { features: [] } })).toBe(true)
+	})
+
+	it('is false when the capabilities hold no spreed entry', () => {
+		expect(talkInstalled({ core: {}, theming: {} })).toBe(false)
+	})
+
+	it('offers the call when the capabilities are unknown', () => {
+		expect(talkInstalled(null)).toBe(true)
+		expect(talkInstalled({})).toBe(true)
 	})
 })

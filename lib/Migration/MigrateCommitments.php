@@ -102,6 +102,7 @@ class MigrateCommitments implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[\Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -114,6 +115,7 @@ class MigrateCommitments implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy Decidiq commitments onto a schema named in plain words';
 
@@ -130,6 +132,7 @@ class MigrateCommitments implements IRepairStep {
 	 *
 	 * @spec openspec/specs/commitment-in-plain-words/spec.md#requirement-existing-commitments-are-carried-across
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$runner = new SystemMigrationRunner(settingsService: $this->settingsService, container: $this->container);
 		$runner->run(output: $output, migrateAll: $this->migrateAll(...));

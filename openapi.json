@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Decidiq",
-        "version": "1.2.42-unstable.20261205114304",
+        "version": "1.3.0-dev.0",
         "description": "The JSON API of Decidiq, the decision-making app for Nextcloud: governance bodies and their meetings, agendas, motions and amendments, voting rounds, minutes, decisions and action items, publication and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Decidiq adds on top, including its public REST surface under /api/v1/{resource}.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -250,6 +250,10 @@
         {
             "name": "speaking-request",
             "description": "Register to speak at a meeting, and the secretariat's moderation."
+        },
+        {
+            "name": "step-down-schedule",
+            "description": "A governance body's step-down schedule (rooster van aftreden) as a dated PDF."
         },
         {
             "name": "store",
@@ -9284,6 +9288,84 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/governance-bodies/{bodyId}/step-down-schedule/export": {
+            "get": {
+                "operationId": "step-down-schedule-export",
+                "summary": "Export a governance body's step-down schedule as a dated PDF",
+                "description": "Export a governance body's step-down schedule (rooster van aftreden) for one window as a dated PDF; nothing is stored. GET /api/governance-bodies/{bodyId}/step-down-schedule/export?window=&publicationDate=&depublicationDate= The body and every line are read as the caller; a body the caller cannot read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "step-down-schedule"
+                ],
+                "parameters": [
+                    {
+                        "name": "bodyId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Governance body UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "window",
+                        "in": "query",
+                        "required": false,
+                        "description": "The window the schedule covers.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "publicationDate",
+                        "in": "query",
+                        "required": false,
+                        "description": "The publication date printed on the document.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "depublicationDate",
+                        "in": "query",
+                        "required": false,
+                        "description": "The depublication date printed on the document, if any.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The PDF of the step-down schedule.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"

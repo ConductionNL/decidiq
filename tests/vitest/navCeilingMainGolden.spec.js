@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/architecture/adr-004-information-architecture.md
  */
+
 import { spawnSync } from 'child_process'
 import fs from 'fs'
 import os from 'os'

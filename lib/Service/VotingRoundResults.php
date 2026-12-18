@@ -8,6 +8,11 @@
  * The applied rules and the computed base are persisted on the round alongside
  * the counts so the decision stays auditable.
  *
+ * The round saves skip RBAC (`_rbac: false`): they run only on the close and
+ * tally-entry paths, behind VotingRoundGuard (the meeting's chair or
+ * secretary), and those people hold no OpenRegister update right on a round
+ * they did not open; a secretary's tally entry was a 500.
+ *
  * @category Service
  * @package  OCA\Decidiq\Service
  *
@@ -272,7 +277,8 @@ class VotingRoundResults {
 		$round['winningOption'] = $outcome['winningOption'];
 		$this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
 		);
 
 		return [
@@ -330,7 +336,8 @@ class VotingRoundResults {
 
 		$saved = $this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
 		);
 
 		// The saveObject() call returns an ObjectEntity; normalise to satisfy the `: array` return type.
@@ -433,7 +440,8 @@ class VotingRoundResults {
 
 		$this->objectService()->saveObject(
 			object: $this->withOutcome(round: $round, counts: $counts, computed: $computed),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
 		);
 
 	}//end persistOutcome()

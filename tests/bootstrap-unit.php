@@ -19,16 +19,14 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader and register OCP namespace for standalone test runs.
 $autoloader = require __DIR__ . '/../vendor/autoload.php';
 
-// Register the OpenRegister test-stub namespace at test time ONLY. These stubs are
-// Doctrine placeholders, loaded BEFORE anything can mock an OCP DB interface.
-// IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
-// at parse time, and IDBConnection::getQueryBuilder() returns IQueryBuilder — so
-// without these, createMock(IDBConnection::class) dies with
-// `Class "Doctrine\DBAL\ParameterType" not found`, raised from inside
-// createMock(), which reads as a broken test rather than a missing dependency.
-// Only the two CONSTANT HOLDERS are stubbed: stubbing Doctrine\DBAL\Connection
-// as well fatals a full-server run, because OC\DB\Connection extends it.
-require_once __DIR__ . '/stubs/DoctrineStubs.php';
+// Namespaced function shadows (tests/Support/FunctionShadow.php), declared
+// before any lib code runs so a test can reach a lib class's file-read
+// failure arms; each shadow calls the real function unless a test overrides it.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\Decidiq\Tests\Support\FunctionShadow::loadShadows();
+
+// The Doctrine placeholders (tests/stubs/DoctrineStubs.php) are loaded further
+// down, AFTER the Nextcloud boot attempt; see the note there for why.
 
 // OCP\Files\IRootFolder extends the server-private OC\Hooks\Emitter, which
 // nextcloud/ocp does not ship, so no test could double the root folder. Loaded
@@ -80,6 +78,26 @@ $autoloader->addPsr4('OCA\\Decidiq\\Tests\\', __DIR__ . '/');
 // ship only the two Object* contracts, so on an older constraint the file is
 // simply absent and the loop leaves the name undefined, exactly as it did
 // before they existed.
+//
+// In a full-server run the installed OpenRegister's OWN contract file comes
+// first. OpenRegister's ObjectService implements this interface, and the copies
+// this app can see (hydra-gates' shipped contract and tests/Stubs/Contract/)
+// lag behind it: once Nextcloud finished booting, loading the real
+// ObjectService against the old signature was a fatal ("Declaration of
+// ...ObjectService::searchObjects(...) must be compatible with
+// ...ObjectServiceInterface::searchObjects(...)") that ended the whole leg.
+// So: OpenRegister's file when the server tree has one, hydra-gates' otherwise.
+// Requiring the file defines the name before any autoloader is asked, so the
+// stub root registered above cannot win it.
+$openRegisterContracts = null;
+foreach (['apps', 'apps-extra', 'custom_apps'] as $appsDir) {
+	$candidate = dirname(__DIR__, 3) . '/' . $appsDir . '/openregister/lib/Contract';
+	if (is_dir($candidate) === true) {
+		$openRegisterContracts = $candidate;
+		break;
+	}
+}
+
 foreach ([
 	'ObjectEntityInterface',
 	'ObjectServiceInterface',
@@ -87,6 +105,12 @@ foreach ([
 	'RegisterSlugResolverInterface',
 ] as $contract) {
 	$fqcn = '\\OCA\\OpenRegister\\Contract\\' . $contract;
+	$own  = ($openRegisterContracts === null) ? null : $openRegisterContracts . '/' . $contract . '.php';
+	if ($own !== null && file_exists($own) === true && interface_exists($fqcn, false) === false && class_exists($fqcn, false) === false) {
+		require_once $own;
+		continue;
+	}
+
 	if (interface_exists($fqcn) === false && class_exists($fqcn) === false) {
 		$shipped = __DIR__ . '/../vendor/conduction/hydra-gates/hydra-gates/contracts/' . $contract . '.php';
 		if (file_exists($shipped) === true) {
@@ -208,6 +232,24 @@ if ($decidiqNcRoot !== null) {
 		);
 	}
 }
+
+// Doctrine placeholders, loaded BEFORE any test can mock an OCP DB interface.
+// IQueryBuilder evaluates class constants referencing Doctrine\DBAL\ParameterType
+// at parse time, and IDBConnection::getQueryBuilder() returns IQueryBuilder — so
+// without these, createMock(IDBConnection::class) dies with
+// `Class "Doctrine\DBAL\ParameterType" not found`, raised from inside
+// createMock(), which reads as a broken test rather than a missing dependency.
+// Only the two CONSTANT HOLDERS are stubbed: stubbing Doctrine\DBAL\Connection
+// as well fatals a full-server run, because OC\DB\Connection extends it.
+//
+// They MUST be loaded AFTER lib/base.php. Loaded before it, the server's
+// 3rdparty autoloader is not registered yet, so the class_exists() guards pass
+// and the stubs take the Doctrine names for the whole process; booting the
+// server then died on `Undefined constant Doctrine\DBAL\ArrayParameterType::BINARY`
+// in every PHPUnit leg (main run 49453470897), leaving a half-built container.
+// After the boot attempt the guards find the real classes when a server is
+// present, and the stubs only fill in for a pure-unit run.
+require_once __DIR__ . '/stubs/DoctrineStubs.php';
 
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';

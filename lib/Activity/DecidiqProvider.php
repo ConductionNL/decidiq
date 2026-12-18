@@ -101,6 +101,7 @@ class DecidiqProvider implements IProvider, DecidiqProviderInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null) {
 		if ($event->getApp() !== AppIdentity::APP_ID
 			|| $event->getType() !== GovernanceSetting::TYPE_GOVERNANCE

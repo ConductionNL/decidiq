@@ -28,7 +28,7 @@ use RuntimeException;
 /**
  * The position hold an enacted appointment gives each new member.
  *
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
  */
 class AppointmentPositionHoldsTest extends TestCase {
 
@@ -44,7 +44,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testTheHoldCarriesWhoWhatFromWhenAndByWhichDecision(): void {
 		self::assertSame(
@@ -70,7 +70,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testNoPositionOrNoStartWritesNothing(): void {
 		self::assertNull(actual: AppointmentPositionHolds::payload(membershipId: 'm-1', positionId: null, appointment: self::APPOINTMENT));
@@ -86,7 +86,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAnUnknownBodyIsLeftOff(): void {
 		$hold = AppointmentPositionHolds::payload(membershipId: 'm-1', positionId: 'pt', appointment: ['body' => null] + self::APPOINTMENT);
@@ -101,7 +101,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testWriteSavesOnThePositionHoldSchema(): void {
 		$entity = $this->createMock(originalClassName: ObjectEntity::class);
@@ -128,7 +128,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testWriteWithoutAPositionSavesNothing(): void {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
@@ -145,7 +145,7 @@ class AppointmentPositionHoldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	public function testAFailedSaveIsLoggedNotThrown(): void {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);

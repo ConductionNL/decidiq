@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/changes/archive/2026-11-24-platform-microsoft-365-calendar-and-teams/specs/microsoft-365-work/spec.md
  */
+
 import type { Browser, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -89,6 +90,7 @@ test.afterAll(async ({ playwright }) => {
 })
 
 // @e2e microsoft-365-work::a-member-subscribes-from-the-personal-settings
+// @e2e microsoft-365-work::a-member-stops-a-subscription
 test('a member subscribes in Outlook, then stops the subscription', async ({
 	browser,
 	playwright,
@@ -128,6 +130,7 @@ test('a member subscribes in Outlook, then stops the subscription', async ({
 })
 
 // @e2e microsoft-365-work::members-join-the-teams-meeting-from-decidiq
+// @e2e microsoft-365-work::a-member-joins-from-the-live-meeting-page
 test('the live page of a digital meeting links to its Teams meeting in a new tab', async ({
 	browser,
 	playwright,

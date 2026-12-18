@@ -50,6 +50,7 @@ class ProcessTemplatePolicyResolver implements ProcessTemplatePolicyResolverInte
 	 *
 	 * @return array<string, mixed>|null The guard policy override, or null to fall back
 	 */
+	#[\Override]
 	public function resolve(?array $template): ?array {
 		if (is_array($template) === false) {
 			return null;
@@ -147,6 +148,7 @@ class ProcessTemplatePolicyResolver implements ProcessTemplatePolicyResolverInte
 	 *
 	 * @return array{voteThreshold?: string, abstentionHandling?: string, tieBreakRule?: string}|null
 	 */
+	#[\Override]
 	public function resolveVotingRule(?array $template): ?array {
 		if (is_array($template) === false) {
 			return null;

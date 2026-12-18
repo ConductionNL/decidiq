@@ -27,6 +27,7 @@ use OCA\Decidiq\Flow\PositionPrincipalResolver;
 use OCA\Decidiq\Tests\Unit\Support\WrittenRoundWorld;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -142,6 +143,25 @@ class PositionPrincipalResolverTest extends TestCase {
 	}//end testAHoldRunsFromStartThroughEnd()
 
 	/**
+	 * A hold whose membership or person is missing, or whose reference is unreadable, names nobody.
+	 *
+	 * @return void
+	 */
+	public function testABrokenChainOfReferencesNamesNobody(): void {
+		$this->world->rows['membership']['m-orphan'] = ['id' => 'm-orphan', 'person' => 'p-gone'];
+		$this->world->rows['membership']['m-odd']    = ['id' => 'm-odd', 'person' => ['id' => ['nested']]];
+		$this->world->rows['position-hold'] = [
+			'h1' => ['id' => 'h1', 'position' => 'clerk', 'membership' => 'm-gone', 'startDate' => '2026-01-01'],
+			'h2' => ['id' => 'h2', 'position' => 'clerk', 'membership' => 'm-orphan', 'startDate' => '2026-01-01'],
+			'h3' => ['id' => 'h3', 'position' => 'clerk', 'membership' => 'm-odd', 'startDate' => '2026-01-01'],
+			'h4' => ['id' => 'h4', 'position' => 'clerk', 'startDate' => '2026-01-01'],
+			'h5' => ['id' => 'h5', 'position' => 'clerk', 'membership' => 'm-pieter', 'startDate' => '2026-01-01'],
+		];
+
+		$this->assertSame(['pieter'], $this->resolver()->resolve('clerk'));
+	}//end testABrokenChainOfReferencesNamesNobody()
+
+	/**
 	 * The listener registers the resolver on the engine's event and ignores other events.
 	 *
 	 * @return void
@@ -150,10 +170,25 @@ class PositionPrincipalResolverTest extends TestCase {
 		$resolver = $this->resolver();
 		$listener = new DecidiqPrincipalResolverListener(resolver: $resolver, logger: new NullLogger());
 
-		$event = new RegisterPrincipalResolversEvent();
+		// OpenRegister's real event takes its registry and hands every
+		// contribution to it; the test stub keeps them in its own $resolvers.
+		$registryClass = 'OCA\\OpenRegister\\Service\\Flow\\Principal\\PrincipalResolverRegistry';
+		$registry      = null;
+		if (property_exists(object_or_class: RegisterPrincipalResolversEvent::class, property: 'resolvers') === false) {
+			$registry = new $registryClass($this->createMock(IEventDispatcher::class), new NullLogger());
+			$event    = new RegisterPrincipalResolversEvent(registry: $registry);
+		} else {
+			$event = new RegisterPrincipalResolversEvent();
+		}
+
 		$listener->handle(event: new Event());
 		$listener->handle(event: $event);
 		$listener->handle(event: $event);
+
+		if ($registry !== null) {
+			$this->assertSame(expected: ['position'], actual: $registry->types());
+			return;
+		}
 
 		$this->assertSame(expected: ['position' => $resolver], actual: $event->resolvers);
 	}//end testTheListenerContributesThePositionType()

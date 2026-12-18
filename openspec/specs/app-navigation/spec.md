@@ -241,7 +241,7 @@ ADR-005).
 
 - GIVEN the user is on the `Decisions` surface
 - WHEN the user selects the Motions filtered view (`decisionType = motion`)
-- THEN the app shows Decisions filtered to `decisionType = motion`, resolving to the retained Motions page
+- THEN the app shows Decisions filtered to `decisionType = motion`; the retained Motions page (`/motions`) shows the same list by address
 
 #### Scenario: The filtered view reuses the existing page, not a new one
 
@@ -475,30 +475,27 @@ unproven — a check that never ran would look identical.
 decidiq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
-@e2e exclude An equality between two built manifests, asserted in structureProfile.spec.js against the library's real buildManifest.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
 - **AND** the menu MUST count 44 entries: 24 in the main list, 4 in the footer and 16 in settings
 
 #### Scenario: Every page keeps its route
-@e2e exclude A comparison of two page lists, asserted in structureProfile.spec.js.
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same pages, with the same ids, in the same order
 
-### Requirement: REQ-SSP-002 The simple menu shows eight entries under three captions
+### Requirement: REQ-SSP-002 The simple menu shows eight entries, six of them under two captions
 
-In the simple structure the main menu MUST be flat and MUST show, in this order: the caption Home with Dashboard and My actions; the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
+In the simple structure the main menu MUST be flat and MUST show, in this order: a first group without a caption with Dashboard and My actions (board DcDashboard draws that group with an empty title); the caption Decision making with Proposals, Meetings, Decisions and Commitments; the caption Your organisation with Bodies and members and Registers. Settings and the footer MUST hold what they hold in the full structure.
 
 #### Scenario: Somebody opens decidiq on a new instance
 - **GIVEN** an instance where `menu_structure` was never set
 - **WHEN** somebody opens decidiq
-- **THEN** the main menu MUST show the three captions and the eight entries, in that order
+- **THEN** the main menu MUST show the two captions and the eight entries, in that order
 - **AND** no entry the full structure nests under a parent MUST be in the main menu
 
 #### Scenario: The menu reads in Dutch as the design writes it
-@e2e exclude A reading of the labels against l10n/nl.json, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure and a Dutch reader
 - **WHEN** the menu is drawn
 - **THEN** it MUST read Start, Dashboard, Mijn acties, Besluitvorming, Voorstellen, Vergaderingen, Besluiten, Toezeggingen, Organisatie, Organen en leden, Registers
@@ -521,14 +518,12 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 - **AND** each of those pages MUST still open by its own address
 
 #### Scenario: Meetings and bodies link to what was nested under them
-@e2e exclude A reading of the built pages, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** Meetings MUST link to Long-term agenda and P&C cycles
 - **AND** Bodies and members MUST link to Position holders
 
 #### Scenario: The links exist in the simple structure only
-@e2e exclude A comparison of two built pages, asserted in structureProfile.spec.js.
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** Motions, Meetings and Governance bodies MUST have no header links
@@ -538,20 +533,17 @@ Every entry the full menu offers MUST, in the simple structure, be in the menu, 
 decidiq MUST show the simple structure unless the app setting `menu_structure` holds the word `full`. The admin settings page MUST offer the choice between Simple and Full. The page controller MUST provide the setting as initial state, so the menu is right on the first render. Only an administrator may change it.
 
 #### Scenario: An administrator brings the full menu back
-@e2e exclude The e2e instance runs on the full structure for the whole suite (tests/e2e/ci-seed.sh sets it); MenuStructureTest and structureProfile.spec.js cover the setting and the save.
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens decidiq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
-@e2e exclude A rule on a string, covered by MenuStructureTest and structureProfile.spec.js.
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens decidiq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
-@e2e exclude A rule on a response body, covered by structureProfile.spec.js and MenuStructureTest.
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
@@ -578,7 +570,6 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 - **AND** it MUST show a tile for each of the eleven registers
 
 #### Scenario: A tile counts the list it opens
-@e2e exclude A reading of the page config, asserted in structureProfile.spec.js.
 - **GIVEN** the Registers page
 - **WHEN** its tiles are read
 - **THEN** each tile MUST count the schema of the list it opens, with no filter
@@ -588,20 +579,17 @@ The Registers entry of the simple menu MUST open a page that shows one tile per 
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and a primary button that opens the proposals list. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a municipality. A value the instance does not answer MUST stay empty. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
-@e2e exclude A reading of the built nav, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 - **AND** `nav.primaryAction` MUST open the Proposals page
 
 #### Scenario: The instance has no theming answer
-@e2e exclude A reading of the built nav, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
-@e2e exclude A reading of the built nav, asserted in the structure profile unit tests.
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem
@@ -613,14 +601,12 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 In the simple structure, the menu entry My actions MUST open the work list board DcMyActions draws (page MyActions): proposals waiting for review, decisions up for a vote, and the action items assigned to the reader. The action items card MUST find them by the `assignee` field, with the reader filled in when the list is fetched. The list of every action item MUST stay one link away: the card's All action items link opens the action item list, which opens on the reader's own items and lists every item under the view Everyone. A view's count MUST ask the same question as its list. The full structure MUST keep the list as the manifest declares it.
 
 #### Scenario: A member opens My actions
-@e2e exclude The filter is resolved with the library's resolveFilterMap in simpleAmendmentPage.spec.js; the suite has no fixture with action items for two users.
 - **GIVEN** the simple structure and action items assigned to several people
 - **WHEN** a member opens My actions
 - **THEN** the Action items card MUST show the items whose assignee is that member
 - **AND** its All action items link MUST open the action item list, whose view Everyone shows all of them
 
 #### Scenario: A count and its list
-@e2e exclude Both addresses are built with the library's own calls and compared in simpleAmendmentPage.spec.js.
 - **GIVEN** the views Mine and Everyone
 - **WHEN** their counts are asked
 - **THEN** each count MUST carry the filter its view lists with, and no token

@@ -220,4 +220,22 @@ class DecisionRiskScoreListenerTest extends TestCase {
 
 		self::assertSame(expected: [ObjectCreatingEvent::class, ObjectUpdatingEvent::class], actual: $events);
 	}//end testTheListenerIsSubscribedOnCreateAndUpdate()
+
+	/**
+	 * Any other event is ignored without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects($this->never())->method('find');
+		$objectService->expects($this->never())->method('findAll');
+		$listener = new DecisionRiskScoreListener(
+			lookup: new SavedObjectLookup(objectService: $objectService),
+			evaluator: new RiskScoreEvaluator(),
+			logger: new NullLogger()
+		);
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+	}//end testAnotherEventIsIgnored()
 }//end class

@@ -69,11 +69,12 @@ class PublicationAccessibilityGateTest extends TestCase {
 	/**
 	 * The service publishing an agenda of body-1 with two papers, over a store that records saves.
 	 *
-	 * @param bool $withGate Whether the gate is wired.
+	 * @param bool              $withGate Whether the gate is wired.
+	 * @param array<int, mixed> $papers   The papers the payload publishes.
 	 *
 	 * @return PublicationService
 	 */
-	private function service(bool $withGate=true): PublicationService {
+	private function service(bool $withGate=true, array $papers=[['agendaItem' => 'item-1', 'file' => 11], ['agendaItem' => 'item-2', 'file' => 12]]): PublicationService {
 		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options=new ObjectSaveOptions()): object {
@@ -95,10 +96,7 @@ class PublicationAccessibilityGateTest extends TestCase {
 			[
 				'oriType' => 'Vergadering',
 				'title' => 'Raad 14 oktober',
-				'_publishedPapers' => [
-					['agendaItem' => 'item-1', 'file' => 11],
-					['agendaItem' => 'item-2', 'file' => 12],
-				],
+				'_publishedPapers' => $papers,
 			]
 		);
 
@@ -230,4 +228,21 @@ class PublicationAccessibilityGateTest extends TestCase {
 		self::assertSame(expected: 'published', actual: $result['record']['status']);
 		self::assertArrayNotHasKey(key: 'accessibilityOverride', array: $this->savedRecord());
 	}//end testWithoutAGateNothingChanges()
+
+	/**
+	 * A paper that is no array or names no file is no document for the gate.
+	 *
+	 * @return void
+	 */
+	public function testThePaperGateSkipsMalformedPapers(): void {
+		$service = $this->service(papers: ['stray', ['agendaItem' => 'item-3', 'file' => 0], ['agendaItem' => 'item-4'], ['agendaItem' => 'item-1', 'file' => '11']]);
+		$this->gate->expects(self::once())
+			->method('check')
+			->with([['fileId' => 11, 'sourceObject' => 'item-1', 'sourceSchema' => 'agenda-item', 'governanceBody' => 'body-1']], ['acknowledged' => false])
+			->willReturn(null);
+
+		$service->publish(sourceType: 'agenda', sourceId: 'meeting-1', actorId: 'griffier', accessibility: ['acknowledged' => false]);
+
+		self::assertSame(expected: 'publication-payload', actual: $this->savedSchemas()[0]);
+	}//end testThePaperGateSkipsMalformedPapers()
 }//end class

@@ -96,6 +96,7 @@ class GovernanceBodyQueryService implements GovernanceBodyQueryServiceInterface 
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */
+	#[\Override]
 	public function lookup(string $sourceApp, string $externalReference, string $governanceBodyId): ?array {
 		if ($sourceApp === '') {
 			return null;

@@ -120,6 +120,13 @@ class ObjectEntity extends Entity implements \OCA\OpenRegister\Contract\ObjectEn
 	protected ?array $object = null;
 
 	/**
+	 * Relations OpenRegister records for the object (property => UUID).
+	 *
+	 * @var array<string,mixed>|null
+	 */
+	protected ?array $relations = null;
+
+	/**
 	 * Register the field types, as the production entity does.
 	 */
 	public function __construct() {
@@ -128,6 +135,7 @@ class ObjectEntity extends Entity implements \OCA\OpenRegister\Contract\ObjectEn
 		$this->addType('schema', 'string');
 		$this->addType('object', 'json');
 		$this->addType('owner', 'string');
+		$this->addType('relations', 'json');
 
 	}//end __construct()
 
@@ -158,6 +166,9 @@ class ObjectEntity extends Entity implements \OCA\OpenRegister\Contract\ObjectEn
 			'register' => $this->register,
 			'schema' => $this->schema,
 		];
+		if ($this->relations !== null) {
+			$object['@self']['relations'] = $this->relations;
+		}
 
 		if ($this->uuid !== null) {
 			$object['id'] = $this->uuid;

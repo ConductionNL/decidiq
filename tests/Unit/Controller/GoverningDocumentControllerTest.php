@@ -24,7 +24,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Controller\GoverningDocumentController;
-use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidatorInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -37,11 +37,11 @@ use PHPUnit\Framework\TestCase;
  */
 class GoverningDocumentControllerTest extends TestCase {
 
-	private GoverningDocumentConsolidationServiceInterface&MockObject $consolidation;
+	private GoverningDocumentConsolidatorInterface&MockObject $consolidation;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->consolidation = $this->createMock(GoverningDocumentConsolidationServiceInterface::class);
+		$this->consolidation = $this->createMock(GoverningDocumentConsolidatorInterface::class);
 	}//end setUp()
 
 	private function controller(bool $loggedIn = true): GoverningDocumentController {

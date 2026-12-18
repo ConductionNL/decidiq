@@ -65,7 +65,7 @@ class RouteNameUniquenessTest extends TestCase {
 	 * @return array<string, array<int, array<string, mixed>>> The route file.
 	 */
 	private function routeFile(): array {
-		$routes = include dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: include dirname(__DIR__, 3) . '/appinfo/routes.php');
 		$this->assertIsArray($routes, 'appinfo/routes.php must return an array');
 
 		return $routes;

@@ -77,12 +77,14 @@ final class AgendaInvitation {
 	 * @param IL10N                $l10n       Translations
 	 * @param array<string, mixed> $meeting    The meeting
 	 * @param array<int, string>   $itemTitles The items in agenda order
+	 * @param string               $videoCallUrl The Talk room of a digital or hybrid meeting, or ''
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/agenda-publication/spec.md#requirement-req-apim-001-publishing-the-agenda-invites-the-members
+	 * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-003
 	 */
-	public function message(IL10N $l10n, array $meeting, array $itemTitles): string {
+	public function message(IL10N $l10n, array $meeting, array $itemTitles, string $videoCallUrl=''): string {
 		$lines = [];
 		$start = $this->parse(value: ($meeting['scheduledDate'] ?? null));
 		if ($start !== null) {
@@ -92,6 +94,10 @@ final class AgendaInvitation {
 		$place = trim((string)($meeting['location'] ?? ''));
 		if ($place !== '') {
 			$lines[] = $l10n->t('Where: %s', [$place]);
+		}
+
+		if ($videoCallUrl !== '') {
+			$lines[] = $l10n->t('Video call: %s', [$videoCallUrl]);
 		}
 
 		$lines[] = '';

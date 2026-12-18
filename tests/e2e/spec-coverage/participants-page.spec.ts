@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @e2e openspec/specs/participant-crud/spec.md#participant-list-view
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -52,7 +52,7 @@ interface DecisionCompetenceGuardInterface {
 	 * @throws DecisionCompetenceRefusedException When the body is not competent, no competent body
 	 *                                            can be established, or competence cannot be checked.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-004-competence-is-enforced-at-the-write-path-not-merely-declared
 	 */
 	public function assertCompetent(array $decision): void;
 }//end interface

@@ -109,7 +109,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @param DelegatedDecisionDefaults $decisionDefaults Derivation of the schema-required title/text
 	 * @param DecisionTypeRegistry $typeRegistry The configured decisionType vocabulary
 	 *
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -134,10 +134,11 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @return array{success: bool, decisionId?: string, created?: bool, message?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 */
+	#[\Override]
 	public function createDecision(array $decisionData, string $actorId): array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
@@ -365,6 +366,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-101-only-the-raising-consumer-an-admin-or-any-caller-of-a-published-decision-may-read-an-outcome-envelope
 	 */
+	#[\Override]
 	public function getOutcomeEnvelope(string $decisionId): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
@@ -481,6 +483,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 	 * @spec openspec/specs/signature-and-outcome-authorization/spec.md#requirement-req-dcdh-102-only-the-raising-consumer-or-an-admin-may-attach-an-outcome-callback-to-a-decision
 	 * @spec openspec/changes/decision-outcome-reaches-the-subscriber/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-010-the-outcome-reaches-the-subscribers-callback
 	 */
+	#[\Override]
 	public function registerOutcomeCallback(string $decisionId, string $callbackUrl, string $actorId): array {
 		// Anti-SSRF: validate the callbackUrl against the ADR-019 registry.
 		if ($this->isRegistryConsumer(url: $callbackUrl) === false) {

@@ -40,6 +40,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Listener\OndermandaatGuardListener
  * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
  * @uses   \OCA\Decidiq\Service\AnyOfFieldsGuard
+ * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
 class OndermandaatGuardListenerEdgesTest extends TestCase {
 
@@ -172,7 +173,7 @@ class OndermandaatGuardListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreateWithoutAnEntityIsLetThrough(): void {
-		$event = new ObjectCreatingEvent(null);
+		$event = new Event();
 
 		$this->listener(failure: new RuntimeException(message: 'must not be asked'))->handle(event: $event);
 

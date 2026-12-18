@@ -139,6 +139,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 * @spec openspec/specs/p3-citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function submitReaction(string $consultationId, string $body, ?string $ncUid, ?string $clientSeed = null): array {
 		$body = $this->validBody(body: $body);
 
@@ -175,9 +176,16 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			],
 		];
 
+		// The checks above are the intake's guard (open window, anonymous gate,
+		// pending moderation), so the reaction is stored past OpenRegister's
+		// per-user create rule: ConsultationReaction grants citizens no create on
+		// the object API (a direct POST there would skip moderation), and without
+		// this every citizen and anonymous reaction failed with 409.
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			_rbac: false,
+			_multitenancy: false
 		);
 		$result = $this->normaliseSaved(saved: $saved, fallback: $reaction);
 
@@ -357,6 +365,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function approveReaction(string $reactionId, ?string $reason = null): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
@@ -373,7 +382,9 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		// Increment the parent consultation's submissionCount when a reaction is
@@ -426,7 +437,9 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			$consultation['submissionCount'] = ((int)($consultation['submissionCount'] ?? 0)) + 1;
 			$objectService->saveObject(
 				object: $consultation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation'))
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation')),
+				_rbac: false,
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -453,6 +466,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function rejectReaction(string $reactionId, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
@@ -471,7 +485,9 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $reaction);

@@ -166,6 +166,7 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function transitionConsultation(string $consultationId, string $newStatus): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
@@ -194,7 +195,9 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		$consultation['status'] = $newStatus;
 		$saved = $objectService->saveObject(
 			object: $consultation,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'public-consultation')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $consultation);
@@ -213,6 +216,7 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
+	#[\Override]
 	public function transitionBudgetRound(string $budgetId, string $newStatus): array {
 		$objectService = $this->objectService();
 		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
@@ -233,7 +237,9 @@ class ParticipationLifecycleService implements ParticipationLifecycleServiceInte
 		$round['status'] = $newStatus;
 		$saved = $objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participatory-budget'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'participatory-budget')),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $round);

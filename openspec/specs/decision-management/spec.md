@@ -246,7 +246,6 @@ The `decision` schema SHALL carry a required `decisionType` enum discriminator w
 
 #### Scenario: A typed nav filter is the same store
 
-@e2e exclude the "Moties" nav entry this scenario opens is retired (app-navigation REQ-RMN-001). /motions is now the manifest page `Motions`, a `decisionType: motion` filter over the `decision` schema, and motion-amendment.spec.ts proves its create dialog is the Decision form. No test seeds mixed types and checks the filter: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 - **GIVEN** decisions exist with `decisionType` values `motion` and `resolution`
 - **WHEN** the user opens the "Moties" nav entry
 - **THEN** the decision register list is shown pre-filtered to `decisionType=motion`, sourced from the same `decision` store as all other decisions
@@ -259,7 +258,6 @@ The `decision` schema SHALL absorb the type-specific fields formerly carried by 
 
 #### Scenario: Motion fields appear only for a motion decision
 
-@e2e exclude progressive-disclosure UI binding — covered by vitest on the form's conditional field rendering
 - **GIVEN** a user creating a decision
 - **WHEN** they select `decisionType = motion`
 - **THEN** the form reveals the `proposer`, `coSigners`, and `motionType` fields, and these fields are hidden when `decisionType` is `meeting-outcome`
@@ -459,14 +457,12 @@ The decision list SHALL offer an in-force filter exposing the values `in force`,
 
 #### Scenario: Filter the register to decisions in force
 
-@e2e exclude effective-status filter contract — covered by PHPUnit/Newman on the in-force filter over derived status
 - **GIVEN** a register containing enacted, superseded, and repealed decisions
 - **WHEN** the user filters the decision list by `in force`
 - **THEN** superseded and repealed decisions are excluded from the results and the result count reflects only decisions in force
 
 #### Scenario: Superseded banner with chain navigation
 
-@e2e exclude detail-view derived-banner binding — covered by vitest on the banner component fed the derived effectiveStatus
 - **GIVEN** a decision whose effectiveStatus is `superseded` by "Programmabegroting 2027"
 - **WHEN** the user opens its detail view
 - **THEN** a banner states it is superseded by "Programmabegroting 2027" with its date, activating the banner navigates to "Programmabegroting 2027", and the original lifecycle badge remains visible
@@ -743,7 +739,6 @@ The Decision Detail page MUST render three declarative `object-list` widgets, ea
 - THEN the "Public consultations" widget lists that consultation
 - AND clicking the row navigates to `ConsultationDetail` for that consultation
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("No public consultations reference this decision yet."); this scenario's populated-list assertion (a real PublicConsultation linked and its row navigating to ConsultationDetail) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: A decision with no member consultations
 
@@ -758,7 +753,6 @@ The Decision Detail page MUST render three declarative `object-list` widgets, ea
 - THEN the "Works council (WOR)" widget lists that request
 - AND clicking the row navigates to `WorksCouncilConsultationDetail` for that request
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("No works-council consultation requests reference this decision yet."); this scenario's populated-list assertion (a real ConsultationRequest linked and its row navigating to WorksCouncilConsultationDetail) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: Decision detail surfaces advisory-opinion requests (REQ-DFC-002)
 
@@ -771,7 +765,6 @@ The Decision Detail page MUST render a declarative `object-list` widget listing 
 - THEN the "Advisory opinions" widget lists that request with its subject and lifecycle status
 - AND clicking the row navigates to `AdviesaanvraagDetail`
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("No advisory-opinion requests reference this decision yet."); this scenario's populated-list assertion (a real Adviesaanvraag linked and its row navigating to AdviesaanvraagDetail) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: Decision detail surfaces zienswijzerondes and zienswijzen (REQ-DFC-003)
 
@@ -783,7 +776,6 @@ The Decision Detail page MUST render two declarative `object-list` widgets: one 
 - WHEN a user opens Decision D's detail page
 - THEN the "Zienswijzerondes" widget lists that ronde
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("This decision is not a shared body's vaststellingsbesluit for any zienswijzeronde."); this scenario's populated-list assertion (a real Zienswijzeronde linked) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: A decision is a participant council's raadsbesluit adopting a zienswijze
 
@@ -792,7 +784,6 @@ The Decision Detail page MUST render two declarative `object-list` widgets: one 
 - THEN the "Zienswijzen" widget lists that zienswijze
 - AND clicking the row navigates to `ZienswijzerondeDetail` for its parent ronde
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("No zienswijzen adopted this decision as their raadsbesluit yet."); this scenario's populated-list assertion (a real Zienswijze linked and its row navigating to ZienswijzerondeDetail) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: Decision detail surfaces commitments (REQ-DFC-004)
 
@@ -815,7 +806,6 @@ The Decision Detail page MUST render a read-only declarative `object-list` widge
 - THEN the "Confidentiality" widget shows one row with the geheimhouding's ground, lifecycle state, and ratification deadline
 - AND the widget offers no add action
 
-@e2e exclude tests/e2e/spec-coverage/facets-decision-detail.spec.ts only exercises this widget's EMPTY state ("This decision has no confidentiality restriction."); this scenario's populated-list assertion (a real opgelegd Geheimhouding linked, showing ground/lifecycle/deadline, no add action) is untested — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: A decision with no confidentiality restriction
 
@@ -828,7 +818,6 @@ The Decision Detail page MUST render a read-only declarative `object-list` widge
 In the simple structure, the decision page MUST show one primary button: the transition that leaves the decision's current state. The button MUST post to the guarded transition endpoint with the action and nothing else. The page MUST NOT decide who may take a step. The full structure MUST keep the page as the manifest declares it.
 
 #### Scenario: A decision in deliberation
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js with the library's own visibility evaluator; the suite has no fixture that holds a decision in each state.
 - **GIVEN** the simple structure and a decision whose lifecycle is `deliberating`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Open voting
@@ -842,14 +831,12 @@ In the simple structure, the decision page MUST show one primary button: the tra
 - **AND** none MUST be offered in a state the map does not allow it from
 
 #### Scenario: A member tries a chair-only step
-@e2e exclude The refusal is DecisionLifecycleService's and is covered by DecisionLifecycleServiceTest; simpleDecisionPage.spec.js asserts the page sends the action only and names no role.
 - **GIVEN** a decision in deliberation and a member who is not the chair
 - **WHEN** they choose Open voting
 - **THEN** the server MUST refuse it, as it does today
 - **AND** the page MUST show the server's message
 
 #### Scenario: An enacted decision that is not public
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js.
 - **GIVEN** a decision whose lifecycle is `enacted` and whose publication state is not `public`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Publish, and it MUST ask before it publishes
@@ -865,7 +852,6 @@ In the simple structure, the decision page MUST show one primary button: the tra
 Every state with a next step MUST have a card with a checklist. Each item MUST read a field of the decision. A decision without a state MUST show no card and no next-step button.
 
 #### Scenario: A draft with its text written
-@e2e exclude Resolved with the library's resolveNextStep in simpleDecisionPage.spec.js.
 - **GIVEN** a draft decision with a text, a proposer and a legal basis
 - **WHEN** the card is drawn
 - **THEN** all three items MUST be ticked
@@ -881,7 +867,6 @@ Every state with a next step MUST have a card with a checklist. Each item MUST r
 The page MUST show the seven states of a decision as a bar, with the current one marked. The bar MUST NOT move a decision. A withdrawn decision MUST be said to be withdrawn in words.
 
 #### Scenario: A decision in voting
-@e2e exclude The model is buildTimeline, asserted in simpleDecisionPage.spec.js and decisionLifecycle.spec.js.
 - **GIVEN** a decision whose lifecycle is `voting`
 - **WHEN** the bar is drawn
 - **THEN** Draft, Proposed and Deliberating MUST be done, Voting current, and the rest upcoming
@@ -908,7 +893,6 @@ In the simple structure the fifteen blocks MUST be behind the tabs Content, Rout
 In the simple structure the motion page MUST show the state as a pill, one primary button for the step that leaves the state, and a what-now card. The buttons MUST post to the motion transition endpoint with the words the Stage block sends. Its blocks MUST stay where they are.
 
 #### Scenario: A motion in voting
-@e2e exclude Read from the built page in simpleDecisionPage.spec.js.
 - **GIVEN** a motion whose lifecycle is `voting`
 - **WHEN** somebody opens it
 - **THEN** the primary button MUST be Record as adopted

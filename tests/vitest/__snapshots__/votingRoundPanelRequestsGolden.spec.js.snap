@@ -540,6 +540,7 @@ exports[`VotingRoundPanel write calls > grantProxy sends the same request and le
         "init": {
           "headers": {
             "Accept": "application/json",
+            "requesttoken": "tok",
           },
         },
         "url": "/nc/apps/decidiq/api/voting-rounds/r1/proxy",
@@ -910,6 +911,7 @@ exports[`VotingRoundPanel write calls > revokeProxy sends the same request and l
         "init": {
           "headers": {
             "Accept": "application/json",
+            "requesttoken": "tok",
           },
         },
         "url": "/nc/apps/decidiq/api/voting-rounds/r1/proxy",

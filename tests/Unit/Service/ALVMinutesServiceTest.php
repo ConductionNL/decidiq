@@ -167,6 +167,25 @@ class ALVMinutesServiceTest extends TestCase {
 	}
 
 	/**
+	 * Minutes without a linked meeting are refused, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testGenerateALVDraftRefusesMinutesWithoutAMeeting(): void {
+		$minutesEntity = $this->makeEntity(['id' => 'minutes-1', 'title' => 'ALV 2025']);
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (int|string $id): ?object => ($id === 'minutes-1' ? $minutesEntity : null)
+		);
+		$this->logger->expects($this->once())->method('error')
+			->with('ALVMinutesService::generateALVDraft failed: No Meeting linked to Minutes');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('No Meeting linked to Minutes');
+
+		$this->service->generateALVDraft('minutes-1');
+	}
+
+	/**
 	 * Test that distribute returns 0 when no active participants.
 	 *
 	 * @return void

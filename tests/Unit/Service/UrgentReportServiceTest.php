@@ -248,4 +248,27 @@ class UrgentReportServiceTest extends TestCase {
 		$this->assertFalse(condition: $report->isDue(decision: ['isUrgent' => false]));
 		$this->assertFalse(condition: $report->isDue(decision: []));
 	}//end testWhichDecisionsAreDue()
+
+	/**
+	 * Without OpenRegister the report is a 503.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterTheReportIsUnavailable(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no such service'));
+		$service = new UrgentReportService(
+			container: $container,
+			context: new DecisionContextResolver(logger: new NullLogger()),
+			templates: $this->createMock(originalClassName: ProcessTemplateServiceInterface::class),
+			guard: new UrgencyTriggerGuard(participants: $this->createMock(originalClassName: ParticipantResolverInterface::class)),
+			report: new RatifyingBodyReport(timeFactory: $this->createMock(originalClassName: ITimeFactory::class), grant: $this->grant),
+			logger: new NullLogger(),
+		);
+
+		$this->assertSame(
+			['status' => 503, 'data' => ['message' => 'OpenRegister is not available.']],
+			$service->report(decisionId: 'dec-1', userId: 'griffier')
+		);
+	}//end testWithoutOpenRegisterTheReportIsUnavailable()
 }//end class

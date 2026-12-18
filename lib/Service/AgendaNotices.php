@@ -53,6 +53,7 @@ final class AgendaNotices {
 	 * @param NotificationPreferenceService $preferences Each member's delivery choice (bell, email, both, off)
 	 * @param IFactory                      $l10nFactory Translations for the notice title and body
 	 * @param LoggerInterface               $logger      PSR-3 logger
+	 * @param MeetingVideoCallLink|null     $videoCall   The Talk room of a digital or hybrid meeting, for the invitation
 	 *
 	 * @return void
 	 */
@@ -60,6 +61,7 @@ final class AgendaNotices {
 		private readonly NotificationPreferenceService $preferences,
 		private readonly IFactory $l10nFactory,
 		private readonly LoggerInterface $logger,
+		private readonly ?MeetingVideoCallLink $videoCall=null,
 	) {
 	}//end __construct()
 
@@ -171,8 +173,13 @@ final class AgendaNotices {
 	private function invitation(array $notice, IL10N $l10n): array {
 		$invitation = new AgendaInvitation();
 		$titles = $invitation->orderedTitles(items: $notice['items']);
+		$videoCallUrl = '';
+		if ($this->videoCall !== null) {
+			$videoCallUrl = $this->videoCall->url(meetingId: (string)$notice['meetingId'], meeting: $notice['meeting']);
+		}
+
 		return [
-			'message' => $invitation->message(l10n: $l10n, meeting: $notice['meeting'], itemTitles: $titles),
+			'message' => $invitation->message(l10n: $l10n, meeting: $notice['meeting'], itemTitles: $titles, videoCallUrl: $videoCallUrl),
 			'attachments' => [
 				[
 					'data' => $invitation->calendarFile(meetingId: $notice['meetingId'], meeting: $notice['meeting'], itemTitles: $titles),

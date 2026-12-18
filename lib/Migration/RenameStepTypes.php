@@ -114,6 +114,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec exclude Trait accessor; exposes an already-injected dependency.
 	 */
+	#[\Override]
 	protected function migrationLogger(): LoggerInterface {
 		return $this->logger;
 
@@ -126,6 +127,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rename the Decidiq swearing-in onboarding step to installation';
 
@@ -142,6 +144,7 @@ class RenameStepTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/plain-words-for-groups-and-the-installation-step/spec.md#requirement-stored-steps-follow-the-renamed-value
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->info('OpenRegister unavailable — nothing to migrate.');

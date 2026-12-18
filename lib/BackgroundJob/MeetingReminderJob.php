@@ -76,6 +76,7 @@ class MeetingReminderJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is mandated by the
 	 * TimedJob::run() signature; this job is registered in info.xml with no argument.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$sent = $this->reminders->run(now: $this->time->getTime());

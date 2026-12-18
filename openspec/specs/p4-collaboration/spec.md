@@ -291,7 +291,7 @@ flags for: `meetingCreated`, `votingOpened`, `decisionPublished`, `taskAssigned`
 #### Scenario: Default preferences created on first access
 - **GIVEN** a Person with no NotificationPreference object
 - **WHEN** the settings page loads the notification section
-- **THEN** a NotificationPreference with all flags true and `deliveryMethod: in-app` is auto-created
+- **THEN** the section shows, and the API serves, a NotificationPreference with all flags true and `deliveryMethod: in-app`; the object is stored on the person's first save
 
 ### Requirement: REQ-NP-002 Notification delivery respects preference method
 The system SHALL check the target person's NotificationPreference before dispatching

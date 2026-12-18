@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -156,14 +156,60 @@ describe('the mandate notice', () => {
 
 describe('the reads behind the card', () => {
 	it('reads the route stages of a decision, and none when they cannot be read', async () => {
+		axios.get.mockReset()
+		// No run on the decision: the stage rows are read.
+		axios.get.mockResolvedValueOnce({ data: { steps: [] } })
 		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 's1' }] } })
 		expect(await listDecisionStages('d-1')).toEqual([{ id: 's1' }])
 		expect(axios.get.mock.calls[0][0]).toBe(
+			'/apps/decidiq/api/approval-routes/steps',
+		)
+		expect(axios.get.mock.calls[1][0]).toBe(
 			'/apps/openregister/api/objects/decidiq/decision-stage',
 		)
-		expect(axios.get.mock.calls[0][1].params).toMatchObject({ decision: 'd-1' })
+		expect(axios.get.mock.calls[1][1].params).toMatchObject({ decision: 'd-1' })
+		axios.get.mockRejectedValueOnce(new Error('403'))
 		axios.get.mockRejectedValueOnce(new Error('403'))
 		expect(await listDecisionStages('d-1')).toEqual([])
+	})
+
+	it('reads a decision sent as a flow from its newest run, and no stage rows', async () => {
+		axios.get.mockReset()
+		axios.get.mockResolvedValueOnce({
+			data: {
+				steps: [
+					{
+						task: 't0',
+						run: 'run-0',
+						sequence: 1,
+						slot: 1,
+						status: 'returned',
+					},
+					{
+						task: 't1',
+						run: 'run-1',
+						sequence: 1,
+						slot: 1,
+						status: 'approved',
+						decidedAt: '2026-12-07',
+					},
+					{
+						task: 't2',
+						run: 'run-1',
+						sequence: 2,
+						slot: 1,
+						status: 'active',
+						assignedPerson: 'p1',
+					},
+				],
+			},
+		})
+		const stages = await listDecisionStages('d-1')
+		expect(stages.map((s) => [s.id, s.status])).toEqual([
+			['t1', 'decided'],
+			['t2', 'active'],
+		])
+		expect(axios.get).toHaveBeenCalledTimes(1)
 	})
 
 	it('names each person once and leaves out one it cannot read', async () => {
@@ -226,11 +272,22 @@ describe('the drafter by name', () => {
 		axios.get.mockReset()
 		axios.get.mockImplementation(async (url) => {
 			if (url.includes('/core/autocomplete/get')) {
-				return { data: { ocs: { data: [{ id: 'daan.mulder2', label: 'Daan Mulder (2)' }, { id: 'daan.mulder', label: 'Daan Mulder' }] } } }
+				return {
+					data: {
+						ocs: {
+							data: [
+								{ id: 'daan.mulder2', label: 'Daan Mulder (2)' },
+								{ id: 'daan.mulder', label: 'Daan Mulder' },
+							],
+						},
+					},
+				}
 			}
 			return { data: { ocs: { meta: { statuscode: 998 }, data: [] } } }
 		})
-		expect(await userDisplayNames(['daan.mulder'])).toEqual({ 'daan.mulder': 'Daan Mulder' })
+		expect(await userDisplayNames(['daan.mulder'])).toEqual({
+			'daan.mulder': 'Daan Mulder',
+		})
 	})
 
 	it("names the drafter by the proposer, else the owner's display name, else the account", () => {

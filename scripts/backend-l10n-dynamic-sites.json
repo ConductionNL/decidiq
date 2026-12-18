@@ -89,10 +89,6 @@
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
 		},
-		"lib/Service/ApprovalStageGuard.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
-		},
 		"lib/Service/VotingRoundPreflight.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
@@ -152,10 +148,6 @@
 		"lib/Service/UrgentRatificationService.php::translate::$text": {
 			"source": "tree",
 			"from": "the literal refusals its callers in the same class pass"
-		},
-		"lib/Service/ApprovalStageLapseService.php::translate::$text": {
-			"source": "tree",
-			"from": "the literal sentences its callers in the same class pass"
 		},
 		"lib/Service/ProxyDelegationService.php::translate::$text": {
 			"source": "tree",
@@ -295,7 +287,11 @@
 		},
 		"lib/Controller/LiveMeetingController.php::translate::$text": {
 			"source": "tree",
-			"from": "the literal refusals its callers in the same class pass"
+			"from": "the literal refusals its callers in the same class pass, and the literal 404/409 sentences LiveDecisionService throws"
+		},
+		"lib/Controller/MinutesResponder.php::notFound::$message": {
+			"source": "tree",
+			"from": "the literal MissingObjectException sentences the minutes, transcript and proof-package services in lib/Service throw (a message built at runtime has no catalogue entry and stays English)"
 		},
 		"lib/Controller/MeetingController.php::translate::$text": {
 			"source": "tree",

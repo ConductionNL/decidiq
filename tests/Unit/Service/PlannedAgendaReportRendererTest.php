@@ -104,4 +104,31 @@ class PlannedAgendaReportRendererTest extends TestCase {
 		self::assertStringContainsString('<tr><td>A &quot;quoted&quot; item</td><td>Raad</td><td>2026-Q4</td><td>De Boer</td><td>—</td><td>planned</td></tr>', $html);
 		self::assertStringNotContainsString('hidden', $html);
 	}//end testHtmlEscapesAndResolvesNames()
+
+	/**
+	 * A row's id is its id, else its @self id, else its uuid, else empty.
+	 *
+	 * @return void
+	 */
+	public function testIdOfReadsEveryShape(): void {
+		$renderer = new PlannedAgendaReportRenderer();
+
+		self::assertSame('a', $renderer->idOf(row: ['id' => 'a', 'uuid' => 'u']));
+		self::assertSame('s', $renderer->idOf(row: ['@self' => ['id' => 's'], 'uuid' => 'u']));
+		self::assertSame('u', $renderer->idOf(row: ['uuid' => 'u']));
+		self::assertSame('', $renderer->idOf(row: []));
+	}//end testIdOfReadsEveryShape()
+
+	/**
+	 * A row without a body, owner or author shows a dash in each column.
+	 *
+	 * @return void
+	 */
+	public function testUnsetReferencesShowADash(): void {
+		$groups = [['heading' => 'Overig', 'rows' => [['id' => 'y', 'subject' => 'Los punt', 'governanceBody' => '', 'owner' => 42, 'plannedPeriod' => '2027-Q1', 'lifecycle' => 'planned']]]];
+
+		$html = (new PlannedAgendaReportRenderer())->html(groups: $groups, filters: '', date: '1 januari 2027', names: ['' => 'Leeg', '42' => 'Getal']);
+
+		self::assertStringContainsString('<tr><td>Los punt</td><td>—</td><td>2027-Q1</td><td>—</td><td>—</td><td>planned</td></tr>', $html);
+	}//end testUnsetReferencesShowADash()
 }//end class

@@ -1437,15 +1437,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1458,7 +1461,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -1518,15 +1521,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1551,15 +1557,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1579,15 +1588,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1601,14 +1613,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -1627,15 +1639,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1649,14 +1664,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -1684,15 +1699,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1705,7 +1723,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -1767,15 +1785,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1800,15 +1821,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1828,15 +1852,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1850,14 +1877,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -1876,15 +1903,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1898,14 +1928,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -1932,15 +1962,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -1953,7 +1986,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -2014,15 +2047,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2047,15 +2083,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2075,15 +2114,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2097,14 +2139,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2123,15 +2165,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2145,14 +2190,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2176,15 +2221,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2197,7 +2245,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -2255,15 +2303,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2288,15 +2339,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2316,15 +2370,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2338,14 +2395,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2364,15 +2421,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2386,14 +2446,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2419,15 +2479,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2440,7 +2503,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -2500,15 +2563,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2533,15 +2599,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2561,15 +2630,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2583,14 +2655,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2609,15 +2681,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2631,14 +2706,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2656,15 +2731,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-2"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2689,15 +2767,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-2"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2722,15 +2803,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-2"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2749,15 +2833,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-2"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2771,14 +2858,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2797,15 +2884,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-2"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2819,14 +2909,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -2853,15 +2943,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2874,7 +2967,7 @@
                 ]
             },
             {
-                "isQuorumRequired": "operations"
+                "isQuorumRequired": "restricted"
             },
             {
                 "saveObject": [
@@ -2935,15 +3028,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2968,15 +3064,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -2996,15 +3095,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3018,14 +3120,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -3044,15 +3146,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3066,14 +3171,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -3411,15 +3516,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-9"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3444,15 +3552,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-9"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3477,15 +3588,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-9"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3504,15 +3618,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-9"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3526,14 +3643,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -3552,15 +3669,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-9"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "opened"
                 ]
@@ -3574,14 +3694,14 @@
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "scheduled",
                     "closed"
                 ]
@@ -3605,15 +3725,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]
@@ -3691,15 +3814,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]
@@ -3729,15 +3855,18 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "paused"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "paused"
                 ]
@@ -3799,43 +3928,46 @@
                 "find": "mt-1"
             },
             {
+                "find": "body-1"
+            },
+            {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "paused"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "paused"
                 ]
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "adjourned"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "adjourned"
                 ]
             },
             {
                 "isTransitionAllowed": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]
             },
             {
                 "requiresChairAuthorization": [
-                    "operations",
+                    "restricted",
                     "opened",
                     "closed"
                 ]

@@ -1,4 +1,4 @@
-/**
+/*!
  * dashboardData — centralised OpenRegister fetch helpers for the v2
  * dashboard widgets (Decision 3).
  *
@@ -22,6 +22,7 @@
 import { ensureRelationType } from '../components/tabs/useRelationStore.js'
 import { useObjectStore } from '../store/store.js'
 import {
+	isOpenVotingRound,
 	pendingVotingRounds,
 	resolveParticipantId,
 } from '../views/dashboard/widgets/widgetLogic.js'
@@ -60,7 +61,9 @@ export function sharedRead(type, params, read) {
  * @return {Promise<Array<object>>} The collection.
  */
 function fetchShared(type, params) {
-	return sharedRead(type, params, () => useObjectStore().fetchCollection(type, params))
+	return sharedRead(type, params, () =>
+		useObjectStore().fetchCollection(type, params),
+	)
 }
 
 /**
@@ -72,6 +75,18 @@ function fetchShared(type, params) {
  */
 export function getMeetings(params = {}) {
 	return fetchShared('meeting', params)
+}
+
+/**
+ * Fetch agenda items, e.g. those of a set of meetings ({ meeting: [ids] }).
+ * The Meeting schema holds no list of its items; an item points at its meeting.
+ *
+ * @param {object} [params] Extra OR filter params.
+ *
+ * @return {Promise<Array<object>>} Agenda-item objects.
+ */
+export function getAgendaItems(params = {}) {
+	return fetchShared('agenda-item', params)
 }
 
 /**
@@ -194,7 +209,9 @@ export function getPendingVotingRounds(uid) {
 	if (!uid) {
 		return Promise.resolve([])
 	}
-	return sharedRead('pending-voting-rounds', { uid }, () => readPendingVotingRounds(uid))
+	return sharedRead('pending-voting-rounds', { uid }, () =>
+		readPendingVotingRounds(uid),
+	)
 }
 
 /**
@@ -205,12 +222,18 @@ export function getPendingVotingRounds(uid) {
  * @return {Promise<Array<object>>} The open rounds awaiting the user's vote.
  */
 async function readPendingVotingRounds(uid) {
-	const [participants, openRounds] = await Promise.all([
+	const [participants, rounds] = await Promise.all([
 		getParticipants({ nextcloudUserId: uid }),
-		getVotingRounds({ lifecycle: 'open' }),
+		getVotingRounds(),
 	])
 	const participantId = resolveParticipantId(participants, uid)
-	if (participantId === null || participantId === undefined || !openRounds?.length) {
+	// A round has no lifecycle to filter on: it is open from openedAt to closedAt.
+	const openRounds = (rounds ?? []).filter(isOpenVotingRound)
+	if (
+		participantId === null
+		|| participantId === undefined
+		|| !openRounds.length
+	) {
 		return []
 	}
 	const votes = await getVotes({ participant: participantId })

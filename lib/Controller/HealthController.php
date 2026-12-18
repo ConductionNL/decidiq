@@ -101,7 +101,7 @@ class HealthController extends CorsJsonController {
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(request: $request, config: $config, baseUrlConfig: $appConfig);
 
 	}//end __construct()
 
@@ -130,7 +130,7 @@ class HealthController extends CorsJsonController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
-		$baseUrl = $this->config->getSystemValueString(key: 'overwrite.cli.url', default: '');
+		$baseUrl = $this->publicBaseUrl();
 
 		$body = $this->engineBody();
 		if ($body === null) {

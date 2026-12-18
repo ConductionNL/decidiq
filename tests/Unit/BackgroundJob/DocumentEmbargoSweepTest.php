@@ -149,6 +149,7 @@ class DocumentEmbargoSweepTest extends TestCase {
 				['id' => 'doc-3', 'embargoActive' => true],
 				['id' => 'doc-4', 'embargoActive' => true, 'embargoUntil' => 'next week'],
 				['id' => 'doc-5', 'embargoActive' => true, 'embargoUntil' => ''],
+				['id' => 'doc-8', 'embargoActive' => true, 'embargoUntil' => '2026-13-45 garbage'],
 				['id' => 'doc-6', 'embargoActive' => false, 'embargoUntil' => '2020-01-01T00:00:00Z'],
 				['id' => 'doc-7', 'embargoActive' => 'true', 'embargoUntil' => '2020-01-01T00:00:00Z'],
 			]

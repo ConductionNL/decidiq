@@ -151,6 +151,7 @@ class MailReplyHandler extends TimedJob {
 	 * carries no argument, but the parameter cannot be dropped without breaking
 	 * the parent contract.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$emailVotingEnabled = $this->appConfig->getValueString(AppIdentity::APP_ID, 'email_voting_enabled', '0');
 		if ($emailVotingEnabled !== '1') {

@@ -23,6 +23,7 @@ namespace OCA\Decidiq\Tests\Unit\Settings;
 use OCA\Decidiq\Service\PublicationConfigService;
 use OCA\Decidiq\Service\Settings\MenuStructure;
 use OCA\Decidiq\Settings\AdminSettings;
+use OCA\Decidiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
@@ -141,4 +142,40 @@ final class AdminSettingsTest extends TestCase {
 		$this->assertNull($settings->getName());
 		$this->assertSame([], $settings->getAuthorizedAppConfig());
 	}//end testDelegationExposesNoNameAndNoKeys()
+
+	/**
+	 * Drop any function override a test installed.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without a readable audit digest, or with one that is not a JSON object,
+	 * the page publishes null rather than a half-read digest.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrMalformedAuditDigestPublishesNull(): void {
+		$published = [];
+		$this->settings(published: $published)->getForm();
+		$this->assertIsArray($published['accessibilityAudit']);
+
+		$audit = realpath(__DIR__ . '/../../../lib/Settings/accessibility-audit.json');
+		FunctionShadow::override('is_readable', static fn (array $args, callable $real): mixed => ($args[0] === $audit) ? false : $real(...$args));
+		$published = [];
+		$this->settings(published: $published)->getForm();
+		$this->assertArrayHasKey('accessibilityAudit', $published);
+		$this->assertNull($published['accessibilityAudit']);
+
+		FunctionShadow::reset();
+		FunctionShadow::override('file_get_contents', static fn (array $args, callable $real): mixed => ($args[0] === $audit) ? '"just a string"' : $real(...$args));
+		$published = [];
+		$this->settings(published: $published)->getForm();
+		$this->assertArrayHasKey('accessibilityAudit', $published);
+		$this->assertNull($published['accessibilityAudit']);
+	}//end testAnUnreadableOrMalformedAuditDigestPublishesNull()
 }

@@ -273,4 +273,100 @@ class RecordedVoteWriterTest extends TestCase {
 		);
 		$this->assertSame(0, $this->writes);
 	}//end testOnlyAnOpenPublicRollCallTakesNames()
+
+	/**
+	 * A writer over a given object service, whose rounds belong to the given meeting.
+	 *
+	 * @param ObjectServiceInterface $objectService The object service.
+	 * @param string|null            $meetingId     The round's meeting, null for none.
+	 *
+	 * @return RecordedVoteWriter
+	 */
+	private function bareWriter(ObjectServiceInterface $objectService, ?string $meetingId='meeting-1'): RecordedVoteWriter {
+		$amendmentOrder = $this->createMock(AmendmentOrderService::class);
+		$amendmentOrder->method('resolveMeetingIdForRound')->willReturn($meetingId);
+		$participants = $this->createMock(ParticipantResolver::class);
+		$participants->method('resolveMeetingParticipants')->willReturn([['id' => self::DOORNBOS]]);
+		if ($meetingId === null) {
+			$participants->expects($this->never())->method('resolveMeetingParticipants');
+		}
+
+		return new RecordedVoteWriter(
+			objectService: $objectService,
+			participantResolver: $participants,
+			amendmentOrder: $amendmentOrder,
+			ballots: new VoteBallotFactory(container: $this->createMock(ContainerInterface::class), logger: new NullLogger())
+		);
+	}//end bareWriter()
+
+	/**
+	 * A round that cannot be read, or does not exist, is 404.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRoundIsNotFound(): void {
+		$throws = $this->createMock(ObjectServiceInterface::class);
+		$throws->method('find')->willThrowException(new \RuntimeException('down'));
+		$missing = $this->createMock(ObjectServiceInterface::class);
+		$missing->method('find')->willReturn(null);
+
+		foreach ([$throws, $missing] as $objectService) {
+			$refusal = $this->refused(fn () => $this->bareWriter($objectService)->record(votingRoundId: self::ROUND, entries: self::sheet(), heldAt: null, recordedBy: 'g'));
+			$this->assertSame([404, 'This voting round does not exist.'], [$refusal->status, $refusal->getMessage()]);
+		}
+	}//end testAnUnknownRoundIsNotFound()
+
+	/**
+	 * An empty list names nobody.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListIsRefused(): void {
+		$refusal = $this->refused(fn () => $this->writer()->record(votingRoundId: self::ROUND, entries: [], heldAt: null, recordedBy: 'g'));
+
+		$this->assertSame([400, 'The list names nobody.'], [$refusal->status, $refusal->getMessage()]);
+	}//end testAnEmptyListIsRefused()
+
+	/**
+	 * A malformed entry is named as an empty participant id.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedEntryIsWrong(): void {
+		$refusal = $this->refused(fn () => $this->writer()->record(votingRoundId: self::ROUND, entries: ['not an entry'], heldAt: null, recordedBy: 'g'));
+
+		$this->assertSame([''], $refusal->participantIds);
+		$this->assertSame(0, $this->writes);
+	}//end testAMalformedEntryIsWrong()
+
+	/**
+	 * A round without a meeting has no active participants, so every name is wrong.
+	 *
+	 * @return void
+	 */
+	public function testARoundWithoutAMeetingHasNoActiveParticipants(): void {
+		$round = $this->createMock(ObjectEntity::class);
+		$round->method('jsonSerialize')->willReturn(['id' => self::ROUND, 'votingMethod' => 'roll-call', 'openedAt' => '2026-03-12T20:35:00Z']);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('find')->willReturn($round);
+
+		$refusal = $this->refused(
+			fn () => $this->bareWriter($objectService, null)->record(votingRoundId: self::ROUND, entries: [['participantId' => self::DOORNBOS, 'value' => 'for']], heldAt: null, recordedBy: 'g')
+		);
+		$this->assertSame([self::DOORNBOS], $refusal->participantIds);
+	}//end testARoundWithoutAMeetingHasNoActiveParticipants()
+
+	/**
+	 * A heldAt that is no date is refused before anything is written; a valid one is the cast time.
+	 *
+	 * @return void
+	 */
+	public function testHeldAtMustBeADate(): void {
+		$refusal = $this->refused(fn () => $this->writer()->record(votingRoundId: self::ROUND, entries: self::sheet(), heldAt: 'yesterday-ish evening', recordedBy: 'g'));
+		$this->assertSame([400, 'heldAt is not a date and time.'], [$refusal->status, $refusal->getMessage()]);
+		$this->assertSame(0, $this->writes);
+
+		$this->writer()->record(votingRoundId: self::ROUND, entries: self::sheet(), heldAt: '2026-03-12T21:00:00+01:00', recordedBy: 'g');
+		$this->assertSame(['2026-03-12T21:00:00+01:00'], array_values(array_unique(array_column($this->votes, 'castAt'))));
+	}//end testHeldAtMustBeADate()
 }//end class
