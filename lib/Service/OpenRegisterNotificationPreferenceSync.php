@@ -124,12 +124,7 @@ class OpenRegisterNotificationPreferenceSync {
 			}
 
 			foreach ($notices as $notice) {
-				[$schemaSlug, $notificationKey] = $notice;
-				$address = new PreferenceAddress(schemaSlug: $schemaSlug, notificationKey: $notificationKey);
-				$this->apply(
-					overrides: $overrides,
-					write: new PreferenceWrite(party: $personId, address: $address, value: $override)
-				);
+				$this->apply(overrides: $overrides, personId: $personId, notice: $notice, override: $override);
 			}
 		}
 	}//end sync()
@@ -138,21 +133,38 @@ class OpenRegisterNotificationPreferenceSync {
 	 * Apply one switch to one declared notice; a failure is logged, never thrown.
 	 *
 	 * @param NotificationPreferencesInterface $overrides OpenRegister's notification preference service
-	 * @param PreferenceWrite                  $write     The member, the notice and the override (null clears it)
+	 * @param string                           $personId  Nextcloud UID of the member
+	 * @param array{0: string, 1: string}      $notice    Schema slug and notification key
+	 * @param array<string, bool>|null         $override  The override, or null to clear it
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 *
 	 * @return void
 	 */
-	private function apply(NotificationPreferencesInterface $overrides, PreferenceWrite $write): void {
+	private function apply(NotificationPreferencesInterface $overrides, string $personId, array $notice, ?array $override): void {
 		try {
-			$overrides->storeOverride(write: $write);
+			$overrides->storeOverride(write: $this->writeFor(personId: $personId, notice: $notice, override: $override));
 		} catch (Throwable $e) {
-			$address = $write->address;
 			$this->logger->warning(
 				'Decidiq: could not apply a notification switch to OpenRegister',
-				['personId' => $write->party, 'notice' => $address->schemaSlug . '/' . $address->notificationKey, 'error' => $e->getMessage()]
+				['personId' => $personId, 'notice' => $notice[0] . '/' . $notice[1], 'error' => $e->getMessage()]
 			);
 		}
 	}//end apply()
+
+	/**
+	 * The preference write for one member and one declared notice.
+	 *
+	 * @param string                      $personId Nextcloud UID of the member
+	 * @param array{0: string, 1: string} $notice   Schema slug and notification key
+	 * @param array<string, bool>|null    $override The override, or null to clear it
+	 *
+	 * @spec openspec/specs/user-settings/spec.md
+	 *
+	 * @return PreferenceWrite
+	 */
+	private function writeFor(string $personId, array $notice, ?array $override): PreferenceWrite {
+		$address = new PreferenceAddress(schemaSlug: $notice[0], notificationKey: $notice[1]);
+		return new PreferenceWrite(party: $personId, address: $address, value: $override);
+	}//end writeFor()
 }//end class
