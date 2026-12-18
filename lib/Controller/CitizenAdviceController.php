@@ -33,7 +33,6 @@ use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
@@ -53,6 +52,7 @@ use Throwable;
  * @spec openspec/changes/participation-citizen-advisory-vote-on-motions/specs/citizen-participation/spec.md#requirement-req-cav-001-the-griffie-opens-and-closes-an-advisory-vote-on-a-motion
  */
 class CitizenAdviceController extends Controller {
+	use HttpStatuses;
 
 	/**
 	 * The group of the griffie (the secretariat).
@@ -156,7 +156,7 @@ class CitizenAdviceController extends Controller {
 	private function requireMotionManager(string $motionId): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
@@ -177,7 +177,7 @@ class CitizenAdviceController extends Controller {
 			['message' => $this->translate(
 				text: 'Only the secretariat, or the chair or secretary of this motion\'s meeting, can open or close the advisory vote'
 			)],
-			Http::STATUS_FORBIDDEN
+			self::STATUS_FORBIDDEN
 		);
 	}//end requireMotionManager()
 
@@ -194,15 +194,15 @@ class CitizenAdviceController extends Controller {
 		try {
 			return new JSONResponse(['motion' => $operation()]);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		} catch (ParticipationValidationException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: opening or closing the advisory vote failed', ['exception' => $e->getMessage()]);
-			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The advisory vote could not be changed')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

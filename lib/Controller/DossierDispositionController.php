@@ -35,7 +35,6 @@ use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\Decidiq\Kernel\Contracts\DossierDispositionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -50,6 +49,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot
  */
 class DossierDispositionController extends Controller {
+	use HttpStatuses;
 	use GovernanceControllerTrait;
 
 	/**
@@ -198,20 +198,20 @@ class DossierDispositionController extends Controller {
 		}
 
 		try {
-			$status = Http::STATUS_OK;
+			$status = self::STATUS_OK;
 			if ($created === true) {
-				$status = Http::STATUS_CREATED;
+				$status = self::STATUS_CREATED;
 			}
 
 			return new JSONResponse(['dossier' => $action()], $status);
 		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_FORBIDDEN);
 		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_NOT_FOUND);
 		} catch (DossierRefusedException $e) {
-			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
+			$status = self::STATUS_UNPROCESSABLE_ENTITY;
 			if ($e->isConflict() === true) {
-				$status = Http::STATUS_CONFLICT;
+				$status = self::STATUS_CONFLICT;
 			}
 
 			return new JSONResponse(['message' => $e->getMessage(), 'reason' => $e->getReason(), 'refused' => $e->getGaps()], $status);
@@ -222,7 +222,7 @@ class DossierDispositionController extends Controller {
 			$this->logger->error('Decidiq: dossier disposition failed', ['exception' => $e]);
 			return new JSONResponse(
 				['message' => $this->translate(text: 'The dossier could not be handed to OpenRegister.')],
-				Http::STATUS_INTERNAL_SERVER_ERROR
+				self::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}
 	}//end respond()

@@ -32,7 +32,6 @@ namespace OCA\Decidiq\Controller;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -59,6 +58,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-9
  */
 class ApiController extends CorsJsonController {
+	use HttpStatuses;
 
 	/**
 	 * Map of public REST resource slug → register schema slug.
@@ -204,24 +204,24 @@ class ApiController extends CorsJsonController {
 	public function index(string $resource): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		$page = (int)$this->request->getParam(key: '_page', default: 1);
 		$limit = (int)$this->request->getParam(key: '_limit', default: 25);
 		if ($this->validPage(page: $page, limit: $limit) === false) {
-			return $this->errorResponse(message: 'Invalid pagination parameters', status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: 'Invalid pagination parameters', status: self::STATUS_BAD_REQUEST);
 		}
 
 		$fieldFilters = $this->requestedFilters(resource: $resource);
 		if (is_string($fieldFilters) === true) {
 			return $this->errorResponse(
 				message: "Invalid value for parameter '".$fieldFilters."'",
-				status: Http::STATUS_BAD_REQUEST
+				status: self::STATUS_BAD_REQUEST
 			);
 		}
 
@@ -245,7 +245,7 @@ class ApiController extends CorsJsonController {
 			$pages = ((int)ceil((float)$total / max(1, $limit)));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController index failed', context: ['resource' => $resource, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		$response = new JSONResponse(
@@ -442,11 +442,11 @@ class ApiController extends CorsJsonController {
 	public function show(string $resource, string $id): JSONResponse {
 		$schema = self::RESOURCE_MAP[$resource] ?? null;
 		if ($schema === null) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		try {
@@ -468,11 +468,11 @@ class ApiController extends CorsJsonController {
 			$object = null;
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
-			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 		if ($object === null) {
-			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		}
 
 		$response = new JSONResponse($object);
@@ -553,7 +553,7 @@ class ApiController extends CorsJsonController {
 	 */
 	private function write(string $resource, ?string $id): JSONResponse {
 		if (in_array($resource, self::RESOURCE_WRITABLE, true) === false) {
-			return $this->errorResponse(message: 'Unknown resource', status: Http::STATUS_NOT_FOUND);
+			return $this->errorResponse(message: 'Unknown resource', status: self::STATUS_NOT_FOUND);
 		}
 
 		// No `?? null` guard here, deliberately: RESOURCE_WRITABLE is a subset of
@@ -565,13 +565,13 @@ class ApiController extends CorsJsonController {
 		$schema = self::RESOURCE_MAP[$resource];
 
 		if ($this->userSession->getUser() === null) {
-			return $this->errorResponse(message: 'Unauthorized', status: Http::STATUS_UNAUTHORIZED);
+			return $this->errorResponse(message: 'Unauthorized', status: self::STATUS_UNAUTHORIZED);
 		}
 
 		$body = $this->request->getParams();
 		unset($body['resource'], $body['id'], $body['_route']);
 		if ($body === []) {
-			return $this->errorResponse(message: 'Empty body', status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: 'Empty body', status: self::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -583,7 +583,7 @@ class ApiController extends CorsJsonController {
 		} catch (NotAuthorizedException $e) {
 			// OpenRegister's RBAC refused the acting user (a governance body
 			// they may not change): that is a 403, not a malformed request.
-			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_FORBIDDEN);
+			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_FORBIDDEN);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected
@@ -592,12 +592,12 @@ class ApiController extends CorsJsonController {
 				message: 'ApiController write failed',
 				context: ['resource' => $resource, 'id' => $id, 'exception' => $e]
 			);
-			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
+			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_BAD_REQUEST);
 		}//end try
 
-		$status = Http::STATUS_CREATED;
+		$status = self::STATUS_CREATED;
 		if ($id !== null) {
-			$status = Http::STATUS_OK;
+			$status = self::STATUS_OK;
 		}
 
 		$response = new JSONResponse($stored, $status);
@@ -625,7 +625,7 @@ class ApiController extends CorsJsonController {
 	public function preflight(string $resource): JSONResponse {
 		unset($resource);
 
-		$response = new JSONResponse([], Http::STATUS_OK);
+		$response = new JSONResponse([], self::STATUS_OK);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
@@ -647,7 +647,7 @@ class ApiController extends CorsJsonController {
 	public function preflightItem(string $resource, string $id): JSONResponse {
 		unset($resource, $id);
 
-		$response = new JSONResponse([], Http::STATUS_OK);
+		$response = new JSONResponse([], self::STATUS_OK);
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;

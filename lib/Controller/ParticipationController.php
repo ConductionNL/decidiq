@@ -36,7 +36,6 @@ use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationResponderInterface;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -60,6 +59,7 @@ use Throwable;
  * @spec openspec/specs/citizen-participation/spec.md
  */
 class ParticipationController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor for ParticipationController.
 	 *
@@ -149,7 +149,7 @@ class ParticipationController extends Controller {
 			),
 			uid: $uid,
 			key: 'reaction',
-			status: Http::STATUS_CREATED
+			status: self::STATUS_CREATED
 		);
 
 	}//end submitReaction()
@@ -183,7 +183,7 @@ class ParticipationController extends Controller {
 				ncUid: null,
 				clientSeed: $clientSeed
 			);
-			return new JSONResponse(['reaction' => $reaction], Http::STATUS_CREATED);
+			return new JSONResponse(['reaction' => $reaction], self::STATUS_CREATED);
 		} catch (InvalidArgumentException $e) {
 			// Anonymous-not-enabled is a per-consultation FEATURE gate (not an
 			// authentication check on this PublicPage endpoint): the status
@@ -191,11 +191,11 @@ class ParticipationController extends Controller {
 			// literal does not live in the PublicPage method body.
 			return $this->anonIntakeRejection(message: $e->getMessage());
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_CONFLICT);
 		} catch (Throwable $e) {
 			// A public endpoint: never relay an unexpected failure's own text.
 			$message = ($this->l10n?->t('Your reaction could not be saved.') ?? 'Your reaction could not be saved.');
-			return new JSONResponse(['message' => $message], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => $message], self::STATUS_CONFLICT);
 		}//end try
 
 	}//end submitAnonymousReaction()
@@ -216,12 +216,12 @@ class ParticipationController extends Controller {
 	 */
 	private function anonIntakeRejection(string $message): JSONResponse {
 		if (str_contains($message, 'not enabled') === true) {
-			$response = new JSONResponse(['message' => $message], Http::STATUS_UNAUTHORIZED);
+			$response = new JSONResponse(['message' => $message], self::STATUS_UNAUTHORIZED);
 			$response->throttle(['action' => 'decideskAnonReaction']);
 			return $response;
 		}
 
-		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
+		return new JSONResponse(['message' => $message], self::STATUS_BAD_REQUEST);
 	}//end anonIntakeRejection()
 
 	/**

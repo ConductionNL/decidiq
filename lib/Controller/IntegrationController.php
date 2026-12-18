@@ -30,7 +30,6 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionIntegrationServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -69,6 +68,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
  */
 class IntegrationController extends Controller {
+	use HttpStatuses;
 
 	/**
 	 * The fields a decision cannot be created without.
@@ -83,8 +83,8 @@ class IntegrationController extends Controller {
 	 * @var array<string, int>
 	 */
 	private const SUBSCRIPTION_REFUSAL_STATUS = [
-		'not_found' => Http::STATUS_NOT_FOUND,
-		'ssrf_rejected' => Http::STATUS_FORBIDDEN,
+		'not_found' => self::STATUS_NOT_FOUND,
+		'ssrf_rejected' => self::STATUS_FORBIDDEN,
 	];
 	/**
 	 * Construct the Integration controller.
@@ -219,7 +219,7 @@ class IntegrationController extends Controller {
 		if ($missing !== []) {
 			return new JSONResponse(
 				['message' => 'Missing required fields: ' . implode(', ', $missing)],
-				Http::STATUS_BAD_REQUEST
+				self::STATUS_BAD_REQUEST
 			);
 		}
 
@@ -265,11 +265,11 @@ class IntegrationController extends Controller {
 		if ($result['success'] === false) {
 			return new JSONResponse(
 				['message' => $result['message'] ?? 'Failed to create decision.'],
-				Http::STATUS_UNPROCESSABLE_ENTITY
+				self::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
-		return new JSONResponse($result, Http::STATUS_CREATED);
+		return new JSONResponse($result, self::STATUS_CREATED);
 	}//end createDecisionAs()
 
 	/**
@@ -364,7 +364,7 @@ class IntegrationController extends Controller {
 		}
 
 		if ($result === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'Decision not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Decision not found.')], self::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($result);
@@ -409,7 +409,7 @@ class IntegrationController extends Controller {
 	 * consumer's `outcomeCallbackUrl` on any Decision UUID — redirecting the
 	 * outcome envelope (subject coordinates, `externalReference`, `signers`) to
 	 * another registered consumer and denying the legitimate one its callback.
-	 * The pre-existing `Http::STATUS_FORBIDDEN` in this method is the anti-SSRF
+	 * The pre-existing `self::STATUS_FORBIDDEN` in this method is the anti-SSRF
 	 * `ssrf_rejected` mapping, which validates the URL and never the caller.
 	 *
 	 * A Decision that does not exist still yields `404` — the guard allows the
@@ -437,7 +437,7 @@ class IntegrationController extends Controller {
 
 		$request = $this->subscriptionRequest(id: $id, user: $user);
 		if ($request === null) {
-			return new JSONResponse(['message' => "Missing required parameter 'callbackUrl'."], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => "Missing required parameter 'callbackUrl'."], self::STATUS_BAD_REQUEST);
 		}
 
 		return $this->subscriptionResponse(request: $request);
@@ -483,7 +483,7 @@ class IntegrationController extends Controller {
 			return new JSONResponse(['message' => $result['message'] ?? 'Subscription failed.'], $status);
 		}
 
-		return new JSONResponse($result, Http::STATUS_CREATED);
+		return new JSONResponse($result, self::STATUS_CREATED);
 	}//end subscriptionResponse()
 
 	/**
@@ -522,7 +522,7 @@ class IntegrationController extends Controller {
 	 */
 	private function subscriptionRefusalStatus(mixed $code): int {
 		if (is_string($code) === false || isset(self::SUBSCRIPTION_REFUSAL_STATUS[$code]) === false) {
-			return Http::STATUS_UNPROCESSABLE_ENTITY;
+			return self::STATUS_UNPROCESSABLE_ENTITY;
 		}
 
 		return self::SUBSCRIPTION_REFUSAL_STATUS[$code];
@@ -536,7 +536,7 @@ class IntegrationController extends Controller {
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function authenticationRequired(): JSONResponse {
-		return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+		return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 	}//end authenticationRequired()
 
 	/**
@@ -547,7 +547,7 @@ class IntegrationController extends Controller {
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function forbidden(): JSONResponse {
-		return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], Http::STATUS_FORBIDDEN);
+		return new JSONResponse(['message' => $this->translate(text: 'Forbidden.')], self::STATUS_FORBIDDEN);
 	}//end forbidden()
 
 	/**
@@ -558,6 +558,6 @@ class IntegrationController extends Controller {
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
 	private function internalError(): JSONResponse {
-		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+		return new JSONResponse(['message' => $this->translate(text: 'Internal server error.')], self::STATUS_INTERNAL_SERVER_ERROR);
 	}//end internalError()
 }//end class

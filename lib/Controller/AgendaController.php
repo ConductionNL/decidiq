@@ -37,7 +37,6 @@ use OCA\Decidiq\Kernel\Contracts\CurrentAgendaItemServiceInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -58,6 +57,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
  */
 class AgendaController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor for AgendaController.
 	 *
@@ -146,9 +146,9 @@ class AgendaController extends Controller {
 			$this->agendaService->publishAgenda($meetingId, $reason, accessibility: $this->accessibilityConsent());
 			return new JSONResponse(['success' => true]);
 		} catch (AccessibilityGateException $e) {
-			return new JSONResponse($e->payload(), Http::STATUS_CONFLICT);
+			return new JSONResponse($e->payload(), self::STATUS_CONFLICT);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
@@ -157,7 +157,7 @@ class AgendaController extends Controller {
 				'publishAgenda failed for meeting {id}: {error}',
 				['id' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end publish()
@@ -200,9 +200,9 @@ class AgendaController extends Controller {
 			$this->agendaService->advanceBobPhase($id);
 			return new JSONResponse(['success' => true]);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
@@ -211,7 +211,7 @@ class AgendaController extends Controller {
 				'advanceBobPhase failed for item {id}: {error}',
 				['id' => $id, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 	}//end advanceBobPhase()
@@ -248,7 +248,7 @@ class AgendaController extends Controller {
 				'processHamerstukken failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end processHamerstukken()
@@ -286,7 +286,7 @@ class AgendaController extends Controller {
 				'reviseAgenda failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end revise()
@@ -316,7 +316,7 @@ class AgendaController extends Controller {
 		$ids = $body['ids'] ?? [];
 
 		if (empty($ids) === true || is_array($ids) === false) {
-			return new JSONResponse(['message' => 'ids array is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'ids array is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -330,7 +330,7 @@ class AgendaController extends Controller {
 				'reorderItems failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 	}//end reorder()
@@ -363,7 +363,7 @@ class AgendaController extends Controller {
 			$this->agendaService->setFormality(meetingId: $meetingId, itemId: $itemId, isFormality: $isFormality);
 			return new JSONResponse(['success' => true, 'isFormality' => $isFormality]);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
@@ -372,7 +372,7 @@ class AgendaController extends Controller {
 				'setFormality failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end formality()
 
@@ -403,7 +403,7 @@ class AgendaController extends Controller {
 			$this->currentItems->setCurrentItem(meetingId: $meetingId, itemId: $itemId);
 			return new JSONResponse(['success' => true, 'currentAgendaItem' => $itemId]);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		} catch (DoesNotExistException $e) {
 			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
 			throw $e;
@@ -412,7 +412,7 @@ class AgendaController extends Controller {
 				'setCurrentItem failed for meeting {meetingId}: {error}',
 				['meetingId' => $meetingId, 'error' => $e->getMessage(), 'exception' => $e]
 			);
-			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'An internal error occurred.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end currentItem()
 }//end class
