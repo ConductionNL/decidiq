@@ -30,9 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use InvalidArgumentException;
-use OCA\Decidiq\Exception\AccessDeniedException;
-use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
@@ -48,7 +45,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
-use RuntimeException;
 
 /**
  * Thin controller for voting round API endpoints.
@@ -255,15 +251,7 @@ class VotingController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
 	private function writtenResponse(callable $operation): JSONResponse {
-		try {
-			return $operation();
-		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_FORBIDDEN);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_NOT_FOUND);
-		} catch (InvalidArgumentException | RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_BAD_REQUEST);
-		}
+		return $this->errors->forbiddenMissingOrRefused(operation: $operation);
 	}//end writtenResponse()
 
 	/**

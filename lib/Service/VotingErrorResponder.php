@@ -29,6 +29,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Exception\AccessDeniedException;
+use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\VotingErrorResponderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -168,4 +170,27 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 		}
 
 	}//end internalError()
+	/**
+	 * Run the operation, mapping an access refusal to 403, a missing object to
+	 * 404 and any other refusal to 400, each with the exception's own message.
+	 *
+	 * @param callable(): JSONResponse $operation The endpoint body
+	 *
+	 * @return JSONResponse The operation's response, or a 403 / 404 / 400
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+	 */
+	#[Override]
+	public function forbiddenMissingOrRefused(callable $operation): JSONResponse {
+		try {
+			return $operation();
+		} catch (AccessDeniedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (NotFoundException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (InvalidArgumentException | RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+	}//end forbiddenMissingOrRefused()
 }//end class

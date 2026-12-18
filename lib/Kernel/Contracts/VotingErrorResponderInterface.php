@@ -91,4 +91,15 @@ interface VotingErrorResponderInterface {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	public function invalidOrMissing(callable $operation): JSONResponse;
+	/**
+	 * Run the operation, mapping an access refusal to 403, a missing object to
+	 * 404 and any other refusal to 400, each with the exception's own message.
+	 *
+	 * @param callable(): JSONResponse $operation The endpoint body
+	 *
+	 * @return JSONResponse The operation's response, or a 403 / 404 / 400
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
+	 */
+	public function forbiddenMissingOrRefused(callable $operation): JSONResponse;
 }//end interface
