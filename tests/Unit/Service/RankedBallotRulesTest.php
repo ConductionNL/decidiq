@@ -80,8 +80,8 @@ class RankedBallotRulesTest extends TestCase {
 
 		$outcome = (new RankedBallotRules())->countRankings(round: $round, votes: $votes);
 
-		$this->assertSame(2, $outcome['counted']);
-		$this->assertSame('a', $outcome['winningOption']);
+		$this->assertSame(expected: 2, actual: $outcome['counted']);
+		$this->assertSame(expected: 'a', actual: $outcome['winningOption']);
 	}//end testCountRankingsCountsOnlyRankedVotes()
 
 }//end class
