@@ -22,6 +22,7 @@ namespace OCA\Decidiq\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -67,4 +68,19 @@ class RegisterOptions {
 	public function save(string $schema, ?string $uuid=null): ObjectSaveOptions {
 		return new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $uuid);
 	}//end save()
+
+	/**
+	 * A patch of fields on one object of one schema.
+	 *
+	 * @param string               $schema   The schema slug.
+	 * @param string               $objectId The object's id.
+	 * @param array<string, mixed> $data     The fields to change.
+	 *
+	 * @return ObjectPatch The patch.
+	 *
+	 * @spec exclude infrastructure utility; exercised through its callers
+	 */
+	public function patch(string $schema, string $objectId, array $data): ObjectPatch {
+		return new ObjectPatch(objectId: $objectId, data: $data, target: new ObjectFindTarget(register: self::REGISTER, schema: $schema));
+	}//end patch()
 }//end class

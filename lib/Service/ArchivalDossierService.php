@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\DossierRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
@@ -190,7 +189,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 		}
 
 		$dossier['lifecycle'] = 'closed';
-		$dossier['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$dossier['closedAt'] = date(DATE_ATOM);
 		$dossier['closedBy'] = (string)$this->userSession->getUser()?->getUID();
 		unset($dossier['closeOverrideReason']);
 		if ($dossier['gaps'] !== []) {
@@ -258,7 +257,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 */
 	private function gathered(array $dossier, array $meeting): array {
 		$gathered = $this->members->collect(meetingId: (string)$dossier['meeting'], meeting: $meeting);
-		$gathered['assembledAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$gathered['assembledAt'] = date(DATE_ATOM);
 
 		// The dossier must be at least as restrictive as its most restrictive
 		// record; when it is not, the warning names that record (REQ-RMA-008).

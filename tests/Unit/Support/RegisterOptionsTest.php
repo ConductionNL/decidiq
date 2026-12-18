@@ -61,4 +61,17 @@ class RegisterOptionsTest extends TestCase {
 		$this->assertSame(expected: 'decidiq', actual: $options->register);
 		$this->assertSame(expected: 'goal', actual: $options->schema);
 	}//end testFindPointsAtTheSchema()
+
+	/**
+	 * A patch carries the id, the fields and the schema.
+	 *
+	 * @return void
+	 */
+	public function testPatchPointsAtTheSchemaAndObject(): void {
+		$patch = (new RegisterOptions())->patch(schema: 'agenda-item', objectId: 'a-1', data: ['status' => 'done']);
+
+		$this->assertSame(expected: 'a-1', actual: $patch->objectId);
+		$this->assertSame(expected: ['status' => 'done'], actual: $patch->data);
+		$this->assertSame(expected: 'agenda-item', actual: $patch->target->schema);
+	}//end testPatchPointsAtTheSchemaAndObject()
 }//end class

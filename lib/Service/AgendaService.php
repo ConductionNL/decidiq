@@ -31,8 +31,6 @@ use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\AgendaServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IL10N;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -304,11 +302,7 @@ class AgendaService implements AgendaServiceInterface {
 	 */
 	private function patchItem(string $itemId, array $data): void {
 		$this->objectService->patchObject(
-			new ObjectPatch(
-				objectId: $itemId,
-				data: $data,
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'agenda-item')
-			)
+			(new RegisterOptions())->patch(schema: 'agenda-item', objectId: $itemId, data: $data)
 		);
 	}//end patchItem()
 
