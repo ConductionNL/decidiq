@@ -25,9 +25,8 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesGenerationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -338,7 +337,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 		// parameter ($extend) — a latent pre-existing defect fixed here.
 		$saved = $objectService->saveObject(
 			object: $updated,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $updated);
@@ -449,7 +448,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 
 		$saved = $objectService->saveObject(
 			object: $updated,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 
 		return $this->normaliseSaved(saved: $saved, fallback: $updated);

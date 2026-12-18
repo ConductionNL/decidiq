@@ -25,10 +25,8 @@ namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Support\FleetAppId;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
@@ -218,7 +216,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 		try {
 			$object = $this->objectService->find(
 				id: $objectId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
+				options: (new RegisterOptions())->find(schema: $schema),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -238,7 +236,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 			$data['paperRenditions'] = $renditions;
 			$this->objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $schema), uuid: $objectId),
+				options: (new RegisterOptions())->save(schema: $schema, uuid: $objectId),
 				_rbac: false,
 				_multitenancy: false
 			);

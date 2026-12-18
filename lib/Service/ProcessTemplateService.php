@@ -35,11 +35,10 @@ use InvalidArgumentException;
 use OCA\Decidiq\Exception\NotFoundException;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -187,7 +186,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	#[Override]
 	public function get(string $templateId): ?array {
 		try {
-			$entity = $this->objectService()->find(id: $templateId, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+			$entity = $this->objectService()->find(id: $templateId, options: (new RegisterOptions())->find(schema: 'process-template'));
 		} catch (DoesNotExistException $e) {
 			// OpenRegister throws for an unknown id instead of returning null.
 			return null;
@@ -221,7 +220,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 
 		$saved = $this->objectService()->saveObject(
 			object: $template,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
+			options: (new RegisterOptions())->save(schema: 'process-template')
 		);
 		return $this->toArray(row: $saved);
 	}//end create()
@@ -261,7 +260,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 
 		$saved = $this->objectService()->saveObject(
 			object: $template,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
+			options: (new RegisterOptions())->save(schema: 'process-template')
 		);
 		return $this->toArray(row: $saved);
 	}//end update()
@@ -295,7 +294,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 
 		$saved = $this->objectService()->saveObject(
 			object: $copy,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
+			options: (new RegisterOptions())->save(schema: 'process-template')
 		);
 		return $this->toArray(row: $saved);
 	}//end duplicate()
@@ -480,7 +479,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 	 */
 	private function governanceBodyExists(string $ref): bool {
 		try {
-			return $this->objectService()->find(id: $ref, options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body')) !== null;
+			return $this->objectService()->find(id: $ref, options: (new RegisterOptions())->find(schema: 'governance-body')) !== null;
 		} catch (Throwable $e) {
 			$this->logger->warning('Decidiq: ratifying body lookup failed; the urgency policy is refused', ['ref' => $ref, 'error' => $e->getMessage()]);
 			return false;
@@ -563,7 +562,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		try {
 			$bodyEntity = $this->objectService()->find(
 				id: $governanceBodyId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'governance-body')
+				options: (new RegisterOptions())->find(schema: 'governance-body')
 			);
 			if ($bodyEntity === null) {
 				return null;
@@ -612,7 +611,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		}
 
 		// Fall back to a direct UUID lookup.
-		$entity = $this->objectService()->find(id: $ref, options: new ObjectFindOptions(register: 'decidiq', schema: 'process-template'));
+		$entity = $this->objectService()->find(id: $ref, options: (new RegisterOptions())->find(schema: 'process-template'));
 		if ($entity === null) {
 			return null;
 		}

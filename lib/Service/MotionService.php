@@ -28,9 +28,8 @@ namespace OCA\Decidiq\Service;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Lifecycle\MotionLifecycleTransitioner;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IUserManager;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -257,10 +256,7 @@ class MotionService implements MotionServiceInterface {
 			$objectService->setSchema('decision');
 			$objectService->saveObject(
 				object: array_merge($motionData, ['pendingCoSignerUids' => array_values($existing)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $motionId
-				)
+				options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 			);
 		}
 
@@ -332,10 +328,7 @@ class MotionService implements MotionServiceInterface {
 			$coSigners[] = $coSignerName;
 			$objectService->saveObject(
 				object: array_merge($motionData, ['coSigners' => $coSigners]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $motionId
-				)
+				options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 			);
 		}
 
@@ -431,10 +424,7 @@ class MotionService implements MotionServiceInterface {
 
 		$objectService->saveObject(
 			object: array_merge($motionData, ['notes' => $notes]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $motionId
-			)
+			options: (new RegisterOptions())->save(schema: 'decision', uuid: $motionId)
 		);
 
 	}//end saveBudgetImpact()

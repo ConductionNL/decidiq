@@ -30,14 +30,12 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -418,10 +416,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	private function save(array $object, string $schema, string $uuid): void {
 		$this->objectService->saveObject(
 			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-				uuid: $uuid
-			),
+			options: (new RegisterOptions())->save(schema: $schema, uuid: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -438,7 +433,7 @@ class AgendaItemConfidentialityListener implements IEventListener {
 	private function load(string $id, string $schema): ?array {
 		$entity = $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
+			options: (new RegisterOptions())->find(schema: $schema),
 			_rbac: false,
 			_multitenancy: false
 		);

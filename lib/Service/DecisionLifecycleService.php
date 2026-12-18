@@ -31,9 +31,8 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Event\DecisionConcludedEvent;
 use OCA\Decidiq\Kernel\Contracts\DecisionLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\DecisionTransitionGuardInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use Override;
@@ -310,10 +309,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 		// write access on this specific object (caught below, generic error).
 		$updated = $this->objectService->saveObject(
 			object: array_merge($decision, $patch),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-				uuid: $decisionId
-			)
+			options: (new RegisterOptions())->save(schema: 'decision', uuid: $decisionId)
 		);
 
 		$this->applyPostTransitionEffects(run: $run, decision: array_merge($decision, $patch));
@@ -801,7 +797,7 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 
 			$this->objectService->saveObject(
 				object: $resolution,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'))
+				options: (new RegisterOptions())->save(schema: 'decision')
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

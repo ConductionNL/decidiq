@@ -29,9 +29,8 @@ use DateTimeImmutable;
 use DomainException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Override;
@@ -171,10 +170,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
 			$this->objectService->saveObject(
 				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
-					uuid: $votingRoundId
-				)
+				options: (new RegisterOptions())->save(schema: 'voting-round', uuid: $votingRoundId)
 			);
 
 			$this->logger->info("Decidiq ORI: VotingRound $votingRoundId published successfully to $endpoint");

@@ -36,10 +36,8 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -173,7 +171,7 @@ class VotingRoundCloser {
 		$round['chairCastingVote'] = $chairCasting;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -201,7 +199,7 @@ class VotingRoundCloser {
 			$round['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 			$this->objectService()->saveObject(
 				object: $round,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+				options: (new RegisterOptions())->save(schema: 'voting-round'),
 				_rbac: false
 			);
 		}
@@ -377,7 +375,7 @@ class VotingRoundCloser {
 			$stage['decidedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 			$this->objectService()->saveObject(
 				object: $stage,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'decision-stage'))
+				options: (new RegisterOptions())->save(schema: 'decision-stage')
 			);
 
 			$this->logger->info(
@@ -520,7 +518,7 @@ class VotingRoundCloser {
 				// catch below and a secret ballot kept its values.
 				$objectService->saveObject(
 					object: $vote,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'vote')),
+					options: (new RegisterOptions())->save(schema: 'vote'),
 					_rbac: false
 				);
 			}
@@ -620,7 +618,7 @@ class VotingRoundCloser {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function findObject(string $objectId, string $schema): ?array {
-		$entity = $this->objectService()->find(id: $objectId, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+		$entity = $this->objectService()->find(id: $objectId, options: (new RegisterOptions())->find(schema: $schema));
 		if ($entity === null) {
 			return null;
 		}

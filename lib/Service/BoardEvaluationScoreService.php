@@ -33,10 +33,8 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -199,7 +197,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
@@ -264,7 +262,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 			$saved = $objectService->saveObject(
 				object: $evaluation,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+				options: (new RegisterOptions())->save(schema: 'board-evaluation')
 			);
 
 			return [

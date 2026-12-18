@@ -34,10 +34,8 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Exception\MissingRelationException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDocumentServiceInterface;
 use OCA\Decidiq\Support\FilinqPdf;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -435,7 +433,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 	 * @return string
 	 */
 	private function lookupAgendaItemTitle(string $agendaItemId): string {
-		$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
+		$entity = $this->objectService->find(id: $agendaItemId, options: (new RegisterOptions())->find(schema: 'agenda-item'));
 		if ($entity === null) {
 			return $agendaItemId;
 		}
@@ -575,7 +573,7 @@ class MinutesDocumentService implements MinutesDocumentServiceInterface {
 		try {
 			$this->objectService->saveObject(
 				object: $minutes,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'), uuid: $minutesId)
+				options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 			);
 		} catch (Throwable $e) {
 			// The document itself was persisted; a failed bookkeeping write must

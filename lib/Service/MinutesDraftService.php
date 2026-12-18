@@ -30,9 +30,7 @@ namespace OCA\Decidiq\Service;
 use DomainException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\MinutesDraftServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\TextToText;
 use Override;
@@ -356,7 +354,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 	private function fetchObject(string $id, string $schema): ?array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $objectService->find(id: $id, options: (new RegisterOptions())->find(schema: $schema));
 		} catch (Throwable) {
 			return null;
 		}
@@ -388,10 +386,7 @@ class MinutesDraftService implements MinutesDraftServiceInterface {
 
 			$objectService->saveObject(
 				object: $transcript,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'transcript'),
-					uuid: $uuid
-				)
+				options: (new RegisterOptions())->save(schema: 'transcript', uuid: $uuid)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

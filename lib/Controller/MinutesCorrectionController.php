@@ -34,10 +34,8 @@ use DateTimeImmutable;
 use Exception;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesAccessGuardInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -174,7 +172,7 @@ class MinutesCorrectionController extends Controller {
 		// `?ObjectEntity`, so null remains reachable in principle, and a
 		// guard that costs nothing should not be removed on the strength of
 		// current behaviour alone.
-		$minutesEntity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
+		$minutesEntity = $this->objectService->find(id: $minutesId, options: (new RegisterOptions())->find(schema: 'minutes'));
 		if ($minutesEntity === null) {
 			return $this->minutesNotFound();
 		}
@@ -283,7 +281,7 @@ class MinutesCorrectionController extends Controller {
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
 	private function applyCorrectionResolution(string $minutesId, string $correctionId, string $status): JSONResponse {
-		$minutesEntity = $this->objectService->find(id: $minutesId, options: new ObjectFindOptions(register: 'decidiq', schema: 'minutes'));
+		$minutesEntity = $this->objectService->find(id: $minutesId, options: (new RegisterOptions())->find(schema: 'minutes'));
 		if ($minutesEntity === null) {
 			return $this->minutesNotFound();
 		}
@@ -410,10 +408,7 @@ class MinutesCorrectionController extends Controller {
 	private function saveMinutes(array $minutes, string $minutesId): void {
 		$this->objectService->saveObject(
 			object: $minutes,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'minutes'),
-				uuid: $minutesId
-			)
+			options: (new RegisterOptions())->save(schema: 'minutes', uuid: $minutesId)
 		);
 	}//end saveMinutes()
 }//end class

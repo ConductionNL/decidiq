@@ -33,10 +33,8 @@ use DateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserManager;
@@ -148,7 +146,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 
 		// Store proxy as a structured note on the VotingRound. Without the round
 		// the held proxies cannot be counted, so the grant is refused.
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		if ($roundEntity === null) {
 			throw new RuntimeException('Voting round not found.');
 		}
@@ -169,7 +167,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$round['notes'] = $notes;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 		if ($toParticipant !== null) {
@@ -196,7 +194,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	 * @spec openspec/specs/voting-system/spec.md#requirement-proxy-voting
 	 */
 	private function eligibleDelegate(object $objectService, string $toParticipantId): ?array {
-		$toParticipantEntity = $objectService->find(id: $toParticipantId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participant'));
+		$toParticipantEntity = $objectService->find(id: $toParticipantId, options: (new RegisterOptions())->find(schema: 'participant'));
 		if ($toParticipantEntity === null) {
 			return null;
 		}
@@ -341,7 +339,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 	#[Override]
 	public function revokeProxy(string $votingRoundId, string $fromParticipantId): void {
 		$objectService = $this->objectService();
-		$roundEntity = $objectService->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$roundEntity = $objectService->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		$round = null;
 		if ($roundEntity !== null) {
 			$round = $roundEntity->jsonSerialize();
@@ -373,7 +371,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 		$round['notes'] = $filtered;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 	}//end revokeProxy()

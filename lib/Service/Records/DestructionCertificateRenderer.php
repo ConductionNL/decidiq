@@ -39,9 +39,8 @@ use OCA\Decidiq\Kernel\Contracts\DestructionCertificateRendererInterface;
 use OCA\Decidiq\Service\MeetingFolderService;
 use OCA\Decidiq\Service\SystemObjectStore;
 use OCA\Decidiq\Support\FilinqPdf;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use Override;
 
@@ -127,10 +126,7 @@ class DestructionCertificateRenderer implements DestructionCertificateRendererIn
 
 		$saved = $this->objectService->saveObject(
 			object: $dossier,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'archival-dossier'),
-				uuid: $dossierId
-			),
+			options: (new RegisterOptions())->save(schema: 'archival-dossier', uuid: $dossierId),
 			_rbac: false,
 			_multitenancy: false
 		);

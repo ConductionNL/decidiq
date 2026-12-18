@@ -32,10 +32,8 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use Override;
@@ -120,7 +118,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		try {
 			$entity = $this->objectService()->find(
 				id: $evaluationId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation')
+				options: (new RegisterOptions())->find(schema: 'board-evaluation')
 			);
 			if ($entity !== null) {
 				$evaluation = $entity->jsonSerialize();
@@ -173,7 +171,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		try {
 			$objectService = $this->objectService();
-			$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+			$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 			if ($entity === null) {
 				return ['success' => false, 'message' => "BoardEvaluation {$evaluationId} not found."];
 			}
@@ -206,7 +204,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 			$saved = $objectService->saveObject(
 				object: $response,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
+				options: (new RegisterOptions())->save(schema: 'evaluation-response')
 			);
 
 			// Completion tracking lives on the BoardEvaluation roster, entirely
@@ -359,7 +357,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		// Re-fetch to reduce (not eliminate) a lost-update race between the
 		// response write above and this roster update.
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 		if ($entity !== null) {
 			$evaluation = $entity->jsonSerialize();
 		}
@@ -374,7 +372,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 
 		$objectService->saveObject(
 			object: $evaluation,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'board-evaluation'))
+			options: (new RegisterOptions())->save(schema: 'board-evaluation')
 		);
 
 	}//end recordCompletion()

@@ -29,10 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -423,7 +421,7 @@ class ApiController extends CorsJsonController {
 
 		try {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
+			$entity = $objectService->find(id: $id, options: (new RegisterOptions())->find(schema: $schema));
 			$object = null;
 			if ($entity !== null) {
 				$object = $entity->jsonSerialize();
@@ -556,10 +554,7 @@ class ApiController extends CorsJsonController {
 			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
 			$stored = $objectService->saveObject(
 				object: $body,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: $schema),
-					uuid: $id
-				)
+				options: (new RegisterOptions())->save(schema: $schema, uuid: $id)
 			);
 		} catch (NotAuthorizedException $e) {
 			// OpenRegister's RBAC refused the acting user (a governance body

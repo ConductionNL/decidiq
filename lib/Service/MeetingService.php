@@ -28,9 +28,8 @@ namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -356,10 +355,7 @@ class MeetingService implements MeetingServiceInterface {
 				['lifecycle' => $toState],
 				$this->efficiency->buildEfficiencyPatch(meetingId: $meetingId, change: $change)
 			),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
-				uuid: $meetingId
-			)
+			options: (new RegisterOptions())->save(schema: 'meeting', uuid: $meetingId)
 		);
 
 		$this->logger->info('Decidiq: meeting lifecycle transitioned', ['id' => $meetingId, 'action' => $change['action'], 'to' => $toState]);

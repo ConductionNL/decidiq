@@ -31,8 +31,7 @@ use DateTime;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCP\IURLGenerator;
 use OCP\Notification\IManager as INotificationManager;
 use Override;
@@ -226,7 +225,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		$objectService = $this->getObjectService();
 		$saved = $objectService->saveObject(
 			object: $merged,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'notification-preference'))
+			options: (new RegisterOptions())->save(schema: 'notification-preference')
 		);
 
 		$this->logger->info('Decidiq: NotificationPreference updated', ['personId' => $personId]);

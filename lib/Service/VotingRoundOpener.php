@@ -31,9 +31,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use InvalidArgumentException;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -235,7 +234,7 @@ class VotingRoundOpener {
 
 		$created = $this->objectService()->saveObject(
 			object: $votingRound,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: (new RegisterOptions())->save(schema: 'voting-round')
 		);
 
 		if ($request->isFreshRound() === true) {
