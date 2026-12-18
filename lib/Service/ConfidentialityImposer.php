@@ -31,7 +31,6 @@ namespace OCA\Decidiq\Service;
 use OCA\Decidiq\Exception\ConfidentialityImposeRefusedException;
 use OCA\Decidiq\Listener\EntityPayloadReader;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -53,6 +52,8 @@ use Throwable;
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-001-geheimhouding-record-with-structured-legal-ground
  */
 class ConfidentialityImposer {
+	use ReadsRestrictionObjects;
+
 
 	/**
 	 * Per scope: the target's schema and the restriction field that refers to it.
@@ -229,7 +230,7 @@ class ConfidentialityImposer {
 	 */
 	private function requireSelectableGround(string $groundId): void {
 		try {
-			$ground = $this->load(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
+			$ground = $this->loadObject(id: $groundId, schema: 'confidentiality-ground', asCaller: false);
 		} catch (DoesNotExistException) {
 			// OpenRegister's find() throws for an id it does not know: that is an unknown ground (422), not a 404.
 			$ground = null;
@@ -258,7 +259,7 @@ class ConfidentialityImposer {
 	 */
 	private function requireReadableTarget(string $scope, string $targetId): void {
 		try {
-			$target = $this->load(id: $targetId, schema: self::TARGETS[$scope]['schema'], asCaller: true);
+			$target = $this->loadObject(id: $targetId, schema: self::TARGETS[$scope]['schema'], asCaller: true);
 		} catch (Throwable) {
 			// OpenRegister answers an object the caller may not read with an exception or with null.
 			$target = null;
@@ -324,7 +325,7 @@ class ConfidentialityImposer {
 		[$field, $value] = self::CLASSIFIERS[$scope];
 		$schema          = self::TARGETS[$scope]['schema'];
 		try {
-			$target = $this->load(id: $targetId, schema: $schema, asCaller: false);
+			$target = $this->loadObject(id: $targetId, schema: $schema, asCaller: false);
 			if ($target === null) {
 				return 'not-updated';
 			}
@@ -347,26 +348,4 @@ class ConfidentialityImposer {
 		return 'closed';
 	}//end closeTarget()
 
-	/**
-	 * An object's data, or null when it does not exist (or, as the caller, cannot be read).
-	 *
-	 * @param string $id       The object id.
-	 * @param string $schema   The schema slug.
-	 * @param bool   $asCaller True to read with the caller's rights, false as the system.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function load(string $id, string $schema, bool $asCaller): ?array {
-		$entity = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
-			_rbac: $asCaller,
-			_multitenancy: $asCaller
-		);
-		if ($entity === null) {
-			return null;
-		}
-
-		return (new EntityPayloadReader())->payloadOf(entity: $entity);
-	}//end load()
 }//end class
