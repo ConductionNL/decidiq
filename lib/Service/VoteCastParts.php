@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -101,4 +102,23 @@ class VoteCastParts {
 		);
 
 	}//end __construct()
+
+	/**
+	 * Check a ballot against its round's voting method and answer the value
+	 * to store: `ranked` for a full ranking on a ranked-choice round, the
+	 * value as cast on any other round (REQ-PRF-002).
+	 *
+	 * @param array<string,mixed> $round The open round.
+	 * @param string $value The value cast.
+	 * @param array<int, mixed>|null $ranking The ranking cast, or null.
+	 *
+	 * @return string The value to store.
+	 *
+	 * @throws InvalidArgumentException When the ballot does not fit the round.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-voting-ranked-preference-ballot/specs/preferential-ballot/spec.md#requirement-req-prf-002-members-rank-candidates-in-order-of-preference-when-voting
+	 */
+	public function ballotValue(array $round, string $value, ?array $ranking): string {
+		return (new RankedBallotRules())->ballotValue(round: $round, value: $value, ranking: $ranking);
+	}//end ballotValue()
 }//end class

@@ -116,7 +116,7 @@ class VoteCastingService {
 		// any other round refuses a ranking (REQ-PRF-002). Checked before
 		// anything is read or written for the ballot.
 		$cast = $cast->forRound(
-			value: $this->parts->guard->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
+			value: $this->parts->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
 			isSecret: (bool)($round['isSecret'] ?? false)
 		);
 
