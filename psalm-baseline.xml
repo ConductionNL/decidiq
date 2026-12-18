@@ -1692,6 +1692,7 @@
   <file src="lib/Service/OpenRegisterNotificationPreferenceSync.php">
     <UnusedMethod>
       <code><![CDATA[apply]]></code>
+      <code><![CDATA[writeFor]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
