@@ -102,4 +102,13 @@ interface VotingErrorResponderInterface {
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-002-each-entitled-member-answers-from-the-decision-page
 	 */
 	public function forbiddenMissingOrRefused(callable $operation): JSONResponse;
+
+	/**
+	 * The 403 for a signed-in user without a participant profile, in the reader's language.
+	 *
+	 * @return JSONResponse The 403 refusal
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	public function noParticipant(): JSONResponse;
 }//end interface
