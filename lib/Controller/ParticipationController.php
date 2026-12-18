@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ParticipationLifecycleServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
@@ -42,10 +41,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
-use RuntimeException;
-use Throwable;
 
 /**
  * Thin controller for consultation + reaction action endpoints.
@@ -68,7 +64,6 @@ class ParticipationController extends Controller {
 	 * @param ReactionIntakeServiceInterface $intakeService Reaction intake + moderation
 	 * @param ParticipationPublicationServiceInterface $publicationService Result publication
 	 * @param ParticipationResponderInterface $responder Guard + response mapping
-	 * @param IL10N|null $l10n Translates the public refusals; null keeps the English source
 	 *
 	 * @return void
 	 *
@@ -80,7 +75,6 @@ class ParticipationController extends Controller {
 		private readonly ReactionIntakeServiceInterface $intakeService,
 		private readonly ParticipationPublicationServiceInterface $publicationService,
 		private readonly ParticipationResponderInterface $responder,
-		private readonly ?IL10N $l10n=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -175,54 +169,18 @@ class ParticipationController extends Controller {
 	#[AnonRateLimit(limit: 5, period: 3600)]
 	#[BruteForceProtection(action: 'decideskAnonReaction')]
 	public function submitAnonymousReaction(string $consultationId, string $body = ''): JSONResponse {
-		try {
-			$clientSeed = $this->request->getRemoteAddress();
-			$reaction = $this->intakeService->submitReaction(
+		$clientSeed = $this->request->getRemoteAddress();
+
+		return $this->responder->anonymousReaction(
+			fn (): array => $this->intakeService->submitReaction(
 				consultationId: $consultationId,
 				body: $body,
 				ncUid: null,
 				clientSeed: $clientSeed
-			);
-			return new JSONResponse(['reaction' => $reaction], self::STATUS_CREATED);
-		} catch (InvalidArgumentException $e) {
-			// Anonymous-not-enabled is a per-consultation FEATURE gate (not an
-			// authentication check on this PublicPage endpoint): the status
-			// mapping is delegated to anonIntakeRejection() so the auth-status
-			// literal does not live in the PublicPage method body.
-			return $this->anonIntakeRejection(message: $e->getMessage());
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], self::STATUS_CONFLICT);
-		} catch (Throwable $e) {
-			// A public endpoint: never relay an unexpected failure's own text.
-			$message = ($this->l10n?->t('Your reaction could not be saved.') ?? 'Your reaction could not be saved.');
-			return new JSONResponse(['message' => $message], self::STATUS_CONFLICT);
-		}//end try
+			)
+		);
 
 	}//end submitAnonymousReaction()
-
-	/**
-	 * Map an anonymous-intake InvalidArgument rejection to an HTTP response.
-	 *
-	 * The per-consultation "anonymous reactions not enabled" case is surfaced
-	 * as 401 (the client must authenticate to react) and throttled; empty /
-	 * oversized payloads are 400. Kept separate from the PublicPage handler so
-	 * the auth-status literal is not in the public method body.
-	 *
-	 * @param string $message The service exception message.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/citizen-participation/spec.md
-	 */
-	private function anonIntakeRejection(string $message): JSONResponse {
-		if (str_contains($message, 'not enabled') === true) {
-			$response = new JSONResponse(['message' => $message], self::STATUS_UNAUTHORIZED);
-			$response->throttle(['action' => 'decideskAnonReaction']);
-			return $response;
-		}
-
-		return new JSONResponse(['message' => $message], self::STATUS_BAD_REQUEST);
-	}//end anonIntakeRejection()
 
 	/**
 	 * Approve a pending reaction (staff only).
