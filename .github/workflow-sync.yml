@@ -1,0 +1,37 @@
+# ADR-141: the facts ConductionNL/.github's app-workflow-sync renders this app's ci.yml, release.yml
+# and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
+quality:
+  app-name: decidiq
+  php-version: '8.4'
+  php-test-versions: '["8.4"]'
+  enable-psalm: true
+  enable-phpstan: true
+  enable-phpmetrics: true
+  enable-frontend: true
+  enable-eslint: true
+  enable-phpunit: true
+  enable-newman: true
+  additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
+  newman-environment-path: tests/integration/decidiq-environment.json
+  enable-sbom: true
+  enable-playwright: true
+  playwright-test-path: tests/e2e
+  wcag-audit-command: npm run a11y:audit
+  playwright-seed-command: bash apps/decidiq/tests/e2e/ci-seed.sh
+  frontend-checks: '["check:manifest", "check:nav-ceiling", "test:l10n", "test:l10n:parity:nl", "format", "check:l10n-js", "check:backend-l10n", "check:schema-l10n"]'
+  enable-coverage-guard: true
+  enable-hydra-gates: true
+  hydra-gates-sig-blocking: true
+  enable-maintainability-floor: true
+  enable-path-filtering: true
+  reduce-pr-matrix: true
+release:
+  previous-app-id: decidesk
+keep:
+- backport.yml
+- container-image.yml
+- documentation.yml
+- issue-triage.yml
+- openspec-sync.yml
+- pull-request-lint-check.yaml
+- scorecard.yml

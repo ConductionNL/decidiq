@@ -134,7 +134,7 @@ const MOUNT_IDS = ['decidesk-decisions'] as const
  * by nextcloud-vue. They can only appear when that app is installed.
  *
  * This CI installs exactly one additional app — openregister (see
- * .github/workflows/code-quality.yml `additional-apps`) — so neither of these
+ * .github/workflow-sync.yml `additional-apps`) — so neither of these
  * can register here, and requiring them made the registry read as 27/29 and
  * stand the whole spec down. They are asserted conditionally instead: present
  * when their provider app is, named as absent when it is not.
