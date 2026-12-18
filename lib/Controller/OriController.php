@@ -27,13 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Kernel\Contracts\OriMeetingVisibilityInterface;
 use OCA\Decidiq\Kernel\Contracts\OriPersonPublicationRuleInterface;
 use OCA\Decidiq\Kernel\Contracts\OriSerializerInterface;
 use OCA\Decidiq\Kernel\Contracts\OriVotePublicationRuleInterface;
-use OCA\Decidiq\Service\OriMeetingVisibility;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -114,11 +110,11 @@ class OriController extends CorsJsonController {
 	];
 
 	/**
-	 * The meeting and agenda-item rule of this request, made on first use.
+	 * The object access of this request, made on first use.
 	 *
-	 * @var OriMeetingVisibilityInterface|null
+	 * @var OriObjects|null
 	 */
-	private ?OriMeetingVisibilityInterface $meetingRule = null;
+	private ?OriObjects $objects = null;
 
 	/**
 	 * ORI resources whose visibility is OriVotePublicationRule's, not a filter:
@@ -226,14 +222,13 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$objects = $objectService->findAll(
+			$objects = $this->objects()->objectService()->findAll(
 				[
 					'limit' => 100,
 					'filters' => $this->buildFilters(resource: $resource, schema: $schema),
 				]
 			);
-			$objects = $this->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
+			$objects = $this->objects()->meetingRule()->visibleObjects(resource: $resource, objects: ($objects ?? []));
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController index failed', context: ['resource' => $resource, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
@@ -285,10 +280,10 @@ class OriController extends CorsJsonController {
 			return $filters;
 		}
 
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
+		if ($this->objects()->meetingRule()->judges(resource: $resource) === true) {
 			// REQ-ORI-008: a Meeting has no `published` state and an AgendaItem
 			// no lifecycle; the meeting rule judges them object by object.
-			return $this->meetingRule()->filters(resource: $resource, filters: $filters);
+			return $this->objects()->meetingRule()->filters(resource: $resource, filters: $filters);
 		}
 
 		$decisionType = self::DECISION_TYPE_MAP[$resource] ?? null;
@@ -416,27 +411,27 @@ class OriController extends CorsJsonController {
 			return ($object['isPublished'] ?? null) === 'public';
 		}
 
-		if ($this->meetingRule()->judges(resource: $resource) === true) {
-			return $this->meetingRule()->shows(resource: $resource, object: $object);
+		if ($this->objects()->meetingRule()->judges(resource: $resource) === true) {
+			return $this->objects()->meetingRule()->shows(resource: $resource, object: $object);
 		}
 
 		return ($object['lifecycle'] ?? null) === 'published';
 	}//end isPubliclyVisible()
 
 	/**
-	 * The meeting and agenda-item rule, reading with OpenRegister's object service.
+	 * The object access of this request, with the meeting and agenda-item rule.
 	 *
-	 * @return OriMeetingVisibilityInterface
+	 * @return OriObjects
 	 *
 	 * @spec openspec/specs/ori-api/spec.md#requirement-req-ori-008-the-public-ori-api-serves-public-meetings-their-public-agenda-items-and-every-governance-body
 	 */
-	private function meetingRule(): OriMeetingVisibilityInterface {
-		if ($this->meetingRule === null) {
-			$this->meetingRule = new OriMeetingVisibility(objectService: $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService'));
+	private function objects(): OriObjects {
+		if ($this->objects === null) {
+			$this->objects = new OriObjects(container: $this->container);
 		}
 
-		return $this->meetingRule;
-	}//end meetingRule()
+		return $this->objects;
+	}//end objects()
 
 	/**
 	 * Retrieve a single ORI resource by id.
@@ -463,24 +458,9 @@ class OriController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-			$object = null;
-			if ($entity !== null) {
-				$object = $entity->jsonSerialize();
-			}
-
+			$object = $this->objects()->find(id: $id, schema: $schema);
 			$object = $this->narrowToDecisionType(resource: $resource, object: $object);
 			$object = $this->narrowToPublicVisibility(resource: $resource, object: $object);
-		} catch (DoesNotExistException $e) {
-			// OpenRegister's published-predicate RBAC hides a future-dated or
-			// depublished payload from an anonymous caller by making find() THROW,
-			// not by returning null — so the not-live 404 branch below was never
-			// reached and the blanket Throwable catch turned it into a 500. A 500
-			// is itself a disclosure (it separates "exists but hidden" from
-			// "unknown id"), which is exactly what this endpoint must not do.
-			// An id we cannot read is not-found, full stop.
-			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
@@ -580,13 +560,13 @@ class OriController extends CorsJsonController {
 	 */
 	private function ruledShow(string $resource, string $id): JSONResponse {
 		try {
-			$row = match ($resource) {
-				'votes' => $this->voteRule->vote(voteId: $id),
-				'persons' => $this->personRule->person(personId: $id),
-				default => $this->voteRule->voteEvent(roundId: $id),
-			};
-		} catch (DoesNotExistException $e) {
-			return $this->errorResponse(message: 'Not found', status: self::STATUS_NOT_FOUND);
+			$row = $this->objects()->ruledRow(
+				lookup: fn (): ?array => match ($resource) {
+					'votes' => $this->voteRule->vote(voteId: $id),
+					'persons' => $this->personRule->person(personId: $id),
+					default => $this->voteRule->voteEvent(roundId: $id),
+				}
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'OriController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
