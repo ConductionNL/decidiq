@@ -36,7 +36,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -223,7 +222,7 @@ class IntegrationController extends Controller {
 			);
 		}
 
-		return $this->createDecisionAs(body: $body, user: $user);
+		return $this->createDecisionAs(body: $body, actorId: $user->getUID());
 	}//end createDecision()
 
 	/**
@@ -249,15 +248,15 @@ class IntegrationController extends Controller {
 	/**
 	 * Create the decision as the session user and answer 201, 422 or 500.
 	 *
-	 * @param array<string, mixed> $body The validated request body.
-	 * @param IUser                $user The session user.
+	 * @param array<string, mixed> $body    The validated request body.
+	 * @param string               $actorId The session user's id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
-	private function createDecisionAs(array $body, IUser $user): JSONResponse {
-		$result = $this->createdDecision(body: $body, user: $user);
+	private function createDecisionAs(array $body, string $actorId): JSONResponse {
+		$result = $this->createdDecision(body: $body, actorId: $actorId);
 		if ($result === null) {
 			return $this->internalError();
 		}
@@ -275,23 +274,23 @@ class IntegrationController extends Controller {
 	/**
 	 * The service's creation result, or null when it failed (logged).
 	 *
-	 * @param array<string, mixed> $body The validated request body.
-	 * @param IUser                $user The session user.
+	 * @param array<string, mixed> $body    The validated request body.
+	 * @param string               $actorId The session user's id.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
-	private function createdDecision(array $body, IUser $user): ?array {
+	private function createdDecision(array $body, string $actorId): ?array {
 		try {
 			return $this->integrationService->createDecision(
 				decisionData: $body,
-				actorId: $user->getUID()
+				actorId: $actorId
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'IntegrationController: createDecision failed',
-				['exception' => $e->getMessage(), 'actor' => $user->getUID()]
+				['exception' => $e->getMessage(), 'actor' => $actorId]
 			);
 			return null;
 		}
@@ -435,7 +434,7 @@ class IntegrationController extends Controller {
 			return $this->forbidden();
 		}
 
-		$request = $this->subscriptionRequest(id: $id, user: $user);
+		$request = $this->subscriptionRequest(id: $id, actorId: $user->getUID());
 		if ($request === null) {
 			return new JSONResponse(['message' => "Missing required parameter 'callbackUrl'."], self::STATUS_BAD_REQUEST);
 		}
@@ -446,32 +445,32 @@ class IntegrationController extends Controller {
 	/**
 	 * The subscription the request asks for, or null without a callbackUrl.
 	 *
-	 * @param string $id   Decision UUID.
-	 * @param IUser  $user The session user.
+	 * @param string $id      Decision UUID.
+	 * @param string $actorId The session user's id.
 	 *
-	 * @return OutcomeSubscriptionRequest|null
+	 * @return array{decisionId: string, callbackUrl: string, actorId: string}|null
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
-	private function subscriptionRequest(string $id, IUser $user): ?OutcomeSubscriptionRequest {
+	private function subscriptionRequest(string $id, string $actorId): ?array {
 		$callbackUrl = (string)($this->request->getParam('callbackUrl', ''));
 		if ($callbackUrl === '') {
 			return null;
 		}
 
-		return new OutcomeSubscriptionRequest(decisionId: $id, callbackUrl: $callbackUrl, actorId: $user->getUID());
+		return ['decisionId' => $id, 'callbackUrl' => $callbackUrl, 'actorId' => $actorId];
 	}//end subscriptionRequest()
 
 	/**
 	 * Register the callback and answer 201, or the refusal's status, or 500.
 	 *
-	 * @param OutcomeSubscriptionRequest $request The validated subscription.
+	 * @param array{decisionId: string, callbackUrl: string, actorId: string} $request The validated subscription.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
-	private function subscriptionResponse(OutcomeSubscriptionRequest $request): JSONResponse {
+	private function subscriptionResponse(array $request): JSONResponse {
 		$result = $this->registeredCallback(request: $request);
 		if ($result === null) {
 			return $this->internalError();
@@ -489,23 +488,23 @@ class IntegrationController extends Controller {
 	/**
 	 * The service's subscription result, or null when it failed (logged).
 	 *
-	 * @param OutcomeSubscriptionRequest $request The validated subscription.
+	 * @param array{decisionId: string, callbackUrl: string, actorId: string} $request The validated subscription.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/decidesk-contract-decision-hub/tasks.md#phase-2
 	 */
-	private function registeredCallback(OutcomeSubscriptionRequest $request): ?array {
+	private function registeredCallback(array $request): ?array {
 		try {
 			return $this->integrationService->registerOutcomeCallback(
-				decisionId: $request->decisionId,
-				callbackUrl: $request->callbackUrl,
-				actorId: $request->actorId
+				decisionId: $request['decisionId'],
+				callbackUrl: $request['callbackUrl'],
+				actorId: $request['actorId']
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'IntegrationController: subscribe failed',
-				['id' => $request->decisionId, 'exception' => $e->getMessage()]
+				['id' => $request['decisionId'], 'exception' => $e->getMessage()]
 			);
 			return null;
 		}
