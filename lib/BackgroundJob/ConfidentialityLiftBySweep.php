@@ -279,10 +279,7 @@ class ConfidentialityLiftBySweep {
 		$next = null;
 		foreach ($this->rows(filters: ['schema' => 'meeting', 'governanceBody' => $body]) as $meeting) {
 			$date = substr((string)($meeting['scheduledDate'] ?? ''), 0, 10);
-			if (($meeting['governanceBody'] ?? null) !== $body
-				|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
-				|| $date === '' || $date < $window['from'] || $date > $window['until']
-			) {
+			if ($this->takesItems(meeting: $meeting, body: $body, date: $date, window: $window) === false) {
 				continue;
 			}
 
@@ -293,6 +290,26 @@ class ConfidentialityLiftBySweep {
 
 		return $next;
 	}//end nextMeeting()
+
+	/**
+	 * Whether the meeting belongs to the body, is still open and falls inside the window.
+	 *
+	 * @param array<string, mixed>            $meeting The meeting.
+	 * @param string                          $body    The body.
+	 * @param string                          $date    The meeting's date, `Y-m-d`.
+	 * @param array{from:string,until:string} $window  Today and the end date, `Y-m-d`.
+	 *
+	 * @return bool
+	 */
+	private function takesItems(array $meeting, string $body, string $date, array $window): bool {
+		if (($meeting['governanceBody'] ?? null) !== $body
+			|| in_array(($meeting['lifecycle'] ?? 'draft'), self::OPEN_MEETING_STATES, true) === false
+		) {
+			return false;
+		}
+
+		return $date !== '' && $date >= $window['from'] && $date <= $window['until'];
+	}//end takesItems()
 
 	/**
 	 * The order number after the meeting's last item.

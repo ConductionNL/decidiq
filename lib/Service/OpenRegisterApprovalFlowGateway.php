@@ -121,7 +121,7 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 *
 	 * @param string              $flowId  The flow.
 	 * @param string              $subject The subject's uuid.
-	 * @param ApprovalFlowSubject $on      Where the subject lives; a decision by default.
+	 * @param ApprovalFlowSubject $home    Where the subject lives; a decision by default.
 	 *
 	 * @return string The run's uuid.
 	 *
@@ -131,10 +131,10 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
 	 */
 	#[Override]
-	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $on=new ApprovalFlowSubject()): string {
+	public function startRun(string $flowId, string $subject, ApprovalFlowSubject $home=new ApprovalFlowSubject()): string {
 		$class = $this->optionsClass(name: self::QUEUE_OPTIONS);
 		$options = new $class(
-			subject: ['uuid' => $subject, 'register' => $on->register, 'schema' => $on->schema],
+			subject: ['uuid' => $subject, 'register' => $home->register, 'schema' => $home->schema],
 			trigger: 'manual',
 			context: ['source' => 'decidiq-approval-route'],
 			user: $this->userSession->getUser()?->getUID()

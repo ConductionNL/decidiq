@@ -334,11 +334,7 @@ class ApiController extends CorsJsonController {
 
 		$range = [];
 		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false
-				|| is_string($bound) === false
-				|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
-				|| checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4)) === false
-			) {
+			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound($bound) === false) {
 				return null;
 			}
 
@@ -353,6 +349,23 @@ class ApiController extends CorsJsonController {
 
 		return $range;
 	}//end dateRange()
+
+	/**
+	 * Whether a raw range bound is a well-formed ISO date or date-time on a real calendar day.
+	 *
+	 * @param mixed $bound The raw bound.
+	 *
+	 * @return bool
+	 */
+	private function isDateBound(mixed $bound): bool {
+		if (is_string($bound) === false
+			|| preg_match('/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/', $bound) !== 1
+		) {
+			return false;
+		}
+
+		return checkdate((int)substr($bound, 5, 2), (int)substr($bound, 8, 2), (int)substr($bound, 0, 4));
+	}//end isDateBound()
 
 	/**
 	 * The list filters for a resource.
@@ -398,6 +411,23 @@ class ApiController extends CorsJsonController {
 	}//end countOf()
 
 	/**
+	 * The object when it has the decision type the resource stands for, otherwise null.
+	 *
+	 * @param string                    $resource The REST resource slug.
+	 * @param array<string, mixed>|null $object   The serialized object, or null.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function ofResourceType(string $resource, ?array $object): ?array {
+		$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
+		if ($object !== null && $decisionType !== null && ($object['decisionType'] ?? null) !== $decisionType) {
+			return null;
+		}
+
+		return $object;
+	}//end ofResourceType()
+
+	/**
 	 * Retrieve a single entity by id.
 	 *
 	 * @param string $resource The REST resource slug
@@ -431,13 +461,7 @@ class ApiController extends CorsJsonController {
 			// unified decision schema, so the id alone no longer proves the
 			// resource type — a decision of the wrong type is Not Found here,
 			// exactly as it was when each type had its own schema.
-			$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
-			if ($object !== null
-				&& $decisionType !== null
-				&& ($object['decisionType'] ?? null) !== $decisionType
-			) {
-				$object = null;
-			}
+			$object = $this->ofResourceType(resource: $resource, object: $object);
 		} catch (DoesNotExistException) {
 			// OpenRegister throws for an id it has in no table: an unknown id is
 			// Not Found, as a null result is, not a server error.

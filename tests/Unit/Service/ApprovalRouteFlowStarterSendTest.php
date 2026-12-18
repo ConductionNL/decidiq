@@ -74,8 +74,8 @@ class ApprovalRouteFlowStarterSendTest extends TestCase {
 			$this->documents[] = $document;
 			return 'flow-'.count($this->documents);
 		});
-		$gateway->method('startRun')->willReturnCallback(function (string $flowId, string $subject, ApprovalFlowSubject $on): string {
-			$this->runs[] = [$subject, $on->register.'.'.$on->schema];
+		$gateway->method('startRun')->willReturnCallback(function (string $flowId, string $subject, ApprovalFlowSubject $home): string {
+			$this->runs[] = [$subject, $home->register.'.'.$home->schema];
 			return 'run-'.count($this->runs);
 		});
 
