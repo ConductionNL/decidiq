@@ -46,6 +46,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\Decidiq\Service\FullExportStore;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The administrator exports every record per schema and the meeting files in
@@ -60,6 +62,7 @@ use ZipArchive;
  *
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
  */
+#[UsesClass(FullExportStore::class)]
 class FullExportTest extends TestCase {
 
 	/**

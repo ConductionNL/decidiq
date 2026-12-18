@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Behaviour of the close-a-round path.
@@ -49,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\AmendmentOrderService
  * @uses   \OCA\Decidiq\Service\ObjectRelationFilter
  */
+#[UsesClass(RegisterOptions::class)]
 class VotingRoundCloserTest extends TestCase {
 
 	/**

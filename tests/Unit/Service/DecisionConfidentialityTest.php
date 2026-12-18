@@ -45,6 +45,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Confidentiality of a decision lives in confidentiality-restriction objects
@@ -69,6 +71,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/public-publication/spec.md#requirement-a-decision-under-a-confidentiality-restriction-is-never-published
  */
+#[UsesClass(DecisionPublicationFacts::class)]
 class DecisionConfidentialityTest extends TestCase {
 
 	/**

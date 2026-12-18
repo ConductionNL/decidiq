@@ -31,6 +31,8 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing records, wrong states, ranking ties and the ways a proposal names its round.
@@ -40,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Exception\ParticipationValidationException
  * @uses   \OCA\Decidiq\Service\ProposalTallyWriteScope
  */
+#[UsesClass(RegisterOptions::class)]
 class BudgetVotingServiceCoverageTest extends TestCase {
 
 	/**

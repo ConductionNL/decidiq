@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Decidiq\Listener\ClosedItemObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Events without an object, foreign schemas, missing items and reference objects.
@@ -46,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Listener\ClosedItemAudience
  * @uses   \OCA\Decidiq\Service\ReferenceId
  */
+#[UsesClass(ClosedItemObjects::class)]
 class AgendaItemConfidentialityListenerCoverageTest extends TestCase {
 
 	/**

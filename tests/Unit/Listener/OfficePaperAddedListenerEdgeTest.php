@@ -37,6 +37,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Listener\PaperFolderOwner;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Other events and folders are ignored; a paper whose folder cannot be read,
@@ -48,6 +50,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/agenda-management/spec.md#requirement-req-opdf-001-an-office-paper-added-to-a-meeting-or-agenda-item-is-converted-to-pdf
  */
+#[UsesClass(PaperFolderOwner::class)]
 class OfficePaperAddedListenerEdgeTest extends TestCase {
 
 	private const ITEM = '5b1f3c2a-8d4e-4f6a-9b7c-0e1d2f3a4b5c';

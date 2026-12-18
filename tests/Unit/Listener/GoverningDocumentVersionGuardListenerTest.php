@@ -33,6 +33,9 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentProjection;
+use OCA\Decidiq\Service\GoverningDocument\GoverningDocumentRules;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Through the listener and the real rules; deleting the call site or the
@@ -44,6 +47,8 @@ use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
  * @uses \OCA\Decidiq\Listener\EntityPayloadReader
  * @uses \OCA\Decidiq\Listener\SaveGuardEvent
  */
+#[UsesClass(GoverningDocumentProjection::class)]
+#[UsesClass(GoverningDocumentRules::class)]
 class GoverningDocumentVersionGuardListenerTest extends TestCase {
 
 	/**
