@@ -196,7 +196,7 @@ class ConfidentialityPublishedListener implements IEventListener {
 		return array_values(
 			array_filter(
 				array_map(
-					callback: fn (mixed $row): ?array => $this->asRow($row),
+					callback: fn (mixed $row): ?array => $this->asRow(row: $row),
 					array: $this->restrictionsOn(field: $field, targetId: $targetId)
 				),
 				static fn (?array $row): bool => $row !== null
