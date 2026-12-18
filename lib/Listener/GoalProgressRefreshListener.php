@@ -34,12 +34,10 @@ namespace OCA\Decidiq\Listener;
 
 use OCA\Decidiq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -178,7 +176,7 @@ class GoalProgressRefreshListener implements IEventListener {
 		try {
 			$found = $this->objectService->find(
 				id: $goalId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA_GOAL),
+				options: (new RegisterOptions())->find(schema: self::SCHEMA_GOAL),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -192,10 +190,7 @@ class GoalProgressRefreshListener implements IEventListener {
 			unset($goal['@self']);
 			$this->objectService->saveObject(
 				object: $goal,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA_GOAL),
-					uuid: $goalId
-				),
+				options: (new RegisterOptions())->save(schema: self::SCHEMA_GOAL, uuid: $goalId),
 				_rbac: false,
 				_multitenancy: false
 			);
