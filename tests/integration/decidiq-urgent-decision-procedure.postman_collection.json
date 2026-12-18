@@ -1135,7 +1135,7 @@
 				{
 					"name": "Edit without the urgency fields",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [
 							{
 								"key": "Accept",
@@ -1164,7 +1164,7 @@
 								"exec": [
 									"const id = pm.collectionVariables.get('decisionId');",
 									"pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/index.php/apps/openregister/api/objects/{{register}}/decision/') + id, method: 'GET', header: { Accept: 'application/json', Authorization: 'Basic ' + CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(pm.variables.replaceIn('{{adminUser}}:{{adminPass}}'))) } }, (err, res) => {",
-									"  const body = res.json(); delete body['@self']; ['isUrgent','urgencyReason','urgencyDeclaredBy','urgencyDeclaredAt'].forEach((k) => delete body[k]); body.title = body.title + ' (edited)';",
+									"  const body = { title: res.json().title + ' (edited)' };",
 									"  pm.collectionVariables.set('putBody', JSON.stringify(body));",
 									"});"
 								]
