@@ -203,7 +203,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 */
 	#[Override]
 	public function noParticipant(): JSONResponse {
-		$message = 'No participant profile was found for you.';
-		return new JSONResponse(['message' => ($this->l10n?->t($message) ?? $message)], Http::STATUS_FORBIDDEN);
+		$message = ($this->l10n?->t('No participant profile was found for you.') ?? 'No participant profile was found for you.');
+		return new JSONResponse(['message' => $message], Http::STATUS_FORBIDDEN);
 	}//end noParticipant()
 }//end class

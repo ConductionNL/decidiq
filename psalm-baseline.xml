@@ -41,6 +41,11 @@
       <code><![CDATA[$l10n]]></code>
     </UnusedProperty>
   </file>
+  <file src="lib/Controller/OriObjects.php">
+    <UnusedProperty>
+      <code><![CDATA[$meetingRule]]></code>
+    </UnusedProperty>
+  </file>
   <file src="lib/Controller/PublicationSource.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$id]]></code>
@@ -864,8 +869,6 @@
   <file src="lib/Service/DecisionLifecycleService.php">
     <UnusedMethod>
       <code><![CDATA[attemptTransition]]></code>
-      <code><![CDATA[emitConclusionIfDelegated]]></code>
-      <code><![CDATA[generateResolutionRecord]]></code>
       <code><![CDATA[noTransitions]]></code>
       <code><![CDATA[resolveChairRejection]]></code>
       <code><![CDATA[resolveEnactRejection]]></code>
@@ -880,12 +883,20 @@
       <code><![CDATA[$appointments]]></code>
       <code><![CDATA[$auditLogService]]></code>
       <code><![CDATA[$contextResolver]]></code>
-      <code><![CDATA[$eventDispatcher]]></code>
-      <code><![CDATA[$integrationService]]></code>
+      <code><![CDATA[$effects]]></code>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$templateService]]></code>
       <code><![CDATA[$transitionGuard]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/DecisionOutcomeEffects.php">
+    <UnusedProperty>
+      <code><![CDATA[$contextResolver]]></code>
+      <code><![CDATA[$eventDispatcher]]></code>
+      <code><![CDATA[$integrationService]]></code>
+      <code><![CDATA[$logger]]></code>
+      <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/DecisionTransitionRun.php">
@@ -1975,20 +1986,35 @@
       <code><![CDATA[$userSession]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/ProcessTemplateService.php">
+  <file src="lib/Service/ProcessTemplateChecks.php">
     <UnusedMethod>
       <code><![CDATA[assertValidStateMachine]]></code>
       <code><![CDATA[assertValidUrgencyPolicy]]></code>
       <code><![CDATA[governanceBodyExists]]></code>
       <code><![CDATA[listFromErrors]]></code>
-      <code><![CDATA[loadBodyTemplate]]></code>
-      <code><![CDATA[loadTemplateByRef]]></code>
-      <code><![CDATA[urgencyPolicyErrors]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$container]]></code>
       <code><![CDATA[$logger]]></code>
+      <code><![CDATA[$objectService]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/ProcessTemplateService.php">
+    <UnusedProperty>
+      <code><![CDATA[$checks]]></code>
       <code><![CDATA[$resolver]]></code>
+    </UnusedProperty>
+  </file>
+  <file src="lib/Service/ProcessTemplateStore.php">
+    <RedundantCast>
+      <code><![CDATA[(array)$rows]]></code>
+      <code><![CDATA[(array)$rows]]></code>
+    </RedundantCast>
+    <UnusedMethod>
+      <code><![CDATA[templateByRef]]></code>
+    </UnusedMethod>
+    <UnusedProperty>
+      <code><![CDATA[$logger]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/ProxyDelegationService.php">
@@ -2710,25 +2736,16 @@
   </file>
   <file src="lib/Service/VotingRoundOpener.php">
     <UnusedMethod>
-      <code><![CDATA[groupParticipants]]></code>
-      <code><![CDATA[objectService]]></code>
       <code><![CDATA[quorumOrRefuse]]></code>
-      <code><![CDATA[roundOptions]]></code>
       <code><![CDATA[translate]]></code>
-      <code><![CDATA[withExcludedGroupMembers]]></code>
-      <code><![CDATA[withExcludedPresets]]></code>
-      <code><![CDATA[withOptions]]></code>
     </UnusedMethod>
     <UnusedProperty>
       <code><![CDATA[$amendmentOrder]]></code>
       <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$normaliser]]></code>
       <code><![CDATA[$notifier]]></code>
-      <code><![CDATA[$objectService]]></code>
       <code><![CDATA[$preflight]]></code>
-      <code><![CDATA[$rankedRules]]></code>
       <code><![CDATA[$ruleSource]]></code>
-      <code><![CDATA[$votingGroups]]></code>
+      <code><![CDATA[$writer]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundPreflight.php">
@@ -2757,17 +2774,8 @@
     </UnusedProperty>
   </file>
   <file src="lib/Service/VotingRoundRequest.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$isSecret]]></code>
-      <code><![CDATA[$meetingId]]></code>
-      <code><![CDATA[$motionId]]></code>
-      <code><![CDATA[$votingMethod]]></code>
-    </PossiblyUnusedProperty>
     <UnusedProperty>
-      <code><![CDATA[$closedAt]]></code>
       <code><![CDATA[$presetParticipantIds]]></code>
-      <code><![CDATA[$revoteOfRoundId]]></code>
-      <code><![CDATA[$rules]]></code>
       <code><![CDATA[$votingGroupId]]></code>
     </UnusedProperty>
   </file>
@@ -2801,7 +2809,6 @@
       <code><![CDATA[$abstentionHandling]]></code>
       <code><![CDATA[$governanceBodyId]]></code>
       <code><![CDATA[$options]]></code>
-      <code><![CDATA[$subjectType]]></code>
       <code><![CDATA[$tieBreakRule]]></code>
       <code><![CDATA[$voteThreshold]]></code>
     </PossiblyUnusedProperty>
@@ -2813,6 +2820,12 @@
       <code><![CDATA[relationId]]></code>
       <code><![CDATA[resolveMotionId]]></code>
     </UnusedMethod>
+  </file>
+  <file src="lib/Service/VotingRoundWriter.php">
+    <UnusedProperty>
+      <code><![CDATA[$preflight]]></code>
+      <code><![CDATA[$votingGroups]]></code>
+    </UnusedProperty>
   </file>
   <file src="lib/Service/VotingService.php">
     <PossiblyUnusedReturnValue>

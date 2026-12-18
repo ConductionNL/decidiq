@@ -29,9 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Controller;
 
-use OCA\Decidiq\Support\RegisterOptions;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -231,7 +228,7 @@ class ApiController extends CorsJsonController {
 		// request fell into the catch below and returned a 500. Register/schema
 		// are read from inside `filters`; limit/offset are top-level config keys.
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = (new ApiObjects(container: $this->container))->objectService();
 			$offset = (($page - 1) * $limit);
 			$results = $objectService->findAll(
 				[
@@ -450,22 +447,13 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: (new RegisterOptions())->find(schema: $schema));
-			$object = null;
-			if ($entity !== null) {
-				$object = $entity->jsonSerialize();
-			}
+			$object = (new ApiObjects(container: $this->container))->find(id: $id, schema: $schema);
 
 			// ADR-005: /motions/{id} and /amendments/{id} resolve through the
 			// unified decision schema, so the id alone no longer proves the
 			// resource type — a decision of the wrong type is Not Found here,
 			// exactly as it was when each type had its own schema.
 			$object = $this->ofResourceType(resource: $resource, object: $object);
-		} catch (DoesNotExistException) {
-			// OpenRegister throws for an id it has in no table: an unknown id is
-			// Not Found, as a null result is, not a server error.
-			$object = null;
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: self::STATUS_INTERNAL_SERVER_ERROR);
@@ -575,15 +563,7 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$stored = $objectService->saveObject(
-				object: $body,
-				options: (new RegisterOptions())->save(schema: $schema, uuid: $id)
-			);
-		} catch (NotAuthorizedException $e) {
-			// OpenRegister's RBAC refused the acting user (a governance body
-			// they may not change): that is a 403, not a malformed request.
-			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_FORBIDDEN);
+			$outcome = (new ApiObjects(container: $this->container))->save(body: $body, schema: $schema, id: $id);
 		} catch (Throwable $e) {
 			// A schema-validation rejection and an infrastructure failure arrive
 			// the same way here, so the message says which fields were rejected
@@ -595,6 +575,11 @@ class ApiController extends CorsJsonController {
 			return $this->errorResponse(message: $e->getMessage(), status: self::STATUS_BAD_REQUEST);
 		}//end try
 
+		if (isset($outcome['refused']) === true) {
+			return $this->errorResponse(message: $outcome['refused'], status: self::STATUS_FORBIDDEN);
+		}
+
+		$stored = ($outcome['stored'] ?? null);
 		$status = self::STATUS_CREATED;
 		if ($id !== null) {
 			$status = self::STATUS_OK;
