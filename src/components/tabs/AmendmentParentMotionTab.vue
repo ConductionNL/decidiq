@@ -70,14 +70,13 @@
 <script>
 import { CnDetailCard, CnDetailGrid, CnNoteCard } from '@conduction/nextcloud-vue'
 import { NcButton } from '@nextcloud/vue'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'AmendmentParentMotionTab',
 	components: { CnDetailCard, CnDetailGrid, CnNoteCard, NcButton },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -117,16 +116,6 @@ export default {
 					value: this.motion.submittedAt,
 				},
 			]
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/relation-tab-ui/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

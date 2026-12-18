@@ -67,14 +67,13 @@
 <script>
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import AmendmentDiffView from '../AmendmentDiffView.vue'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'AmendmentDiffTab',
 	components: { AmendmentDiffView, CnNoteCard },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -114,16 +113,6 @@ export default {
 		/** @spec openspec/specs/motion-amendment/spec.md */
 		proposedText() {
 			return this.amendment?.proposedText || this.amendment?.text || ''
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/motion-amendment/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

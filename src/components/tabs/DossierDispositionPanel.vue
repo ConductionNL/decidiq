@@ -102,14 +102,15 @@ import {
 	outcomeUrl,
 	panelState,
 } from '../../utils/dossierDisposition.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 
 export default {
 	name: 'DossierDispositionPanel',
 
 	components: { CnNoteCard, NcButton },
+	mixins: [objectIdRefresher],
 
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -154,16 +155,6 @@ export default {
 				)
 			}
 			return this.t('decidiq', 'No archive route.')
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-004-transfer-via-openregister-transfer-lists-and-e-depot */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

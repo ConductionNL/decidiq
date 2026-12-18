@@ -120,14 +120,13 @@
 import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { breakdownUrl, factionRows, memberRows } from '../../utils/voteBreakdown.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MotionVotesTab',
 	components: { CnDataTable, CnNoteCard, CnStatusBadge },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -158,16 +157,6 @@ export default {
 		/** @spec openspec/specs/relation-tab-ui/spec.md */
 		roundColors() {
 			return { adopted: 'success', rejected: 'error', tied: 'warning' }
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/relation-tab-ui/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

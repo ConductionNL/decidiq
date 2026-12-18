@@ -48,15 +48,13 @@ import {
 	meetingParticipants,
 	regularAgendaItems,
 } from '../minutesEditor/minutesEditor.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MinutesItemNotesTab',
 	components: { CnNoteCard, MinutesPanel, NcLoadingIcon },
-
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -66,16 +64,6 @@ export default {
 			agendaItems: [],
 			participants: [],
 		}
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/resolution-minutes/spec.md#requirement-req-amp-005-the-minutes-page-carries-the-per-item-minutes-editor */
-			handler() {
-				this.refresh()
-			},
-		},
 	},
 
 	methods: {

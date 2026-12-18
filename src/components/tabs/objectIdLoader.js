@@ -24,3 +24,21 @@ export const objectIdLoader = {
 		},
 	},
 }
+
+/**
+ * The same prop and watcher for a tab whose reader is called `refresh()`.
+ *
+ * @spec openspec/specs/relation-tab-ui/spec.md
+ */
+export const objectIdRefresher = {
+	props: objectIdLoader.props,
+
+	watch: {
+		objectId: {
+			immediate: true,
+			handler() {
+				this.refresh()
+			},
+		},
+	},
+}

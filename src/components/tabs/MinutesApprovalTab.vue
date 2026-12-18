@@ -154,6 +154,7 @@ import {
 	canSuggestCorrections,
 	LIFECYCLE_STAGES,
 } from '../minutesEditor/minutesEditor.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
@@ -168,9 +169,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -241,16 +240,6 @@ export default {
 				[this.statusLabel('accepted')]: 'success',
 				[this.statusLabel('rejected')]: 'error',
 			}
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/resolution-minutes/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

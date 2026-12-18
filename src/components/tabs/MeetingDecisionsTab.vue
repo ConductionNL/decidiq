@@ -69,14 +69,13 @@ import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vu
 import { NcButton } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'MeetingDecisionsTab',
 	components: { CnDataTable, CnNoteCard, CnStatusBadge, NcButton, Plus },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -106,16 +105,6 @@ export default {
 				deferred: 'warning',
 				withdrawn: 'default',
 			}
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/archive/2026-06-10-refactor-decidesk-ia-alignment/specs.md#scenario-listing-decisions-scoped-to-the-current-meeting */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

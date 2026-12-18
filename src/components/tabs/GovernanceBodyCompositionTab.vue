@@ -275,15 +275,16 @@ import {
 	targetResults,
 } from '../../utils/boardComposition.js'
 import { competencePath, competenceRequest } from '../../utils/competenceApi.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'GovernanceBodyCompositionTab',
 
 	components: { BoardCompetenceModal, MemberCompetenceModal, NcButton },
+	mixins: [objectIdRefresher],
 
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -335,16 +336,6 @@ export default {
 				{ key: 'independence', label: this.t('decidiq', 'Independence') },
 				{ key: 'external', label: this.t('decidiq', 'Sits from outside') },
 			]
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/bodies-board-composition-skills-and-diversity/specs/governance-bodies/spec.md#requirement-req-bcs-003-the-skills-matrix-shows-where-the-body-falls-short */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

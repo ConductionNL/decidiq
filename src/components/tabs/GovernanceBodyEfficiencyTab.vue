@@ -266,6 +266,7 @@ import {
 	timeAllocationAccuracy,
 } from '../../utils/meetingAnalytics.js'
 import { formatEur } from '../../utils/meetingCost.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 /**
@@ -291,9 +292,9 @@ export default {
 	name: 'GovernanceBodyEfficiencyTab',
 
 	components: { CnNoteCard },
+	mixins: [objectIdRefresher],
 
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -416,16 +417,6 @@ export default {
 				(m, r) => Math.max(m, r.cost || 0),
 				0,
 			)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/meeting-efficiency/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

@@ -155,6 +155,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import RelatedDecisionAddModal from '../../modals/RelatedDecisionAddModal.vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 // The five typed peer-relation fields on Decision (design D1). amends is the
@@ -184,9 +185,7 @@ export default {
 		RelatedDecisionAddModal,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -232,16 +231,6 @@ export default {
 				this.outgoingGroups.some((g) => g.rows.length)
 				|| this.incomingGroups.some((g) => g.rows.length)
 			)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/relation-tab-ui/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

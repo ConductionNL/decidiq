@@ -139,6 +139,7 @@ import {
 	refusalOf,
 	waitsToClose,
 } from '../../utils/writtenRound.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
@@ -151,9 +152,7 @@ export default {
 		WrittenResolutionModal,
 	},
 
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -289,16 +288,6 @@ export default {
 		/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
 		resultColors() {
 			return { adopted: 'success', rejected: 'error' }
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md#requirement-req-wrs-005-the-decision-keeps-a-readable-record-of-the-written-procedure */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

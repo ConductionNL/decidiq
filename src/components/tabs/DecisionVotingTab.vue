@@ -96,14 +96,13 @@
 <script>
 import { CnDataTable, CnNoteCard, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { withRankingText } from '../../utils/rankedBallot.js'
+import { objectIdRefresher } from './objectIdLoader.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'DecisionVotingTab',
 	components: { CnDataTable, CnNoteCard, CnStatusBadge },
-	props: {
-		objectId: { type: [String, Number], default: '' },
-	},
+	mixins: [objectIdRefresher],
 
 	data() {
 		return {
@@ -133,16 +132,6 @@ export default {
 		/** @spec openspec/specs/decision-management/spec.md */
 		roundColors() {
 			return { adopted: 'success', rejected: 'error', tied: 'warning' }
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/decision-management/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 
