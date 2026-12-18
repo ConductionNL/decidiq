@@ -50,7 +50,12 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 	private const SCHEMA = 'speaking-request';
 
-	private const POLICY = 'speaking-policy';
+	/**
+	 * Policy lookups and rules.
+	 *
+	 * @var SpeakingPolicyRules
+	 */
+	private readonly SpeakingPolicyRules $policies;
 
 	private const TOPIC_KEYS = ['speakerName', 'organisation', 'topicText', 'requestedMinutes'];
 
@@ -70,6 +75,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		private readonly ?SpeakingSlots $slots = null,
 		private readonly ?IL10N $l10n = null,
 	) {
+		$this->policies = new SpeakingPolicyRules(objectService: $objectService, time: $time, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -116,7 +122,7 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	#[Override]
 	public function publicAgenda(string $meetingId): array {
 		$meeting = $this->requireMeeting(meetingId: $meetingId);
-		$policy  = $this->findPolicy(bodyId: $this->bodyOf(meeting: $meeting, supplied: ''));
+		$policy  = $this->policies->findPolicy(bodyId: $this->policies->bodyOf(meeting: $meeting, supplied: ''));
 		$display = (string)($policy['publicDisplay'] ?? 'count');
 		if (in_array($display, SpeakingSlots::DISPLAYS, true) === false) {
 			$display = 'count';
@@ -253,8 +259,8 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 	public function register(array $input, RegistrationDeadline $deadline=RegistrationDeadline::Enforced): array {
 		$meetingId = trim((string)($input['meeting'] ?? ''));
 		$meeting   = $this->requireMeeting(meetingId: $meetingId);
-		$bodyId    = $this->bodyOf(meeting: $meeting, supplied: trim((string)($input['governanceBody'] ?? '')));
-		$policy    = $this->policyOf(bodyId: $bodyId);
+		$bodyId    = $this->policies->bodyOf(meeting: $meeting, supplied: trim((string)($input['governanceBody'] ?? '')));
+		$policy    = $this->policies->policyOf(bodyId: $bodyId);
 		$itemId    = $this->checkAgendaItem(policy: $policy, meetingId: $meetingId, itemId: trim((string)($input['agendaItem'] ?? '')));
 
 		$topic = $this->pick(value: ($input['topic'] ?? []), keys: self::TOPIC_KEYS);
@@ -265,12 +271,12 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			);
 		}
 
-		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->defaultMinutes(policy: $policy));
+		$topic['requestedMinutes'] = (int)($topic['requestedMinutes'] ?? $this->policies->defaultMinutes(policy: $policy));
 
-		$late = $this->deadlinePassed(meeting: $meeting, policy: $policy);
+		$late = $this->policies->deadlinePassed(meeting: $meeting, policy: $policy);
 		if ($late === true && $deadline === RegistrationDeadline::Enforced) {
 			throw new SpeakingRequestRefusedException(
-				message: sprintf('Registration for this meeting closed %d hours before it starts.', $this->deadlineHours(policy: $policy)),
+				message: sprintf('Registration for this meeting closed %d hours before it starts.', $this->policies->deadlineHours(policy: $policy)),
 				status: 409
 			);
 		}
@@ -313,11 +319,11 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'Speaking time and order must be at least 1.'), status: 400);
 		}
 
-		$policy = $this->findPolicy(bodyId: (string)($request['governanceBody'] ?? ''));
+		$policy = $this->policies->findPolicy(bodyId: (string)($request['governanceBody'] ?? ''));
 
 		$request['lifecycle']       = 'approved';
-		$request['allottedMinutes'] = ($minutes ?? $this->defaultMinutes(policy: $policy));
-		$request['position']        = ($position ?? $this->nextPosition(request: $request));
+		$request['allottedMinutes'] = ($minutes ?? $this->policies->defaultMinutes(policy: $policy));
+		$request['position']        = ($position ?? $this->policies->nextPosition(request: $request));
 
 		return $this->write(request: $request);
 	}//end approve()
@@ -365,8 +371,8 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 		$request   = $this->requireRegistered(requestId: $requestId);
 		$meetingId = trim($meetingId);
 		$meeting   = $this->requireMeeting(meetingId: $meetingId);
-		$bodyId    = $this->bodyOf(meeting: $meeting, supplied: (string)($request['governanceBody'] ?? ''));
-		$policy    = $this->policyOf(bodyId: $bodyId);
+		$bodyId    = $this->policies->bodyOf(meeting: $meeting, supplied: (string)($request['governanceBody'] ?? ''));
+		$policy    = $this->policies->policyOf(bodyId: $bodyId);
 		$itemId    = $this->checkAgendaItem(policy: $policy, meetingId: $meetingId, itemId: trim((string)$agendaItemId));
 
 		$request['meeting']        = $meetingId;
@@ -396,84 +402,6 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $meeting;
 	}//end requireMeeting()
-
-	/**
-	 * The body whose policy applies: the meeting's own, never one the caller names instead.
-	 *
-	 * @param array<string, mixed> $meeting  The meeting.
-	 * @param string               $supplied The body the caller named, if any.
-	 *
-	 * @return string
-	 *
-	 * @throws SpeakingRequestRefusedException When no body is known or the caller names another.
-	 */
-	private function bodyOf(array $meeting, string $supplied): string {
-		$own = trim((string)($meeting['governanceBody'] ?? ''));
-		if ($own !== '' && $supplied !== '' && $own !== $supplied) {
-			throw new SpeakingRequestRefusedException(message: $this->translate(text: 'The meeting belongs to another body.'), status: 400);
-		}
-
-		$body = $supplied;
-		if ($own !== '') {
-			$body = $own;
-		}
-
-		if ($body === '') {
-			throw new SpeakingRequestRefusedException(
-				message: $this->translate(text: 'A speaking request needs the body whose meeting it is.'),
-				status: 400
-			);
-		}
-
-		return $body;
-	}//end bodyOf()
-
-	/**
-	 * The body's speaking policy when it offers speaking rights.
-	 *
-	 * @param string $bodyId The body.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws SpeakingRequestRefusedException When the body has no policy or does not offer speaking rights.
-	 */
-	private function policyOf(string $bodyId): array {
-		$policy = $this->findPolicy(bodyId: $bodyId);
-		if ($policy === null || ($policy['enabled'] ?? false) !== true) {
-			throw new SpeakingRequestRefusedException(
-				message: 'This body does not offer the public a chance to speak at its meetings.',
-				status: 409
-			);
-		}
-
-		return $policy;
-	}//end policyOf()
-
-	/**
-	 * The body's speaking policy, enabled or not.
-	 *
-	 * @param string $bodyId The body.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function findPolicy(string $bodyId): ?array {
-		if ($bodyId === '') {
-			return null;
-		}
-
-		$rows = $this->objectService->findAll(
-			config: ['filters' => ['register' => self::REGISTER, 'schema' => self::POLICY, 'governanceBody' => $bodyId], 'limit' => 1],
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($rows === []) {
-			return null;
-		}
-
-		$policy = $rows[0]->jsonSerialize();
-		unset($policy['@self']);
-		return $policy;
-	}//end findPolicy()
 
 	/**
 	 * The agenda item the request names, checked against the policy's level.
@@ -515,77 +443,6 @@ class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
 		return $itemId;
 	}//end checkAgendaItem()
-
-	/**
-	 * Whether the registration deadline (meeting start minus the policy's hours) has passed.
-	 *
-	 * A meeting without a start date has no deadline yet.
-	 *
-	 * @param array<string, mixed> $meeting The meeting.
-	 * @param array<string, mixed> $policy  The speaking policy.
-	 *
-	 * @return bool
-	 */
-	private function deadlinePassed(array $meeting, array $policy): bool {
-		$start = trim((string)($meeting['scheduledDate'] ?? ''));
-		if ($start === '') {
-			return false;
-		}
-
-		try {
-			$deadline = (new DateTimeImmutable($start))->modify(sprintf('-%d hours', $this->deadlineHours(policy: $policy)));
-		} catch (Exception $e) {
-			return false;
-		}
-
-		return $this->time->getTime() > $deadline->getTimestamp();
-	}//end deadlinePassed()
-
-	/**
-	 * The policy's registration deadline in hours before the meeting.
-	 *
-	 * @param array<string, mixed> $policy The speaking policy.
-	 *
-	 * @return int
-	 */
-	private function deadlineHours(array $policy): int {
-		return max(0, (int)($policy['registrationDeadlineHours'] ?? 24));
-	}//end deadlineHours()
-
-	/**
-	 * The policy's default speaking time.
-	 *
-	 * @param array<string, mixed>|null $policy The speaking policy.
-	 *
-	 * @return int
-	 */
-	private function defaultMinutes(?array $policy): int {
-		return max(1, (int)(($policy ?? [])['defaultSpeakingMinutes'] ?? 5));
-	}//end defaultMinutes()
-
-	/**
-	 * The next free place among the approved speakers on the same item, or meeting.
-	 *
-	 * @param array<string, mixed> $request The request being approved.
-	 *
-	 * @return int
-	 */
-	private function nextPosition(array $request): int {
-		$filters = ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'meeting' => (string)$request['meeting']];
-		if (isset($request['agendaItem']) === true && $request['agendaItem'] !== '') {
-			$filters['agendaItem'] = (string)$request['agendaItem'];
-		}
-
-		$highest = 0;
-		foreach ($this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false) as $row) {
-			$other = $row->jsonSerialize();
-			if (in_array(($other['lifecycle'] ?? ''), ['approved', 'spoke', 'no-show'], true) === true) {
-				$highest = max($highest, (int)($other['position'] ?? 0));
-			}
-		}
-
-		return $highest + 1;
-	}//end nextPosition()
 
 	/**
 	 * A registered request, or a refusal naming why it cannot be moderated.
