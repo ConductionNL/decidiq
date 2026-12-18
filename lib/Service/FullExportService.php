@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
+use OCA\Decidiq\Service\Settings\RegisterFragmentMerger;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IAppData;
@@ -109,8 +110,6 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @throws RuntimeException When the archive cannot be written.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SettingsService::shippedRegisterDescriptor() is a pure read of the schemas this app ships.
-	 *
 	 * @return string The export's file name.
 	 */
 	#[Override]
@@ -119,7 +118,7 @@ class FullExportService implements FullExportServiceInterface {
 		$name = 'decidiq-export-' . $now->format('Ymd-His') . '.zip';
 		$path = (string)$this->tempManager->getTemporaryFile('.zip');
 		$run  = new FullExportRun(zip: $this->openArchive(path: $path), exportedAt: $now->format(DATE_ATOM));
-		foreach (SettingsService::shippedRegisterDescriptor()['components']['schemas'] as $schema) {
+		foreach ((new RegisterFragmentMerger())->shippedDescriptor()['components']['schemas'] as $schema) {
 			$this->exportSchema(run: $run, schema: $schema);
 		}
 

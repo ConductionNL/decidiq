@@ -489,7 +489,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function baseDescriptorPath(): string {
-		return __DIR__ . '/../Settings/decidesk_register.json';
+		return RegisterFragmentMerger::BASE_PATH;
 	}//end baseDescriptorPath()
 
 	/**
@@ -500,7 +500,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function fragmentDirectory(): string {
-		return __DIR__ . '/../Settings/register.d';
+		return RegisterFragmentMerger::FRAGMENT_DIR;
 	}//end fragmentDirectory()
 
 	/**
@@ -522,16 +522,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-p1-crud-operations/tasks.md#task-2.3
 	 */
 	public static function shippedRegisterDescriptor(): array {
-		$base = json_decode(
-			(string)file_get_contents(self::baseDescriptorPath()),
-			true,
-			512,
-			JSON_THROW_ON_ERROR
-		);
-
-		[$merged] = (new RegisterFragmentMerger())->mergeDirectory(configData: $base, fragmentDir: self::fragmentDirectory());
-
-		return $merged;
+		return (new RegisterFragmentMerger())->shippedDescriptor();
 	}//end shippedRegisterDescriptor()
 
 	/**
