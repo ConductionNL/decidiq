@@ -136,14 +136,15 @@
 <script>
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { initials, membershipSections } from '../../utils/memberProfile.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'PersonMembershipsTab',
 	components: { CnNoteCard },
+	mixins: [objectIdRefresher],
 
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -173,16 +174,6 @@ export default {
 		/** @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-001-every-person-has-a-profile-page */
 		initialsText() {
 			return initials(this.name)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-001-every-person-has-a-profile-page */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 
