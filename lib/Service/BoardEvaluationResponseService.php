@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationResponseServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -198,7 +197,7 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 			$response = [
 				'@self' => ['slug' => $responseToken],
 				'answers' => $sanitisedAnswers,
-				'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'submittedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 				'responseToken' => $responseToken,
 				'relations' => [
 					['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],

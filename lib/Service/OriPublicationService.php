@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DomainException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\OriPublicationServiceInterface;
@@ -171,7 +170,7 @@ class OriPublicationService implements OriPublicationServiceInterface {
 
 			// Stamp oriPublishedAt to distinguish "published" from merely "closed".
 			$this->objectService->saveObject(
-				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)]),
+				object: array_merge($roundData, ['oriPublishedAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'),
 					uuid: $votingRoundId

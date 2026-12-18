@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Support\FleetAppId;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -154,7 +153,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 * @return array<string, mixed>
 	 */
 	private function attempt(object $converter, File $source, int $fileId): array {
-		$now   = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$now   = (new DateTimeImmutable())->format(DATE_ATOM);
 		$entry = ['sourceFileId' => $fileId, 'sourceName' => $source->getName()];
 		try {
 			$result = $converter->convertToPdfReporting($source);

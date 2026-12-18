@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\ReactionIntakeServiceInterface;
@@ -172,7 +171,7 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 			'body' => $body,
 			'moderationStatus' => $moderationStatus,
 			'submitterId' => $submitterId,
-			'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'submittedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 			'relations' => [
 				['register' => 'decidiq', 'schema' => 'public-consultation', 'id' => $consultationId],
 			],
@@ -298,10 +297,10 @@ class ReactionIntakeService implements ReactionIntakeServiceInterface {
 	 */
 	private static function atomOf(int $epoch): string {
 		if ($epoch <= 0) {
-			return (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			return (new DateTimeImmutable())->format(DATE_ATOM);
 		}
 
-		return (new DateTimeImmutable('@' . $epoch))->format(DateTimeInterface::ATOM);
+		return (new DateTimeImmutable('@' . $epoch))->format(DATE_ATOM);
 	}//end atomOf()
 
 	/**

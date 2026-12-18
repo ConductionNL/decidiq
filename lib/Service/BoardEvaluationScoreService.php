@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\BoardEvaluationScoreServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -174,7 +173,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 			'suppressed' => ($thresholdWith === false),
 			'dimensionScores' => $exposedScores,
 			'themes' => $exposedThemes,
-			'computedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'computedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		return $summary;
@@ -260,7 +259,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 
 			$evaluation['scoreSummary'] = json_encode($summary);
 			$evaluation['lifecycle'] = 'closed';
-			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			$evaluation['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 			$evaluation['respondedCount'] = $summary['respondentCount'];
 
 			$saved = $objectService->saveObject(

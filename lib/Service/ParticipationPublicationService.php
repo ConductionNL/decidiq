@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -173,7 +172,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'reactionCount' => count($digest),
 			'reactions' => $digest,
 			'sourceId' => $consultationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		return $this->publishSummary(
@@ -224,7 +223,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'participationCount' => $participation,
 			'proposals' => ($allocation['proposals'] ?? []),
 			'sourceId' => $budgetId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		// Mark the round as having published results.
@@ -303,7 +302,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'themes' => $scoreSummary['themes'] ?? null,
 			'suppressed' => $scoreSummary['suppressed'] ?? true,
 			'sourceId' => $evaluationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		// Mark the evaluation as published.
@@ -431,7 +430,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// RBAC rule (publicationDate <= $now) on the schema makes the object
 		// anonymously readable through the OR published-predicate surface.
 		$sourceObject['resultsSummary'] = json_encode($summary);
-		$sourceObject['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$sourceObject['publicationDate'] = (new DateTimeImmutable())->format(DATE_ATOM);
 		// `depublicationDate` is declared `type: "string", format: "date-time"` and is
 		// NOT nullable, and OpenRegister's validator rejects an explicit null for a
 		// typed property rather than reading it as "absent". Writing the key failed the
@@ -573,7 +572,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			throw new RuntimeException($this->translate(text: 'Only approved reactions can be published.'));
 		}
 
-		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DATE_ATOM);
 		$reaction['depublicationDate'] = null;
 		$saved = $objectService->saveObject(
 			object: $reaction,
@@ -639,8 +638,8 @@ class ParticipationPublicationService implements ParticipationPublicationService
 				'summary' => (string)($summary['description'] ?? ''),
 				'catalog' => $catalogId,
 				'sourceId' => (string)($summary['sourceId'] ?? ''),
-				'publishedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-				'publicationDate' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'publishedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+				'publicationDate' => (new DateTimeImmutable())->format(DATE_ATOM),
 			];
 			$objectService->saveObject(
 				object: $publication,

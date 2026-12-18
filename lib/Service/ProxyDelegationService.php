@@ -31,7 +31,6 @@ namespace OCA\Decidiq\Service;
 
 use DateTime;
 use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\Decidiq\Kernel\Contracts\ProxyDelegationServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -144,7 +143,7 @@ class ProxyDelegationService implements ProxyDelegationServiceInterface {
 			'fromParticipantId' => $fromParticipantId,
 			'toParticipantId' => $toParticipantId,
 			'votingRoundId' => $votingRoundId,
-			'grantedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'grantedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		// Store proxy as a structured note on the VotingRound. Without the round

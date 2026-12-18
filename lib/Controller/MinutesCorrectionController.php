@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Controller;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use Exception;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\MinutesAccessGuardInterface;
@@ -202,7 +201,7 @@ class MinutesCorrectionController extends Controller {
 			'authorName' => $user->getDisplayName(),
 			'text' => trim($text),
 			'status' => 'proposed',
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'createdAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 
 		$minutes['corrections'] = $corrections;
@@ -353,7 +352,7 @@ class MinutesCorrectionController extends Controller {
 	private function markCorrectionResolved(array $correction, string $status): array {
 		$correction['status'] = $status;
 		$correction['resolvedBy'] = $this->userSession->getUser()->getUID();
-		$correction['resolvedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$correction['resolvedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
 
 		return $correction;
 	}//end markCorrectionResolved()
