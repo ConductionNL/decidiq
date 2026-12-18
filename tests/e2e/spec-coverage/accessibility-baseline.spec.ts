@@ -41,7 +41,9 @@ test('the dashboard has exactly one h1 that names the page', async ({ page }) =>
 })
 
 // @e2e accessibility-baseline::list-page-h1
-test('a list page has exactly one h1 with the entity type name', async ({ page }) => {
+test('a list page has exactly one h1 with the entity type name', async ({
+	page,
+}) => {
 	await openRoute(page, '/meetings')
 	const headings = page.locator('h1')
 	await expect(headings).toHaveCount(1)
@@ -49,7 +51,9 @@ test('a list page has exactly one h1 with the entity type name', async ({ page }
 })
 
 // @e2e accessibility-baseline::skip-link-receives-focus
-test('the first Tab press lands on a skip link that is visible', async ({ page }) => {
+test('the first Tab press lands on a skip link that is visible', async ({
+	page,
+}) => {
 	await openRoute(page, '/meetings')
 	await page.keyboard.press('Tab')
 	const focused = page.locator(':focus')
@@ -95,7 +99,8 @@ test('a keyboard user reaches a menu item with a visible focus ring and opens it
 	await expect(link).toBeFocused()
 	const ring = await link.evaluate((el) => {
 		const style = getComputedStyle(el)
-		const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+		const outline =
+			style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
 		return outline || style.boxShadow !== 'none'
 	})
 	expect(ring).toBe(true)
@@ -105,7 +110,9 @@ test('a keyboard user reaches a menu item with a visible focus ring and opens it
 })
 
 // @e2e accessibility-baseline::dashboard-tiles-keyboard-accessible
-test('Enter on a focused dashboard tile opens the list it links to', async ({ page }) => {
+test('Enter on a focused dashboard tile opens the list it links to', async ({
+	page,
+}) => {
 	await openRoute(page, '/')
 	const tile = page.getByTestId('upcoming-meetings-kpi')
 	await tile.focus()
