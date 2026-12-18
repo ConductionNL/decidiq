@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\AppInfo;
 
+use OCA\Decidiq\AppInfo\Registrar\ApiAndRepairRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\AppHostRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\OpenRegisterContractRegistrar;
 use OCA\Decidiq\AppInfo\Registrar\PlatformIntegrationRegistrar;
@@ -31,7 +32,6 @@ use OCA\Decidiq\Lifecycle\LifecycleContractBindings;
 use OCA\Decidiq\Listener\Registrar\CrossAppEventRegistrar;
 use OCA\Decidiq\Listener\Registrar\IntegrationLeafRegistrar;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
-use OCA\Decidiq\Middleware\ApiContractMiddleware;
 use OCA\Decidiq\Service\Registrar\DomainServiceRegistrar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -92,10 +92,9 @@ class Application extends App implements IBootstrap {
 	 */
 	#[Override]
 	public function register(IRegistrationContext $context): void {
-		// The API contract (version header, deprecation of unversioned paths,
-		// problem details). Registered first: Nextcloud runs afterController in
-		// reverse order, so it sees the final response of every other middleware.
-		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		// The API contract middleware (registered first, so it sees the final
+		// response of every other middleware) and the value migration's port.
+		(new ApiAndRepairRegistrar())->register(context: $context);
 
 		// OpenRegister's published contracts (ADR-084): ObjectServiceInterface and
 		// RegisterSlugResolverInterface, both bound as lazy aliases so an instance
@@ -109,15 +108,6 @@ class Application extends App implements IBootstrap {
 		// domain-entangled Settings / Preferences / AdminSettings / repair /
 		// SettingsService stay bespoke.
 		(new AppHostRegistrar())->register(context: $context);
-
-		// The value migration talks to the database through a three-method port
-		// rather than IDBConnection, because decidiq's unit environment cannot
-		// double that connection at all (no doctrine/dbal). Bind the port here.
-		$context->registerService(
-			\OCA\Decidiq\Repair\ValueMigrationGateway::class,
-			static fn ($c): \OCA\Decidiq\Repair\ValueMigrationGateway
-				=> $c->get(\OCA\Decidiq\Repair\DbValueMigrationGateway::class)
-		);
 
 		// Decidiq domain bindings the autowiring container cannot infer:
 		// the delegated-decision event listener, the MCP tool-provider alias,
