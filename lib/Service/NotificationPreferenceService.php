@@ -87,6 +87,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	];
 
 	/**
+	 * The delegation window rules.
+	 *
+	 * @var DelegationWindow
+	 */
+	private readonly DelegationWindow $window;
+
+	/**
 	 * Construct the NotificationPreferenceService.
 	 *
 	 * @param ContainerInterface                     $container        DI container (lazy-loads OR services)
@@ -100,6 +107,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		private readonly LoggerInterface $logger,
 		private readonly OpenRegisterNotificationPreferenceSync $openRegisterSync,
 	) {
+		$this->window = new DelegationWindow();
 	}//end __construct()
 
 	/**
@@ -307,72 +315,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public function getActiveDelegate(string $personId, ?DateTimeImmutable $today = null): ?string {
 		$pref = $this->findPreference(personId: $personId);
 		$delegate = ($pref['delegate'] ?? null);
-		if ($this->isFilledString(value: $delegate) === false) {
+		if ($this->window->isFilledString(value: $delegate) === false) {
 			return null;
 		}
 
-		if ($this->delegationWindowCovers(pref: ($pref ?? []), today: $today) === false) {
+		if ($this->window->covers(pref: ($pref ?? []), today: $today) === false) {
 			return null;
 		}
 
 		return $delegate;
 	}//end getActiveDelegate()
-
-	/**
-	 * Whether the stored delegation window covers today (dates inclusive).
-	 *
-	 * @param array<string, mixed>   $pref  The stored preference
-	 * @param DateTimeImmutable|null $today Clock override for tests (defaults to today)
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function delegationWindowCovers(array $pref, ?DateTimeImmutable $today): bool {
-		$until = ($pref['delegationUntil'] ?? null);
-		if ($this->isFilledString(value: $until) === false) {
-			// No expiry configured — treat as not active (the spec requires
-			// delegation to expire automatically, so an unbounded delegation
-			// is never honoured).
-			return false;
-		}
-
-		$todayStr = ($today ?? new DateTimeImmutable())->format('Y-m-d');
-		if ($this->delegationStartsAfter(from: ($pref['delegationFrom'] ?? null), todayStr: $todayStr) === true) {
-			return false;
-		}
-
-		return (substr($until, 0, 10) < $todayStr) === false;
-	}//end delegationWindowCovers()
-
-	/**
-	 * Whether a stored delegation start date lies after today; a blank start means "already started".
-	 *
-	 * @param mixed  $from     The stored delegationFrom value
-	 * @param string $todayStr Today as Y-m-d
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function delegationStartsAfter(mixed $from, string $todayStr): bool {
-		return $this->isFilledString(value: $from) === true && substr($from, 0, 10) > $todayStr;
-	}//end delegationStartsAfter()
-
-	/**
-	 * Whether a stored value is a non-empty string.
-	 *
-	 * @param mixed $value The stored value
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true non-empty-string $value
-	 *
-	 * @spec openspec/specs/user-settings/spec.md
-	 */
-	private function isFilledString(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isFilledString()
 
 	/**
 	 * Check whether $delegatorId currently has an active absence delegation to $delegateId.
@@ -441,7 +393,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	public function getGovernanceEmail(string $personId): ?string {
 		$pref = $this->findPreference(personId: $personId);
 		$override = ($pref['governanceEmail'] ?? null);
-		if ($this->isFilledString(value: $override) === true) {
+		if ($this->window->isFilledString(value: $override) === true) {
 			return $override;
 		}
 
@@ -468,7 +420,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 			return null;
 		}
 
-		if ($this->isFilledString(value: $email) === false) {
+		if ($this->window->isFilledString(value: $email) === false) {
 			return null;
 		}
 
