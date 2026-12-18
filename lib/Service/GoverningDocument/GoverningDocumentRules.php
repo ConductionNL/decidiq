@@ -299,6 +299,8 @@ class GoverningDocumentRules {
 	 * @param array<string, mixed> $version The version.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function isSealed(array $version): bool {
 		return in_array(($version['status'] ?? null), GoverningDocumentConsolidationService::SEALED_STATES, true);
@@ -310,6 +312,8 @@ class GoverningDocumentRules {
 	 * @param mixed $value The stored date.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function date(mixed $value): string {
 		if (is_string($value) === false || strlen($value) < 10) {
@@ -325,6 +329,8 @@ class GoverningDocumentRules {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return string The id, or '' when it has none yet.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function idOf(array $row): string {
 		return $this->reference(value: ($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? null))));
@@ -336,6 +342,8 @@ class GoverningDocumentRules {
 	 * @param mixed $value The stored reference.
 	 *
 	 * @return string The id, or '' when there is none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public function reference(mixed $value): string {
 		if (is_array($value) === true) {
