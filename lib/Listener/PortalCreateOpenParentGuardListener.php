@@ -107,41 +107,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	private const REGISTER = 'decidiq';
 
 	/**
-	 * The schema slug this listener recognises as a consultation reaction.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_CONSULTATION_REACTION = 'consultation-reaction';
-
-	/**
-	 * The schema slug this listener recognises as a budget proposal.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_BUDGET_PROPOSAL = 'budget-proposal';
-
-	/**
-	 * The schema slug this listener recognises as a resident's advisory vote.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_CITIZEN_VOTE = 'citizen-vote';
-
-	/**
-	 * The required, jointly distinctive fields that identify each guarded
-	 * schema on a raw row (tier 2, see the class docblock).
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	private const SIGNATURES = [
-		self::SCHEMA_CONSULTATION_REACTION => ['moderationStatus', 'submitterId', 'body'],
-		// The schema's own required fields: `submitter` is optional, so a
-		// signature naming it let a create without one skip every check here.
-		self::SCHEMA_BUDGET_PROPOSAL => ['title', 'requestedAmount', 'status'],
-		self::SCHEMA_CITIZEN_VOTE => ['voterId', 'voteValue', 'motionId'],
-	];
-
-	/**
 	 * OpenRegister's object service FQCN (lazily resolved from the container).
 	 *
 	 * @var string
@@ -157,6 +122,13 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	private MotionAdviceGuard $motionAdvice;
 
 	/**
+	 * Which guarded schema a created row belongs to.
+	 *
+	 * @var PortalCreateSchemaIdentifier
+	 */
+	private PortalCreateSchemaIdentifier $schemas;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService resolution).
@@ -167,6 +139,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->motionAdvice = new MotionAdviceGuard();
+		$this->schemas      = new PortalCreateSchemaIdentifier(motionAdvice: $this->motionAdvice);
 	}//end __construct()
 
 	/**
@@ -222,7 +195,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		}
 
 		$row    = $this->rowOf(entity: $entity);
-		$schema = $this->identifySchema(entity: $entity, row: $row);
+		$schema = $this->schemas->identifySchema(entity: $entity, row: $row);
 		if ($schema === '') {
 			return;
 		}
@@ -239,12 +212,12 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		if ($schema === self::SCHEMA_BUDGET_PROPOSAL) {
+		if ($schema === PortalCreateSchemaIdentifier::SCHEMA_BUDGET_PROPOSAL) {
 			$this->refuseUncleanProposal(event: $event, row: $row);
 			return;
 		}
 
-		if ($schema === self::SCHEMA_CITIZEN_VOTE) {
+		if ($schema === PortalCreateSchemaIdentifier::SCHEMA_CITIZEN_VOTE) {
 			$this->refuseMotionAdvice(event: $event, row: $row);
 		}
 
@@ -352,36 +325,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	}//end refuseUncleanProposal()
 
 	/**
-	 * Which guarded schema a row belongs to, or '' when none: the row's own
-	 * schema hint, then the entity's, then the field signature. A citizen
-	 * vote without a motion is an advisory vote on a budget proposal, which
-	 * AdvisoryVoteService guards itself, so it is not one of ours.
-	 *
-	 * @param object $entity The OR object entity.
-	 * @param array<string, mixed> $row The raw object data.
-	 *
-	 * @return string The schema slug, or ''.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function identifySchema(object $entity, array $row): string {
-		$schema = $this->schemaSlugFromRow(row: $row);
-		if ($schema === '') {
-			$schema = $this->schemaSlugFromEntity(entity: $entity);
-		}
-
-		if (array_key_exists($schema, self::SIGNATURES) === false) {
-			$schema = $this->detectSchemaBySignature(row: $row);
-		}
-
-		if ($schema === self::SCHEMA_CITIZEN_VOTE && $this->motionAdvice->appliesTo(row: $row) === false) {
-			return '';
-		}
-
-		return $schema;
-	}//end identifySchema()
-
-	/**
 	 * Reject the create: set a descriptive error and stop propagation so
 	 * `MagicMapper::insertObjectEntity()` throws before the row is persisted.
 	 *
@@ -408,91 +351,6 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 		$event->stopPropagation();
 
 	}//end reject()
-
-	/**
-	 * Tier 1a: resolve the schema slug from the raw object payload's own
-	 * schema-hint keys (the same row-key candidates
-	 * `SubmissionDeadlineListener`/`MeetingFolderListener` use for
-	 * `ObjectCreatingEvent`/`ObjectCreatedEvent` elsewhere in this codebase).
-	 * Returns '' when none resolve, in which case the caller falls back to
-	 * {@see detectSchemaBySignature()}.
-	 *
-	 * @param array<string, mixed> $row Serialized payload.
-	 *
-	 * @return string Schema slug, or '' when unresolvable.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function schemaSlugFromRow(array $row): string {
-		$candidates = [
-			$row['_schemaSlug'] ?? null,
-			$row['_schema'] ?? null,
-			$row['schema'] ?? null,
-		];
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && $candidate !== '') {
-				return strtolower($candidate);
-			}
-		}
-
-		return '';
-	}//end schemaSlugFromRow()
-
-	/**
-	 * Tier 1b: resolve the schema slug from the entity's own accessor methods
-	 * (matches `SubmissionDeadlineListener`/`MeetingFolderListener`'s
-	 * fallback). Note: the REAL `ObjectEntity::getSchema()` returns the
-	 * schema's numeric database id, not its slug (verified against
-	 * `MagicMapper` at HEAD), so in practice this tier only ever resolves via
-	 * a (currently hypothetical) `getSchemaSlug()` method; it is kept for
-	 * forward-compatibility and codebase consistency, not because it fires
-	 * today.
-	 *
-	 * @param object $entity The OR object entity.
-	 *
-	 * @return string Schema slug, or '' when unresolvable.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function schemaSlugFromEntity(object $entity): string {
-		if (method_exists($entity, 'getSchemaSlug') === true) {
-			$slug = $entity->getSchemaSlug();
-			if (is_string($slug) === true && $slug !== '') {
-				return strtolower($slug);
-			}
-		}
-
-		if (method_exists($entity, 'getSchema') === true) {
-			$schema = $entity->getSchema();
-			if (is_string($schema) === true && $schema !== '') {
-				return strtolower($schema);
-			}
-		}
-
-		return '';
-	}//end schemaSlugFromEntity()
-
-	/**
-	 * Tier 2: identify whether a row is a `consultation-reaction`,
-	 * `budget-proposal` or `citizen-vote` create by its required,
-	 * jointly-distinctive field signature (see class docblock for why schema
-	 * slugs are usually unavailable at this lifecycle point).
-	 *
-	 * @param array<string, mixed> $row The raw (pre-render) object data.
-	 *
-	 * @return string The recognised schema slug, or '' when none matches.
-	 *
-	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
-	 */
-	private function detectSchemaBySignature(array $row): string {
-		foreach (self::SIGNATURES as $schema => $fields) {
-			if (array_diff_key(array_flip($fields), $row) === []) {
-				return $schema;
-			}
-		}
-
-		return '';
-	}//end detectSchemaBySignature()
 
 	/**
 	 * Resolve the declared `parentConstraint` for a schema from
