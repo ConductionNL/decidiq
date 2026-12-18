@@ -195,7 +195,10 @@ class ConfidentialityPublishedListener implements IEventListener {
 	private function waitingOn(string $field, string $targetId): array {
 		return array_values(
 			array_filter(
-				array_map(fn (mixed $row): ?array => $this->asRow($row), $this->restrictionsOn(field: $field, targetId: $targetId)),
+				array_map(
+					callback: fn (mixed $row): ?array => $this->asRow($row),
+					array: $this->restrictionsOn(field: $field, targetId: $targetId)
+				),
 				static fn (?array $row): bool => $row !== null
 					&& (string)($row[$field] ?? '') === $targetId
 					&& ($row['awaitingPublication'] ?? null) === true
