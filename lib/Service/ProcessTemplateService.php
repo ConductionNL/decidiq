@@ -37,8 +37,6 @@ use OCA\Decidiq\Kernel\Contracts\ProcessTemplatePolicyResolverInterface;
 use OCA\Decidiq\Kernel\Contracts\ProcessTemplateServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -322,7 +320,7 @@ class ProcessTemplateService implements ProcessTemplateServiceInterface {
 		}
 
 		$this->objectService()->deleteObject(
-			new ObjectDeletion(uuid: $templateId, target: new ObjectFindTarget(register: 'decidiq', schema: 'process-template'))
+			(new RegisterOptions())->deletion(schema: 'process-template', uuid: $templateId)
 		);
 
 	}//end delete()

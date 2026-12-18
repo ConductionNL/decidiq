@@ -334,7 +334,7 @@ class ApiController extends CorsJsonController {
 
 		$range = [];
 		foreach ($value as $operator => $bound) {
-			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound($bound) === false) {
+			if (in_array($operator, ['gte', 'lte'], true) === false || $this->isDateBound(bound: $bound) === false) {
 				return null;
 			}
 

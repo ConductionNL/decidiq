@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -58,16 +59,31 @@ class RegisterOptions {
 	/**
 	 * Options to save an object of one schema.
 	 *
-	 * @param string      $schema The schema slug.
-	 * @param string|null $uuid   The object's id when an existing object is saved under it, else null.
+	 * @param string      $schema   The schema slug.
+	 * @param string|null $uuid     The object's id when an existing object is saved under it, else null.
+	 * @param string|null $register Another register than this app's, else null.
 	 *
 	 * @return ObjectSaveOptions The save options.
 	 *
 	 * @spec exclude infrastructure utility; exercised through its callers
 	 */
-	public function save(string $schema, ?string $uuid=null): ObjectSaveOptions {
-		return new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $uuid);
+	public function save(string $schema, ?string $uuid=null, ?string $register=null): ObjectSaveOptions {
+		return new ObjectSaveOptions(target: new ObjectFindTarget(register: ($register ?? self::REGISTER), schema: $schema), uuid: $uuid);
 	}//end save()
+
+	/**
+	 * The deletion of one object of one schema.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param string $uuid   The object's id.
+	 *
+	 * @return ObjectDeletion The deletion.
+	 *
+	 * @spec exclude infrastructure utility; exercised through its callers
+	 */
+	public function deletion(string $schema, string $uuid): ObjectDeletion {
+		return new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: self::REGISTER, schema: $schema));
+	}//end deletion()
 
 	/**
 	 * A patch of fields on one object of one schema.

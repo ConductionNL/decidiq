@@ -33,10 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use RuntimeException;
 
@@ -274,7 +272,7 @@ class VotingRoundResults {
 		$round['winningOption'] = $outcome['winningOption'];
 		$this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -333,7 +331,7 @@ class VotingRoundResults {
 
 		$saved = $this->objectService()->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -437,7 +435,7 @@ class VotingRoundResults {
 
 		$this->objectService()->saveObject(
 			object: $this->withOutcome(round: $round, counts: $counts, computed: $computed),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			options: (new RegisterOptions())->save(schema: 'voting-round'),
 			_rbac: false
 		);
 
@@ -534,7 +532,7 @@ class VotingRoundResults {
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
 	private function loadRound(string $votingRoundId): ?array {
-		$entity = $this->objectService()->find(id: $votingRoundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
+		$entity = $this->objectService()->find(id: $votingRoundId, options: (new RegisterOptions())->find(schema: 'voting-round'));
 		if ($entity === null) {
 			return null;
 		}

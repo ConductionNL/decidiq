@@ -28,10 +28,8 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -154,7 +152,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	#[Override]
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		$entity = $objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
@@ -201,7 +199,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	#[Override]
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$entity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
@@ -258,7 +256,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 		if ($entity === null) {
 			throw new RuntimeException('The board evaluation was not found.');
 		}
@@ -447,7 +445,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		try {
 			$saved = $objectService->saveObject(
 				object: $sourceObject,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema)),
+				options: (new RegisterOptions())->save(schema: $sourceSchema),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -501,7 +499,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function loadSource(string $sourceSchema, string $sourceId): array {
-		$entity = $this->objectService()->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: $sourceSchema));
+		$entity = $this->objectService()->find(id: $sourceId, options: (new RegisterOptions())->find(schema: $sourceSchema));
 		if ($entity !== null) {
 			return $entity->jsonSerialize();
 		}
@@ -561,7 +559,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	#[Override]
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, options: (new RegisterOptions())->find(schema: 'consultation-reaction'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
@@ -575,7 +573,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		$reaction['depublicationDate'] = null;
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -642,7 +640,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			];
 			$objectService->saveObject(
 				object: $publication,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'opencatalogi', schema: 'publication'))
+				options: (new RegisterOptions())->save(schema: 'publication', register: 'opencatalogi')
 			);
 			return true;
 		} catch (Throwable $e) {
