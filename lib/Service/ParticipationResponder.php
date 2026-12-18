@@ -201,6 +201,38 @@ class ParticipationResponder implements ParticipationResponderInterface {
 	}//end respond()
 
 	/**
+	 * Run an anonymous reaction submission and map its outcome to a response.
+	 *
+	 * @param callable(): array<string, mixed> $operation The intake call; returns the stored reaction.
+	 *
+	 * @return JSONResponse 201 with the reaction; 401 when anonymous reactions are off, 400 or 409 otherwise.
+	 *
+	 * @spec openspec/specs/citizen-participation/spec.md
+	 */
+	#[Override]
+	public function anonymousReaction(callable $operation): JSONResponse {
+		try {
+			return new JSONResponse(['reaction' => $operation()], Http::STATUS_CREATED);
+		} catch (InvalidArgumentException $e) {
+			// Anonymous-not-enabled is a per-consultation FEATURE gate: 401 and throttled,
+			// so the client authenticates to react. Empty or oversized payloads are 400.
+			if (str_contains($e->getMessage(), 'not enabled') === true) {
+				$response = new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNAUTHORIZED);
+				$response->throttle(['action' => 'decideskAnonReaction']);
+				return $response;
+			}
+
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (RuntimeException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
+		} catch (Throwable $e) {
+			// A public endpoint: never relay an unexpected failure's own text.
+			$message = ($this->l10n?->t('Your reaction could not be saved.') ?? 'Your reaction could not be saved.');
+			return new JSONResponse(['message' => $message], Http::STATUS_CONFLICT);
+		}//end try
+	}//end anonymousReaction()
+
+	/**
 	 * Map a service exception to an HTTP status code.
 	 *
 	 * The two participation exceptions are checked first because each extends

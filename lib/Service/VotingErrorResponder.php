@@ -193,4 +193,17 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 		}
 
 	}//end forbiddenMissingOrRefused()
+
+	/**
+	 * The 403 for a signed-in user without a participant profile, in the reader's language.
+	 *
+	 * @return JSONResponse The 403 refusal
+	 *
+	 * @spec openspec/specs/voting-system/spec.md
+	 */
+	#[Override]
+	public function noParticipant(): JSONResponse {
+		$message = 'No participant profile was found for you.';
+		return new JSONResponse(['message' => ($this->l10n?->t($message) ?? $message)], Http::STATUS_FORBIDDEN);
+	}//end noParticipant()
 }//end class
