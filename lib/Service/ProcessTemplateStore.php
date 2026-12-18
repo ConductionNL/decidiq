@@ -137,21 +137,6 @@ class ProcessTemplateStore {
 	}//end save()
 
 	/**
-	 * Delete a process template.
-	 *
-	 * @param string $uuid The template UUID
-	 *
-	 * @spec openspec/specs/process-configuration/spec.md
-	 *
-	 * @return void
-	 */
-	public function delete(string $uuid): void {
-		$this->objectService->deleteObject(
-			(new RegisterOptions())->deletion(schema: 'process-template', uuid: $uuid)
-		);
-	}//end delete()
-
-	/**
 	 * Load the process-template object assigned to a governance body.
 	 *
 	 * Resolution: body.processTemplate is an identifier — first try it as a

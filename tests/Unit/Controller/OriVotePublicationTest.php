@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Controller\OriObjects;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A vote is public when its round is closed and not secret, its decision is
@@ -67,6 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-mpr-006-the-public-ori-api-returns-public-votes-with-their-voter
  */
+#[UsesClass(OriObjects::class)]
 class OriVotePublicationTest extends TestCase {
 
 	/**

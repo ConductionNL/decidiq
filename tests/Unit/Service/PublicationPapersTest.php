@@ -42,6 +42,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Decidiq\Service\DecisionPublicationFacts;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Publishing an agenda publishes the papers of its public items and leaves
@@ -59,6 +61,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-001-public-papers-are-published-with-the-agenda
  */
+#[UsesClass(DecisionPublicationFacts::class)]
 class PublicationPapersTest extends TestCase {
 
 	/**

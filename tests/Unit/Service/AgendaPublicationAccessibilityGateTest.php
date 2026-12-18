@@ -36,6 +36,8 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * publishAgenda consults the gate with the meeting's and items' files before writing.
@@ -50,6 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-11-20-document-accessibility-check/specs/document-accessibility-check/spec.md#requirement-req-003-publication-gate-on-failing-documents-with-recorded-override
  */
+#[UsesClass(RegisterOptions::class)]
 class AgendaPublicationAccessibilityGateTest extends TestCase {
 
 	private ObjectServiceInterface&MockObject $objectService;
