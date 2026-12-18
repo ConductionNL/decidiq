@@ -43,6 +43,13 @@ use Throwable;
  */
 class PublicationPayloadService {
 	/**
+	 * Reads the publishable facts of a decision.
+	 *
+	 * @var DecisionPublicationFacts
+	 */
+	private readonly DecisionPublicationFacts $facts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container (lazy ObjectService).
@@ -58,6 +65,7 @@ class PublicationPayloadService {
 		private readonly PublicationConfigService $configService,
 		private readonly AgendaPapers $agendaPapers,
 	) {
+		$this->facts = new DecisionPublicationFacts();
 	}//end __construct()
 
 	/**
@@ -155,10 +163,10 @@ class PublicationPayloadService {
 			'decisionDate' => ($source['decisionDate'] ?? null),
 			'legalBasis' => (string)($source['legalBasis'] ?? ''),
 			'bodyName' => $this->resolveBodyName(source: $source),
-			'voteTotals' => $this->extractVoteTotals(source: $source),
+			'voteTotals' => $this->facts->voteTotals(source: $source),
 		];
 
-		$clause = $this->extractRemedyClause(source: $source);
+		$clause = $this->facts->remedyClause(source: $source);
 		if ($clause !== null) {
 			$payload['legalRemedyClause'] = $clause;
 		}
@@ -166,42 +174,6 @@ class PublicationPayloadService {
 		return $payload;
 
 	}//end buildDecisionPayload()
-
-	/**
-	 * The remedy clause to publish, or null when the decision carries none.
-	 *
-	 * Copied field by field rather than passed through, so a clause that grew
-	 * an internal field upstream cannot arrive on the public feed by accident.
-	 * Omitted entirely when the decision was never stamped: an empty clause on
-	 * a publication would read as "no remedy is open", which is a statement
-	 * `geen` exists to make deliberately.
-	 *
-	 * @param array<string,mixed> $source Decision object data.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-the-decision-as-a-walked-process/specs/decision-as-a-walked-process/spec.md (REQ-DWP-007)
-	 *
-	 * @return array<string,mixed>|null The clause, or null.
-	 */
-	private function extractRemedyClause(array $source): ?array {
-		$clause = ($source['legalRemedyClause'] ?? null);
-		if (is_array($clause) === false || $clause === []) {
-			return null;
-		}
-
-		$kind = trim((string)($clause['kind'] ?? ''));
-		$text = trim((string)($clause['text'] ?? ''));
-		if ($kind === '' && $text === '') {
-			return null;
-		}
-
-		return [
-			'kind' => $kind,
-			'termDays' => (int)($clause['termDays'] ?? 0),
-			'body' => trim((string)($clause['body'] ?? '')),
-			'text' => $text,
-		];
-
-	}//end extractRemedyClause()
 
 	/**
 	 * Build a Vergadering (agenda) payload — confidential items stripped, the
@@ -437,28 +409,6 @@ class PublicationPayloadService {
 			'sender' => $sender,
 		];
 	}//end buildIncomingDocumentPayload()
-
-	/**
-	 * Extract for/against/abstain totals from a decision; never per-member votes.
-	 *
-	 * @param array<string,mixed> $source Decision object data.
-	 *
-	 * @spec openspec/specs/public-publication/spec.md
-	 *
-	 * @return array{for:int,against:int,abstain:int}
-	 */
-	private function extractVoteTotals(array $source): array {
-		// Prefer explicit aggregate fields on the decision; fall back to a
-		// nested voteResult object. Per-member vote records are never read.
-		$result = ($source['voteResult'] ?? $source['votingResult'] ?? $source);
-
-		return [
-			'for' => (int)($result['votesFor'] ?? $result['for'] ?? 0),
-			'against' => (int)($result['votesAgainst'] ?? $result['against'] ?? 0),
-			'abstain' => (int)($result['votesAbstain'] ?? $result['abstain'] ?? 0),
-		];
-
-	}//end extractVoteTotals()
 
 	/**
 	 * Render attendance for a minutes payload per the configured policy.
