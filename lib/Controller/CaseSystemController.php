@@ -33,7 +33,6 @@ use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -46,6 +45,7 @@ use OCP\IRequest;
  * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-001-the-case-system-is-an-integriq-connection
  */
 class CaseSystemController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -162,7 +162,7 @@ class CaseSystemController extends Controller {
 		}
 
 		$userId = $this->guard->currentUserId();
-		return $this->run(action: fn (): array => $this->exchange->requestSend(meetingId: $id, userId: $userId), status: Http::STATUS_ACCEPTED);
+		return $this->run(action: fn (): array => $this->exchange->requestSend(meetingId: $id, userId: $userId), status: self::STATUS_ACCEPTED);
 	}//end send()
 
 	/**
@@ -188,7 +188,7 @@ class CaseSystemController extends Controller {
 		}
 
 		$userId = $this->guard->currentUserId();
-		return $this->run(action: fn (): array => $this->exchange->requestResend(recordId: $id, userId: $userId), status: Http::STATUS_ACCEPTED);
+		return $this->run(action: fn (): array => $this->exchange->requestResend(recordId: $id, userId: $userId), status: self::STATUS_ACCEPTED);
 	}//end resend()
 
 	/**
@@ -208,11 +208,11 @@ class CaseSystemController extends Controller {
 		try {
 			$item = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		} catch (Exception $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], Http::STATUS_SERVICE_UNAVAILABLE);
+			return new JSONResponse(['message' => $this->translate(text: 'The agenda item could not be read.')], self::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		if ($item === null) {
-			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found')], self::STATUS_NOT_FOUND);
 		}
 
 		$denied = $this->guard->forMeeting(meetingId: (string)($item->getObject()['meeting'] ?? ''));
@@ -221,10 +221,10 @@ class CaseSystemController extends Controller {
 		}
 
 		if ($this->client->isConnected() === false) {
-			return new JSONResponse(['message' => CaseSystemClientInterface::NOT_CONNECTED], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => CaseSystemClientInterface::NOT_CONNECTED], self::STATUS_CONFLICT);
 		}
 
-		return $this->run(action: $action, status: Http::STATUS_OK);
+		return $this->run(action: $action, status: self::STATUS_OK);
 	}//end forItem()
 
 	/**

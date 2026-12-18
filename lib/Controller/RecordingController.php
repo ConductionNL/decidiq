@@ -33,7 +33,6 @@ use OCA\Decidiq\Kernel\Contracts\RecordingRangeInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptionStaffGuardInterface;
 use OCA\Decidiq\Kernel\Contracts\TranscriptRepositoryInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -49,6 +48,7 @@ use RuntimeException;
  * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
  */
 class RecordingController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -112,7 +112,7 @@ class RecordingController extends Controller {
 			$size = (int)$file->getSize();
 			$range = $this->range->parse(header: $this->request->getHeader('Range'), size: $size);
 			if ($range === false) {
-				return new Response(Http::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
+				return new Response(self::STATUS_REQUEST_RANGE_NOT_SATISFIABLE, ['Content-Range' => 'bytes */'.$size]);
 			}
 
 			[$first, $last] = ($range ?? [0, ($size - 1)]);
@@ -126,7 +126,7 @@ class RecordingController extends Controller {
 			stream_copy_to_stream($stream, $body, $length);
 			rewind($body);
 		} catch (MissingObjectException | RuntimeException | \OCP\Files\NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'The recording could not be found.')], self::STATUS_NOT_FOUND);
 		}//end try
 
 		$headers = [
@@ -134,9 +134,9 @@ class RecordingController extends Controller {
 			'Content-Length' => (string)$length,
 			'Accept-Ranges' => 'bytes',
 		];
-		$status = Http::STATUS_OK;
+		$status = self::STATUS_OK;
 		if ($range !== null) {
-			$status = Http::STATUS_PARTIAL_CONTENT;
+			$status = self::STATUS_PARTIAL_CONTENT;
 			$headers['Content-Range'] = 'bytes '.$first.'-'.$last.'/'.$size;
 		}
 

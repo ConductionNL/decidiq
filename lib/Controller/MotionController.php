@@ -31,7 +31,6 @@ use OCA\Decidiq\Kernel\Contracts\MotionServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MotionStagesInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipantResolverInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -47,6 +46,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.2
  */
 class MotionController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor for MotionController.
 	 *
@@ -163,7 +163,7 @@ class MotionController extends Controller {
 	private function requireMeetingRole(?string $motionId, array $roles, string $scopedMessage, string $globalMessage): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
@@ -183,12 +183,12 @@ class MotionController extends Controller {
 				return null;
 			}
 
-			return new JSONResponse(['message' => $scopedMessage], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $scopedMessage], self::STATUS_FORBIDDEN);
 		}
 
 		// Fallback: global chair_group or system-admin check (no meeting context available).
 		if ($this->hasGlobalChairAuthority(uid: $uid) === false) {
-			return new JSONResponse(['message' => $globalMessage], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $globalMessage], self::STATUS_FORBIDDEN);
 		}
 
 		return null;
@@ -287,9 +287,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end transition()
@@ -335,12 +335,12 @@ class MotionController extends Controller {
 	public function transitions(string $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthorized'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$answer = $this->motionStages->forCaller(motionId: $id, uid: $user->getUID());
 		if ($answer === null) {
-			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->l10n->t('Motion not found.')], self::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($answer);
@@ -371,14 +371,14 @@ class MotionController extends Controller {
 		$participantIds = ($params['participantIds'] ?? []);
 
 		if (empty($participantIds) === true) {
-			return new JSONResponse(['message' => 'participantIds is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'participantIds is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
 			$this->motionService->requestCoSignature(motionId: $id, participantIds: $participantIds);
 			return new JSONResponse(['success' => true]);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignRequest()
@@ -402,26 +402,26 @@ class MotionController extends Controller {
 		// Always derive identity from the authenticated session — never trust client-supplied displayName.
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['message' => 'Unauthenticated'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Unauthenticated'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
 		$displayName = $user->getDisplayName();
 
 		if (trim($displayName) === '') {
-			return new JSONResponse(['message' => 'displayName is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'displayName is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		// Verify that this user was explicitly invited to co-sign (OWASP A01 — Broken Access Control).
 		if ($this->motionService->isPendingCoSigner(motionId: $id, nextcloudUid: $uid) === false) {
-			return new JSONResponse(['message' => $this->l10n->t('You were not invited to co-sign this motion.')], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->l10n->t('You were not invited to co-sign this motion.')], self::STATUS_FORBIDDEN);
 		}
 
 		try {
 			$this->motionService->addCoSigner(motionId: $id, coSignerName: $displayName);
 			return new JSONResponse(['success' => true]);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end coSignConfirm()
@@ -461,7 +461,7 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true]);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end budgetImpact()
@@ -506,9 +506,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'newState' => $newState, 'outcome' => $outcome]);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentTransition()
@@ -540,7 +540,7 @@ class MotionController extends Controller {
 		$actorId = ($this->userSession->getUser()?->getUID() ?? '');
 
 		if ($targetBodyId === '' || $justification === '' || $actorId === '') {
-			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'targetBodyId, justification, and authentication required'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -552,7 +552,7 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse($forwardedMotion);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		}
 
 	}//end forward()
@@ -587,7 +587,7 @@ class MotionController extends Controller {
 		$orderedAmendmentIds = ($params['orderedAmendmentIds'] ?? []);
 
 		if (is_array($orderedAmendmentIds) === false || $orderedAmendmentIds === []) {
-			return new JSONResponse(['message' => 'orderedAmendmentIds (non-empty array) is required'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'orderedAmendmentIds (non-empty array) is required'], self::STATUS_BAD_REQUEST);
 		}
 
 		$orderedAmendmentIds = array_values(array_map('strval', $orderedAmendmentIds));
@@ -601,9 +601,9 @@ class MotionController extends Controller {
 			);
 			return new JSONResponse(['success' => true, 'amendments' => $updated]);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		}
 
 	}//end amendmentOrder()

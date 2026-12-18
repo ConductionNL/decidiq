@@ -27,7 +27,6 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Decidiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,6 +44,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/openregister-integration/spec.md#requirement-req-pfe-001-an-administrator-exports-all-data
  */
 class FullExportController extends Controller {
+	use HttpStatuses;
 	/**
 	 * Constructor.
 	 *
@@ -90,11 +90,11 @@ class FullExportController extends Controller {
 	public function start(): JSONResponse {
 		$uid = $this->userSession->getUser()?->getUID();
 		if ($uid === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		$this->jobList->add(FullExportJob::class, ['uid' => $uid]);
-		return new JSONResponse(['queued' => true], Http::STATUS_ACCEPTED);
+		return new JSONResponse(['queued' => true], self::STATUS_ACCEPTED);
 	}//end start()
 
 	/**
@@ -128,7 +128,7 @@ class FullExportController extends Controller {
 		try {
 			$file = $this->exportService->open(name: $name);
 		} catch (NotFoundException $e) {
-			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: 'No such export.')], self::STATUS_NOT_FOUND);
 		}
 
 		// Streamed: a full export can be larger than the PHP memory limit.
