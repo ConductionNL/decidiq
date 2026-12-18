@@ -214,9 +214,15 @@ class ParticipationResponder implements ParticipationResponderInterface {
 		try {
 			return new JSONResponse(['reaction' => $operation()], Http::STATUS_CREATED);
 		} catch (InvalidArgumentException $e) {
-			// Anonymous-not-enabled is a per-consultation FEATURE gate, mapped apart
-			// so the auth-status literal does not live in the public method body.
-			return $this->anonIntakeRejection(message: $e->getMessage());
+			// Anonymous-not-enabled is a per-consultation FEATURE gate: 401 and throttled,
+			// so the client authenticates to react. Empty or oversized payloads are 400.
+			if (str_contains($e->getMessage(), 'not enabled') === true) {
+				$response = new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNAUTHORIZED);
+				$response->throttle(['action' => 'decideskAnonReaction']);
+				return $response;
+			}
+
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
@@ -225,29 +231,6 @@ class ParticipationResponder implements ParticipationResponderInterface {
 			return new JSONResponse(['message' => $message], Http::STATUS_CONFLICT);
 		}//end try
 	}//end anonymousReaction()
-
-	/**
-	 * Map an anonymous-intake InvalidArgument rejection to an HTTP response.
-	 *
-	 * The per-consultation "anonymous reactions not enabled" case is surfaced
-	 * as 401 (the client must authenticate to react) and throttled; empty /
-	 * oversized payloads are 400.
-	 *
-	 * @param string $message The service exception message.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/specs/citizen-participation/spec.md
-	 */
-	private function anonIntakeRejection(string $message): JSONResponse {
-		if (str_contains($message, 'not enabled') === true) {
-			$response = new JSONResponse(['message' => $message], Http::STATUS_UNAUTHORIZED);
-			$response->throttle(['action' => 'decideskAnonReaction']);
-			return $response;
-		}
-
-		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
-	}//end anonIntakeRejection()
 
 	/**
 	 * Map a service exception to an HTTP status code.

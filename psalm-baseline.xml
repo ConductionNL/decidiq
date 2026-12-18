@@ -41,13 +41,6 @@
       <code><![CDATA[$l10n]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Controller/OutcomeSubscriptionRequest.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$actorId]]></code>
-      <code><![CDATA[$callbackUrl]]></code>
-      <code><![CDATA[$decisionId]]></code>
-    </PossiblyUnusedProperty>
-  </file>
   <file src="lib/Controller/PublicationSource.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$id]]></code>
