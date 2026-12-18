@@ -45,26 +45,11 @@ use Psr\Log\LoggerInterface;
 class VoteCastingService {
 
 	/**
-	 * Fail-closed eligibility rules a cast must pass.
+	 * The guards and the ballot factory of the cast path.
 	 *
-	 * @var VoteCastGuard
+	 * @var VoteCastParts
 	 */
-	private readonly VoteCastGuard $guard;
-
-	/**
-	 * Assembles the ballot payload.
-	 *
-	 * @var VoteBallotFactory
-	 */
-	private readonly VoteBallotFactory $ballots;
-
-	/**
-	 * Refuses a member whose seat a substitute holds, and a non-voting
-	 * participant who holds no seat (bodies-substitute-mandate-swap).
-	 *
-	 * @var SeatHolderGuard
-	 */
-	private readonly SeatHolderGuard $seats;
+	private readonly VoteCastParts $parts;
 
 	/**
 	 * Constructor for the VoteCastingService.
@@ -91,24 +76,13 @@ class VoteCastingService {
 		private readonly RecusalGuard $recusal,
 		?IL10N $l10n=null,
 	) {
-		// The ballot factory owns the token secret; the guard and the dedup
-		// lookup below use the same one.
-		$this->ballots = new VoteBallotFactory(container: $container, logger: $logger);
-		$this->guard = new VoteCastGuard(
-			container: $container,
+		$this->parts = new VoteCastParts(
 			logger: $logger,
+			participantResolver: $participantResolver,
+			amendmentOrder: $amendmentOrder,
 			relationFilter: $relationFilter,
-			tokens: $this->ballots->tokens(),
-			participantResolver: $participantResolver,
-			amendmentOrder: $amendmentOrder,
 			objectService: $objectService,
-			l10n: $l10n
-		);
-		$this->seats = new SeatHolderGuard(
-			amendmentOrder: $amendmentOrder,
-			participantResolver: $participantResolver,
-			objectService: $objectService,
-			logger: $logger,
+			container: $container,
 			l10n: $l10n
 		);
 
@@ -136,38 +110,38 @@ class VoteCastingService {
 	 * @spec openspec/changes/bodies-substitute-mandate-swap/specs/meeting-attendees/spec.md#requirement-req-msw-002-while-a-substitution-is-active-the-substitute-votes-for-the-seat
 	 */
 	public function castVote(VoteCast $cast, ?string $callerUid = null): array {
-		$round = $this->guard->loadOpenRound(votingRoundId: $cast->votingRoundId);
+		$round = $this->parts->guard->loadOpenRound(votingRoundId: $cast->votingRoundId);
 
 		// A ranked-choice round takes a full ranking and stores value `ranked`;
 		// any other round refuses a ranking (REQ-PRF-002). Checked before
 		// anything is read or written for the ballot.
 		$cast = $cast->forRound(
-			value: $this->guard->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
+			value: $this->parts->guard->ballotValue(round: $round, value: $cast->value(), ranking: $cast->ranking()),
 			isSecret: (bool)($round['isSecret'] ?? false)
 		);
 
-		$this->guard->assertMeetingMembership(round: $round, participantId: $cast->participantId);
-		$this->seats->assertHoldsSeat(round: $round, participantId: $cast->participantId);
+		$this->parts->guard->assertMeetingMembership(round: $round, participantId: $cast->participantId);
+		$this->parts->seats->assertHoldsSeat(round: $round, participantId: $cast->participantId);
 
 		// The ballot counts for the delegator on a proxy vote, for the caster
 		// otherwise; a member recused on the matter does not vote (bod-10).
 		$this->recusal->assertNotRecused(round: $round, participantId: $cast->ballotOwner());
 
 		if ($cast->isDelegated() === true) {
-			$this->guard->assertGrant(
+			$this->parts->guard->assertGrant(
 				round: $round,
 				participantId: $cast->participantId,
 				delegatorId: (string)$cast->delegatorId(),
 				callerUid: $callerUid
 			);
-			$this->guard->assertNotAlreadyRegistered(
+			$this->parts->guard->assertNotAlreadyRegistered(
 				votingRoundId: $cast->votingRoundId,
 				delegatorId: (string)$cast->delegatorId(),
 				isSecret: $cast->isSecret()
 			);
 		}
 
-		$vote = $this->ballots->buildVote(
+		$vote = $this->parts->ballots->buildVote(
 			cast: $cast,
 			existingVote: $this->existingOwnVote(cast: $cast),
 			votingMethod: (string)($round['votingMethod'] ?? '')
@@ -245,7 +219,7 @@ class VoteCastingService {
 			return $this->votesInRound(
 				votingRoundId: $cast->votingRoundId,
 				extraFilters: [
-					'voterToken' => $this->ballots->tokens()->voterToken(
+					'voterToken' => $this->parts->ballots->tokens()->voterToken(
 						participantId: $cast->participantId,
 						votingRoundId: $cast->votingRoundId
 					),
