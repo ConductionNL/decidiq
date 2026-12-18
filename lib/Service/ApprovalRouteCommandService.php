@@ -48,6 +48,13 @@ use RuntimeException;
 class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterface {
 
 	/**
+	 * Who may act on a step and with which outcome.
+	 *
+	 * @var ApprovalStepRules
+	 */
+	private readonly ApprovalStepRules $rules;
+
+	/**
 	 * Schema slug of the route template.
 	 */
 	private const SCHEMA_ROUTE = 'approval-route';
@@ -68,6 +75,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		private readonly ?ApprovalFlowGateway $gateway = null,
 		private readonly ?MandateDirectory $mandates = null,
 	) {
+		$this->rules = new ApprovalStepRules();
 	}//end __construct()
 
 	/**
@@ -263,10 +271,10 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			$step['assignedPerson'] = $actor;
 		}
 
-		self::assertActsOn(step: $step, actor: $actor);
+		$this->rules->assertActsOn(step: $step, actor: $actor);
 
 		$verb = (string)($action['action'] ?? '');
-		self::assertOutcome(step: $step, action: $action);
+		$this->rules->assertOutcome(step: $step, action: $action);
 
 		$answers = [];
 		if ((int)($action['returnToStep'] ?? 0) > 0) {
@@ -309,7 +317,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$actor      = (string)($action['actor'] ?? '');
 		$onBehalfOf = trim((string)($action['onBehalfOf'] ?? ''));
 		foreach ($open as $candidate) {
-			if (self::names(step: $candidate, actor: $actor) === true
+			if ($this->rules->names(step: $candidate, actor: $actor) === true
 				|| ($onBehalfOf !== '' && (string)($candidate['assignedPerson'] ?? '') === $onBehalfOf)
 			) {
 				return $candidate;
@@ -318,73 +326,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 
 		return $open[0];
 	}//end stepFor()
-
-	/**
-	 * The seam's rule, as on the old engine: only the person a step names acts
-	 * on it (REQ-ARE-004). OpenRegister would also let an administrator
-	 * complete somebody else's task, which a producer must not be able to do
-	 * in somebody's name. A step for a group or role names no person here;
-	 * OpenRegister decides who of them may.
-	 *
-	 * @param array<string, mixed> $step  The step.
-	 * @param string               $actor The acting user.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the step names somebody else.
-	 *
-	 * @spec openspec/specs/approval-route-events/spec.md
-	 */
-	private static function assertActsOn(array $step, string $actor): void {
-		$named = (string)($step['assignedPerson'] ?? '') !== '' || ((array)($step['candidates'] ?? [])) !== [];
-		if ($named === true && self::names(step: $step, actor: $actor) === false) {
-			throw new RuntimeException(sprintf('%s is not the person this step waits on.', $actor));
-		}
-	}//end assertActsOn()
-
-	/**
-	 * REQ-PRR-001: the verb is one the step's stage type offers, and an advice
-	 * carries its text. OpenRegister records the offered outcomes on the task
-	 * for its inbox but does not refuse another one, so the seam refuses it
-	 * here, before anything is written.
-	 *
-	 * @param array<string, mixed> $step   The step.
-	 * @param array<string, mixed> $action The action; its `action` is the outcome it completes with.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the outcome is not offered or an advice has no text.
-	 *
-	 * @spec openspec/specs/approval-route-events/spec.md
-	 */
-	private static function assertOutcome(array $step, array $action): void {
-		$verb    = (string)($action['action'] ?? '');
-		$offered = (array)($step['outcomes'] ?? []);
-		if ($offered !== [] && in_array($verb, $offered, true) === false) {
-			throw new RuntimeException(sprintf('This step completes with %s, not with %s.', implode(', ', $offered), $verb));
-		}
-
-		if ($verb === ApprovalRouteFlowCompiler::OUTCOME_ADVISED) {
-			self::assertAdviceHasText(action: $action);
-		}
-	}//end assertOutcome()
-
-	/**
-	 * An advice carries its text, as `advice` or as `comment` (REQ-PRR-001).
-	 *
-	 * @param array<string, mixed> $action The advising action.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the advice has no text.
-	 *
-	 * @spec openspec/specs/approval-route-events/spec.md
-	 */
-	private static function assertAdviceHasText(array $action): void {
-		if (trim((string)($action['advice'] ?? '')) === '' && trim((string)($action['comment'] ?? '')) === '') {
-			throw new RuntimeException('An advice needs its text.');
-		}
-	}//end assertAdviceHasText()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
@@ -413,23 +354,6 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		$this->mandates->assertMayActUnder(mandate: $mandate, actor: $actor);
 		$this->gateway?->delegateTask(task: (string)$step['task'], delegate: $actor, mandate: $mandate, assignee: $assignee);
 	}//end handToMandatedDelegate()
-
-	/**
-	 * Whether a step names this person: its assignee or one of its candidate users.
-	 *
-	 * @param array<string, mixed> $step  The open step.
-	 * @param string               $actor The acting user id.
-	 *
-	 * @return bool True when the step names them.
-	 */
-	private static function names(array $step, string $actor): bool {
-		if ($actor === '') {
-			return false;
-		}
-
-		return (string)($step['assignedPerson'] ?? '') === $actor
-			|| in_array($actor, (array)($step['candidates'] ?? []), true);
-	}//end names()
 
 	/**
 	 * The open steps of the subject's approval runs.
