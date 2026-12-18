@@ -56,6 +56,11 @@ final class ForbiddenResult {
 	 * @spec openspec/changes/archive/2026-11-12-board-proxy-vote-authorization-guard/tasks.md#task-2
 	 */
 	public function response(): ?JSONResponse {
+		if (($this->result['success'] ?? false) === false && ($this->result['forbidden'] ?? false) === true) {
+			// A refusal the service marked as an authorization failure keeps its own message.
+			return new JSONResponse(['message' => (string)($this->result['message'] ?? '')], Http::STATUS_FORBIDDEN);
+		}
+
 		if (($this->result['success'] ?? false) === false
 			&& stripos((string)($this->result['message'] ?? ''), 'Forbidden:') === 0
 		) {

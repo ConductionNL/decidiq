@@ -39,7 +39,6 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 - WHEN the server answers
 - THEN the answer carries `success: false`
 - AND no pick or decision is stored
-- @e2e exclude needs a load that fails on a live instance; covered by tests/Unit/Controller/SetupControllerTest.php
 
 ### Requirement: Setup status reports every manifest step
 

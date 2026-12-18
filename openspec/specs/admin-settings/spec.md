@@ -124,7 +124,6 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 - **AND** a `Membership` object is created linking that `Person` to the target `GovernanceBody` with the assigned `role`
 - **AND** no new `Participant` object is created
 
-@e2e exclude tests/e2e/spec-coverage/admin-settings.spec.ts's import tests (`import-members-from-a-nextcloud-group`, `import-members-from-csv`) only open the dialog and preview rows, they never submit an import; tests/Unit/Service/MemberImportServiceTest.php covers the group/CSV listing and email-matching helpers but not the Person+Membership write path itself — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Members tab lists active memberships, not Participant rows
 
@@ -133,7 +132,6 @@ The system MUST support importing members from Nextcloud Groups, Nextcloud Conta
 - **THEN** the list is populated by querying `membership` filtered on `governanceBody` and `endDate: null`, joined to each `Membership`'s `Person` for display name
 - **AND** "Remove from body" sets the `Membership`'s `endDate` to the current date (Popolo departure semantics, matching the existing `member-onboarding` offboarding pattern) rather than nulling a `governanceBody` field on a `Participant` row
 
-@e2e exclude tests/e2e/spec-coverage/admin-settings.spec.ts's Members-tab test ("Members tab lists body members and offers the Change role action") asserts the tab renders and lists rows, but does not assert the underlying query is `membership` filtered on `endDate: null` (vs. a `Participant` query), nor drive the "Remove from body" soft-departure action — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-ADM-MODE-001 Organisatie-modus tenant setting
 The system MUST expose an `organisatie_modus` setting whose value is one of
@@ -243,7 +241,6 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=decidiq` and `link=1`
 
 #### Scenario: A status renders as a word
-@e2e exclude The formatter is a pure function and every value is asserted in tests/vitest/connectionRegistry.spec.js; a browser run adds nothing it can observe.
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
@@ -253,7 +250,6 @@ Decidiq SHALL render an `index` page at `/settings/integrations` over `integriq/
 The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with the version card first and an underline tab strip General, Meetings and voting, People and rights, Publication, Documents and Accessibility (board DcAdminSystem, hydra admin-settings-tabs). It MUST mount only the open tab's sections, MUST keep the open tab in the URL fragment, MUST draw every part of the page in a settings section, and MUST keep every part the page had on one of the tabs: General holds the organisation, the process templates, the organisation defaults, the menu structure and the decision types; Meetings and voting holds email voting, the voting groups, motion forwarding and office papers; People and rights holds member provisioning and the rights per record type; Publication holds the public publication, the ORI endpoint, the citizen participation defaults and the full export; Documents holds the confidential papers, the document accessibility check and the case system; Accessibility holds the accessibility settings.
 
 #### Scenario: An admin opens the Publication tab
-@e2e exclude Asserted in tests/vitest/adminSettingsTabs.spec.js; the pixel check against board DcAdminSystem covers the drawn page.
 - **GIVEN** an administrator on /settings/admin/decidiq
 - **WHEN** they open the Publication tab
 - **THEN** the address MUST end in `#publication`
@@ -261,7 +257,6 @@ The decidiq admin page MUST be one `CnAdminSettingsShell` in the board look with
 - **AND** the sections of the other tabs MUST NOT be mounted
 
 #### Scenario: The ORI connection opens its tab
-@e2e exclude Asserted in tests/Unit/Settings/ConnectionsDeclarationTest.php.
 - **GIVEN** the ORI connection declared in lib/Settings/connections.json
 - **WHEN** an administrator follows its settings link
 - **THEN** the link MUST be /settings/admin/decidiq#publication

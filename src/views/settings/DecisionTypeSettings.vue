@@ -9,7 +9,7 @@
  Rendered by the Nextcloud settings framework via AdminSettings.php, not the
  in-app router.
 
- @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority
+ @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority
 -->
 <template>
 	<div class="decidiq-decision-types" data-testid="decision-type-settings">
@@ -82,7 +82,7 @@ export default {
 	},
 
 	methods: {
-		/** @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority */
+		/** @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority */
 		async load() {
 			try {
 				this.text = textFromTypes(await loadDecisionTypes())
@@ -95,7 +95,7 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-009-the-decisiontype-vocabulary-is-configuration-with-one-authority */
+		/** @spec openspec/specs/decidesk-contract-decision-hub/spec.md#requirement-req-dcdh-012-the-decisiontype-vocabulary-is-configuration-with-one-authority */
 		async save() {
 			this.saving = true
 			this.saved = false

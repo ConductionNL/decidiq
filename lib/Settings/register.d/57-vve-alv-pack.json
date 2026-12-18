@@ -7,8 +7,8 @@
       "VveConfiguration": {
         "slug": "vve-configuration",
         "icon": "OfficeBuildingOutline",
-        "version": "0.1.0",
-        "title": "VveConfiguration",
+        "version": "0.1.1",
+        "title": "Owners' association configuration",
         "description": "Per-body VvE statutory context: binds a governance body (the VvE) to its modelreglement preset, its breukdelen denominator, the splitsingsakte governing document (reference only, registered by the governing-documents-register capability, never duplicated here), and any per-akte majority overrides. Exactly one VveConfiguration per governance body. A governance body without a VveConfiguration is entirely unaffected by this pack (fail-soft to existing behaviour). Contains no financial ledger properties by construction.",
         "type": "object",
         "x-schema-org": "schema:OwnershipInfo",
@@ -106,8 +106,8 @@
       "VveDecisionTemplate": {
         "slug": "vve-decision-template",
         "icon": "Gavel",
-        "version": "0.1.0",
-        "title": "VveDecisionTemplate",
+        "version": "0.1.1",
+        "title": "Owners' association decision template",
         "description": "Statutory content for a VvE ALV decision: name, proposed besluittekst, decision category, and default required majority/quorum sourced from the modelreglementen. Distinct from ProcessTemplate (which models a state machine): this is decision content, instantiated into an ordinary Decision object, decision lifecycle, routes, and voting stay in the existing decision model, never forked. Built-in seeds (builtIn: true) are read-only-but-duplicable exactly like ProcessTemplateService built-ins.",
         "type": "object",
         "x-schema-org": "schema:HowTo",
@@ -192,8 +192,8 @@
       "ModelreglementPreset": {
         "slug": "modelreglement-preset",
         "icon": "BookOpenVariantOutline",
-        "version": "0.1.0",
-        "title": "ModelreglementPreset",
+        "version": "0.1.1",
+        "title": "Model regulation preset",
         "description": "A modelreglement voting-rule preset (1992/2006/2017): maps VvE decision categories to their required voteThreshold and quorumFraction per that modelreglement, each mapping carrying its article reference. A VvE picks its preset via VveConfiguration.modelreglement and may deviate per splitsingsakte via majorityOverrides. Built-in seeds (builtIn: true) are read-only-but-duplicable exactly like ProcessTemplateService built-ins. Resolution feeds the existing round-open defaults; this introduces no second threshold enum, tally path, or quorum calculator.",
         "type": "object",
         "x-schema-org": "schema:HowTo",
@@ -280,8 +280,8 @@
       "KascommissieVerklaring": {
         "slug": "kascommissie-verklaring",
         "icon": "ClipboardCheckOutline",
-        "version": "0.1.0",
-        "title": "KascommissieVerklaring",
+        "version": "0.1.1",
+        "title": "Audit committee statement",
         "description": "The kascommissie's verklaring over a boekjaar: its verdict (goedkeurend / met-voorbehoud / afkeurend), toelichting, a link to the jaarrekening agenda item, and its verslag uploaded as an OpenRegister FileService attachment (no app-local file storage). Referenced by the decharge Decision for that boekjaar and surfaced to the meeting; a missing or afkeurend verklaring produces a visible warning but never a hard block (the ALV remains sovereign, BW 2:48). The verklaring outlives the agenda item and may be recorded before the ALV agenda exists.",
         "type": "object",
         "x-schema-org": "schema:AssessAction",

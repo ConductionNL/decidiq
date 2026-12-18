@@ -217,12 +217,32 @@ class RecordingPlaybackTest extends TestCase {
 	}//end testTheRecordingIsRefusedToAnOutsider()
 
 	/**
+	 * A transcript whose recording cannot be found is a 404 with a translated message.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRecordingIs404(): void {
+		$guard = $this->createMock(TranscriptionStaffGuard::class);
+		$guard->method('forTranscriptListener')->willReturn(null);
+		$repository = $this->createMock(TranscriptRepository::class);
+		$repository->method('fetchTranscript')->willReturn(['id' => 't-1', 'sourceFilePath' => 'gone.mp3']);
+		$repository->method('resolveSourceNode')->willThrowException(new \OCP\Files\NotFoundException('gone'));
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->expects($this->once())->method('t')->with('The recording could not be found.')->willReturn('De opname is niet gevonden.');
+
+		$response = (new RecordingController(request: $this->createMock(IRequest::class), guard: $guard, repository: $repository, range: new RecordingRange(), l10n: $l10n))->play(transcriptId: 't-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'De opname is niet gevonden.'], $response->getData());
+	}//end testAMissingRecordingIs404()
+
+	/**
 	 * The recording route reaches the method.
 	 *
 	 * @return void
 	 */
 	public function testTheRecordingRouteReachesTheController(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		// The declared routes; their /api/v1/ aliases are pinned by ApiPathAliasesTest.
 		$routes['routes'] = array_values(
 			array_filter(

@@ -5,13 +5,25 @@
 		"description": "Contract tests for the admin-settings surface: member-import endpoints (Nextcloud group listing, group members, CSV email matching with validation + row cap) and the organization configuration round-trip. Auth model matches decidiq-lifecycle: collection-level noauth, per-request basic auth as {{adminUser}}, {{noAuthBase}} for unauthenticated 401 probes, and a temporary non-admin account for the 403 posture on the AuthorizedAdminSetting-gated endpoints. Idempotent: seeds and tears down its own non-admin user and resets the organization keys. @spec openspec/specs/admin-settings/spec.md",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
-	"auth": { "type": "noauth" },
+	"auth": {
+		"type": "noauth"
+	},
 	"event": [
 		{
 			"listen": "prerequest",
 			"script": {
 				"type": "text/javascript",
 				"exec": [
+					"// cookie jar: a non-admin request must not ride the admin session (Newman keeps the oc_session cookie of earlier admin basic-auth calls and Nextcloud prefers the session).",
+					"(function () {",
+					"    const auth = pm.request.auth;",
+					"    const user = auth && auth.type === 'basic' ? (auth.parameters().get('username') || '') : null;",
+					"    const admin = pm.variables.get('adminUser') || 'admin';",
+					"    if (auth && auth.type === 'basic' && pm.variables.replaceIn(user) === admin) { return; }",
+					"    if (!auth || auth.type === 'inherit') { return; }",
+					"    const url = pm.variables.replaceIn(pm.request.url.toString());",
+					"    pm.cookies.jar().clear(url, function () {});",
+					"})();",
 					"// Newman keeps ONE cookie jar per host, shared by every request in the run.",
 					"// Nextcloud resolves a logged-in session from that jar BEFORE it reads the",
 					"// Basic auth header, so a request carrying both runs as whoever authenticated",
@@ -31,12 +43,30 @@
 		}
 	],
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "noAuthBase", "value": "http://127.0.0.1:8080" },
-		{ "key": "adminUser", "value": "admin" },
-		{ "key": "adminPass", "value": "admin" },
-		{ "key": "nonAdminUser", "value": "decidesk-admset-nonadmin" },
-		{ "key": "nonAdminPass", "value": "Decidiq-NonAdmin!42x" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "noAuthBase",
+			"value": "http://127.0.0.1:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin"
+		},
+		{
+			"key": "nonAdminUser",
+			"value": "decidesk-admset-nonadmin"
+		},
+		{
+			"key": "nonAdminPass",
+			"value": "Decidiq-NonAdmin!42x"
+		}
 	],
 	"item": [
 		{
@@ -46,24 +76,65 @@
 					"name": "Create non-admin probe user",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
 						"header": [
-							{ "key": "OCS-APIRequest", "value": "true" },
-							{ "key": "Accept", "value": "application/json" },
-							{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
 						],
 						"body": {
 							"mode": "urlencoded",
 							"urlencoded": [
-								{ "key": "userid", "value": "{{nonAdminUser}}" },
-								{ "key": "password", "value": "{{nonAdminPass}}" }
+								{
+									"key": "userid",
+									"value": "{{nonAdminUser}}"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}"
+								}
 							]
 						},
 						"url": {
 							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "ocs", "v2.php", "cloud", "users" ],
-							"query": [ { "key": "format", "value": "json" } ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
 						}
 					},
 					"event": [
@@ -92,12 +163,44 @@
 					"name": "GET groups as admin lists Nextcloud groups",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/groups",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups"
+							]
 						}
 					},
 					"event": [
@@ -124,12 +227,46 @@
 					"name": "GET group members as admin returns uid/displayName/email rows",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/groups/admin/members",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups", "admin", "members" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups",
+								"admin",
+								"members"
+							]
 						}
 					},
 					"event": [
@@ -156,12 +293,46 @@
 					"name": "GET members of unknown group is 404",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/groups/decidesk-no-such-group/members",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups", "decidesk-no-such-group", "members" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups",
+								"decidesk-no-such-group",
+								"members"
+							]
 						}
 					},
 					"event": [
@@ -170,7 +341,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('unknown group is 404 not 500', () => pm.response.to.have.status(404));"
+									"pm.test('unknown group is 404 not 500', () => pm.response.to.have.status(404));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -185,16 +363,52 @@
 					"name": "POST match resolves and validates emails",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"emails\": [\"nobody-matches-this@decidesk-test.invalid\", \"not-an-email\"]}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/match",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "match" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"match"
+							]
 						}
 					},
 					"event": [
@@ -219,16 +433,52 @@
 					"name": "POST match with non-array payload is 422",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"emails\": \"not-a-list\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/match",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "match" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"match"
+							]
 						}
 					},
 					"event": [
@@ -237,7 +487,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('non-array emails payload is 422', () => pm.response.to.have.status(422));"
+									"pm.test('non-array emails payload is 422', () => pm.response.to.have.status(422));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -247,16 +504,52 @@
 					"name": "POST match beyond the 500-row cap is 413",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"emails\": {{admsetBigEmailList}}}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/match",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "match" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"match"
+							]
 						}
 					},
 					"event": [
@@ -276,7 +569,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('501 emails trips the server-side row cap (413)', () => pm.response.to.have.status(413));"
+									"pm.test('501 emails trips the server-side row cap (413)', () => pm.response.to.have.status(413));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 413) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -291,12 +591,28 @@
 					"name": "GET groups unauthenticated (401)",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "noauth" },
-						"header": [ { "key": "Accept", "value": "application/json" } ],
+						"auth": {
+							"type": "noauth"
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{noAuthBase}}/index.php/apps/decidiq/api/member-import/groups",
-							"host": [ "{{noAuthBase}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups" ]
+							"host": [
+								"{{noAuthBase}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups"
+							]
 						}
 					},
 					"event": [
@@ -305,7 +621,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('unauthenticated group listing is 401', () => pm.response.to.have.status(401));"
+									"pm.test('unauthenticated group listing is 401', () => pm.response.to.have.status(401));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -315,13 +638,48 @@
 					"name": "Identity guard: the probe requests really run as the non-admin",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/ocs/v2.php/cloud/user?format=json",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "ocs", "v2.php", "cloud", "user" ],
-							"query": [ { "key": "format", "value": "json" } ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"user"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
 						}
 					},
 					"event": [
@@ -344,12 +702,44 @@
 					"name": "GET groups as non-admin (403)",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/groups",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups"
+							]
 						}
 					},
 					"event": [
@@ -358,7 +748,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('non-admin group listing is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));"
+									"pm.test('non-admin group listing is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -368,12 +765,46 @@
 					"name": "GET group members as non-admin (403)",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/groups/admin/members",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "groups", "admin", "members" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"groups",
+								"admin",
+								"members"
+							]
 						}
 					},
 					"event": [
@@ -382,7 +813,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('non-admin group-member listing is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));"
+									"pm.test('non-admin group-member listing is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -392,16 +830,52 @@
 					"name": "POST match as non-admin (403)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"emails\": [\"x@y.test\"]}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/member-import/match",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "member-import", "match" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"member-import",
+								"match"
+							]
 						}
 					},
 					"event": [
@@ -410,7 +884,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('non-admin email matching is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));"
+									"pm.test('non-admin email matching is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -420,16 +901,51 @@
 					"name": "POST settings as non-admin (403)",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{nonAdminUser}}", "type": "string" }, { "key": "password", "value": "{{nonAdminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{nonAdminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"organisation_name\": \"intruder\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "settings" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"settings"
+							]
 						}
 					},
 					"event": [
@@ -438,7 +954,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('non-admin settings mutation is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));"
+									"pm.test('non-admin settings mutation is 403 (AuthorizedAdminSetting)', () => pm.response.to.have.status(403));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -453,16 +976,51 @@
 					"name": "POST organization settings as admin",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"organisation_name\": \"Vereniging De Harmonie\", \"organisation_logo\": \"https://example.org/logo.png\", \"organisation_timezone\": \"Europe/Amsterdam\", \"organisation_locale\": \"nl\", \"organisation_currency\": \"EUR\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "settings" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"settings"
+							]
 						}
 					},
 					"event": [
@@ -488,12 +1046,43 @@
 					"name": "GET settings round-trips org config and never leaks the ORI secret",
 					"request": {
 						"method": "GET",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "settings" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"settings"
+							]
 						}
 					},
 					"event": [
@@ -526,16 +1115,51 @@
 					"name": "Reset organization settings",
 					"request": {
 						"method": "POST",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }, { "key": "OCS-APIRequest", "value": "true" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"body": {
 							"mode": "raw",
 							"raw": "{\"organisation_name\": \"\", \"organisation_logo\": \"\", \"organisation_timezone\": \"\", \"organisation_locale\": \"\", \"organisation_currency\": \"\"}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/index.php/apps/decidiq/api/settings",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "index.php", "apps", "decidiq", "api", "settings" ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"decidiq",
+								"api",
+								"settings"
+							]
 						}
 					},
 					"event": [
@@ -544,7 +1168,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Teardown: organization settings reset (200)', () => pm.response.to.have.status(200));"
+									"pm.test('Teardown: organization settings reset (200)', () => pm.response.to.have.status(200));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"config\"]).to.be.an('object');",
+									"    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
+									"});"
 								]
 							}
 						}
@@ -554,13 +1185,49 @@
 					"name": "Delete non-admin probe user",
 					"request": {
 						"method": "DELETE",
-						"auth": { "type": "basic", "basic": [ { "key": "username", "value": "{{adminUser}}", "type": "string" }, { "key": "password", "value": "{{adminPass}}", "type": "string" } ] },
-						"header": [ { "key": "OCS-APIRequest", "value": "true" }, { "key": "Accept", "value": "application/json" } ],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
 						"url": {
 							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{nonAdminUser}}?format=json",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "ocs", "v2.php", "cloud", "users", "{{nonAdminUser}}" ],
-							"query": [ { "key": "format", "value": "json" } ]
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users",
+								"{{nonAdminUser}}"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
 						}
 					},
 					"event": [

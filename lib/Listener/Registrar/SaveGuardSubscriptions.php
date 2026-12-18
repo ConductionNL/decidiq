@@ -30,6 +30,7 @@ namespace OCA\Decidiq\Listener\Registrar;
 
 use OCA\Decidiq\Listener\AgendaItemConfidentialityListener;
 use OCA\Decidiq\Listener\ApprovalRouteSavedListener;
+use OCA\Decidiq\Listener\BudgetProposalTallyGuardListener;
 use OCA\Decidiq\Listener\ChecklistSaveListener;
 use OCA\Decidiq\Listener\ConfidentialityTermGuardListener;
 use OCA\Decidiq\Listener\LiftAfterRatificationGuard;
@@ -193,5 +194,13 @@ final class SaveGuardSubscriptions {
 		// OpenRegister does not offer is refused, naming the feature and step.
 		['event' => ObjectCreatingEvent::class, 'listener' => ApprovalRouteSavedListener::class, 'schemas' => [ApprovalRouteSavedListener::SCHEMA]],
 		['event' => ObjectUpdatingEvent::class, 'listener' => ApprovalRouteSavedListener::class, 'schemas' => [ApprovalRouteSavedListener::SCHEMA]],
+		// Budget proposal tally (citizen-participation): votesFor, votesAgainst
+		// and status are written only by the advisory recount, the staff review
+		// and the award; the submitter cannot rewrite them through the object API.
+		[
+			'event'    => ObjectUpdatingEvent::class,
+			'listener' => BudgetProposalTallyGuardListener::class,
+			'schemas'  => [BudgetProposalTallyGuardListener::SCHEMA],
+		],
 	];
 }//end class

@@ -32,8 +32,8 @@
  * (2) a fallback on the two owned schemas' REQUIRED, jointly-distinctive
  * field signature (verified against `decidesk_register.json`):
  * `consultation-reaction` rows always carry `moderationStatus` +
- * `submitterId` + `body`; `budget-proposal` rows always carry `submitter` +
- * `requestedAmount` + `status`. Both signatures hold on EVERY existing write
+ * `submitterId` + `body`; `budget-proposal` rows always carry `title` +
+ * `requestedAmount` + `status` (its required fields). Both signatures hold on EVERY existing write
  * path for these schemas — the new portaliq create actions AND Decidiq's own
  * `ReactionIntakeService::submitReaction()` / `BudgetVotingService::submitProposal()`
  * — so tier (2) is what actually makes this guard fire in practice today (no
@@ -81,6 +81,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -131,7 +133,9 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 */
 	private const SIGNATURES = [
 		self::SCHEMA_CONSULTATION_REACTION => ['moderationStatus', 'submitterId', 'body'],
-		self::SCHEMA_BUDGET_PROPOSAL => ['submitter', 'requestedAmount', 'status'],
+		// The schema's own required fields: `submitter` is optional, so a
+		// signature naming it let a create without one skip every check here.
+		self::SCHEMA_BUDGET_PROPOSAL => ['title', 'requestedAmount', 'status'],
 		self::SCHEMA_CITIZEN_VOTE => ['voterId', 'voteValue', 'motionId'],
 	];
 
@@ -173,6 +177,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-citizen-create-actions/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;
@@ -236,17 +241,71 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
+		if ($schema === self::SCHEMA_BUDGET_PROPOSAL) {
+			$this->refuseUncleanProposal(event: $event, row: $row);
+			return;
+		}
+
 		if ($schema !== self::SCHEMA_CITIZEN_VOTE) {
 			return;
 		}
 
-		$refusal = $this->motionAdvice->refusal(row: $row, objectService: $this->container->get(self::OBJECT_SERVICE));
+		$actingUid = null;
+		if ($this->container->has(IUserSession::class) === true) {
+			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
+		}
+
+		$actingIsAdmin = ($actingUid !== null && $this->container->get(IGroupManager::class)->isAdmin($actingUid) === true);
+		$refusal = $this->motionAdvice->refusal(
+			row: $row,
+			objectService: $this->container->get(self::OBJECT_SERVICE),
+			actingUid: $actingUid,
+			actingIsAdmin: $actingIsAdmin
+		);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
 
 	}//end evaluate()
+
+	/**
+	 * A new budget proposal starts clean: status `submitted` and no votes.
+	 *
+	 * Create on `budget-proposal` is open to every authenticated account
+	 * through OpenRegister's object API (register baseline), and the tally
+	 * fields are only ever written by AdvisoryVoteService and the staff
+	 * validation, so a create that arrives already `validated`/`awarded` or
+	 * carrying `votesFor`/`votesAgainst` skipped both and is refused. Every
+	 * real create path sends exactly this: BudgetVotingService::submitProposal()
+	 * (status submitted, votes 0) and portaliq's createBudgetProposal action
+	 * (defaults status submitted, no vote fields).
+	 *
+	 * @param ObjectCreatingEvent  $event The event to stop.
+	 * @param array<string, mixed> $row   The raw object data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/participation-and-engagement-authorization/spec.md
+	 */
+	private function refuseUncleanProposal(ObjectCreatingEvent $event, array $row): void {
+		// A missing status is left to the schema, which requires one.
+		$clean = (array_key_exists('status', $row) === false || (string)$row['status'] === 'submitted');
+		foreach (['votesFor', 'votesAgainst'] as $field) {
+			$value = ($row[$field] ?? null);
+			if ($value !== null && $value !== '' && (is_numeric($value) === false || (float)$value !== 0.0)) {
+				$clean = false;
+			}
+		}
+
+		if ($clean === true) {
+			return;
+		}
+
+		$event->setErrors(['message' => 'A new budget proposal must have status submitted and no votes']);
+		$event->stopPropagation();
+
+	}//end refuseUncleanProposal()
 
 	/**
 	 * Which guarded schema a row belongs to, or '' when none: the row's own

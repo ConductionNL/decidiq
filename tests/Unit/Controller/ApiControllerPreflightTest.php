@@ -172,4 +172,22 @@ class ApiControllerPreflightTest extends TestCase {
 
 	}//end testPreflightItemReturnsCorsHeaders()
 
+	/**
+	 * Both preflights are public pages: a browser sends a preflight without
+	 * credentials, so a signed-in-only one answers 401 and the real request
+	 * never goes out (cov-newman-5). Rate limited like OriController's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/p4-integration/tasks.md#task-1.4
+	 */
+	public function testBothPreflightsArePublicAndRateLimited(): void {
+		foreach (['preflight', 'preflightItem'] as $method) {
+			$reflection = new \ReflectionMethod(ApiController::class, $method);
+			self::assertCount(1, $reflection->getAttributes(\OCP\AppFramework\Http\Attribute\PublicPage::class), $method);
+			self::assertCount(1, $reflection->getAttributes(\OCP\AppFramework\Http\Attribute\AnonRateLimit::class), $method);
+		}
+
+	}//end testBothPreflightsArePublicAndRateLimited()
+
 }//end class

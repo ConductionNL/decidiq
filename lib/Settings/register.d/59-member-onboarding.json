@@ -7,8 +7,8 @@
       "OnboardingTraject": {
         "slug": "onboarding-traject",
         "icon": "AccountPlusOutline",
-        "version": "0.1.0",
-        "title": "OnboardingTraject",
+        "version": "0.1.1",
+        "title": "Onboarding",
         "description": "A guided member onboarding traject (raadswisseling/installatie and its board/association analogues): a schema:Action whose agent is the griffie and whose object is the incoming member's Person. Carries a structured checklist (steps), a declarative lifecycle (ADR-031), declarative step reminders (ADR-031), and the beëdiging outcome as data. Everything the traject references (Membership, Fractie/FractieLidmaatschap, nevenfuncties, meetings) is owned elsewhere and linked by UUID: this schema creates none of them (design D1/D5/D6). DECLARATIVE CORE ONLY: NC group provisioning (groepen-toewijzen), Files induction-pack delivery (introductiepakket), and the raadswisseling Member-Import diff are imperative side-effects DEFERRED to OnboardingProvisioningService/InductionPackService/RaadswisselingService; this schema models only the traject, its steps, and their status. The manifest and all widget/filter sources reference this schema by its slug 'onboarding-traject'.",
         "type": "object",
         "x-schema-org": "schema:Action",
@@ -348,8 +348,8 @@
       "OffboardingTraject": {
         "slug": "offboarding-traject",
         "icon": "AccountRemoveOutline",
-        "version": "0.1.0",
-        "title": "OffboardingTraject",
+        "version": "0.1.1",
+        "title": "Offboarding",
         "description": "A guided member offboarding traject (raadswisseling departure or an individual leave): a schema:Action recording the departure of a member from a governance body as data, the membership to end-date, the exit reason, a structured checklist (steps), a declarative lifecycle (ADR-031) and declarative step reminders. The offboarding checklist always includes end-dating the Membership (person-and-membership endDate), revoking Nextcloud groups and OR RBAC scopes (fail-closed, always mandatory: ), a personal-data note that references the document-annotations author export (GDPR, no bespoke export here), and the exit confirmation. DECLARATIVE CORE ONLY: the group revocation and membership end-dating are imperative side-effects DEFERRED to OnboardingProvisioningService/RaadswisselingService; this schema models the traject, its steps and their status. The manifest and all widget/filter sources reference this schema by its slug 'offboarding-traject'.",
         "type": "object",
         "x-schema-org": "schema:Action",

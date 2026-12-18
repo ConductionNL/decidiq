@@ -98,71 +98,65 @@ The system SHALL expose `GET /api/v1/health` as a public endpoint (no authentica
 
 The system MUST provide the icalendar-sync capability as specified by the REQ-ICAL requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: icalendar-sync requirements apply
 - **WHEN** the icalendar-sync capability is exercised
 - **THEN** the system MUST satisfy the REQ-ICAL requirements defined in this group
 
 ---
 
 ### Requirement: REQ-ICAL-001 — Per-governance-body CalDAV calendar
-The system SHALL create one Nextcloud Calendar per GovernanceBody during the repair step, named `{GovernanceBody.name} — Decidiq`. Calendar creation SHALL be idempotent — re-running the repair step SHALL NOT create duplicate calendars. Calendars SHALL be scoped to the Nextcloud user account associated with the governance body's owning organization.
+Meetings SHALL reach Nextcloud Calendar through OpenRegister's calendar provider (openregister calendar-integration), not through calendars decidiq creates with `CalDavBackend`. The Meeting schema declares its dates (`configuration.calendarProvider`, register fragment 92-meeting-calendar-feed), so every user who may read meetings sees a read-only "Meeting" calendar holding the meetings that user may see. A calendar for one governance body is an OpenRegister saved view of meetings filtered on that body and presented as a calendar; decidiq SHALL NOT create calendars in a repair step.
 
-**OCP interfaces used:** `\OCA\DAV\CalDAV\CalDavBackend`, `OCP\BackgroundJob\IJobList`
+**OCP interfaces used:** none in decidiq; OpenRegister registers the calendars (`OCP\Calendar\ICalendarProvider`).
 
 #### Scenario: Calendar created on repair
-- **WHEN** the Decidiq repair step runs after installation
-- **THEN** one Nextcloud Calendar SHALL exist for each GovernanceBody with the name `{name} — Decidiq`
+- **WHEN** decidiq is installed and its register is imported
+- **THEN** every user who may read meetings has a read-only "Meeting" calendar in Nextcloud Calendar, and nothing is written to `CalDavBackend`
 
 #### Scenario: Idempotent calendar creation
-- **WHEN** the repair step runs a second time
-- **THEN** no duplicate calendars SHALL be created
+- **WHEN** the register import or repair step runs a second time
+- **THEN** there is still exactly one "Meeting" calendar per user (it is derived from the schema, not stored)
 
 ---
 
 ### Requirement: REQ-ICAL-002 — Meeting synchronization to VEVENT
-The system SHALL synchronize each Meeting object to a CalDAV VEVENT. The VEVENT SHALL include all standard RFC 5545 fields and the following extended properties:
+Each Meeting with a `scheduledDate` SHALL appear as a VEVENT on that calendar and in OpenRegister's subscribable calendar feed, read from the meeting itself on every request, so a created, moved or cancelled meeting shows at the client's next refresh. The VEVENT carries:
 
 | iCal property | Source field | Notes |
 |---|---|---|
 | `SUMMARY` | `Meeting.title` | |
 | `DTSTART` | `Meeting.scheduledDate` | With timezone |
-| `DTEND` | `Meeting.endDate` | |
-| `LOCATION` | `Meeting.location` | |
-| `X-DECIDESK-LIFECYCLE` | `Meeting.lifecycle` | |
-| `X-DECIDESK-MEETING-TYPE` | `Meeting.meetingType` | |
-| `X-DECIDESK-MEETING-MODE` | `Meeting.meetingMode` | |
-| `X-DECIDESK-BODY-UID` | GovernanceBody UUID | |
-| `X-DECIDESK-QUORUM` | `Meeting.quorumRequired` | |
-| `ATTENDEE` | Person/Membership | `CN=displayName;MAILTO=email` |
-| `UID` | Meeting UUID | Stable identifier for sync |
+| `DTEND` | `Meeting.endDate` | 120 minutes after the start when empty |
+| `LOCATION` | `Meeting.location` | Only when set |
+| `URL` | the meeting in OpenRegister | Absolute, on the instance's public address |
+| `UID` | Meeting UUID | Stable identifier for sync (`openregister-<schema>-<uuid>-scheduledDate@...`) |
 
-VEVENT creation SHALL be triggered when a Meeting is created or its lifecycle changes. The `X-DECIDESK-*` properties SHALL be read-only — changes to these properties from CalDAV clients SHALL be ignored on inbound sync.
+The calendar is read-only: a CalDAV client cannot change a meeting through it. Meetings are rescheduled in decidiq, where the change lands in the meeting's audit trail.
 
 #### Scenario: Meeting creation creates VEVENT
-- **WHEN** a new Meeting is created in Decidiq
-- **THEN** a corresponding VEVENT SHALL appear in the GovernanceBody's Nextcloud Calendar within 5 seconds
+- **WHEN** a new Meeting with a `scheduledDate` is created in Decidiq
+- **THEN** its VEVENT is on the "Meeting" calendar and in the feed at the next read
 
 #### Scenario: Meeting reschedule updates VEVENT
 - **WHEN** `Meeting.scheduledDate` is updated
 - **THEN** the VEVENT `DTSTART` SHALL be updated to match
 
 #### Scenario: External VEVENT edit updates meeting scheduling fields
-- **WHEN** an external CalDAV client updates `DTSTART`, `DTEND`, `LOCATION`, or `SUMMARY` on a Decidiq VEVENT
-- **THEN** the corresponding Meeting object SHALL be updated with the new values
-- **THEN** the change SHALL appear in the Meeting's OpenRegister audit trail
+- **WHEN** an external CalDAV client tries to change `DTSTART`, `DTEND`, `LOCATION` or `SUMMARY` of a meeting's VEVENT
+- **THEN** the write is refused (HTTP 403) and the Meeting is unchanged; the change is made in decidiq instead
 
 #### Scenario: External edit to X-DECIDESK-* fields is ignored
-- **WHEN** an external CalDAV client attempts to modify `X-DECIDESK-LIFECYCLE`
+- **WHEN** an external CalDAV client attempts to modify any property of a meeting's VEVENT, `X-DECIDESK-*` included
 - **THEN** the Meeting lifecycle SHALL NOT change
 
 ---
 
 ### Requirement: REQ-ICAL-003 — ActionItem synchronization to VTODO
-The system SHALL synchronize each ActionItem object to a CalDAV VTODO. The VTODO SHALL include `SUMMARY` (ActionItem.title), `DESCRIPTION`, `DUE` (dueDate), `STATUS` (taskStatus mapped to RFC 5545 STATUS values), `ASSIGNEE` (X-DECIDESK-ASSIGNEE), and `UID` (ActionItem UUID). Status mapping: `open` → `NEEDS-ACTION`, `in-progress` → `IN-PROCESS`, `completed` → `COMPLETED`.
+An ActionItem SHALL be a CalDAV VTODO, the authoritative record (action-item-board-via-deck-leaf REQ-AI-DECK-001 and -004), written through OpenRegister's task service in the acting user's task calendar. The VTODO holds `SUMMARY` (title), `DESCRIPTION`, `DUE` (dueDate), the assignee and `STATUS` mapped from taskStatus: `open` → `NEEDS-ACTION`, `in-progress` → `IN-PROCESS`, `completed` → `COMPLETED` (`ActionItemWriter`).
 
 #### Scenario: ActionItem creates VTODO
 - **WHEN** an ActionItem is created
-- **THEN** a corresponding VTODO SHALL appear in the GovernanceBody's Nextcloud Calendar
+- **THEN** a corresponding VTODO SHALL appear in the acting user's task calendar
 
 #### Scenario: ActionItem completion syncs VTODO status
 - **WHEN** `ActionItem.taskStatus` changes to `completed`
@@ -171,12 +165,12 @@ The system SHALL synchronize each ActionItem object to a CalDAV VTODO. The VTODO
 ---
 
 ### Requirement: REQ-ICAL-004 — CalDAV backfill background job
-The system SHALL provide a background job (`CalDavSyncJob`) that backfills VEVENT/VTODO entries for all existing Meeting and ActionItem objects that do not yet have a corresponding CalDAV entry. The job SHALL run once on initial deployment and SHALL be idempotent (matched by `UID` = object UUID).
+No backfill job SHALL be needed: the "Meeting" calendar and the feed read the meetings themselves, so meetings that existed before deployment appear like new ones, each once (one `UID` per meeting). Action items have no pre-VTODO store to backfill after the legacy migration (REQ-AI-DECK-003 and -010).
 
 #### Scenario: Backfill creates missing VEVENT entries
-- **WHEN** `CalDavSyncJob` runs after deployment on an instance with existing Meeting objects
-- **THEN** all Meetings without an existing VEVENT SHALL have one created
-- **THEN** Meetings that already have a VEVENT SHALL NOT be duplicated
+- **WHEN** decidiq is deployed on an instance with existing Meeting objects
+- **THEN** every existing Meeting with a `scheduledDate` is on the "Meeting" calendar without a job having run
+- **THEN** no Meeting appears twice
 
 ---
 
@@ -184,7 +178,7 @@ The system SHALL provide a background job (`CalDavSyncJob`) that backfills VEVEN
 
 The system MUST provide the nextcloud-files-integration capability as specified by the REQ-FILES requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: nextcloud-files-integration requirements apply
 - **WHEN** the nextcloud-files-integration capability is exercised
 - **THEN** the system MUST satisfy the REQ-FILES requirements defined in this group
 
@@ -235,7 +229,7 @@ The system SHALL allow users with edit permission on a governance object to manu
 
 The system MUST provide the nextcloud-talk-integration capability as specified by the REQ-TALK requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: nextcloud-talk-integration requirements apply
 - **WHEN** the nextcloud-talk-integration capability is exercised
 - **THEN** the system MUST satisfy the REQ-TALK requirements defined in this group
 
@@ -289,64 +283,52 @@ The system SHALL include the Talk room deep-link URL in meeting participation no
 
 The system MUST provide the n8n-webhook-events capability as specified by the REQ-N8N requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: n8n-webhook-events requirements apply
 - **WHEN** the n8n-webhook-events capability is exercised
 - **THEN** the system MUST satisfy the REQ-N8N requirements defined in this group
 
 ---
 
 ### Requirement: REQ-N8N-001 — Governance event publication via CloudEvents
-The system SHALL publish the following governance domain events using OpenRegister's `WebhookService` in CloudEvents RFC 9547 format. Each event SHALL include `source` (`/decidesk/{governanceBodyUuid}`), `type` (`nl.decidesk.{eventName}`), `specversion: "1.0"`, `id` (UUID), `time` (ISO 8601), and `data` containing the serialized entity.
-
-**Governance events:**
-- `nl.decidesk.meeting.scheduled` — Meeting created or `scheduledDate` changed
-- `nl.decidesk.meeting.lifecycle-changed` — Meeting lifecycle state transition
-- `nl.decidesk.motion.submitted` — Motion created
-- `nl.decidesk.votinground.opened` — VotingRound `openedAt` set
-- `nl.decidesk.votinground.closed` — VotingRound `closedAt` set
-- `nl.decidesk.motion.adopted` — Decision outcome `adopted`
-- `nl.decidesk.motion.rejected` — Decision outcome `rejected`
-- `nl.decidesk.actionitem.created` — ActionItem created
-- `nl.decidesk.actionitem.completed` — ActionItem `taskStatus` changed to `completed`
+Decidiq's governance objects SHALL reach n8n and other receivers through OpenRegister's webhooks (`WebhookService`), not through a decidiq-owned dispatcher. A webhook with `configuration.useCloudEvents: true` delivers each OpenRegister object event as a CloudEvents 1.0 envelope: `specversion: "1.0"`, `id` (UUID), `source` (the webhook's `cloudEventSource`, e.g. `/decidiq`), `type` (the OpenRegister event, e.g. `OCA\OpenRegister\Event\ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`), `time` (ISO 8601), `datacontenttype: application/json` and `data` holding `register`, `schema`, `objectUuid`, `action` and the serialized object. A receiver tells a meeting from a motion or a decision by `data.schema`, and a lifecycle step by the object's `lifecycle` in an update.
 
 #### Scenario: Motion adopted event dispatched
 - **WHEN** a Motion's lifecycle changes to `adopted`
-- **THEN** a CloudEvent with `type = "nl.decidesk.motion.adopted"` SHALL be dispatched to all subscribed webhook endpoints
-- **THEN** the event `data` SHALL include the Motion UUID, title, votingRound result, and adopting GovernanceBody UUID
+- **THEN** every enabled webhook subscribed to object updates SHALL receive a CloudEvent whose `data` holds the Motion UUID, its schema and the updated object (title, lifecycle `adopted`, governing body)
 
 #### Scenario: CloudEvents envelope structure
-- **WHEN** any governance event is dispatched
-- **THEN** the HTTP POST body SHALL include `specversion`, `id`, `source`, `type`, `time`, and `data` fields per RFC 9547
+- **WHEN** any governance event is dispatched to a webhook with `useCloudEvents`
+- **THEN** the HTTP POST body SHALL include `specversion`, `id`, `source`, `type`, `time`, and `data` fields
 
 ---
 
 ### Requirement: REQ-N8N-002 — n8n webhook endpoint configuration
-The system SHALL provide an admin UI at Settings → Decidiq → Webhooks to configure n8n webhook trigger endpoints. Administrators SHALL be able to add, test, and remove n8n endpoint URLs. Each endpoint configuration SHALL specify: URL, event type filter (all events or specific types), and an optional HMAC signing secret.
+Administrators SHALL configure n8n (and any other) endpoints on OpenRegister's Webhooks page (`/apps/openregister/webhooks`, API `/api/webhooks`), where each endpoint holds a URL, the events it listens to, optional filters, an optional HMAC signing secret, a retry policy (exponential, 3 attempts by default) and its delivery log (`/apps/openregister/webhooks/logs`). Decidiq SHALL NOT keep a second webhook store. A loopback or private target needs the admin-only `configuration.allowPrivateTargets`.
 
 #### Scenario: Admin adds n8n webhook endpoint
-- **GIVEN** the Decidiq webhooks admin page
-- **WHEN** the admin enters an n8n webhook URL and clicks "Save"
-- **THEN** the endpoint SHALL be stored as a webhook subscription in OpenRegister
-- **THEN** governance events SHALL be dispatched to the configured n8n URL
+- **GIVEN** OpenRegister's Webhooks page
+- **WHEN** the admin enters an n8n webhook URL, picks the object events and saves
+- **THEN** the endpoint SHALL be stored as a webhook in OpenRegister
+- **THEN** decidiq's object events SHALL be delivered to the configured n8n URL
 
 #### Scenario: Test delivery from admin UI
-- **WHEN** the admin clicks "Test" on a configured n8n endpoint
-- **THEN** a test CloudEvent SHALL be sent to the endpoint
-- **THEN** the UI SHALL display "Delivery successful" (HTTP 2xx) or the error status code
+- **WHEN** the admin clicks "Test" on a configured endpoint (`POST /api/webhooks/{id}/test`)
+- **THEN** a test event SHALL be sent to the endpoint
+- **THEN** the answer SHALL say whether delivery succeeded, and the attempt SHALL appear in the log with its HTTP status
 
 #### Scenario: Failed delivery logged
-- **WHEN** an n8n endpoint returns HTTP 5xx or is unreachable
+- **WHEN** an endpoint returns HTTP 5xx, is unreachable or is refused by the outbound URL guard
 - **THEN** the `WebhookService` SHALL retry with exponential backoff (3 attempts)
-- **THEN** delivery failures SHALL be visible in the webhooks admin log
+- **THEN** delivery failures SHALL be visible in the webhooks log
 
 ---
 
 ### Requirement: REQ-N8N-003 — Webhook HMAC signing
-When an HMAC signing secret is configured for a webhook endpoint, the system SHALL include an `X-Decidesk-Signature-256` header with the HMAC-SHA256 signature of the request body. This allows the receiving system (n8n) to verify event authenticity.
+When an HMAC signing secret is configured for a webhook endpoint, the system SHALL include an `X-Webhook-Signature` header holding the hex HMAC-SHA256 of the request body under that secret, so the receiver (n8n) can verify the event.
 
 #### Scenario: HMAC signature header present
 - **WHEN** a governance event is dispatched to an endpoint with a configured HMAC secret
-- **THEN** the HTTP request SHALL include `X-Decidesk-Signature-256: sha256={hex-digest}`
+- **THEN** the HTTP request SHALL include `X-Webhook-Signature: {hex-digest}` and the digest SHALL match the body
 
 ---
 
@@ -354,31 +336,30 @@ When an HMAC signing secret is configured for a webhook endpoint, the system SHA
 
 The system MUST provide the openconnector-webhooks capability as specified by the REQ-CONN requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: openconnector-webhooks requirements apply
 - **WHEN** the openconnector-webhooks capability is exercised
 - **THEN** the system MUST satisfy the REQ-CONN requirements defined in this group
 
 ---
 
 ### Requirement: REQ-CONN-001 — OpenConnector webhook subscriptions
-The system SHALL support webhook subscriptions via the OpenConnector protocol for integration with third-party systems (ERP, CRM, case management). OpenConnector subscriptions SHALL use the same CloudEvents event types defined in REQ-N8N-001. Subscriptions SHALL be manageable from the same Webhooks admin UI as n8n endpoints, distinguished by type: `n8n` or `openconnector`.
+Third-party systems (ERP, CRM, case management, OpenConnector/integriq) SHALL subscribe the same way as n8n: an OpenRegister webhook with the same event types and envelope (REQ-N8N-001). There is one kind of endpoint; any number may subscribe to the same events.
 
 #### Scenario: OpenConnector endpoint receives governance event
 - **WHEN** a governance event is triggered (e.g., decision adopted)
-- **THEN** all subscribed OpenConnector endpoints SHALL receive the CloudEvent via HTTP POST
-- **THEN** the request SHALL include the `Content-Type: application/cloudevents+json` header
+- **THEN** all subscribed endpoints SHALL receive the CloudEvent via HTTP POST with a JSON body
 
 #### Scenario: OpenConnector and n8n endpoints coexist
-- **WHEN** both an n8n and an OpenConnector endpoint are subscribed to `nl.decidesk.motion.adopted`
+- **WHEN** two webhooks, one for n8n and one for OpenConnector, listen to the same object event
 - **THEN** both endpoints SHALL receive the event independently
 
 ---
 
 ### Requirement: REQ-CONN-002 — OpenConnector delivery status monitoring
-The system SHALL display webhook delivery status (last attempt timestamp, HTTP status, retry count) for each OpenConnector subscription in the admin Webhooks log. Administrators SHALL be able to manually re-trigger failed deliveries.
+OpenRegister's webhooks log SHALL show, per delivery, the event, the attempt number, the HTTP status and whether it succeeded, and each webhook SHALL carry its last triggered, last success and last failure times and delivery counts. Administrators SHALL be able to re-trigger a failed delivery (`POST /api/webhooks/logs/{logId}/retry`).
 
 #### Scenario: Admin retries failed delivery
-- **GIVEN** a webhook delivery that failed with HTTP 503
+- **GIVEN** a webhook delivery that failed
 - **WHEN** the admin clicks "Retry" in the webhooks log
 - **THEN** the event SHALL be re-dispatched to the endpoint
 - **THEN** the log SHALL be updated with the new attempt result
@@ -389,7 +370,7 @@ The system SHALL display webhook delivery status (last attempt timestamp, HTTP s
 
 The system MUST provide the oauth-applications capability as specified by the REQ-OAUTH requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: oauth-applications requirements apply
 - **WHEN** the oauth-applications capability is exercised
 - **THEN** the system MUST satisfy the REQ-OAUTH requirements defined in this group
 
@@ -459,14 +440,14 @@ The system SHALL include `docs/api.md` documenting all available OAuth scopes, t
 
 The system MUST provide the reverse-proxy-support capability as specified by the REQ-PROXY requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: reverse-proxy-support requirements apply
 - **WHEN** the reverse-proxy-support capability is exercised
 - **THEN** the system MUST satisfy the REQ-PROXY requirements defined in this group
 
 ---
 
 ### Requirement: REQ-PROXY-001 — Reverse proxy base URL configuration
-The system SHALL support deployment behind HTTP reverse proxies by respecting Nextcloud's `overwrite.cli.url`, `overwrite.protocol`, and `overwrite.webroot` configuration keys. All API URLs, CalDAV calendar URLs, and Talk deep-links generated by Decidiq SHALL use the configured base URL rather than auto-detected server hostname. An admin settings field SHALL allow overriding the effective base URL from the Decidiq admin panel.
+The system SHALL support deployment behind HTTP reverse proxies by respecting Nextcloud's `overwrite.cli.url`, `overwrite.protocol`, and `overwrite.webroot` configuration keys. All API URLs, CalDAV calendar URLs, and Talk deep-links generated by Decidiq SHALL use the configured base URL rather than auto-detected server hostname. An admin settings field (Public base URL, app config `public_base_url`) SHALL allow overriding the effective base URL from the Decidiq admin panel; it wins over `overwrite.cli.url` for the health check's `baseUrl` and the CORS origin.
 
 #### Scenario: API URLs use configured base URL
 - **GIVEN** Nextcloud is configured with `overwrite.cli.url = "https://gemeente.amsterdam.nl/intranet"`
@@ -474,8 +455,8 @@ The system SHALL support deployment behind HTTP reverse proxies by respecting Ne
 - **THEN** the `baseUrl` field SHALL return `"https://gemeente.amsterdam.nl/intranet"`
 
 #### Scenario: CalDAV URLs use overridden base URL
-- **WHEN** CalDAV VEVENT entries are created for a meeting
-- **THEN** any URL references within the VEVENT SHALL use the configured `overwrite.cli.url`
+- **WHEN** a meeting's VEVENT is read from the calendar or the feed
+- **THEN** its `URL` SHALL be absolute and use the instance's public address (Nextcloud's `overwritehost`, `overwriteprotocol` and `overwrite.cli.url`)
 
 #### Scenario: Reverse proxy with HTTPS terminates correctly
 - **GIVEN** Nextcloud configured with `overwrite.protocol = "https"` and `overwrite.cli.url = "https://raad.gemeente.nl"`
@@ -498,7 +479,7 @@ The system SHALL configure CORS `Access-Control-Allow-Origin` to include the dom
 
 The system MUST provide the ori-compatibility capability as specified by the REQ-ORI requirements below.
 
-#### Scenario: Capability requirements apply
+#### Scenario: ori-compatibility requirements apply
 - **WHEN** the ori-compatibility capability is exercised
 - **THEN** the system MUST satisfy the REQ-ORI requirements defined in this group
 

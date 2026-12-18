@@ -68,6 +68,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-and-voting/spec.md#requirement-req-vrf-001-results-per-faction-and-per-member
 	 */
+	#[\Override]
 	public function canReadRound(string $roundId): bool {
 		return $this->objectService->find(id: $roundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round')) !== null;
 	}//end canReadRound()
@@ -82,6 +83,7 @@ class VoteBreakdownService implements VoteBreakdownServiceInterface {
 	 *
 	 * @spec openspec/specs/motion-and-voting/spec.md#requirement-req-vrf-001-results-per-faction-and-per-member
 	 */
+	#[\Override]
 	public function forRound(string $roundId): ?array {
 		$roundEntity = $this->objectService->find(id: $roundId, options: new ObjectFindOptions(register: 'decidiq', schema: 'voting-round'));
 		if ($roundEntity === null) {

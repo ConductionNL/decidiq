@@ -17,7 +17,7 @@ decidiq SHALL declare a `room-system` connection in
 accept no room system message as applied and the Room system widget SHALL say
 "No room system is connected".
 
-#### Scenario: No room system linked
+#### Scenario: No room system linked on the meeting page
 
 - GIVEN no source is linked to the `room-system` connection
 - WHEN the secretary opens a meeting page
@@ -127,7 +127,7 @@ While a room system is linked, decidiq SHALL make the meeting's published agenda
 - WHEN the chair closes the voting round on the current agenda item
 - THEN the room system receives the current agenda item and the round's totals for, against and abstained
 
-#### Scenario: No room system linked
+#### Scenario: No room system linked when a voting round closes
 - GIVEN a meeting in a room with no linked room system
 - WHEN a voting round closes
 - THEN nothing is sent and the meeting carries on as usual

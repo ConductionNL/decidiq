@@ -159,4 +159,40 @@ class BoardBookControllerTest extends TestCase {
 		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$this->assertSame(expected: ['state' => 'done', 'lastRun' => ['version' => 1], 'latestVersion' => 1, 'outdated' => true], actual: $response->getData());
 	}//end testStatusIsForTheMeetingsParticipants()
+
+	/**
+	 * A change note that is not text is compiled as no note.
+	 *
+	 * @return void
+	 */
+	public function testANonTextChangeNoteIsTreatedAsEmpty(): void {
+		$controller = $this->controller(uid: 'griffier', presiding: true);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnMap([['changeNote', '', ['injected']]]);
+		$property = new \ReflectionProperty($controller, 'request');
+		$property->setValue($controller, $request);
+		$this->state->method('inFlight')->willReturn(false);
+		$this->boardBooks->expects($this->once())->method('precheck')->with('m1', '')
+			->willReturn(['ok' => true, 'code' => null, 'message' => '', 'nextVersion' => 1]);
+		$this->jobs->expects($this->once())->method('add')
+			->with(BoardBookCompileJob::class, ['meetingId' => 'm1', 'uid' => 'griffier', 'changeNote' => '']);
+
+		$this->assertSame(expected: 202, actual: $controller->compile(id: 'm1')->getStatus());
+	}//end testANonTextChangeNoteIsTreatedAsEmpty()
+
+	/**
+	 * The status needs a caller, and answers 404 for a meeting without freshness.
+	 *
+	 * @return void
+	 */
+	public function testStatusAsksForAUserAndAnswers404ForAnUnknownMeeting(): void {
+		$anonymous = $this->controller(uid: null, presiding: false);
+		$this->assertSame(expected: 401, actual: $anonymous->status(id: 'm1')->getStatus());
+
+		$chair = $this->controller(uid: 'griffier', presiding: true);
+		$this->boardBooks->method('freshness')->willReturn(null);
+		$this->state->expects($this->never())->method('get');
+		$response = $chair->status(id: 'm-gone');
+		$this->assertSame(expected: [404, 'Meeting not found.'], actual: [$response->getStatus(), $response->getData()['message']]);
+	}//end testStatusAsksForAUserAndAnswers404ForAnUnknownMeeting()
 }//end class

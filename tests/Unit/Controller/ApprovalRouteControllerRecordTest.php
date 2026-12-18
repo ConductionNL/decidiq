@@ -23,12 +23,9 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\ApprovalRouteController;
 use OCA\Decidiq\Service\ApprovalPrincipal;
-use OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\HeldRouteRequest;
 use OCA\Decidiq\Service\SubjectClearanceService;
 use OCP\AppFramework\Http;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -40,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * Recording an approval action, and the refusals around it.
  *
  * @covers \OCA\Decidiq\Controller\ApprovalRouteController
- * @uses   \OCA\Decidiq\Service\HeldRouteRequest
+ * @uses   \OCA\Decidiq\Service\SubjectClearanceService
  */
 class ApprovalRouteControllerRecordTest extends TestCase {
 
@@ -59,11 +56,11 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	private ApprovalRouteService&MockObject $service;
 
 	/**
-	 * Mock announcer.
+	 * Mock seam that records an action on a run step.
 	 *
-	 * @var ApprovalRouteConclusionAnnouncer&MockObject
+	 * @var \OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface&MockObject
 	 */
-	private ApprovalRouteConclusionAnnouncer&MockObject $announcer;
+	private \OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface&MockObject $runActions;
 
 	/**
 	 * Mock session.
@@ -72,12 +69,6 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	 */
 	private IUserSession&MockObject $session;
 
-	/**
-	 * Mock group manager.
-	 *
-	 * @var IGroupManager&MockObject
-	 */
-	private IGroupManager&MockObject $groupManager;
 
 	/**
 	 * Mock logger.
@@ -96,9 +87,8 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(ApprovalRouteService::class);
-		$this->announcer = $this->createMock(ApprovalRouteConclusionAnnouncer::class);
+		$this->runActions = $this->createMock(\OCA\Decidiq\Kernel\Contracts\ApprovalRouteCommandServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 	}//end setUp()
@@ -112,11 +102,10 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 		return new ApprovalRouteController(
 			request: $this->request,
 			service: $this->service,
-			announcer: $this->announcer,
 			clearanceService: new SubjectClearanceService(),
 			userSession: $this->session,
-			groupManager: $this->groupManager,
 			logger: $this->logger,
+			runActions: $this->runActions,
 		);
 
 	}//end controller()
@@ -156,8 +145,7 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	 */
 	public function testRecordAnonymousIs401(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->service->expects($this->never())->method('record');
-		$this->announcer->expects($this->never())->method('announceIfConcluded');
+		$this->runActions->expects($this->never())->method('recordAction');
 
 		$result = $this->controller()->record();
 
@@ -171,7 +159,7 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testRecordTakesTheActorFromTheSessionAndAnnounces(): void {
+	public function testRecordTakesTheActorFromTheSessionAndCompletesTheRunStep(): void {
 		$this->session->method('getUser')->willReturn($this->user('alice'));
 		$this->params([
 			'subject' => 'subj-1',
@@ -195,15 +183,32 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 			'comment' => 'fine',
 			'advice' => '',
 		];
-		$this->service->expects($this->once())->method('record')->with($expected)->willReturn(['id' => 'act-1', 'action' => 'approve']);
-		$this->announcer->expects($this->once())->method('announceIfConcluded')->with('subj-1');
+		$this->service->method('runStepsFor')->with('subj-1')->willReturn([['status' => 'active', 'task' => 't1']]);
+		$this->runActions->expects($this->once())->method('recordAction')->with($expected)->willReturn(['recorded' => true, 'completed' => false]);
 
 		$result = $this->controller()->record();
 
 		self::assertSame(Http::STATUS_CREATED, $result->getStatus());
-		self::assertSame(['id' => 'act-1', 'action' => 'approve'], $result->getData());
+		self::assertSame(['recorded' => true, 'completed' => false], $result->getData());
 
-	}//end testRecordTakesTheActorFromTheSessionAndAnnounces()
+	}//end testRecordTakesTheActorFromTheSessionAndCompletesTheRunStep()
+
+	/**
+	 * A subject with no step waiting on a person (stage rows of the retired engine only) has nothing to act on.
+	 *
+	 * @return void
+	 */
+	public function testRecordOnASubjectWithoutAnOpenRunStepIsRefused(): void {
+		$this->session->method('getUser')->willReturn($this->user('alice'));
+		$this->params(['subject' => 'subj-1', 'subjectSchema' => 'decision', 'action' => 'approve']);
+		$this->service->method('runStepsFor')->willReturn([]);
+		$this->runActions->expects($this->never())->method('recordAction');
+
+		$result = $this->controller()->record();
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		self::assertSame('This subject has no step waiting on a person; there is nothing to act on.', $result->getData()['message']);
+	}//end testRecordOnASubjectWithoutAnOpenRunStepIsRefused()
 
 	/**
 	 * An engine refusal is a 400 carrying the reason, logged, and nothing is announced.
@@ -213,8 +218,8 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	public function testRecordRefusedIs400WithReason(): void {
 		$this->session->method('getUser')->willReturn($this->user('alice'));
 		$this->params(['subject' => 'subj-1', 'subjectSchema' => 'decision', 'action' => 'approve']);
-		$this->service->method('record')->willThrowException(new \DomainException('You are not the approver of this step.'));
-		$this->announcer->expects($this->never())->method('announceIfConcluded');
+		$this->service->method('runStepsFor')->willReturn([['status' => 'active', 'task' => 't1']]);
+		$this->runActions->method('recordAction')->willThrowException(new \DomainException('You are not the approver of this step.'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Decidiq: an approval action was refused',
 			['app' => 'decidiq', 'subject' => 'subj-1', 'reason' => 'You are not the approver of this step.']
@@ -271,26 +276,6 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	}//end testClearancePassesTheSubjectsRegister()
 
 	/**
-	 * A session that ends between the 401 check and the principal lookup is an ordinary principal.
-	 *
-	 * @return void
-	 */
-	public function testInstantiateWithAVanishedSessionIsOrdinary(): void {
-		$this->session->method('getUser')->willReturnOnConsecutiveCalls($this->user('alice'), null);
-		$this->params(['route' => ['steps' => []], 'subject' => 'subj-1', 'subjectSchema' => 'decision']);
-		$this->groupManager->expects($this->never())->method('isAdmin');
-		$this->service->expects($this->once())->method('instantiate')
-			->with(['steps' => []], 'subj-1', 'decision', ApprovalPrincipal::Ordinary)
-			->willReturn([['id' => 'stage-1']]);
-
-		$result = $this->controller()->instantiate();
-
-		self::assertSame(Http::STATUS_CREATED, $result->getStatus());
-		self::assertSame(['stages' => [['id' => 'stage-1']]], $result->getData());
-
-	}//end testInstantiateWithAVanishedSessionIsOrdinary()
-
-	/**
 	 * Instantiating without a session is refused before the engine is touched.
 	 *
 	 * @return void
@@ -298,7 +283,7 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 	public function testInstantiateAnonymousIs401(): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->service->expects($this->never())->method('assertSubjectAccessible');
-		$this->service->expects($this->never())->method('instantiate');
+		$this->runActions->expects($this->never())->method('holdRoute');
 
 		$result = $this->controller()->instantiate();
 
@@ -334,7 +319,7 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 		$this->session->method('getUser')->willReturn($this->user('alice'));
 		$this->params($params);
 		$this->service->expects($this->never())->method('assertSubjectAccessible');
-		$this->service->expects($this->never())->method('instantiate');
+		$this->runActions->expects($this->never())->method('holdRoute');
 
 		$result = $this->controller()->instantiate();
 
@@ -342,58 +327,5 @@ class ApprovalRouteControllerRecordTest extends TestCase {
 		self::assertSame(['message' => 'route, subject and subjectSchema are required'], $result->getData());
 
 	}//end testInstantiateIncompleteRequestIs400()
-
-	/**
-	 * The substitute fraction a held route is due with.
-	 *
-	 * @return array<string, array{0: mixed, 1: float|null}>
-	 */
-	public static function substituteFractions(): array {
-		return [
-			'not numeric' => ['soon', null],
-			'zero' => ['0', null],
-			'above one' => ['1.5', null],
-			'half' => ['0.5', 0.5],
-			'one' => [1, 1.0],
-		];
-
-	}//end substituteFractions()
-
-	/**
-	 * An adhoc route is held with the deadline and only an in-range substitute fraction.
-	 *
-	 * @param mixed      $given    The askSubstituteAfter parameter.
-	 * @param float|null $expected The fraction the held request should carry.
-	 *
-	 * @dataProvider substituteFractions
-	 *
-	 * @return void
-	 */
-	public function testAdhocRouteIsHeldWithAnInRangeSubstituteFraction(mixed $given, ?float $expected): void {
-		$this->session->method('getUser')->willReturn($this->user('alice'));
-		$route = ['origin' => 'adhoc', 'actors' => ['bob']];
-		$this->params([
-			'route' => $route,
-			'subject' => 'subj-1',
-			'subjectSchema' => 'document',
-			'deadline' => '2026-12-01T00:00:00Z',
-			'askSubstituteAfter' => $given,
-		]);
-		$this->service->expects($this->once())->method('heldRouteFrom')->with($route, 'subj-1', 'document')
-			->willReturn(new HeldRouteRequest(subject: 'subj-1', subjectSchema: 'document', actors: ['bob']));
-		$this->service->expects($this->never())->method('instantiate');
-		$this->service->expects($this->once())->method('holdFor')
-			->with($this->callback(
-				static fn (HeldRouteRequest $held): bool => $held->deadline() === '2026-12-01T00:00:00Z'
-					&& $held->askSubstituteAfter() === $expected
-			))
-			->willReturn([['id' => 'held-1']]);
-
-		$result = $this->controller()->instantiate();
-
-		self::assertSame(Http::STATUS_CREATED, $result->getStatus());
-		self::assertSame(['stages' => [['id' => 'held-1']]], $result->getData());
-
-	}//end testAdhocRouteIsHeldWithAnInRangeSubstituteFraction()
 
 }//end class

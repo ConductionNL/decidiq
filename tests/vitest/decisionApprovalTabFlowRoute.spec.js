@@ -5,13 +5,16 @@
  * The decision's approval tab leaves the ad-hoc chain out while the decision
  * runs a route on the flow engine, whose progress the Route timeline shows.
  *
- * @spec openspec/changes/approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
+ * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-007-the-route-tab-reads-the-flow-run
  */
 import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import { instanceOf, loadSfcScript } from './helpers/sfcScript.js'
 
-const FILE = path.resolve(__dirname, '../../src/components/tabs/DecisionApprovalTab.vue')
+const FILE = path.resolve(
+	__dirname,
+	'../../src/components/tabs/DecisionApprovalTab.vue',
+)
 
 function tab(decision) {
 	const component = loadSfcScript(FILE, {
@@ -39,7 +42,11 @@ describe('DecisionApprovalTab on a flow route', () => {
 	})
 
 	it('keeps the chain for a decision without a flow run', async () => {
-		for (const decision of [{ id: 'd-1' }, { id: 'd-1', approvalEngine: 'flow' }, new Error('404')]) {
+		for (const decision of [
+			{ id: 'd-1' },
+			{ id: 'd-1', approvalEngine: 'flow' },
+			new Error('404'),
+		]) {
 			const vm = tab(decision)
 			await vm.loadRisk()
 			expect(vm.onFlowRoute).toBe(false)

@@ -65,6 +65,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Decidiq\Service\DecisionTransitionRun
  * @uses   \OCA\Decidiq\Lifecycle\DecisionTransitionGuard
  * @uses   \OCA\Decidiq\Event\DecisionConcludedEvent
+ * @uses   \OCA\Decidiq\Service\AppointmentMemberships
+ * @uses   \OCA\Decidiq\Service\AppointmentPositionHolds
+ * @uses   \OCA\Decidiq\Service\DomainRefusalSentence
  */
 class DecisionTransitionGoldenTest extends TestCase {
 
@@ -419,7 +422,7 @@ class DecisionTransitionGoldenTest extends TestCase {
 	 *
 	 * @return array<string, mixed> The value with every fresh enactedAt masked.
 	 *
-	 * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
+	 * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-006-a-membership-may-hold-a-position-for-a-duration-with-a-type
 	 */
 	private function masked(array $value): array {
 		$today = date('Y-m-d');

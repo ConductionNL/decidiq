@@ -32,6 +32,7 @@ use OCA\Decidiq\Exception\DossierRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\DossierCategoryInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -79,11 +80,12 @@ class DossierCategory implements DossierCategoryInterface {
 	 *
 	 * @throws MissingObjectException  When the dossier does not exist
 	 * @throws AccessDeniedException   When the caller is not an archivist or administrator
-	 * @throws DossierRefusedException When the category is unknown, the schema names no
+	 * @throws DossierRefusedException When the category is unknown (here or in OpenRegister's selectielijst), the schema names no
 	 *                                 override property, or the dossier is already on a list
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-003-retention-via-openregister-selectielijst-and-retentionservice
 	 */
+	#[\Override]
 	public function set(string $dossierId, string $category): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
@@ -107,15 +109,30 @@ class DossierCategory implements DossierCategoryInterface {
 			$dossier[$property] = $category;
 		}
 
-		$saved = $this->objectService->saveObject(
-			object: $dossier,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-				uuid: $dossierId
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
+		try {
+			$saved = $this->objectService->saveObject(
+				object: $dossier,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
+					uuid: $dossierId
+				),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (ValidationException $e) {
+			// OpenRegister resolves the category against its own selectielijst
+			// table. It holds decidiq's rows only once an administrator has
+			// configured that table (Retention settings), so on an instance
+			// without one every own category is refused there: a refusal, not
+			// a server error.
+			throw new DossierRefusedException(
+				message: $this->l10n->t(
+					'OpenRegister has no Selectielijst row for category %1$s: set its selectielijst register in the retention settings.',
+					[$category]
+				),
+				reason: DossierRefusedException::NO_CATEGORY
+			);
+		}//end try
 
 		$stored = $saved->jsonSerialize();
 		unset($stored['@self']);

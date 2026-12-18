@@ -154,8 +154,8 @@
       "RegelingVersie": {
         "slug": "regeling-versie",
         "icon": "FileDocumentOutline",
-        "version": "0.1.0",
-        "title": "RegelingVersie",
+        "version": "0.1.1",
+        "title": "Regulation version",
         "description": "An immutable version (expression) of a Regeling. Schema.org LegislationObject, Akoma Ntoso expression level (FRBR expression). Every version traces to the Decision (wijzigingsbesluit) that enacted it via vastgesteldDoor: creating a version without a resolvable amending decision MUST be rejected. versienummer is a positive integer unique per regeling (uniqueness is a cross-object rule not expressible in the schema 'required' array: enforced at save time, documented on the field). The consolidated text is an attached document via the OR file abstraction (Files leaf), not a schema property. Once a version transitions to in-werking it is SEALED: its versienummer, vastgesteldDoor, inwerkingtreding, and consolidated-text document become immutable, enforced server-side by OpenRegister's immutable-after-state semantics on the in-werking state, see the lifecycle _note for the dialect-gap caveat. Corrections are made as a new RegelingVersie traced to its own rectification decision, never by editing a sealed version. Sealed versions form the stable reference target that commissievergaderingen references by UUID.",
         "type": "object",
         "x-schema-org": "schema:Legislation",
@@ -364,8 +364,8 @@
       "RegelingExportPackage": {
         "slug": "regeling-export-package",
         "icon": "PackageVariantClosed",
-        "version": "0.1.0",
-        "title": "RegelingExportPackage",
+        "version": "0.1.1",
+        "title": "Regulation export package",
         "description": "A DROP/STOP-TPOD publication package for one or more sealed regeling-versies. Schema.org DigitalDocument. It bundles STOP/TPOD-structured XML plus the consolidated-text documents and carries a declarative build/deliver lifecycle. DECLARATIVE CORE: this fragment ships only the schema, its lifecycle, and one seed package in state ready to demonstrate the honest-degradation download path. The IMPERATIVE slice is deferred: the STOP/TPOD XML build + structural validation (document-generation exception) and delivery through an OpenConnector Source resolved lazily by slug (external-integration exception, drop-bekendmakingen convention) live in RegelingExportService (+ LogRegelingExportService fallback). When OpenConnector or the Source is absent the package stays ready and is downloadable for manual DROP submission; Decidiq never talks to DROP/officielebekendmakingen.nl directly. On acknowledged delivery the package stores the remote reference and staff record the returned CVDR identifier onto the Regeling.",
         "type": "object",
         "x-schema-org": "schema:DigitalDocument",

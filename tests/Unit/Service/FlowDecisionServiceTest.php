@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\DecisionIntegrationService
  * @uses   \OCA\Decidiq\Service\DecisionTypeRegistry
  * @uses   \OCA\Decidiq\Service\DelegatedDecisionDefaults
+ * @uses   \OCA\Decidiq\Service\TakenDecisionRecord
  *
  * @spec openspec/changes/flow-request-decision-node/specs/flow-request-decision/spec.md
  */
@@ -64,13 +65,14 @@ class FlowDecisionServiceTest extends TestCase {
 	 *
 	 * @return string The decision id
 	 */
-	private function raiseOne(string $reference = 'flow-run:run-1:decide', string $label = 'Dakkapel'): string {
+	private function raiseOne(string $reference = 'flow-run:run-1:decide', string $label = 'Dakkapel', string $body = ''): string {
 		return $this->service->raise(
 			decisionType: 'advice',
 			externalReference: $reference,
 			subject: ['subjectRegister' => 'pipelinq', 'subjectSchema' => 'lead', 'subjectId' => 'lead-1', 'subjectLabel' => $label],
 			context: ['question' => 'Toets aan register B', 'advisor' => ''],
-			actorId: 'alice'
+			actorId: 'alice',
+			governanceBody: $body
 		);
 	}//end raiseOne()
 
@@ -87,6 +89,22 @@ class FlowDecisionServiceTest extends TestCase {
 		self::assertSame('Toets aan register B', $row['text'], 'The question is the decision text, so it is schema-valid from birth.');
 		self::assertSame('draft', $row['lifecycle']);
 	}//end testARaisedDecisionCarriesTheFlowProvenanceAndTheAsk()
+
+	public function testARaisedDecisionCarriesTheBodyThatDecides(): void {
+		$id = $this->raiseOne(body: 'body-ops');
+
+		self::assertSame('body-ops', $this->storedDecisions[$id]['governanceBody']);
+	}//end testARaisedDecisionCarriesTheBodyThatDecides()
+
+	public function testARaiseNamingNoBodyWritesNone(): void {
+		$id = $this->raiseOne();
+
+		self::assertArrayNotHasKey(
+			'governanceBody',
+			$this->storedDecisions[$id],
+			'No body is invented; the decision stays in the fail-closed restricted domain.'
+		);
+	}//end testARaiseNamingNoBodyWritesNone()
 
 	public function testAnObjectWithNoLabelIsTitledByTheQuestion(): void {
 		$id = $this->raiseOne(label: '');

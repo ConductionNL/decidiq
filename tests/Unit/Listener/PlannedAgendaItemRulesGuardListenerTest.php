@@ -32,6 +32,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the listener: both value-dependent rules refuse on create and on
@@ -207,8 +208,37 @@ class PlannedAgendaItemRulesGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, PlannedAgendaItemRulesGuardListener::class], $subscribed);
 	}//end testTheRegistrarSubscribesTheGuard()
+
+	/**
+	 * An event without an object is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsLeftAlone(): void {
+		$event = new Event();
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnEventWithoutAnObjectIsLeftAlone()
+
+	/**
+	 * A row that names no schema is judged as a planned item.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutASchemaIsJudged(): void {
+		$row = $this->item(['ownerType' => 'portfolio-holder', 'owner' => null]);
+		unset($row['_schemaSlug']);
+		$event = new ObjectCreatingEvent($this->entity($row + ['schema' => '42']));
+
+		(new PlannedAgendaItemRulesGuardListener())->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+	}//end testARowWithoutASchemaIsJudged()
 }//end class

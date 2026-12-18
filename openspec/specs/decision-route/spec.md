@@ -157,7 +157,6 @@ During a user's absence period (the delegate, Absent from and Absent until of th
 - GIVEN Anna set herself away from 1 to 14 August with Pieter as substitute
 - WHEN a proposal reaches Anna's step on 5 August
 - THEN the step names Pieter as substitute, Pieter can sign it on behalf of Anna, and both are notified
-@e2e exclude the absence is read on the day a step goes live, which a browser run cannot move the clock to; proven by tests/Unit/Service/ApprovalAbsenceSubstituteTest.php testAStepForAnAbsentPersonNamesTheirDelegate
 
 ### Requirement: REQ-RAS-002 The server lets a step's substitute act
 
@@ -167,4 +166,3 @@ The approval stage guard SHALL accept an action from the person named as the sta
 - GIVEN a live step assigned to Anna with Pieter as substitute
 - WHEN Pieter approves it
 - THEN the approval is recorded and the step closes, and an approval by Jan, who is neither, is refused
-@e2e exclude a server guard on who may act, asserted without a browser; proven by tests/Unit/Service/ApprovalAbsenceSubstituteTest.php testTheStagesSubstituteMayActAndNobodyElse

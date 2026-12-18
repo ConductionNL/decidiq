@@ -96,8 +96,17 @@
 						"label": "Status",
 						"widget": "badge"
 					},
-					"submissionDeadline"
+					"submissionDeadline",
+					{
+						"key": "budgetCeiling",
+						"label": "Budget ceiling"
+					},
+					{
+						"key": "currency",
+						"label": "Currency"
+					}
 				],
+				"_columnsNote": "p3-citizen-participation 'Budget round appears in the hub': a participatory-budget consultation shows its budgetCeiling and currency in the hub list; other types leave the two cells empty.",
 				"actions": [
 					{
 						"id": "view",

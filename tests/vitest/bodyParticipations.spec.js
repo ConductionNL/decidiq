@@ -296,7 +296,7 @@ describe('the widget is wired into the shared body page (REQ-SGBP-001)', () => {
 })
 
 /**
- * @spec openspec/changes/configurable-types-domain-model/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
+ * @spec openspec/specs/configurable-types-domain-model/spec.md#requirement-req-ctm-009-a-gremium-may-be-composed-of-other-gremia
  */
 describe('a participation is a representation composition (REQ-CTM-009)', () => {
 	it('is read and written as a governance-body-composition of the shared body', () => {

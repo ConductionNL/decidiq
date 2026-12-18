@@ -103,7 +103,6 @@ The frontend MUST access Decidiq data via the OpenRegister API using `useObjectS
 - AND validation errors MUST be displayed to the user
 
 ---
-- @e2e exclude Pure backend/data-layer spec — register JSON config, repair step, and OR API access patterns are server-side contracts verified by RegisterJsonTest.php and PHP unit tests. The frontend data-access pattern (useObjectStore) is a library contract with no dedicated decidiq UI form to drive.
 
 ### Requirement: Backend Service Access
 

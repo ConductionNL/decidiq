@@ -32,18 +32,13 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Tests\Unit\Controller;
 
 use OCA\Decidiq\Controller\ApprovalRouteController;
-use OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer;
 use OCA\Decidiq\Service\AdmissibilityTrail;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\ApprovalRouteStepMapper;
-use OCA\Decidiq\Service\ApprovalStageGuard;
-use OCA\Decidiq\Service\MandateDirectory;
 use OCA\Decidiq\Service\RegisterObjectStore;
 use OCA\Decidiq\Service\SubjectClearanceService;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
-use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -107,15 +102,9 @@ class ApprovalRouteClearanceContractTest extends TestCase {
 
 		return new ApprovalRouteController(
 			request: $request,
-			service: new ApprovalRouteService(
-				store: $store,
-				guard: new ApprovalStageGuard(new MandateDirectory($store)),
-				mapper: new ApprovalRouteStepMapper(),
-			),
-			announcer: $this->createMock(ApprovalRouteConclusionAnnouncer::class),
+			service: new ApprovalRouteService(store: $store),
 			clearanceService: new SubjectClearanceService(admissibility: new AdmissibilityTrail(store: $store)),
 			userSession: $session,
-			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 	}

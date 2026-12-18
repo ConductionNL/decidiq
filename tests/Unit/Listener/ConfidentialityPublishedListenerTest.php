@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Tests\Unit\Listener;
 
+use OCP\EventDispatcher\Event;
 use DateTime;
 use OCA\Decidiq\Listener\ConfidentialityPublishedListener;
 use OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar;
@@ -33,11 +34,15 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * A lifted restriction stops awaiting publication once its agenda item or decision is public.
  *
  * @covers \OCA\Decidiq\Listener\ConfidentialityPublishedListener
+ * @uses   \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
+ * @uses   \OCA\Decidiq\Service\SettingsService
+ * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-006-geheimhoudingenregister-overview-and-awaiting-bekrachtiging-kpi
  */
@@ -239,6 +244,50 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 	}//end testNothingIsMarkedWhenItCannotBe()
 
 	/**
+	 * An update without a new object is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutNewObjectIsIgnored(): void {
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->expects(self::never())->method('findAll');
+		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+
+		(new ConfidentialityPublishedListener(objectService: $objects, clock: $clock, logger: new NullLogger()))
+			->handle(new Event());
+
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAnUpdateWithoutNewObjectIsIgnored()
+
+	/**
+	 * Restrictions that cannot be read mark nothing and are logged; rows that
+	 * are not objects or arrays are skipped.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRestrictionsMarkNothing(): void {
+		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock->method('getDateTime')->willReturn(new DateTime(self::NOW));
+
+		$failing = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$failing->method('findAll')->willThrowException(new RuntimeException('register offline'));
+		$failing->expects(self::never())->method('saveObject');
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'Decidiq: lifted restrictions could not be read; none is marked published',
+			['target' => 'dec-1', 'error' => 'register offline']
+		);
+		$listener = new ConfidentialityPublishedListener(objectService: $failing, clock: $clock, logger: $logger);
+		self::assertSame(expected: 0, actual: $listener->publishedOn(kind: 'decision', targetId: 'dec-1'));
+
+		$odd = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$odd->method('findAll')->willReturn(['results' => ['not a row', 42, null]]);
+		$odd->expects(self::never())->method('saveObject');
+		$listener = new ConfidentialityPublishedListener(objectService: $odd, clock: $clock, logger: new NullLogger());
+		self::assertSame(expected: 0, actual: $listener->publishedOn(kind: 'decision', targetId: 'dec-1'));
+	}//end testUnreadableRestrictionsMarkNothing()
+
+	/**
 	 * The listener hears updates of agenda items and decisions, and the restriction carries the two fields.
 	 *
 	 * @return void
@@ -252,6 +301,7 @@ final class ConfidentialityPublishedListenerTest extends TestCase {
 			}
 		);
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register(dispatcher: $dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 		self::assertContains(needle: [ObjectUpdatedEvent::class, ConfidentialityPublishedListener::class], haystack: $subscribed);
 
 		$restriction = MergedRegisterSchema::forSlug(slug: 'confidentiality-restriction');

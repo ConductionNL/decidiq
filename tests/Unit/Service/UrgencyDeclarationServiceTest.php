@@ -121,6 +121,33 @@ class UrgencyDeclarationServiceTest extends TestCase {
 	}//end service()
 
 	/**
+	 * Without OpenRegister the declaration answers 503 and asks for no policy.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterTheDeclarationAnswers503(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed'));
+		$templates = $this->createMock(ProcessTemplateServiceInterface::class);
+		$templates->expects($this->never())->method('resolveUrgencyPolicyForBody');
+		$time = $this->createMock(ITimeFactory::class);
+		$service = new UrgencyDeclarationService(
+			container: $container,
+			context: new DecisionContextResolver(logger: new NullLogger()),
+			templates: $templates,
+			guard: new UrgencyTriggerGuard(participants: $this->createMock(ParticipantResolverInterface::class)),
+			grant: $this->grant,
+			ratification: new UrgentRatificationService(timeFactory: $time),
+			timeFactory: $time,
+			logger: new NullLogger(),
+		);
+
+		$result = $service->declare(decisionId: 'dec-1', userId: 'burgemeester', reason: 'Crisis', declarer: self::DECLARER);
+
+		$this->assertSame(['status' => 503, 'data' => ['message' => 'OpenRegister is not available.']], $result);
+	}//end testWithoutOpenRegisterTheDeclarationAnswers503()
+
+	/**
 	 * The chair declares: fields stamped, lifecycle untouched, ratifying stage appended.
 	 *
 	 * @return void

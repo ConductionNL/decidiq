@@ -59,10 +59,16 @@
 				</p>
 				<p class="meeting-cost__detail">
 					{{
-						t('decidiq', '{count} attendees × {rate}/h', {
-							count: attendeeCount,
-							rate: formattedRate,
-						})
+						n(
+							'decidiq',
+							'{count} attendee × {rate}/h',
+							'{count} attendees × {rate}/h',
+							attendeeCount,
+							{
+								count: attendeeCount,
+								rate: formattedRate,
+							},
+						)
 					}}
 				</p>
 			</template>

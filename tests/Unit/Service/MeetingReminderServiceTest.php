@@ -97,6 +97,20 @@ class MeetingReminderServiceTest extends TestCase {
 	private bool $asSystem = false;
 
 	/**
+	 * Which OpenRegister call fails: 'scan', 'save' or ''.
+	 *
+	 * @var string
+	 */
+	private string $failing = '';
+
+	/**
+	 * Logger for the service; null for a NullLogger.
+	 *
+	 * @var \Psr\Log\LoggerInterface|null
+	 */
+	private ?\Psr\Log\LoggerInterface $logger = null;
+
+	/**
 	 * Build the service over one meeting and two members.
 	 *
 	 * @param array<string, mixed> $meeting The meeting
@@ -105,6 +119,7 @@ class MeetingReminderServiceTest extends TestCase {
 	 */
 	private function service(array $meeting): MeetingReminderService {
 		$this->meeting = array_merge(['title' => 'Raadsvergadering', 'lifecycle' => 'scheduled'], $meeting);
+		$logger = ($this->logger ?? new NullLogger());
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
@@ -120,10 +135,20 @@ class MeetingReminderServiceTest extends TestCase {
 			}
 		);
 		$objectService->method('findAll')->willReturnCallback(
-			fn (array $config = []): array => (($config['filters']['lifecycle'] ?? '') === $this->meeting['lifecycle'] ? [$this->entity($this->meeting)] : [])
+			function (array $config = []): array {
+				if ($this->failing === 'scan') {
+					throw new \RuntimeException('register offline');
+				}
+
+				return (($config['filters']['lifecycle'] ?? '') === $this->meeting['lifecycle'] ? [$this->entity($this->meeting)] : []);
+			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntity {
+				if ($this->failing === 'save') {
+					throw new \RuntimeException('save refused');
+				}
+
 				$this->saved[] = $object;
 				$this->meeting = $object;
 				if ($this->asSystem === true) {
@@ -157,7 +182,7 @@ class MeetingReminderServiceTest extends TestCase {
 			]),
 			l10nFactory: $factory,
 			system: new SystemWhenNobodySignedIn($objectService, $this->createMock(IUserSession::class)),
-			logger: new NullLogger(),
+			logger: $logger,
 		);
 
 	}//end service()
@@ -400,6 +425,68 @@ class MeetingReminderServiceTest extends TestCase {
 		self::assertSame([], $this->received());
 
 	}//end testDraftsAndPastMeetingsGetNothing()
+
+	/**
+	 * A failing scan is logged and sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingScanSendsNothing(): void {
+		$now           = 1_790_000_000;
+		$this->failing = 'scan';
+		$this->logger  = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$this->logger->expects(self::once())->method('error')->with('Decidiq: meeting reminder scan failed', ['exception' => 'register offline']);
+
+		self::assertSame(0, $this->service(['scheduledDate' => $this->at($now, 86400)])->run(now: $now));
+		self::assertSame([], $this->received());
+	}//end testAFailingScanSendsNothing()
+
+	/**
+	 * A meeting that cannot be stamped is skipped with a warning, not counted.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingThatCannotBeStampedIsSkipped(): void {
+		$now           = 1_790_000_000;
+		$this->failing = 'save';
+		$this->logger  = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$this->logger->expects(self::once())->method('warning')->with('Decidiq: meeting reminder skipped', ['exception' => 'save refused']);
+
+		self::assertSame(0, $this->service(['scheduledDate' => $this->at($now, 86400), 'scheduledNoticeSentAt' => $this->at($now, -600000)])->run(now: $now));
+		self::assertSame([], $this->saved);
+	}//end testAMeetingThatCannotBeStampedIsSkipped()
+
+	/**
+	 * A malformed reminder stamp is read as none sent.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedReminderStampIsReadAsNone(): void {
+		$now = 1_790_000_000;
+
+		$sent = $this->service(['scheduledDate' => $this->at($now, 86400), 'scheduledNoticeSentAt' => $this->at($now, -600000), 'reminderSentTo' => 'garbage'])->run(now: $now);
+		self::assertSame(0, $this->service($this->meeting)->run(now: $now + 60), 'The repaired stamp holds');
+
+		self::assertSame(1, $sent);
+		self::assertSame(['pieter:meeting_reminder'], $this->received());
+		self::assertIsArray($this->saved[0]['reminderSentTo']);
+		self::assertArrayHasKey('pieter', $this->saved[0]['reminderSentTo']);
+	}//end testAMalformedReminderStampIsReadAsNone()
+
+	/**
+	 * An unreadable start date is never upcoming.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStartGetsNothing(): void {
+		$now          = 1_790_000_000;
+		$this->logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$this->logger->expects(self::never())->method('warning');
+
+		self::assertSame(0, $this->service(['scheduledDate' => 'not a date at all #'])->run(now: $now));
+		self::assertSame([], $this->received());
+		self::assertSame([], $this->saved);
+	}//end testAnUnreadableStartGetsNothing()
 
 	/**
 	 * The job is registered and runs the service hourly.

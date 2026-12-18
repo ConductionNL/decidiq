@@ -181,21 +181,16 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 - WHEN the user opens `GeheimhoudingDetail`
 - THEN the timeline shows the imposed stage populated and the bekrachtiging + dissolution stages as pending
 
-@e2e exclude the underlying `buildConfidentialityStages` computation is covered by tests/vitest/registerDetailWidgets.spec.js::"an imposed-only record shows the imposed stage populated and the other two pending"; tests/e2e/spec-coverage/register-detail-widgets.spec.ts's GeheimhoudingDetail test exercises the imposed stage populated, not this exact three-stage pending pattern in one page load — the Vue rendering of the pending-vs-populated distinction has no direct e2e assertion.
 
 #### Scenario: Ratified record links to its ratification decision
 - GIVEN a `geheimhouding` with `ratificationDate` and `ratificationDecision` set
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage shows the ratification date and a link to the ratification Decision
 
-@e2e exclude the underlying stage-computation (ratification stage `populated: true` once `ratificationDate`/`ratificationDecision` are set) is covered by tests/vitest/registerDetailWidgets.spec.js::"never flags overdue once the record has moved past imposed..."; no e2e test seeds a ratified geheimhouding and asserts the timeline renders a working link to the ratification Decision — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
-
 #### Scenario: Overdue bekrachtiging is visually distinguished
 - GIVEN a `geheimhouding` with `lifecycle: "imposed"` and `ratificationDeadline` in the past
 - WHEN the user views the timeline
 - THEN the bekrachtiging stage renders an overdue indicator distinct from a not-yet-due pending stage
-
-@e2e exclude the underlying overdue-flagging logic is covered by tests/vitest/registerDetailWidgets.spec.js::"flags the ratification stage overdue when the deadline has passed and lifecycle is still imposed" / "does not flag overdue when the deadline is still in the future"; no e2e test seeds an overdue geheimhouding and asserts the visual indicator renders — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 ### Requirement: REQ-EMB-011 Confidentiality ground resolves with legacy citation on GeheimhoudingDetail
 
@@ -212,7 +207,6 @@ The `GeheimhoudingDetail` page MUST render a `confidentiality-status-timeline` w
 
 `GeheimhoudingDetail` MUST resolve whichever of `targetDocument`, `targetAgendaItem`, or `targetDecision` is set on the record to a link to that object's own detail page, labelled with its object type, rather than showing a bare UUID.
 
-@e2e exclude no current e2e or unit test asserts the polymorphic target-reference resolution (`targetDocument`/`targetAgendaItem`/`targetDecision`) on GeheimhoudingDetail; the shared `resolveObjectLabel` mechanism this widget likely reuses is generically covered by tests/vitest/registerDetailWidgets.spec.js, but not this requirement's specific type-labelled-link behaviour — genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Document-targeted geheimhouding links to the document
 - GIVEN a `geheimhouding` with `targetDocument` set and the other two target fields empty

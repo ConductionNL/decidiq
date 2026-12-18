@@ -69,6 +69,7 @@ class GovernanceBodyRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof GovernanceBodyRequestedEvent === false) {
 			return;

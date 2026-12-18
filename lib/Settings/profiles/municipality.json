@@ -3663,6 +3663,7 @@
 						"name": "Beslissing op bezwaar",
 						"description": "A decision on an objection against a decision of this organisation, walked through the bezwaar route with the advice of the independent objection advisory committee (Awb 7:13).",
 						"decisionType": "bezwaar-decision",
+						"kind": "decision",
 						"context": "operations",
 						"builtIn": true,
 						"termPeriod": "P12W",

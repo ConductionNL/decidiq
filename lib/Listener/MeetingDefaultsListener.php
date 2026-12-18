@@ -44,9 +44,10 @@ use Throwable;
  * `defaultQuorum` or else the body's `quorum`, an `endDate` of
  * `scheduledDate` plus the type's `defaultDurationMinutes`, and the type's
  * `initialLifecycle`. OpenRegister applies schema defaults before this hook
- * runs, so `lifecycle` arrives as `draft` and `isPublic` as `false`: a type's
- * initial stage replaces `draft`, and a type's `isPublic` applies only when
- * the meeting carries no value at all. The fill goes back through
+ * runs, so `lifecycle` arrives as `draft`: a type's initial stage replaces
+ * `draft`. `isPublic` has no schema default, so a meeting entered without one
+ * takes the type's `isPublic`, else `true` when its governance body's
+ * `publishingPolicy` is `public`; still absent reads as staff-only. The fill goes back through
  * setModifiedData(), which OpenRegister merges before the insert.
  *
  * Fails soft: a lookup error leaves the meeting as entered.
@@ -80,6 +81,7 @@ class MeetingDefaultsListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/meeting-management/spec.md#requirement-req-mrb-001-a-new-meeting-takes-its-type-and-body-defaults
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;
@@ -91,12 +93,13 @@ class MeetingDefaultsListener implements IEventListener {
 				return;
 			}
 
-			$type = $this->load(id: $this->referenceId(value: ($meeting['type'] ?? null)), schema: 'meeting-type');
-			if ($type === null) {
-				return;
+			$type  = $this->load(id: $this->referenceId(value: ($meeting['type'] ?? null)), schema: 'meeting-type');
+			$patch = [];
+			if ($type !== null) {
+				$patch = $this->defaultsFor(meeting: $meeting, type: $type);
 			}
 
-			$patch = $this->defaultsFor(meeting: $meeting, type: $type);
+			$patch = array_merge($patch, $this->bodyPublishingDefault(meeting: array_merge($meeting, $patch)));
 			if ($patch !== []) {
 				$event->setModifiedData(array_merge($event->getModifiedData(), $patch));
 			}
@@ -192,6 +195,31 @@ class MeetingDefaultsListener implements IEventListener {
 		return $patch;
 
 	}//end stageDefaults()
+
+	/**
+	 * A meeting entered without a public flag, by a type that set none,
+	 * follows its governance body's publishingPolicy: 'public' makes it
+	 * public; anything else leaves it staff-only. An entered value wins.
+	 *
+	 * @param array<string, mixed> $meeting The meeting with the type defaults applied
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/p3-citizen-participation/spec.md#requirement-meeting-public-visibility-flag
+	 */
+	private function bodyPublishingDefault(array $meeting): array {
+		if (($meeting['isPublic'] ?? null) !== null) {
+			return [];
+		}
+
+		$body = $this->load(id: $this->referenceId(value: ($meeting['governanceBody'] ?? null)), schema: 'governance-body');
+		if (($body['publishingPolicy'] ?? null) !== 'public') {
+			return [];
+		}
+
+		return ['isPublic' => true];
+
+	}//end bodyPublishingDefault()
 
 	/**
 	 * The end of the meeting: its start plus the type's planned length, when

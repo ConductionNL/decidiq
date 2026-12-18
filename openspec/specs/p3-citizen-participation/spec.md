@@ -8,57 +8,57 @@ status: done
 Opens governance processes to the public by letting citizens browse and cast votes on motions, join citizen panels, submit and vote on participatory budget proposals, and respond to public consultations and deliberation threads. The capability also provides a transparency portal with public decision search, meeting calendars, ORI and open-data exports, offline participation via QR-coded PDF forms, and GDPR-compliant citizen notification management, while enforcing governance-body isolation and excluding personally identifiable information from public responses.
 ## Requirements
 ### Requirement: Public active vote browsing
-The system SHALL expose an unauthenticated endpoint `GET /api/citizens/motions/{motionId}/votes/active` that returns motions where `citizenVotingAllowed = true` and the associated VotingRound is open. The response SHALL include the motion title, voting method (`citizenVotingMethod`), deadline, and current participation count. Staff-only motions (where `citizenVotingAllowed = false`) SHALL NOT appear.
+Residents SHALL find the motions they can advise on through decidiq's portal contribution, which lists published motions whose advisory vote is open (`citizenVotingAllowed: true` and `citizenVotingStatus: "open"`, REQ-CAV-001 in citizen-participation), with the motion title, voting method (`citizenVotingMethod`) and the motion's state. The list is read through OpenRegister as the signed-in resident; decidiq SHALL NOT serve an app-local `/api/citizens/...` read endpoint for it (citizen-participation: "the only anonymous read path is OR/OpenCatalogi's publication surface"). Staff-only motions (`citizenVotingAllowed: false`) SHALL NOT appear.
 
 #### Scenario: Anonymous citizen views active votes
-- **WHEN** an unauthenticated HTTP GET is sent to `/api/citizens/motions/{motionId}/votes/active`
-- **THEN** the response is HTTP 200 with a JSON array of active citizen vote opportunities for motions with `citizenVotingAllowed: true`
+- **WHEN** a resident opens the portal's list of motions open for advice
+- **THEN** it lists the published motions with `citizenVotingAllowed: true` whose advisory vote is open
 
 #### Scenario: Closed vote excluded from active list
-- **WHEN** a motion's VotingRound `closedAt` timestamp is in the past
-- **THEN** that motion is NOT returned by the active votes endpoint
+- **WHEN** the griffie has closed a motion's advisory vote (`citizenVotingStatus: "closed"`)
+- **THEN** that motion is NOT offered for advice any more
 
 #### Scenario: Staff-only motion excluded
 - **WHEN** a motion has `citizenVotingAllowed: false`
-- **THEN** it is NOT returned by the active votes endpoint regardless of authentication state
+- **THEN** it is NOT offered for advice, whoever asks
 
 ---
 
 ### Requirement: Authenticated citizen vote casting
-The system SHALL allow an authenticated citizen to cast a `CitizenVote` (`schema:VoteAction`) via `POST /api/citizens/motions/{motionId}/votes`. The endpoint SHALL require Nextcloud authentication via `IUserSession`. One vote per citizen per motion SHALL be enforced (duplicate detection via `voterId` + `motionId`). The endpoint SHALL validate that `citizenVotingAllowed = true` on the motion and that the voting deadline has not passed.
+The system SHALL let a signed-in resident cast a `CitizenVote` (`schema:VoteAction`) on a motion as an OpenRegister object (the portal's Give your advice on this motion action, REQ-CAV-002). Before the row is persisted decidiq SHALL refuse it, whatever path it arrives by (`PortalCreateOpenParentGuardListener` and `MotionAdviceGuard`), when the motion's advisory vote is not open, when the value is not `voor`, `tegen` or `onthoud`, or when the same resident already advised on that motion. The voter is the session's account, never a value the request claims. There is no app-local `/api/citizens/motions/{motionId}/votes` route.
 
 #### Scenario: Citizen successfully casts a vote
-- **WHEN** an authenticated citizen POSTs `{ "voteValue": "voor" }` to `/api/citizens/motions/{motionId}/votes`
-- **THEN** HTTP 201 is returned and a CitizenVote object is created in OpenRegister with `castAt` set to current UTC timestamp
+- **WHEN** a signed-in resident creates a citizen vote `{ "voteValue": "voor" }` on a motion whose advisory vote is open
+- **THEN** the CitizenVote object is stored with the resident as voter
 
 #### Scenario: Duplicate vote rejected
-- **WHEN** an authenticated citizen attempts to cast a second vote on the same motion
-- **THEN** HTTP 409 is returned with a static error message (no internal exception details exposed)
+- **WHEN** the same resident tries to cast a second vote on the same motion
+- **THEN** the vote is refused with "You have already given your advice on this motion" and nothing is stored
 
 #### Scenario: Vote rejected after deadline
-- **WHEN** the voting deadline (`VotingRound.closedAt`) has passed
-- **THEN** HTTP 400 is returned with a static message indicating voting is closed
+- **WHEN** a vote reaches OpenRegister for a motion whose advisory vote is not open (closed, or never opened)
+- **THEN** it is refused and nothing is stored
 
 #### Scenario: Unauthenticated vote attempt rejected
-- **WHEN** a vote POST is sent without a valid Nextcloud session
-- **THEN** HTTP 401 is returned
+- **WHEN** a vote is sent without a signed-in Nextcloud session
+- **THEN** it is refused (OpenRegister grants anonymous callers no `create` on CitizenVote)
 
 ---
 
 ### Requirement: Voting results with staff and citizen separation
-The system SHALL expose `GET /api/citizens/motions/{motionId}/votes/results` returning vote totals split into three views: `staffVotes` (from VotingRound), `citizenVotes` (from CitizenVote objects), and `combined`. The endpoint SHALL be accessible without authentication once the VotingRound has a result. Individual voter identities SHALL NOT be included in the public response.
+When the griffie closes a motion's advisory vote, decidiq SHALL count the citizen votes on that motion and store the counts on the motion (`citizenAdviceFor`, `citizenAdviceAgainst`, `citizenAdviceAbstain`; `CitizenAdviceService::close`). The statutory VotingRound tally SHALL never count citizen votes; the motion page SHALL show the citizen counts apart from the council's voting round (REQ-CAV-003). Residents read the counts through the portal after closing. Individual voter identities SHALL NOT be part of any result. There is no app-local `/api/citizens/motions/{motionId}/votes/results` route.
 
 #### Scenario: Results returned after voting closes
-- **WHEN** an unauthenticated GET is made to `/api/citizens/motions/{motionId}/votes/results` after the VotingRound closes
-- **THEN** HTTP 200 is returned with `staffVotes`, `citizenVotes`, and `combined` objects each containing `votesFor`, `votesAgainst`, and `votesAbstain` counts
+- **WHEN** the advisory vote on a motion is closed
+- **THEN** the motion carries the voor, tegen and onthoud counts of the citizen votes, separate from the VotingRound's own `votesFor`, `votesAgainst` and `votesAbstain`
 
 #### Scenario: Voter identity excluded from results
-- **WHEN** the results endpoint is called
-- **THEN** the response contains no `voterId` or personally identifiable fields
+- **WHEN** the counts are read from the motion
+- **THEN** they are three numbers; no `voterId` or other personal field is part of them
 
 #### Scenario: Results unavailable before voting closes
-- **WHEN** the VotingRound is still open
-- **THEN** HTTP 200 is returned with null counts and a `status: "open"` indicator (or per governance-body policy: show running totals if configured)
+- **WHEN** the advisory vote is still open
+- **THEN** the motion carries no citizen counts yet
 
 ---
 
@@ -145,58 +145,58 @@ The system SHALL expose `GET /api/citizens/panels/{panelId}/members` returning a
 <!-- ============================================================ -->
 
 ### Requirement: Public budget and proposal browsing
-The system SHALL expose `GET /api/citizens/budgets` listing all `ParticipatoryBudget` objects and `GET /api/citizens/budgets/{budgetId}/proposals` listing all `BudgetProposal` objects for a budget. Both endpoints SHALL be accessible without authentication and SHALL include lifecycle status information.
+`ParticipatoryBudget` and `BudgetProposal` objects SHALL be readable by the public through OpenRegister's object API once staff published them: the schemas' public-group `authorization.read` rule matches `publicationDate <= $now` (citizen-participation, "Result publication via OpenCatalogi and the RBAC published-predicate"). The public read SHALL include the lifecycle status. decidiq SHALL NOT serve app-local `/api/citizens/budgets[...]` read endpoints.
 
 #### Scenario: Anonymous citizen views open budgets
-- **WHEN** an unauthenticated GET is sent to `/api/citizens/budgets`
-- **THEN** HTTP 200 is returned with an array of participatory budgets including `name`, `totalAmount`, `currency`, `submissionDeadline`, `votingDeadline`, `status`
+- **WHEN** an unauthenticated caller lists `participatory-budget` objects through the OpenRegister object API
+- **THEN** HTTP 200 is returned and each published round includes `name`, `totalAmount`, `currency`, `submissionDeadline`, `votingDeadline`, `status`
 
 #### Scenario: Proposals listed per budget
-- **WHEN** an unauthenticated GET is sent to `/api/citizens/budgets/{budgetId}/proposals`
-- **THEN** HTTP 200 is returned with an array of proposals including `title`, `description`, `requestedAmount`, `category`, `status`, `votesFor`, `votesAgainst`
+- **WHEN** an unauthenticated caller lists the published `budget-proposal` objects of a round through the OpenRegister object API
+- **THEN** HTTP 200 is returned with proposals including `title`, `description`, `requestedAmount`, `category`, `status`, `votesFor`, `votesAgainst`
 
 ---
 
 ### Requirement: Budget proposal submission
-The system SHALL allow authenticated citizens to submit `BudgetProposal` objects via `POST /api/citizens/budgets/{budgetId}/proposals` during the submission phase (`ParticipatoryBudget.status = "submission"` and `submissionDeadline` not passed). The system SHALL validate that `requestedAmount` does not exceed `totalAmount`.
+The system SHALL allow authenticated citizens to submit `BudgetProposal` objects via `POST /api/participation/budgets/{budgetId}/proposals` during the submission phase (`ParticipatoryBudget.status = "submission"` and `submissionDeadline` not passed). The submitter SHALL be the session's account. The system SHALL validate that `requestedAmount` does not exceed `totalAmount`.
 
 #### Scenario: Citizen submits a valid proposal
-- **WHEN** an authenticated citizen POSTs a valid proposal to `/api/citizens/budgets/{budgetId}/proposals`
-- **THEN** HTTP 201 is returned and a BudgetProposal object is created with `status: "submitted"`
+- **WHEN** an authenticated citizen POSTs a valid proposal to `/api/participation/budgets/{budgetId}/proposals`
+- **THEN** HTTP 201 is returned and a BudgetProposal object is created with `status: "submitted"` and the citizen as `submitter`
 
 #### Scenario: Submission rejected after deadline
 - **WHEN** `submissionDeadline` has passed or `ParticipatoryBudget.status != "submission"`
-- **THEN** HTTP 400 is returned with a static message indicating the submission window is closed
+- **THEN** HTTP 400 is returned with the static message "This budget round is not open for proposal submission" and nothing is created
 
 #### Scenario: Oversized proposal rejected
 - **WHEN** `requestedAmount` exceeds `ParticipatoryBudget.totalAmount`
-- **THEN** HTTP 422 is returned with a validation error on the `requestedAmount` field
+- **THEN** HTTP 422 is returned with a validation error naming `requestedAmount`
 
 ---
 
 ### Requirement: Budget proposal voting
-The system SHALL allow authenticated citizens to vote on budget proposals via `POST /api/citizens/budgets/{budgetId}/proposals/{proposalId}/vote` during the voting phase (`ParticipatoryBudget.status = "voting"` and `votingDeadline` not passed). Each citizen MAY vote on multiple proposals within a single budget.
+The system SHALL allow authenticated citizens to vote on a validated budget proposal via `POST /api/participation/proposals/{proposalId}/vote` during the voting phase (`ParticipatoryBudget.status = "voting"` and `votingDeadline` not passed). Each citizen MAY vote on multiple proposals within a single budget. Staff validate proposals via `POST /api/participation/proposals/{proposalId}/validate` and move the round via `POST /api/participation/budgets/{budgetId}/transition`.
 
 #### Scenario: Citizen votes on a proposal
-- **WHEN** an authenticated citizen POSTs `{ "vote": "voor" }` within the voting phase
-- **THEN** HTTP 201 is returned and `BudgetProposal.votesFor` is incremented atomically
+- **WHEN** an authenticated citizen POSTs `{ "value": "voor" }` within the voting phase
+- **THEN** HTTP 201 is returned and `BudgetProposal.votesFor` is incremented
 
 #### Scenario: Vote rejected outside voting phase
 - **WHEN** the budget `status` is not `"voting"` or `votingDeadline` has passed
-- **THEN** HTTP 400 is returned
+- **THEN** HTTP 400 is returned with "Voting is closed for this budget round" and the tally is unchanged
 
 ---
 
 ### Requirement: Budget results visualization
-The system SHALL expose `GET /api/citizens/budgets/{budgetId}/results` once `resultsPublished = true`. The response SHALL include proposal rankings, allocated amounts (top-ranked proposals within total budget), and total participation count.
+When staff publish a closed round's results (`POST /api/participation/budgets/{budgetId}/publish`, `resultsPublished = true`), the system SHALL write a result summary with the proposal rankings, allocated amounts (top-ranked proposals funded greedily within `totalAmount`) and the total participation count, and set its `publicationDate`, so the public reads it through OpenRegister's published-predicate surface. There is no app-local `/api/citizens/budgets/{budgetId}/results` route.
 
 #### Scenario: Results available after publication
-- **WHEN** `ParticipatoryBudget.resultsPublished = true` and a GET is made to the results endpoint
-- **THEN** HTTP 200 is returned with ranked proposals, each including `allocatedAmount` and final `status: "funded"` or `status: "not-funded"`
+- **WHEN** `ParticipatoryBudget.resultsPublished = true` and the public reads the round's result summary through OpenRegister
+- **THEN** it holds the ranked proposals, each with `allocatedAmount` and whether it is funded
 
 #### Scenario: Results withheld before publication
 - **WHEN** `resultsPublished = false`
-- **THEN** HTTP 403 is returned with a message indicating results are not yet published
+- **THEN** no published result summary exists, so the public reads none
 
 ---
 
@@ -208,28 +208,28 @@ The system SHALL expose `GET /api/citizens/budgets/{budgetId}/results` once `res
 <!-- ============================================================ -->
 
 ### Requirement: Public consultation browsing
-The system SHALL expose `GET /api/citizens/consultations` returning all `PublicConsultation` objects with `status: "open"` or `status: "closed"`. Each consultation SHALL include `title`, `description`, `submissionDeadline`, `status`, and `submissionCount`. No authentication required.
+Published `PublicConsultation` objects SHALL be readable by the public through OpenRegister's object API (public-group read rule on `publicationDate <= $now`), each with `title`, `description`, `submissionDeadline`, `status` and `submissionCount`. decidiq SHALL NOT serve an app-local `/api/citizens/consultations` endpoint.
 
 #### Scenario: Active consultations listed
-- **WHEN** an unauthenticated GET is sent to `/api/citizens/consultations`
-- **THEN** HTTP 200 is returned with open and recently-closed consultations sorted by `submissionDeadline` descending
+- **WHEN** an unauthenticated caller lists `public-consultation` objects through the OpenRegister object API, sorted by `submissionDeadline` descending
+- **THEN** HTTP 200 is returned with the published open and recently-closed consultations
 
 ---
 
 ### Requirement: Consultation feedback submission
-The system SHALL allow citizens to submit feedback on an open consultation via `POST /api/citizens/consultations/{consultationId}/feedback`. Submission SHALL be optionally authenticated (anonymous submissions allowed when `feedbackRequired: false`). After the `submissionDeadline`, the endpoint SHALL reject new submissions.
+The system SHALL allow citizens to submit feedback (a `ConsultationReaction`) on an open consultation via `POST /api/participation/consultations/{consultationId}/reactions` (signed in) or, when the consultation allows anonymous reactions, `POST /api/participation/public/consultations/{consultationId}/reactions` (rate-limited). After the `submissionDeadline` the system SHALL reject new submissions. Feedback becomes public only when staff approved it and published it (`POST /api/participation/reactions/{reactionId}/approve` and `.../publish`); the public reads it through OpenRegister's object API.
 
 #### Scenario: Anonymous feedback submitted before deadline
-- **WHEN** an unauthenticated POST with feedback content is sent before `submissionDeadline`
-- **THEN** HTTP 201 is returned and `PublicConsultation.submissionCount` is incremented
+- **WHEN** an unauthenticated POST with feedback content is sent to the public reaction intake of a consultation that allows anonymous reactions, before `submissionDeadline`
+- **THEN** HTTP 201 is returned and the reaction enters the moderation queue
 
 #### Scenario: Feedback submission rejected after deadline
 - **WHEN** the `submissionDeadline` has passed
-- **THEN** HTTP 400 is returned with a static deadline-passed message
+- **THEN** HTTP 400 is returned with the static message "This consultation is not open for submissions" and nothing is created
 
 #### Scenario: Published feedback visible after deadline
-- **WHEN** staff publishes consultation feedback and a GET is made to `/api/citizens/consultations/{consultationId}/feedback`
-- **THEN** HTTP 200 is returned with an array of published feedback items
+- **WHEN** staff approved and published one reaction and approved but did not publish another, and the public lists the consultation's `consultation-reaction` objects through the OpenRegister object API
+- **THEN** HTTP 200 is returned with the published reaction and without the unpublished one
 
 ---
 
@@ -468,7 +468,7 @@ The system SHALL include a one-click unsubscribe link in all email notifications
 ### Requirement: Meeting public visibility flag
 The `Meeting` entity (stored as CalDAV VEVENT per ADR-002) SHALL support an `isPublic` boolean property stored as `X-DECIDESK-PUBLIC` X-property. When `isPublic: true`, the meeting's agenda (if published), minutes (if published), and recording URL (if available) SHALL be visible in the public transparency portal without authentication. When `isPublic: false` (default), the meeting remains staff-only. Governance bodies MAY configure a default publication policy.
 
-The `Meeting` schema definition in `decidesk_register.json` SHALL be updated to include `isPublic` as an optional boolean field with `default: false`. The CalDAV wrapper object in OpenRegister SHALL store `isPublic` for relational query purposes.
+The `Meeting` schema definition in `decidesk_register.json` SHALL include `isPublic` as an optional boolean field without a schema default, so that a meeting created without a value can take its governance body's policy; an absent value reads as `false` everywhere. The `GovernanceBody` schema SHALL include an optional `publishingPolicy` (`public` | `staff`). The CalDAV wrapper object in OpenRegister SHALL store `isPublic` for relational query purposes.
 
 #### Scenario: Public meeting appears in citizen calendar
 - **WHEN** a meeting has `isPublic: true` and its `scheduledDate` is in the future
@@ -486,6 +486,10 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL be updated to 
 - **WHEN** a governance body configures `publishingPolicy: "public"` in GovernanceBody settings
 - **THEN** new meetings created for that body default to `isPublic: true`
 
+#### Scenario: An entered public flag wins over the body's policy
+- **WHEN** staff create a meeting for a body with `publishingPolicy: "public"` and enter `isPublic: false`
+- **THEN** the meeting is saved with `isPublic: false`
+
 ---
 
 <!-- ============================================================ -->
@@ -497,13 +501,13 @@ The `Meeting` schema definition in `decidesk_register.json` SHALL be updated to 
 <!-- ============================================================ -->
 
 ### Requirement: Citizen voting configuration on motions
-The `Motion` entity SHALL support two new optional fields: `citizenVotingAllowed` (boolean, default `false`) and `citizenVotingMethod` (string enum: `simple` | `weighted` | `ranked`, optional; only meaningful when `citizenVotingAllowed: true`). When `citizenVotingAllowed: true`, the motion is eligible for citizen participation via `/api/citizens/motions/{motionId}/votes`. The voting results page SHALL display separate tabs for staff votes (from VotingRound) and citizen votes (from CitizenVote objects).
+The `Motion` entity SHALL support two new optional fields: `citizenVotingAllowed` (boolean, default `false`) and `citizenVotingMethod` (string enum: `simple` | `weighted` | `ranked`, optional; only meaningful when `citizenVotingAllowed: true`). When `citizenVotingAllowed: true`, the motion is eligible for an advisory vote by residents, which the griffie opens and closes (REQ-CAV-001 in citizen-participation) and residents cast as CitizenVote objects ("Authenticated citizen vote casting" above). The voting results page SHALL display separate tabs for staff votes (from VotingRound) and citizen votes (from CitizenVote objects).
 
 The `Motion` schema definition in `decidesk_register.json` SHALL be updated to include both fields. Existing motions without these fields SHALL default to `citizenVotingAllowed: false`.
 
 #### Scenario: Motion enabled for citizen voting
 - **WHEN** staff sets `citizenVotingAllowed: true` and `citizenVotingMethod: "simple"` on a motion
-- **THEN** the motion appears in `GET /api/citizens/motions/{motionId}/votes/active` and citizens can cast CitizenVote objects
+- **THEN** the griffie can open its advisory vote, after which it is offered to residents for advice and they can cast CitizenVote objects
 
 #### Scenario: Existing motions unaffected by upgrade
 - **WHEN** Decidiq is upgraded and existing Motion objects have no `citizenVotingAllowed` field
@@ -587,8 +591,10 @@ The "Moderation queue" leaf is retained (see the hub-wide moderation requirement
 #### Scenario: One engagement entry in the menu
 - GIVEN the app navigation
 - WHEN it renders
-- THEN there is a single "Consultations" entry, the separate "Participation" and "Participatory
-  budgets" top-level leaves are gone, and "Moderation queue" remains as its own top-level leaf.
+- THEN there is a single "Consultations" entry (id `Consultations`, labelled "Public consultations";
+  the menu layout nests it under Decisions), the separate "Participation" and "Participatory
+  budgets" leaves are gone, and "Moderation queue" remains as its own leaf (the menu layout parks it
+  in the settings foldout).
 
 #### Scenario: Type tabs live in the action bar
 - GIVEN the Consultations index

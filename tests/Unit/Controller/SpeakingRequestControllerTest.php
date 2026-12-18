@@ -249,4 +249,17 @@ final class SpeakingRequestControllerTest extends TestCase {
 		self::assertSame(['lifecycle' => 'spoke'], $this->controller()->outcome('r1')->getData());
 		self::assertSame(403, $this->controller()->outcome('r2')->getStatus());
 	}//end testAnOutcomeIsGuardedOnTheRequestsMeeting()
+
+	/**
+	 * A referral to an agenda item passes the item on.
+	 *
+	 * @return void
+	 */
+	public function testAReferralToAnAgendaItemPassesTheItem(): void {
+		$this->service->method('meetingOf')->willReturn('m1');
+		$this->params = ['meeting' => 'm2', 'agendaItem' => 'item-7'];
+		$this->service->expects($this->once())->method('refer')->with('r1', 'm2', 'item-7')->willReturn(['meeting' => 'm2', 'agendaItem' => 'item-7']);
+
+		self::assertSame(['meeting' => 'm2', 'agendaItem' => 'item-7'], $this->controller()->refer('r1')->getData());
+	}//end testAReferralToAnAgendaItemPassesTheItem()
 }//end class

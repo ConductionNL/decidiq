@@ -104,6 +104,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
+	#[\Override]
 	public function requireReadablePerson(string $personId): void {
 		if ($this->findPerson(personId: $personId) === null) {
 			throw new DoesNotExistException($this->translate(text: 'Person not found.'));
@@ -119,6 +120,7 @@ class VotingRecordService implements VotingRecordServiceInterface {
 	 *
 	 * @spec openspec/specs/person-and-membership/spec.md#requirement-req-mpr-004-the-profile-shows-the-members-voting-record
 	 */
+	#[\Override]
 	public function forPerson(string $personId): array {
 		$person = $this->context->object(schema: 'person', id: $personId);
 		if ($person === null) {

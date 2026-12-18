@@ -115,4 +115,25 @@ class FlowRun {
 	public function getContext(): ?array {
 		return $this->context;
 	}
+
+	/**
+	 * @var string|null The flow the run runs.
+	 */
+	private ?string $flowId = null;
+
+	/**
+	 * @param string|null $flowId The flow the run runs.
+	 *
+	 * @return void
+	 */
+	public function setFlowId(?string $flowId): void {
+		$this->flowId = $flowId;
+	}
+
+	/**
+	 * @return string|null The flow the run runs.
+	 */
+	public function getFlowId(): ?string {
+		return $this->flowId;
+	}
 }//end class

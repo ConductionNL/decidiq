@@ -118,6 +118,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function generateDraft(string $minutesId): string {
 		// The reader applies OpenRegister's ACL: a caller without read access gets null.
 		$minutes = $this->reader->find(minutesId: $minutesId);
@@ -283,7 +284,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * Validates that the requested transition follows the allowed sequence
 	 * (draft → review → approved → signed → published). Populates server-side
-	 * fields: approvedAt for the "approved" transition and signedBy (with the
+	 * fields: approvedAt and the next version for the "approved" transition and signedBy (with the
 	 * authenticated user's display name) for the "approved" and "signed" transitions.
 	 *
 	 * @param string $minutesId UUID of the Minutes object
@@ -297,6 +298,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions/tasks.md#task-1
 	 */
+	#[\Override]
 	public function transition(string $minutesId, string $newLifecycle, string $displayName): array {
 		$objectService = $this->getObjectService();
 
@@ -321,6 +323,8 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 
 		if ($newLifecycle === 'approved') {
 			$updated['approvedAt'] = (new DateTimeImmutable())->format(DateTimeImmutable::ATOM);
+			// Approval fixes a new revision of the minutes (REQ-ML-004).
+			$updated['version'] = (int)($minutes['version'] ?? 1) + 1;
 		}
 
 		if (in_array($newLifecycle, ['approved', 'signed'], true) === true) {
@@ -403,6 +407,7 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
+	#[\Override]
 	public function reject(string $minutesId, string $comment, string $userId): array {
 		if (trim($comment) === '') {
 			throw new InvalidArgumentException('A rejection comment is required.', 422);
@@ -528,10 +533,10 @@ class MinutesGenerationService implements MinutesGenerationServiceInterface {
 	private static function pageObjects(iterable $entities): array {
 		$page = [];
 		foreach ($entities as $entity) {
-			if (method_exists($entity, 'getObject') === true) {
-				$page[] = $entity->getObject();
-			} elseif (is_array($entity) === true) {
+			if (is_array($entity) === true) {
 				$page[] = $entity;
+			} elseif (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+				$page[] = $entity->getObject();
 			}
 		}
 

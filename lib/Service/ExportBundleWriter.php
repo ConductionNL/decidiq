@@ -312,6 +312,7 @@ class ExportBundleWriter implements ExportBundleWriterInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function removePages(string $uid, array $pages): void {
 		if ($pages === []) {
 			return;

@@ -50,7 +50,7 @@ class AddDecisionTypesSinceSeed implements IRepairStep {
 	 *
 	 * @var list<string>
 	 */
-	public const TYPES = ['zgw-besluit'];
+	public const TYPES = ['zgw-besluit', 'contract-termination'];
 
 	/**
 	 * Prefix of the app-config key that records a type was added once.

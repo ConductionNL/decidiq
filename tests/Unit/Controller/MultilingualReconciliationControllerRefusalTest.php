@@ -25,7 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Controller;
 use OCA\Decidiq\Controller\GovernanceControllerTrait;
 use OCA\Decidiq\Controller\MultilingualReconciliationController;
 use OCA\Decidiq\Controller\RequiresOrAdmin;
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -54,9 +54,9 @@ final class MultilingualReconciliationControllerRefusalTest extends TestCase {
 	/**
 	 * Mock reconciler.
 	 *
-	 * @var MultilingualReconciliationServiceInterface&MockObject
+	 * @var MultilingualReconcilerInterface&MockObject
 	 */
-	private MultilingualReconciliationServiceInterface&MockObject $reconciler;
+	private MultilingualReconcilerInterface&MockObject $reconciler;
 
 	/**
 	 * Mock group manager.
@@ -74,7 +74,7 @@ final class MultilingualReconciliationControllerRefusalTest extends TestCase {
 		parent::setUp();
 
 		$this->request      = $this->createMock(IRequest::class);
-		$this->reconciler   = $this->createMock(MultilingualReconciliationServiceInterface::class);
+		$this->reconciler   = $this->createMock(MultilingualReconcilerInterface::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
 	}//end setUp()

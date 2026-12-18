@@ -136,6 +136,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
+	#[\Override]
 	public function send(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
@@ -191,6 +192,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
+	#[\Override]
 	public function collect(string $subjectType, string $subjectId): array {
 		$schema = self::schemaFor(subjectType: $subjectType);
 		if ($schema === null) {
@@ -301,6 +303,7 @@ class SigningRoundService implements SigningRoundServiceInterface {
 	 *
 	 * @spec openspec/specs/p2-minutes-and-decisions-core-t3/spec.md#requirement-req-ses-001-send-for-signature-in-a-chosen-order-and-store-the-signed-copy
 	 */
+	#[\Override]
 	public function collectAllSent(): int {
 		$stored = 0;
 		foreach (self::SUBJECTS as $subjectType => $schema) {

@@ -7,8 +7,8 @@
       "TermijnRegeling": {
         "slug": "termijn-regeling",
         "icon": "CalendarClockOutline",
-        "version": "0.1.0",
-        "title": "TermijnRegeling",
+        "version": "0.1.1",
+        "title": "Term rules",
         "description": "A term rule per body-role: term length (termijnDuurMaanden) and an optional maximum number of consecutive terms (maxAansluitendeTermijnen), from which term numbers and end-of-term dates are DERIVED per Membership (never written onto Membership, design D2). At most one regeling is effective per body-role combination, and a role-specific regeling overrides the body-wide one; this uniqueness/override rule is NOT expressible in the schema (no unique-constraint dialect) and is enforced at save time by the imperative layer. An empty role means the rule applies to all roles in the body.",
         "type": "object",
         "x-schema-org": "schema:CreativeWork",
@@ -72,8 +72,8 @@
       "RoosterVanAftreden": {
         "slug": "rooster-van-aftreden",
         "icon": "CalendarMonthOutline",
-        "version": "0.1.0",
-        "title": "RoosterVanAftreden",
+        "version": "0.1.1",
+        "title": "Retirement schedule",
         "description": "One live rooster van aftreden (retirement schedule) object per governance body: a regeneratable projection (design D3), never hand-maintained truth. Carries generation metadata (gegenereerdOp/gegenereerdDoor) and the publication predicate for the rooster as a whole; the ordered term entries live as first-class RoosterRegel objects referencing this rooster. Publication is predicate-on-live-object (design D4) justified against public-publication's derived-payload rule because the rooster is ALREADY an allow-list projection (name, role, term number, term dates, herbenoembaar: never contact details, NC UIDs, addresses, or vote data). Setting publicationDate grants the public group read while publicationDate <= $now; clearing it withdraws.",
         "type": "object",
         "x-schema-org": "schema:ItemList",
@@ -143,8 +143,8 @@
       "RoosterRegel": {
         "slug": "rooster-regel",
         "icon": "CalendarClock",
-        "version": "0.1.0",
-        "title": "RoosterRegel",
+        "version": "0.1.1",
+        "title": "Retirement schedule entry",
         "description": "One first-class term entry (design D3) per active Membership under an effective TermijnRegeling, materialized on generation of its RoosterVanAftreden. Carries derived term data (termijnNummer, eindeTermijnDatum, herbenoembaar) computed by RoosterService:deriveTerm from Membership startDate/endDate history and the effective regeling (design D2), the derived values are materialized here, visible/auditable/regeneratable, never written onto the Membership schema. First-class (not an array on the rooster) so eindeTermijnDatum can drive declarative scheduled herbenoemingsrappels (x-openregister-notifications) and the expiring-terms KPI (widget aggregation over objects). persoonNaam is an allow-list projection field (no contact details / NC UIDs / vote data), so a published rooster exposes only name/role/term data.",
         "type": "object",
         "x-schema-org": "schema:ListItem",

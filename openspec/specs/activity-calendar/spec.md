@@ -52,7 +52,6 @@ page of all meetings.
 - GIVEN 600 meetings over three years, 12 of them in April
 - WHEN the clerk opens April
 - THEN all 12 are on the grid and the request asked for April only
-- @e2e exclude request shape; covered by a vitest on the load parameters
 
 ### Requirement: REQ-ACAL-004 Staff publish a public meeting to the residents' calendar
 
@@ -120,4 +119,3 @@ The `publicCalendar` collection SHALL declare `valueLabels` for `meetingType` an
 - GIVEN the same meeting
 - WHEN a reader without a Dutch catalogue opens the calendar
 - THEN the column reads "Regular meeting"
-- @e2e exclude covered by the same PHPUnit test

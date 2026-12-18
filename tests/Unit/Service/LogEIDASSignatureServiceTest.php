@@ -158,4 +158,17 @@ class LogEIDASSignatureServiceTest extends TestCase {
 
 	}//end testValidateCertReturnsUnconfigured()
 
+	/**
+	 * Without a signing service nothing is ever signed: the result stays pending.
+	 *
+	 * @return void
+	 */
+	public function testFetchSigningResultStaysPending(): void {
+		$this->assertSame(
+			['status' => 'pending', 'document' => null, 'fileName' => null, 'message' => LogEIDASSignatureService::UNCONFIGURED_MESSAGE],
+			$this->makeService()->fetchSigningResult('req-1')
+		);
+
+	}//end testFetchSigningResultStaysPending()
+
 }//end class

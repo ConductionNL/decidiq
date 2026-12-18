@@ -246,8 +246,8 @@ describe('Talk-gesprek aanmaken', () => {
 			'/index.php/apps/openregister/api/objects/decidiq/meeting/m-1/talk/new',
 		)
 		expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-			roomName: 'Overleg',
-			roomType: 2,
+			name: 'Overleg',
+			type: 2,
 		})
 		expect(urls.slice(1)).toEqual([
 			'/ocs/v2.php/apps/spreed/api/v4/room/abc/participants',

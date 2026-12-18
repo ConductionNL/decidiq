@@ -199,6 +199,42 @@ final class BroadcastCaptionServiceTest extends TestCase {
 	}//end testACueStopsAtTheEndOfItsWindow()
 
 	/**
+	 * Segments without text and windows without a start are passed over.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSegmentsAndWindowsArePassedOver(): void {
+		$vtt = $this->service()->webVtt(
+			segments: ['not a segment', ['startTime' => 30.0, 'endTime' => 32.0, 'text' => '   '], ['startTime' => 20.0, 'endTime' => 22.0, 'text' => 'Welkom.']],
+			windows: ['not a window', ['end' => 100], ['start' => 15, 'end' => 100, 'recordingStart' => 0]]
+		);
+
+		self::assertSame("WEBVTT\n\n00:00:05.000 --> 00:00:07.000\nWelkom.\n", $vtt);
+
+	}//end testMalformedSegmentsAndWindowsArePassedOver()
+
+	/**
+	 * A caption file the meeting folder cannot write is refused with 500.
+	 *
+	 * @return void
+	 */
+	public function testACaptionFileThatCannotBeWrittenIsRefused(): void {
+		$folders = $this->createMock(MeetingFolderService::class);
+		$folders->expects(self::once())->method('writeMeetingFile')
+			->with(self::anything(), 'Broadcast', 'captions-nl.vtt', self::stringStartsWith("WEBVTT\n"))
+			->willReturn(null);
+
+		try {
+			$this->service(folders: $folders)->derive(broadcastId: $this->broadcast, language: 'nl');
+			self::fail('An unwritten caption file was reported as made.');
+		} catch (BroadcastRefusedException $e) {
+			self::assertSame('The caption file could not be written', $e->getMessage());
+			self::assertSame(500, $e->getStatus());
+		}
+
+	}//end testACaptionFileThatCannotBeWrittenIsRefused()
+
+	/**
 	 * A transcript that is not aligned with the agenda is refused.
 	 *
 	 * @return void
@@ -639,9 +675,11 @@ final class BroadcastCaptionServiceTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
+	 * @param MeetingFolderService|null $folders The meeting folder, or null for the one over the in-memory files.
+	 *
 	 * @return BroadcastCaptionService
 	 */
-	private function service(): BroadcastCaptionService {
+	private function service(?MeetingFolderService $folders=null): BroadcastCaptionService {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => new DateTime('2026-03-20T10:00:00+00:00'));
 
@@ -660,7 +698,7 @@ final class BroadcastCaptionServiceTest extends TestCase {
 		$container = $this->container();
 		return new BroadcastCaptionService(
 			objectService: $objects,
-			folders: new MeetingFolderService(container: $container, logger: $this->createMock(LoggerInterface::class)),
+			folders: ($folders ?? new MeetingFolderService(container: $container, logger: $this->createMock(LoggerInterface::class))),
 			shares: $this->shareManager(),
 			urls: $urls,
 			userSession: $session,

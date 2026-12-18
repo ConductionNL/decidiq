@@ -72,17 +72,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	/**
 	 * Event types addressed to one person about their own work.
 	 *
-	 * These pass the per-event filter for everyone: a lapsed sign-off, an
-	 * escalation or a substitute request is the recipient's own task, not a
-	 * broadcast they can opt out of. The delivery method still applies.
-	 * Before this list the lapse notices of ApprovalStageLapseService were
-	 * dropped for every person, because no default or toggle named them
-	 * (issue #1395).
+	 * These pass the per-event filter for everyone. The delivery method still
+	 * applies. (The stage engine's lapse notices were on this list until that
+	 * engine was retired; a step's deadline is now its OpenRegister task's.)
 	 *
 	 * @var string[]
 	 */
 	public const ALWAYS_ON_EVENTS = [
-		ApprovalStageLapseService::EVENT_TYPE,
 		// A publication digest reaches only a member who subscribed: the
 		// subscription is the opt-in (publication-subscriptions-and-daily-digest).
 		PublicationDigestService::EVENT_TYPE,
@@ -211,6 +207,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-collaboration/tasks.md#task-7.1
 	 */
+	#[\Override]
 	public function updatePreference(string $personId, array $preferences): array {
 		$existing = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($existing ?? []), $preferences);
@@ -281,6 +278,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function getPreferenceWithDefaults(string $personId): array {
 		$pref = $this->findPreference(personId: $personId);
 		$merged = array_merge(self::DEFAULTS, ($pref ?? []));
@@ -390,6 +388,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 */
+	#[\Override]
 	public function hasActiveDelegationTo(string $delegatorId, string $delegateId, ?DateTimeImmutable $today = null): bool {
 		if ($delegateId === '') {
 			return false;
@@ -519,6 +518,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * @spec openspec/specs/user-settings/spec.md
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-002-preference-aware-in-app-notices-are-sent-as-decidiq
 	 */
+	#[\Override]
 	public function dispatch(
 		string $personId,
 		string $eventType,

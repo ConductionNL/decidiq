@@ -230,7 +230,8 @@
       "loading": false,
       "creating": false,
       "error": "",
-      "createOpen": false
+      "createOpen": false,
+      "templateKinds": {}
     },
     "watch": {
       "hostHeader": true,

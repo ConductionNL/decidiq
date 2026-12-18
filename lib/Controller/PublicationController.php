@@ -34,6 +34,7 @@ use OCA\Decidiq\Kernel\Contracts\PublicationServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\PublicationStaffGuardInterface;
 use OCA\Decidiq\Service\AccessibilityConsent;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -182,6 +183,9 @@ class PublicationController extends Controller {
 			return new JSONResponse($result, Http::STATUS_CREATED);
 		} catch (AccessibilityGateException $e) {
 			return new JSONResponse($e->payload(), Http::STATUS_CONFLICT);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}
@@ -243,6 +247,9 @@ class PublicationController extends Controller {
 		try {
 			$result = $this->publicationService->withdraw($change->recordId, $change->userId, $change->reason);
 			return new JSONResponse($result, Http::STATUS_OK);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::WITHDRAW_FAILURE_STATUS);
 		}
@@ -290,6 +297,9 @@ class PublicationController extends Controller {
 		try {
 			$result = $this->publicationService->rectify($change->recordId, $change->userId, $change->reason);
 			return new JSONResponse($result, Http::STATUS_CREATED);
+		} catch (DoesNotExistException $e) {
+			// An unknown OpenRegister object: ApiContractMiddleware answers 404.
+			throw $e;
 		} catch (\Throwable $e) {
 			return $this->failureResponse(failure: $e, statuses: self::PUBLISH_FAILURE_STATUS);
 		}

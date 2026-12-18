@@ -36,7 +36,6 @@ When a Meeting has lifecycle `opened`, the chair SHALL be able to add new Agenda
 ### Requirement: REQ-LIV-002 BOB phase is tracked per agenda item during the meeting
 For `discussion` and `decision` type AgendaItems, the chair SHALL be able to advance the BOB phase through the `status` values `beeldvorming` → `oordeelsvorming` → `besluitvorming` → `completed`. The final value was stored as `afgerond` until `lib/Repair/RenameDutchDecidiqValues.php` renamed it. The current phase SHALL be visible as a `CnTimelineStages` component on the agenda item detail and in the live agenda panel.
 
-@e2e exclude the phase cycle is covered by AgendaServiceTest::testAdvanceBobPhaseCyclesThroughPhases, ::testAdvanceBobPhaseThrowsForInformationalItem and ::testAdvanceBobPhaseThrowsAtFinalPhase. No test clicks the next-phase control or checks the `CnTimelineStages` rendering: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Chair advances BOB phase
 - **GIVEN** an AgendaItem with `itemType: "discussion"` and `status: "beeldvorming"`
@@ -63,7 +62,6 @@ For `discussion` and `decision` type AgendaItems, the chair SHALL be able to adv
 ### Requirement: REQ-LIV-003 Consent agenda items (hamerstukken) are batch-adopted
 Decision-type AgendaItems tagged with `hamerstuk` SHALL be grouped in a "Hamerstukken" section at the top of the live agenda. The chair SHALL be able to adopt all consent items in a single action without individual debate. The batch action SHALL update `status` to `completed` on all tagged items via `AgendaService::processHamerstukken()`.
 
-@e2e exclude batch adoption is covered by AgendaServiceTest::testProcessHamerstukkenUpdatesTaggedItemsOnly, which asserts that only tagged items move to `completed`. No test renders the consent section, confirms the batch dialog or checks the adopted badge: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 #### Scenario: Hamerstukken appear in dedicated section
 - **GIVEN** a Meeting with 3 AgendaItems tagged `hamerstuk` and 4 regular items

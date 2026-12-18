@@ -369,4 +369,23 @@ class DecisionIntegrationAuthorizationGuardTest extends TestCase {
 		);
 
 	}//end testSubscribeGuardDeniesAnEmptyCallerUid()
+	/**
+	 * Without an `@self` block the top-level owner is read; a different owner is denied.
+	 *
+	 * @return void
+	 */
+	public function testSubscribeGuardReadsATopLevelOwner(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->entity([
+				'id' => 'dec-1',
+				'isPublished' => 'internal',
+				'@self' => 'not a block',
+				'owner' => 'svc-shillinq',
+			])
+		);
+
+		self::assertTrue($this->guard->isAuthorizedToSubscribe(decisionId: 'dec-1', callerUid: 'svc-shillinq'));
+		self::assertFalse($this->guard->isAuthorizedToSubscribe(decisionId: 'dec-1', callerUid: 'svc-other'));
+	}//end testSubscribeGuardReadsATopLevelOwner()
+
 }//end class

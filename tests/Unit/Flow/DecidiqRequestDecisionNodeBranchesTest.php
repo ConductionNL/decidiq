@@ -150,7 +150,7 @@ class DecidiqRequestDecisionNodeBranchesTest extends TestCase {
 		self::assertTrue($node->isAvailableForScope(IManager::SCOPE_ADMIN));
 		self::assertTrue($node->isAvailableForScope(IManager::SCOPE_USER));
 		self::assertFalse($node->isAvailableForScope(2));
-		self::assertSame(['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes'], $node->configKeys());
+		self::assertSame(['question', 'decisionType', 'advisor', 'signalKey', 'heartbeatMinutes', 'governanceBody'], $node->configKeys());
 	}//end testTheCatalogueMetadata()
 
 	/**

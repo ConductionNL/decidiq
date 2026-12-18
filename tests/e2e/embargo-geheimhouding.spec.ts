@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-005-member-facing-embargo-with-scheduled-timed-release
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -180,7 +181,12 @@ test('the confidentiality register opens and lists restrictions', async ({
 	page,
 }) => {
 	await page.goto(`${BASE}/index.php/apps/decidiq/confidentiality-restrictions`)
-	await expect(
-		page.getByRole('heading', { name: 'Confidentiality register' }),
-	).toBeVisible()
+	// The seeded restriction is a row of the register, its ground resolved to
+	// the ground's name rather than shown as a uuid.
+	const row = page
+		.getByRole('row')
+		.filter({ hasText: `${tag} Financial interests of the municipality` })
+	await expect(row).toHaveCount(1)
+	await expect(row).toContainText('document')
+	await expect(row).not.toContainText(ids.ground)
 })

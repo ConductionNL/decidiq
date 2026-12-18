@@ -11,7 +11,7 @@
 // must appear in it, and an unreachable registry must degrade to the shipped
 // seed instead of blocking proposal creation.
 //
-// @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+// @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {

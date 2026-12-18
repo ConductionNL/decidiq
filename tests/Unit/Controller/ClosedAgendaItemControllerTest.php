@@ -138,4 +138,17 @@ class ClosedAgendaItemControllerTest extends TestCase {
 		$this->assertSame(expected: 500, actual: $response->getStatus());
 		$this->assertSame(expected: ['message' => 'The closed agenda items could not be read.'], actual: $response->getData());
 	}//end testAFailedReadAnswers500AndIsLogged()
+
+	/**
+	 * An unknown OpenRegister object is rethrown for the API middleware, not logged as a failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownObjectIsLeftToTheMiddleware(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		$this->controller(failure: new \OCP\AppFramework\Db\DoesNotExistException('gone'), logger: $logger)->index(meetingId: 'm-1');
+	}//end testAnUnknownObjectIsLeftToTheMiddleware()
 }//end class

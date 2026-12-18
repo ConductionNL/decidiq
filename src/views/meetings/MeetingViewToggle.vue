@@ -18,7 +18,7 @@
  edit, and no re-implementation of CnPageRenderer's index prop mapping, which
  wrapping CnIndexPage here would have required.
 
- @spec openspec/changes/configurable-types-domain-model/design.md
+ @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/design.md
 -->
 <template>
 	<div class="meeting-view-actions">
@@ -76,7 +76,7 @@ export default {
 		 *
 		 * @return {boolean} True on the calendar route.
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		isCalendar() {
 			return this.$route && this.$route.name === 'MeetingsCalendar'
@@ -94,7 +94,7 @@ export default {
 		 * @param {string} which Either 'table' or 'calendar'.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/configurable-types-domain-model/tasks.md#task-1.23
+		 * @spec openspec/changes/archive/2026-12-10-configurable-types-domain-model/tasks.md#task-1.23
 		 */
 		show(which) {
 			const target = which === 'calendar' ? 'MeetingsCalendar' : 'Meetings'

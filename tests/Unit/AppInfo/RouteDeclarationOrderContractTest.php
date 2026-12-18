@@ -149,7 +149,7 @@ class RouteDeclarationOrderContractTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes, in declaration order.
 	 */
 	private function routes(): array {
-		$table = require __DIR__ . '/../../../appinfo/routes.php';
+		$table = (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 
 		$this->assertIsArray($table['routes'] ?? null, 'appinfo/routes.php must return a routes table.');
 

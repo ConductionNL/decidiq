@@ -97,6 +97,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
 	 */
+	#[\Override]
 	public function findAll(string $schema, array $filters): array {
 		$rows   = [];
 		$offset = 0;

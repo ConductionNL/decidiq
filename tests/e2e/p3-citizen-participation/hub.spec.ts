@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -225,15 +225,6 @@ test.describe('Consultations hub', () => {
 	test('filtered to Participatory budgets, a budget consultation shows its ceiling and the hub links to the budget rounds', async ({
 		page,
 	}) => {
-		// Two gaps, both on development today (decidiq#1281): the hub's list
-		// columns and the detail's data widget both leave out budgetCeiling and
-		// currency, and the filter's `route: BudgetRounds` is read by nothing
-		// (CnIndexPage ignores a quick filter's route), so no link is rendered.
-		test.fixme(
-			true,
-			'decidiq#1281: the hub shows no budgetCeiling and has no link to the BudgetRounds view',
-		)
-
 		const budgetId = await consultation({
 			budgetCeiling: 48250,
 			consultationType: 'participatory-budget',
@@ -263,11 +254,6 @@ test.describe('Consultations hub', () => {
 	test('the retained budget rounds, reached from the hub, still show a legacy round and its proposals', async ({
 		page,
 	}) => {
-		test.fixme(
-			true,
-			'decidiq#1281: the hub has no link to the BudgetRounds view, so it cannot be opened from the hub',
-		)
-
 		const name = `${TAG}-legacy-round`
 		const roundId = uuidOf(
 			await createObject(admin, ledger, 'participatory-budget', {
@@ -292,7 +278,9 @@ test.describe('Consultations hub', () => {
 			`[data-testid="cn-object-row"][data-testid-row-id="${roundId}"]`,
 		)
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await row.getByText(name).click()
+		// The row's link overlay takes the click, as a person's click lands.
+		await expect(row).toContainText(name)
+		await row.getByTestId('cn-row-link').first().click()
 		await expect(page.getByText(`${TAG}-legacy-proposal`)).toBeVisible({
 			timeout: 30_000,
 		})

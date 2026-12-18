@@ -70,6 +70,7 @@ class FormResponseImportService implements FormResponseImportServiceInterface {
 	 *
 	 * @spec openspec/specs/leaf-integrations/spec.md#requirement-req-leaf-004-consultation-intake-shall-be-offered-via-the-forms-leaf-into-the-existing-reaction-path
 	 */
+	#[\Override]
 	public function import(string $consultationId): array {
 		$counts = ['forms' => 0, 'imported' => 0, 'skipped' => 0, 'refused' => 0];
 		foreach ($this->reader->linkedFormIds(objectId: $consultationId) as $formId) {

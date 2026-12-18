@@ -103,6 +103,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
+	#[\Override]
 	public function requireOrganiserOf(string $meetingId, string $userId): array {
 		$meeting = $this->loadMeeting(meetingId: $meetingId);
 		if ($userId === '' || ($this->isOwner(meeting: $meeting, userId: $userId) === false && $this->isAdministrator(userId: $userId) === false)) {
@@ -126,6 +127,7 @@ class GuestInvitationService implements GuestInvitationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-meeting-ad-hoc-with-guests/specs/meeting-management/spec.md#requirement-req-mah-001-an-organiser-runs-their-own-ad-hoc-meeting
 	 */
+	#[\Override]
 	public function invite(string $meetingId, string $name, string $email, string $userId): array {
 		$meeting = $this->requireOrganiserOf(meetingId: $meetingId, userId: $userId);
 

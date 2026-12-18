@@ -117,6 +117,7 @@ class GovernanceBodyCommandService implements GovernanceBodyCommandServiceInterf
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md
 	 */
+	#[\Override]
 	public function upsert(
 		string $sourceApp,
 		string $externalReference,

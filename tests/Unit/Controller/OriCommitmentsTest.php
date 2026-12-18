@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Decidiq\Controller\CorsJsonController
  * @covers \OCA\Decidiq\Service\OriSerializer
  * @uses \OCA\Decidiq\Service\DateValueParser
+ * @uses   \OCA\Decidiq\Service\OriMeetingVisibility
  *
  * @spec openspec/specs/ori-api/spec.md#requirement-req-fpp-001-the-public-sees-commitment-and-motion-progress
  */

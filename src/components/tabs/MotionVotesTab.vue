@@ -179,8 +179,11 @@ export default {
 			this.error = ''
 			try {
 				const roundStore = ensureRelationType('voting-round')
+				// A round names its motion in `relations`, not in a `motion`
+				// field (VotingRound has none), so a `motion` filter matched no
+				// round and the table always said no votes were recorded.
 				const rounds = await roundStore.fetchCollection('voting-round', {
-					motion: this.objectId,
+					_relations_contains: this.objectId,
 					_limit: 50,
 				})
 				this.rounds = rounds || []

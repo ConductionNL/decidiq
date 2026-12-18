@@ -277,6 +277,19 @@ class MandateSubstitutionServiceTest extends TestCase {
 	}//end testNotDuringAVote()
 
 	/**
+	 * A round of this meeting that was never opened does not block a swap.
+	 *
+	 * @return void
+	 */
+	public function testARoundNotYetOpenedDoesNotBlock(): void {
+		$this->rounds = [['id' => 'r-draft', 'openedAt' => '', 'meetingOf' => self::MEETING], ['id' => 'r-new', 'meetingOf' => self::MEETING]];
+
+		$this->service()->start(meetingId: self::MEETING, outgoingId: 'p-kaya', incomingId: 'p-smit', reason: '', userId: 'griffier1');
+
+		$this->assertNotSame([], $this->saved, 'the swap is recorded');
+	}//end testARoundNotYetOpenedDoesNotBlock()
+
+	/**
 	 * Scenario "The chair is not swapped", and the other seat-plan refusals.
 	 *
 	 * @return void

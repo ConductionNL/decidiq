@@ -216,4 +216,25 @@ class PaperTextTest extends TestCase {
 			}
 		}
 	}//end testUnreadableFilesOrTextAreRefused()
+
+	/**
+	 * A chunk row that is not an object is skipped; the other chunks still make the part.
+	 *
+	 * @return void
+	 */
+	public function testAChunkThatIsNotAnObjectIsSkipped(): void {
+		$chunkMapper = $this->createMock(ChunkMapper::class);
+		$chunkMapper->method('findBySource')->willReturn(
+			array_merge(['raw row'], $this->chunks(['Eerste deel.']), [null], $this->chunks(['Tweede deel.']))
+		);
+		$services = [
+			'OCA\OpenRegister\Files\Service\TextExtractionService' => $this->createMock(TextExtractionService::class),
+			'OCA\OpenRegister\Files\Db\ChunkMapper' => $chunkMapper,
+		];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$reader = new PaperText(container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(["Eerste deel.\n\nTweede deel."], $reader->parts(fileId: 900412));
+	}//end testAChunkThatIsNotAnObjectIsSkipped()
 }//end class

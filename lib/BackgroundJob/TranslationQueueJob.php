@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\BackgroundJob;
 
-use OCA\Decidiq\Kernel\Contracts\MultilingualReconciliationServiceInterface;
+use OCA\Decidiq\Kernel\Contracts\MultilingualReconcilerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -54,12 +54,12 @@ class TranslationQueueJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time Nextcloud time factory
-	 * @param MultilingualReconciliationServiceInterface $reconciler Reconciliation service
+	 * @param MultilingualReconcilerInterface $reconciler Reconciliation service
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly MultilingualReconciliationServiceInterface $reconciler,
+		private readonly MultilingualReconcilerInterface $reconciler,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -79,6 +79,7 @@ class TranslationQueueJob extends TimedJob {
 	 * abstract OCP\BackgroundJob\Job::run() signature; this job is scheduled with
 	 * no argument, so the parameter cannot be removed.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('Decidiq: TranslationQueueJob started');
 

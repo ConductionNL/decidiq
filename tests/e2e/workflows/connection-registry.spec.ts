@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,10 +23,11 @@
  * Locale: nothing forces the E2E language, so statuses are read from the
  * API and rows are found by their declared titles, which are not translated.
  *
- * @e2e openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#the-page-lists-only-decidiqs-rows
- * @e2e openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#add-integration-goes-to-integriq
- * @e2e openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#a-saved-ori-endpoint-reads-configured
+ * @e2e admin-settings::the-page-lists-only-decidiqs-rows
+ * @e2e admin-settings::add-integration-goes-to-integriq
+ * @e2e admin-settings::a-saved-ori-endpoint-reads-configured
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

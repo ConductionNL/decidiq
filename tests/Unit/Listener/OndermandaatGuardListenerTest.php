@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Decidiq\Tests\Support\ObjectSubscriptions;
 
 /**
  * Through the listener and the real guard; deleting the call site or the
@@ -44,6 +45,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Decidiq\Listener\Registrar\ObjectListenerRegistrar
  * @covers \OCA\Decidiq\Listener\Registrar\SaveGuardSubscriptions
  * @uses   \OCA\Decidiq\Listener\EntityPayloadReader
+ * @uses   \OCA\Decidiq\Listener\SaveGuardEvent
  */
 class OndermandaatGuardListenerTest extends TestCase {
 
@@ -224,6 +226,28 @@ class OndermandaatGuardListenerTest extends TestCase {
 	}//end testAWithdrawalMustNameTheRevokingDecision()
 
 	/**
+	 * The revoking decision may be named by reference: its id or uuid traces
+	 * the withdrawal, a reference without either does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegatie-mandaatregister/spec.md#requirement-req-dmr-002-declarative-status-lifecycle-with-intrekking-traced-to-a-revoking-decision
+	 */
+	public function testAWithdrawalMayNameTheRevokingDecisionByReference(): void {
+		$stored = $this->entity(row: self::PARTIES + ['status' => 'effective'], uuid: 'mandaat');
+
+		foreach ([['id' => 'intrekkingsbesluit-2026'], ['uuid' => 'intrekkingsbesluit-2026']] as $reference) {
+			$traced = new ObjectUpdatingEvent($this->entity(row: self::PARTIES + ['status' => 'withdrawn', 'withdrawnBy' => $reference], uuid: 'mandaat'), $stored);
+			$this->listener()->handle(event: $traced);
+			self::assertFalse(condition: $traced->isPropagationStopped());
+		}
+
+		$untraced = new ObjectUpdatingEvent($this->entity(row: self::PARTIES + ['status' => 'withdrawn', 'withdrawnBy' => ['title' => 'Intrekking']], uuid: 'mandaat'), $stored);
+		$this->listener()->handle(event: $untraced);
+		self::assertTrue(condition: $untraced->isPropagationStopped());
+	}//end testAWithdrawalMayNameTheRevokingDecisionByReference()
+
+	/**
 	 * A delegation already withdrawn before the save, and a lapse, are not judged.
 	 *
 	 * @return void
@@ -264,6 +288,7 @@ class OndermandaatGuardListenerTest extends TestCase {
 		);
 
 		(new ObjectListenerRegistrar(logger: new NullLogger()))->register($dispatcher);
+		$subscribed = ObjectSubscriptions::with(serviceListeners: $subscribed);
 
 		self::assertContains([ObjectCreatingEvent::class, OndermandaatGuardListener::class], $subscribed);
 		self::assertContains([ObjectUpdatingEvent::class, OndermandaatGuardListener::class], $subscribed);

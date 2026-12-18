@@ -591,4 +591,31 @@ class MaterialisedCalculationTest extends TestCase {
 
 		return $tokens;
 	}//end propTokens()
+	/**
+	 * A meeting with no participants has no quorum percentage (null, not 0), so
+	 * GovernanceHealthWidget leaves it out and its "Not enough data" state stays
+	 * reachable (dashboard spec, Insufficient data state; cov-pw-d4 13 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutParticipantsHasNoQuorumPercentage(): void {
+		$register = json_decode(
+			json: (string) file_get_contents(filename: __DIR__.'/../../lib/Settings/decidesk_register.json'),
+			associative: true
+		);
+		$meeting  = $register['components']['schemas']['Meeting'];
+		$branches = $meeting['x-openregister-calculations']['quorumPercentage']['expression']['if'];
+
+		self::assertSame(
+			expected: ['gt' => [['prop' => '@aggregate.totalParticipantCount'], 0]],
+			actual: $branches[0],
+			message: 'the percentage is computed only for a meeting with participants'
+		);
+		self::assertNull(actual: $branches[2], message: 'without participants the percentage is null, not 0');
+		self::assertTrue(
+			condition: ($meeting['properties']['quorumPercentage']['nullable'] ?? false),
+			message: 'the declared property must accept the null it is materialised as'
+		);
+	}//end testAMeetingWithoutParticipantsHasNoQuorumPercentage()
+
 }//end class

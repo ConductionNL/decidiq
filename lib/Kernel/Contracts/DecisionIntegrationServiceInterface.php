@@ -51,7 +51,7 @@ interface DecisionIntegrationServiceInterface {
 	 * @return array{success: bool, decisionId?: string, created?: bool, message?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-decidesk-contract-decision-hub/tasks.md#phase-2
-	 * @spec openspec/changes/decision-types-as-configuration/specs/decidesk-contract-decision-hub/spec.md
+	 * @spec openspec/specs/decidesk-contract-decision-hub/spec.md
 	 */
 	public function createDecision(array $decisionData, string $actorId): array;
 

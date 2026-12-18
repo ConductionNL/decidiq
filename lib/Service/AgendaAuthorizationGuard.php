@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\AgendaAuthorizationGuardInterface;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -98,6 +99,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function requireUser(): ?JSONResponse {
 		if ($this->userSession->getUser() === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
@@ -115,6 +117,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function requireChairOrAdmin(string $meetingId): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -156,6 +159,7 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-agenda-management/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function requireChairOrAdminForAgendaItem(string $agendaItemId): ?JSONResponse {
 		// Resolve the meeting for authorization; 404 if item does not exist.
 		$item = $this->objectService->find($agendaItemId);
@@ -163,16 +167,40 @@ class AgendaAuthorizationGuard implements AgendaAuthorizationGuardInterface {
 			return new JSONResponse(['message' => $this->translate(text: 'Agenda item not found.')], Http::STATUS_NOT_FOUND);
 		}
 
-		$itemData = (array)$item;
-		$meetingId = $itemData['@self']['relations']['meeting'] ?? null;
+		$meetingId = $this->meetingOf(item: $item);
 
-		if ($meetingId === null) {
+		if ($meetingId === '') {
 			return new JSONResponse(
 				['message' => 'Could not resolve meeting for authorization.'],
 				Http::STATUS_FORBIDDEN
 			);
 		}
 
-		return $this->requireChairOrAdmin(meetingId: (string)$meetingId);
+		return $this->requireChairOrAdmin(meetingId: $meetingId);
 	}//end requireChairOrAdminForAgendaItem()
+
+	/**
+	 * The meeting an agenda item belongs to: its `meeting` property, or the
+	 * `meeting` relation OpenRegister records for it; '' when neither is set.
+	 *
+	 * @param ObjectEntityInterface $item The agenda item.
+	 *
+	 * @return string
+	 */
+	private function meetingOf(ObjectEntityInterface $item): string {
+		$ref = ($item->getObject()['meeting'] ?? null);
+		if (($ref === null || $ref === '') && $item instanceof \JsonSerializable) {
+			$ref = ($item->jsonSerialize()['@self']['relations']['meeting'] ?? null);
+		}
+
+		if (is_array($ref) === true) {
+			$ref = ($ref['id'] ?? ($ref['uuid'] ?? null));
+		}
+
+		if (is_scalar($ref) === false) {
+			return '';
+		}
+
+		return trim((string)$ref);
+	}//end meetingOf()
 }//end class

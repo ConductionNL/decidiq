@@ -224,4 +224,101 @@ class BoardBookRendererTest extends TestCase {
 		$this->assertContains(needle: '%PDF-1.7 goed', haystack: $last);
 		$this->assertNotContains(needle: '%PDF-1.4 kapot', haystack: $last);
 	}//end testAPdfTheEngineCannotImportIsSkippedAndTheRestMerged()
+
+	/**
+	 * An attachment without a readable node, or whose read throws, is skipped as unreadable.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAttachmentIsSkipped(): void {
+		$throwing = new class {
+			public function getContent(): string {
+				throw new \RuntimeException('gone');
+			}
+		};
+		$items = [['id' => 'a', 'orderNumber' => 5, 'title' => 'Moties']];
+		$attachments = [
+			'rows'  => [
+				'a' => [
+					['name' => 'weg.pdf', 'mime' => 'application/pdf', 'size' => 9],
+					['name' => 'stuk.pdf', 'mime' => 'application/pdf', 'size' => 9],
+					['name' => 'leeg.pdf', 'mime' => 'application/pdf', 'size' => 9],
+				],
+			],
+			'nodes' => ['a' => [1 => $throwing, 2 => new \stdClass()]],
+		];
+		$pdf = $this->createMock(FilinqPdf::class);
+		$pdf->expects($this->never())->method('merge');
+		$pdf->method('fromHtml')->willReturn('PDF');
+
+		$result = (new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments);
+
+		$this->assertSame(
+			expected: ['05 - Moties/weg.pdf (unreadable)', '05 - Moties/stuk.pdf (unreadable)', '05 - Moties/leeg.pdf (unreadable)'],
+			actual: $result['skipped']
+		);
+	}//end testAnUnreadableAttachmentIsSkipped()
+
+	/**
+	 * When a section cannot be rendered there is no merged pack, and without rendering no pack at all.
+	 *
+	 * @return void
+	 */
+	public function testASectionThatCannotBeRenderedMeansNoMergedPack(): void {
+		$items = [['id' => 'a', 'orderNumber' => 1, 'title' => 'Begroting']];
+		$attachments = [
+			'rows'  => ['a' => [['name' => 'begroting.pdf', 'mime' => 'application/pdf', 'size' => 9]]],
+			'nodes' => ['a' => [self::node(name: 'begroting.pdf', content: '%PDF-1.7 begroting')]],
+		];
+		$pdf = $this->createMock(FilinqPdf::class);
+		$pdf->method('fromHtml')->willReturn(null);
+		$pdf->expects($this->once())
+			->method('merge')
+			->with(['%PDF-1.7 begroting'], [], 'one meeting pack paper')
+			->willReturn('ONE');
+
+		$this->assertNull((new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments));
+	}//end testASectionThatCannotBeRenderedMeansNoMergedPack()
+
+	/**
+	 * Papers each within the per-file limit are merged until together they
+	 * fill the pack exactly; the next one would exceed MAX_PACK_BYTES and is
+	 * skipped with a placeholder instead of merged.
+	 *
+	 * @return void
+	 */
+	public function testAPaperBeyondThePackSizeLimitIsSkipped(): void {
+		$big   = '%PDF-1.7 ' . str_repeat('x', BoardBookRenderer::MAX_ATTACHMENT_BYTES - 9);
+		$rows  = [];
+		$nodes = [];
+		for ($index = 1; $index <= 4; $index++) {
+			$rows[]  = ['name' => 'deel' . $index . '.pdf', 'mime' => 'application/pdf', 'size' => BoardBookRenderer::MAX_ATTACHMENT_BYTES];
+			$nodes[] = self::node(name: 'deel' . $index . '.pdf', content: $big);
+		}
+
+		$rows[]      = ['name' => 'laat.pdf', 'mime' => 'application/pdf', 'size' => 14];
+		$nodes[]     = self::node(name: 'laat.pdf', content: '%PDF-1.7 laat');
+		$items       = [['id' => 'a', 'orderNumber' => 6, 'title' => 'Kadernota']];
+		$attachments = ['rows' => ['a' => $rows], 'nodes' => ['a' => $nodes]];
+
+		$merged = [];
+		$pdf    = $this->createMock(originalClassName: FilinqPdf::class);
+		$pdf->method('fromHtml')->willReturn('HTML');
+		$pdf->method('merge')->willReturnCallback(
+			static function (array $pdfs) use (&$merged): string {
+				$merged = array_map(static fn (string $stream): int => strlen($stream), $pdfs);
+				return 'MERGED';
+			}
+		);
+
+		$result = (new BoardBookRenderer(pdf: $pdf, composer: new BoardBookComposer()))->render(meeting: [], bodyName: '', items: $items, attachments: $attachments);
+
+		$this->assertSame(expected: 'MERGED', actual: $result['pdf']);
+		$this->assertSame(expected: ['06 - Kadernota/laat.pdf (the pack size limit is reached)'], actual: $result['skipped']);
+		$this->assertSame(
+			expected: BoardBookRenderer::MAX_PACK_BYTES,
+			actual: array_sum(array_filter($merged, static fn (int $length): bool => $length === BoardBookRenderer::MAX_ATTACHMENT_BYTES))
+		);
+		$this->assertNotContains(needle: strlen('%PDF-1.7 laat'), haystack: $merged);
+	}//end testAPaperBeyondThePackSizeLimitIsSkipped()
 }//end class

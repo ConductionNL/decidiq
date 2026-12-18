@@ -109,4 +109,18 @@ class ArchivalDossierControllerTest extends TestCase {
 		$service->expects(self::never())->method('formForMeeting');
 		self::assertSame(401, $this->controller(service: $service, signedIn: false)->form(meetingId: 'm-1')->getStatus());
 	}//end testRefusalsAnswerTheirStatus()
+
+	/**
+	 * An unknown OpenRegister object is not hidden as a 500: the exception
+	 * escapes so ApiContractMiddleware answers it as 404.
+	 *
+	 * @return void
+	 */
+	public function testUnknownOpenRegisterObjectReachesTheMiddleware(): void {
+		$service = $this->createMock(ArchivalDossierService::class);
+		$service->method('assemble')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Object not found'));
+
+		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		$this->controller(service: $service)->assemble(id: 'gone');
+	}//end testUnknownOpenRegisterObjectReachesTheMiddleware()
 }//end class

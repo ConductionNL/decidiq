@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -43,6 +43,7 @@
  *
  * @spec openspec/changes/archive/2026-11-24-member-onboarding/specs/member-onboarding/spec.md
  */
+
 import type { Locator, Page } from '@playwright/test'
 import type { Actor } from './support/api-actors.ts'
 
@@ -1066,7 +1067,7 @@ test('member turnover: diff, deselect one leaver, confirm one batch, filter on i
 		await expect(dialog.getByTestId('member-turnover-confirm')).toBeEnabled()
 		await dialog.getByTestId('member-turnover-confirm').click()
 		await expect(dialog.getByTestId('member-turnover-done')).toContainText(
-			'2 onboardings and 1 offboardings created; 0 no longer applied.',
+			'2 onboardings created. 1 offboarding created. 0 suggestions no longer applied.',
 		)
 
 		// Only the confirmed suggestions became records, all in the one batch.

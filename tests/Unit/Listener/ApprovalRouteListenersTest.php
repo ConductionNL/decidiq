@@ -22,7 +22,6 @@ use OCA\Decidiq\Listener\ApprovalActionRequestedListener;
 use OCA\Decidiq\Listener\ApprovalRouteRequestedListener;
 use OCA\Decidiq\Service\ApprovalRouteCommandService;
 use OCA\Decidiq\Service\ApprovalRouteService;
-use OCA\Decidiq\Service\ApprovalRouteConclusionAnnouncer;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -176,11 +175,9 @@ class ApprovalRouteListenersTest extends TestCase {
 		$service = $this->createMock(ApprovalRouteCommandService::class);
 		$service->method('recordAction')->willReturn(['recorded' => true, 'completed' => false]);
 
-		$announcer = $this->createMock(ApprovalRouteConclusionAnnouncer::class);
-		$announcer->expects($this->never())->method('announceIfConcluded');
 
 		$event = $this->actionEvent();
-		$listener = new ApprovalActionRequestedListener($service, $announcer, $this->createMock(LoggerInterface::class));
+		$listener = new ApprovalActionRequestedListener($service, $this->createMock(LoggerInterface::class));
 		$listener->handle($event);
 
 		$this->assertTrue($event->isHandled());
@@ -188,29 +185,6 @@ class ApprovalRouteListenersTest extends TestCase {
 		$this->assertFalse($event->isCompleted());
 
 	}//end testNonFinalActionAnnouncesNothing()
-
-	/**
-	 * A final action reaches the shared announcer with its correlation.
-	 *
-	 * The event's payload itself is the announcer's business and is pinned in
-	 * ApprovalRouteConclusionAnnouncerTest; what this listener owes is exactly
-	 * one announcement, through the one shared door, echoing the request's
-	 * correlation id.
-	 *
-	 * @return void
-	 */
-	public function testFinalActionAnnouncesTheConclusion(): void {
-		$service = $this->createMock(ApprovalRouteCommandService::class);
-		$service->method('recordAction')->willReturn(['recorded' => true, 'completed' => true]);
-
-		$announcer = $this->createMock(ApprovalRouteConclusionAnnouncer::class);
-		$announcer->expects($this->once())->method('announceIfConcluded')
-			->with('voorstel-1', 'corr-9');
-
-		$listener = new ApprovalActionRequestedListener($service, $announcer, $this->createMock(LoggerInterface::class));
-		$listener->handle($this->actionEvent());
-
-	}//end testFinalActionAnnouncesTheConclusion()
 
 	/**
 	 * A refusal carries the engine's REASON, not a bare false.
@@ -223,11 +197,9 @@ class ApprovalRouteListenersTest extends TestCase {
 			new RuntimeException('This stage is assigned to somebody else.')
 		);
 
-		$announcer = $this->createMock(ApprovalRouteConclusionAnnouncer::class);
-		$announcer->expects($this->never())->method('announceIfConcluded');
 
 		$event = $this->actionEvent();
-		$listener = new ApprovalActionRequestedListener($service, $announcer, $this->createMock(LoggerInterface::class));
+		$listener = new ApprovalActionRequestedListener($service, $this->createMock(LoggerInterface::class));
 		$listener->handle($event);
 
 		$this->assertFalse($event->isHandled());
@@ -254,7 +226,6 @@ class ApprovalRouteListenersTest extends TestCase {
 
 		$listener = new ApprovalActionRequestedListener(
 			$service,
-			$this->createMock(ApprovalRouteConclusionAnnouncer::class),
 			$this->createMock(LoggerInterface::class),
 		);
 		$listener->handle($this->actionEvent());
@@ -290,7 +261,6 @@ class ApprovalRouteListenersTest extends TestCase {
 		$event = new ApprovalActionRequestedEvent('dossiq', 'voorstel-1', 'alice', 'returned', 2);
 		$listener = new ApprovalActionRequestedListener(
 			$service,
-			$this->createMock(ApprovalRouteConclusionAnnouncer::class),
 			$this->createMock(LoggerInterface::class),
 		);
 		$listener->handle($event);
@@ -319,7 +289,6 @@ class ApprovalRouteListenersTest extends TestCase {
 		))->handle($other);
 		(new ApprovalActionRequestedListener(
 			$service,
-			$this->createMock(ApprovalRouteConclusionAnnouncer::class),
 			$this->createMock(LoggerInterface::class),
 		))->handle($other);
 
@@ -338,7 +307,7 @@ class ApprovalRouteListenersTest extends TestCase {
 	private function approvalEngine(): ApprovalRouteService {
 		return $this->getMockBuilder(ApprovalRouteService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['holdFor'])
+			->onlyMethods(['runStepsFor'])
 			->getMock();
 	}//end approvalEngine()
 

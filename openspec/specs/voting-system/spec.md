@@ -30,7 +30,6 @@ The system MUST support open (public) voting where each participant casts a for,
 
 #### Scenario: Conduct an open vote on an agenda item
 
-@e2e exclude tests/e2e/workflows/voting-quorum-workflow.spec.ts opens, casts and closes rounds over the real API and asserts the exact tally, and VotingServiceTest::testTallyResultsAdopted covers the result; that spec is tagged to meeting-management and decision-management. No test clicks the For, Against and Abstain panel or watches the running tally: genuine coverage gap tracked as e2e debt in ConductionNL/decidiq#1277.
 
 - GIVEN a meeting with quorum met and an active agenda item of type "decision"
 - WHEN the chair initiates an open vote
@@ -243,8 +242,6 @@ resolved). No session-verification theater is performed.
 **Feature tier**: MVP
 
 #### Scenario: Cast vote remotely during hybrid meeting
-
-@e2e exclude requires a remote-attending second user with live round state; castAs stamping is covered by PHPUnit (VotingServiceCastAsTest)
 
 - GIVEN a hybrid meeting where member is attending remotely
 - WHEN the chair initiates a vote

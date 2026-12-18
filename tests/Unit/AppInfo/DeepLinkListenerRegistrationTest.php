@@ -61,4 +61,40 @@ class DeepLinkListenerRegistrationTest extends TestCase {
 			self::assertStringStartsNotWith('OCA\\OpenRegister\\', $listener, 'a listener named in OpenRegister\'s namespace is built by OpenRegister\'s container');
 		}
 	}//end testTheListenerIsRegisteredAndBuiltUnderDecidiqsNamespace()
+
+	/**
+	 * The registered factory builds OpenRegister's generic listener for decidiq,
+	 * with the app manager and logger from the container.
+	 *
+	 * @return void
+	 */
+	public function testTheFactoryBuildsTheGenericListenerForDecidiq(): void {
+		$factory = null;
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->method('registerService')->willReturnCallback(
+			static function (string $name, callable $build) use (&$factory): void {
+				if ($name === AppHostRegistrar::DEEP_LINK_LISTENER_SERVICE) {
+					$factory = $build;
+				}
+			}
+		);
+		(new AppHostRegistrar())->register(context: $context);
+
+		$appManager = $this->createMock(\OCP\App\IAppManager::class);
+		$logger     = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$container  = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			[\OCP\App\IAppManager::class, $appManager],
+			[\Psr\Log\LoggerInterface::class, $logger],
+		]);
+
+		self::assertIsCallable($factory);
+		$listener = $factory($container);
+
+		self::assertInstanceOf(\OCA\OpenRegister\AppHost\Listener\GenericDeepLinkRegistrationListener::class, $listener);
+		$read = static fn (string $property): mixed => (new \ReflectionProperty($listener, $property))->getValue($listener);
+		self::assertSame('decidiq', $read('appId'));
+		self::assertSame($appManager, $read('appManager'));
+		self::assertSame($logger, $read('logger'));
+	}//end testTheFactoryBuildsTheGenericListenerForDecidiq()
 }//end class

@@ -96,12 +96,12 @@ class MotionLifecycleTransitionerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->saved = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntityInterface {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true): ObjectEntityInterface {
 				$extend = $options->extend ?? [];
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
-				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid];
+				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid, 'rbac' => $_rbac];
 				return $this->createMock(ObjectEntityInterface::class);
 			}
 		);
@@ -283,6 +283,30 @@ class MotionLifecycleTransitionerTest extends TestCase {
 		$this->assertSame('decidiq', $this->saved[0]['register']);
 		$this->assertSame('decision', $this->saved[0]['schema']);
 		$this->assertSame('m-1', $this->saved[0]['uuid']);
+		// A person's own move keeps OpenRegister's RBAC.
+		$this->assertTrue($this->saved[0]['rbac']);
+	}
+
+	/**
+	 * The system actor moves a motion its caller already authorised (a round
+	 * opened or closed by the meeting's chair), so the save skips RBAC: the
+	 * chair holds no OpenRegister update right on Decision.
+	 *
+	 * @return void
+	 */
+	public function testTheSystemActorSavesWithoutRbac(): void {
+		$this->stored(['decisionType' => 'motion', 'lifecycle' => 'deliberating', 'title' => 'Motie']);
+
+		$this->transitioner->transition(
+			objectId: 'm-1',
+			objectType: 'motion',
+			newState: 'voting',
+			actorId: 'system',
+		);
+
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('voting', $this->saved[0]['object']['lifecycle']);
+		$this->assertFalse($this->saved[0]['rbac']);
 	}
 
 	/**

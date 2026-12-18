@@ -154,6 +154,16 @@ class SyncConflictServiceTest extends TestCase {
 	}//end testAReportForAnUnknownBindingIsRefused()
 
 	/**
+	 * A binding that cannot be read counts as unknown, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAReportForAnUnreadableBindingIsRefused(): void {
+		$this->assertRefused(status: 404, call: fn () => $this->service()->record(report: ['externalIdentifier' => 'b-broken', 'field' => 'location']));
+		self::assertSame(expected: [], actual: $this->saves);
+	}//end testAReportForAnUnreadableBindingIsRefused()
+
+	/**
 	 * A report for a binding whose object is gone is refused.
 	 *
 	 * @return void
@@ -317,6 +327,10 @@ class SyncConflictServiceTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null): ?ObjectEntity {
+				if ((string)$id === 'b-broken') {
+					throw new \RuntimeException('register offline');
+				}
+
 				$row = ($this->store[(string)$options?->schema][(string)$id] ?? null);
 				if ($row === null) {
 					return null;

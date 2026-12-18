@@ -7,8 +7,8 @@
       "TermijnagendaItem": {
         "slug": "termijnagenda-item",
         "icon": "CalendarClockOutline",
-        "version": "0.1.0",
-        "title": "TermijnagendaItem",
+        "version": "0.1.1",
+        "title": "Long-term agenda item",
         "description": "A termijnagenda (long-term agenda / LTA) item: a forward-planned proposal or topic a governance body can expect (raadsvoorstel, raadsinformatiebrief, themabijeenkomst, begrotingsstuk), in which period, owned by griffie/college/portefeuillehouder, optionally originating from a toezegging, motie, or earlier decision, and optionally realised into an actual AgendaItem/Decision. It closes the accountability loop between commitments (toezegging), motion execution (Decision/UitvoeringsUpdate: referenced, NEVER duplicated here) and the meeting agenda, and doubles as a live public transparency instrument via the OpenRegister published-predicate. CONSTRAINT (design D4): this schema contains ONLY publishable fields by construction (no internal-only property; shift reasons are deliberately public). Adding ANY non-public property requires revisiting the public-predicate design in D4, because the whole live object is exposed through the public-group authorization.read rule when publicationDate <= $now.",
         "type": "object",
         "x-schema-org": "schema:PlanAction",

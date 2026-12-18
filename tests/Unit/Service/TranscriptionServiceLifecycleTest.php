@@ -278,7 +278,7 @@ class TranscriptionServiceLifecycleTest extends TestCase {
 		$this->sourceResolver->expects(self::never())->method('listSources');
 
 		$this->expectException(MissingObjectException::class);
-		$this->expectExceptionMessage('Meeting "nope" not found.');
+		$this->expectExceptionMessage(message: 'Meeting not found.');
 		$this->service()->listSources(meetingId: 'nope');
 
 	}//end testListSourcesForUnknownMeetingIsMissing()

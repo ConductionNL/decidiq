@@ -58,7 +58,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         row (the code fallback keeps them working, but the admin would have
         nothing to edit).
     -->
-    <version>1.2.42-unstable.20261205114304</version>
+    <version>1.3.0-dev.0</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Decidiq</namespace>
@@ -76,7 +76,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <screenshot>https://raw.githubusercontent.com/ConductionNL/decidiq/development/img/app-store.svg</screenshot>
 
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4"/>
         <!-- App dependency (not expressible in app-info.xsd): OpenRegister
              (data layer for meetings/motions/decisions; src/manifest.json "dependencies": ["openregister"]).
              Optional runtime dependency: OpenConnector (eIDAS QES e-sign Source), Docudesk (signing + AI minutes),
@@ -146,7 +146,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
              has passed, and asks a stand-in part-way through the term. Safe to
              run twice; a stage carries the stamp that says it already lapsed.
              @spec openspec/specs/approval-routes/spec.md -->
-        <job>OCA\Decidiq\BackgroundJob\ApprovalStageLapseJob</job>
         <!-- the-decision-as-a-walked-process REQ-DWP-006: once a day, an approved
              governing document takes effect on its planned date; and
              (governing-documents-register REQ-GDR-003) a version in effect moves
@@ -547,7 +546,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 is marked approvalEngine: legacy. The send path does not depend on
                 the mark (a decision with stage rows is never started as a flow).
             -->
-            <step>OCA\Decidiq\Migration\MarkLegacyApprovalRoutes</step>
             <!--
                 agenda-item-confidential-papers task 1 (REQ-ACP-002): after InitializeSettings
                 imported the read rules, a non-public agenda item saved before them gets its
@@ -678,7 +676,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Decidiq\Command\MigrateActionItems</command>
         <command>OCA\Decidiq\Command\ImportFormResponses</command>
         <command>OCA\Decidiq\Command\ImportOriCommand</command>
-        <command>OCA\Decidiq\Command\ApprovalRoutesLegacyCommand</command>
     </commands>
 
     <settings>

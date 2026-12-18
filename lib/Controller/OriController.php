@@ -39,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
@@ -175,6 +176,7 @@ class OriController extends CorsJsonController {
 	 * @param OriSerializerInterface $serializer The ORI JSON-LD serializer
 	 * @param OriVotePublicationRuleInterface $voteRule The publication rule for votes and vote events
 	 * @param OriPersonPublicationRuleInterface $personRule The publication rule for persons
+	 * @param IAppConfig|null $baseUrlConfig The app config holding the admin base URL override
 	 *
 	 * @return void
 	 */
@@ -186,8 +188,9 @@ class OriController extends CorsJsonController {
 		private readonly OriSerializerInterface $serializer,
 		private readonly OriVotePublicationRuleInterface $voteRule,
 		private readonly OriPersonPublicationRuleInterface $personRule,
+		?IAppConfig $baseUrlConfig=null,
 	) {
-		parent::__construct(request: $request, config: $config);
+		parent::__construct(request: $request, config: $config, baseUrlConfig: $baseUrlConfig);
 
 	}//end __construct()
 

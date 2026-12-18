@@ -69,6 +69,7 @@ class TranscriptionJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$transcriptId = '';
 		if (is_array($argument) === true) {

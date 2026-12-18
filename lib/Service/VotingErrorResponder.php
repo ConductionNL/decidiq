@@ -82,6 +82,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function badRequest(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -105,6 +106,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function badRequestOrNotFound(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -127,6 +129,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function invalidOrMissing(callable $operation): JSONResponse {
 		try {
 			return $operation();
@@ -153,6 +156,7 @@ class VotingErrorResponder implements VotingErrorResponderInterface {
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 */
+	#[\Override]
 	public function internalError(callable $operation, string $logMessage, array $context, string $response): JSONResponse {
 		try {
 			return $operation();

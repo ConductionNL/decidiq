@@ -123,6 +123,7 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate legacy Decidiq Comment objects to the Talk integration leaf';
 	}//end getName()
@@ -139,6 +140,7 @@ class MigrateCommentsToTalkLeaf implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.3
 	 * @spec openspec/changes/archive/2026-06-10-migrate-comments-to-talk-leaf/tasks.md#task-2.4
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->settingsService->isOpenRegisterAvailable() === false) {
 			$output->warning('OpenRegister not available — skipping Comment migration.');

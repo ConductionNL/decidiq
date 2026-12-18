@@ -8,6 +8,8 @@
 //
 // @spec openspec/specs/digital-meetings-and-recurrence/spec.md#requirement-req-mvc-001-a-digital-or-hybrid-meeting-has-its-video-call
 
+import { getCapabilities } from '@nextcloud/capabilities'
+
 /** Meeting modes that have a video call. */
 export const VIDEO_MODES = ['digital', 'hybrid']
 
@@ -86,4 +88,30 @@ export function memberUids(participants, bodyId) {
 		.map((p) => String(p.nextcloudUserId || ''))
 		.filter((uid) => uid !== '')
 	return [...new Set(uids)]
+}
+
+/**
+ * Whether Nextcloud Talk is there to hold the call: Talk publishes the
+ * `spreed` capability when it is enabled. Without it the meeting page offers
+ * no video call at all (p4-integration REQ-TALK-001, Button hidden when Talk
+ * not installed). When the capabilities cannot be read the call is offered,
+ * as before.
+ *
+ * @param {object|null} [capabilities] Nextcloud's capabilities; read from the page when omitted
+ * @return {boolean} True when Talk is enabled or the capabilities are unknown
+ * @spec openspec/specs/p4-integration/spec.md#requirement-req-talk-001
+ */
+export function talkInstalled(capabilities) {
+	let caps = capabilities
+	if (caps === undefined) {
+		try {
+			caps = getCapabilities()
+		} catch {
+			caps = null
+		}
+	}
+	if (!caps || typeof caps !== 'object' || Object.keys(caps).length === 0) {
+		return true
+	}
+	return !!caps.spreed && typeof caps.spreed === 'object'
 }

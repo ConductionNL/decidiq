@@ -69,6 +69,13 @@ class ExportBundleServiceTest extends TestCase {
 	private array $files = [];
 
 	/**
+	 * What sits at "Decidiq exports" when it is not the fixture's folder.
+	 *
+	 * @var \OCP\Files\Node|null
+	 */
+	private ?\OCP\Files\Node $exportsNode = null;
+
+	/**
 	 * File ids, by path.
 	 *
 	 * @var array<string,int>
@@ -149,7 +156,7 @@ class ExportBundleServiceTest extends TestCase {
 				return $this->folder($prefix . $name);
 			}
 		);
-		$folder->method('get')->willReturnCallback(fn (string $name): Folder => $this->folder($prefix . $name));
+		$folder->method('get')->willReturnCallback(fn (string $name): \OCP\Files\Node => ($this->exportsNode !== null && $prefix . $name === 'Decidiq exports') ? $this->exportsNode : $this->folder($prefix . $name));
 		$folder->method('getNonExistingName')->willReturnArgument(0);
 		$folder->method('newFile')->willReturnCallback(
 			function (string $name, mixed $content=null) use ($prefix): File {
@@ -593,4 +600,48 @@ class ExportBundleServiceTest extends TestCase {
 		$request->search = $search;
 		return $request;
 	}//end exportRequest()
+
+	/**
+	 * Whether one PDF can be made follows whether filinq's merge service resolves.
+	 *
+	 * @return void
+	 */
+	public function testPdfAvailabilityFollowsFilinq(): void {
+		self::assertFalse($this->service([self::motion(1)])->pdfAvailable());
+		self::assertTrue($this->service([self::motion(1)], $this->merger(true))->pdfAvailable());
+	}//end testPdfAvailabilityFollowsFilinq()
+
+	/**
+	 * An existing exports folder is reused.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingExportsFolderIsReused(): void {
+		$this->files['Decidiq exports'] = '<dir>';
+
+		$result = $this->service([self::motion(1)])->export(request: self::exportRequest(format: 'zip', list: 'Motions', ids: ['motion-1'], filter: [], search: ''));
+
+		self::assertSame('Decidiq exports/Motions 2026-10-20.zip', $result['path']);
+		self::assertArrayHasKey('Decidiq exports/Motions 2026-10-20.zip', $this->files);
+	}//end testAnExistingExportsFolderIsReused()
+
+	/**
+	 * A file named like the exports folder is a 409, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAFileInPlaceOfTheExportsFolderIsRefused(): void {
+		$this->files['Decidiq exports'] = 'not a folder';
+		$this->exportsNode = $this->createMock(File::class);
+
+		try {
+			$this->service([self::motion(1)])->export(request: self::exportRequest(format: 'zip', list: 'Motions', ids: ['motion-1'], filter: [], search: ''));
+			self::fail('The export was not refused.');
+		} catch (ExportBundleException $e) {
+			self::assertSame(409, $e->getStatus());
+			self::assertSame('"Decidiq exports" in your Files is not a folder. Rename it and try again.', $e->getMessage());
+		}
+
+		self::assertSame(['Decidiq exports' => 'not a folder'], $this->files);
+	}//end testAFileInPlaceOfTheExportsFolderIsRefused()
 }//end class

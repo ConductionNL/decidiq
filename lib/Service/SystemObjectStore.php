@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * One object of the decidiq register, read or written past RBAC and
@@ -59,12 +60,18 @@ final class SystemObjectStore {
 			return null;
 		}
 
-		$entity = $objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
+		try {
+			$entity = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (DoesNotExistException $e) {
+			// OpenRegister throws for an unknown id instead of returning null.
+			return null;
+		}
+
 		if ($entity === null) {
 			return null;
 		}

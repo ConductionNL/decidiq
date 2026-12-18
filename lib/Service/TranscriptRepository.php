@@ -75,7 +75,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 		return $this->fetchObject(
 			id: $meetingId,
 			schema: 'meeting',
-			absentMessage: sprintf('Meeting "%s" not found.', $meetingId)
+			absentMessage: 'Meeting not found.'
 		);
 
 	}//end fetchMeeting()
@@ -91,11 +91,12 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function fetchTranscript(string $transcriptId): array {
 		return $this->fetchObject(
 			id: $transcriptId,
 			schema: 'transcript',
-			absentMessage: sprintf('Transcript "%s" not found.', $transcriptId)
+			absentMessage: 'Transcript not found.'
 		);
 
 	}//end fetchTranscript()
@@ -321,6 +322,7 @@ class TranscriptRepository implements TranscriptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
+	#[\Override]
 	public function resolveSourceNode(string $path): \OCP\Files\File {
 		if ($path === '') {
 			throw new RuntimeException('Transcript has no source file path.');

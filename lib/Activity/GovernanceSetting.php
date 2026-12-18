@@ -73,6 +73,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function getIdentifier() {
 		return self::TYPE_GOVERNANCE;
 	}//end getIdentifier()
@@ -84,6 +85,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function getName() {
 		return $this->l10n->t('A governance event (decision, meeting, vote or resolution) happened in Decidiq');
 	}//end getName()
@@ -95,6 +97,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function getGroupIdentifier() {
 		return 'other';
 	}//end getGroupIdentifier()
@@ -106,6 +109,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function getGroupName() {
 		return $this->l10n->t('Other activities');
 	}//end getGroupName()
@@ -117,6 +121,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function getPriority() {
 		return 60;
 	}//end getPriority()
@@ -128,6 +133,7 @@ class GovernanceSetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
+	#[\Override]
 	public function isDefaultEnabledNotification() {
 		return true;
 	}//end isDefaultEnabledNotification()

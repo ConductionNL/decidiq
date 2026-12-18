@@ -27,6 +27,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use JsonSerializable;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Lists where a meeting's hidden closed items sit, and nothing else about them.
@@ -71,10 +72,15 @@ class ClosedAgendaItemNumbers {
 	 * @return bool
 	 */
 	public function authorizeMeetingRead(string $meetingId): bool {
-		$meeting = $this->objectService->find(
-			id: $meetingId,
-			options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting')
-		);
+		try {
+			$meeting = $this->objectService->find(
+				id: $meetingId,
+				options: new ObjectFindOptions(register: 'decidiq', schema: 'meeting')
+			);
+		} catch (DoesNotExistException $e) {
+			// OpenRegister throws for an unknown id instead of returning null.
+			return false;
+		}
 
 		return $meeting !== null;
 	}//end authorizeMeetingRead()

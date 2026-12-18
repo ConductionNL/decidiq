@@ -120,12 +120,14 @@ interface FlowDecisionServiceInterface {
 	 * @param array<string, string> $subject subjectRegister, subjectSchema, subjectId, subjectLabel
 	 * @param array<string, mixed> $context The ask itself (question, advisor)
 	 * @param string $actorId The uid the raise is recorded as in the audit log
+	 * @param string $governanceBody The governance body that decides, or '' when the step names none
 	 *
 	 * @return string The decision id
 	 *
 	 * @throws RuntimeException When the decision could not be raised
 	 *
 	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-003-the-step-fails-closed
+	 * @spec openspec/specs/flow-request-decision/spec.md#requirement-req-frd-007-the-step-names-the-body-that-decides
 	 */
 	public function raise(
 		string $decisionType,
@@ -133,6 +135,7 @@ interface FlowDecisionServiceInterface {
 		array $subject,
 		array $context,
 		string $actorId,
+		string $governanceBody='',
 	): string;
 
 	/**

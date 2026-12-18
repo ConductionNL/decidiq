@@ -475,6 +475,124 @@
             }
         ]
     },
+    "own-beside-own-proxy": {
+        "returns": {
+            "@self": {
+                "slug": "vote-round-op-p-7"
+            },
+            "value": "for",
+            "weight": 1,
+            "isProxy": false,
+            "castAt": "<atom>",
+            "castAs": "unknown",
+            "relations": [
+                {
+                    "register": "decidiq",
+                    "schema": "voting-round",
+                    "id": "round-open"
+                },
+                {
+                    "register": "decidiq",
+                    "schema": "participant",
+                    "id": "p-7"
+                }
+            ],
+            "saved": true
+        },
+        "calls": [
+            {
+                "find": {
+                    "id": "round-open",
+                    "register": "decidiq",
+                    "schema": "voting-round"
+                }
+            },
+            {
+                "find": {
+                    "id": "mot-1",
+                    "register": "decidiq",
+                    "schema": "decision"
+                }
+            },
+            {
+                "participants": "meet-1"
+            },
+            {
+                "find": {
+                    "id": "mot-1",
+                    "register": "decidiq",
+                    "schema": "decision"
+                }
+            },
+            {
+                "findAll": {
+                    "schema": "",
+                    "config": {
+                        "filters": {
+                            "register": "decidiq",
+                            "schema": "mandate-substitution",
+                            "meeting": "meet-1"
+                        },
+                        "limit": 1000
+                    }
+                }
+            },
+            {
+                "participants": "meet-1"
+            },
+            {
+                "recusal": [
+                    "round-open",
+                    "p-7"
+                ]
+            },
+            {
+                "findAll": {
+                    "schema": "vote",
+                    "config": {
+                        "filters": {
+                            "_relations.relations": "round-open"
+                        }
+                    }
+                }
+            },
+            {
+                "find": {
+                    "id": "p-7",
+                    "register": "decidiq",
+                    "schema": "participant"
+                }
+            },
+            {
+                "save": {
+                    "register": "decidiq",
+                    "schema": "vote",
+                    "object": {
+                        "@self": {
+                            "slug": "vote-round-op-p-7"
+                        },
+                        "value": "for",
+                        "weight": 1,
+                        "isProxy": false,
+                        "castAt": "<atom>",
+                        "castAs": "unknown",
+                        "relations": [
+                            {
+                                "register": "decidiq",
+                                "schema": "voting-round",
+                                "id": "round-open"
+                            },
+                            {
+                                "register": "decidiq",
+                                "schema": "participant",
+                                "id": "p-7"
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    },
     "not-a-member": {
         "throws": "RuntimeException",
         "message": "This participant is not a member of the meeting.",

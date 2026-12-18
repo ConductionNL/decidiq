@@ -65,6 +65,7 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Initialize Decidiq register and schemas via ConfigurationService';
 	}//end getName()
@@ -80,6 +81,7 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting-core-t2/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('Initializing Decidiq configuration...');
 

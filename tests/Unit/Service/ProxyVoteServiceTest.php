@@ -428,6 +428,7 @@ class ProxyVoteServiceTest extends TestCase {
 				'success' => false,
 				'proxy' => null,
 				'message' => 'Only the person who gave the proxy, its holder, the chair or clerk of the meeting, or an admin may change its status.',
+				'forbidden' => true,
 			],
 			$result
 		);

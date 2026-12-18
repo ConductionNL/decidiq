@@ -171,4 +171,24 @@ final class CitizenAdviceControllerOutcomeTest extends TestCase {
 		self::assertSame(['message' => 'The advisory vote could not be changed'], $response->getData());
 
 	}//end testCloseLogsAnUnexpectedFailureAndAnswers500()
+
+	/**
+	 * An unknown OpenRegister object is passed on for the API middleware to answer 404, not logged as a failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterObjectIsPassedOn(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$missing = new \OCP\AppFramework\Db\DoesNotExistException('object gone');
+		$this->adviceService->method('open')->willThrowException($missing);
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			$this->controllerFor('admin')->open('motion-gone');
+			self::fail('An unknown register object must be passed on.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			self::assertSame($missing, $e);
+		}
+
+	}//end testAnUnknownRegisterObjectIsPassedOn()
 }//end class

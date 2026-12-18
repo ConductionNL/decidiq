@@ -84,6 +84,7 @@ class MinutesApprovedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$minutes = $this->approvedOrSigned(event: $event);
 		if ($minutes === null) {

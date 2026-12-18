@@ -533,14 +533,23 @@ export default {
 		},
 
 		/**
-		 * @spec exclude presentation helper for date formatting, no behavioural requirement of its own
+		 * A date written out with the month in words, "1 July 2027", as the
+		 * header line does: the board reads "uiterlijk 1 juli 2027" (REQ-EMB-020).
+		 *
+		 * @spec openspec/specs/embargo-geheimhouding/spec.md#requirement-req-emb-020-a-restriction-records-its-imposing-decision-and-planned-end-date
 		 * @param {string} value ISO date string.
 		 * @return {string}
 		 */
 		formatDate(value) {
 			if (!value) return ''
 			const d = new Date(value)
-			return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString()
+			return Number.isNaN(d.getTime())
+				? String(value)
+				: d.toLocaleDateString(undefined, {
+						day: 'numeric',
+						month: 'long',
+						year: 'numeric',
+					})
 		},
 
 		/**

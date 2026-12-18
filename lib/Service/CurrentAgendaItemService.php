@@ -78,6 +78,7 @@ class CurrentAgendaItemService implements CurrentAgendaItemServiceInterface {
 	 *
 	 * @spec openspec/specs/agenda-live-management/spec.md#requirement-req-lsc-001-everyone-follows-the-current-item
 	 */
+	#[\Override]
 	public function setCurrentItem(string $meetingId, string $itemId): void {
 		$entity = $this->objectService->find(id: $itemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'agenda-item'));
 		$item = [];

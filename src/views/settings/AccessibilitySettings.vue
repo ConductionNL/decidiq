@@ -29,18 +29,30 @@
 				<dt>{{ t('decidiq', 'Sample') }}</dt>
 				<dd>
 					{{
-						t('decidiq', '{count} pages, {date}', {
-							count: view.sampleSize,
-							date: view.date,
-						})
+						n(
+							'decidiq',
+							'{count} page, {date}',
+							'{count} pages, {date}',
+							view.sampleSize,
+							{
+								count: view.sampleSize,
+								date: view.date,
+							},
+						)
 					}}
 				</dd>
 				<dt>{{ t('decidiq', 'Result') }}</dt>
 				<dd>
 					{{
-						n('decidiq', '{count} finding', '{count} findings', view.findingCount, {
-							count: view.findingCount,
-						})
+						n(
+							'decidiq',
+							'{count} finding',
+							'{count} findings',
+							view.findingCount,
+							{
+								count: view.findingCount,
+							},
+						)
 					}}
 				</dd>
 			</dl>

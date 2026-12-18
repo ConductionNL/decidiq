@@ -96,6 +96,8 @@ $extra = [
         // the subject as NOT cleared; absence of an engine is not an approval.
         // @spec openspec/specs/approval-routes/spec.md
         ['name' => 'approvalRoute#clearance',   'url' => '/api/approval-routes/clearance',   'verb' => 'GET'],
+        // The route steps of a subject, read from its approval runs (retire-the-stage-approval-engine 7.1).
+        ['name' => 'approvalRoute#steps',       'url' => '/api/approval-routes/steps',       'verb' => 'GET'],
 
         // Process template management (admin-only — AuthorizedAdminSetting on every method).
         // @spec openspec/specs/process-configuration/spec.md
@@ -120,6 +122,8 @@ $extra = [
         ['name' => 'memberPathway#revokeGroups', 'url' => '/api/member-offboardings/{id}/revoke-groups', 'verb' => 'POST'],
         ['name' => 'memberPathway#turnoverSuggestions', 'url' => '/api/governance-bodies/{bodyId}/turnover/suggestions', 'verb' => 'POST'],
         ['name' => 'memberPathway#confirmTurnover', 'url' => '/api/governance-bodies/{bodyId}/turnover/confirm', 'verb' => 'POST'],
+        // step-down-schedule-export (REQ-TOS-006): the rooster van aftreden as a dated PDF, nothing stored.
+        ['name' => 'stepDownSchedule#export', 'url' => '/api/governance-bodies/{bodyId}/step-down-schedule/export', 'verb' => 'GET'],
 
         // Member import (admin-only — AuthorizedAdminSetting on every method).
         // @spec openspec/specs/admin-settings/spec.md
@@ -526,8 +530,10 @@ $extra = [
 // Preferred path: the OpenRegister AppHost owns the canonical route table.
 // `class_exists()` autoloads without fatalling when the class is unavailable.
 if (class_exists('OCA\OpenRegister\AppHost\Routes') === true) {
-    // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-    return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(\OCA\OpenRegister\AppHost\Routes::standard($extra));
+    // Every unversioned API route is also served under /api/v1/, mostly by the same
+    // route (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that
+    // list paths read this declaration through ApiPathAliases::expanded().
+    return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedPaths(\OCA\OpenRegister\AppHost\Routes::standard($extra));
 }
 
 // Fallback: openregister is not installed. Reproduce `Routes::standard()`
@@ -572,4 +578,4 @@ foreach ($canonicalRoutes as $canonicalRoute) {
 $mergedRoutes   = array_merge($mergedRoutes, $extra);
 $mergedRoutes[] = $catchAllRoute;
 
-return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedAliases(['routes' => $mergedRoutes]);
+return (new \OCA\Decidiq\Middleware\Support\ApiPathAliases())->withVersionedPaths(['routes' => $mergedRoutes]);

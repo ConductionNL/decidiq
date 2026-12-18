@@ -158,24 +158,21 @@
 								},
 								"any": [
 									{
-										"implementationStatusDate": {
-											"operator": "olderThan",
-											"value": "P90D"
-										}
+										"field": "implementationStatusDate",
+										"operator": "olderThan",
+										"value": "P90D"
 									},
 									{
 										"all": [
 											{
-												"implementationStatusDate": {
-													"operator": "equals",
-													"value": null
-												}
+												"field": "implementationStatusDate",
+												"operator": "equals",
+												"value": null
 											},
 											{
-												"decisionDate": {
-													"operator": "olderThan",
-													"value": "P90D"
-												}
+												"field": "decisionDate",
+												"operator": "olderThan",
+												"value": "P90D"
 											}
 										]
 									}

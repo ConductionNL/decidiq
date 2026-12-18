@@ -199,6 +199,81 @@ final class TeamsMeetingServiceTest extends TestCase {
 	}//end testAnUnknownMeetingIsNotFound()
 
 	/**
+	 * A meeting without a readable start date is refused before Microsoft 365 is called.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingWithoutAReadableStartIsRefused(): void {
+		foreach (['', 'sometime next spring'] as $date) {
+			$this->world->objects[$this->meeting]['data']['scheduledDate'] = $date;
+			$this->assertRefused(fn () => $this->service()->create(meetingId: $this->meeting), 409, 'The meeting has no start date');
+		}
+
+		$this->assertSame([], $this->world->callsOf(operation: '/online-meetings'));
+	}//end testAMeetingWithoutAReadableStartIsRefused()
+
+	/**
+	 * A source that cannot be reached is a 502 naming the cause.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableSourceIsA502(): void {
+		$this->world->answers['/online-meetings'] = static function (): array {
+			throw new RuntimeException('connection timed out');
+		};
+
+		$this->assertRefused(fn () => $this->service()->create(meetingId: $this->meeting), 502, 'Microsoft 365 could not be reached: connection timed out');
+		$this->assertArrayNotHasKey('teamsMeeting', $this->world->objects[$this->meeting]['data']);
+	}//end testAnUnreachableSourceIsA502()
+
+	/**
+	 * An answer that is not JSON carries no join address.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNotJsonIsA502(): void {
+		$caller = new class {
+			/**
+			 * @param mixed ...$args The call
+			 *
+			 * @return object
+			 */
+			public function call(mixed ...$args): object {
+				return new class {
+					/**
+					 * @return array<string, mixed>
+					 */
+					public function getResponse(): array {
+						return ['body' => '<html>Bad gateway</html>', 'statusCode' => 200];
+					}
+				};
+			}
+		};
+
+		$this->assertRefused(fn () => $this->service(caller: $caller)->create(meetingId: $this->meeting), 502, 'Microsoft 365 answered without a Teams join address');
+	}//end testAnAnswerThatIsNotJsonIsA502()
+
+	/**
+	 * Without a session the author is unknown; a user without a display name
+	 * is named by their uid.
+	 *
+	 * @return void
+	 */
+	public function testTheAuthorIsTheSessionUser(): void {
+		$nobody = $this->createMock(IUserSession::class);
+		$nobody->method('getUser')->willReturn(null);
+		$this->assertNull($this->service(session: $nobody)->create(meetingId: $this->meeting)['createdBy']);
+
+		unset($this->world->objects[$this->meeting]['data']['teamsMeeting']);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('griffier');
+		$user->method('getDisplayName')->willReturn('');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$this->assertSame('griffier', $this->service(session: $session)->create(meetingId: $this->meeting)['createdBy']);
+	}//end testTheAuthorIsTheSessionUser()
+
+	/**
 	 * An entity over a world object.
 	 *
 	 * @param string $id The id.
@@ -217,9 +292,12 @@ final class TeamsMeetingServiceTest extends TestCase {
 	/**
 	 * The service under test, over the world.
 	 *
+	 * @param object|null       $caller  The integriq call service; the streaming fake when null.
+	 * @param IUserSession|null $session The session; the griffier signed in when null.
+	 *
 	 * @return TeamsMeetingService
 	 */
-	private function service(): TeamsMeetingService {
+	private function service(?object $caller=null, ?IUserSession $session=null): TeamsMeetingService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(fn (int|string $id): ?ObjectEntity => (isset($this->world->objects[(string)$id]) === true ? $this->entity(id: (string)$id) : null));
 		$objects->method('findAll')->willReturnCallback(fn (array $config=[]): array => array_map(fn (string $id): ObjectEntity => $this->entity(id: $id), $this->world->match(config: $config)));
@@ -230,7 +308,7 @@ final class TeamsMeetingServiceTest extends TestCase {
 			}
 		);
 
-		$services  = ['OCA\Integriq\Service\CallService' => new StreamingCallServiceFake(world: $this->world)];
+		$services  = ['OCA\Integriq\Service\CallService' => ($caller ?? new StreamingCallServiceFake(world: $this->world))];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
@@ -246,8 +324,10 @@ final class TeamsMeetingServiceTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('griffier');
 		$user->method('getDisplayName')->willReturn('Griffier De Vries');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		if ($session === null) {
+			$session = $this->createMock(IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+		}
 
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime(self::NOW));

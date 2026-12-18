@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * @e2e openspec/specs/decision-management/spec.md#a-motion-produced-a-commitment
  * @e2e openspec/specs/decision-management/spec.md#a-decision-with-no-confidentiality-restriction
  */
+
 import type { APIRequestContext, PlaywrightWorkerArgs } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

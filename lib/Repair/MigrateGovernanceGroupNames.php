@@ -79,6 +79,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 	 *
 	 * @spec exclude Trivial repair-step label accessor.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy the Decidiq governance notification groups onto names in plain words';
 
@@ -95,6 +96,7 @@ class MigrateGovernanceGroupNames implements IRepairStep {
 	 *
 	 * @spec exclude One-off group-id rename plumbing; see the class docblock.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$copied = 0;
 

@@ -193,14 +193,16 @@ import Check from 'vue-material-design-icons/Check.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import Signature from 'vue-material-design-icons/Signature.vue'
 import {
+	completeStepTask,
+	grantingOutcome,
 	holdRoute,
 	isCurrentActor,
 	isOverdue,
 	listMandates,
-	listStages,
 	liveStage,
 	mayActOnBehalf,
 	parseActors,
+	readRoute,
 	reasonTemplateOptions,
 	recordAction,
 } from './approvalChainLink.js'
@@ -306,6 +308,11 @@ export default {
 		/** @spec openspec/changes/document-approval-chain-leaf/specs/approval-routes/spec.md (REQ-AR-010) */
 		hostSchema() {
 			return String(this.schema || this.integrationContext.schema || '')
+		},
+
+		/** @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md */
+		hostRegister() {
+			return String(this.register || this.integrationContext.register || '')
 		},
 
 		/**
@@ -525,7 +532,15 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				this.stages = await listStages(this.hostObjectId)
+				// The run first: a subject sent as a flow reads its run's steps,
+				// and old stage rows are history (retire-the-stage-approval-engine 7.1).
+				this.stages = (
+					await readRoute(
+						this.hostObjectId,
+						this.hostSchema,
+						this.hostRegister,
+					)
+				).stages
 				await this.loadMandates()
 			} catch {
 				this.error = t('decidiq', 'The sign-off route could not be read.')
@@ -560,21 +575,33 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await recordAction({
-					subject: this.hostObjectId,
-					subjectSchema: this.hostSchema,
-					step: Number(this.current.sequence || 0),
-					action: verb,
-					comment: this.reason,
-					...(forAssignee && this.mandate
-						? {
-								onBehalfOf: String(
-									this.current.assignedPerson || '',
-								),
-								mandate: String(this.mandate.id || ''),
-							}
-						: {}),
-				})
+				// The button grants or rejects; on a step that runs as a flow the
+				// granting verb is the step's own stage type's (advised, endorsed, approved).
+				const outcome =
+					this.current.task && verb === 'approved'
+						? grantingOutcome(this.current)
+						: verb
+				if (this.current.task && !forAssignee) {
+					// A step on a flow is its task: completing it is the act,
+					// and OpenRegister refuses anybody the task does not name.
+					await completeStepTask(this.current.task, outcome, this.reason)
+				} else {
+					await recordAction({
+						subject: this.hostObjectId,
+						subjectSchema: this.hostSchema,
+						step: Number(this.current.sequence || 0),
+						action: outcome,
+						comment: this.reason,
+						...(forAssignee && this.mandate
+							? {
+									onBehalfOf: String(
+										this.current.assignedPerson || '',
+									),
+									mandate: String(this.mandate.id || ''),
+								}
+							: {}),
+					})
+				}
 				this.reason = ''
 				this.mandate = null
 				// Re-read rather than patch the local copy: the engine decides
@@ -654,6 +681,7 @@ export default {
 				await holdRoute({
 					subject: this.hostObjectId,
 					subjectSchema: this.hostSchema,
+					subjectRegister: this.hostRegister,
 					actors: this.startActors,
 					deadline: this.startDeadline
 						? new Date(this.startDeadline).toISOString()

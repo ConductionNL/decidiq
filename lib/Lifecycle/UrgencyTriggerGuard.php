@@ -117,6 +117,14 @@ class UrgencyTriggerGuard {
 			return true;
 		}
 
-		return $this->participants->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: $roles);
+		// `chair` names the decision's resolved meeting chair (REQ-001), not every
+		// participant of the body whose role is chair: the roster is asked only
+		// for the other roles, so another meeting's chair is refused.
+		$otherRoles = array_values(array_diff($roles, ['chair']));
+		if ($otherRoles === []) {
+			return false;
+		}
+
+		return $this->participants->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: $otherRoles);
 	}//end mayTrigger()
 }//end class

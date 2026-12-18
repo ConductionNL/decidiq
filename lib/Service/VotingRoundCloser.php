@@ -7,6 +7,12 @@
  * stamping closedAt, the subject lifecycle transition, ORI publication and the
  * optional GDPR anonymisation of individual ballots.
  *
+ * Writes here save with `_rbac: false`: every path that reaches them has run
+ * VotingRoundGuard (the meeting's chair or secretary) in VotingController.
+ * Those people hold no OpenRegister update right on rounds and votes they did
+ * not create, so under RBAC a secretary's tally entry was a 500 and a close
+ * left the ballots of a secret round readable.
+ *
  * @category Service
  * @package  OCA\Decidiq\Service
  *
@@ -168,7 +174,8 @@ class VotingRoundCloser {
 		$round['chairCastingVote'] = $chairCasting;
 		$objectService->saveObject(
 			object: $round,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+			_rbac: false
 		);
 
 	}//end applyChairCastingVote()
@@ -195,7 +202,8 @@ class VotingRoundCloser {
 			$round['closedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 			$this->objectService()->saveObject(
 				object: $round,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round'))
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'voting-round')),
+				_rbac: false
 			);
 		}
 
@@ -508,9 +516,13 @@ class VotingRoundCloser {
 					$vote['ranking'] = null;
 				}
 
+				// Each vote belongs to the member who cast it; under RBAC the
+				// closing chair may not update it, the save failed into the
+				// catch below and a secret ballot kept its values.
 				$objectService->saveObject(
 					object: $vote,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'vote'))
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'vote')),
+					_rbac: false
 				);
 			}
 

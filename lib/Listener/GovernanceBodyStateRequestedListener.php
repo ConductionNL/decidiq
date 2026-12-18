@@ -63,6 +63,7 @@ class GovernanceBodyStateRequestedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/governance-body-events/spec.md#requirement-req-gbe-007-a-consumer-reads-its-governance-body-back-through-a-typed-event
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof GovernanceBodyStateRequestedEvent === false) {
 			return;

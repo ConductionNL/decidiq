@@ -88,6 +88,7 @@ class DecisionRequestedListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DecisionRequestedEvent === false) {
 			return;

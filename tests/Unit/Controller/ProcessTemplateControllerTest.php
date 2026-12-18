@@ -135,6 +135,8 @@ class ProcessTemplateControllerTest extends TestCase {
 		return [
 			'invalid' => [new InvalidArgumentException('bad'), 400, 'bad'],
 			'conflict' => [new RuntimeException('in use'), 409, 'in use'],
+			'missing' => [new \OCA\Decidiq\Exception\NotFoundException('Process template not found.'), 404, 'Process template not found.'],
+			'unknown OpenRegister id' => [new \OCP\AppFramework\Db\DoesNotExistException('x'), 0, ''],
 			'unexpected' => [new TypeError('boom'), 500, 'Failed to update process template.'],
 		];
 	}
@@ -143,6 +145,10 @@ class ProcessTemplateControllerTest extends TestCase {
 	public function testUpdateMapsFailures(\Throwable $error, int $status, string $message): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->service->method('update')->willThrowException($error);
+		if ($status === 0) {
+			// Left to ApiContractMiddleware, which answers 404.
+			$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		}
 
 		$response = $this->controller->update('t-1');
 
@@ -205,6 +211,15 @@ class ProcessTemplateControllerTest extends TestCase {
 		$this->assertSame(['message' => 'Template in use'], $response->getData());
 	}
 
+	public function testDestroyMapsAMissingTemplateTo404(): void {
+		$this->service->method('delete')->willThrowException(new \OCA\Decidiq\Exception\NotFoundException('Process template not found.'));
+
+		$response = $this->controller->destroy('t-1');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Process template not found.'], $response->getData());
+	}
+
 	public function testDestroyHidesUnexpectedErrors(): void {
 		$this->service->method('delete')->willThrowException(new TypeError('x'));
 		$this->logger->expects($this->once())->method('error')
@@ -214,5 +229,33 @@ class ProcessTemplateControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['message' => 'Failed to delete process template.'], $response->getData());
+	}
+
+	/**
+	 * An unknown OpenRegister object is left to the API middleware (404), never hidden as a 500.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function writeActions(): array {
+		return ['create' => ['create'], 'duplicate' => ['duplicate'], 'destroy' => ['destroy']];
+	}
+
+	#[DataProvider('writeActions')]
+	public function testAnUnknownOpenRegisterObjectIsRethrown(string $action): void {
+		$this->request->method('getParams')->willReturn([]);
+		$missing = new \OCP\AppFramework\Db\DoesNotExistException('Object not found');
+		$this->service->method(['create' => 'create', 'duplicate' => 'duplicate', 'destroy' => 'delete'][$action])->willThrowException($missing);
+		$this->logger->expects($this->never())->method('error');
+
+		try {
+			match ($action) {
+				'create' => $this->controller->create(),
+				'duplicate' => $this->controller->duplicate('t-1'),
+				'destroy' => $this->controller->destroy('t-1'),
+			};
+			$this->fail('The missing object was answered instead of rethrown.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			$this->assertSame($missing, $e);
+		}
 	}
 }

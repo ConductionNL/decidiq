@@ -40,6 +40,7 @@ use RuntimeException;
  * @covers \OCA\Decidiq\Repair\FillMeetingArchivalDossier
  * @covers \OCA\Decidiq\Service\Records\MeetingDossierLink
  * @uses   \OCA\Decidiq\Service\SystemObjectStore
+ * @uses   \OCA\Decidiq\Service\Records\MeetingDossierBackfill
  *
  * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
  */

@@ -92,6 +92,8 @@ class DecisionTermCalculatorTest extends TestCase {
 		self::assertNull($calculator->termEnd(decision: ['receivedAt' => '2026-08-04'], type: [], contested: null));
 		self::assertNull($calculator->termEnd(decision: ['receivedAt' => '2026-08-04'], type: ['termPeriod' => '12 weeks'], contested: null));
 		self::assertNull($calculator->termEnd(decision: ['receivedAt' => '2026-08-04'], type: ['termPeriod' => 'PT12H'], contested: null));
+		// Shaped like a period, but too large for PHP's DateInterval to read.
+		self::assertNull($calculator->termEnd(decision: ['receivedAt' => '2026-08-04'], type: ['termPeriod' => 'P99999999999999999999D'], contested: null));
 		self::assertNull($calculator->termEnd(decision: [], type: ['termPeriod' => 'P8W'], contested: null));
 		self::assertNull($calculator->termEnd(decision: ['receivedAt' => '2026-02-30'], type: ['termPeriod' => 'P8W'], contested: null));
 		self::assertNull($calculator->termEnd(decision: [], type: self::OBJECTION_TYPE, contested: null));

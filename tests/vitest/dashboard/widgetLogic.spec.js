@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Decidiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
 import { describe, expect, it } from 'vitest'
 import {
 	activeDecisionCount,
+	agendaCountsByMeeting,
 	countdownBucket,
 	DAY_MS,
 	groupMotionsByLifecycle,
@@ -23,9 +24,11 @@ import {
 	healthDataPoints,
 	healthSeries,
 	isActiveDecision,
+	isOpenVotingRound,
 	isOverdue,
 	isUpcoming,
 	isUrgent,
+	openActionItemsOf,
 	outcomeBadge,
 	overdueActions,
 	pendingInRange,
@@ -73,6 +76,30 @@ describe('resolveParticipantId (REQ-009 / REQ-012 no-participant rule)', () => {
 	it('returns null for a missing uid or non-array input', () => {
 		expect(resolveParticipantId(participants, undefined)).toBe(null)
 		expect(resolveParticipantId(null, 'avries')).toBe(null)
+	})
+})
+
+describe('isOpenVotingRound (a round has no lifecycle property)', () => {
+	it('is open from openedAt until closedAt', () => {
+		expect(isOpenVotingRound({ openedAt: '2026-12-01T10:00:00Z' })).toBe(true)
+		expect(
+			isOpenVotingRound({
+				openedAt: '2026-12-01T10:00:00Z',
+				closedAt: '2026-12-02T10:00:00Z',
+			}),
+		).toBe(false)
+		expect(isOpenVotingRound({})).toBe(false)
+		expect(isOpenVotingRound(null)).toBe(false)
+	})
+
+	it('follows a lifecycle when a round carries one', () => {
+		expect(isOpenVotingRound({ lifecycle: 'open' })).toBe(true)
+		expect(
+			isOpenVotingRound({
+				lifecycle: 'closed',
+				openedAt: '2026-12-01T10:00:00Z',
+			}),
+		).toBe(false)
 	})
 })
 
@@ -179,6 +206,27 @@ describe('upcoming meetings (REQ-008 / REQ-011)', () => {
 
 	it('returns empty for non-array input', () => {
 		expect(upcomingMeetings(null, NOW)).toEqual([])
+	})
+})
+
+describe('openActionItemsOf (REQ-002: the VTODO projection ignores filters)', () => {
+	const items = [
+		{ id: 1, assignee: 'anna', taskStatus: 'open' },
+		{ id: 2, assignee: 'anna', taskStatus: 'in-progress' },
+		{ id: 3, assignee: 'anna', taskStatus: 'completed' },
+		{ id: 4, assignee: 'anna', taskStatus: 'overdue' },
+		{ id: 5, assignee: 'bram', taskStatus: 'open' },
+		{ id: 6, taskStatus: 'open' },
+		null,
+	]
+
+	it("keeps only the user's open and in-progress items", () => {
+		expect(openActionItemsOf(items, 'anna').map((i) => i.id)).toEqual([1, 2])
+	})
+
+	it('keeps nothing without a user or a list', () => {
+		expect(openActionItemsOf(items, '')).toEqual([])
+		expect(openActionItemsOf(null, 'anna')).toEqual([])
 	})
 })
 
@@ -439,5 +487,24 @@ describe('pendingInRange / withinDeadlineRange (date-range pills)', () => {
 				(r) => r.id,
 			),
 		).toEqual(['r2'])
+	})
+})
+
+describe('agendaCountsByMeeting (REQ-011 agenda-item count)', () => {
+	it('counts items per meeting, by bare id or object reference', () => {
+		expect(
+			agendaCountsByMeeting([
+				{ meeting: 'm-1' },
+				{ meeting: 'm-1' },
+				{ meeting: { id: 'm-2' } },
+				{ meeting: { uuid: 'm-3' } },
+				{ meeting: null },
+				{},
+			]),
+		).toEqual({ 'm-1': 2, 'm-2': 1, 'm-3': 1 })
+	})
+
+	it('reads a non-array as no items', () => {
+		expect(agendaCountsByMeeting(undefined)).toEqual({})
 	})
 })

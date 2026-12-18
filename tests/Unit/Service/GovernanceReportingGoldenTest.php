@@ -314,4 +314,20 @@ class GovernanceReportingGoldenTest extends TestCase {
 		$entity->method('jsonSerialize')->willReturn(['viaJson' => true] + $row);
 		return $entity;
 	}//end entity()
+
+	/**
+	 * With a translator the refusal is in the reader's language.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalIsTranslated(): void {
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->expects($this->once())->method('t')->with('Choose a board and a valid year.', [])->willReturn('Kies een bestuur en een geldig jaar.');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+
+		$result = (new GovernanceReportingService($this->createMock(\Psr\Log\LoggerInterface::class), $objects, $l10n))->generateAnnualReport('', 2026);
+
+		$this->assertSame(['success' => false, 'report' => null, 'message' => 'Kies een bestuur en een geldig jaar.'], $result);
+	}//end testTheRefusalIsTranslated()
 }//end class
