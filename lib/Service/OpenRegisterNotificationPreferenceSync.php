@@ -124,7 +124,12 @@ class OpenRegisterNotificationPreferenceSync {
 			}
 
 			foreach ($notices as $notice) {
-				$this->apply(overrides: $overrides, personId: $personId, notice: $notice, override: $override);
+				[$schemaSlug, $notificationKey] = $notice;
+				$address = new PreferenceAddress(schemaSlug: $schemaSlug, notificationKey: $notificationKey);
+				$this->apply(
+					overrides: $overrides,
+					write: new PreferenceWrite(party: $personId, address: $address, value: $override)
+				);
 			}
 		}
 	}//end sync()
@@ -133,28 +138,20 @@ class OpenRegisterNotificationPreferenceSync {
 	 * Apply one switch to one declared notice; a failure is logged, never thrown.
 	 *
 	 * @param NotificationPreferencesInterface $overrides OpenRegister's notification preference service
-	 * @param string                    $personId  Nextcloud UID of the member
-	 * @param array{0: string, 1: string} $notice  Schema slug and notification key
-	 * @param array<string, bool>|null  $override  The override, or null to clear it
+	 * @param PreferenceWrite                  $write     The member, the notice and the override (null clears it)
 	 *
 	 * @spec openspec/specs/user-settings/spec.md
 	 *
 	 * @return void
 	 */
-	private function apply(NotificationPreferencesInterface $overrides, string $personId, array $notice, ?array $override): void {
-		[$schemaSlug, $notificationKey] = $notice;
+	private function apply(NotificationPreferencesInterface $overrides, PreferenceWrite $write): void {
 		try {
-			$overrides->storeOverride(
-				write: new PreferenceWrite(
-					party: $personId,
-					address: new PreferenceAddress(schemaSlug: $schemaSlug, notificationKey: $notificationKey),
-					value: $override
-				)
-			);
+			$overrides->storeOverride(write: $write);
 		} catch (Throwable $e) {
+			$address = $write->address;
 			$this->logger->warning(
 				'Decidiq: could not apply a notification switch to OpenRegister',
-				['personId' => $personId, 'notice' => $schemaSlug . '/' . $notificationKey, 'error' => $e->getMessage()]
+				['personId' => $write->party, 'notice' => $address->schemaSlug . '/' . $address->notificationKey, 'error' => $e->getMessage()]
 			);
 		}
 	}//end apply()
