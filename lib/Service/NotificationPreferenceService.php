@@ -27,13 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTime;
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\NotificationPreferenceServiceInterface;
 use OCA\Decidiq\Support\RegisterOptions;
 use OCP\IURLGenerator;
-use OCP\Notification\IManager as INotificationManager;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -93,6 +91,13 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	private readonly DelegationWindow $window;
 
 	/**
+	 * Delivers the in-app notifications.
+	 *
+	 * @var InAppNoticeSender
+	 */
+	private readonly InAppNoticeSender $inApp;
+
+	/**
 	 * Construct the NotificationPreferenceService.
 	 *
 	 * @param ContainerInterface                     $container        DI container (lazy-loads OR services)
@@ -107,6 +112,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		private readonly OpenRegisterNotificationPreferenceSync $openRegisterSync,
 	) {
 		$this->window = new DelegationWindow();
+		$this->inApp  = new InAppNoticeSender(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -529,8 +535,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	}//end genericInApp()
 
 	/**
-	 * Send one in-app notification as decidiq through Nextcloud's
-	 * notification manager (fail-soft). decidiq's notifier renders it.
+	 * Send one in-app notification as decidiq (fail-soft).
 	 *
 	 * @param string $recipientId Recipient NC UID
 	 * @param array{subject?: string, parameters?: array<string, mixed>, objectType?: string, objectId?: string} $inApp The notice
@@ -540,24 +545,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * @spec openspec/specs/decidesk-notifications/spec.md#requirement-req-acn-002-preference-aware-in-app-notices-are-sent-as-decidiq
 	 */
 	private function sendInApp(string $recipientId, array $inApp): int {
-		try {
-			$manager = $this->container->get(INotificationManager::class);
-			$notification = $manager->createNotification();
-			$notification->setApp(AppIdentity::APP_ID)
-				->setUser($recipientId)
-				->setDateTime(new DateTime())
-				->setObject((string)($inApp['objectType'] ?? 'decidiq'), (string)($inApp['objectId'] ?? $recipientId))
-				->setSubject((string)($inApp['subject'] ?? 'decidiq_message'), (array)($inApp['parameters'] ?? []));
-			$manager->notify($notification);
-			return 1;
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Decidiq: in-app notification failed',
-				['recipientId' => $recipientId, 'error' => $e->getMessage()]
-			);
-			return 0;
-		}
-
+		return $this->inApp->send(recipientId: $recipientId, inApp: $inApp);
 	}//end sendInApp()
 
 	/**
