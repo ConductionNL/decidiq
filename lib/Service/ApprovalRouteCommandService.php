@@ -50,9 +50,9 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	/**
 	 * Who may act on a step and with which outcome.
 	 *
-	 * @var ApprovalStepRules
+	 * @var RouteActionRules
 	 */
-	private readonly ApprovalStepRules $rules;
+	private readonly RouteActionRules $rules;
 
 	/**
 	 * Schema slug of the route template.
@@ -75,7 +75,7 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 		private readonly ?ApprovalFlowGateway $gateway = null,
 		private readonly ?MandateDirectory $mandates = null,
 	) {
-		$this->rules = new ApprovalStepRules();
+		$this->rules = new RouteActionRules();
 	}//end __construct()
 
 	/**

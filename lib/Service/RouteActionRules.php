@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Decidiq Approval Step Rules
+ * Decidiq Route Action Rules
  *
  * The rules the approval-route seam applies to an action before anything is
  * written: only the person a step names acts on it, the verb is one the step
@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/approval-route-events/spec.md
  */
-class ApprovalStepRules {
+class RouteActionRules {
 	/**
 	 * The seam's rule, as on the old engine: only the person a step names acts
 	 * on it (REQ-ARE-004). OpenRegister would also let an administrator
