@@ -140,23 +140,51 @@ class DecisionListService implements DecisionListServiceInterface {
 			$order[(string)($item['id'] ?? '')] = (int)($item['orderNumber'] ?? 0);
 		}
 
-		$decisions = [];
-		foreach ($this->rows(schema: 'decision', filters: ['meeting' => $meetingId]) as $decision) {
-			$decisions[(string)($decision['id'] ?? '')] = $decision;
-		}
-
+		$filters = [['meeting' => $meetingId]];
 		foreach (array_keys($order) as $itemId) {
-			foreach ($this->rows(schema: 'decision', filters: ['agendaItem' => $itemId]) as $decision) {
-				$decisions[(string)($decision['id'] ?? '')] = $decision;
-			}
+			$filters[] = ['agendaItem' => $itemId];
 		}
 
-		$rounds = $this->rows(schema: 'voting-round', filters: ['_relations.meeting' => $meetingId]);
+		$decisions = $this->decisionsMatching(filters: $filters);
+		$rounds    = $this->rows(schema: 'voting-round', filters: ['_relations.meeting' => $meetingId]);
 		foreach (array_keys($decisions) as $id) {
 			$decisions[$id]['votes'] = $this->roundFor(decisionId: (string)$id, rounds: $rounds);
 		}
 
-		$list = array_values($decisions);
+		return self::inAgendaOrder(list: array_values($decisions), order: $order);
+	}//end decisions()
+
+	/**
+	 * The decisions any of the filters finds, each once, keyed by id.
+	 *
+	 * @param list<array<string,mixed>> $filters The filters, in reading order.
+	 *
+	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function decisionsMatching(array $filters): array {
+		$decisions = [];
+		foreach ($filters as $filter) {
+			foreach ($this->rows(schema: 'decision', filters: $filter) as $decision) {
+				$decisions[(string)($decision['id'] ?? '')] = $decision;
+			}
+		}
+
+		return $decisions;
+	}//end decisionsMatching()
+
+	/**
+	 * The decisions sorted by their agenda item's order; one on no item of this meeting last.
+	 *
+	 * @param list<array<string,mixed>> $list  The decisions.
+	 * @param array<string,int>         $order Agenda item id => order number.
+	 *
+	 * @spec openspec/specs/case-system-exchange/spec.md#requirement-req-csdx-004-approving-the-minutes-produces-a-decision-list-document
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private static function inAgendaOrder(array $list, array $order): array {
 		usort(
 			$list,
 			static fn (array $one, array $two): int => (
@@ -165,7 +193,7 @@ class DecisionListService implements DecisionListServiceInterface {
 		);
 
 		return $list;
-	}//end decisions()
+	}//end inAgendaOrder()
 
 	/**
 	 * The totals of the round whose relations name the decision.
