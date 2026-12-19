@@ -56,6 +56,13 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	public const FORMATS = ['pdf', 'csv'];
 
 	/**
+	 * The schema a board-scoped export reads; a scope not listed here is the audit log.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SCOPE_SCHEMAS = ['resolutions' => 'decision', 'minutes' => 'minutes'];
+
+	/**
 	 * Allowed scopes — which dataset gets exported.
 	 *
 	 * @var string[]
@@ -418,69 +425,37 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function collect(object $objectService, string $boardId, string $scope): array {
-		$meetings = $this->normalize(
-			rows: $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => 'meeting',
-					'filters' => ['boardIntegration' => $boardId],
-					'limit' => 5000,
-				]
-			)
-		);
+		$schema = (self::SCOPE_SCHEMAS[$scope] ?? null);
+		if ($schema === null) {
+			// Audit-log scope — return all entries (no per-board filter; objectUids
+			// contains governance references so the regulator gets a full trail).
+			// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
+			// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
+			return $this->rowsOf(objectService: $objectService, query: ['schema' => 'audit-trail']);
+		}
+
+		$meetings   = $this->rowsOf(objectService: $objectService, query: ['schema' => 'meeting', 'filters' => ['boardIntegration' => $boardId]]);
 		$meetingIds = array_map('strval', array_column($meetings, 'id'));
 
-		if ($scope === 'resolutions') {
-			$all = $this->normalize(
-				rows: $objectService->findAll(
-					[
-						'register' => 'decidiq',
-						'schema' => 'decision',
-						'limit' => 5000,
-					]
-				)
-			);
-			return array_values(
-				array_filter(
-					$all,
-					static fn (array $r): bool => in_array((string)($r['meetingIntegration'] ?? ''), $meetingIds, true)
-				)
-			);
-		}
-
-		if ($scope === 'minutes') {
-			$all = $this->normalize(
-				rows: $objectService->findAll(
-					[
-						'register' => 'decidiq',
-						'schema' => 'minutes',
-						'limit' => 5000,
-					]
-				)
-			);
-			return array_values(
-				array_filter(
-					$all,
-					static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
-				)
-			);
-		}
-
-		// Audit-log scope — return all entries (no per-board filter; objectUids
-		// contains governance references so the regulator gets a full trail).
-		// Retargeted to the unified audit-trail store (ADR-006); the OR built-in
-		// AuditTrail integration is finalised in Cycle 2. TODO Cycle 2.
-		return $this->normalize(
-			rows: $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => 'audit-trail',
-					'limit' => 5000,
-				]
+		return array_values(
+			array_filter(
+				$this->rowsOf(objectService: $objectService, query: ['schema' => $schema]),
+				static fn (array $row): bool => in_array((string)($row['meetingIntegration'] ?? ''), $meetingIds, true)
 			)
 		);
-
 	}//end collect()
+
+	/**
+	 * Every decidiq row of one schema (up to 5000), optionally filtered, as plain arrays.
+	 *
+	 * @param object                                              $objectService Lazy OpenRegister ObjectService
+	 * @param array{schema: string, filters?: array<string, mixed>} $query         The schema and its filters.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsOf(object $objectService, array $query): array {
+		return $this->normalize(rows: $objectService->findAll((['register' => 'decidiq'] + $query + ['limit' => 5000])));
+	}//end rowsOf()
 
 	/**
 	 * Normalise heterogeneous findAll() output to plain arrays.
