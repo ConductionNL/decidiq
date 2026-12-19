@@ -107,16 +107,25 @@ decidesk.addActionItem:
 ```
 
 #### Scenario: getTools returns exactly 5 tools
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetToolsReturnsFiveCanonicalIds: count 5 and the five canonical ids) (phpunit)
+
 - **WHEN** `getTools()` is called
 - **THEN** it returns an array of length 5
 - **AND** the set of `id` values equals `{decidesk.listOpenActionItems, decidesk.listRecentMeetings, decidesk.getMeetingDetails, decidesk.startMeeting, decidesk.addActionItem}`
 
 #### Scenario: Every tool id is namespaced under getAppId
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetAppId, testGetToolsAllIdsNamespacedAndHaveRequiredKeys: every id starts with decidesk.) (phpunit)
+
 - **GIVEN** the list returned by `getTools()`
 - **WHEN** each tool's `id` is examined
 - **THEN** every `id` starts with `"decidesk."` (the value of `getAppId()` plus a dot)
 
 #### Scenario: Every tool descriptor declares the required keys
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetToolsAllIdsNamespacedAndHaveRequiredKeys: non-empty id/name/description/inputSchema, type object with properties) (phpunit)
+
 - **WHEN** a caller iterates `getTools()`
 - **THEN** every descriptor has non-empty `id`, `name`, `description`, and `inputSchema` keys
 - **AND** `inputSchema` is an array with `type === "object"` and a `properties` key
@@ -144,6 +153,9 @@ with `error` drawn from the closed enum:
 `unknown_tool | invalid_arguments | forbidden | not_found | invalid_state | internal_error`.
 
 #### Scenario: Unknown tool id returns structured error
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testInvokeUnknownToolReturnsStructuredError: isError, unknown_tool, non-empty message, no throw; mutation on the error code caught) (phpunit)
+
 - **GIVEN** the provider is registered
 - **WHEN** `invokeTool('decidesk.doesNotExist', [])` is called
 - **THEN** the return value is `{isError: true, error: 'unknown_tool', message: '...'}`
@@ -154,10 +166,16 @@ with `error` drawn from the closed enum:
 - **THEN** the return value is `{isError: true, error: 'invalid_arguments', message: '...'}` mentioning the missing field
 
 #### Scenario: Invalid UUID format returns structured error
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testInvalidUuidGetMeetingDetailsReturnsInvalidArguments) (phpunit)
+
 - **WHEN** `invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => 'not-a-uuid'])` is called
 - **THEN** the return value is `{isError: true, error: 'invalid_arguments', message: '...'}`
 
 #### Scenario: Target object not found returns structured error
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testNotFound_getMeetingDetails_returnsNotFoundEnvelope with the all-zero uuid) (phpunit)
+
 - **GIVEN** no meeting exists with uuid `00000000-0000-0000-0000-000000000000`
 - **WHEN** `invokeTool('decidesk.getMeetingDetails', ['meetingUuid' => '00000000-0000-0000-0000-000000000000'])` is called
 - **THEN** the return value is `{isError: true, error: 'not_found', message: '...'}`
@@ -189,6 +207,9 @@ Every authorisation helper invoked MUST actually run — no stub `return true` s
 no dead code paths.
 
 #### Scenario: Non-chair cannot start meeting
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testStartMeeting_nonChair_returnsForbidden: forbidden naming the chair, transition never called) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` in state `scheduled` whose chair is user `alice`
 - **AND** an authenticated caller `bob` who is a participant but not the chair
 - **WHEN** `bob` invokes `decidesk.startMeeting` with `{meetingUuid: '<uuid>'}`
@@ -196,6 +217,9 @@ no dead code paths.
 - **AND** the meeting remains in state `scheduled`
 
 #### Scenario: Non-participant cannot read meeting details
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testGetMeetingDetails_nonParticipant_returnsForbidden) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` with participants `alice, bob`
 - **AND** an authenticated caller `carol` who is neither a participant nor an admin
 - **WHEN** `carol` invokes `decidesk.getMeetingDetails` with `{meetingUuid: '<uuid>'}`
@@ -219,11 +243,17 @@ On success the provider SHALL transition the meeting via the existing
 transition in OpenRegister's audit trail.
 
 #### Scenario: Cannot start an already in-progress meeting
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testStartMeeting_alreadyInProgress_returnsInvalidState: invalid_state, message says in progress) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` in state `in-progress` and a caller who is the chair
 - **WHEN** the chair invokes `decidesk.startMeeting` with `{meetingUuid: '<uuid>'}`
 - **THEN** the return value is `{isError: true, error: 'invalid_state', message: 'Meeting is already in progress.'}`
 
 #### Scenario: Successful start returns structured payload
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testStartMeeting_happyPath: started, meetingUuid, startedAt, one meeting source, transition once) and tests/Unit/Mcp/McpSourceFormatterTest.php (testNowIsoIsAnAtomTimestamp) (phpunit)
+
 - **GIVEN** a meeting `<uuid>` in state `scheduled` and a caller who is the chair
 - **WHEN** the chair invokes `decidesk.startMeeting` with `{meetingUuid: '<uuid>'}`
 - **THEN** the return value contains `started: true`, `meetingUuid: '<uuid>'`, an ISO 8601 `startedAt` timestamp, and a `sources` array (see REQ-DMCP-006)
@@ -274,6 +304,9 @@ the truncation.
 - **AND** each `type` value matches the descriptor's object kind
 
 #### Scenario: Sources are truncated at the cap
+
+@e2e exclude a provider-level contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (testSourcesTruncationAtCap: 35 -> 20, sourcesTruncated, sourcesTotalCount 35) and tests/Unit/Mcp/McpSourceFormatterTest.php (testWithSourcesCapsAtTwentyAndReportsTheTotal) (phpunit)
+
 - **GIVEN** a tool result would include 35 source descriptors
 - **WHEN** the tool returns
 - **THEN** the `sources` array has length 20
