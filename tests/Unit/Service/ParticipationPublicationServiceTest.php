@@ -319,6 +319,44 @@ class ParticipationPublicationServiceTest extends TestCase {
 	}//end testPublishEvaluationStillReadsAJsonStringScoreSummary()
 
 	/**
+	 * A figure the scoreSummary does not hold falls back to the safe default:
+	 * suppressed, no score, and the evaluation's own respondent count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md
+	 */
+	public function testPublishEvaluationDefaultsWhatTheScoreSummaryLeavesOut(): void {
+		$this->objectService->method('find')->willReturn(
+			$this->entity(
+				[
+					'id' => 'be3',
+					'lifecycle' => 'closed',
+					'cycleLabel' => '2026',
+					'respondedCount' => 5,
+					'scoreSummary' => ['themes' => ['governance'], 'overallScore' => null],
+				]
+			)
+		);
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('saveObject')->willReturnCallback(fn (...$args) => $this->entity($args[0] ?? []));
+
+		$summary = $this->makeService(openCatalogi: false)->publishEvaluationResults(evaluationId: 'be3')['summary'];
+
+		self::assertTrue($summary['suppressed']);
+		self::assertNull($summary['overallScore']);
+		self::assertNull($summary['dimensionScores']);
+		self::assertSame(5, $summary['respondentCount']);
+		self::assertSame(['governance'], $summary['themes']);
+		self::assertSame('Board evaluation 2026', $summary['title']);
+		self::assertSame(
+			['summaryType', 'title', 'cycleLabel', 'overallScore', 'respondentCount', 'dimensionScores', 'themes', 'suppressed', 'sourceId', 'generatedAt'],
+			array_slice(array_keys($summary), 0, 10)
+		);
+
+	}//end testPublishEvaluationDefaultsWhatTheScoreSummaryLeavesOut()
+
+	/**
 	 * A failed predicate write must be VISIBLE. It is caught on purpose — a catalog
 	 * flow should not 500 because the save failed — but as a bare warning with no
 	 * reader it made a total failure indistinguishable from success at HTTP 200.
