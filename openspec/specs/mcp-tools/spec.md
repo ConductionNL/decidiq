@@ -419,6 +419,9 @@ The system SHALL ship the following automated tests:
 3. The `composer check:strict` script SHALL exit zero after this change.
 
 #### Scenario: Test suite covers every tool id
+
+@e2e exclude a test-suite contract; proven by tests/Unit/Mcp/DecidiqToolProviderTest.php (one passing happy path per tool: testListRecentMeetings_happyPath, testListOpenActionItems_happyPath, testGetMeetingDetails_happyPath, testStartMeeting_happyPath, testAddActionItem_happyPath; one passing auth failure per object-targeting tool: testGetMeetingDetails_nonParticipant_returnsForbidden, testStartMeeting_nonChair_returnsForbidden, testAddActionItem_nonParticipant_returnsForbidden; 47 tests green) (phpunit)
+
 - **WHEN** the unit test class is run
 - **THEN** the test runner reports at least one passing test per tool id (5 minimum) and at least one passing auth-failure test per object-targeting tool (3 minimum)
 

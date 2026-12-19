@@ -103,6 +103,8 @@ Lifting a geheimhouding MUST require an opheffingsbesluit by the imposing or con
 
 #### Scenario: Opheffing never auto-publishes
 
+@e2e exclude a service contract; proven by tests/Unit/Service/ConfidentialityLifterTest.php (testAnImposedRestrictionWithoutRatificationIsLifted and testLiftingRecordsTheDecisionAndReopensToInternal: the lifted target returns to internal and not public, awaitingPublication set) and tests/Unit/Service/PublicationConfidentialityTest.php (testADissolvedRestrictionNoLongerKeepsTheItemOut: the publish flow accepts it again) (phpunit)
+
 - GIVEN a geheimhouding that was just opgeheven on a document
 - WHEN no griffie member has run the publish flow
 - THEN the document MUST NOT appear on any public surface
@@ -245,6 +247,9 @@ A confidentiality restriction SHALL carry an optional `imposingDecision` (refere
 - AND Voorwaarden opheffing reads "Na gunning van de grondexploitatie, uiterlijk 1 juli 2027"
 
 #### Scenario: An end date before the start
+
+@e2e exclude a save-guard contract; proven by tests/Unit/Listener/ConfidentialityTermGuardListenerTest.php (testALiftByBeforeTheImposedDayIsRefusedNamingBothDates: imposed 2026-09-10, liftBy 2026-09-01 refused, message names both dates) (phpunit)
+
 - GIVEN a restriction imposed on 10 September 2026
 - WHEN a clerk saves liftBy 1 September 2026
 - THEN the save is refused with a message naming both dates
