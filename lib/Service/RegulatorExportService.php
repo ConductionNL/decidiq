@@ -462,14 +462,8 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	private function exportRowsOf(string $boardId): mixed {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			return $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => self::SCHEMA,
-					'filters' => ['boardIntegration' => $boardId],
-					'limit' => 500,
-				]
-			);
+			$query = ['register' => 'decidiq', 'schema' => self::SCHEMA, 'filters' => ['boardIntegration' => $boardId], 'limit' => 500];
+			return $objectService->findAll($query);
 		} catch (\Throwable $e) {
 			$this->logger->error('Decidiq: RegulatorExportService::listExports failed', ['exception' => $e->getMessage()]);
 			return null;
