@@ -146,6 +146,39 @@ class ProofPackageServiceCoverageTest extends TestCase {
 	}//end testMetQuorumAndNoVotesOrDecisions()
 
 	/**
+	 * The readable package opens with its title block and integrity hash, then
+	 * the convocation and the quorum, in that order, and warns when no
+	 * attendance was recorded.
+	 *
+	 * @spec openspec/specs/resolution-minutes/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheReadablePackageListsItsSectionsInOrder(): void {
+		$service = $this->service(['id' => 'm-1', 'title' => 'ALV', 'scheduledDate' => '2026-12-01']);
+		$this->objects->method('findAll')->willReturn([]);
+		$this->participants->method('resolveMeetingParticipants')->willReturn([]);
+
+		$service->assemble(meetingId: 'm-1', generatedBy: 'clerk');
+
+		$lines = explode("\n", $this->markdown());
+		$this->assertSame('# Bewijs van rechtsgeldige besluitvorming / Proof of proper adoption', $lines[0]);
+		$this->assertSame('**Vergadering:** ALV', $lines[2]);
+		$this->assertStringStartsWith('**Gegenereerd:** ', $lines[4]);
+		$this->assertStringEndsWith(' door clerk', $lines[4]);
+		$this->assertMatchesRegularExpression('/^\*\*Integriteit \(SHA-256\):\*\* `[0-9a-f]{64}`$/', $lines[5]);
+
+		$convocation = array_search('## 1. Oproeping (convocatie)', $lines, true);
+		$quorum      = array_search('## 2. Quorum', $lines, true);
+		$this->assertSame(7, $convocation);
+		$this->assertIsInt($quorum);
+		$this->assertGreaterThan($convocation, $quorum);
+		$this->assertStringStartsWith('Vergadering geregistreerd: ', $lines[$convocation + 2]);
+		$this->assertStringStartsWith('Aanwezig: ', $lines[$quorum + 2]);
+		$this->assertSame('_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._', $lines[$quorum + 4]);
+	}//end testTheReadablePackageListsItsSectionsInOrder()
+
+	/**
 	 * A failing related read is logged per schema and the package still builds.
 	 *
 	 * @return void
