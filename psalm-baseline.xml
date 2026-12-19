@@ -1323,7 +1323,6 @@
   </file>
   <file src="lib/Service/BoardEvaluationScoreService.php">
     <InvalidOperand>
-      <code><![CDATA[$sum / $counts[$dimension]]]></code>
       <code><![CDATA[array_sum($dimensionScores) / count($dimensionScores)]]></code>
     </InvalidOperand>
     <MissingOverrideAttribute>
@@ -3273,36 +3272,6 @@
       <code><![CDATA[public function register(array $input, bool $override=false): array {]]></code>
       <code><![CDATA[public function reject(string $requestId, string $reason): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[bodyOf]]></code>
-      <code><![CDATA[checkAgendaItem]]></code>
-      <code><![CDATA[deadlineHours]]></code>
-      <code><![CDATA[deadlinePassed]]></code>
-      <code><![CDATA[defaultMinutes]]></code>
-      <code><![CDATA[findPolicy]]></code>
-      <code><![CDATA[nextPosition]]></code>
-      <code><![CDATA[pick]]></code>
-      <code><![CDATA[policyOf]]></code>
-      <code><![CDATA[read]]></code>
-      <code><![CDATA[requestsOf]]></code>
-      <code><![CDATA[requireMeeting]]></code>
-      <code><![CDATA[requireRegistered]]></code>
-      <code><![CDATA[slots]]></code>
-      <code><![CDATA[write]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$slots]]></code>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/SpeakingSlots.php">
-    <UnusedMethod>
-      <code><![CDATA[internalEntry]]></code>
-      <code><![CDATA[ordered]]></code>
-      <code><![CDATA[placeOf]]></code>
-      <code><![CDATA[publicEntry]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/StageLapsePolicy.php">
     <InvalidOperand>

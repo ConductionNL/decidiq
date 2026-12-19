@@ -312,7 +312,7 @@ class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterfac
 	private function computeDimensionScores(array $responses): array {
 		$dimensionScores = [];
 		foreach (self::likertByDimension(responses: $responses) as $dimension => $values) {
-			$dimensionScores[$dimension] = round(array_sum($values) / count($values), 2);
+			$dimensionScores[$dimension] = round((float)array_sum($values) / (float)count($values), 2);
 		}
 
 		if ($dimensionScores === []) {

@@ -42,6 +42,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * Checks a request against the body's speaking policy and moderates it.
+ *
+ * @psalm-api Reached through its interface from routes.php controllers, which psalm cannot see.
  */
 class SpeakingRequestService implements SpeakingRequestServiceInterface {
 
