@@ -550,19 +550,10 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
 	 */
 	public static function publicPayload(array $document, array $version, string $bodyName, array $files): array {
-		$texts = [];
-		foreach ($files as $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			$texts[] = [
-				'title' => (string)($file['title'] ?? ($file['name'] ?? ($file['filename'] ?? ''))),
-				'type' => ($file['type'] ?? ($file['mimeType'] ?? null)),
-				'accessUrl' => ($file['accessUrl'] ?? null),
-				'downloadUrl' => ($file['downloadUrl'] ?? null),
-			];
-		}
+		$texts = array_map(
+			static fn (array $file): array => self::publicText(file: $file),
+			array_values(array_filter($files, 'is_array'))
+		);
 
 		return [
 			'id' => self::idOf(row: $document),
@@ -577,6 +568,44 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			],
 		];
 	}//end publicPayload()
+
+	/**
+	 * One file of a version in force, with only the fields that may be public.
+	 *
+	 * @param array<string, mixed> $file The file.
+	 *
+	 * @return array<string, mixed> title, type, accessUrl, downloadUrl.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	private static function publicText(array $file): array {
+		return [
+			'title' => (string)self::firstSet(from: $file, keys: ['title', 'name', 'filename']),
+			'type' => self::firstSet(from: $file, keys: ['type', 'mimeType']),
+			'accessUrl' => self::firstSet(from: $file, keys: ['accessUrl']),
+			'downloadUrl' => self::firstSet(from: $file, keys: ['downloadUrl']),
+		];
+	}//end publicText()
+
+	/**
+	 * The value of the first key that is set and not null; null when none is.
+	 *
+	 * @param array<string, mixed> $from The array to read.
+	 * @param list<string>         $keys The keys, in order of preference.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+	 */
+	private static function firstSet(array $from, array $keys): mixed {
+		foreach ($keys as $key) {
+			if (isset($from[$key]) === true) {
+				return $from[$key];
+			}
+		}
+
+		return null;
+	}//end firstSet()
 
 	/**
 	 * Write the effective date of a version just put in effect onto its

@@ -126,32 +126,53 @@ class PublicationDigestSchedule {
 	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
 	 */
 	public function matching(array $subscription, array $events, int $until): array {
-		$since  = $this->time(value: ($subscription['lastSentAt'] ?? null));
-		$kinds  = (array)($subscription['kinds'] ?? []);
-		$bodies = (array)($subscription['governanceBodies'] ?? []);
+		$window = ['since' => $this->time(value: ($subscription['lastSentAt'] ?? null)), 'until' => $until];
 
 		$matched = [];
 		foreach ($events as $event) {
-			$when = $this->time(value: ($event['occurredAt'] ?? null));
-			if ($when === null || $when > $until || ($since !== null && $when <= $since)) {
-				continue;
+			if (self::inWindow(when: $this->time(value: ($event['occurredAt'] ?? null)), window: $window) === true
+				&& self::inScope(event: $event, subscription: $subscription) === true
+			) {
+				$matched[] = $event;
 			}
-
-			if (in_array(($event['kind'] ?? ''), $kinds, true) === false) {
-				continue;
-			}
-
-			if ($bodies !== [] && in_array(($event['governanceBody'] ?? ''), $bodies, true) === false) {
-				continue;
-			}
-
-			$matched[] = $event;
 		}
 
 		usort($matched, static fn(array $a, array $b): int => strcmp((string)$a['occurredAt'], (string)$b['occurredAt']));
 
 		return $matched;
 	}//end matching()
+
+	/**
+	 * Whether an event's moment falls after the last message and not after the run.
+	 *
+	 * @param int|null                          $when   The event's Unix time, or null when unreadable.
+	 * @param array{since: int|null, until: int} $window The last message's time (null for none) and the run's.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
+	 */
+	private static function inWindow(?int $when, array $window): bool {
+		return $when !== null && $when <= $window['until'] && ($window['since'] === null || $when > $window['since']);
+	}//end inWindow()
+
+	/**
+	 * Whether an event is of a kind the subscription asks for, and of one of
+	 * its governance bodies when it names any.
+	 *
+	 * @param array<string,mixed> $event        The event
+	 * @param array<string,mixed> $subscription The subscription
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/public-publication/spec.md#requirement-req-psd-003-subscribers-receive-matching-events-immediately-daily-or-weekly
+	 */
+	private static function inScope(array $event, array $subscription): bool {
+		$bodies = (array)($subscription['governanceBodies'] ?? []);
+
+		return in_array(($event['kind'] ?? ''), (array)($subscription['kinds'] ?? []), true) === true
+			&& ($bodies === [] || in_array(($event['governanceBody'] ?? ''), $bodies, true) === true);
+	}//end inScope()
 
 	/**
 	 * A stored date-time as Unix time, or null.
