@@ -321,27 +321,38 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 */
 	private function evaluationSummary(array $evaluation, string $evaluationId): array {
 		$cycleLabel = (string)($evaluation['cycleLabel'] ?? '');
-		$scores     = array_filter(self::scoreSummaryOf(evaluation: $evaluation), static fn (mixed $value): bool => $value !== null) + [
+
+		return [
+			'summaryType' => 'board-evaluation-results',
+			'title' => sprintf('Board evaluation %s', $cycleLabel),
+			'cycleLabel' => $cycleLabel,
+		] + self::evaluationScores(evaluation: $evaluation) + [
+			'sourceId' => $evaluationId,
+			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
+	}//end evaluationSummary()
+
+	/**
+	 * The five aggregate figures, each from the scoreSummary when it holds one.
+	 *
+	 * @param array<string, mixed> $evaluation The evaluation.
+	 *
+	 * @return array<string, mixed> overallScore, respondentCount, dimensionScores, themes, suppressed.
+	 *
+	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
+	 */
+	private static function evaluationScores(array $evaluation): array {
+		$defaults = [
 			'overallScore' => null,
 			'respondentCount' => ($evaluation['respondedCount'] ?? 0),
 			'dimensionScores' => null,
 			'themes' => null,
 			'suppressed' => true,
 		];
+		$known    = array_filter(self::scoreSummaryOf(evaluation: $evaluation), static fn (mixed $value): bool => $value !== null);
 
-		return [
-			'summaryType' => 'board-evaluation-results',
-			'title' => sprintf('Board evaluation %s', $cycleLabel),
-			'cycleLabel' => $cycleLabel,
-			'overallScore' => $scores['overallScore'],
-			'respondentCount' => $scores['respondentCount'],
-			'dimensionScores' => $scores['dimensionScores'],
-			'themes' => $scores['themes'],
-			'suppressed' => $scores['suppressed'],
-			'sourceId' => $evaluationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-		];
-	}//end evaluationSummary()
+		return array_replace($defaults, array_intersect_key($known, $defaults));
+	}//end evaluationScores()
 
 	/**
 	 * The evaluation's materialised scoreSummary as an array; empty when absent or unreadable.
