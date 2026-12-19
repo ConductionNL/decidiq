@@ -45,6 +45,7 @@ namespace OCA\Decidiq\Repair;
 
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Migrates stored Dutch enum values to their English spelling.
@@ -321,7 +322,7 @@ class RenameDutchDecidiqValues implements IRepairStep {
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change;
 	 *  no canonical spec covers it and it carries no business rule of its own.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Translate stored Dutch Decidiq enum values';
 	}//end getName()
@@ -336,7 +337,7 @@ class RenameDutchDecidiqValues implements IRepairStep {
 	 * @spec exclude Data migration for the Dutch-to-English vocabulary change;
 	 *  no canonical spec covers it and it carries no business rule of its own.
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$tables = $this->gateway->shardTables();
 		if ($tables === []) {

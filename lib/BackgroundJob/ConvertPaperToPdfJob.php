@@ -24,16 +24,14 @@ declare(strict_types=1);
 namespace OCA\Decidiq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Support\FleetAppId;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -93,7 +91,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		if (is_array($argument) === false) {
 			return;
@@ -153,7 +151,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 	 * @return array<string, mixed>
 	 */
 	private function attempt(object $converter, File $source, int $fileId): array {
-		$now   = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$now   = (new DateTimeImmutable())->format(DATE_ATOM);
 		$entry = ['sourceFileId' => $fileId, 'sourceName' => $source->getName()];
 		try {
 			$result = $converter->convertToPdfReporting($source);
@@ -218,7 +216,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 		try {
 			$object = $this->objectService->find(
 				id: $objectId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: $schema),
+				options: (new RegisterOptions())->find(schema: $schema),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -238,7 +236,7 @@ class ConvertPaperToPdfJob extends QueuedJob {
 			$data['paperRenditions'] = $renditions;
 			$this->objectService->saveObject(
 				object: $data,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $schema), uuid: $objectId),
+				options: (new RegisterOptions())->save(schema: $schema, uuid: $objectId),
 				_rbac: false,
 				_multitenancy: false
 			);

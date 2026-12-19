@@ -35,6 +35,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Decidiq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Support\RegisterOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests the revoke flow and the delegate notification the base test never reaches.
@@ -42,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-2.1
  */
 #[CoversClass(ProxyDelegationService::class)]
+#[UsesClass(RegisterOptions::class)]
 class ProxyDelegationServiceEdgesTest extends TestCase {
 
 	/**

@@ -36,12 +36,11 @@ use DateTimeImmutable;
 use OCA\Decidiq\Exception\TeamsMeetingRefusedException;
 use OCA\Decidiq\Kernel\Contracts\TeamsMeetingServiceInterface;
 use OCA\Decidiq\Support\FleetAppId;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -115,7 +114,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 	 *
 	 * @return array{connected: bool, teamsMeeting: array<string, mixed>|null}
 	 */
-	#[\Override]
+	#[Override]
 	public function status(string $meetingId): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$teams   = ($meeting['teamsMeeting'] ?? null);
@@ -140,7 +139,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored teamsMeeting.
 	 */
-	#[\Override]
+	#[Override]
 	public function create(string $meetingId): array {
 		$meeting = $this->meeting(meetingId: $meetingId);
 		$this->assertCanCarryTeams(meeting: $meeting);
@@ -174,7 +173,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 		$meeting['teamsMeeting'] = $teams;
 		$this->objectService->saveObject(
 			object: $meeting,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA), uuid: $meetingId),
+			options: (new RegisterOptions())->save(schema: self::SCHEMA, uuid: $meetingId),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -217,7 +216,7 @@ class TeamsMeetingService implements TeamsMeetingServiceInterface {
 		if ($meetingId !== '') {
 			$entity = $this->objectService->find(
 				id: $meetingId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA),
+				options: (new RegisterOptions())->find(schema: self::SCHEMA),
 				_rbac: false,
 				_multitenancy: false
 			);

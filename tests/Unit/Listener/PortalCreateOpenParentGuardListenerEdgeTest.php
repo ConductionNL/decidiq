@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Decidiq\Listener\PortalCreateSchemaIdentifier;
+use OCA\Decidiq\Portal\PortalActions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @covers \OCA\Decidiq\Listener\PortalCreateOpenParentGuardListener
@@ -42,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/specs/portal-citizen-create-actions/spec.md
  */
+#[UsesClass(PortalCreateSchemaIdentifier::class)]
+#[UsesClass(PortalActions::class)]
 class PortalCreateOpenParentGuardListenerEdgeTest extends TestCase {
 
 	/**

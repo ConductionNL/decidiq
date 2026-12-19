@@ -45,9 +45,11 @@ use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Kernel\Contracts\SeedProfileServiceInterface;
 use OCA\Decidiq\Service\Records\MeetingDossierBackfill;
 use OCP\App\IAppManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Lists the example sets this app ships and imports the one an operator picked.
@@ -154,7 +156,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
-	#[\Override]
+	#[Override]
 	public function listChoices(): array {
 		$choices = [
 			[
@@ -179,7 +181,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @spec openspec/specs/example-set-cards/spec.md#requirement-the-wizard-offers-the-sets-the-app-ships
 	 */
-	#[\Override]
+	#[Override]
 	public function isKnown(string $profileId): bool {
 		if ($profileId === self::GENERATED_PROFILE) {
 			return $this->demoData->isAvailable();
@@ -214,7 +216,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-urgent-decisions-register/specs/urgent-decision-procedure/spec.md
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
 			$imported = $this->demoData->install();
@@ -263,7 +265,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// and never fails the import.
 		try {
 			$this->container->get(MeetingDossierBackfill::class)->fill();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[SeedProfileService] example set "' . $profileId . '" imported, its meetings not pointed at their dossier: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID]

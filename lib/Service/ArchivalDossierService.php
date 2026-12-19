@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
 use OCA\Decidiq\Exception\AccessDeniedException;
 use OCA\Decidiq\Exception\DossierRefusedException;
 use OCA\Decidiq\Exception\MissingObjectException;
@@ -47,6 +46,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Form, gather and close a meeting's archival dossier.
@@ -102,7 +102,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-007-archive-completeness-and-compliance-dashboard
 	 */
-	#[\Override]
+	#[Override]
 	public function formForMeeting(string $meetingId): array {
 		$meeting = $this->read(schema: 'meeting', id: $meetingId);
 		if ($meeting === null) {
@@ -152,7 +152,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	#[\Override]
+	#[Override]
 	public function assemble(string $dossierId): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 
@@ -174,7 +174,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-records-management-archiving/specs/records-management-archiving/spec.md#requirement-req-rma-001-archival-dossier-assembly
 	 */
-	#[\Override]
+	#[Override]
 	public function close(string $dossierId, ?string $overrideReason): array {
 		[$dossier, $meeting] = $this->formingDossier(dossierId: $dossierId);
 		$dossier = $this->gathered(dossier: $dossier, meeting: $meeting);
@@ -189,7 +189,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 		}
 
 		$dossier['lifecycle'] = 'closed';
-		$dossier['closedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$dossier['closedAt'] = date(DATE_ATOM);
 		$dossier['closedBy'] = (string)$this->userSession->getUser()?->getUID();
 		unset($dossier['closeOverrideReason']);
 		if ($dossier['gaps'] !== []) {
@@ -257,7 +257,7 @@ class ArchivalDossierService implements ArchivalDossierServiceInterface {
 	 */
 	private function gathered(array $dossier, array $meeting): array {
 		$gathered = $this->members->collect(meetingId: (string)$dossier['meeting'], meeting: $meeting);
-		$gathered['assembledAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$gathered['assembledAt'] = date(DATE_ATOM);
 
 		// The dossier must be at least as restrictive as its most restrictive
 		// record; when it is not, the warning names that record (REQ-RMA-008).

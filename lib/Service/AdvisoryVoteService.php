@@ -91,8 +91,8 @@ class AdvisoryVoteService {
 	 *
 	 * @return array<string,mixed> ['vote' => <CitizenVote>, 'votesFor' => int, 'votesAgainst' => int].
 	 *
-	 * @throws \RuntimeException When the proposal is missing or a duplicate vote exists.
-	 * @throws \InvalidArgumentException When the value is not voor/tegen.
+	 * @throws RuntimeException When the proposal is missing or a duplicate vote exists.
+	 * @throws InvalidArgumentException When the value is not voor/tegen.
 	 *
 	 * @spec openspec/specs/voting-system/spec.md
 	 * @spec openspec/specs/citizen-participation/spec.md
@@ -209,7 +209,7 @@ class AdvisoryVoteService {
 			$proposal['votesFor'] = $for;
 			$proposal['votesAgainst'] = $against;
 			// The recount is a trusted write (BudgetProposalTallyGuardListener).
-			ProposalTallyWriteScope::run(
+			(new ProposalTallyWriteScope())->run(
 				write: fn (): mixed => $objectService->saveObject(
 					object: $proposal,
 					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))

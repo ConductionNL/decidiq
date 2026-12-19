@@ -29,14 +29,15 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\Contracts\ProofPackageServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Notarial proof package assembly (resolution-minutes spec, "Provide proof of
@@ -77,6 +78,13 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	];
 
 	/**
+	 * Renders the markdown rendition of the package.
+	 *
+	 * @var ProofPackageMarkdownRenderer
+	 */
+	private readonly ProofPackageMarkdownRenderer $markdown;
+
+	/**
 	 * Constructor for ProofPackageService.
 	 *
 	 * @param LoggerInterface $logger The logger
@@ -92,6 +100,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?IL10N $l10n=null,
 	) {
+		$this->markdown = new ProofPackageMarkdownRenderer();
 	}//end __construct()
 
 	/**
@@ -119,7 +128,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 *
 	 * @spec openspec/specs/resolution-minutes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function assemble(string $meetingId, string $generatedBy): array {
 		$objectService = $this->getObjectService();
 
@@ -134,7 +143,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 
 		$package = $this->buildPackage(objectService: $objectService, meeting: $meeting, meetingId: $meetingId);
 
-		$generatedAt = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$generatedAt = (new DateTimeImmutable())->format(DATE_ATOM);
 		$canonical = $this->canonicalJson(data: $package);
 		$sha256 = hash('sha256', $canonical);
 
@@ -315,7 +324,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 			meeting: $meeting,
 			subfolder: 'Minutes',
 			fileName: $baseName . '.md',
-			content: $this->renderMarkdown(envelope: $envelope)
+			content: $this->markdown->render(envelope: $envelope)
 		);
 
 		if ($jsonPath === null || $mdPath === null) {
@@ -475,178 +484,6 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	}//end buildDecisionTexts()
 
 	/**
-	 * Render the human-readable markdown rendition of the package.
-	 *
-	 * @param array<string,mixed> $envelope The package envelope
-	 *
-	 * @return string Markdown text
-	 *
-	 * @spec openspec/specs/resolution-minutes/spec.md
-	 */
-	private function renderMarkdown(array $envelope): string {
-		$package = $envelope['package'];
-		$lines = [];
-
-		$lines[] = '# Bewijs van rechtsgeldige besluitvorming / Proof of proper adoption';
-		$lines[] = '';
-		$lines[] = '**Vergadering:** ' . $package['meeting']['title'];
-		$lines[] = '**Datum:** ' . $package['meeting']['scheduledDate'];
-		$lines[] = '**Gegenereerd:** ' . $envelope['generatedAt'] . ' door ' . $envelope['generatedBy'];
-		$lines[] = '**Integriteit (SHA-256):** `' . $envelope['integrity']['hash'] . '`';
-		$lines[] = '';
-		$lines[] = '## 1. Oproeping (convocatie)';
-		$lines[] = '';
-		$lines[] = 'Vergadering geregistreerd: ' . $package['convocation']['meetingRegisteredAt'];
-		$lines[] = '';
-		$lines[] = $package['convocation']['noticeNote'];
-		$lines[] = '';
-		foreach ($package['convocation']['agenda'] as $item) {
-			$lines[] = sprintf('%s. %s', (string)($item['orderNumber'] ?? '-'), $item['title']);
-		}
-
-		$lines[] = '';
-		$lines[] = '## 2. Quorum';
-		$lines[] = '';
-		$quorum = $package['quorum'];
-		$withLabel = 'NEE / niet vastgesteld';
-		if ($quorum['met'] === true) {
-			$withLabel = 'JA';
-		}
-
-		$lines[] = sprintf(
-			'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
-			$quorum['present'],
-			$quorum['total'],
-			$quorum['required'],
-			$withLabel
-		);
-		if ($quorum['attendanceRecorded'] === false) {
-			$lines[] = '';
-			$lines[] = '_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._';
-		}
-
-		$lines = array_merge(
-			$lines,
-			$this->renderVotesSection(votes: $package['votes']),
-			$this->renderDecisionsSection(decisions: $package['decisions']),
-			$this->renderMinutesSection(minutes: $package['minutes'], signatures: $package['signatures'])
-		);
-
-		$lines[] = '---';
-		$lines[] = '';
-		$lines[] = '_De machineleesbare versie van dit pakket (JSON, naast dit bestand) bevat de SHA-256 '
-			. 'integriteitshash; herbereken de hash over het canonieke JSON van het "package"-element '
-			. 'om manipulatie uit te sluiten._';
-
-		return implode("\n", $lines);
-	}//end renderMarkdown()
-
-	/**
-	 * The minutes and signatures section of the readable package.
-	 *
-	 * @param array<string, mixed> $minutes    The minutes member.
-	 * @param array<string, mixed> $signatures The signatures member.
-	 *
-	 * @return array<int, string> The lines.
-	 */
-	private function renderMinutesSection(array $minutes, array $signatures): array {
-		$lines = ['## Notulen / Minutes', ''];
-		if ($minutes['approved'] === true) {
-			$lines[] = sprintf('%s (versie %s), vastgesteld %s', $minutes['title'], (string)($minutes['version'] ?? '-'), $minutes['approvedAt']);
-			$lines[] = '';
-			$lines[] = $minutes['content'];
-		}
-
-		if ($minutes['approved'] !== true) {
-			$lines[] = '_' . $minutes['note'] . '_';
-		}
-
-		$lines[] = '';
-		$lines[] = '### Ondertekening / Signatures';
-		$lines[] = '';
-		if ($signatures['signedBy'] === []) {
-			$lines[] = '_Geen ondertekening vastgelegd._';
-		}
-
-		foreach ($signatures['signedBy'] as $signer) {
-			$lines[] = '- ' . $signer;
-		}
-
-		$lines[] = '';
-
-		return $lines;
-
-	}//end renderMinutesSection()
-
-	/**
-	 * Render section 3 (Stemmingen) of the markdown rendition.
-	 *
-	 * @param array<int, array<string, mixed>> $votes The package's voting rounds
-	 *
-	 * @return string[] Markdown lines
-	 *
-	 * @spec openspec/specs/resolution-minutes/spec.md
-	 */
-	private function renderVotesSection(array $votes): array {
-		$lines = [];
-		$lines[] = '';
-		$lines[] = '## 3. Stemmingen';
-		$lines[] = '';
-		if (count($votes) === 0) {
-			$lines[] = '_Geen stemrondes geregistreerd._';
-		}
-
-		foreach ($votes as $round) {
-			$lines[] = sprintf(
-				'- Methode: %s — voor: %s, tegen: %s, onthouding: %s — uitslag: %s',
-				$round['votingMethod'],
-				(string)($round['votesFor'] ?? '?'),
-				(string)($round['votesAgainst'] ?? '?'),
-				(string)($round['votesAbstain'] ?? '?'),
-				$round['result']
-			);
-		}
-
-		return $lines;
-	}//end renderVotesSection()
-
-	/**
-	 * Render section 4 (Besluiten) of the markdown rendition.
-	 *
-	 * @param array<int, array<string, mixed>> $decisions The package's decision texts
-	 *
-	 * @return string[] Markdown lines
-	 *
-	 * @spec openspec/specs/resolution-minutes/spec.md
-	 */
-	private function renderDecisionsSection(array $decisions): array {
-		$lines = [];
-		$lines[] = '';
-		$lines[] = '## 4. Besluiten';
-		$lines[] = '';
-		if (count($decisions) === 0) {
-			$lines[] = '_Geen besluiten geregistreerd._';
-		}
-
-		foreach ($decisions as $decision) {
-			$lines[] = '### ' . $decision['title'];
-			if ($decision['legalBasis'] !== '') {
-				$lines[] = 'Gelet op: ' . $decision['legalBasis'];
-			}
-
-			$lines[] = 'Uitkomst: ' . $decision['outcome'] . ' (' . $decision['decisionDate'] . ')';
-			if ($decision['text'] !== '') {
-				$lines[] = '';
-				$lines[] = $decision['text'];
-			}
-
-			$lines[] = '';
-		}
-
-		return $lines;
-	}//end renderDecisionsSection()
-
-	/**
 	 * Canonical JSON: recursively key-sorted, no whitespace — the stable
 	 * input for the integrity hash.
 	 *
@@ -717,7 +554,7 @@ class ProofPackageService implements ProofPackageServiceInterface {
 						'offset' => $offset,
 					]
 				);
-			} catch (\Throwable $e) {
+			} catch (Throwable $e) {
 				$this->logger->warning(
 					'Decidiq: failed to fetch related objects for proof package',
 					['schema' => $schema, 'meetingId' => $meetingId, 'error' => $e->getMessage()]

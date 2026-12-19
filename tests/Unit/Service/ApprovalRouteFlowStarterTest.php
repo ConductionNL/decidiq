@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Decidiq\Service\ApprovalNomination
  * @uses   \OCA\Decidiq\Service\ApprovalRouteRefusals
  * @uses   \OCA\Decidiq\Service\CommitteeMeetingAgenda
+ * @uses   \OCA\Decidiq\Service\ObjectRef
  *
  * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-002-sending-a-proposal-starts-one-flow-run-with-the-decision-as-its-subject
  */

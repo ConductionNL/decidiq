@@ -37,6 +37,7 @@ namespace OCA\Decidiq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Per-object authorization guard for the conflict-of-interest endpoints.
@@ -241,7 +242,7 @@ class ConflictOfInterestAuthorizationGuard {
 				// `meeting` reference an agenda item does (bod-10).
 				$entity = $this->objectService->find(id: $agendaItemId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
 			}
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq: ConflictOfInterestAuthorizationGuard could not resolve the agenda item\'s meeting',
 				['agendaItemId' => $agendaItemId, 'exception' => $e->getMessage()]

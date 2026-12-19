@@ -27,19 +27,17 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\ParticipationPublicationServiceInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Stateless service building + publishing participation result summaries.
@@ -151,10 +149,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishConsultationResults(string $consultationId, string $staffResponse = ''): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $consultationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'public-consultation'));
+		$entity = $objectService->find(id: $consultationId, options: (new RegisterOptions())->find(schema: 'public-consultation'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The consultation was not found.'));
 		}
@@ -171,7 +169,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'reactionCount' => count($digest),
 			'reactions' => $digest,
 			'sourceId' => $consultationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 		];
 
 		return $this->publishSummary(
@@ -198,10 +196,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishBudgetResults(string $budgetId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
+		$entity = $objectService->find(id: $budgetId, options: (new RegisterOptions())->find(schema: 'participatory-budget'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
@@ -222,7 +220,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'participationCount' => $participation,
 			'proposals' => ($allocation['proposals'] ?? []),
 			'sourceId' => $budgetId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 		];
 
 		// Mark the round as having published results.
@@ -255,10 +253,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-005-dashboard-report-and-optional-publication-reuse-existing-surfaces
 	 */
-	#[\Override]
+	#[Override]
 	public function publishEvaluationResults(string $evaluationId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $evaluationId, options: new ObjectFindOptions(register: 'decidiq', schema: 'board-evaluation'));
+		$entity = $objectService->find(id: $evaluationId, options: (new RegisterOptions())->find(schema: 'board-evaluation'));
 		if ($entity === null) {
 			throw new RuntimeException('The board evaluation was not found.');
 		}
@@ -301,7 +299,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			'themes' => $scoreSummary['themes'] ?? null,
 			'suppressed' => $scoreSummary['suppressed'] ?? true,
 			'sourceId' => $evaluationId,
-			'generatedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'generatedAt' => date(DATE_ATOM),
 		];
 
 		// Mark the evaluation as published.
@@ -429,7 +427,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		// RBAC rule (publicationDate <= $now) on the schema makes the object
 		// anonymously readable through the OR published-predicate surface.
 		$sourceObject['resultsSummary'] = json_encode($summary);
-		$sourceObject['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$sourceObject['publicationDate'] = date(DATE_ATOM);
 		// `depublicationDate` is declared `type: "string", format: "date-time"` and is
 		// NOT nullable, and OpenRegister's validator rejects an explicit null for a
 		// typed property rather than reading it as "absent". Writing the key failed the
@@ -447,13 +445,13 @@ class ParticipationPublicationService implements ParticipationPublicationService
 		try {
 			$saved = $objectService->saveObject(
 				object: $sourceObject,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: $sourceSchema)),
+				options: (new RegisterOptions())->save(schema: $sourceSchema),
 				_rbac: false,
 				_multitenancy: false
 			);
 			$summary = array_merge($summary, ['sourceObject' => $this->normaliseSaved(saved: $saved, fallback: $sourceObject)]);
 			$predicateSet = true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			// This catch is deliberate — a catalog-routing flow should not 500 because
 			// the predicate write failed — but as a WARNING with no reader it made a
 			// total failure indistinguishable from success: the endpoint answered 200,
@@ -501,7 +499,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
 	private function loadSource(string $sourceSchema, string $sourceId): array {
-		$entity = $this->objectService()->find(id: $sourceId, options: new ObjectFindOptions(register: 'decidiq', schema: $sourceSchema));
+		$entity = $this->objectService()->find(id: $sourceId, options: (new RegisterOptions())->find(schema: $sourceSchema));
 		if ($entity !== null) {
 			return $entity->jsonSerialize();
 		}
@@ -558,10 +556,10 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	 *
 	 * @spec openspec/specs/citizen-participation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishReaction(string $reactionId): array {
 		$objectService = $this->objectService();
-		$entity = $objectService->find(id: $reactionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'consultation-reaction'));
+		$entity = $objectService->find(id: $reactionId, options: (new RegisterOptions())->find(schema: 'consultation-reaction'));
 		if ($entity === null) {
 			throw new RuntimeException($this->translate(text: 'The reaction was not found.'));
 		}
@@ -571,11 +569,11 @@ class ParticipationPublicationService implements ParticipationPublicationService
 			throw new RuntimeException($this->translate(text: 'Only approved reactions can be published.'));
 		}
 
-		$reaction['publicationDate'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$reaction['publicationDate'] = date(DATE_ATOM);
 		$reaction['depublicationDate'] = null;
 		$saved = $objectService->saveObject(
 			object: $reaction,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'consultation-reaction')),
+			options: (new RegisterOptions())->save(schema: 'consultation-reaction'),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -593,7 +591,7 @@ class ParticipationPublicationService implements ParticipationPublicationService
 	public function isOpenCatalogiInstalled(): bool {
 		try {
 			return $this->appManager->isEnabledForAnyone('opencatalogi');
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->debug('Decidiq participation: OpenCatalogi presence check failed', ['error' => $e->getMessage()]);
 			return false;
 		}
@@ -637,15 +635,15 @@ class ParticipationPublicationService implements ParticipationPublicationService
 				'summary' => (string)($summary['description'] ?? ''),
 				'catalog' => $catalogId,
 				'sourceId' => (string)($summary['sourceId'] ?? ''),
-				'publishedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-				'publicationDate' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'publishedAt' => date(DATE_ATOM),
+				'publicationDate' => date(DATE_ATOM),
 			];
 			$objectService->saveObject(
 				object: $publication,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'opencatalogi', schema: 'publication'))
+				options: (new RegisterOptions())->save(schema: 'publication', register: 'opencatalogi')
 			);
 			return true;
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Decidiq participation: OpenCatalogi routing failed',
 				['error' => $e->getMessage()]

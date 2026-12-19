@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Override;
 
 /**
  * The OpenRegister reads and writes of a written round, as plain arrays.
@@ -97,7 +98,7 @@ class WrittenRoundStore implements WrittenRoundStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-voting-written-resolution/specs/written-resolution/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schema, array $filters): array {
 		$rows   = [];
 		$offset = 0;

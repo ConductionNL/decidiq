@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Notification\IManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -101,7 +102,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function processRound(object $objectService, array $round, string $roundId): void {
 		$entries = ($round['_mail'] ?? []);
 		if (empty($entries) === true) {
@@ -149,7 +150,7 @@ class MailVoteReplyProcessor implements MailVoteReplyProcessorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function parseVoteKeyword(string $body): ?string {
 		$lines = explode("\n", $body);
 		foreach ($lines as $line) {

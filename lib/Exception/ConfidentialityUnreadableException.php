@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Exception;
 
+use RuntimeException;
+
 /**
  * Thrown when the confidentiality restrictions of an agenda cannot be read,
  * so publishing it could put a confidential item in front of the public.
@@ -26,5 +28,5 @@ namespace OCA\Decidiq\Exception;
  *
  * @spec openspec/specs/agenda-publication/spec.md#requirement-req-pps-002-a-confidential-item-never-reaches-the-public
  */
-class ConfidentialityUnreadableException extends \RuntimeException {
+class ConfidentialityUnreadableException extends RuntimeException {
 }//end class

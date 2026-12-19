@@ -31,6 +31,7 @@ namespace OCA\Decidiq\Service;
 
 use DateTimeImmutable;
 use OCA\Decidiq\Kernel\Contracts\MeetingCommandServiceInterface;
+use Override;
 use RuntimeException;
 use Throwable;
 
@@ -130,7 +131,7 @@ class MeetingCommandService implements MeetingCommandServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-requested-event/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function upsert(array $subject, array $meeting): array {
 		$subject = self::subjectOf(subject: $subject);
 		$fields = self::fieldsOf(meeting: $meeting);

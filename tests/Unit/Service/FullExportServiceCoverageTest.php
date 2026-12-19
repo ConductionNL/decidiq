@@ -37,6 +37,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\Decidiq\Service\FullExportStore;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge paths of the full export.
@@ -46,6 +48,7 @@ use ZipArchive;
  * @uses   \OCA\Decidiq\Service\Settings\RegisterFragmentMerger
  * @uses   \OCA\Decidiq\Service\FullExportRun
  */
+#[UsesClass(FullExportStore::class)]
 class FullExportServiceCoverageTest extends TestCase {
 
 	/**

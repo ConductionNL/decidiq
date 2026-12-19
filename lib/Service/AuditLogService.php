@@ -46,7 +46,9 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AuditHashService;
+use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Tamper-evident append-only audit log service, consuming OR's audit trail.
@@ -177,7 +179,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, entry: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function append(string $actor, string $action, array $objectUids, array $payload = []): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return self::appendFailure(message: 'Unknown action: ' . $action);
@@ -186,7 +188,7 @@ class AuditLogService implements AuditLogServiceInterface {
 		$request = ['actor' => $actor, 'action' => $action, 'objectUids' => self::canonicalUids(objectUids: $objectUids), 'payload' => $payload];
 		try {
 			return $this->appendEntry(request: $request);
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error(
 				'Decidiq: failed to append audit log entry to the OR audit trail',
 				['actor' => $actor, 'action' => $action, 'exception' => $e->getMessage()]
@@ -303,7 +305,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{valid: bool, checked: int, tampered: array<int, string>}
 	 */
-	#[\Override]
+	#[Override]
 	public function verify(?string $entryUuid = null): array {
 		try {
 			$to = null;
@@ -315,7 +317,7 @@ class AuditLogService implements AuditLogServiceInterface {
 			}
 
 			return $this->format->verification(result: $this->auditHashService->verifyChain(to: $to));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: failed to verify the OR audit chain', ['exception' => $e->getMessage()]);
 			return $this->format->notVerified();
 		}
@@ -355,7 +357,7 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, format: string, body: string, count: int}
 	 */
-	#[\Override]
+	#[Override]
 	public function export(string $startDate, string $endDate, string $format = 'json'): array {
 		$format = strtolower($format);
 		if (in_array($format, ['json', 'csv'], true) === false) {
@@ -364,7 +366,7 @@ class AuditLogService implements AuditLogServiceInterface {
 
 		try {
 			$chain = $this->loadChain();
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: failed to load audit log for export', ['exception' => $e->getMessage()]);
 			return $this->format->exportFailure(format: $format);
 		}
@@ -383,11 +385,11 @@ class AuditLogService implements AuditLogServiceInterface {
 	 *
 	 * @return array{success: bool, entries: array, count: int}
 	 */
-	#[\Override]
+	#[Override]
 	public function query(array $filters = []): array {
 		try {
 			$chain = $this->loadChain(action: self::actionFilter(filters: $filters));
-		} catch (\Throwable $e) {
+		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: failed to load audit log for query', ['exception' => $e->getMessage()]);
 			return [
 				'success' => false,
@@ -524,7 +526,7 @@ class AuditLogService implements AuditLogServiceInterface {
 		foreach ($objectUids as $uid) {
 			try {
 				$entity = $this->objectService->find($uid);
-			} catch (\Throwable) {
+			} catch (Throwable) {
 				continue;
 			}
 

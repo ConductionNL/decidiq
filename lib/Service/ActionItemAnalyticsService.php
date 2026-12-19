@@ -25,8 +25,10 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use DateTime;
+use Exception;
 use OCA\Decidiq\Kernel\Contracts\ActionItemAnalyticsServiceInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -74,11 +76,11 @@ class ActionItemAnalyticsService implements ActionItemAnalyticsServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p2-minutes-and-decisions-core-t3/tasks.md#task-1.1
 	 */
-	#[\Override]
+	#[Override]
 	public function getMyItems(string $nextcloudUid): array {
 		try {
 			return $this->groupedItemsOf(nextcloudUid: $nextcloudUid);
-		} catch (\Exception $e) {
+		} catch (Exception $e) {
 			$this->logger->error('ActionItemAnalyticsService::getMyItems failed: ' . $e->getMessage());
 
 			return self::emptyGroups();

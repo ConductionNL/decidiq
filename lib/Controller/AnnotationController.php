@@ -34,7 +34,6 @@ use OCA\Decidiq\Exception\MissingObjectException;
 use OCA\Decidiq\Kernel\AppIdentity;
 use OCA\Decidiq\Service\AnnotationService;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -51,6 +50,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-29-document-annotations/specs/document-annotations/spec.md#requirement-req-ann-002-visibility-is-private-by-default-and-enforced-server-side
  */
 class AnnotationController extends Controller {
+	use HttpStatuses;
 	use GovernanceControllerTrait;
 
 	/**
@@ -108,7 +108,7 @@ class AnnotationController extends Controller {
 	#[NoAdminRequired]
 	public function index(int $fileId): JSONResponse {
 		return $this->respond(
-			status: Http::STATUS_OK,
+			status: self::STATUS_OK,
 			action: fn (string $userId): array => $this->annotations->listForDocument(
 				fileId: $fileId,
 				userId: $userId,
@@ -134,7 +134,7 @@ class AnnotationController extends Controller {
 		$data = $this->bodyParams(request: $this->request, stripKeys: ['fileId', '_route']);
 
 		return $this->respond(
-			status: Http::STATUS_CREATED,
+			status: self::STATUS_CREATED,
 			action: fn (string $userId): array => ['annotation' => $this->annotations->create(fileId: $fileId, data: $data, userId: $userId)]
 		);
 	}//end create()
@@ -155,7 +155,7 @@ class AnnotationController extends Controller {
 		$data = $this->bodyParams(request: $this->request);
 
 		return $this->respond(
-			status: Http::STATUS_OK,
+			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['annotation' => $this->annotations->update(id: $id, data: $data, userId: $userId)]
 		);
 	}//end update()
@@ -174,7 +174,7 @@ class AnnotationController extends Controller {
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {
 		return $this->respond(
-			status: Http::STATUS_OK,
+			status: self::STATUS_OK,
 			action: function (string $userId) use ($id): array {
 				$this->annotations->delete(id: $id, userId: $userId);
 				return ['deleted' => true];
@@ -196,7 +196,7 @@ class AnnotationController extends Controller {
 	#[NoAdminRequired]
 	public function counts(string $meetingId): JSONResponse {
 		return $this->respond(
-			status: Http::STATUS_OK,
+			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['counts' => (object)$this->annotations->countsForMeeting(meetingId: $meetingId, userId: $userId)]
 		);
 	}//end counts()
@@ -216,11 +216,11 @@ class AnnotationController extends Controller {
 	public function export(string $format = 'json'): Response {
 		$userId = $this->userSession->getUser()?->getUID();
 		if ($userId === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		if ($format !== 'json' && $format !== 'csv') {
-			return new JSONResponse(['message' => 'Format must be json or csv.'], Http::STATUS_BAD_REQUEST);
+			return new JSONResponse(['message' => 'Format must be json or csv.'], self::STATUS_BAD_REQUEST);
 		}
 
 		try {
@@ -236,7 +236,7 @@ class AnnotationController extends Controller {
 			return $this->download(body: $json, filename: 'annotations.json', contentType: 'application/json; charset=utf-8');
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation export failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The annotations could not be exported.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotations could not be exported.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end export()
 
@@ -252,7 +252,7 @@ class AnnotationController extends Controller {
 	#[NoAdminRequired]
 	public function destroyOwn(): JSONResponse {
 		return $this->respond(
-			status: Http::STATUS_OK,
+			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['deleted' => $this->annotations->deleteOwn(userId: $userId)]
 		);
 	}//end destroyOwn()
@@ -267,7 +267,7 @@ class AnnotationController extends Controller {
 	 * @return DataDisplayResponse
 	 */
 	private function download(string $body, string $filename, string $contentType): DataDisplayResponse {
-		$response = new DataDisplayResponse($body, Http::STATUS_OK, ['Content-Type' => $contentType]);
+		$response = new DataDisplayResponse($body, self::STATUS_OK, ['Content-Type' => $contentType]);
 		$response->addHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
 
 		return $response;
@@ -286,20 +286,20 @@ class AnnotationController extends Controller {
 	private function respond(int $status, callable $action): JSONResponse {
 		$userId = $this->userSession->getUser()?->getUID();
 		if ($userId === null) {
-			return new JSONResponse(['message' => 'Authentication required.'], Http::STATUS_UNAUTHORIZED);
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
 
 		try {
 			return new JSONResponse($action($userId), $status);
 		} catch (AccessDeniedException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_FORBIDDEN);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_FORBIDDEN);
 		} catch (MissingObjectException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], Http::STATUS_NOT_FOUND);
+			return new JSONResponse(['message' => $this->translate(text: $e->getMessage())], self::STATUS_NOT_FOUND);
 		} catch (AnnotationRefusedException $e) {
-			return new JSONResponse(['message' => $this->translate(text: $e->getSource(), params: $e->getParams())], Http::STATUS_UNPROCESSABLE_ENTITY);
+			return new JSONResponse(['message' => $this->translate(text: $e->getSource(), params: $e->getParams())], self::STATUS_UNPROCESSABLE_ENTITY);
 		} catch (Throwable $e) {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
-			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end respond()
 }//end class

@@ -26,14 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\Decidiq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingServiceInterface;
 use OCA\Decidiq\Kernel\Contracts\MeetingTransitionGuardInterface;
+use OCA\Decidiq\Support\RegisterOptions;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -96,6 +94,27 @@ class MeetingService implements MeetingServiceInterface {
 	];
 
 	/**
+	 * The opened/closed stamps and the final meeting cost.
+	 *
+	 * @var MeetingEfficiencyPatch
+	 */
+	private readonly MeetingEfficiencyPatch $efficiency;
+
+	/**
+	 * Finds the governance body a meeting belongs to.
+	 *
+	 * @var MeetingBodyResolver
+	 */
+	private readonly MeetingBodyResolver $bodies;
+
+	/**
+	 * Publishes lifecycle transitions to the activity feed.
+	 *
+	 * @var MeetingTransitionActivity
+	 */
+	private readonly MeetingTransitionActivity $activity;
+
+	/**
 	 * Constructor for MeetingService.
 	 *
 	 * @param ContainerInterface $container The DI container (used to retrieve ObjectService)
@@ -111,14 +130,17 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/specs/meeting-efficiency/spec.md
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly WorkflowService $workflowService,
 		private readonly MeetingTransitionGuardInterface $transitionGuard,
-		private readonly MeetingCostService $meetingCostService,
+		MeetingCostService $meetingCostService,
 		private readonly GovernanceScopeGuard $scopeGuard,
 		private readonly ObjectServiceInterface $objectService,
 	) {
+		$this->efficiency = new MeetingEfficiencyPatch(meetingCostService: $meetingCostService, logger: $logger);
+		$this->bodies     = new MeetingBodyResolver();
+		$this->activity   = new MeetingTransitionActivity(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -156,7 +178,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @spec openspec/specs/meeting-workflow/spec.md#requirement-req-msb-001-the-chair-moves-a-meeting-through-its-stages
 	 */
-	#[\Override]
+	#[Override]
 	public function availableActionsFor(string $meetingId, string $userId): ?array {
 		$context = $this->stageContext(meetingId: $meetingId, userId: $userId);
 		if ($context === null) {
@@ -225,7 +247,7 @@ class MeetingService implements MeetingServiceInterface {
 			return $own;
 		}
 
-		$bodyId = $this->resolveBodyId(meetingData: $meetingData);
+		$bodyId = $this->bodies->resolveBodyId(meetingData: $meetingData);
 		if ($bodyId === null) {
 			return 'operations';
 		}
@@ -267,7 +289,7 @@ class MeetingService implements MeetingServiceInterface {
 	 *
 	 * @return array{success: bool, meeting: array|null, message: string}
 	 */
-	#[\Override]
+	#[Override]
 	public function transition(string $meetingId, string $action, ?string $currentUserId = null): array {
 		if (isset(self::TRANSITIONS[$action]) === false) {
 			return $this->refusal(message: 'Unknown action. Valid actions: ' . implode(', ', array_keys(self::TRANSITIONS)) . '.');
@@ -336,11 +358,12 @@ class MeetingService implements MeetingServiceInterface {
 		// is thrown and caught by the \Throwable handler in transition(), returning
 		// a generic error response without leaking object details.
 		$updated = $this->objectService->saveObject(
-			object: array_merge($change['meeting'], ['lifecycle' => $toState], $this->buildEfficiencyPatch(meetingId: $meetingId, change: $change)),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'decidiq', schema: 'meeting'),
-				uuid: $meetingId
-			)
+			object: array_merge(
+				$change['meeting'],
+				['lifecycle' => $toState],
+				$this->efficiency->buildEfficiencyPatch(meetingId: $meetingId, change: $change)
+			),
+			options: (new RegisterOptions())->save(schema: 'meeting', uuid: $meetingId)
 		);
 
 		$this->logger->info('Decidiq: meeting lifecycle transitioned', ['id' => $meetingId, 'action' => $change['action'], 'to' => $toState]);
@@ -485,7 +508,7 @@ class MeetingService implements MeetingServiceInterface {
 			return false;
 		}
 
-		$bodyId = $this->resolveBodyId(meetingData: $meetingData);
+		$bodyId = $this->bodies->resolveBodyId(meetingData: $meetingData);
 
 		return $currentUserId === null
 			|| $bodyId === null
@@ -504,20 +527,11 @@ class MeetingService implements MeetingServiceInterface {
 	 * @spec openspec/specs/nextcloud-integration/spec.md
 	 */
 	private function publishTransitionActivity(string $meetingId, array $change): void {
-		try {
-			$this->container->get(\OCA\Decidiq\Service\ActivityPublisherService::class)->publishGovernanceEvent(
-				activity: [
-					'subject' => \OCA\Decidiq\Activity\DecidiqProvider::SUBJECT_MEETING_TRANSITION,
-					'title' => (string)($change['meeting']['title'] ?? $meetingId),
-					'status' => self::TRANSITIONS[$change['action']]['to'],
-					'objectType' => 'meeting',
-					'objectUuid' => $meetingId,
-					'segment' => 'meetings',
-				]
-			);
-		} catch (Throwable $activityError) {
-			$this->logger->debug('Decidiq: activity publish skipped', ['error' => $activityError->getMessage()]);
-		}
+		$this->activity->publish(
+			meetingId: $meetingId,
+			title: (string)($change['meeting']['title'] ?? $meetingId),
+			status: self::TRANSITIONS[$change['action']]['to']
+		);
 
 	}//end publishTransitionActivity()
 
@@ -539,115 +553,4 @@ class MeetingService implements MeetingServiceInterface {
 
 	}//end refusal()
 
-	/**
-	 * Extract the owning GovernanceBody UUID from a serialised meeting object
-	 * (relations map or a direct governanceBody property). Used only to select
-	 * the chair scope to consult for chair-only transitions.
-	 *
-	 * @param array<string, mixed> $meetingData Current meeting object
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/authorization-via-or-rbac/spec.md#requirement-req-rbac-003-chair-only-lifecycle-transitions-are-enforced-by-openregister-property-rbac
-	 */
-	private function resolveBodyId(array $meetingData): ?string {
-		foreach ($this->collectBodyIdCandidates(meetingData: $meetingData) as $value) {
-			if (is_array($value) === true) {
-				$value = ($value['id'] ?? ($value[0] ?? null));
-			}
-
-			if (is_string($value) === true && $value !== '') {
-				return $value;
-			}
-		}
-
-		return null;
-	}//end resolveBodyId()
-
-	/**
-	 * Collect the raw governance-body references a meeting may carry.
-	 *
-	 * Relations entries are preferred over the flat property, and both the
-	 * camelCase and PascalCase key spellings are honoured — the order returned
-	 * is the order the candidates are tried in.
-	 *
-	 * @param array<string, mixed> $meetingData Current meeting object
-	 *
-	 * @return array<int, mixed> The candidate references, most preferred first
-	 *
-	 * @spec openspec/specs/meeting-efficiency/spec.md
-	 */
-	private function collectBodyIdCandidates(array $meetingData): array {
-		$candidates = [];
-		$relations = ($meetingData['relations'] ?? []);
-
-		foreach (['governanceBody', 'GovernanceBody'] as $key) {
-			if (is_array($relations) === true && isset($relations[$key]) === true) {
-				$candidates[] = $relations[$key];
-			}
-		}
-
-		foreach (['governanceBody', 'GovernanceBody'] as $key) {
-			if (isset($meetingData[$key]) === true) {
-				$candidates[] = $meetingData[$key];
-			}
-		}
-
-		return $candidates;
-	}//end collectBodyIdCandidates()
-
-	/**
-	 * Build the additive meeting-efficiency patch for a lifecycle transition.
-	 *
-	 * On the first 'open' (no openedAt yet) stamps `openedAt` so the cost /
-	 * duration window starts at the real meeting start and is not reset by a
-	 * later pause/resume or adjourn/resume. On 'close' stamps `closedAt` and,
-	 * fail-soft, the final `meetingCost` resolved server-side from stored data
-	 * (a cost error never blocks closing a meeting).
-	 *
-	 * @param string                                              $meetingId Meeting UUID
-	 * @param array{action: string, meeting: array<string,mixed>} $change    The action and the current meeting object
-	 *
-	 * @return array<string, mixed> The fields to merge into the saved object (may be empty)
-	 *
-	 * @spec openspec/specs/meeting-efficiency/spec.md
-	 */
-	private function buildEfficiencyPatch(string $meetingId, array $change): array {
-		if ($change['action'] === 'open' && empty($change['meeting']['openedAt']) === true) {
-			return ['openedAt' => (new DateTimeImmutable('now'))->format(DateTimeInterface::ATOM)];
-		}
-
-		if ($change['action'] === 'close') {
-			return $this->closePatch(meetingId: $meetingId, meetingData: $change['meeting']);
-		}
-
-		return [];
-	}//end buildEfficiencyPatch()
-
-	/**
-	 * The close stamps: closedAt and, fail-soft, the final meetingCost.
-	 *
-	 * @param string               $meetingId   Meeting UUID
-	 * @param array<string, mixed> $meetingData Current meeting object
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/meeting-efficiency/spec.md
-	 */
-	private function closePatch(string $meetingId, array $meetingData): array {
-		$closedAt = (new DateTimeImmutable('now'))->format(DateTimeInterface::ATOM);
-		$patch    = ['closedAt' => $closedAt];
-		try {
-			// Pass the closedAt forward so the elapsed window is closed.
-			$cost = $this->meetingCostService->calculateForMeeting(meetingId: $meetingId, meeting: array_merge($meetingData, ['closedAt' => $closedAt]));
-			if ($cost !== null) {
-				$patch['meetingCost'] = $cost;
-			}
-		} catch (\Throwable $e) {
-			// Fail-soft: cost errors must never block closing a meeting.
-			$this->logger->debug('Decidiq: meetingCost computation skipped on close', ['meetingId' => $meetingId, 'error' => $e->getMessage()]);
-		}
-
-		return $patch;
-	}//end closePatch()
 }//end class

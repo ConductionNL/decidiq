@@ -28,6 +28,7 @@ use OCA\Decidiq\Kernel\Contracts\OriFeedServiceInterface;
 use OCA\Decidiq\Service\Feed\RssDocument;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use Override;
 
 /**
  * Serves only what is public: a meeting marked public, the agenda items of a
@@ -71,7 +72,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function meetings(): string {
 		$items = [];
 		foreach ($this->publicMeetings() as $meeting) {
@@ -95,7 +96,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function agendaItems(): string {
 		$items = [];
 		foreach ($this->publicAgendaItems() as $item) {
@@ -116,7 +117,7 @@ class OriFeedService implements OriFeedServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function documents(): string {
 		$attached = [];
 		foreach ($this->publicAgendaItems() as $item) {

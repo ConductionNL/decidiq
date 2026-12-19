@@ -78,8 +78,7 @@ class MotionAdviceGuardTest extends TestCase {
 			(new MotionAdviceGuard())->refusal(
 				['motionId' => 'm', 'voterId' => 'someone-else', 'voteValue' => 'voor'],
 				$this->objectService([]),
-				actingUid: 'alice',
-				actingIsAdmin: false
+				boundVoter: 'alice'
 			)
 		);
 	}
@@ -87,9 +86,9 @@ class MotionAdviceGuardTest extends TestCase {
 	public function testAcceptsTheResidentAsHerselfAnAdminPaperVoteAndAWriteWithoutSession(): void {
 		$guard = new MotionAdviceGuard();
 		$row = ['motionId' => 'm', 'voterId' => 'alice', 'voteValue' => 'voor'];
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'alice', actingIsAdmin: false));
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: 'admin', actingIsAdmin: true));
-		self::assertNull($guard->refusal($row, $this->objectService([]), actingUid: null, actingIsAdmin: false));
+		self::assertNull($guard->refusal($row, $this->objectService([]), boundVoter: 'alice'));
+		// An admin (paper vote) and a write without a session are not bound to a voter.
+		self::assertNull($guard->refusal($row, $this->objectService([]), boundVoter: null));
 	}
 
 	public function testAcceptsAFirstVoteAndSearchesWithoutAccessFilters(): void {

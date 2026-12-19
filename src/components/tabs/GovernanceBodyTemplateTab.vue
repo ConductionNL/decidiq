@@ -82,14 +82,15 @@
 import { CnNoteCard } from '@conduction/nextcloud-vue'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import { saveOrThrow } from '../../utils/saveOrThrow.js'
+import { objectIdRefresher } from './objectIdRefresher.js'
 import { getProcessTemplates } from './processTemplates.js'
 import { ensureRelationType } from './useRelationStore.js'
 
 export default {
 	name: 'GovernanceBodyTemplateTab',
 	components: { CnNoteCard, NcButton, NcSelect },
+	mixins: [objectIdRefresher],
 	props: {
-		objectId: { type: [String, Number], default: '' },
 		objectType: { type: String, default: '' },
 		register: { type: String, default: '' },
 		schema: { type: String, default: '' },
@@ -119,16 +120,6 @@ export default {
 			return this.templateOptions.filter(
 				(tpl) => tpl.id !== this.defaultTemplate?.id,
 			)
-		},
-	},
-
-	watch: {
-		objectId: {
-			immediate: true,
-			/** @spec openspec/specs/admin-settings/spec.md */
-			handler() {
-				this.refresh()
-			},
 		},
 	},
 

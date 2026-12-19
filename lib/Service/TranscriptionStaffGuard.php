@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 use Throwable;
 
 /**
@@ -96,7 +97,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function currentUserId(): string {
 		return (string)$this->userSession->getUser()?->getUID();
 	}//end currentUserId()
@@ -110,7 +111,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forMeeting(string $meetingId): ?JSONResponse {
 		return $this->authorize(
 			resolveMeetings: static function () use ($meetingId): ?array {
@@ -136,7 +137,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forTranscript(string $transcriptId): ?JSONResponse {
 		return $this->authorize(
 			resolveMeetings: fn (): ?array => $this->meetingsOfTranscript(transcriptId: $transcriptId),
@@ -155,7 +156,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md#requirement-req-lrj-001-jump-to-an-item-in-the-recording
 	 */
-	#[\Override]
+	#[Override]
 	public function forTranscriptListener(string $transcriptId): ?JSONResponse {
 		return $this->authorize(
 			resolveMeetings: fn (): ?array => $this->meetingsOfTranscript(transcriptId: $transcriptId),
@@ -177,7 +178,7 @@ class TranscriptionStaffGuard implements TranscriptionStaffGuardInterface {
 	 *
 	 * @spec openspec/specs/meeting-transcription/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function forBody(string $bodyId): ?JSONResponse {
 		return $this->authorize(
 			resolveMeetings: function () use ($bodyId): ?array {
