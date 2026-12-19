@@ -253,19 +253,15 @@ class PublicMeetingRecords implements PublicMeetingRecordsInterface {
 		}
 
 		$counts = [
-			'For' => (int)($totals['for'] ?? 0),
-			'Against' => (int)($totals['against'] ?? 0),
-			'Abstained' => (int)($totals['abstain'] ?? 0),
+			[$this->l10n->t('For'), (int)($totals['for'] ?? 0)],
+			[$this->l10n->t('Against'), (int)($totals['against'] ?? 0)],
+			[$this->l10n->t('Abstained'), (int)($totals['abstain'] ?? 0)],
 		];
-		if (array_sum($counts) <= 0) {
+		if (array_sum(array_column($counts, 1)) <= 0) {
 			return [];
 		}
 
-		return [
-			['label' => $this->l10n->t('For'), 'value' => (string)$counts['For']],
-			['label' => $this->l10n->t('Against'), 'value' => (string)$counts['Against']],
-			['label' => $this->l10n->t('Abstained'), 'value' => (string)$counts['Abstained']],
-		];
+		return array_map(static fn (array $count): array => ['label' => (string)$count[0], 'value' => (string)$count[1]], $counts);
 	}//end voteLines()
 
 	/**

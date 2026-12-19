@@ -314,18 +314,26 @@ final class OpenApprovalGuard {
 
 		usort(
 			$steps,
-			static fn (array $first, array $second): int => [$firstSeen[$first['run']], $first['sequence'], $first['slot'], $first['order']]
-				<=> [$firstSeen[$second['run']], $second['sequence'], $second['slot'], $second['order']]
+			static fn (array $first, array $second): int => self::sortKey(step: $first, firstSeen: $firstSeen)
+				<=> self::sortKey(step: $second, firstSeen: $firstSeen)
 		);
 
-		return array_map(
-			static function (array $step): array {
-				unset($step['order']);
-				return $step;
-			},
-			$steps
-		);
+		return array_map(static fn (array $step): array => array_diff_key($step, ['order' => true]), $steps);
 	}//end inRunOrder()
+
+	/**
+	 * What a step row sorts on: its run's first appearance, sequence, slot, order.
+	 *
+	 * @param array<string, mixed> $step      The row.
+	 * @param array<string, int>   $firstSeen Per run, the order its first task appeared in.
+	 *
+	 * @return list<int> The sort key.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-retire-the-stage-approval-engine/tasks.md
+	 */
+	private static function sortKey(array $step, array $firstSeen): array {
+		return [$firstSeen[$step['run']], $step['sequence'], $step['slot'], $step['order']];
+	}//end sortKey()
 
 
 	/**

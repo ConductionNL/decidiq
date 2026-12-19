@@ -143,9 +143,8 @@ final class StepDownSchedule {
 	 * @return array<string, mixed>
 	 */
 	private function holdLine(array $hold, array $lookups): array {
-		$membership   = ($lookups['memberships'][(string) ($hold['membership'] ?? '')] ?? []);
 		$positionType = ($lookups['positionTypes'][(string) ($hold['position'] ?? '')] ?? null);
-		$person       = (string) ($membership['person'] ?? '');
+		$person       = (string) (($lookups['memberships'][(string) ($hold['membership'] ?? '')] ?? [])['person'] ?? '');
 		return [
 			'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
 			'kind'          => 'position-hold',
@@ -173,16 +172,28 @@ final class StepDownSchedule {
 		$kept = [];
 		foreach ($lines as $line) {
 			$time = $this->timeOf(value: $line['endDate']);
-			if ($time === null || $time < $window['from'] || ($window['until'] !== null && $time > $window['until'])) {
-				continue;
+			if ($this->inside(time: $time, window: $window) === true) {
+				$line['time'] = $time;
+				$kept[]       = $line;
 			}
-
-			$line['time'] = $time;
-			$kept[]       = $line;
 		}
 
 		return $kept;
 	}//end inWindow()
+
+	/**
+	 * Whether a moment falls inside the window; an unreadable one never does.
+	 *
+	 * @param int|null                          $time   Epoch seconds, or null.
+	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 *
+	 * @return bool
+	 */
+	private function inside(?int $time, array $window): bool {
+		return $time !== null && $time >= $window['from'] && ($window['until'] === null || $time <= $window['until']);
+	}//end inside()
 
 	/**
 	 * Soonest end first, equal end dates by name.
