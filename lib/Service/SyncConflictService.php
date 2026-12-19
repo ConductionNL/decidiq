@@ -112,15 +112,10 @@ class SyncConflictService {
 			throw new SyncConflictRefusedException(message: 'Name the external identifier the conflict is about.');
 		}
 
-		$field = $this->field(value: ($report['field'] ?? null));
-		$binding = $this->read(schema: 'external-identifier', id: $bindingId);
-		if ($binding === null) {
-			throw new SyncConflictRefusedException(message: 'This external identifier does not exist.', status: 404);
-		}
-
-		$object = $this->boundObject(binding: $binding);
-		$now = $this->now();
-		$side = [
+		$field   = $this->field(value: ($report['field'] ?? null));
+		$binding = $this->existingBinding(bindingId: $bindingId);
+		$object  = $this->boundObject(binding: $binding);
+		$side    = [
 			'localValue'        => ($object[$field] ?? null),
 			'externalValue'     => ($report['externalValue'] ?? null),
 			'externalChangedBy' => $this->nullableText(value: ($report['externalChangedBy'] ?? null)),
@@ -136,22 +131,59 @@ class SyncConflictService {
 		}
 
 		$conflict = array_merge(
-			[
-				'externalIdentifier' => (string)($binding['id'] ?? $bindingId),
-				'localObjectType'    => (string)$binding['localObjectType'],
-				'localObjectId'      => (string)$binding['localObjectId'],
-				'provider'           => ($binding['provider'] ?? null),
-				'field'              => $field,
-				'localChangedBy'     => $this->nullableText(value: ($report['localChangedBy'] ?? null)),
-				'localChangedAt'     => $this->nullableText(value: ($report['localChangedAt'] ?? null)),
-				'detectedAt'         => $now,
-				'status'             => 'open',
-			],
+			$this->openConflict(
+				binding: ['id' => (string)($binding['id'] ?? $bindingId)] + $binding,
+				report: ['field' => $field] + $report
+			),
 			$side
 		);
 
 		return ['conflict' => $this->write(schema: 'sync-conflict', object: $conflict, uuid: null), 'created' => true];
 	}//end record()
+
+	/**
+	 * The binding an external identifier names.
+	 *
+	 * @param string $bindingId The external identifier's id.
+	 *
+	 * @return array<string, mixed> The binding.
+	 *
+	 * @throws SyncConflictRefusedException 404 when it does not exist
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function existingBinding(string $bindingId): array {
+		$binding = $this->read(schema: 'external-identifier', id: $bindingId);
+		if ($binding === null) {
+			throw new SyncConflictRefusedException(message: 'This external identifier does not exist.', status: 404);
+		}
+
+		return $binding;
+	}//end existingBinding()
+
+	/**
+	 * A new open conflict on one field of a bound object, without the values of either side.
+	 *
+	 * @param array<string, mixed> $binding The binding, its `id` resolved.
+	 * @param array<string, mixed> $report  The report, its `field` validated.
+	 *
+	 * @return array<string, mixed> The conflict.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+	 */
+	private function openConflict(array $binding, array $report): array {
+		return [
+			'externalIdentifier' => $binding['id'],
+			'localObjectType'    => (string)$binding['localObjectType'],
+			'localObjectId'      => (string)$binding['localObjectId'],
+			'provider'           => ($binding['provider'] ?? null),
+			'field'              => $report['field'],
+			'localChangedBy'     => $this->nullableText(value: ($report['localChangedBy'] ?? null)),
+			'localChangedAt'     => $this->nullableText(value: ($report['localChangedAt'] ?? null)),
+			'detectedAt'         => $this->now(),
+			'status'             => 'open',
+		];
+	}//end openConflict()
 
 	/**
 	 * Resolve an open conflict. `external` and `merged` write the chosen value
