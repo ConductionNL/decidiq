@@ -360,25 +360,7 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 			}
 
 			$previousStatus = (string)($current['proxyStatus'] ?? '');
-			$merged = array_merge(
-				$current,
-				[
-					'proxyStatus' => $newStatus,
-					'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
-					'lastTransitionBy' => $actor,
-				]
-			);
-
-			// _rbac: false — isAuthorizedForTransition() above already enforced
-			// REQ-BPV-002; see the class docblock's RBAC note.
-			$saved = $this->objectService->saveObject(
-				object: $merged,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
-					uuid: $proxyId
-				),
-				_rbac: false
-			);
+			$saved = $this->saveProxy(proxyId: $proxyId, row: self::transitioned(current: $current, change: ['status' => $newStatus, 'actor' => $actor]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Decidiq: ProxyVoteService::transition failed',
@@ -403,6 +385,47 @@ class ProxyVoteService implements ProxyVoteServiceInterface {
 		];
 
 	}//end transition()
+
+	/**
+	 * The proxy row with its new status and who moved it, when.
+	 *
+	 * @param array<string, mixed>                 $current The proxy as stored.
+	 * @param array{status: string, actor: string} $change  The new status and the actor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function transitioned(array $current, array $change): array {
+		return array_merge(
+			$current,
+			[
+				'proxyStatus'      => $change['status'],
+				'lastTransitionAt' => gmdate('Y-m-d\TH:i:s\Z'),
+				'lastTransitionBy' => $change['actor'],
+			]
+		);
+	}//end transitioned()
+
+	/**
+	 * Write the proxy row back.
+	 *
+	 * _rbac: false — the caller's deniesCaller() check already enforced
+	 * REQ-BPV-002; see the class docblock's RBAC note.
+	 *
+	 * @param string               $proxyId UUID of the proxy row.
+	 * @param array<string, mixed> $row     The row.
+	 *
+	 * @return object The saved entity
+	 */
+	private function saveProxy(string $proxyId, array $row): object {
+		return $this->objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: self::SCHEMA),
+				uuid: $proxyId
+			),
+			_rbac: false
+		);
+	}//end saveProxy()
 
 	/**
 	 * Whether a named caller may not change the proxy's status. A null caller
