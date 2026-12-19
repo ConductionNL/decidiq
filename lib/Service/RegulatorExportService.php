@@ -359,27 +359,10 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 			return $this->failureDownload(message: $this->translate(text: 'Choose an export.'));
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$entity = $objectService->find(
-				id: $exportId,
-				options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA)
-			);
-			if ($entity === null) {
-				return $this->failureDownload(message: $this->translate(text: 'Export not found.'));
-			}
-
-			$record = (array)$entity->jsonSerialize();
-			if (method_exists($entity, 'getObject') === true) {
-				$record = (array)$entity->getObject();
-			}
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService::download failed',
-				['exception' => $e->getMessage()]
-			);
-			return $this->failureDownload(message: $this->translate(text: 'The export could not be loaded.'));
-		}//end try
+		[$record, $refusal] = $this->loadExport(exportId: $exportId);
+		if ($record === null) {
+			return $this->failureDownload(message: (string)$refusal);
+		}
 
 		$boardId = (string)($record['boardIntegration'] ?? '');
 		$scope = (string)($record['scope'] ?? '');
@@ -402,6 +385,44 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		];
 
 	}//end download()
+
+	/**
+	 * Read a stored export record.
+	 *
+	 * @param string $exportId The export's id.
+	 *
+	 * @return array{0: array<string, mixed>|null, 1: string|null} The record, or null and the reader's message.
+	 */
+	private function loadExport(string $exportId): array {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$entity = $objectService->find(id: $exportId, options: new ObjectFindOptions(register: 'decidiq', schema: self::SCHEMA));
+			if ($entity === null) {
+				return [null, $this->translate(text: 'Export not found.')];
+			}
+
+			return [self::recordOf(entity: $entity), null];
+		} catch (\Throwable $e) {
+			$this->logger->error('Decidiq: RegulatorExportService::download failed', ['exception' => $e->getMessage()]);
+			return [null, $this->translate(text: 'The export could not be loaded.')];
+		}//end try
+	}//end loadExport()
+
+	/**
+	 * The stored fields of an export entity.
+	 *
+	 * @param object $entity The entity OpenRegister returned.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function recordOf(object $entity): array {
+		$record = (array)$entity->jsonSerialize();
+		if (method_exists($entity, 'getObject') === true) {
+			$record = (array)$entity->getObject();
+		}
+
+		return $record;
+	}//end recordOf()
 
 	/**
 	 * List previously generated regulator exports for a board.
