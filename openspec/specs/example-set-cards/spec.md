@@ -71,6 +71,8 @@ A value that is not a scalar SHALL be refused with 400.
 
 #### Scenario: One bad id refuses the whole pick
 
+@e2e exclude a setup endpoint refusal; proven by tests/Unit/Controller/SetupControllerTest.php (testOneBadSetRejectsTheWholePickRatherThanStoringTheRest: 400 naming atlantis, nothing stored) (phpunit)
+
 - **WHEN** an administrator posts `["municipality", "atlantis"]`
 - **THEN** the response SHALL be 400 naming `atlantis`
 - **AND** nothing SHALL be stored
