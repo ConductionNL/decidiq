@@ -60,11 +60,17 @@ demonstrable on install.
 
 
 #### Scenario: Pre-filled meeting from a corporate governance body
+
+@e2e exclude a property of the merged register, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testASupervisoryBoardMeetsInTheUniversalMeeting: no board-meeting schema, a meeting referencing the body fits) (phpunit)
+
 - GIVEN a `governance-body` with `bodyType=supervisory-board`
 - WHEN a meeting is created from it
 - THEN a universal `meeting` is created (no `board-meeting` schema is used)
 
 #### Scenario: Corporate meeting + minutes seeded
+
+@e2e exclude seed data, not a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheCorporateSetSeedsTheBoardMeetingAndItsMinutes) (phpunit)
+
 - GIVEN the register is imported on a clean instance
 - WHEN meetings and minutes are listed
 - THEN a `meeting` seed `rvc-vergadering-2025-q2` and a `minutes` seed `notulen-rvc-2025-q2` exist
@@ -224,6 +230,8 @@ The body's page SHALL offer "Rooster van aftreden" under Meer > Functies en inte
 
 #### Scenario: nothing is stored
 
+@e2e exclude absence of a stored schema, not a page; proven by tests/Unit/Settings/TermOfOfficeRemindersRegisterTest.php (testTheScheduleIsNotStored) (phpunit)
+
 - GIVEN the griffier opened the schedule
 - WHEN the register is searched for a schedule object
 - THEN none exists
@@ -356,16 +364,25 @@ The "Composition" widget SHALL show the current members by gender, age band, nat
 The app SHALL let the secretariat record, per position hold and year, a fixed annual fee, a fee per meeting, an expense allowance, the currency, the decision that set them, and whether the record is disclosed with a publication date. Only the secretariat and administrators SHALL read these records, except that anyone SHALL read a record that is disclosed and whose publication date has passed.
 
 #### Scenario: The company secretary records the chair's fee
+
+@e2e exclude a property of the merged register and seed, not of a page; proven by tests/Unit/Settings/CorporateBodyScenariosRegisterTest.php (testTheSecretaryRecordsTheChairsFeeOnTheHold) (phpunit)
+
 - GIVEN the general meeting decided the supervisory board's fees for 2026
 - WHEN the company secretary records 32000 EUR fixed and 1500 EUR expenses for the chair, linked to that decision
 - THEN the record is saved and shows on the chair's position hold
 
 #### Scenario: A member cannot read a colleague's pay
+
+@e2e exclude a read rule OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: only secretariat and administrators read an undisclosed record) (phpunit)
+
 - GIVEN the chair's record is not disclosed
 - WHEN a member of the supervisory board lists remuneration
 - THEN the chair's record is not returned
 
 #### Scenario: Disclosed pay is public
+
+@e2e exclude a read rule OpenRegister enforces; proven by tests/Unit/Settings/MandateRemunerationRegisterTest.php (testOnlyTheSecretariatReadsUndisclosedPay: public reads a disclosed record once its publication date has passed) (phpunit)
+
 - GIVEN the chair's record is disclosed with publication date 30 April 2026
 - WHEN an anonymous visitor reads it on 1 May 2026
 - THEN the record is returned
