@@ -39,6 +39,8 @@ dispatch.
 
 #### Scenario: A failure leaves the event unhandled and throws nothing
 
+@e2e exclude an event listener failure path; proven by tests/Unit/Listener/GovernanceBodyRequestedListenerTest.php (testFailureLeavesEventUnhandledAndThrowsNothing) (phpunit)
+
 - **GIVEN** OpenRegister rejects the write
 - **WHEN** the event is dispatched
 - **THEN** `handled` is false and `governanceBodyId` is empty
@@ -92,6 +94,8 @@ throws on it. The service SHALL require the command to state it, and SHALL
 refuse a command that omits it rather than assuming `true`.
 
 #### Scenario: An omitted active is refused
+
+@e2e exclude a command seam with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testOmittedActiveIsRefused) (phpunit)
 
 - **WHEN** a command is dispatched with no `active`
 - **THEN** the seam refuses it, no body is written, and `handled` is false

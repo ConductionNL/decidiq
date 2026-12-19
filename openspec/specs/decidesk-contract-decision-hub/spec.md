@@ -101,11 +101,15 @@ machine (ADR-031).
 
 #### Scenario: Rejected decision reports a rejected outcome
 
+@e2e exclude an app-to-app event envelope with no screen; proven by tests/Unit/Listener/DecisionStateRequestedListenerTest.php (testARejectedDecisionReportsRejected) (phpunit)
+
 - GIVEN a Decision whose route concluded with a rejecting outcome
 - WHEN the outcome is queried
 - THEN the envelope reports `status=rejected` and `signed=false`
 
 #### Scenario: Pending decision reports a pending outcome
+
+@e2e exclude an app-to-app event envelope with no screen; proven by tests/Unit/Listener/DecisionStateRequestedListenerTest.php (testAnOutstandingDecisionReportsPending) (phpunit)
 
 - GIVEN a Decision still in an in-progress lifecycle
 - WHEN the outcome is queried

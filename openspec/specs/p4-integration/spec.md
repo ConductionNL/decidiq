@@ -59,6 +59,8 @@ The system SHALL expose read-only GET endpoints for all primary governance entit
 - **THEN** the response SHALL return the GovernanceBody serialized as `org:Organization` with all properties defined in ADR-000
 
 #### Scenario: Unknown resource returns 404
+
+@e2e exclude an API answer with no screen; proven by tests/Unit/Controller/OriControllerTest.php (testUnknownResourceIs404) (phpunit)
 - **WHEN** `GET /api/v1/meetings/{nonexistent-uuid}` is requested
 - **THEN** the response SHALL be HTTP 404 with `{ "message": "Not found" }`
 

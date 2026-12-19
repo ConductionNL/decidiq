@@ -44,6 +44,8 @@ An entitled member SHALL be able to answer an open written round with for, again
 
 #### Scenario: Someone outside the electorate
 
+@e2e exclude a server-side refusal; proven by tests/Unit/Service/WrittenVoteCastTest.php (testSomeoneOutsideTheElectorateIsRefused) (phpunit)
+
 - GIVEN a Nextcloud user who is not a member of the board, or who became a member after the round opened
 - WHEN they post an answer to the round
 - THEN the server answers 403 and stores nothing
@@ -53,6 +55,8 @@ An entitled member SHALL be able to answer an open written round with for, again
 A written round SHALL count its result against every entitled member, not against the answers received. Under the default rule `unanimous` it SHALL be `adopted` only when every entitled member answered for. Under the rule `threshold` it SHALL be `adopted` when the weight of the for answers meets the round's `voteThreshold` of the whole electorate's weight and nobody objected. An `objection` SHALL make the result `rejected` under either rule.
 
 #### Scenario: Two of three agree and one abstains
+
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testTwoOfThreeAgreeAndOneAbstains) (phpunit)
 
 - GIVEN a `unanimous` written round with three entitled members
 - WHEN two answer for and one abstains
@@ -66,6 +70,8 @@ A written round SHALL count its result against every entitled member, not agains
 
 #### Scenario: One member wants a meeting
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testOneMemberWantsAMeeting) (phpunit)
+
 - GIVEN the same `threshold` round
 - WHEN four answer for and one answers "Discuss this in a meeting"
 - THEN the result is `rejected` and the close reason is `objection`
@@ -76,6 +82,8 @@ The system SHALL close a written round when every entitled member has answered, 
 
 #### Scenario: Everyone agrees before the deadline
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testEveryoneAgreesBeforeTheDeadline) (phpunit)
+
 - GIVEN a `unanimous` round with three members, two of whom answered for
 - WHEN Mark answers for on Wednesday at 10:12
 - THEN the round closes at once with result `adopted` and close reason `all-answered`
@@ -83,11 +91,15 @@ The system SHALL close a written round when every entitled member has answered, 
 
 #### Scenario: The first refusal settles a unanimous round
 
+@e2e exclude the server-side round result; proven by tests/Unit/Service/WrittenRoundResultTest.php (testTheFirstRefusalSettlesAUnanimousRound) (phpunit)
+
 - GIVEN a `unanimous` round with three members and no answers yet
 - WHEN Mark answers against
 - THEN the round closes at once with result `rejected` and close reason `outcome-settled`
 
 #### Scenario: Silence at the deadline
+
+@e2e exclude the deadline job, not a page; proven by tests/Unit/Service/WrittenRoundResultTest.php (testSilenceAtTheDeadline) (phpunit)
 
 - GIVEN a `unanimous` round where two members answered for and one did not answer
 - WHEN the deadline passes and the deadline job runs

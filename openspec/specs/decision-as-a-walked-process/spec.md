@@ -55,11 +55,15 @@ engine, which is deleted (Ruben, 7 December 2026).
 
 #### Scenario: All of a parallel order is the join
 
+@e2e exclude the compiled flow, not a page; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAllOfAParallelOrderIsTheJoin) (phpunit)
+
 - **GIVEN** a route whose order 2 has two steps with `thresholdKind = all`
 - **WHEN** the route is compiled
 - **THEN** both steps' approvals lead to one join that waits for both before order 3
 
 #### Scenario: A partial threshold is refused at save
+
+@e2e exclude a save refusal in the flow compiler; proven by tests/Unit/Service/ApprovalRouteFlowCompilerTest.php (testAPartialThresholdIsRefusedAtSave) (phpunit)
 
 - **GIVEN** a step with `thresholdKind = share` and `thresholdValue = 0.6`
 - **WHEN** the secretary saves the route
@@ -76,6 +80,8 @@ verdict SHALL be readable by the consuming case app.
 Candidate C-decisions-13, `must`, one driven passer (dimpact-zac).
 
 #### Scenario: An inadmissible request ends the route
+
+@e2e exclude server-side route outcome; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testAnInadmissibleRequestEndsTheRoute) (phpunit)
 
 - **GIVEN** a route whose first step is an intake step
 - **WHEN** the handler records `niet-ontvankelijk` with a ground
@@ -146,6 +152,8 @@ Candidate C-decisions-25, `must`, matrix hole, two driven passers
 (opencase, xxllnc-zaken).
 
 #### Scenario: A decision prints the clause its type declares
+
+@e2e exclude server-side decision text; proven by tests/Unit/Service/DecisionWalkedProcessTest.php (testADecisionPrintsTheClauseItsTypeDeclares) (phpunit)
 
 - **GIVEN** a decision type declaring bezwaar, 6 weeks, at the college
 - **WHEN** a decision of that type is taken

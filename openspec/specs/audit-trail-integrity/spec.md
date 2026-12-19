@@ -20,6 +20,8 @@ append MUST NOT read or write anything.
   entries land after the existing ones in order
 
 #### Scenario: A refused append touches nothing
+
+@e2e exclude a service refusal, not drivable from a page; proven by tests/Unit/Service/AuditLogServiceTest.php (testRefusedAppendReadsNothing) (phpunit)
 - **GIVEN** an append with an unknown action, no object uids, or no uid that resolves
 - **WHEN** `append()` is called
 - **THEN** it answers `success: false` and the trail is neither read nor written

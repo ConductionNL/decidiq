@@ -42,6 +42,8 @@ It SHALL be idempotent, keyed on the SOURCE object's identifier, and SHALL NOT e
 
 #### Scenario: A restriction points at the copied ground
 
+@e2e exclude a data migration with no screen; proven by tests/Unit/Migration/MigrateConfidentialityRecordsTest.php (testARestrictionPointsAtTheCopiedGround) (phpunit)
+
 - **WHEN** a restriction imposed on a seeded ground is migrated
 - **THEN** its `ground` names the copied ground, not the retired one
 
