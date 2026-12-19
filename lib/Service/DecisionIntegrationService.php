@@ -542,13 +542,7 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return ['success' => false, 'message' => 'OpenRegister is not available.'];
 		}
 
-		// Load and guard the target Decision.
-		try {
-			$entity = $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
-		} catch (\Throwable $e) {
-			$entity = null;
-		}
-
+		$entity = $this->decisionOrNull(objectService: $objectService, decisionId: $decisionId);
 		if ($entity === null) {
 			return ['success' => false, 'code' => 'not_found', 'message' => "Decision '{$decisionId}' not found."];
 		}
@@ -575,23 +569,50 @@ class DecisionIntegrationService implements DecisionIntegrationServiceInterface 
 			return ['success' => false, 'message' => 'Failed to register callback: ' . $e->getMessage()];
 		}
 
-		$subscriptionId = md5($decisionId . '|' . $callbackUrl);
+		return $this->subscribed(subscription: ['decisionId' => $decisionId, 'callbackUrl' => $callbackUrl, 'actorId' => $actorId]);
+
+	}//end registerOutcomeCallback()
+
+	/**
+	 * The decision entity, or null when it cannot be read.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $decisionId    The decision.
+	 *
+	 * @return object|null
+	 */
+	private function decisionOrNull(object $objectService, string $decisionId): ?object {
+		try {
+			return $objectService->find(id: $decisionId, options: new ObjectFindOptions(register: 'decidiq', schema: 'decision'));
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end decisionOrNull()
+
+	/**
+	 * Audit the new subscription and answer with its id.
+	 *
+	 * @param array{decisionId: string, callbackUrl: string, actorId: string} $subscription The decision, the URL and who subscribed.
+	 *
+	 * @return array{success: true, subscriptionId: string, decisionId: string, callbackUrl: string}
+	 */
+	private function subscribed(array $subscription): array {
+		$subscriptionId = md5($subscription['decisionId'] . '|' . $subscription['callbackUrl']);
 
 		$this->auditLog->append(
-			actor: $actorId,
+			actor: $subscription['actorId'],
 			action: 'integration-subscribe',
-			objectUids: [$decisionId],
-			payload: ['callbackUrl' => $callbackUrl, 'subscriptionId' => $subscriptionId]
+			objectUids: [$subscription['decisionId']],
+			payload: ['callbackUrl' => $subscription['callbackUrl'], 'subscriptionId' => $subscriptionId]
 		);
 
 		return [
-			'success' => true,
+			'success'        => true,
 			'subscriptionId' => $subscriptionId,
-			'decisionId' => $decisionId,
-			'callbackUrl' => $callbackUrl,
+			'decisionId'     => $subscription['decisionId'],
+			'callbackUrl'    => $subscription['callbackUrl'],
 		];
-
-	}//end registerOutcomeCallback()
+	}//end subscribed()
 
 	/**
 	 * Validate that a callback URL belongs to a known ADR-019 integration
