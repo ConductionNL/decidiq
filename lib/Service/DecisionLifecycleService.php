@@ -707,6 +707,8 @@ class DecisionLifecycleService implements DecisionLifecycleServiceInterface {
 	 * @spec openspec/specs/decidesk-decision-events/spec.md
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DecisionConcludedEvent::fromEnvelope is the event's named constructor.
 	 */
 	private function emitConclusionIfDelegated(DecisionTransitionRun $run, array $decision): void {
 		$decisionId = $run->decisionId;
