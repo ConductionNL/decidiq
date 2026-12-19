@@ -103,66 +103,54 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function getAmendmentsForMotion(string $motionId): array {
-		$objectService = $this->getObjectService();
-
-		$found = [];
-
 		// Shape 1: flat parent-decision property (canonical UI shape).
 		// ADR-005: amendments are `decision` objects discriminated by
 		// decisionType=amendment, and the retired Amendment schema's flat
 		// `parentMotion` property is now the `amends` relation declared on
 		// Decision.
-		$objectService->setRegister('decidiq');
-		$objectService->setSchema('decision');
-		$byProperty = $objectService->findAll(
-			[
-				'filters' => [
-					'amends' => $motionId,
-					'decisionType' => 'amendment',
-				],
-			]
-		);
-		foreach ($byProperty as $entity) {
-			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-				$found[$key] = $amendment;
-			}
-		}
+		$byProperty = $this->amendmentsMatching(filterKey: 'amends', motionId: $motionId);
 
 		// Shape 2: structured relations entry. OpenRegister's dotted
 		// `_relations.<field>` filter keys on the RELATION PROPERTY name (see
 		// MagicSearchHandler::applyRelationFieldFilter), which ADR-005 moved from
 		// the retired `parentMotion` to `amends`. Each hit is still re-checked
 		// for an exact motion-id reference before it counts.
+		$byRelation = $this->amendmentsMatching(filterKey: '_relations.amends', motionId: $motionId);
+
+		return array_values($byProperty + $byRelation);
+	}//end getAmendmentsForMotion()
+
+	/**
+	 * The amendments of a motion that one filter finds, by id, each re-checked against the motion.
+	 *
+	 * @param string $filterKey The decision filter that names the motion.
+	 * @param string $motionId  UUID of the parent motion.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function amendmentsMatching(string $filterKey, string $motionId): array {
+		$objectService = $this->getObjectService();
 		$objectService->setRegister('decidiq');
 		$objectService->setSchema('decision');
-		$byRelation = $objectService->findAll(
+		$entities = $objectService->findAll(
 			[
 				'filters' => [
-					'_relations.amends' => $motionId,
+					$filterKey     => $motionId,
 					'decisionType' => 'amendment',
 				],
 			]
 		);
-		foreach ($byRelation as $entity) {
+
+		$found = [];
+		foreach ($entities as $entity) {
 			$amendment = $this->getLinkResolver()->serializeAmendment(entity: $entity);
-			if ($amendment === null) {
-				continue;
-			}
-
-			$key = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
-			if (isset($found[$key]) === true) {
-				continue;
-			}
-
-			if ($this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
-				$found[$key] = $amendment;
+			if ($amendment !== null && $this->amendmentReferencesMotion(amendment: $amendment, motionId: $motionId) === true) {
+				$found[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
 			}
 		}
 
-		return array_values($found);
-	}//end getAmendmentsForMotion()
+		return $found;
+	}//end amendmentsMatching()
 
 	/**
 	 * Determine whether a serialized amendment references the given motion.
@@ -199,18 +187,59 @@ class MotionAmendmentService {
 	 * @spec openspec/specs/motion-amendment/spec.md
 	 */
 	public function setAmendmentVotingOrder(string $motionId, array $orderedAmendmentIds, string $actorId): array {
+		$this->assertOrderRequest(actorId: $actorId, orderedIds: $orderedAmendmentIds);
+
+		$byId = $this->amendmentsById(motionId: $motionId, orderedIds: $orderedAmendmentIds);
+
+		$updated = [];
+		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
+			$updated[] = $this->saveVotingOrder(amendment: $byId[$amendmentId], position: $position);
+		}
+
+		$this->logger->info(
+			"Decidiq: amendment voting order set on motion $motionId by $actorId",
+			['order' => array_values($orderedAmendmentIds)]
+		);
+
+		return $updated;
+	}//end setAmendmentVotingOrder()
+
+	/**
+	 * Refuse an empty actor, an empty order or a repeated id.
+	 *
+	 * @param string        $actorId    The acting user.
+	 * @param array<string> $orderedIds The requested order.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the request is malformed.
+	 */
+	private function assertOrderRequest(string $actorId, array $orderedIds): void {
 		if ($actorId === '') {
 			throw new InvalidArgumentException('actorId must be a non-empty Nextcloud user UID');
 		}
 
-		if ($orderedAmendmentIds === []) {
+		if ($orderedIds === []) {
 			throw new InvalidArgumentException('orderedAmendmentIds must not be empty');
 		}
 
-		if (count($orderedAmendmentIds) !== count(array_unique($orderedAmendmentIds))) {
+		if (count($orderedIds) !== count(array_unique($orderedIds))) {
 			throw new InvalidArgumentException('orderedAmendmentIds must not contain duplicates');
 		}
+	}//end assertOrderRequest()
 
+	/**
+	 * The motion's amendments by id, after checking every requested id is one of them.
+	 *
+	 * @param string        $motionId   The parent motion.
+	 * @param array<string> $orderedIds The requested order.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When an id does not belong to the motion.
+	 * @throws RuntimeException When the motion has no amendments.
+	 */
+	private function amendmentsById(string $motionId, array $orderedIds): array {
 		$amendments = $this->getAmendmentsForMotion(motionId: $motionId);
 		if ($amendments === []) {
 			throw new RuntimeException("Motion $motionId has no amendments to order");
@@ -221,7 +250,7 @@ class MotionAmendmentService {
 			$byId[(string)($amendment['id'] ?? $amendment['uuid'] ?? '')] = $amendment;
 		}
 
-		foreach ($orderedAmendmentIds as $amendmentId) {
+		foreach ($orderedIds as $amendmentId) {
 			if (isset($byId[$amendmentId]) === false) {
 				throw new InvalidArgumentException(
 					"Amendment $amendmentId does not belong to motion $motionId"
@@ -229,36 +258,39 @@ class MotionAmendmentService {
 			}
 		}
 
+		return $byId;
+	}//end amendmentsById()
+
+	/**
+	 * Stamp one amendment with its voting order and save it.
+	 *
+	 * @param array<string, mixed> $amendment   The amendment.
+	 * @param int                  $position    Zero-based position in the order.
+	 *
+	 * @return array<string, mixed> The saved amendment.
+	 */
+	private function saveVotingOrder(array $amendment, int $position): array {
+		$amendmentId = (string)($amendment['id'] ?? $amendment['uuid'] ?? '');
+		$amendment['votingOrder'] = ($position + 1);
+		// `decisionType` is required on the Decision schema and defaults to
+		// `meeting-outcome`, so a write that dropped it would retype the
+		// amendment. These came from a decisionType=amendment query, so this
+		// restates what is already true rather than deciding anything.
+		$amendment['decisionType'] = 'amendment';
+
 		$objectService = $this->getObjectService();
-		$updated = [];
-		foreach (array_values($orderedAmendmentIds) as $position => $amendmentId) {
-			$amendment = $byId[$amendmentId];
-			$amendment['votingOrder'] = ($position + 1);
-			// `decisionType` is required on the Decision schema and defaults to
-			// `meeting-outcome`, so a write that dropped it would retype the
-			// amendment. These came from a decisionType=amendment query, so this
-			// restates what is already true rather than deciding anything.
-			$amendment['decisionType'] = 'amendment';
-
-			$objectService->setRegister('decidiq');
-			$objectService->setSchema('decision');
-			$objectService->saveObject(
-				object: $amendment,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
-					uuid: $amendmentId
-				)
-			);
-			$updated[] = $amendment;
-		}
-
-		$this->logger->info(
-			"Decidiq: amendment voting order set on motion $motionId by $actorId",
-			['order' => array_values($orderedAmendmentIds)]
+		$objectService->setRegister('decidiq');
+		$objectService->setSchema('decision');
+		$objectService->saveObject(
+			object: $amendment,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: 'decidiq', schema: 'decision'),
+				uuid: $amendmentId
+			)
 		);
 
-		return $updated;
-	}//end setAmendmentVotingOrder()
+		return $amendment;
+	}//end saveVotingOrder()
 
 	/**
 	 * Detect text overlap between a new amendment and existing amendments on a motion.
