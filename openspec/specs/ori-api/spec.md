@@ -258,6 +258,8 @@ A governance body SHALL carry `publishVotingRecords`, default `false`. Only vote
 
 #### Scenario: A secret or unpublished vote stays private
 
+@e2e exclude a public API answer, not a page; proven by tests/Unit/Controller/OriVotePublicationTest.php (testABrokenConditionWithholdsTheVote with data sets 'secret round' and 'decision not published': not listed, 404 by id) (phpunit)
+
 - GIVEN a secret round in the same council, and an open round on a decision that is not published
 - WHEN an anonymous caller requests `/api/ori/v1/votes` or either vote by id
 - THEN neither vote is returned, and the request by id answers 404
