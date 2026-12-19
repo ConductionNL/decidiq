@@ -256,7 +256,11 @@ class DecidiqCommitteeStepNode implements ICallFlowNode, IFlowNodeConfigKeys {
 			return;
 		}
 
-		$placed = $this->agenda->placeOn(meeting: $meeting, title: self::titleFor(json: $json, config: $config), description: trim((string)($config['title'] ?? '')));
+		$placed = $this->agenda->placeOn(
+			meeting: $meeting,
+			title: self::titleFor(json: $json, config: $config),
+			description: trim((string)($config['title'] ?? ''))
+		);
 		$resume->merge(
 			values: [
 				'agendaItem' => CommitteeMeetingAgenda::refOf(value: ($placed['id'] ?? ($placed['@self']['id'] ?? null))),
