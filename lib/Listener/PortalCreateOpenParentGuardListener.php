@@ -223,19 +223,14 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$row = (array)$entity->getObject();
 		}
 
-		$schema = $this->identifySchema(entity: $entity, row: $row);
-		if ($schema === '') {
-			return;
-		}
-
-		$constraint = $this->parentConstraintFor(schema: $schema);
+		$schema     = $this->identifySchema(entity: $entity, row: $row);
+		$constraint = ($schema === '') ? null : $this->parentConstraintFor(schema: $schema);
 		if ($constraint === null) {
 			return;
 		}
 
 		$parentId = $this->resolveParentId(row: $row, constraint: $constraint);
-		$satisfied = ($parentId !== '' && $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === true);
-		if ($satisfied === false) {
+		if ($parentId === '' || $this->parentSatisfiesConstraint(parentId: $parentId, constraint: $constraint) === false) {
 			$this->reject(event: $event, schema: $schema, constraint: $constraint);
 			return;
 		}
@@ -245,10 +240,21 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			return;
 		}
 
-		if ($schema !== self::SCHEMA_CITIZEN_VOTE) {
-			return;
+		if ($schema === self::SCHEMA_CITIZEN_VOTE) {
+			$this->refuseVoteOnAdvice(event: $event, row: $row);
 		}
 
+	}//end evaluate()
+
+	/**
+	 * Refuse a citizen vote that the motion-advice guard turns down.
+	 *
+	 * @param ObjectCreatingEvent  $event The event to stop.
+	 * @param array<string, mixed> $row   The raw object data.
+	 *
+	 * @return void
+	 */
+	private function refuseVoteOnAdvice(ObjectCreatingEvent $event, array $row): void {
 		$actingUid = null;
 		if ($this->container->has(IUserSession::class) === true) {
 			$actingUid = $this->container->get(IUserSession::class)->getUser()?->getUID();
@@ -265,8 +271,7 @@ class PortalCreateOpenParentGuardListener implements IEventListener {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 		}
-
-	}//end evaluate()
+	}//end refuseVoteOnAdvice()
 
 	/**
 	 * A new budget proposal starts clean: status `submitted` and no votes.

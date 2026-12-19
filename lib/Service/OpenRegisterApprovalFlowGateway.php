@@ -286,49 +286,65 @@ class OpenRegisterApprovalFlowGateway implements ApprovalFlowGateway {
 
 		$waiting = [];
 		foreach ($this->service(name: self::RUN_MAPPER)->findActive(new $scopeClass(subject: $subject)) as $run) {
-			$runId = (string)$run->getUuid();
-			$flow  = $this->flowOfRun(flowId: (string)$run->getFlowId());
+			$flow = $this->flowOfRun(flowId: (string)$run->getFlowId());
 			if ($flow === null || str_starts_with((string)$flow->getName(), ApprovalRouteFlowCompiler::FLOW_NAME_PREFIX) === false) {
 				continue;
 			}
 
-			$labels = [];
-			foreach ((array)($flow->getNodes() ?? []) as $node) {
-				$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
-			}
-
-			$resume = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
-			foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
-				$node = (string)$node;
-				if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
-					continue;
-				}
-
-				$waiting[] = [
-					'uuid'       => '',
-					'run'        => $runId,
-					'flow'       => (string)$flow->getName(),
-					'node'       => $node,
-					'title'      => ($labels[$node] ?? ''),
-					'assignee'   => '',
-					'dueAt'      => '',
-					'terminal'   => false,
-					'outcome'    => '',
-					'decidedBy'  => '',
-					'decidedAt'  => '',
-					'comment'    => '',
-					'lapsed'     => false,
-					'createdAt'  => '',
-					'candidates' => [],
-					'outcomes'   => [],
-					'waitingOn'  => 'committee',
-					'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
-				];
-			}//end foreach
-		}//end foreach
+			$waiting = array_merge($waiting, $this->waitingStepsOfRun(run: $run, flow: $flow, openNodes: $openNodes));
+		}
 
 		return $waiting;
 	}//end waitingWithoutTask()
+
+	/**
+	 * The steps one run still waits on that have no open task.
+	 *
+	 * @param object             $run       The active run.
+	 * @param object             $flow      The run's approval-route flow.
+	 * @param array<string, true> $openNodes Run and node keys that have an open task.
+	 *
+	 * @return list<array<string, mixed>> The waiting steps.
+	 */
+	private function waitingStepsOfRun(object $run, object $flow, array $openNodes): array {
+		$runId  = (string)$run->getUuid();
+		$labels = [];
+		foreach ((array)($flow->getNodes() ?? []) as $node) {
+			$labels[(string)($node['id'] ?? '')] = (string)($node['label'] ?? '');
+		}
+
+		$resume  = (array)(((array)($run->getContext() ?? []))['resumeState'] ?? []);
+		$waiting = [];
+		foreach (array_keys((array)($run->getMarking() ?? [])) as $node) {
+			$node = (string)$node;
+			if (preg_match('/^step-\d+-\d+$/', $node) !== 1 || isset($openNodes[$runId.'|'.$node]) === true) {
+				continue;
+			}
+
+			$waiting[] = [
+				'uuid'       => '',
+				'run'        => $runId,
+				'flow'       => (string)$flow->getName(),
+				'node'       => $node,
+				'title'      => ($labels[$node] ?? ''),
+				'assignee'   => '',
+				'dueAt'      => '',
+				'terminal'   => false,
+				'outcome'    => '',
+				'decidedBy'  => '',
+				'decidedAt'  => '',
+				'comment'    => '',
+				'lapsed'     => false,
+				'createdAt'  => '',
+				'candidates' => [],
+				'outcomes'   => [],
+				'waitingOn'  => 'committee',
+				'agendaItem' => (string)(((array)($resume[$node] ?? []))['agendaItem'] ?? ''),
+			];
+		}
+
+		return $waiting;
+	}//end waitingStepsOfRun()
 
 	/**
 	 * A run's flow entity, or null when it is gone.
