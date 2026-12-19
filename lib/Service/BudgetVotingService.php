@@ -141,17 +141,67 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		}
 
 		$objectService = $this->objectService();
+		$round         = $this->openRound(objectService: $objectService, budgetId: $budgetId);
+		self::assertRequestedAmount(round: $round, requested: $requested);
+
+		$proposal = self::proposalRecord(
+			budgetId: $budgetId,
+			fields: [
+				'title' => $title,
+				'description' => $description,
+				'requestedAmount' => $requested,
+				'submitter' => $submitterId,
+			]
+		);
+
+		if ($category !== '') {
+			$proposal['category'] = $category;
+		}
+
+		$saved = $objectService->saveObject(
+			object: $proposal,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
+		);
+
+		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
+	}//end submitProposal()
+
+	/**
+	 * Read a participatory budget round that accepts proposals.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param string $budgetId      The ParticipatoryBudget round UUID.
+	 *
+	 * @return array<string, mixed> The round.
+	 *
+	 * @throws RuntimeException When the round is missing.
+	 * @throws ParticipationWindowClosedException When the round is not accepting proposals (HTTP 400).
+	 */
+	private function openRound(object $objectService, string $budgetId): array {
 		$roundEntity = $objectService->find(id: $budgetId, options: new ObjectFindOptions(register: 'decidiq', schema: 'participatory-budget'));
 		if ($roundEntity === null) {
 			throw new RuntimeException($this->translate(text: 'The participatory budget was not found.'));
 		}
 
 		$round = $roundEntity->jsonSerialize();
-
 		if ($this->lifecycleService->budgetAcceptsProposals(round: $round) === false) {
 			throw new ParticipationWindowClosedException(message: $this->translate(text: 'This budget round is not open for proposal submission'));
 		}
 
+		return $round;
+	}//end openRound()
+
+	/**
+	 * Refuse a requested amount that is not positive or exceeds the round's total.
+	 *
+	 * @param array<string, mixed> $round     The round.
+	 * @param float                $requested The requested amount.
+	 *
+	 * @return void
+	 *
+	 * @throws ParticipationValidationException When the amount is not positive or exceeds the round (HTTP 422).
+	 */
+	private static function assertRequestedAmount(array $round, float $requested): void {
 		if ($requested <= 0) {
 			throw new ParticipationValidationException(message: 'requestedAmount must be a positive number');
 		}
@@ -160,12 +210,18 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 		if ($total > 0 && $requested > $total) {
 			throw new ParticipationValidationException(message: 'requestedAmount exceeds the round total amount');
 		}
+	}//end assertRequestedAmount()
 
-		$proposal = [
-			'title' => $title,
-			'description' => $description,
-			'requestedAmount' => $requested,
-			'submitter' => $submitterId,
+	/**
+	 * A new submitted proposal of a round, with zero votes.
+	 *
+	 * @param string               $budgetId The ParticipatoryBudget round UUID.
+	 * @param array<string, mixed> $fields   Title, description, requestedAmount and submitter.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function proposalRecord(string $budgetId, array $fields): array {
+		return $fields + [
 			'status' => 'submitted',
 			'votesFor' => 0,
 			'votesAgainst' => 0,
@@ -179,18 +235,7 @@ class BudgetVotingService implements BudgetVotingServiceInterface {
 				['register' => 'decidiq', 'schema' => 'participatory-budget', 'id' => $budgetId],
 			],
 		];
-
-		if ($category !== '') {
-			$proposal['category'] = $category;
-		}
-
-		$saved = $objectService->saveObject(
-			object: $proposal,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'budget-proposal'))
-		);
-
-		return $this->normaliseSaved(saved: $saved, fallback: $proposal);
-	}//end submitProposal()
+	}//end proposalRecord()
 
 	/**
 	 * Staff-validate a submitted proposal (submitted -> validated | rejected).
