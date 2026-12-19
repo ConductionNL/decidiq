@@ -88,20 +88,7 @@ class DossierCategory implements DossierCategoryInterface {
 	public function set(string $dossierId, string $category): array {
 		$this->guard->requireArchivist();
 		$dossier = $this->dossier(dossierId: $dossierId);
-		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
-				reason: DossierRefusedException::ALREADY_PROPOSED
-			);
-		}
-
-		$property = $this->categories->overrideProperty(schemaKey: self::SCHEMA_KEY);
-		if ($property === null || $this->categories->isKnown(category: $category) === false) {
-			throw new DossierRefusedException(
-				message: $this->l10n->t('The register ships no Selectielijst category %1$s for dossiers.', [$category]),
-				reason: DossierRefusedException::NO_CATEGORY
-			);
-		}
+		$property = $this->settableProperty(dossier: $dossier, category: $category);
 
 		unset($dossier[$property]);
 		if ($category !== ($this->categories->forSchema(schemaKey: self::SCHEMA_KEY)['category'] ?? null)) {
@@ -137,6 +124,36 @@ class DossierCategory implements DossierCategoryInterface {
 		unset($stored['@self']);
 		return ['id' => (string)$saved->getUuid()] + $stored;
 	}//end set()
+
+	/**
+	 * The dossier property that carries a category override, refusing a
+	 * dossier already on a list or a category the register does not ship.
+	 *
+	 * @param array<string, mixed> $dossier  The dossier.
+	 * @param string               $category The Selectielijst category.
+	 *
+	 * @throws DossierRefusedException ALREADY_PROPOSED or NO_CATEGORY.
+	 *
+	 * @return string
+	 */
+	private function settableProperty(array $dossier, string $category): string {
+		if (isset($dossier['transferList']) === true || isset($dossier['destructionList']) === true) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('The dossier is already on a list in OpenRegister, so its category is fixed.'),
+				reason: DossierRefusedException::ALREADY_PROPOSED
+			);
+		}
+
+		$property = $this->categories->overrideProperty(schemaKey: self::SCHEMA_KEY);
+		if ($property === null || $this->categories->isKnown(category: $category) === false) {
+			throw new DossierRefusedException(
+				message: $this->l10n->t('The register ships no Selectielijst category %1$s for dossiers.', [$category]),
+				reason: DossierRefusedException::NO_CATEGORY
+			);
+		}
+
+		return $property;
+	}//end settableProperty()
 
 	/**
 	 * Read the dossier in system context.
