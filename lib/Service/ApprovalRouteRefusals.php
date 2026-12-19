@@ -74,35 +74,80 @@ class ApprovalRouteRefusals {
 	 */
 	public function ofStep(array $step, int $number): array {
 		$where    = sprintf('Step %d', $number);
-		$refusals = [];
+		$refusals = [$this->actorRefusal(step: $step, where: $where)];
 
-		if (trim((string)($step['actorRule'] ?? '')) !== '') {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::PERFORMER_RULE, where: $where);
-		} else if (trim((string)($step['actor'] ?? '')) === '') {
-			$refusals[] = sprintf('%s names nobody who acts on it; a step that runs as a task needs a person, a body or a role.', $where);
-		}
-
-		$onSilence = trim((string)($step['onSilence'] ?? ''));
-		if ($onSilence === 'hold') {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::HOLD, where: $where);
-		} else if ($onSilence !== '') {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::LAPSE_OUTCOME, where: $where);
-		}
-
-		if (is_numeric($step['askSubstituteAfter'] ?? null) === true) {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::REMINDER, where: $where);
-		}
-
-		if (in_array((string)($step['thresholdKind'] ?? 'all'), ['count', 'share'], true) === true) {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD, where: $where);
-		}
-
-		if (trim((string)($step[ApprovalNomination::BOUND_FIELD] ?? '')) !== '') {
-			$refusals[] = $this->missing(feature: ApprovalRouteFlowCapabilities::NOMINATION, where: $where);
+		foreach ([self::silenceFeature(step: $step), ...self::flaggedFeatures(step: $step)] as $feature) {
+			if ($feature !== null) {
+				$refusals[] = $this->missing(feature: $feature, where: $where);
+			}
 		}
 
 		return array_values(array_filter($refusals));
 	}//end ofStep()
+
+	/**
+	 * The refusal for who acts on a step: a performer rule this OpenRegister
+	 * lacks, or nobody named at all.
+	 *
+	 * @param array<string, mixed> $step  The step.
+	 * @param string               $where The step, as the refusal names it.
+	 *
+	 * @return string|null The refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
+	 */
+	private function actorRefusal(array $step, string $where): ?string {
+		if (trim((string)($step['actorRule'] ?? '')) !== '') {
+			return $this->missing(feature: ApprovalRouteFlowCapabilities::PERFORMER_RULE, where: $where);
+		}
+
+		if (trim((string)($step['actor'] ?? '')) === '') {
+			return sprintf('%s names nobody who acts on it; a step that runs as a task needs a person, a body or a role.', $where);
+		}
+
+		return null;
+	}//end actorRefusal()
+
+	/**
+	 * The feature what a step does on silence needs: hold, any other lapse outcome, or none.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return string|null The feature.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
+	 */
+	private static function silenceFeature(array $step): ?string {
+		$onSilence = trim((string)($step['onSilence'] ?? ''));
+		if ($onSilence === '') {
+			return null;
+		}
+
+		if ($onSilence === 'hold') {
+			return ApprovalRouteFlowCapabilities::HOLD;
+		}
+
+		return ApprovalRouteFlowCapabilities::LAPSE_OUTCOME;
+	}//end silenceFeature()
+
+	/**
+	 * The features a step's reminder, threshold and nomination settings need.
+	 *
+	 * @param array<string, mixed> $step The step.
+	 *
+	 * @return list<string> The features, in refusal order.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-approval-routes-on-flow-user-tasks/specs/approval-routes/spec.md#requirement-req-arf-009-a-route-that-needs-a-missing-openregister-feature-is-refused-when-saved
+	 */
+	private static function flaggedFeatures(array $step): array {
+		$flags = [
+			ApprovalRouteFlowCapabilities::REMINDER => is_numeric($step['askSubstituteAfter'] ?? null),
+			ApprovalRouteFlowCapabilities::PARTIAL_THRESHOLD => in_array((string)($step['thresholdKind'] ?? 'all'), ['count', 'share'], true),
+			ApprovalRouteFlowCapabilities::NOMINATION => trim((string)($step[ApprovalNomination::BOUND_FIELD] ?? '')) !== '',
+		];
+
+		return array_keys(array_filter($flags));
+	}//end flaggedFeatures()
 
 	/**
 	 * The refusal for a feature this OpenRegister lacks, or null when it has it.
