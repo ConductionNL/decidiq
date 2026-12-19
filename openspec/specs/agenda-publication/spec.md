@@ -100,6 +100,9 @@ The app SHALL allow export of the full agenda for a meeting to CSV via `ExportSe
 The chair or secretary SHALL be able to publish the agenda from the meeting page; each member SHALL receive an invitation with the date, place and agenda items by the delivery they chose.
 
 #### Scenario: Members are invited
+
+@e2e exclude a service contract; proven by tests/Unit/Service/AgendaInvitationTest.php (testMembersAreInvited: every member gets the agenda_published in-app notice and the message lists the five items with date and place, ics attached) (phpunit)
+
 - GIVEN a council meeting with five agenda items and 30 members
 - WHEN the secretary presses Publish agenda
 - THEN each member finds an invitation in the bell, and members who chose email get one listing the five items

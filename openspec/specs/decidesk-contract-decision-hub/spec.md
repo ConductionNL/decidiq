@@ -291,6 +291,8 @@ without either compiler noticing (ADR-066 decisions 4 and 7).
 
 #### Scenario: A non-matching event contributes nothing
 
+@e2e exclude a listener contract; proven by tests/Unit/Listener/RegisterDecisionsLeafListenerTest.php (testIgnoresNonMatchingEvent: another event contributes nothing and throws nothing) (phpunit)
+
 - GIVEN some other event is dispatched to the same listener
 - WHEN it is not a `RegisterLeafProvidersEvent`
 - THEN no leaf is contributed and nothing is thrown
