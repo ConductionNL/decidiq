@@ -243,6 +243,47 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 	 * @throws RuntimeException When the action cannot be recorded on a flow step.
 	 */
 	private function recordOnRun(array $action, array $open): array {
+		$step  = $this->stepToComplete(action: $action, open: $open);
+		$actor = (string)($action['actor'] ?? '');
+		$verb  = $this->assertMayComplete(step: $step, action: $action);
+
+		$answers = [];
+		if ((int)($action['returnToStep'] ?? 0) > 0) {
+			$answers['returnToStep'] = (int)$action['returnToStep'];
+		}
+
+		$comment = (string)($action['comment'] ?? '');
+		if ($comment === '') {
+			$comment = (string)($action['advice'] ?? '');
+		}
+
+		$this->gateway?->completeTask(
+			task: (string)$step['task'],
+			outcome: $verb,
+			comment: $comment,
+			answers: $answers,
+			actor: $actor
+		);
+
+		$stillOpen = array_filter(
+			$this->openRunStepsOf(subject: (string)($action['subject'] ?? '')),
+			static fn (array $other): bool => ($other['run'] ?? '') === ($step['run'] ?? '')
+		);
+
+		return ['recorded' => true, 'completed' => ($stillOpen === [])];
+	}//end recordOnRun()
+
+	/**
+	 * The open step an action completes: the actor's own, else the first, handed to a mandated delegate when one signs.
+	 *
+	 * @param array<string, mixed>       $action The action.
+	 * @param list<array<string, mixed>> $open   The subject's open run steps.
+	 *
+	 * @return array<string, mixed> The step.
+	 *
+	 * @throws RuntimeException When no open step waits on a person.
+	 */
+	private function stepToComplete(array $action, array $open): array {
 		// A committee step waits on the committee's meeting, not on a person.
 		$open = array_values(array_filter($open, static fn (array $step): bool => (string)($step['task'] ?? '') !== ''));
 		if ($open === []) {
@@ -267,6 +308,22 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			$this->handToMandatedDelegate(step: $step, actor: $actor, onBehalfOf: $onBehalfOf, mandate: $mandate);
 			$step['assignedPerson'] = $actor;
 		}
+
+		return $step;
+	}//end stepToComplete()
+
+	/**
+	 * Refuse an action the step does not allow, and return its verb.
+	 *
+	 * @param array<string, mixed> $step   The step.
+	 * @param array<string, mixed> $action The action.
+	 *
+	 * @return string The verb.
+	 *
+	 * @throws RuntimeException When the actor is not the named person or the verb is not offered.
+	 */
+	private function assertMayComplete(array $step, array $action): string {
+		$actor = (string)($action['actor'] ?? '');
 
 		// The seam's rule, as on the old engine: only the person a step names
 		// acts on it (REQ-ARE-004). OpenRegister would also let an administrator
@@ -295,31 +352,8 @@ class ApprovalRouteCommandService implements ApprovalRouteCommandServiceInterfac
 			throw new RuntimeException('An advice needs its text.');
 		}
 
-		$answers = [];
-		if ((int)($action['returnToStep'] ?? 0) > 0) {
-			$answers['returnToStep'] = (int)$action['returnToStep'];
-		}
-
-		$comment = (string)($action['comment'] ?? '');
-		if ($comment === '') {
-			$comment = (string)($action['advice'] ?? '');
-		}
-
-		$this->gateway?->completeTask(
-			task: (string)$step['task'],
-			outcome: $verb,
-			comment: $comment,
-			answers: $answers,
-			actor: $actor
-		);
-
-		$stillOpen = array_filter(
-			$this->openRunStepsOf(subject: (string)($action['subject'] ?? '')),
-			static fn (array $other): bool => ($other['run'] ?? '') === ($step['run'] ?? '')
-		);
-
-		return ['recorded' => true, 'completed' => ($stillOpen === [])];
-	}//end recordOnRun()
+		return $verb;
+	}//end assertMayComplete()
 
 	/**
 	 * Hand a step's task to the delegate who signs under a mandate (REQ-PRR-002).
