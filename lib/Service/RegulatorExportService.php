@@ -434,35 +434,14 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 	 * @return array{success: bool, exports: array<int, array<string, mixed>>, count: int}
 	 */
 	public function listExports(string $boardId): array {
-		if ($boardId === '') {
-			return [
-				'success' => false,
-				'exports' => [],
-				'count' => 0,
-			];
+		$rows = null;
+		if ($boardId !== '') {
+			$rows = $this->exportRowsOf(boardId: $boardId);
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $objectService->findAll(
-				[
-					'register' => 'decidiq',
-					'schema' => self::SCHEMA,
-					'filters' => ['boardIntegration' => $boardId],
-					'limit' => 500,
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Decidiq: RegulatorExportService::listExports failed',
-				['exception' => $e->getMessage()]
-			);
-			return [
-				'success' => false,
-				'exports' => [],
-				'count' => 0,
-			];
-		}//end try
+		if ($rows === null) {
+			return ['success' => false, 'exports' => [], 'count' => 0];
+		}
 
 		$out = $this->normalize(rows: $rows);
 		return [
@@ -472,6 +451,30 @@ class RegulatorExportService implements RegulatorExportServiceInterface {
 		];
 
 	}//end listExports()
+
+	/**
+	 * The stored export rows of a board, or null when OpenRegister cannot be read.
+	 *
+	 * @param string $boardId Board UUID
+	 *
+	 * @return mixed|null The findAll() result.
+	 */
+	private function exportRowsOf(string $boardId): mixed {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			return $objectService->findAll(
+				[
+					'register' => 'decidiq',
+					'schema' => self::SCHEMA,
+					'filters' => ['boardIntegration' => $boardId],
+					'limit' => 500,
+				]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->error('Decidiq: RegulatorExportService::listExports failed', ['exception' => $e->getMessage()]);
+			return null;
+		}//end try
+	}//end exportRowsOf()
 
 	/**
 	 * Collect raw rows for a scope.
