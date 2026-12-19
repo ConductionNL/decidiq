@@ -15,9 +15,14 @@
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import registry from '../../src/registry.js'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
+
+// The registry only needs lazyComponent from the library; the barrel loads CSS that the node environment cannot.
+vi.mock('@conduction/nextcloud-vue', () => ({
+	lazyComponent: (load, name) => ({ name, __cnLazy: load }),
+}))
 
 const ROOT = path.resolve(__dirname, '../..')
 function readJson(...parts) {

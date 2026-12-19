@@ -115,7 +115,7 @@ describe('the decision detail pages wire the form-dialog slot', () => {
 		// only warns when it cannot: an unregistered name renders the built-in
 		// dialog again, which is the defect this change removes.
 		expect(registrySource).toContain(
-			"import DecisionFormDialog from './dialogs/DecisionFormDialog.vue'",
+			"() => import('./dialogs/DecisionFormDialog.vue')",
 		)
 		expect(registrySource).toContain(
 			'DecisionFormDialog: page(DecisionFormDialog)',
