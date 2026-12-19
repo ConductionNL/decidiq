@@ -2352,37 +2352,6 @@
       <code><![CDATA[publicEntry]]></code>
     </UnusedMethod>
   </file>
-  <file src="lib/Service/StepDown/StepDownSchedule.php">
-    <UnusedMethod>
-      <code><![CDATA[compare]]></code>
-      <code><![CDATA[membershipLine]]></code>
-      <code><![CDATA[timeOf]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/StepDown/StepDownScheduleDocument.php">
-    <UnusedMethod>
-      <code><![CDATA[escape]]></code>
-      <code><![CDATA[reappointable]]></code>
-    </UnusedMethod>
-  </file>
-  <file src="lib/Service/StepDown/StepDownScheduleExport.php">
-    <UnusedMethod>
-      <code><![CDATA[body]]></code>
-      <code><![CDATA[byId]]></code>
-      <code><![CDATA[date]]></code>
-      <code><![CDATA[people]]></code>
-      <code><![CDATA[rows]]></code>
-      <code><![CDATA[toArray]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$document]]></code>
-      <code><![CDATA[$l10n]]></code>
-      <code><![CDATA[$objectService]]></code>
-      <code><![CDATA[$pdf]]></code>
-      <code><![CDATA[$schedule]]></code>
-      <code><![CDATA[$time]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/SubjectClearanceService.php">
     <UnusedProperty>
       <code><![CDATA[$admissibility]]></code>

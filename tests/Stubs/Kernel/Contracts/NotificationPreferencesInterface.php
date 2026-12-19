@@ -40,7 +40,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One entry per (schema, notification) pair.
 	 *
-	 * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
+	 * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-002.
 	 */
 	public function getEffectiveForUser(string $userId, array $scopes = []): array;
 
@@ -52,7 +52,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<string, mixed>|null The decoded default, or null when none/invalid.
 	 *
-	 * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
+	 * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-002.
 	 */
 	public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array;
 
@@ -66,7 +66,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return array<string, mixed>|null The decoded override, or null when none/invalid.
 	 *
-	 * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
+	 * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-003.
 	 */
 	public function overrideAt(string $userId, PreferenceAddress $address): ?array;
 
@@ -81,7 +81,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return void
 	 *
-	 * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
+	 * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-002.
 	 */
 	public function storeGroupDefault(PreferenceWrite $write): void;
 
@@ -94,7 +94,7 @@ interface NotificationPreferencesInterface {
 	 *
 	 * @return void
 	 *
-	 * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
+	 * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-003.
 	 */
 	public function storeOverride(PreferenceWrite $write): void;
 }//end interface

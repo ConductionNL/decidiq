@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
+ * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-003.
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The schema slug and notification key a preference is for, and the scope it
  * is pinned to (`<kind>:<id>`), or null for the unscoped value.
  *
- * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-003.
+ * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-003.
  */
 final class PreferenceAddress {
 

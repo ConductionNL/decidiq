@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
+ * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-002.
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * Who the value belongs to, where it is stored, and the value itself (null clears it).
  *
- * Mirrors OpenRegister spec notificatie-engine, REQ-NRG-002.
+ * @spec exclude Test stub of an OpenRegister contract; behaviour owned by OpenRegister notificatie-engine REQ-NRG-002.
  */
 final class PreferenceWrite {
 
