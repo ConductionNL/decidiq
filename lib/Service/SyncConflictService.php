@@ -45,6 +45,8 @@ use Throwable;
  * caller, so that object's own update rules still apply.
  *
  * @spec openspec/changes/archive/2026-11-29-notubiz-ibabs-griffie-koppeling/specs/notubiz-ibabs-griffie-koppeling/spec.md#requirement-req-nik-004-conflict-detection-for-simultaneous-edits
+ *
+ * @psalm-api Built by Nextcloud's container for SyncConflictController, a routes.php controller psalm cannot see.
  */
 class SyncConflictService {
 
