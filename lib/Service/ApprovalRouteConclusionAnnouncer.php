@@ -133,14 +133,15 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 			return;
 		}
 
-		$outcome = self::outcomeOf(last: $actions[(count($actions) - 1)]);
+		$last    = $actions[(count($actions) - 1)];
+		$outcome = self::outcomeOf(last: $last);
 		if ($this->claimAnnouncement(run: $run, outcome: $outcome) === false) {
 			return;
 		}
 
 		$this->dispatchConclusion(
 			ran: $ran,
-			conclusion: ['sourceApp' => $sourceApp, 'reference' => $externalReference, 'outcome' => $outcome, 'actions' => $actions]
+			conclusion: ['sourceApp' => $sourceApp, 'reference' => $externalReference, 'outcome' => $outcome, 'actor' => $last['actor'], 'actions' => $actions]
 		);
 	}//end announceRun()
 
@@ -247,22 +248,21 @@ class ApprovalRouteConclusionAnnouncer implements ApprovalRouteConclusionAnnounc
 	 * Dispatch the conclusion to the producing app.
 	 *
 	 * @param array{subject:string,schema:string}                                                  $ran        The run's subject.
-	 * @param array{sourceApp:string,reference:string,outcome:string,actions:list<array{actor:string}>} $conclusion What the run concluded.
+	 * @param array{sourceApp:string,reference:string,outcome:string,actor:string,actions:list<array<string, mixed>>} $conclusion What the run concluded.
 	 *
 	 * @return void
 	 */
 	private function dispatchConclusion(array $ran, array $conclusion): void {
-		$actions = $conclusion['actions'];
 		$this->dispatcher->dispatchTyped(
 			new ApprovalRouteConcludedEvent(
 				subject: $ran['subject'],
 				sourceApp: $conclusion['sourceApp'],
 				outcome: $conclusion['outcome'],
-				actor: $actions[(count($actions) - 1)]['actor'],
+				actor: $conclusion['actor'],
 				correlationId: $conclusion['reference'],
 				subjectSchema: $ran['schema'],
 				externalReference: $conclusion['reference'],
-				actions: $actions,
+				actions: $conclusion['actions'],
 				clearance: $this->clearanceOf(subject: $ran['subject']),
 			)
 		);
