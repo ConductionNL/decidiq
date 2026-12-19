@@ -28,11 +28,15 @@ of its own.
 
 #### Scenario: Declining leads the list
 
+@e2e exclude a server list, not a page; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheOfferedListLeadsWithDecliningAndThenTheShippedSets: none first, then the sets in declared order) (phpunit)
+
 - **WHEN** the choices are listed
 - **THEN** the first entry SHALL be `none`
 - **AND** the shipped sets SHALL follow in their declared order
 
 #### Scenario: Declining is not importable
+
+@e2e exclude a service answer; proven by tests/Unit/Service/SeedProfileServiceTest.php (testDecliningIsOfferedButIsNotAnImportableSet: isKnown('none') false, none not in listProfiles) (phpunit)
 
 - **WHEN** `isKnown('none')` is asked
 - **THEN** it SHALL answer false
@@ -40,12 +44,16 @@ of its own.
 
 #### Scenario: The manifest keeps no second copy of the list
 
+@e2e exclude a manifest check; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheWizardReadsTheOfferedSetsFromTheServer: optionsSource profiles, display cards, multiple true, no options) (phpunit)
+
 - **WHEN** the `example-set` step is read from the manifest
 - **THEN** it SHALL declare `optionsSource: "profiles"`, `display: "cards"` and
   `multiple: true`
 - **AND** it SHALL NOT declare `options`
 
 #### Scenario: Every set can say what it is
+
+@e2e exclude a server list; proven by tests/Unit/Service/SeedProfileServiceTest.php (testTheOfferedListLeadsWithDecliningAndThenTheShippedSets: every entry has a label, description and icon) (phpunit)
 
 - **WHEN** the choices are listed
 - **THEN** each entry SHALL carry a non-empty label, description and icon
@@ -65,6 +73,8 @@ instructions from one value.
 A value that is not a scalar SHALL be refused with 400.
 
 #### Scenario: Two sets are stored as a list
+
+@e2e exclude a setup endpoint write; proven by tests/Unit/Controller/SetupControllerTest.php (testSeveralSetsArePersistedAsAList: municipality,works-council stored) (phpunit)
 
 - **WHEN** an administrator posts `["municipality", "works-council"]`
 - **THEN** `municipality,works-council` SHALL be stored
@@ -99,6 +109,8 @@ Running with nothing picked SHALL be refused with 400 rather than defaulting to
 a set.
 
 #### Scenario: Both picked sets are imported
+
+@e2e exclude a setup action; proven by tests/Unit/Controller/SetupControllerTest.php (testEverySetPickedIsImported: both installed, the message names 244 objects and 2 sets) (phpunit)
 
 - **GIVEN** `municipality,works-council` is stored
 - **WHEN** the load action runs
