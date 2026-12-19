@@ -193,7 +193,8 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse Paginated list envelope or error
 	 *
-	 * @no-admin-idor-exempt Scoped in OpenRegister: ObjectService::findAll() runs as the session user with RBAC and multitenancy on (defaults _rbac=true, _multitenancy=true), so the list holds only objects that user may read.
+	 * @no-admin-idor-exempt Scoped in OpenRegister: ObjectService::findAll() runs as the session user with RBAC and
+	 *   multitenancy on (defaults _rbac=true, _multitenancy=true), so the list holds only objects that user may read.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
@@ -434,7 +435,8 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The serialized entity or error
 	 *
-	 * @no-admin-idor-exempt Scoped in OpenRegister: ApiObjects::find() calls ObjectService::find() as the session user with RBAC on (default _rbac=true); an object the user may not read is refused there.
+	 * @no-admin-idor-exempt Scoped in OpenRegister: ApiObjects::find() calls ObjectService::find() as the session
+	 *   user with RBAC on (default _rbac=true); an object the user may not read is refused there.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-p4-integration/tasks.md#task-2
 	 */
@@ -497,7 +499,8 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
-	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session user, whose RBAC refusal (NotAuthorizedException) is answered 403.
+	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session
+	 *   user, whose RBAC refusal (NotAuthorizedException) is answered 403.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
@@ -529,7 +532,8 @@ class ApiController extends CorsJsonController {
 	 *
 	 * @return JSONResponse The stored entity, or an error.
 	 *
-	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session user, whose RBAC refusal (NotAuthorizedException) is answered 403.
+	 * @no-admin-idor-exempt Scoped in OpenRegister: write() saves through ObjectService::saveObject() as the session
+	 *   user, whose RBAC refusal (NotAuthorizedException) is answered 403.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-objection-advisory-committee/specs/objection-advisory-committee/spec.md
 	 */
