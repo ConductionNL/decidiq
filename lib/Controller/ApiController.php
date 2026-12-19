@@ -431,24 +431,7 @@ class ApiController extends CorsJsonController {
 		}
 
 		try {
-			$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
-			$entity = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: $schema));
-			$object = null;
-			if ($entity !== null) {
-				$object = $entity->jsonSerialize();
-			}
-
-			// ADR-005: /motions/{id} and /amendments/{id} resolve through the
-			// unified decision schema, so the id alone no longer proves the
-			// resource type — a decision of the wrong type is Not Found here,
-			// exactly as it was when each type had its own schema.
-			$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
-			if ($object !== null
-				&& $decisionType !== null
-				&& ($object['decisionType'] ?? null) !== $decisionType
-			) {
-				$object = null;
-			}
+			$object = $this->findObject(resource: $resource, id: $id);
 		} catch (DoesNotExistException) {
 			// OpenRegister throws for an id it has in no table: an unknown id is
 			// Not Found, as a null result is, not a server error.
@@ -456,8 +439,61 @@ class ApiController extends CorsJsonController {
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'ApiController show failed', context: ['resource' => $resource, 'id' => $id, 'exception' => $e]);
 			return $this->errorResponse(message: 'Internal server error', status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+		}
 
+		return $this->objectResponse(object: $object);
+	}//end show()
+
+	/**
+	 * Read one object of a known resource, or null when it is absent or of another decision type.
+	 *
+	 * @param string $resource The REST resource slug, already known to RESOURCE_MAP.
+	 * @param string $id       The entity UUID.
+	 *
+	 * @return array<string, mixed>|null The serialised object
+	 *
+	 * @throws DoesNotExistException When OpenRegister has the id in no table.
+	 */
+	private function findObject(string $resource, string $id): ?array {
+		$objectService = $this->container->get(id: 'OCA\\OpenRegister\\Service\\ObjectService');
+		$entity        = $objectService->find(id: $id, options: new ObjectFindOptions(register: 'decidiq', schema: self::RESOURCE_MAP[$resource]));
+		if ($entity === null) {
+			return null;
+		}
+
+		return self::ofDecisionType(resource: $resource, object: $entity->jsonSerialize());
+	}//end findObject()
+
+	/**
+	 * The object, or null when the resource names a decision type the object does not have.
+	 *
+	 * ADR-005: /motions/{id} and /amendments/{id} resolve through the unified
+	 * decision schema, so the id alone no longer proves the resource type: a
+	 * decision of the wrong type is Not Found here, exactly as it was when each
+	 * type had its own schema.
+	 *
+	 * @param string               $resource The REST resource slug.
+	 * @param array<string, mixed> $object   The serialised object.
+	 *
+	 * @return array<string, mixed>|null The object, or null for the wrong type
+	 */
+	private static function ofDecisionType(string $resource, array $object): ?array {
+		$decisionType = (self::RESOURCE_DECISION_TYPES[$resource] ?? null);
+		if ($decisionType !== null && ($object['decisionType'] ?? null) !== $decisionType) {
+			return null;
+		}
+
+		return $object;
+	}//end ofDecisionType()
+
+	/**
+	 * The object as a CORS-enabled JSON response, or Not Found when there is none.
+	 *
+	 * @param array<string, mixed>|null $object The serialised object.
+	 *
+	 * @return JSONResponse The object or a 404
+	 */
+	private function objectResponse(?array $object): JSONResponse {
 		if ($object === null) {
 			return $this->errorResponse(message: 'Not found', status: Http::STATUS_NOT_FOUND);
 		}
@@ -466,7 +502,7 @@ class ApiController extends CorsJsonController {
 		$this->applyCorsHeaders(response: $response);
 
 		return $response;
-	}//end show()
+	}//end objectResponse()
 
 	/**
 	 * Create or update a governance body.
