@@ -197,9 +197,8 @@ class AnnotationController extends Controller {
 	public function counts(string $meetingId): JSONResponse {
 		$userId = $this->userSession->getUser()?->getUID();
 
-		return $this->respondAs(
+		return $this->respondFor(
 			userId: $userId,
-			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['counts' => (object)$this->annotations->countsForMeeting(meetingId: $meetingId, userId: $userId)]
 		);
 	}//end counts()
@@ -256,9 +255,8 @@ class AnnotationController extends Controller {
 	public function destroyOwn(): JSONResponse {
 		$userId = $this->userSession->getUser()?->getUID();
 
-		return $this->respondAs(
+		return $this->respondFor(
 			userId: $userId,
-			status: self::STATUS_OK,
 			action: fn (string $userId): array => ['deleted' => $this->annotations->deleteOwn(userId: $userId)]
 		);
 	}//end destroyOwn()
@@ -290,21 +288,7 @@ class AnnotationController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function respond(int $status, callable $action): JSONResponse {
-		return $this->respondAs(userId: $this->userSession->getUser()?->getUID(), status: $status, action: $action);
-	}//end respond()
-
-	/**
-	 * Run an annotation action for the given session user; the outcome is
-	 * mapped as in respond(). Used where the routed method reads the session
-	 * identity itself, so the scope it hands the service is visible there.
-	 *
-	 * @param string|null                              $userId The session user, null when signed out
-	 * @param int                                      $status The success status
-	 * @param callable(string): array<string, mixed> $action The action, given the user id
-	 *
-	 * @return JSONResponse
-	 */
-	private function respondAs(?string $userId, int $status, callable $action): JSONResponse {
+		$userId = $this->userSession->getUser()?->getUID();
 		if ($userId === null) {
 			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
 		}
@@ -321,5 +305,23 @@ class AnnotationController extends Controller {
 			$this->logger->error('Decidiq: annotation request failed', ['exception' => $e]);
 			return new JSONResponse(['message' => $this->translate(text: 'The annotation request failed.')], self::STATUS_INTERNAL_SERVER_ERROR);
 		}
-	}//end respondAs()
+	}//end respond()
+
+	/**
+	 * Run an annotation action for the session user the routed method read
+	 * itself, so the scope it hands the service is visible there: 401 when
+	 * signed out, else mapped as in respond() with a 200 on success.
+	 *
+	 * @param string|null                              $userId The session user, null when signed out
+	 * @param callable(string): array<string, mixed> $action The action, given the user id
+	 *
+	 * @return JSONResponse
+	 */
+	private function respondFor(?string $userId, callable $action): JSONResponse {
+		if ($userId === null) {
+			return new JSONResponse(['message' => 'Authentication required.'], self::STATUS_UNAUTHORIZED);
+		}
+
+		return $this->respond(status: self::STATUS_OK, action: static fn (): array => $action($userId));
+	}//end respondFor()
 }//end class
