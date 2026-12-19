@@ -98,38 +98,13 @@ class StepDownScheduleExport {
 	 * @return array{name:string,pdf:string}
 	 */
 	public function export(string $bodyId, string $window, string $publicationDate, ?string $depublicationDate): array {
-		$published   = $this->date(value: $publicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
-		$depublished = null;
-		if ($depublicationDate !== null && trim($depublicationDate) !== '') {
-			$depublished = $this->date(value: $depublicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
-			if ($depublished < $published) {
-				throw new ExportBundleException(
-					message: $this->l10n->t(
-						'The depublication date %1$s lies before the publication date %2$s.',
-						[$depublished->format('Y-m-d'), $published->format('Y-m-d')]
-					),
-					status: Http::STATUS_BAD_REQUEST
-				);
-			}
-		}
+		[$published, $depublished] = $this->publicationDates(publicationDate: $publicationDate, depublicationDate: $depublicationDate);
 
 		if (in_array($window, StepDownSchedule::WINDOWS, true) === false) {
 			$window = StepDownSchedule::WINDOWS[0];
 		}
 
-		$body = $this->body(bodyId: $bodyId);
-		$now  = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
-
-		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
-		$lines       = $this->schedule->lines(
-			memberships: $memberships,
-			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
-			personsById: $this->people(memberships: $memberships),
-			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
-			until: $this->schedule->windowUntil(window: $window, body: $body, now: $now),
-			now: $now,
-		);
-
+		$body     = $this->body(bodyId: $bodyId);
 		$bodyName = (string) ($body['name'] ?? $body['title'] ?? $bodyId);
 		$html     = $this->document->html(
 			l10n: $this->l10n,
@@ -137,7 +112,7 @@ class StepDownScheduleExport {
 			window: $window,
 			published: $published,
 			depublished: $depublished,
-			lines: $lines,
+			lines: $this->lines(bodyId: $bodyId, body: $body, window: $window),
 		);
 
 		$pdf = $this->pdf->fromHtml(html: $html, title: $this->l10n->t('Step-down schedule') . ' ' . $bodyName, context: 'step-down schedule');
@@ -148,13 +123,79 @@ class StepDownScheduleExport {
 			);
 		}
 
+		return ['name' => self::fileName(bodyName: $bodyName, published: $published), 'pdf' => $pdf];
+	}//end export()
+
+	/**
+	 * Read the publication date and the optional depublication date, refusing
+	 * a depublication before the publication.
+	 *
+	 * @param string      $publicationDate   ISO date the schedule is published.
+	 * @param string|null $depublicationDate ISO date it is withdrawn, or null.
+	 *
+	 * @throws ExportBundleException 400 on bad dates or a reversed pair.
+	 *
+	 * @return array{0:DateTimeImmutable,1:DateTimeImmutable|null}
+	 */
+	private function publicationDates(string $publicationDate, ?string $depublicationDate): array {
+		$published = $this->date(value: $publicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
+		if ($depublicationDate === null || trim($depublicationDate) === '') {
+			return [$published, null];
+		}
+
+		$depublished = $this->date(value: $depublicationDate, refusal: $this->l10n->t('Give the dates as YYYY-MM-DD.'));
+		if ($depublished < $published) {
+			throw new ExportBundleException(
+				message: $this->l10n->t(
+					'The depublication date %1$s lies before the publication date %2$s.',
+					[$depublished->format('Y-m-d'), $published->format('Y-m-d')]
+				),
+				status: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return [$published, $depublished];
+	}//end publicationDates()
+
+	/**
+	 * The schedule lines of one body within one window, as of now.
+	 *
+	 * @param string               $bodyId The governance body id.
+	 * @param array<string, mixed> $body   The body record.
+	 * @param string               $window One of StepDownSchedule::WINDOWS.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function lines(string $bodyId, array $body, string $window): array {
+		$now         = new DateTimeImmutable('@' . $this->time->getDateTime()->getTimestamp());
+		$memberships = $this->rows(schema: 'membership', bodyId: $bodyId);
+
+		return $this->schedule->lines(
+			memberships: $memberships,
+			holds: $this->rows(schema: 'position-hold', bodyId: $bodyId),
+			personsById: $this->people(memberships: $memberships),
+			positionTypesById: $this->byId(rows: $this->rows(schema: 'position-type', bodyId: $bodyId)),
+			until: $this->schedule->windowUntil(window: $window, body: $body, now: $now),
+			now: $now,
+		);
+	}//end lines()
+
+	/**
+	 * The download name: the body's name as a slug and the publication date.
+	 *
+	 * @param string            $bodyName  The body's display name.
+	 * @param DateTimeImmutable $published The publication date.
+	 *
+	 * @return string
+	 */
+	private static function fileName(string $bodyName, DateTimeImmutable $published): string {
 		$slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($bodyName)), '-');
 		if ($slug === '') {
 			$slug = 'body';
 		}
 
-		return ['name' => 'step-down-schedule-' . $slug . '-' . $published->format('Y-m-d') . '.pdf', 'pdf' => $pdf];
-	}//end export()
+		return 'step-down-schedule-' . $slug . '-' . $published->format('Y-m-d') . '.pdf';
+	}//end fileName()
 
 	/**
 	 * Read an ISO date, refusing an empty or unreadable one.
