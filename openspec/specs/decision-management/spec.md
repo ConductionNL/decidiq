@@ -695,6 +695,8 @@ existing quorum-before-`voting` and outcome-before-`enact` gates.
 
 #### Scenario: A mismatched posts/candidates count blocks enactment
 
+@e2e exclude a service contract; proven by tests/Unit/Service/DecisionLifecycleServiceTest.php (testEnactRejectsMismatchedPostsCandidatesCount: 2 posts, 3 candidates, enact refused naming targetPosts and candidates, nothing saved) (phpunit)
+
 - GIVEN a `decisionType = appointment` decision with 3 candidates and
   `targetPosts` containing 2 Post references
 - WHEN the `enact` transition is attempted

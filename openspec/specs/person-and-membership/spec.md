@@ -178,6 +178,8 @@ The profile page SHALL show the member's votes in closed rounds that were not se
 
 #### Scenario: A person without participants
 
+@e2e exclude a service contract; proven by tests/Unit/Service/VotingRecordServiceTest.php (testAPersonMatchingNoParticipantHasAnEmptyRecordAndNothingIsCreated: empty voting record, no person or participant created, no save) (phpunit)
+
 - GIVEN a person whose Nextcloud user id and email match no participant
 - WHEN their profile opens
 - THEN the voting record says there are no recorded votes
