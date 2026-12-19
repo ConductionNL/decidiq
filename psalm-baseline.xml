@@ -1365,19 +1365,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function closeCycle(string $evaluationId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[collectThemeWords]]></code>
-      <code><![CDATA[computeDimensionScores]]></code>
-      <code><![CDATA[computeThemes]]></code>
-      <code><![CDATA[normaliseSaved]]></code>
-      <code><![CDATA[objectService]]></code>
-      <code><![CDATA[significantWords]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/BordaCount.php">
     <UnusedMethod>
@@ -1693,12 +1680,6 @@
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
     </UnusedProperty>
-  </file>
-  <file src="lib/Service/CsvCell.php">
-    <UnusedMethod>
-      <code><![CDATA[inert]]></code>
-      <code><![CDATA[wrap]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/CurrentAgendaItemService.php">
     <MissingOverrideAttribute>
@@ -3398,44 +3379,12 @@
       <code><![CDATA[$settings]]></code>
     </UnusedProperty>
   </file>
-  <file src="lib/Service/RegulatorExportRenderer.php">
-    <UnusedMethod>
-      <code><![CDATA[askDocudesk]]></code>
-      <code><![CDATA[assemblePdf]]></code>
-      <code><![CDATA[buildTextStream]]></code>
-      <code><![CDATA[csvColumns]]></code>
-      <code><![CDATA[renderCsv]]></code>
-      <code><![CDATA[renderPdf]]></code>
-      <code><![CDATA[summariseRow]]></code>
-      <code><![CDATA[tryDelegateToDocudesk]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/RegulatorExportService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function download(string $exportId, string $actor): array {]]></code>
       <code><![CDATA[public function generate(string $boardId, string $scope, string $format, string $actor): array {]]></code>
       <code><![CDATA[public function listExports(string $boardId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[auditExport]]></code>
-      <code><![CDATA[collect]]></code>
-      <code><![CDATA[collectRows]]></code>
-      <code><![CDATA[failure]]></code>
-      <code><![CDATA[failureDownload]]></code>
-      <code><![CDATA[normalize]]></code>
-      <code><![CDATA[persistExportRecord]]></code>
-      <code><![CDATA[validateRequest]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$auditLogService]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-      <code><![CDATA[$renderer]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/RestrictedPaperViews.php">
     <UnusedMethod>

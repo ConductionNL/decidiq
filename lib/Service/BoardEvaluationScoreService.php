@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * Computes and materialises the `scoreSummary` on a BoardEvaluation.
  *
  * @spec openspec/specs/board-self-evaluation/spec.md#requirement-req-eval-004-per-dimension-and-overall-board-effectiveness-scores
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class BoardEvaluationScoreService implements BoardEvaluationScoreServiceInterface {
 

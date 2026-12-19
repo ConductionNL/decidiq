@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * Regulator-facing export of resolutions and minutes.
  *
  * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class RegulatorExportService implements RegulatorExportServiceInterface {
 
