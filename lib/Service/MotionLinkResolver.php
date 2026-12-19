@@ -42,6 +42,8 @@ use Psr\Container\ContainerInterface;
  * amendments.
  *
  * @spec openspec/specs/motion-amendment/spec.md
+ *
+ * @psalm-api Built by MotionService and MotionAmendmentService for routes.php controllers, which psalm cannot see.
  */
 class MotionLinkResolver {
 	/**

@@ -1978,12 +1978,6 @@
       <code><![CDATA[public function readableDocument(string $documentId): ?array {]]></code>
       <code><![CDATA[public function recordCurrentEffectiveDate(array $version): bool {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[dateOrNull]]></code>
-      <code><![CDATA[endedBy]]></code>
-      <code><![CDATA[latestSealedOn]]></code>
-      <code><![CDATA[sealedEffectiveDate]]></code>
-    </UnusedMethod>
   </file>
   <file src="lib/Service/GuestInvitationService.php">
     <MissingOverrideAttribute>
@@ -2386,14 +2380,6 @@
     <UnusedProperty>
       <code><![CDATA[$logger]]></code>
       <code><![CDATA[$objectService]]></code>
-    </UnusedProperty>
-  </file>
-  <file src="lib/Service/MotionLinkResolver.php">
-    <UnusedMethod>
-      <code><![CDATA[readMeetingLink]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$container]]></code>
     </UnusedProperty>
   </file>
   <file src="lib/Service/MotionService.php">

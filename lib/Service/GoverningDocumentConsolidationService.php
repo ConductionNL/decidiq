@@ -44,6 +44,8 @@ use Throwable;
  * before the date. A document that is itself `lapsed` has no version in force.
  *
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
+ *
+ * @psalm-api Reached through GoverningDocumentConsolidationServiceInterface from routes.php controllers, which psalm cannot see.
  */
 class GoverningDocumentConsolidationService implements GoverningDocumentConsolidationServiceInterface {
 	use PicksFirstSet;
