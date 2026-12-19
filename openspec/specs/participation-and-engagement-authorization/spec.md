@@ -56,6 +56,8 @@ open round.
 
 #### Scenario: Vote in an open round still succeeds
 
+@e2e exclude a server-side window check; proven by tests/Unit/Service/ParticipationAdvisoryVoteWindowTest.php (testVoteAcceptedWhileTheRoundIsOpen: validated proposal, voting round with a future deadline, the tally is returned) (phpunit)
+
 - **GIVEN** a `validated` `BudgetProposal` in a round with `status: "voting"` and a future
   `votingDeadline`
 - **WHEN** an authenticated citizen casts a `voor` vote

@@ -33,6 +33,9 @@ chain verifier without reading rows itself. Whole-chain work happens only when a
 it, never on the write path.
 
 #### Scenario: Exporting reads the slice once, oldest first
+
+@e2e exclude a service read with no screen; proven by tests/Unit/Service/AuditLogServiceTest.php (testExportReadsTheWholeSliceOldestFirst) (phpunit)
+
 - **GIVEN** a trail with five decidiq entries
 - **WHEN** `export()` runs over a period holding all five
 - **THEN** it issues one read ordered by `created` ascending and bounded to 10,000 rows, and

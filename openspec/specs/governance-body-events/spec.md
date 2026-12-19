@@ -72,6 +72,8 @@ and SHALL NOT create another. The same rule applies to each roster member: a
 
 #### Scenario: A changed role updates the seat rather than adding one
 
+@e2e exclude a typed in-process command with no screen; proven by tests/Unit/Service/GovernanceBodyCommandServiceTest.php (testChangedRoleUpdatesTheSeat: three memberships after both commands, alice's one reads chair) (phpunit)
+
 - **GIVEN** a handled command naming `alice` as `member`
 - **WHEN** a command with the same `externalReference` names `alice` as `chair`
 - **THEN** her single membership reads `chair`
