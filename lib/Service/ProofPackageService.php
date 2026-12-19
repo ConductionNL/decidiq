@@ -484,48 +484,10 @@ class ProofPackageService implements ProofPackageServiceInterface {
 	 */
 	private function renderMarkdown(array $envelope): string {
 		$package = $envelope['package'];
-		$lines = [];
-
-		$lines[] = '# Bewijs van rechtsgeldige besluitvorming / Proof of proper adoption';
-		$lines[] = '';
-		$lines[] = '**Vergadering:** ' . $package['meeting']['title'];
-		$lines[] = '**Datum:** ' . $package['meeting']['scheduledDate'];
-		$lines[] = '**Gegenereerd:** ' . $envelope['generatedAt'] . ' door ' . $envelope['generatedBy'];
-		$lines[] = '**Integriteit (SHA-256):** `' . $envelope['integrity']['hash'] . '`';
-		$lines[] = '';
-		$lines[] = '## 1. Oproeping (convocatie)';
-		$lines[] = '';
-		$lines[] = 'Vergadering geregistreerd: ' . $package['convocation']['meetingRegisteredAt'];
-		$lines[] = '';
-		$lines[] = $package['convocation']['noticeNote'];
-		$lines[] = '';
-		foreach ($package['convocation']['agenda'] as $item) {
-			$lines[] = sprintf('%s. %s', (string)($item['orderNumber'] ?? '-'), $item['title']);
-		}
-
-		$lines[] = '';
-		$lines[] = '## 2. Quorum';
-		$lines[] = '';
-		$quorum = $package['quorum'];
-		$withLabel = 'NEE / niet vastgesteld';
-		if ($quorum['met'] === true) {
-			$withLabel = 'JA';
-		}
-
-		$lines[] = sprintf(
-			'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
-			$quorum['present'],
-			$quorum['total'],
-			$quorum['required'],
-			$withLabel
-		);
-		if ($quorum['attendanceRecorded'] === false) {
-			$lines[] = '';
-			$lines[] = '_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._';
-		}
-
 		$lines = array_merge(
-			$lines,
+			$this->renderHeaderSection(envelope: $envelope),
+			$this->renderConvocationSection(convocation: $package['convocation']),
+			$this->renderQuorumSection(quorum: $package['quorum']),
 			$this->renderVotesSection(votes: $package['votes']),
 			$this->renderDecisionsSection(decisions: $package['decisions']),
 			$this->renderMinutesSection(minutes: $package['minutes'], signatures: $package['signatures'])
@@ -539,6 +501,83 @@ class ProofPackageService implements ProofPackageServiceInterface {
 
 		return implode("\n", $lines);
 	}//end renderMarkdown()
+
+	/**
+	 * The title block of the readable package: meeting, date, generation and integrity.
+	 *
+	 * @param array<string,mixed> $envelope The package envelope
+	 *
+	 * @return list<string>
+	 */
+	private function renderHeaderSection(array $envelope): array {
+		$meeting = $envelope['package']['meeting'];
+
+		return [
+			'# Bewijs van rechtsgeldige besluitvorming / Proof of proper adoption',
+			'',
+			'**Vergadering:** ' . $meeting['title'],
+			'**Datum:** ' . $meeting['scheduledDate'],
+			'**Gegenereerd:** ' . $envelope['generatedAt'] . ' door ' . $envelope['generatedBy'],
+			'**Integriteit (SHA-256):** `' . $envelope['integrity']['hash'] . '`',
+			'',
+		];
+	}//end renderHeaderSection()
+
+	/**
+	 * The convocation section: registration, notice note and the agenda.
+	 *
+	 * @param array<string,mixed> $convocation The convocation part of the package
+	 *
+	 * @return list<string>
+	 */
+	private function renderConvocationSection(array $convocation): array {
+		$lines = [
+			'## 1. Oproeping (convocatie)',
+			'',
+			'Vergadering geregistreerd: ' . $convocation['meetingRegisteredAt'],
+			'',
+			$convocation['noticeNote'],
+			'',
+		];
+		foreach ($convocation['agenda'] as $item) {
+			$lines[] = sprintf('%s. %s', (string)($item['orderNumber'] ?? '-'), $item['title']);
+		}
+
+		$lines[] = '';
+		return $lines;
+	}//end renderConvocationSection()
+
+	/**
+	 * The quorum section, with a warning when no attendance was recorded.
+	 *
+	 * @param array<string,mixed> $quorum The quorum part of the package
+	 *
+	 * @return list<string>
+	 */
+	private function renderQuorumSection(array $quorum): array {
+		$withLabel = 'NEE / niet vastgesteld';
+		if ($quorum['met'] === true) {
+			$withLabel = 'JA';
+		}
+
+		$lines = [
+			'## 2. Quorum',
+			'',
+			sprintf(
+				'Aanwezig: %d van %d (vereist: %d) — quorum behaald: %s',
+				$quorum['present'],
+				$quorum['total'],
+				$quorum['required'],
+				$withLabel
+			),
+		];
+		if ($quorum['attendanceRecorded'] === false) {
+			$lines[] = '';
+			$lines[] = '_Let op: er is geen aanwezigheidsregistratie vastgelegd voor deze vergadering._';
+		}
+
+		return $lines;
+	}//end renderQuorumSection()
 
 	/**
 	 * The minutes and signatures section of the readable package.
