@@ -104,16 +104,13 @@ class UrgencyTriggerGuard {
 	 * @spec openspec/changes/archive/2026-11-20-urgent-decision-procedure/specs/urgent-decision-procedure/spec.md#requirement-req-001-guarded-urgency-declaration
 	 */
 	public function mayTrigger(array $policy, ?string $meetingId, ?string $chairUserId, string $userId): bool {
-		if ($userId === '' || $meetingId === null || $meetingId === '') {
+		if (self::namesActorAndMeeting(userId: $userId, meetingId: $meetingId) === false) {
 			return false;
 		}
 
+		// No roles at all falls through to an empty roster question below, which refuses.
 		$roles = array_values(array_filter((array)($policy['allowedTriggerRoles'] ?? []), 'is_string'));
-		if ($roles === []) {
-			return false;
-		}
-
-		if (in_array('chair', $roles, true) === true && $chairUserId !== null && $chairUserId === $userId) {
+		if (in_array('chair', $roles, true) === true && $chairUserId === $userId) {
 			return true;
 		}
 
@@ -127,4 +124,18 @@ class UrgencyTriggerGuard {
 
 		return $this->participants->hasRole(meetingId: $meetingId, nextcloudUid: $userId, roles: $otherRoles);
 	}//end mayTrigger()
+
+	/**
+	 * Whether both the acting user and the decision's meeting are known.
+	 *
+	 * @param string      $userId    The acting user.
+	 * @param string|null $meetingId The decision's meeting.
+	 *
+	 * @return bool True when neither is empty
+	 *
+	 * @psalm-assert-if-true non-empty-string $meetingId
+	 */
+	private static function namesActorAndMeeting(string $userId, ?string $meetingId): bool {
+		return $userId !== '' && $meetingId !== null && $meetingId !== '';
+	}//end namesActorAndMeeting()
 }//end class
