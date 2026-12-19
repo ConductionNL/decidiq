@@ -1746,17 +1746,6 @@
       <code><![CDATA[$until]]></code>
     </PossiblyUnusedProperty>
   </file>
-  <file src="lib/Service/DemoDataService.php">
-    <UnusedMethod>
-      <code><![CDATA[configurationService]]></code>
-      <code><![CDATA[descriptorPath]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appManager]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
-  </file>
   <file src="lib/Service/DocumentAccessibilityScanService.php">
     <RedundantCast>
       <code><![CDATA[(string)$node->getMimetype()]]></code>
@@ -3289,19 +3278,6 @@
       <code><![CDATA[public function isKnown(string $profileId): bool {]]></code>
       <code><![CDATA[public function listChoices(): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedMethod>
-      <code><![CDATA[configurationService]]></code>
-      <code><![CDATA[descriptorFiles]]></code>
-      <code><![CDATA[pathFor]]></code>
-      <code><![CDATA[readDescriptor]]></code>
-      <code><![CDATA[readProfileMeta]]></code>
-    </UnusedMethod>
-    <UnusedProperty>
-      <code><![CDATA[$appManager]]></code>
-      <code><![CDATA[$container]]></code>
-      <code><![CDATA[$demoData]]></code>
-      <code><![CDATA[$logger]]></code>
-    </UnusedProperty>
   </file>
   <file src="lib/Service/SettingsService.php">
     <MissingOverrideAttribute>

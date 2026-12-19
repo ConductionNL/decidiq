@@ -53,6 +53,8 @@ use RuntimeException;
  * Lists the example sets this app ships and imports the one an operator picked.
  *
  * @spec openspec/specs/seed-profiles/spec.md
+ *
+ * @psalm-api Built by Nextcloud's container for a routes.php controller, which psalm cannot see.
  */
 class SeedProfileService implements SeedProfileServiceInterface {
 	/**
