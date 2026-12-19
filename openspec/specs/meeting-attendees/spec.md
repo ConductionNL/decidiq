@@ -103,6 +103,9 @@ The system SHALL expose the voting weight from the Membership record for each at
 The meeting's Participants widget SHALL record for each participant whether they were present, absent, excused or represented, per meeting, without changing other meetings' records.
 
 #### Scenario: The clerk records apologies
+
+@e2e exclude a service contract; proven by tests/Unit/Service/MeetingAttendanceTest.php (testEachMeetingReadsItsOwnAttendance: Anna excused on 14 October, still present on 7 October) (phpunit)
+
 - GIVEN council member Anna sent apologies for the meeting of 14 October
 - WHEN the clerk marks her as excused on that meeting
 - THEN the meeting shows Anna as excused and her attendance on 7 October is unchanged
@@ -131,6 +134,8 @@ The live meeting page SHALL show a "Seats" panel listing the meeting's seats wit
 While a substitution is active in a meeting, the system SHALL refuse votes from the outgoing member in that meeting's rounds and SHALL accept votes from the substitute. The quorum check SHALL count the seat once, through the substitute. A voting group preset that lists the outgoing member SHALL resolve to the substitute for rounds opened in that meeting.
 
 #### Scenario: The substitute votes, the member who left cannot
+
+@e2e exclude a service contract; proven by tests/Unit/Service/SubstitutionResolverTest.php (testTheSubstituteCastsAndTheMemberWhoLeftCannot and testTheCastingPathRefusesTheMemberWhoLeft: the substitute may cast, Mr Bos is refused 'held by your substitute' before anything is written) (phpunit)
 
 - GIVEN the active substitution from REQ-MSW-001
 - WHEN the chair opens a round on a motion in the meeting

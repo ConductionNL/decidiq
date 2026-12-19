@@ -433,6 +433,9 @@ An AI draft from the transcript SHALL be writable into the minutes record, keepi
 Approved minutes SHALL be sendable to the body members from the minutes page.
 
 #### Scenario: Members receive the minutes
+
+@e2e exclude a service contract; proven by tests/Unit/Service/MinutesDraftAndSendTest.php (testApprovedMinutesReachEveryCurrentMember: every current member gets minutes_available on the minutes object, which the notification links to) (phpunit)
+
 - GIVEN the minutes of 14 October were approved
 - WHEN the secretary presses Send to members
 - THEN each member is notified with a link to the minutes

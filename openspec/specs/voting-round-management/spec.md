@@ -123,6 +123,8 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 
 #### Scenario: A secretary may close but may not cast the chair's vote
 
+@e2e exclude an endpoint contract; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryMayCloseButNotCast: canClose and canEnterTally true, canCastChairVote false) (phpunit)
+
 - GIVEN user `griffier1` is the secretary of meeting M
 - WHEN `griffier1` calls the permissions endpoint
 - THEN `canClose` and `canEnterTally` are `true` and `canCastChairVote` is `false`
@@ -139,6 +141,8 @@ The system SHALL expose `GET /api/meetings/{meetingId}/voting-permissions` to an
 - THEN the endpoint returns 200 and the round shows those totals
 
 #### Scenario: The secretary of another meeting is refused
+
+@e2e exclude an endpoint contract; proven by tests/Unit/Controller/VotingPermissionsTest.php (testSecretaryOfAnotherMeetingIsRefused: 403 on tally and publish, the tally is never saved) (phpunit)
 
 - GIVEN `griffier2` is the secretary of meeting N and has no role in meeting M
 - WHEN `griffier2` posts a tally to a round in M
