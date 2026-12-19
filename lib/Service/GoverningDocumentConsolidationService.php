@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Service;
 use DateTimeImmutable;
 use OCA\Decidiq\Exception\GoverningDocumentVersionRefusedException;
 use OCA\Decidiq\Kernel\Contracts\GoverningDocumentConsolidationServiceInterface;
+use OCA\Decidiq\Support\PicksFirstSet;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-28-governing-documents-register
  */
 class GoverningDocumentConsolidationService implements GoverningDocumentConsolidationServiceInterface {
+	use PicksFirstSet;
 
 	/**
 	 * The document schema.
@@ -586,26 +588,6 @@ class GoverningDocumentConsolidationService implements GoverningDocumentConsolid
 			'downloadUrl' => self::firstSet(from: $file, keys: ['downloadUrl']),
 		];
 	}//end publicText()
-
-	/**
-	 * The value of the first key that is set and not null; null when none is.
-	 *
-	 * @param array<string, mixed> $from The array to read.
-	 * @param list<string>         $keys The keys, in order of preference.
-	 *
-	 * @return mixed
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-governing-documents-register
-	 */
-	private static function firstSet(array $from, array $keys): mixed {
-		foreach ($keys as $key) {
-			if (isset($from[$key]) === true) {
-				return $from[$key];
-			}
-		}
-
-		return null;
-	}//end firstSet()
 
 	/**
 	 * Write the effective date of a version just put in effect onto its

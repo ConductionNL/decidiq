@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Decidiq\Service;
 
 use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
+use OCA\Decidiq\Support\PicksFirstSet;
 
 /**
  * Answers whether a subject's required routes have all concluded.
@@ -49,6 +50,8 @@ use OCA\Decidiq\Kernel\Contracts\SubjectClearanceServiceInterface;
  * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
  */
 final class SubjectClearanceService implements SubjectClearanceServiceInterface {
+	use PicksFirstSet;
+
 	/**
 	 * The stage statuses that mean a route is still going.
 	 *
@@ -128,34 +131,14 @@ final class SubjectClearanceService implements SubjectClearanceServiceInterface 
 	 */
 	private static function waitingRow(array $route, array $stage): array {
 		return [
-			'route' => (string)self::firstOf(from: $route, keys: ['id', 'name']),
-			'routeName' => (string)self::firstOf(from: $route, keys: ['name']),
-			'stage' => (int)self::firstOf(from: $stage, keys: ['sequence', 'order']),
-			'stageName' => (string)self::firstOf(from: $stage, keys: ['label', 'name']),
-			'actor' => (string)self::firstOf(from: $stage, keys: ['assignedPerson', 'actor']),
-			'dueAt' => (string)self::firstOf(from: $stage, keys: ['dueAt']),
+			'route' => (string)self::firstSet(from: $route, keys: ['id', 'name']),
+			'routeName' => (string)self::firstSet(from: $route, keys: ['name']),
+			'stage' => (int)self::firstSet(from: $stage, keys: ['sequence', 'order']),
+			'stageName' => (string)self::firstSet(from: $stage, keys: ['label', 'name']),
+			'actor' => (string)self::firstSet(from: $stage, keys: ['assignedPerson', 'actor']),
+			'dueAt' => (string)self::firstSet(from: $stage, keys: ['dueAt']),
 		];
 	}//end waitingRow()
-
-	/**
-	 * The value of the first of the keys that is set and not null; null when none is.
-	 *
-	 * @param array<string, mixed> $from The array to read.
-	 * @param list<string>         $keys The keys, in order of preference.
-	 *
-	 * @return mixed The value.
-	 *
-	 * @spec openspec/specs/approval-routes/spec.md (REQ-AR-014)
-	 */
-	private static function firstOf(array $from, array $keys): mixed {
-		foreach ($keys as $key) {
-			if (isset($from[$key]) === true) {
-				return $from[$key];
-			}
-		}
-
-		return null;
-	}//end firstOf()
 
 	/**
 	 * A one-line answer for a consumer that wants to show why.
