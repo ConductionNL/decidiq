@@ -40,6 +40,30 @@ use Psr\Log\LoggerInterface;
 class RegulatorExportRenderer {
 
 	/**
+	 * Per scope, the PDF summary line: its format, the fields it shows with
+	 * their stand-ins when unset, and the hash field it shortens (or null).
+	 *
+	 * @var array<string, array{0: string, 1: array<string, string>, 2: string|null}>
+	 */
+	private const ROW_SUMMARIES = [
+		'resolutions' => [
+			'[%s] %s (%s) — status %s',
+			['resolutionNumber' => '?', 'title' => '(untitled)', 'type' => '?', 'status' => '?'],
+			null,
+		],
+		'minutes' => [
+			'Minutes %s (%s, %s) — sha256 %s',
+			['id' => '?', 'language' => '?', 'version' => '?'],
+			'hashSha256',
+		],
+		'audit-log' => [
+			'Audit %s — %s by %s (hash %s)',
+			['timestamp' => '?', 'action' => '?', 'actorUuid' => '?'],
+			'currentHash',
+		],
+	];
+
+	/**
 	 * CSV column ordering per scope; `audit-log` doubles as the fallback.
 	 *
 	 * @var array<string, string[]>
@@ -276,35 +300,50 @@ class RegulatorExportRenderer {
 	 * @return string
 	 */
 	private function summariseRow(string $scope, array $row): string {
-		if ($scope === 'resolutions') {
-			return sprintf(
-				'[%s] %s (%s) — status %s',
-				(string)($row['resolutionNumber'] ?? '?'),
-				(string)($row['title'] ?? '(untitled)'),
-				(string)($row['type'] ?? '?'),
-				(string)($row['status'] ?? '?')
-			);
-		}
+		[$format, $fields, $hash] = (self::ROW_SUMMARIES[$scope] ?? self::ROW_SUMMARIES['audit-log']);
 
-		if ($scope === 'minutes') {
-			return sprintf(
-				'Minutes %s (%s, %s) — sha256 %s',
-				(string)($row['id'] ?? '?'),
-				(string)($row['language'] ?? '?'),
-				(string)($row['version'] ?? '?'),
-				substr((string)($row['hashSha256'] ?? ''), 0, 12)
-			);
-		}
-
-		return sprintf(
-			'Audit %s — %s by %s (hash %s)',
-			(string)($row['timestamp'] ?? '?'),
-			(string)($row['action'] ?? '?'),
-			(string)($row['actorUuid'] ?? '?'),
-			substr((string)($row['currentHash'] ?? ''), 0, 12)
-		);
+		return vsprintf($format, array_merge(self::rowTexts(row: $row, fields: $fields), self::shortHash(row: $row, field: $hash)));
 
 	}//end summariseRow()
+
+	/**
+	 * The row's texts for a summary line, each with its stand-in when unset.
+	 *
+	 * @param array<string, mixed>  $row    Row data
+	 * @param array<string, string> $fields Field => stand-in
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+	 *
+	 * @return list<string>
+	 */
+	private static function rowTexts(array $row, array $fields): array {
+		$texts = [];
+		foreach ($fields as $field => $standIn) {
+			$texts[] = (string)($row[$field] ?? $standIn);
+		}
+
+		return $texts;
+
+	}//end rowTexts()
+
+	/**
+	 * The first 12 characters of the row's hash, when the scope shows one.
+	 *
+	 * @param array<string, mixed> $row   Row data
+	 * @param string|null          $field The hash field, or null for none
+	 *
+	 * @spec openspec/changes/archive/2026-06-12-board-meeting-resolutions/tasks.md#task-6.1
+	 *
+	 * @return list<string>
+	 */
+	private static function shortHash(array $row, ?string $field): array {
+		if ($field === null) {
+			return [];
+		}
+
+		return [substr((string)($row[$field] ?? ''), 0, 12)];
+
+	}//end shortHash()
 
 	/**
 	 * Assemble a minimal valid PDF 1.4 file from a list of text lines.
