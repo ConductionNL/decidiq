@@ -212,34 +212,16 @@ class MotionService implements MotionServiceInterface {
 		$objectService->setSchema('decision');
 
 		$motionData = $this->findMotionData(objectService: $objectService, motionId: $motionId);
-		$title = $motionData['title'] ?? 'Motie';
 		$pendingSignerUids = [];
-
 		foreach ($participantIds as $participantId) {
-			try {
-				$nextcloudUserId = $this->coSignerUid(
-					objectService: $objectService,
-					participantId: $participantId
-				);
-				if ($nextcloudUserId === null) {
-					continue;
-				}
-
-				$pendingSignerUids[] = $nextcloudUserId;
-
-				$this->getNotifier()->notify(
-					userId: $nextcloudUserId,
-					motionId: $motionId,
-					subject: 'co_sign_request',
-					parameters: ['motionTitle' => $title, 'motionId' => $motionId],
-					failureLog: "Decidiq: Could not send co-sign notification to $nextcloudUserId: "
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
-				);
-			}//end try
-		}//end foreach
+			$uid = $this->notifyCoSigner(
+				motion: ['id' => $motionId, 'title' => ($motionData['title'] ?? 'Motie')],
+				participantId: $participantId
+			);
+			if ($uid !== null) {
+				$pendingSignerUids[] = $uid;
+			}
+		}
 
 		// Persist the set of invited Nextcloud UIDs so coSignConfirm can verify authorization.
 		if (empty($pendingSignerUids) === false) {
@@ -261,6 +243,46 @@ class MotionService implements MotionServiceInterface {
 		}
 
 	}//end requestCoSignature()
+
+	/**
+	 * Notify one invited participant of a co-signature request.
+	 *
+	 * A participant without a Nextcloud account is skipped; a failing
+	 * notification is logged and the participant still counts as invited.
+	 *
+	 * @param array{id: string, title: string} $motion        The motion's id and title
+	 * @param string                           $participantId The Participant UUID
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-p2-motion-and-voting/tasks.md#task-1.1
+	 *
+	 * @return string|null The Nextcloud UID that was asked, or null when none was
+	 */
+	private function notifyCoSigner(array $motion, string $participantId): ?string {
+		$nextcloudUserId = null;
+		try {
+			$nextcloudUserId = $this->coSignerUid(
+				objectService: $this->getObjectService(),
+				participantId: $participantId
+			);
+			if ($nextcloudUserId === null) {
+				return null;
+			}
+
+			$this->getNotifier()->notify(
+				userId: $nextcloudUserId,
+				motionId: $motion['id'],
+				subject: 'co_sign_request',
+				parameters: ['motionTitle' => $motion['title'], 'motionId' => $motion['id']],
+				failureLog: "Decidiq: Could not send co-sign notification to $nextcloudUserId: "
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				"Decidiq: Could not send co-sign request to participant $participantId: {$e->getMessage()}"
+			);
+		}//end try
+
+		return $nextcloudUserId;
+	}//end notifyCoSigner()
 
 	/**
 	 * Resolve the Nextcloud UID of a participant invited to co-sign.
