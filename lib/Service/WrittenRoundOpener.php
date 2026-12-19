@@ -104,26 +104,10 @@ class WrittenRoundOpener {
 		$now     = $this->now();
 		$request = $this->request(params: $params, now: $now);
 
-		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $request['body'], scope: 'signatory') === false) {
-			throw new AccessDeniedException(
-				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
-			);
-		}
+		$this->assertSignatory(userId: $userId, bodyId: $request['body']);
 
 		$decision = $this->decision(decisionId: $request['decision']);
-		$snapshot = $this->electorate->resolve(bodyId: $request['body'], day: $now);
-		if ($snapshot['unreachable'] !== []) {
-			throw new InvalidArgumentException(
-				$this->translate(
-					text: 'These members have no Nextcloud account and cannot answer: %s',
-					parameters: [implode(', ', $snapshot['unreachable'])]
-				)
-			);
-		}
-
-		if ($snapshot['electorate'] === []) {
-			throw new InvalidArgumentException($this->translate(text: 'The body has no active members who can answer in writing.'));
-		}
+		$snapshot = $this->reachableElectorate(bodyId: $request['body'], day: $now);
 
 		$round = [
 			'procedure' => 'written',
@@ -150,6 +134,52 @@ class WrittenRoundOpener {
 
 		return $saved;
 	}//end open()
+
+	/**
+	 * Refuse a user who is not the chair, vice-chair or secretary of the body.
+	 *
+	 * @param string $userId The acting user.
+	 * @param string $bodyId The governance body.
+	 *
+	 * @return void
+	 *
+	 * @throws AccessDeniedException When the user is not a signatory of the body.
+	 */
+	private function assertSignatory(string $userId, string $bodyId): void {
+		if ($this->scopes->isInBodyScope(userId: $userId, bodyId: $bodyId, scope: 'signatory') === false) {
+			throw new AccessDeniedException(
+				message: $this->translate(text: 'Only the chair, vice-chair or secretary of the body can put a decision to it in writing.')
+			);
+		}
+	}//end assertSignatory()
+
+	/**
+	 * The body's electorate on a day, refusing one with unreachable members or none at all.
+	 *
+	 * @param string            $bodyId The governance body.
+	 * @param DateTimeImmutable $day    The day the electorate is taken.
+	 *
+	 * @return array<string, mixed> The electorate snapshot.
+	 *
+	 * @throws InvalidArgumentException When a member cannot answer or nobody can.
+	 */
+	private function reachableElectorate(string $bodyId, DateTimeImmutable $day): array {
+		$snapshot = $this->electorate->resolve(bodyId: $bodyId, day: $day);
+		if ($snapshot['unreachable'] !== []) {
+			throw new InvalidArgumentException(
+				$this->translate(
+					text: 'These members have no Nextcloud account and cannot answer: %s',
+					parameters: [implode(', ', $snapshot['unreachable'])]
+				)
+			);
+		}
+
+		if ($snapshot['electorate'] === []) {
+			throw new InvalidArgumentException($this->translate(text: 'The body has no active members who can answer in writing.'));
+		}
+
+		return $snapshot;
+	}//end reachableElectorate()
 
 	/**
 	 * The validated request, or the 400 that says what is wrong with it.
