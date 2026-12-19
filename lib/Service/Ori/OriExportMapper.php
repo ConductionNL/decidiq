@@ -378,21 +378,6 @@ class OriExportMapper {
 	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
 	 */
 	public function vote(array $round, array $decision=[]): array {
-		$parties = null;
-		if (is_array($round['partyResults'] ?? null) === true) {
-			$parties = [];
-			foreach ($round['partyResults'] as $result) {
-				$result = (array)$result;
-				$parties[] = self::withoutNulls(
-					record: [
-						'fractie' => ($result['party'] ?? null),
-						'stem' => self::reverse(map: ['voor' => 'for', 'tegen' => 'against', 'onthouding' => 'abstain'], value: ($result['value'] ?? null)),
-						'zetels' => ($result['seatCount'] ?? null),
-					]
-				);
-			}
-		}
-
 		$item = null;
 		if (($decision['subjectSchema'] ?? null) === 'agenda-item') {
 			$item = ($decision['subjectId'] ?? null);
@@ -408,10 +393,36 @@ class OriExportMapper {
 				'votesFor' => ($round['votesFor'] ?? null),
 				'votesAgainst' => ($round['votesAgainst'] ?? null),
 				'onthoudingen' => ($round['votesAbstain'] ?? null),
-				'politicalGroupResults' => $parties,
+				'politicalGroupResults' => self::partyResults(round: $round),
 			]
 		);
 	}//end vote()
+
+	/**
+	 * A round's per-party results as ORI political-group results, or null when it has none.
+	 *
+	 * @param array<string, mixed> $round The stored VotingRound.
+	 *
+	 * @return list<array<string, mixed>>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-ori-adoption/specs/ori-adoption/spec.md
+	 */
+	private static function partyResults(array $round): ?array {
+		if (is_array($round['partyResults'] ?? null) === false) {
+			return null;
+		}
+
+		return array_map(
+			static fn (mixed $result): array => self::withoutNulls(
+				record: [
+					'fractie' => (((array)$result)['party'] ?? null),
+					'stem' => self::reverse(map: ['voor' => 'for', 'tegen' => 'against', 'onthouding' => 'abstain'], value: (((array)$result)['value'] ?? null)),
+					'zetels' => (((array)$result)['seatCount'] ?? null),
+				]
+			),
+			array_values($round['partyResults'])
+		);
+	}//end partyResults()
 
 	/**
 	 * Translate a source value, or null when the mapping does not know it.
