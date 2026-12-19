@@ -118,35 +118,12 @@ final class StepDownSchedule {
 			$lines[] = $this->membershipLine(membership: $membership, personsById: $personsById);
 		}
 
+		$lookups = ['memberships' => $membershipsById, 'persons' => $personsById, 'positionTypes' => $positionTypesById];
 		foreach ($holds as $hold) {
-			$membership     = ($membershipsById[(string) ($hold['membership'] ?? '')] ?? []);
-			$positionType   = ($positionTypesById[(string) ($hold['position'] ?? '')] ?? null);
-			$person         = (string) ($membership['person'] ?? '');
-			$lines[]        = [
-				'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
-				'kind'          => 'position-hold',
-				'objectId'      => (string) ($hold['id'] ?? ''),
-				'person'        => $person,
-				'name'          => (string) ($personsById[$person]['name'] ?? ''),
-				'position'      => (string) ($positionType['name'] ?? ''),
-				'termNumber'    => ($hold['termNumber'] ?? 1),
-				'endDate'       => ($hold['endDate'] ?? null),
-				'reappointable' => $this->holdReappointable(hold: $hold, positionType: $positionType),
-			];
+			$lines[] = $this->holdLine(hold: $hold, lookups: $lookups);
 		}
 
-		$from = $now->setTime(0, 0)->getTimestamp();
-		$kept = [];
-		foreach ($lines as $line) {
-			$time = $this->timeOf(value: $line['endDate']);
-			if ($time === null || $time < $from || ($until !== null && $time > $until)) {
-				continue;
-			}
-
-			$line['time'] = $time;
-			$kept[]       = $line;
-		}
-
+		$kept = $this->inWindow(lines: $lines, window: ['from' => $now->setTime(0, 0)->getTimestamp(), 'until' => $until]);
 		usort(
 			$kept,
 			fn (array $a, array $b): int => $this->compare(a: $a, b: $b)
@@ -154,6 +131,58 @@ final class StepDownSchedule {
 
 		return $kept;
 	}//end lines()
+
+	/**
+	 * The line of a position hold.
+	 *
+	 * @param array<string, mixed>                               $hold    The position hold.
+	 * @param array<string, array<string, array<string, mixed>>> $lookups Memberships, persons and position types by id.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function holdLine(array $hold, array $lookups): array {
+		$membership   = ($lookups['memberships'][(string) ($hold['membership'] ?? '')] ?? []);
+		$positionType = ($lookups['positionTypes'][(string) ($hold['position'] ?? '')] ?? null);
+		$person       = (string) ($membership['person'] ?? '');
+		return [
+			'id'            => 'position-hold:' . (string) ($hold['id'] ?? ''),
+			'kind'          => 'position-hold',
+			'objectId'      => (string) ($hold['id'] ?? ''),
+			'person'        => $person,
+			'name'          => (string) ($lookups['persons'][$person]['name'] ?? ''),
+			'position'      => (string) ($positionType['name'] ?? ''),
+			'termNumber'    => ($hold['termNumber'] ?? 1),
+			'endDate'       => ($hold['endDate'] ?? null),
+			'reappointable' => $this->holdReappointable(hold: $hold, positionType: $positionType),
+		];
+	}//end holdLine()
+
+	/**
+	 * The lines whose end date falls inside the window, each with its `time`.
+	 *
+	 * @param array<int, array<string, mixed>>   $lines  The lines.
+	 * @param array{from: int, until: int|null} $window First and last moment included; until null for none.
+	 *
+	 * @spec openspec/changes/bodies-term-of-office-and-step-down/specs/governance-bodies/spec.md#requirement-req-tos-002-the-step-down-schedule-lists-every-term-that-ends-soonest-first
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function inWindow(array $lines, array $window): array {
+		$kept = [];
+		foreach ($lines as $line) {
+			$time = $this->timeOf(value: $line['endDate']);
+			if ($time === null || $time < $window['from'] || ($window['until'] !== null && $time > $window['until'])) {
+				continue;
+			}
+
+			$line['time'] = $time;
+			$kept[]       = $line;
+		}
+
+		return $kept;
+	}//end inWindow()
 
 	/**
 	 * Soonest end first, equal end dates by name.
