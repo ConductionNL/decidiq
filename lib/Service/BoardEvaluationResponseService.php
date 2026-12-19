@@ -181,26 +181,14 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 				return $refusal;
 			}
 
-			$responseToken = $this->responseToken(participantId: $participantId, evaluationId: $evaluationId);
-
-			$sanitisedAnswers = $this->sanitiseAnswers(answers: $answers);
+			$response = self::anonymousResponse(
+				responseToken: $this->responseToken(participantId: $participantId, evaluationId: $evaluationId),
+				answers: $this->sanitiseAnswers(answers: $answers),
+				evaluationId: $evaluationId
+			);
 
 			$objectService->setRegister('decidiq');
 			$objectService->setSchema('evaluation-response');
-
-			// Idempotent upsert keyed on the opaque token (never the participant
-			// id) — a resubmission overwrites rather than creating a second row,
-			// mirroring VotingService's secret-round vote dedup.
-			$response = [
-				'@self' => ['slug' => $responseToken],
-				'answers' => $sanitisedAnswers,
-				'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-				'responseToken' => $responseToken,
-				'relations' => [
-					['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
-				],
-			];
-
 			$saved = $objectService->saveObject(
 				object: $response,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'decidiq', schema: 'evaluation-response'))
@@ -220,6 +208,30 @@ class BoardEvaluationResponseService implements BoardEvaluationResponseServiceIn
 		}//end try
 
 	}//end submitResponse()
+
+	/**
+	 * The response row, keyed on the opaque token (never the participant id).
+	 *
+	 * Idempotent upsert: a resubmission overwrites rather than creating a
+	 * second row, mirroring VotingService's secret-round vote dedup.
+	 *
+	 * @param string                           $responseToken The opaque response token.
+	 * @param array<int, array<string, mixed>> $answers       The sanitised answers.
+	 * @param string                           $evaluationId  The BoardEvaluation UUID.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function anonymousResponse(string $responseToken, array $answers, string $evaluationId): array {
+		return [
+			'@self' => ['slug' => $responseToken],
+			'answers' => $answers,
+			'submittedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'responseToken' => $responseToken,
+			'relations' => [
+				['register' => 'decidiq', 'schema' => 'board-evaluation', 'id' => $evaluationId],
+			],
+		];
+	}//end anonymousResponse()
 
 	/**
 	 * The failure when the evaluation id, participant id or answers are missing, else null.
